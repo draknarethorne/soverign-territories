@@ -20,10 +20,32 @@ import sys
 LOADER = "STPOCLoadImage"
 PREFIX = "STPOCFilenamePrefix"
 TEMPLATE_FILE = re.compile(r"^ST\d+_.*\.json$", re.IGNORECASE)
+LAYOUT_TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json"
+WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character")
+DEFAULT_TEMPLATE = "{group}/{character}/{stage}/{name}_{label}_{id}"
+GENERIC_HEROES = {"female", "male"}
 
 
 class Skip(Exception):
     pass
+
+
+def split_prefix(prefix, hero):
+    """(group, stage, label) of a generated prefix <group>/<hero folder>/<stage...>/<Hero>_<label>, or None for any other shape."""
+    *folders, filename = prefix.replace("\\", "/").split("/")
+    head, _, label = filename.partition("_")
+    if not hero or len(folders) < 3 or folders[1].casefold() != hero.casefold() or head.casefold() != hero.casefold() or not label:
+        return None
+    return folders[0], "/".join(folders[2:]), label
+
+
+def placement(template):
+    """{type: (pos, size)} for the loader, saver and prefix node of an arranged V2 template, keyed by the node ids they share."""
+    out = {}
+    for node in (template or {}).get("nodes", []):
+        if node.get("type") in (LOADER, "SaveImage", PREFIX):
+            out[node["type"]] = (node["id"], list(node.get("pos") or []), list(node.get("size") or []))
+    return out
 
 
 def guess_hero(stem, prefix):
@@ -52,8 +74,12 @@ def top(workflow, kind):
     return [node for node in workflow.get("nodes", []) if node.get("type") == kind]
 
 
-def convert(workflow, hero=None, stem=""):
-    """Return (converted copy, template, warnings); raise Skip when the graph is not eligible."""
+def convert(workflow, hero=None, stem="", layout=None):
+    """Return (converted copy, template, warnings); raise Skip when the graph is not eligible.
+
+    A generated prefix (<group>/<hero>/<stage>/<Hero>_<label>) becomes the default template with the node's group, stage and
+    label fields filled in, and character filled for a named hero (blank for Female/Male, so the input folder decides).
+    Any other prefix keeps the older {name}/{id} rewrite. layout: placement() of an arranged template."""
     if not isinstance(workflow, dict) or not isinstance(workflow.get("nodes"), list):
         raise Skip("not a ComfyUI graph")
     if top(workflow, PREFIX) or top(workflow, LOADER):
@@ -72,7 +98,14 @@ def convert(workflow, hero=None, stem=""):
     if slot is not None and saver["inputs"][slot].get("link") is not None:
         raise Skip("SaveImage prefix is already linked")
     warnings = ["prefix has %...% placeholders; linked prefixes skip frontend expansion"] if "%" in prefix else []
-    template = name_template(prefix, hero if hero is not None else guess_hero(stem, prefix))
+    hero = hero if hero is not None else guess_hero(stem, prefix)
+    parts = split_prefix(prefix, hero)
+    if parts:
+        template = DEFAULT_TEMPLATE
+        values = ["Custom", template, "Unknown", "", *parts, "" if hero.casefold() in GENERIC_HEROES else hero]
+    else:
+        template = name_template(prefix, hero)
+        values = ["Custom", template, "Unknown", "", "", "", "", ""]
 
     nodes = result["nodes"]
     node_id = max([result.get("last_node_id", 0)] + [n["id"] for n in nodes]) + 1
@@ -85,6 +118,7 @@ def convert(workflow, hero=None, stem=""):
     if loader.get("title") in (None, "Load Image"):
         loader["title"] = "ST POC Load Image + Filename"
     loader["outputs"].append({"name": "filename", "type": "STRING", "links": [to_prefix]})
+    loader["outputs"].append({"name": "selected", "type": "STRING", "links": None})
 
     if slot is None:
         saver.setdefault("inputs", []).append({
@@ -96,21 +130,26 @@ def convert(workflow, hero=None, stem=""):
 
     x, y = (loader.get("pos") or [0, 0])[:2]
     height = (loader.get("size") or [0, 320])[1]
-    values = ["Custom", template, "Unknown", ""]
+    pos, size = [x, y + height + 60], [480, 430]
+    arranged = layout or {}
+    if arranged.get(LOADER, (None,))[0] == loader["id"] and arranged.get("SaveImage", (None,))[0] == saver["id"]:
+        for node, kind in ((loader, LOADER), (saver, "SaveImage")):
+            node["pos"], node["size"] = list(arranged[kind][1]), list(arranged[kind][2])
+        if PREFIX in arranged:
+            pos, size = list(arranged[PREFIX][1]), list(arranged[PREFIX][2])
     nodes.append({
         "id": node_id, "type": PREFIX, "title": "ST POC Filename Prefix",
-        "pos": [x, y + height + 60], "size": [480, 310], "flags": {}, "order": len(nodes), "mode": 0,
+        "pos": pos, "size": size, "flags": {}, "order": len(nodes), "mode": 0,
         "inputs": [{"name": "filename", "type": "STRING", "link": to_prefix}] + [
-            {"name": name, "type": kind, "widget": {"name": name}, "link": None}
-            for name, kind in (("layout", "COMBO"), ("custom_template", "STRING"),
-                               ("fallback_name", "STRING"), ("fallback_id", "STRING"))
+            {"name": name, "type": "COMBO" if name == "layout" else "STRING", "widget": {"name": name}, "link": None}
+            for name in WIDGETS
         ],
         "outputs": [{"name": "filename_prefix", "type": "STRING", "links": [to_saver]}] + [
-            {"name": name, "type": "STRING", "links": None} for name in ("person_name", "image_id", "status")
+            {"name": name, "type": "STRING", "links": None} for name in ("person_name", "image_id", "status", "character", "category")
         ],
         "properties": {"Node name for S&R": PREFIX},
         "widgets_values": values,
-        "widgets_values_named": dict(zip(("layout", "custom_template", "fallback_name", "fallback_id"), values)),
+        "widgets_values_named": dict(zip(WIDGETS, values)),
     })
     result.setdefault("links", []).extend([
         [to_prefix, loader["id"], 2, node_id, 0, "STRING"],
@@ -128,14 +167,14 @@ def workflows(root, match):
         yield path, rel
 
 
-def plan(source_root, match, hero):
+def plan(source_root, match, hero, layout=None):
     for path, rel in workflows(source_root, match):
         if TEMPLATE_FILE.match(path.name):
             yield rel, None, None, "stage template", []
             continue
         try:
             workflow = json.loads(path.read_text(encoding="utf-8"))
-            converted, template, warnings = convert(workflow, hero, path.stem)
+            converted, template, warnings = convert(workflow, hero, path.stem, layout)
             yield rel, converted, template, None, warnings
         except (Skip, ValueError) as error:
             yield rel, None, None, str(error), []
@@ -164,7 +203,8 @@ def run(args):
                 sys.exit("--backup-dir must be outside the converted folder.")
             backup = backup / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     counts = {"convert": 0, "exists": 0, "skip": 0}
-    for rel, converted, template, reason, warnings in plan(source, args.match, args.hero):
+    layout = placement(json.loads(LAYOUT_TEMPLATE.read_text(encoding="utf-8"))) if LAYOUT_TEMPLATE.is_file() else None
+    for rel, converted, template, reason, warnings in plan(source, args.match, args.hero, layout):
         target = dest / rel
         if converted is None:
             counts["skip"] += 1

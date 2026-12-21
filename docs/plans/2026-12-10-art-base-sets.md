@@ -1253,7 +1253,12 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
   once the generator emits V2. The user will verify the dynamic output
   naming (keeping the input's name and ID) in Sovereign Test first, and will
   decide when to adopt it (December 19). Adoption is also the point at which
-  existing workspace inputs are realigned (BS0b).
+  existing workspace inputs are realigned (BS0b). On Dec 21 the user
+  confirmed the order: prove the static workflows for the named characters
+  first. The longer-term runtime path (character, person, ID and workflow
+  name; Sovereign Females as the general-purpose workspace) is recorded in
+  the prototype's
+  [design notes](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md#december-21-models-trial-and-the-runtime-path-direction).
 - [ ] **P3 either** BS8d Later and optional: add only the source ID to
   assigned-character workspaces, once the identity record exists
   ([AT14](2026-12-10-art-open-topics.md)).

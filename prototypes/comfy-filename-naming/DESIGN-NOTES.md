@@ -328,6 +328,114 @@ differences when a job is queued instead of when files are generated, so
 the design depends on the recipe and section structure base sets settle.
 Discuss it after that work is finished, alongside the dynamic templates.
 
+## December 21: Models trial and the runtime-path direction
+
+Recorded from the user's Sovereign Test trial; nothing here is scheduled.
+
+What the trial showed:
+
+- The node is already useful with Models: a Sarazin Prime loading
+  `Models/petra_cole/petra_cole_image_<id>_944x1104.png`, and a
+  `zz_Workflows` edit loading `Angels/Angelica/angelica_vale_image_<id>...`,
+  both parse to the person name and photo ID. The input's subfolder path is
+  ignored by the parser.
+- The installed copies (Drakness, Sovereign Females, Sovereign Test,
+  Sovereign Males) lagged the source by the `pic_<hex>` fix until Dec 21.
+  Re-copy `naming.py` and `__init__.py` to all four after any source change.
+- Gap: a later stage that loads a generated output (for example a 2_Bare
+  reading `Sarazin_Qwen_Alpha_1_Prime_00001_.png [output]`) gets name
+  `Sarazin` and a `file-<hash>` ID. The person and photo ID are lost
+  because the static save name does not carry them; the identity record or
+  PNG metadata would have to carry them forward.
+
+Direction (the user's, long term):
+
+- Static prefixes are a stop-gap. Most of the path is still fixed text in
+  the template. Ideally the node builds each part at runtime from:
+  - the character name for the path (for example `Drakness`);
+  - the person name and ID from the input filename;
+  - the workflow's own name for the stage and variant parts.
+- For non-characters, the person name decides where inputs come from and
+  where outputs go and what they are called. Sovereign Females could then be
+  the general-purpose workspace, with no cards pre-created per character.
+- That also needs runtime choices that make a character unique (colours,
+  other traits and poses) to be fed into the prompt, filename and output
+  path from custom nodes inside ComfyUI. See the selector nodes above.
+- Order: first prove the static workflows for the named characters. The
+  dynamic version is considered only after that.
+
+Decisions for the next node update (Dec 21, user):
+
+- The source pattern is `<Category>/<Character>/<person>_<marker>_<id>_944x1104.png`.
+  The node already receives that whole input-relative path from the loader,
+  so no picker change is needed. The parser keeps the folders as
+  `{category}` and `{character}` alongside `{name}` and `{id}`.
+- A Model has no character: its folder (the person, for example
+  `petra_cole`) fills `{character}`. The rule is simply that `{character}`
+  is the source folder name.
+- For a generated input (a later stage reading an `[output]` file), the node
+  first reads the original photo path from the PNG's embedded workflow data.
+  If that is missing, it falls back to the output path and filename. The
+  likeness process should also store this identity metadata; raise that with
+  its owner (AT14) rather than implement it here.
+- Keep traceability in the filename for now: person and ID in the filename;
+  `{character}` as a folder, and in the filename only when chosen.
+- Presets: replace the POC presets with a few patterns to experiment with,
+  plus Custom. For example:
+  - `sovereign-females/{character}/0_Edit/background/{name}_Qwen_Edit_Background_{id}`
+  - `.../{character}_Qwen_Edit_Background_{name}_{id}`
+- Sequence: finish the input subfolder change (BS0b approach B) first, then
+  this node update. After that, generate a full side-by-side suite in a
+  separate Sovereign Test folder for review.
+- Workflow fields (user approved): the prefix node gains `group`, `stage`
+  and `label` text fields. The generator fills them for each workflow; they
+  stay visible and editable. Presets can then be shared across workflows,
+  for example:
+  - `{group}/{character}/{stage}/{name}_{label}_{id}`
+  - `{group}/{character}/{stage}/{character}_{label}_{name}_{id}`
+  - `{group}/{category}/{character}/{stage}/{name}_{label}_{id}`
+  - `{group}/{character}/{name}/{stage}/{label}_{id}`
+
+  Custom stays available. Keep the fallback name and ID fields unless
+  testing shows they are unused.
+- Template layout: take the node positions and sizes from the user's
+  arranged `Sovereign Test` `zz_Workflows/0_Edit/background/Female_Qwen_Edit_Background.json`:
+  - loader -652,-368 at 438x740;
+  - SaveImage 347,-368 at 680x739;
+  - prefix node -405,439 at 937x428;
+  - the POC explanation note dropped.
+
+  Apply this to `ST2_Qwen_Edit_V2.json`, and give the loader and SaveImage
+  in `ST2_Qwen_Edit.json` the same sizes and positions. The user then fine-tunes
+  in the workspace and the templates are pulled back.
+- Future, not planned: Models might later be given a character name. That
+  assignment would live in a separate JSON map, not in library folder names
+  as it does for Sisters and Angels. For now `{character}` is the source
+  folder.
+
+Implemented Dec 21 (the user moved this node update ahead of approach B):
+
+- Tokens `{character}`, `{category}`, `{group}`, `{stage}` and `{label}`;
+  the four presets above plus Custom (the default); `Prime study` and
+  `By source image` kept so older saved workflows still load. An optional
+  `character` field overrides the folder, so a named hero such as Sarazin
+  keeps its own name while using a Model's photo.
+- The loader traces a generated input back through the prompt ComfyUI
+  saves in each PNG, which closes the `file-<hash>` gap above for outputs
+  made in ComfyUI. Nothing new is written into images; the likeness
+  metadata (AT14) is still the longer-term carrier.
+- `convert.py` fills `group`, `stage`, `label` and `character` and applies
+  the arranged positions. Both templates have the arranged loader and
+  SaveImage layout (`make` keeps existing workflows' layout; only new
+  workflows and template deploys pick it up).
+- Side-by-side suite: Sovereign Test `zz_V2\sarazin` (2,130) and
+  `zz_V2\Female` (2,016), converted from that workspace's deployed trees on
+  Dec 21. Outputs land beside the static ones with person and ID in the
+  name. The folder is 169 MB and workspace-only: do not `pull` Sovereign
+  Test without `--match`, or it is mirrored into `workflows\_custom`.
+- Installed in all four installs after the tests passed. Each install needs
+  a restart, then a hand check in Sovereign Test.
+
 ## Open questions
 
 - Is the hyphenated `name` the right form for folders too, or should folders

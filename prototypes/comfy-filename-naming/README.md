@@ -19,7 +19,9 @@ No installation or rendering is performed by this repository prototype.
    [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json).
 5. Select your own image in __ST POC Load Image + Filename__. The inherited
    template image is only a placeholder, not a supplied test asset.
-6. Choose a layout in __ST POC Filename Prefix__. When ready, manually queue
+6. Choose a layout (or Custom) in __ST POC Filename Prefix__ and fill its
+   `group`, `stage` and `label` fields if the layout uses them. Converted
+   workflows fill them already. When ready, manually queue
    one image in the test installation and inspect its normal output directory.
 
 Uninstall by removing only the installed `st_filename_naming_poc` folder
@@ -29,26 +31,48 @@ while that installation is stopped. Existing outputs are not removed.
 
 - __ST POC Load Image + Filename__ subclasses core `LoadImage`, retaining its
   dropdown/upload, pixel/mask loading, validation and file-change caching.
-  Its third output is the selected filename, including any ComfyUI annotation.
+  Its `filename` output is the original the image came from: for a generated
+  PNG it follows the workflow data ComfyUI saved inside each output back to
+  the first loaded image (up to eight steps; it stops at a graph with several
+  loaders). Its `selected` output is the raw selection, including any
+  ComfyUI annotation such as `[output]`.
 - __ST POC Filename Prefix__ parses the filename and supplies a `STRING` to
-  standard `SaveImage.filename_prefix`. It also exposes the parsed name, ID
-  and status. The connected string controls saving, not the saver text widget.
+  standard `SaveImage.filename_prefix`. It also exposes the parsed person
+  name, ID, status, character and category. The connected string controls
+  saving, not the saver text widget.
 - Standard __SaveImage__ retains its own counter and PNG metadata handling.
+
+Prefix tokens:
+
+| Token | Source |
+| --- | --- |
+| `{name}`, `{id}` | Person name and photo ID parsed from the filename |
+| `{source_stem}` | The input basename without its extension, sanitized |
+| `{category}` | The first `Sisters`, `Angels`, `Models`, `Prospects`, `Potentials`, `Artists` or `Various` folder in the path (`Unsorted`, with a warning, when absent) |
+| `{character}` | The `character` field if filled; else the folder after the category (`Angels/Angelica/...` gives `Angelica`; a Model's person folder such as `petra_cole`); else the leading name of a generated output; else the person name |
+| `{group}`, `{stage}`, `{label}` | The node's text fields, for example `sovereign-females`, `0_Edit/background` and `Qwen_Edit_Background`. A template that uses an empty one fails. |
 
 | Layout | Prefix template |
 | --- | --- |
-| Prime study | `POC/{name}/1_Alpha/1_Prime/{name}_{id}_Qwen_Image` |
-| By source image | `POC/{name}/{id}/{name}_{id}_Qwen_Image` |
-| Custom | Uses the editable `custom_template` field |
+| Custom (default) | The editable `custom_template` field; default `{group}/{character}/{stage}/{name}_{label}_{id}` |
+| Character folder, person file | `{group}/{character}/{stage}/{name}_{label}_{id}` |
+| Character folder and file | `{group}/{character}/{stage}/{character}_{label}_{name}_{id}` |
+| Category and character folders | `{group}/{category}/{character}/{stage}/{name}_{label}_{id}` |
+| Person folder | `{group}/{character}/{name}/{stage}/{label}_{id}` |
+| Prime study, By source image | Earlier POC layouts, kept so older saved workflows still load |
 
-The custom template supports `{name}`, `{id}` and `{source_stem}`. The latter
-is the input basename without its extension, sanitized for output naming.
-The editable template is ignored for preset layouts. No date or node-widget
-placeholder expansion is provided by this node.
+The editable template is ignored for preset layouts. No date placeholder
+expansion is provided by this node. New widgets and outputs were appended
+after the earlier ones, so workflows saved with the four-field node keep
+their values and links.
 
-Example: `drakness_image_7500527121164427158_944x1104.png` produces
-`POC/drakness/1_Alpha/1_Prime/drakness_7500527121164427158_Qwen_Image`,
-before SaveImage adds its counter and extension.
+Example: `Angels/Angelica/angelica_vale_image_7513772789697085962_944x1104.png`
+with group `sovereign-females`, stage `0_Edit/background` and label
+`Qwen_Edit_Background` produces
+`sovereign-females/Angelica/0_Edit/background/angelica_vale_Qwen_Edit_Background_7513772789697085962`,
+before SaveImage adds its counter and extension. A Sarazin `2_Bare` loading
+the Prime output traces back to `Models/petra_cole/...`, so with `character`
+set to `Sarazin` it keeps `petra_cole` and the photo ID.
 
 ## Parsing and fallback behavior
 
@@ -58,9 +82,10 @@ before SaveImage adds its counter and extension.
 - Also recognizes the library's content ID `<name>_pic_<8 hex>` (written by
   `tools/art/originals.py` for photos without a Facebook or screenshot ID) and
   keeps the canonical ID `pic_<8 hex>` unchanged in generated output names.
-- Only the file name is parsed: any folder path before it (Windows or `/`
-  separators, `file:///` URLs), surrounding quotes from a pasted path and
-  ComfyUI's `[input]`/`[output]` suffix (after a space) are ignored.
+- The name and ID come only from the file name; folders supply
+  `{category}` and `{character}`. Windows or `/` separators, `file:///` URLs,
+  surrounding quotes from a pasted path and ComfyUI's `[input]`/`[output]`
+  suffix (after a space) are handled.
 - A recognized name can be retained without an ID. Numeric-only filenames
   provide an ID but no name. Generic names such as `various`, `female` and
   `alpha_male` are not treated as person identities.
@@ -97,7 +122,8 @@ Bare and Footwear workflows in `1_Alpha`, and a wardrobe sample (see
 inherited placeholder. The copies preserve the prompts and use the standard
 Sovereign Females output tree with the parsed name and an ID before the
 counter. Run Background first, then load its saved PNG into Prime to try the
-round trip. This pilot does not read or write identity metadata.
+round trip. The loader reads the workflow data ComfyUI already saves in each
+PNG; nothing new is written into images.
 
 The current layouts separate source images but do __not__ automatically
 separate renamed/copied workflows. Workflow filename and workspace-relative
@@ -117,7 +143,7 @@ Everything the trials needed is in the repository:
 
 | Piece | Repository source | Where it goes |
 | --- | --- | --- |
-| Node package | [__init__.py](__init__.py) and [naming.py](naming.py) | `ComfyUI\custom_nodes\st_filename_naming_poc` in each install that uses it (Drakness and Sovereign Females so far) |
+| Node package | [__init__.py](__init__.py) and [naming.py](naming.py) | `ComfyUI\custom_nodes\st_filename_naming_poc` in each install that uses it (Drakness, Sovereign Females, Sovereign Test and Sovereign Males; synced to this source Dec 21, 2026) |
 | POC template | [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json) | Workspace root via a template deploy |
 | Sovereign Females pilot | [zz_Workflows](<../../workflows/_custom/Sovereign Females/zz_Workflows>) | `zz_Workflows` in that workspace |
 
@@ -136,10 +162,11 @@ Everything the trials needed is in the repository:
 The first pilot copies were made by hand from the generated `Female` Qwen
 workflows; the current set is produced by [convert.py](convert.py) below. The
 core loader is replaced by __ST POC Load Image + Filename__,
-and a Custom __ST POC Filename Prefix__ node is linked to `SaveImage`. Its
-template is the generated prefix with `female`/`Female` replaced by `{name}`
-and `_{id}` appended, for example
-`sovereign-females/{name}/1_Alpha/1_Prime/{name}_Qwen_Alpha_1_Prime_{id}`.
+and a Custom __ST POC Filename Prefix__ node is linked to `SaveImage`. The
+December 15 copies use templates such as
+`sovereign-females/{name}/1_Alpha/1_Prime/{name}_Qwen_Alpha_1_Prime_{id}`;
+conversions after December 21 use the default template with `group`, `stage`
+and `label` filled (see below).
 Prompts and other settings are unchanged. `bin\pull.cmd` rewrites the unused
 `SaveImage` text widget to its `_custom` value; the linked prefix still
 controls saving. The copies do not follow later prompt changes to the
@@ -159,12 +186,17 @@ python -B prototypes\comfy-filename-naming\convert.py inplace ROOT --backup-dir 
   convert. Video saves, multiple loaders or savers, `ST*` stage templates and
   already-converted graphs are skipped (`--verbose` lists the reasons), so
   reruns are safe.
-- The template is the existing prefix with the hero folder and filename
-  prefix replaced by `{name}`, plus `_{id}`. The hero is `--hero`, or else the
-  workflow filename's first part when the prefix also uses it. Without a
-  match, `{name}/` and `{name}_` are added in front instead. A
-  `%date%`-style prefix gets a warning, because linked prefixes are not
-  expanded by the frontend.
+- A prefix shaped `<group>/<hero folder>/<stage...>/<Hero>_<label>` gets the
+  Custom default template, with `group`, `stage` and `label` split from it.
+  `character` is the hero for named heroes (`Sarazin`) and blank for the
+  generic `female`/`male` sets, so the input folder decides. The hero is
+  `--hero`, or else the workflow filename's first part. Other prefixes keep
+  the earlier rule: the hero replaced by `{name}` (or `{name}/` and `{name}_`
+  added in front), plus `_{id}`. A `%date%`-style prefix gets a warning,
+  because linked prefixes are not expanded by the frontend.
+- Loader, SaveImage and prefix nodes take the positions and sizes arranged in
+  [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json)
+  when their node IDs match the template.
 - `copy` mirrors SRC's folder tree under DEST and keeps any existing target,
   so a refresh must write into an empty DEST and then replace the old copies.
   The Sovereign Females pilot was regenerated this way on December 15 (218
@@ -195,9 +227,10 @@ Run the independent tests from the repository root:
 python -B -m unittest discover -s prototypes\comfy-filename-naming\tests -v
 ```
 
-Tests cover parsing, independent fallbacks, custom layouts, invalid paths,
-core-loader delegation, template wiring/settings preservation and converter
-wiring, skips, backups and repeat safety. They mock
+Tests cover parsing, folder category and character, presets and workflow
+fields, saved-prompt tracing, independent fallbacks, custom layouts, invalid
+paths, core-loader delegation, template wiring/settings preservation and
+converter fields, placement, wiring, skips, backups and repeat safety. They mock
 ComfyUI's loader and do not establish installed upload behavior, rendering,
 frontend compatibility or actual saved outputs. The prototype tests are not
 part of normal repository tooling or CI.
