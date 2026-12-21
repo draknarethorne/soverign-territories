@@ -5,6 +5,8 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -276,6 +278,17 @@ class NodeIntegrationTests(unittest.TestCase):
         widgets = self.module.STPOCFilenamePrefix.INPUT_TYPES()
         order = list(widgets["required"]) + list(widgets["optional"])
         self.assertEqual(order[1:], list(convert.WIDGETS))
+        presets = widgets["required"]["layout"][1]["presets"]
+        for layout in widgets["required"]["layout"][0][1:]:
+            self.assertEqual(build_prefix(original, layout, "", group="g", stage="s", label="l")[0],
+                             build_prefix(original, "Custom", presets[layout], group="g", stage="s", label="l")[0])
+        self.assertEqual(self.module.WEB_DIRECTORY, "./web")
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_presets_script_fills_and_restores_the_template_box(self):
+        result = subprocess.run(["node", str(PACKAGE / "tests" / "preset_sync.test.mjs")],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_workflow_wires_filename_to_prefix_and_prefix_to_standard_saver(self):
         workflow = json.loads((ROOT / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json").read_text(encoding="utf-8"))
@@ -304,9 +317,11 @@ def assert_wired(test, workflow):
         test.assertIn(link_id, nodes[source_id]["outputs"][output_slot]["links"])
         test.assertEqual(nodes[target_id]["inputs"][input_slot]["link"], link_id)
         test.assertEqual(nodes[source_id]["outputs"][output_slot]["type"], kind)
-        test.assertEqual(nodes[target_id]["inputs"][input_slot]["type"], kind)
+        test.assertIn(nodes[target_id]["inputs"][input_slot]["type"], (kind, "*"))
     test.assertGreaterEqual(workflow["last_node_id"], max(nodes))
     test.assertGreaterEqual(workflow["last_link_id"], max(links))
+    preview = next(node for node in nodes.values() if node["type"] == "PreviewAny")
+    test.assertEqual(links[preview["inputs"][0]["link"]][1:3], [prefix["id"], 0])
     return prefix
 
 

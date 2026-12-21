@@ -341,7 +341,7 @@ What the trial showed:
   ignored by the parser.
 - The installed copies (Drakness, Sovereign Females, Sovereign Test,
   Sovereign Males) lagged the source by the `pic_<hex>` fix until Dec 21.
-  Re-copy `naming.py` and `__init__.py` to all four after any source change.
+  Re-copy `naming.py`, `__init__.py` and `web\` to all four after any source change.
 - Gap: a later stage that loads a generated output (for example a 2_Bare
   reading `Sarazin_Qwen_Alpha_1_Prime_00001_.png [output]`) gets name
   `Sarazin` and a `file-<hash>` ID. The person and photo ID are lost
@@ -435,6 +435,11 @@ Implemented Dec 21 (the user moved this node update ahead of approach B):
   Test without `--match`, or it is mirrored into `workflows\_custom`.
 - Installed in all four installs after the tests passed. Each install needs
   a restart, then a hand check in Sovereign Test.
+- Seeing presets (user's choice, Dec 21): picking a preset copies its
+  pattern into the editable template box (front-end script in `web\`), and
+  a core **Preview as Text** node shows the resolved prefix after a run.
+  Added to the V2 template and `convert.py`; the `zz_V2` suite made earlier
+  that day does not have the preview node.
 
 ## Open questions
 

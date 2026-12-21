@@ -13,8 +13,9 @@ No installation or rendering is performed by this repository prototype.
 
 1. Stop the selected test ComfyUI installation.
 2. Create `ComfyUI\custom_nodes\st_filename_naming_poc` inside that installation.
-3. Copy [__init__.py](__init__.py) and [naming.py](naming.py) into that folder.
-   Keep both files together; no extra packages are required beyond ComfyUI.
+3. Copy [__init__.py](__init__.py), [naming.py](naming.py) and the [web](web)
+   folder into that folder. Keep them together; no extra packages are
+   required beyond ComfyUI.
 4. Restart that installation and open
    [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json).
 5. Select your own image in __ST POC Load Image + Filename__. The inherited
@@ -61,7 +62,22 @@ Prefix tokens:
 | Person folder | `{group}/{character}/{name}/{stage}/{label}_{id}` |
 | Prime study, By source image | Earlier POC layouts, kept so older saved workflows still load |
 
-The editable template is ignored for preset layouts. No date placeholder
+Picking a preset copies its pattern into the `custom_template` box, so you
+can see exactly what it uses (a small front-end script in [web](web)).
+Editing the box then switches the layout to Custom and keeps the edit.
+Picking Custom from the list brings back the template typed before the
+first preset was chosen (kept in the node's properties). A workflow saved
+with a preset shows that preset's pattern when it opens. The node still
+uses the preset's pattern for a preset layout, so the box is only a view
+until it is edited.
+
+The V2 template and converted workflows also wire `filename_prefix` into
+the core __Preview as Text__ node (titled "Resolved filename prefix"). After
+a run it shows the actual prefix, with the character, person and ID filled
+in. In an older converted workflow, add __Preview as Text__ and connect
+`filename_prefix` to it by hand.
+
+No date placeholder
 expansion is provided by this node. New widgets and outputs were appended
 after the earlier ones, so workflows saved with the four-field node keep
 their values and links.
@@ -143,7 +159,7 @@ Everything the trials needed is in the repository:
 
 | Piece | Repository source | Where it goes |
 | --- | --- | --- |
-| Node package | [__init__.py](__init__.py) and [naming.py](naming.py) | `ComfyUI\custom_nodes\st_filename_naming_poc` in each install that uses it (Drakness, Sovereign Females, Sovereign Test and Sovereign Males; synced to this source Dec 21, 2026) |
+| Node package | [__init__.py](__init__.py), [naming.py](naming.py) and [web](web) | `ComfyUI\custom_nodes\st_filename_naming_poc` in each install that uses it (Drakness, Sovereign Females, Sovereign Test and Sovereign Males; synced to this source Dec 21, 2026) |
 | POC template | [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json) | Workspace root via a template deploy |
 | Sovereign Females pilot | [zz_Workflows](<../../workflows/_custom/Sovereign Females/zz_Workflows>) | `zz_Workflows` in that workspace |
 
@@ -194,7 +210,9 @@ python -B prototypes\comfy-filename-naming\convert.py inplace ROOT --backup-dir 
   the earlier rule: the hero replaced by `{name}` (or `{name}/` and `{name}_`
   added in front), plus `_{id}`. A `%date%`-style prefix gets a warning,
   because linked prefixes are not expanded by the frontend.
-- Loader, SaveImage and prefix nodes take the positions and sizes arranged in
+- A __Preview as Text__ node is added below the prefix node, linked to
+  `filename_prefix`.
+- Loader, SaveImage, prefix and preview nodes take the positions and sizes arranged in
   [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json)
   when their node IDs match the template.
 - `copy` mirrors SRC's folder tree under DEST and keeps any existing target,
@@ -230,7 +248,10 @@ python -B -m unittest discover -s prototypes\comfy-filename-naming\tests -v
 Tests cover parsing, folder category and character, presets and workflow
 fields, saved-prompt tracing, independent fallbacks, custom layouts, invalid
 paths, core-loader delegation, template wiring/settings preservation and
-converter fields, placement, wiring, skips, backups and repeat safety. They mock
+converter fields, placement, wiring, skips, backups and repeat safety.
+[preset_sync.test.mjs](tests/preset_sync.test.mjs) covers the preset box
+logic with plain Node.js (run by the suite when `node` is installed); the
+script's behavior in the ComfyUI frontend itself is checked by hand. They mock
 ComfyUI's loader and do not establish installed upload behavior, rendering,
 frontend compatibility or actual saved outputs. The prototype tests are not
 part of normal repository tooling or CI.

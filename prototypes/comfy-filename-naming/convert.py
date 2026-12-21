@@ -19,6 +19,7 @@ import sys
 
 LOADER = "STPOCLoadImage"
 PREFIX = "STPOCFilenamePrefix"
+PREVIEW = "PreviewAny"  # core "Preview as Text": shows the resolved prefix after a run
 TEMPLATE_FILE = re.compile(r"^ST\d+_.*\.json$", re.IGNORECASE)
 LAYOUT_TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json"
 WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character")
@@ -40,10 +41,10 @@ def split_prefix(prefix, hero):
 
 
 def placement(template):
-    """{type: (pos, size)} for the loader, saver and prefix node of an arranged V2 template, keyed by the node ids they share."""
+    """{type: (id, pos, size)} for the loader, saver, prefix and preview nodes of an arranged V2 template."""
     out = {}
     for node in (template or {}).get("nodes", []):
-        if node.get("type") in (LOADER, "SaveImage", PREFIX):
+        if node.get("type") in (LOADER, "SaveImage", PREFIX, PREVIEW):
             out[node["type"]] = (node["id"], list(node.get("pos") or []), list(node.get("size") or []))
     return out
 
@@ -111,7 +112,7 @@ def convert(workflow, hero=None, stem="", layout=None):
     node_id = max([result.get("last_node_id", 0)] + [n["id"] for n in nodes]) + 1
     link_ids = [link[0] for link in result.get("links", [])]
     first_link = max([result.get("last_link_id", 0)] + link_ids) + 1
-    to_prefix, to_saver = first_link, first_link + 1
+    to_prefix, to_saver, to_preview = first_link, first_link + 1, first_link + 2
 
     loader["type"] = LOADER
     loader.setdefault("properties", {})["Node name for S&R"] = LOADER
@@ -137,6 +138,9 @@ def convert(workflow, hero=None, stem="", layout=None):
             node["pos"], node["size"] = list(arranged[kind][1]), list(arranged[kind][2])
         if PREFIX in arranged:
             pos, size = list(arranged[PREFIX][1]), list(arranged[PREFIX][2])
+    preview_pos, preview_size = [pos[0], pos[1] + size[1] + 40], [size[0], 140]
+    if PREVIEW in arranged:
+        preview_pos, preview_size = list(arranged[PREVIEW][1]), list(arranged[PREVIEW][2])
     nodes.append({
         "id": node_id, "type": PREFIX, "title": "ST POC Filename Prefix",
         "pos": pos, "size": size, "flags": {}, "order": len(nodes), "mode": 0,
@@ -144,18 +148,27 @@ def convert(workflow, hero=None, stem="", layout=None):
             {"name": name, "type": "COMBO" if name == "layout" else "STRING", "widget": {"name": name}, "link": None}
             for name in WIDGETS
         ],
-        "outputs": [{"name": "filename_prefix", "type": "STRING", "links": [to_saver]}] + [
+        "outputs": [{"name": "filename_prefix", "type": "STRING", "links": [to_saver, to_preview]}] + [
             {"name": name, "type": "STRING", "links": None} for name in ("person_name", "image_id", "status", "character", "category")
         ],
         "properties": {"Node name for S&R": PREFIX},
         "widgets_values": values,
         "widgets_values_named": dict(zip(WIDGETS, values)),
     })
+    nodes.append({
+        "id": node_id + 1, "type": PREVIEW, "title": "Resolved filename prefix",
+        "pos": preview_pos, "size": preview_size, "flags": {}, "order": len(nodes), "mode": 0,
+        "inputs": [{"name": "source", "type": "*", "link": to_preview}],
+        "outputs": [{"name": "STRING", "type": "STRING", "links": None}],
+        "properties": {"Node name for S&R": PREVIEW},
+        "widgets_values": [],
+    })
     result.setdefault("links", []).extend([
         [to_prefix, loader["id"], 2, node_id, 0, "STRING"],
         [to_saver, node_id, 0, saver["id"], slot, "STRING"],
+        [to_preview, node_id, 0, node_id + 1, 0, "STRING"],
     ])
-    result["last_node_id"], result["last_link_id"] = node_id, to_saver
+    result["last_node_id"], result["last_link_id"] = node_id + 1, to_preview
     return result, template, warnings
 
 
