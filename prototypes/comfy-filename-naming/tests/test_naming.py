@@ -20,10 +20,12 @@ sys.path.insert(0, str(PACKAGE))
 import convert  # noqa: E402
 from naming import DEFAULT_TEMPLATE, LAYOUT_CHOICES, build_prefix, parse_identity, trace_source  # noqa: E402
 
+PRIME = "POC/{name}/1_Alpha/1_Prime/{name}_{id}_Qwen_Image"
+
 
 class FilenameNamingTests(unittest.TestCase):
     def test_source_name_and_large_id_survive_in_default_prefix(self):
-        prefix, identity = build_prefix("drakness_image_7500527121164427158_944x1104.png", "Prime study")
+        prefix, identity = build_prefix("drakness_image_7500527121164427158_944x1104.png", "Custom", PRIME)
         self.assertEqual(identity.image_id, "7500527121164427158")
         self.assertEqual(prefix, "POC/drakness/1_Alpha/1_Prime/drakness_7500527121164427158_Qwen_Image")
         self.assertEqual(identity.warnings, ())
@@ -33,7 +35,7 @@ class FilenameNamingTests(unittest.TestCase):
         self.assertEqual((identity.name, identity.image_id), ("Jane_Doe", "20260918101800"))
 
     def test_library_pic_content_id_survives_into_generated_output(self):
-        prefix, identity = build_prefix("catalina_pic_1A2b3c4d_944x1104.png", "Prime study")
+        prefix, identity = build_prefix("catalina_pic_1A2b3c4d_944x1104.png", "Custom", PRIME)
         self.assertEqual((identity.name, identity.image_id), ("catalina", "pic_1a2b3c4d"))
         self.assertEqual(prefix, "POC/catalina/1_Alpha/1_Prime/catalina_pic_1a2b3c4d_Qwen_Image")
         self.assertEqual(identity.warnings, ())
@@ -107,8 +109,11 @@ class FilenameNamingTests(unittest.TestCase):
 
     def test_preset_and_custom_template(self):
         filename = "Jane_image_123.png"
-        prefix, _ = build_prefix(filename, "By source image")
-        self.assertEqual(prefix, "POC/Jane/123/Jane_123_Qwen_Image")
+        prefix, _ = build_prefix(filename, "Person folder", group="g", stage="s", label="l")
+        self.assertEqual(prefix, "g/Jane/Jane/s/l_123")
+        self.assertNotIn("Prime study", LAYOUT_CHOICES)
+        with self.assertRaises(ValueError):
+            build_prefix(filename, "By source image")
         prefix, _ = build_prefix(filename, "Custom", r"Tests\{name}\{source_stem}_{id}")
         self.assertEqual(prefix, "Tests/Jane/Jane_image_123_123")
 
@@ -126,7 +131,7 @@ class FilenameNamingTests(unittest.TestCase):
             parse_identity("")
 
     def test_untrusted_names_cannot_inject_path_components(self):
-        prefix, identity = build_prefix('Jane:Test_image_123.png', "Prime study")
+        prefix, identity = build_prefix('Jane:Test_image_123.png', "Custom", PRIME)
         self.assertEqual(identity.name, "Jane-Test")
         self.assertEqual(prefix, "POC/Jane-Test/1_Alpha/1_Prime/Jane-Test_123_Qwen_Image")
 
@@ -249,7 +254,7 @@ class NodeIntegrationTests(unittest.TestCase):
     def test_prefix_node_exposes_fallback_status_and_logs_warning(self):
         node = self.module.STPOCFilenamePrefix()
         with self.assertLogs(self.module.LOGGER, level="WARNING"):
-            prefix, name, image_id, status, character, category = node.make_prefix("holiday.png", "Prime study", DEFAULT_TEMPLATE, "Unknown", "")
+            prefix, name, image_id, status, character, category = node.make_prefix("holiday.png", "Custom", PRIME, "Unknown", "")
         self.assertEqual(name, "Unknown")
         self.assertIn(image_id, prefix)
         self.assertIn("No reliable person name", status)

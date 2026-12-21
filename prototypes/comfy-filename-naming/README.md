@@ -60,7 +60,6 @@ Prefix tokens:
 | Character folder and file | `{group}/{character}/{stage}/{character}_{label}_{name}_{id}` |
 | Category and character folders | `{group}/{category}/{character}/{stage}/{name}_{label}_{id}` |
 | Person folder | `{group}/{character}/{name}/{stage}/{label}_{id}` |
-| Prime study, By source image | Earlier POC layouts, kept so older saved workflows still load |
 
 Picking a preset copies its pattern into the `custom_template` box, so you
 can see exactly what it uses (a small front-end script in [web](web)).

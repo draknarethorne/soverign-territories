@@ -416,8 +416,10 @@ Decisions for the next node update (Dec 21, user):
 Implemented Dec 21 (the user moved this node update ahead of approach B):
 
 - Tokens `{character}`, `{category}`, `{group}`, `{stage}` and `{label}`;
-  the four presets above plus Custom (the default); `Prime study` and
-  `By source image` kept so older saved workflows still load. An optional
+  the four presets above plus Custom (the default). The December 14
+  `Prime study` and `By source image` presets were removed after the three
+  saved workflows that used them were switched to Custom with the same
+  template text. An optional
   `character` field overrides the folder, so a named hero such as Sarazin
   keeps its own name while using a Model's photo.
 - The loader traces a generated input back through the prompt ComfyUI

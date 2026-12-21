@@ -14,12 +14,7 @@ LAYOUTS = {
     "Category and character folders": "{group}/{category}/{character}/{stage}/{name}_{label}_{id}",
     "Person folder": "{group}/{character}/{name}/{stage}/{label}_{id}",
 }
-# Saved December 14 POC workflows still name these; kept so they validate, but not offered first.
-LEGACY_LAYOUTS = {
-    "Prime study": "POC/{name}/1_Alpha/1_Prime/{name}_{id}_Qwen_Image",
-    "By source image": "POC/{name}/{id}/{name}_{id}_Qwen_Image",
-}
-LAYOUT_CHOICES = [CUSTOM, *LAYOUTS, *LEGACY_LAYOUTS]
+LAYOUT_CHOICES = [CUSTOM, *LAYOUTS]
 FIELDS = ("name", "id", "source_stem", "character", "category", "group", "stage", "label")
 # Input layout: <Category>/<Character or person folder>/<person>_image_<id>_944x1104.png (Models use the person as the folder).
 CATEGORIES = ("Sisters", "Angels", "Models", "Prospects", "Potentials", "Artists", "Various")
@@ -174,8 +169,8 @@ def build_prefix(
     and from the workflow's own fields (group, stage and label, filled in per workflow and editable)."""
     if layout == CUSTOM:
         template = custom_template
-    elif layout in LAYOUTS or layout in LEGACY_LAYOUTS:
-        template = LAYOUTS.get(layout) or LEGACY_LAYOUTS[layout]
+    elif layout in LAYOUTS:
+        template = LAYOUTS[layout]
     else:
         raise ValueError(f"Unknown prefix layout: {layout!r}.")
 

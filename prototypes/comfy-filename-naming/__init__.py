@@ -5,7 +5,7 @@ import logging
 
 from nodes import LoadImage
 
-from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, LEGACY_LAYOUTS, build_prefix, trace_source
+from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, build_prefix, trace_source
 
 
 LOGGER = logging.getLogger(__name__)
@@ -60,7 +60,7 @@ class STPOCFilenamePrefix:
                 # web/presets.js reads "presets" to show the chosen pattern in custom_template.
                 "layout": (LAYOUT_CHOICES, {
                     "default": CUSTOM,
-                    "presets": {**LAYOUTS, **LEGACY_LAYOUTS},
+                    "presets": dict(LAYOUTS),
                     "tooltip": "Picking a preset copies its pattern into custom_template; editing that text switches to Custom.",
                 }),
                 "custom_template": ("STRING", {"default": DEFAULT_TEMPLATE, "multiline": True}),
