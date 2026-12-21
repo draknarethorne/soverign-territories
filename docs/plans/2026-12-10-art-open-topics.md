@@ -145,6 +145,11 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   pruning. Gate: after the Universe mirror and the input realignment
   (BS0b), so backups from that pass are covered. Raised by the user on
   December 19; no exit criterion depends on it.
+- [ ] **P3 either** AT19 `status` is slow on large workspaces: before V2 it
+  ran past 6 minutes, and on December 21 `status -w "Sovereign Test"`
+  (about 6,500 workflows) used 15 CPU-minutes without finishing and was
+  stopped. Profile it before changing it. The pilot was verified with a
+  direct file count instead. No exit criterion depends on it.
 
 ## Not carried
 

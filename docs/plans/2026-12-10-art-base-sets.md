@@ -1276,7 +1276,13 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
       `bin\comfy-nodes.cmd`. Sovereign Test has `v2` and `static` on; its
       deploy preview (Dec 21) shows 2,130 conversions and 2,510 `_static` twins.
     - [ ] BS8c5 Sovereign Test pilot: preview, apply, verify, retire
-      `zz_V2`; then the user tests in ComfyUI. Default (user, Dec 21): the
+      `zz_V2`; then the user tests in ComfyUI. Applied Dec 21
+      (`deploy --all`): 2,130 converted, 379 new, 113 removed, 2,510
+      `_static` twins; a direct count shows 2,509 V2 root workflows. Still
+      standard: the 1,978 kept `Female/*` copies held by Sovereign Females
+      and 14 stage templates or workflows that cannot convert. `zz_V2`
+      (4,146 files) was moved to `.sovereign\retired\zz_V2-20261221`.
+      Remaining: the user's ComfyUI test. Default (user, Dec 21): the
       Custom text starts as "Category and character folders"
       (`{group}/{category}/{character}/{stage}/{name}_{label}_{id}`); the
       other three presets stay selectable, and editing Custom never changes
