@@ -149,6 +149,23 @@ remains.
     its path here. The first cross-category test assigns Sarazin to the
     model `petra_cole`, using `photos` plus the `Models/<person>` input
     path to show how a hero workspace takes a Model's photo.
+  - Baseline confirmed (December 20). The copy is at
+    `B:\Sovereign Territories Universes\sovfem-1209-l3-20261219-01` and
+    holds Sisters 10, Angels 11, Models 51, Prospects 8 and Potentials 3
+    folders, plus a Various review area.
+    - `bin\people-gallery.cmd --check` exited 0 here. It sealed 32,364 files
+      (16,816,496,927 bytes), the same as the source run.
+    - The receipt run ID is `sovfem-1209-l3-20261219-01`, without the `-01`
+      suffix the Universe README shows. Its `normal-rebase --check` now
+      stops with "implementation changed", a code-version guard rather than
+      a copy fault.
+    - All 20 Sister and Angel photo IDs in `photos` are present under
+      `<Category>\<Hero>\944x1104\gallery\full\`. The files are now named
+      after the person (for example
+      `molly_duval_image_7500527121164427158_944x1104.png`), so the map
+      needs new filenames. Female's
+      `various_image_7500732784539999043` is not in this Universe, and the
+      male placeholders are out of its scope.
   - After that Universe is on this machine (one Sister's filenames were
     corrected upstream), do the following in order:
     1. Fix the photo map.

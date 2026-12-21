@@ -29,7 +29,9 @@ holds the BS5a history.
     `sovfem-1209-l3-20261219-01`, which replaces `mw-cast-l3-20261217-01`.
     It holds Sisters, Angels, Models, Prospects and other categories.
   - Once the copy is done, confirm the folder is present and complete
-    (read-only), then record its exact path in BS0b.
+    (read-only), then record its exact path in BS0b. Done December 20: the
+    gallery check passed, with 32,364 files matching the source. See BS0b
+    for the photo-ID matches; Female's photo still needs a source.
 - **Next, in order (Queue focus):**
   1. **BS0b images**, once the copy is finished:
      1. Fix `photos` in `workflows/workspaces.json` against the new
