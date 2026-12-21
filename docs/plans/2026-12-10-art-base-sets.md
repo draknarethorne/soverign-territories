@@ -166,6 +166,19 @@ remains.
       needs new filenames. Female's
       `various_image_7500732784539999043` is not in this Universe, and the
       male placeholders are out of its scope.
+  - Photo map re-pointed (December 21, user go-ahead). `inputs photos
+    --apply`, with `SOVEREIGN_TERRITORIES_PRODUCTION_ROOT` set to the
+    baseline Universe for that run only, matched all 21 Sister and Angel
+    photos by image ID to the person-named files.
+    - `photos` now uses those names. 1,093 repository workflows changed.
+    - In the workspaces, only the workflows that loaded the previous default
+      changed: Drakness 68, Angel Primes 119 and Drakn Sisters 324, each
+      backed up first. Workflows with hand-picked inputs were left alone.
+    - Seven new photos were copied into the Drakness, Drakn Sisters and
+      Angel Primes inputs. A rerun reports every chosen photo in place.
+    - Still open: 15 new default photos are not yet in their home input
+      folders (six Sisters, nine Angels). Female needs a new photo. The
+      deploy backup and log are in `tmp\deploy-audit-1218\photos-sovfem-*`.
   - After that Universe is on this machine (one Sister's filenames were
     corrected upstream), do the following in order:
     1. Fix the photo map.
