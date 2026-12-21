@@ -43,7 +43,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-02-sovereign-spelling-rename.md](plans/2026-11-02-sovereign-spelling-rename.md) | holding | 6 |
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 11 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
-| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 35 |
+| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 38 |
 | [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 15 |
 | [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 8 |
 

@@ -1,6 +1,9 @@
 # Dynamic naming and identity: exploration notes
 
 Status: exploration only, 2026-12-14. Nothing here is decided or scheduled.
+Since December 21 the code is supported tooling in `tools\workflows`
+(`filename_node` and `v2_workflows.py`; the old `convert.py`); this file
+remains the design history.
 These notes capture what the filename-naming POC taught us and how the pieces
 _could_ fit together later. They do not change the likeness contract, the
 workflow generator, base-set work or any workspace. Anything touching the
@@ -341,7 +344,8 @@ What the trial showed:
   ignored by the parser.
 - The installed copies (Drakness, Sovereign Females, Sovereign Test,
   Sovereign Males) lagged the source by the `pic_<hex>` fix until Dec 21.
-  Re-copy `naming.py`, `__init__.py` and `web\` to all four after any source change.
+  Re-copy `naming.py`, `__init__.py` and `web\` to all four after any source change
+  (since Dec 21: `bin\comfy-nodes.cmd -w "WS" --apply` from `tools\workflows\filename_node`).
 - Gap: a later stage that loads a generated output (for example a 2_Bare
   reading `Sarazin_Qwen_Alpha_1_Prime_00001_.png [output]`) gets name
   `Sarazin` and a `file-<hash>` ID. The person and photo ID are lost

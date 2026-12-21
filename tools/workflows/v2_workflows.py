@@ -1,4 +1,7 @@
-"""Convert static ComfyUI workflows to the filename-naming nodes (prototype, preview by default).
+"""Convert standard ComfyUI workflows to the filename-naming nodes, and back (preview by default).
+
+Deploy uses convert(), revert() and sync_fields() for workspaces with "v2": true (see workflows/README.md).
+The command line is for one-off folders:
 
 copy    SRC DEST          write converted copies of SRC's workflows under DEST, same relative paths
 inplace ROOT --backup-dir convert ROOT's workflows in place after backing each one up
@@ -73,6 +76,76 @@ def name_template(prefix, hero):
 
 def top(workflow, kind):
     return [node for node in workflow.get("nodes", []) if node.get("type") == kind]
+
+
+def loader_node(workflow):
+    """The first top-level image loader, standard or filename-naming."""
+    return next((node for node in workflow.get("nodes", []) if node.get("type") in ("LoadImage", LOADER)), None)
+
+
+def is_v2(workflow):
+    return bool(top(workflow, PREFIX))
+
+
+def sync_fields(workflow, hero):
+    """After the SaveImage prefix changed, set the prefix node's group, stage and label to match it; return True if any changed."""
+    saver, nodes = (top(workflow, "SaveImage") or [None])[0], top(workflow, PREFIX)
+    parts = split_prefix(((saver or {}).get("widgets_values") or [None])[0] or "", hero) if saver and len(nodes) == 1 else None
+    if not parts:
+        return False
+    node = nodes[0]
+    values = node.get("widgets_values") or []
+    if len(values) != len(WIDGETS):
+        return False
+    changed = False
+    for name, value in zip(("group", "stage", "label"), parts):
+        index = WIDGETS.index(name)
+        if values[index] != value:
+            values[index] = value
+            changed = True
+        if isinstance(node.get("widgets_values_named"), dict):
+            node["widgets_values_named"][name] = value
+    return changed
+
+
+def revert(workflow):
+    """Return a standard-node copy of a converted workflow, keeping its input, prompts and every other edit; raise Skip if not eligible."""
+    if not isinstance(workflow, dict) or not isinstance(workflow.get("nodes"), list):
+        raise Skip("not a ComfyUI graph")
+    prefixes, loaders = top(workflow, PREFIX), top(workflow, LOADER)
+    if not prefixes and not loaders:
+        raise Skip("not converted")
+    if len(prefixes) != 1 or len(loaders) != 1:
+        raise Skip(f"needs one filename loader and one prefix node (found {len(loaders)} and {len(prefixes)})")
+    result = copy.deepcopy(workflow)
+    loader, prefix = top(result, LOADER)[0], top(result, PREFIX)[0]
+    links = {link[0]: link for link in result.get("links", [])}
+    prefix_out = {link_id for out in prefix.get("outputs", []) for link_id in (out.get("links") or [])}
+    previews = {links[i][3] for i in prefix_out if i in links and next(
+        (n for n in result["nodes"] if n["id"] == links[i][3] and n.get("type") == PREVIEW), None)}
+    added = [out for out in loader.get("outputs", []) if out.get("name") in ("filename", "selected")]
+    for out in added:
+        for link_id in out.get("links") or []:
+            if link_id in links and links[link_id][3] != prefix["id"]:
+                raise Skip("the loader's filename output feeds another node")
+    dropped = {prefix["id"], *previews}
+    gone = {link_id for link_id, link in links.items() if link[1] in dropped or link[3] in dropped}
+    gone |= {link_id for out in added for link_id in (out.get("links") or [])}
+    result["nodes"] = [n for n in result["nodes"] if n["id"] not in dropped]
+    result["links"] = [link for link in result.get("links", []) if link[0] not in gone]
+    loader["type"] = "LoadImage"
+    loader.setdefault("properties", {})["Node name for S&R"] = "LoadImage"
+    if loader.get("title") == "ST POC Load Image + Filename":
+        del loader["title"]
+    loader["outputs"] = [out for out in loader.get("outputs", []) if out not in added]
+    for node in result["nodes"]:
+        for item in node.get("inputs", []) or []:
+            if item.get("link") in gone:
+                item["link"] = None
+        for out in node.get("outputs", []) or []:
+            if out.get("links"):
+                out["links"] = [i for i in out["links"] if i not in gone] or None
+    return result
 
 
 def convert(workflow, hero=None, stem="", layout=None):

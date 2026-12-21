@@ -15,9 +15,10 @@ from unittest.mock import patch
 
 
 PACKAGE = Path(__file__).resolve().parents[1]
-ROOT = PACKAGE.parents[1]
+ROOT = PACKAGE.parents[2]
 sys.path.insert(0, str(PACKAGE))
-import convert  # noqa: E402
+sys.path.insert(0, str(PACKAGE.parent))
+import v2_workflows as convert  # noqa: E402
 from naming import DEFAULT_TEMPLATE, LAYOUT_CHOICES, build_prefix, parse_identity, trace_source  # noqa: E402
 
 PRIME = "POC/{name}/1_Alpha/1_Prime/{name}_{id}_Qwen_Image"
@@ -352,6 +353,29 @@ class ConvertTests(unittest.TestCase):
                 self.assertEqual(node, before[node["id"]])
         with self.assertRaisesRegex(convert.Skip, "already converted"):
             convert.convert(converted)
+
+    def test_revert_restores_the_standard_graph_and_keeps_edits(self):
+        original = self.static()
+        converted, _, _ = convert.convert(original, hero="Female")
+        convert.loader_node(converted)["widgets_values"][0] = "Models/petra_cole/petra_cole_image_1_944x1104.png"
+        reverted = convert.revert(converted)
+        self.assertEqual(reverted["links"], original["links"])
+        self.assertFalse(convert.is_v2(reverted))
+        expected = json.loads(json.dumps(original["nodes"]))
+        convert.loader_node({"nodes": expected})["widgets_values"][0] = "Models/petra_cole/petra_cole_image_1_944x1104.png"
+        self.assertEqual(reverted["nodes"], expected)
+        with self.assertRaisesRegex(convert.Skip, "not converted"):
+            convert.revert(original)
+
+    def test_sync_fields_follows_a_patched_prefix(self):
+        converted, _, _ = convert.convert(self.static(), hero="Female")
+        save = next(node for node in converted["nodes"] if node["type"] == "SaveImage")
+        save["widgets_values"][0] = "sovereign-females/female/1_Alpha/2_Bare/Female_Qwen_Alpha_2_Bare"
+        self.assertTrue(convert.sync_fields(converted, "Female"))
+        prefix = next(node for node in converted["nodes"] if node["type"] == "STPOCFilenamePrefix")
+        self.assertEqual(prefix["widgets_values"][4:7], ["sovereign-females", "1_Alpha/2_Bare", "Qwen_Alpha_2_Bare"])
+        self.assertEqual(prefix["widgets_values_named"]["stage"], "1_Alpha/2_Bare")
+        self.assertFalse(convert.sync_fields(converted, "Female"))
 
     def test_template_from_hand_made_and_explicit_hero_prefixes(self):
         sarazin, template, _ = convert.convert(self.static("sovereign-test/sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime"),

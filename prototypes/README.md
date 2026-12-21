@@ -13,7 +13,7 @@ directory, not repository scratch or the photo library.
 | Prototype | Purpose | Owning design and plan |
 | --- | --- | --- |
 | [art-workflow-sources](art-workflow-sources/README.md) | Trait-driven art and animation workflow sources: one shared definition per workflow, selected by character traits | [Art base sets design](../docs/design/art-base-sets.md), [art base sets plan](../docs/plans/2026-12-10-art-base-sets.md) |
-| [comfy-filename-naming](comfy-filename-naming/README.md) | Standalone image-loader and filename-prefix custom-node POC; no generator integration | User-authorized standalone experiment; no delivery-plan expansion |
+| [comfy-filename-naming](comfy-filename-naming/README.md) | Filename-naming custom node: reference and design history (code moved to `tools/workflows` on Dec 21, 2026) | Promoted to supported tooling under BS8c |
 
 A prototype becomes tooling only through its owning plan: move the proven
 logic into `tools/` as cohesive, tested modules, then retire the prototype.

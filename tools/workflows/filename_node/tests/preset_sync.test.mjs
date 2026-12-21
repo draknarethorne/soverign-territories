@@ -1,4 +1,4 @@
-// Run: node prototypes/comfy-filename-naming/tests/preset_sync.test.mjs (also run by test_naming.py when Node is available)
+// Run: node tools/workflows/filename_node/tests/preset_sync.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
 import { attachPresets, SAVED } from "../web/preset_sync.js";
 

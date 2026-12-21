@@ -2,7 +2,7 @@
 """Give each ComfyUI workspace its own input folder holding exactly the images its workflows load (preview unless --apply).
 
 Inputs are transient copies: the sources stay where they live (Sisters originals, Masters, rendered outputs). For each workspace this
-  1. lists every image its workflows load (LoadImage nodes, including inside subgraphs),
+  1. lists every image its workflows load (LoadImage or V2 loader nodes, including inside subgraphs and the _static mirror),
   2. finds each one by name in the source folders, in this order: Sisters (originals; the old name Models is still read), Masters, the old shared input folder, outputs,
   3. copies what is missing into <inputsRoot>/<Workspace>/ (created on --apply) and lists anything it cannot find.
 Nothing is moved or deleted, so the shared folder stays as a fallback until you retire it.
@@ -36,7 +36,7 @@ def referenced(wf):
 
     for n in nodes(wf):
         wv = n.get("widgets_values")
-        if n.get("type") == "LoadImage" and isinstance(wv, list) and wv and isinstance(wv[0], str):
+        if n.get("type") in ("LoadImage", cw.v2_workflows.LOADER) and isinstance(wv, list) and wv and isinstance(wv[0], str):
             names.add(wv[0])
     return names
 
@@ -69,8 +69,8 @@ def main():
         if not cw.install_exists(cfg, ws, None):
             continue
         need = set()
-        workflows = [*cw.install_files(cfg, ws).values(),
-                     *cw.custom_workflows.files(cw.install_dir(cfg, ws)).values()]
+        workflows = [p for _, p in cw.workspace_workflows(cfg, ws)] + \
+            [*cw.custom_workflows.files(cw.install_dir(cfg, ws)).values()]
         for p in workflows:
             try:
                 need |= referenced(cw.read_wf(p))

@@ -27,6 +27,11 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
+%PY% -m unittest discover -s tools\workflows\filename_node\tests
+if errorlevel 1 (
+  call "%~dp0_end.cmd" 1
+  exit /b 1
+)
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1

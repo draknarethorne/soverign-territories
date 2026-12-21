@@ -73,6 +73,14 @@ repos:
         files: ^tools/workflows/
         stages: [manual]
 
+      - id: filename-node-tests
+        name: Filename-naming custom node and V2 conversion tests
+        entry: python -m unittest discover -s tools/workflows/filename_node/tests
+        language: python
+        pass_filenames: false
+        files: ^tools/workflows/(filename_node/|v2_workflows\.py)
+        stages: [manual]
+
       - id: generator-tests
         name: Generator tests (piece extends)
         entry: python -m unittest tools.generators.test_gen_prompt_extends tools.generators.test_deluxe_reference tools.generators.test_source_naming

@@ -1,6 +1,14 @@
 # ComfyUI filename-naming prototype
 
-A standalone custom-node POC, not repository tooling or generator integration.
+> **Moved to tooling (December 21, 2026).** The node package now lives in
+> [tools/workflows/filename_node](../../tools/workflows/filename_node) and the
+> converter in [v2_workflows.py](../../tools/workflows/v2_workflows.py).
+> Deploy installs it through `bin\comfy-nodes.cmd` and converts `"v2"`
+> workspaces (see the [workflow runbook](../../workflows/README.md#v2-workspaces-and-the-_static-mirror)).
+> This page remains the node reference and history; its links to the code
+> point at the new location.
+
+Originally a standalone custom-node POC.
 The matching workflow is
 [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json).
 It is based on the existing Qwen image-edit graph, not text-to-image; model,
@@ -9,18 +17,19 @@ prompt, sampler and resize settings are preserved from
 
 ## Install in a test workspace
 
-No installation or rendering is performed by this repository prototype.
+`bin\comfy-nodes.cmd -w "WS"` previews and `--apply` performs steps 2 and 3
+(backing up changed files); the manual steps remain for other installs.
 
 1. Stop the selected test ComfyUI installation.
 2. Create `ComfyUI\custom_nodes\st_filename_naming_poc` inside that installation.
-3. Copy [__init__.py](__init__.py), [naming.py](naming.py) and the [web](web)
+3. Copy [**init**.py](../../tools/workflows/filename_node/**init**.py), [naming.py](../../tools/workflows/filename_node/naming.py) and the [web](../../tools/workflows/filename_node/web)
    folder into that folder. Keep them together; no extra packages are
    required beyond ComfyUI.
 4. Restart that installation and open
    [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json).
-5. Select your own image in __ST POC Load Image + Filename__. The inherited
+5. Select your own image in **ST POC Load Image + Filename**. The inherited
    template image is only a placeholder, not a supplied test asset.
-6. Choose a layout (or Custom) in __ST POC Filename Prefix__ and fill its
+6. Choose a layout (or Custom) in **ST POC Filename Prefix** and fill its
    `group`, `stage` and `label` fields if the layout uses them. Converted
    workflows fill them already. When ready, manually queue
    one image in the test installation and inspect its normal output directory.
@@ -30,18 +39,18 @@ while that installation is stopped. Existing outputs are not removed.
 
 ## Nodes and controls
 
-- __ST POC Load Image + Filename__ subclasses core `LoadImage`, retaining its
+- **ST POC Load Image + Filename** subclasses core `LoadImage`, retaining its
   dropdown/upload, pixel/mask loading, validation and file-change caching.
   Its `filename` output is the original the image came from: for a generated
   PNG it follows the workflow data ComfyUI saved inside each output back to
   the first loaded image (up to eight steps; it stops at a graph with several
   loaders). Its `selected` output is the raw selection, including any
   ComfyUI annotation such as `[output]`.
-- __ST POC Filename Prefix__ parses the filename and supplies a `STRING` to
+- **ST POC Filename Prefix** parses the filename and supplies a `STRING` to
   standard `SaveImage.filename_prefix`. It also exposes the parsed person
   name, ID, status, character and category. The connected string controls
   saving, not the saver text widget.
-- Standard __SaveImage__ retains its own counter and PNG metadata handling.
+- Standard **SaveImage** retains its own counter and PNG metadata handling.
 
 Prefix tokens:
 
@@ -62,7 +71,7 @@ Prefix tokens:
 | Person folder | `{group}/{character}/{name}/{stage}/{label}_{id}` |
 
 Picking a preset copies its pattern into the `custom_template` box, so you
-can see exactly what it uses (a small front-end script in [web](web)).
+can see exactly what it uses (a small front-end script in [web](../../tools/workflows/filename_node/web)).
 Editing the box then switches the layout to Custom and keeps the edit.
 Picking Custom from the list brings back the template typed before the
 first preset was chosen (kept in the node's properties). A workflow saved
@@ -71,9 +80,9 @@ uses the preset's pattern for a preset layout, so the box is only a view
 until it is edited.
 
 The V2 template and converted workflows also wire `filename_prefix` into
-the core __Preview as Text__ node (titled "Resolved filename prefix"). After
+the core **Preview as Text** node (titled "Resolved filename prefix"). After
 a run it shows the actual prefix, with the character, person and ID filled
-in. In an older converted workflow, add __Preview as Text__ and connect
+in. In an older converted workflow, add **Preview as Text** and connect
 `filename_prefix` to it by hand.
 
 No date placeholder
@@ -106,7 +115,7 @@ set to `Sarazin` it keeps `petra_cole` and the photo ID.
   `alpha_male` are not treated as person identities.
 - Missing names use editable `fallback_name` (default `Unknown`).
 - Missing IDs use editable `fallback_id`, or `file-` plus twelve hex characters
-  of a filename SHA-256. This is a stable filename-derived label, __not__
+  of a filename SHA-256. This is a stable filename-derived label, **not**
   a catalog photo ID, content hash or guaranteed globally unique identifier.
 - Generated Qwen and FireRed outputs use `_Qwen_` or `_FireRed_`
   (case-insensitive) to mark the end of
@@ -140,7 +149,7 @@ counter. Run Background first, then load its saved PNG into Prime to try the
 round trip. The loader reads the workflow data ComfyUI already saves in each
 PNG; nothing new is written into images.
 
-The current layouts separate source images but do __not__ automatically
+The current layouts separate source images but do **not** automatically
 separate renamed/copied workflows. Workflow filename and workspace-relative
 path discovery, rename/move tracking, and layouts incorporating that context
 are follow-up experiments, not implemented metadata. A future version should
@@ -158,7 +167,7 @@ Everything the trials needed is in the repository:
 
 | Piece | Repository source | Where it goes |
 | --- | --- | --- |
-| Node package | [__init__.py](__init__.py), [naming.py](naming.py) and [web](web) | `ComfyUI\custom_nodes\st_filename_naming_poc` in each install that uses it (Drakness, Sovereign Females, Sovereign Test and Sovereign Males; synced to this source Dec 21, 2026) |
+| Node package | [**init**.py](../../tools/workflows/filename_node/**init**.py), [naming.py](../../tools/workflows/filename_node/naming.py) and [web](../../tools/workflows/filename_node/web) | `ComfyUI\custom_nodes\st_filename_naming_poc` in each install that uses it (Drakness, Sovereign Females, Sovereign Test and Sovereign Males; synced to this source Dec 21, 2026) |
 | POC template | [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json) | Workspace root via a template deploy |
 | Sovereign Females pilot | [zz_Workflows](<../../workflows/_custom/Sovereign Females/zz_Workflows>) | `zz_Workflows` in that workspace |
 
@@ -172,12 +181,12 @@ Everything the trials needed is in the repository:
    ```
 
    Rerun each without `--dry-run` after checking the preview.
-3. Start the install and confirm both __ST POC__ nodes appear.
+3. Start the install and confirm both **ST POC** nodes appear.
 
 The first pilot copies were made by hand from the generated `Female` Qwen
-workflows; the current set is produced by [convert.py](convert.py) below. The
-core loader is replaced by __ST POC Load Image + Filename__,
-and a Custom __ST POC Filename Prefix__ node is linked to `SaveImage`. The
+workflows; the current set is produced by [v2_workflows.py](../../tools/workflows/v2_workflows.py) below. The
+core loader is replaced by **ST POC Load Image + Filename**,
+and a Custom **ST POC Filename Prefix** node is linked to `SaveImage`. The
 December 15 copies use templates such as
 `sovereign-females/{name}/1_Alpha/1_Prime/{name}_Qwen_Alpha_1_Prime_{id}`;
 conversions after December 21 use the default template with `group`, `stage`
@@ -189,12 +198,12 @@ generated set until they are regenerated.
 
 ## Converting existing workflows
 
-[convert.py](convert.py) makes the same change automatically. It previews by
+[v2_workflows.py](../../tools/workflows/v2_workflows.py) makes the same change automatically. It previews by
 default and writes only with `--apply`:
 
 ```text
-python -B prototypes\comfy-filename-naming\convert.py copy SRC DEST [--match GLOB] [--hero NAME] [--verbose]
-python -B prototypes\comfy-filename-naming\convert.py inplace ROOT --backup-dir DIR [--match GLOB] [--hero NAME] [--verbose]
+python -B tools\workflows\v2_workflows.py copy SRC DEST [--match GLOB] [--hero NAME] [--verbose]
+python -B tools\workflows\v2_workflows.py inplace ROOT --backup-dir DIR [--match GLOB] [--hero NAME] [--verbose]
 ```
 
 - Only graphs with exactly one top-level `LoadImage` and one `SaveImage`
@@ -209,7 +218,7 @@ python -B prototypes\comfy-filename-naming\convert.py inplace ROOT --backup-dir 
   the earlier rule: the hero replaced by `{name}` (or `{name}/` and `{name}_`
   added in front), plus `_{id}`. A `%date%`-style prefix gets a warning,
   because linked prefixes are not expanded by the frontend.
-- A __Preview as Text__ node is added below the prefix node, linked to
+- A **Preview as Text** node is added below the prefix node, linked to
   `filename_prefix`.
 - Loader, SaveImage, prefix and preview nodes take the positions and sizes arranged in
   [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json)
@@ -241,16 +250,15 @@ node package. Refresh the ComfyUI workflow list to see new copies.
 Run the independent tests from the repository root:
 
 ```text
-python -B -m unittest discover -s prototypes\comfy-filename-naming\tests -v
+python -B -m unittest discover -s tools\workflows\filename_node\tests -v
 ```
 
 Tests cover parsing, folder category and character, presets and workflow
 fields, saved-prompt tracing, independent fallbacks, custom layouts, invalid
 paths, core-loader delegation, template wiring/settings preservation and
 converter fields, placement, wiring, skips, backups and repeat safety.
-[preset_sync.test.mjs](tests/preset_sync.test.mjs) covers the preset box
+[preset_sync.test.mjs](../../tools/workflows/filename_node/tests/preset_sync.test.mjs) covers the preset box
 logic with plain Node.js (run by the suite when `node` is installed); the
 script's behavior in the ComfyUI frontend itself is checked by hand. They mock
 ComfyUI's loader and do not establish installed upload behavior, rendering,
-frontend compatibility or actual saved outputs. The prototype tests are not
-part of normal repository tooling or CI.
+frontend compatibility or actual saved outputs. The tests run in `bin\validate.cmd`.

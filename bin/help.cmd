@@ -210,6 +210,8 @@ echo    likeness.cmd scan ^| audit-core ^| calibrate ^| compare ^| like ^| index
 echo                                    old-engine library commands ^(folder, clean, seed, crop, junk, review, retire, retire-empty, undo...^) are retired: use retire-empty.cmd after a SIMPLE rebase
 echo    likeness.cmd policy                 show the validated draft shared likeness thresholds
 echo    sync-inputs.cmd   copy the images deployed workflows load into each workspace's input folder (preview; --apply copies)
+echo    comfy-nodes.cmd [-w "WS"] [--apply]  install or update the filename-naming custom node ^(default: workspaces with "v2": true^); preview unless --apply; restart ComfyUI after
+echo                                    "v2" workspaces get V2 workflows at the root; "static" adds the standard-node _static mirror ^(never pulled^)  ^(workflows\README.md^)
 echo    prune-backups.cmd [-w "WS"] [--keep-days N]  delete workspace-local workflow backup runs older than N days (default 7), keeping each newest run (preview; --apply deletes)
 echo.
 echo  ART DATA

@@ -32,7 +32,10 @@ Commands
                                        --force also replaces generated repo copies.
   deploy  ... --include KINDS          also restore custom workflows or include staged scenes; custom workspace edits are never overwritten.
   inputs  set|reset|photos             the input image each hero's workflows read
+  nodes   [-w WORKSPACE]               install or update the filename-naming custom node (default: workspaces with "v2": true)
 
+"v2" workspaces get their root workflows converted to the filename-naming nodes (v2_workflows.py); "static" ones also get _static/, a
+deploy-managed standard-node mirror of the root that pull never touches (workflows/README.md).
 targets:  (none) = home   |   -w <Workspace> (repeatable; must be home for the set or accept it)
 filters:  --hero H  --group G  --stage S  --match TEXT   (stage may be a prompt folder or the studio|scene class)
           deploy needs at least one filter, or --all.
@@ -69,6 +72,7 @@ sys.path.insert(0, str(ROOT / "tools" / "art"))
 import temporary_storage  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import custom_workflows  # noqa: E402
+import v2_workflows  # noqa: E402  (filename-naming conversion for "v2" workspaces)
 WF = ROOT / "workflows"
 PROMPTS = ROOT / "prompts"
 SOURCES = ROOT  # the root holding data/art/_sets and data/animation/_sets; prompt_index names every workflow from it
@@ -519,6 +523,75 @@ def is_hand_made(cfg, ws, path, root=None):
     return custom_workflows.is_custom(rel)
 
 
+# ---------- V2 (filename-naming) workspaces ----------
+STATIC_DIR = "_static"  # generated standard-node mirror of the root in "static" workspaces; deploy-managed, never pulled
+NODE_PACKAGE = "st_filename_naming_poc"  # installed folder name; saved workflows reference its STPOC* node types
+NODE_SOURCE = pathlib.Path(__file__).resolve().parent / "filename_node"
+NODE_FILES = ("__init__.py", "naming.py", "web/presets.js", "web/preset_sync.js")
+
+
+def workspace_flag(cfg, ws, key):
+    value = cfg["workspaces"][ws].get(key, False)
+    if not isinstance(value, bool):
+        raise ValueError(f"workspaces.{ws}.{key} must be true or false")
+    return value
+
+
+def comfy_dir(cfg, ws, root=None):
+    install_root = (
+        _configured_absolute_path(os.fspath(root), "install root override")
+        if root is not None else installs_root(cfg)
+    )
+    return install_root / ws / "ComfyUI"
+
+
+def node_changes(cfg, ws, root=None):
+    """[(relative file, 'new'|'update')] that would bring the workspace's filename node in line with the repository."""
+    target = comfy_dir(cfg, ws, root) / "custom_nodes" / NODE_PACKAGE
+    out = []
+    for rel in NODE_FILES:
+        installed = target / rel
+        if not installed.is_file():
+            out.append((rel, "new"))
+        elif installed.read_bytes() != (NODE_SOURCE / rel).read_bytes():
+            out.append((rel, "update"))
+    return out
+
+
+def as_format(wf, v2, hero):
+    """The workflow in the workspace's root format: converted for v2 (when eligible), standard otherwise. Returns (workflow, changed)."""
+    try:
+        if v2 and not v2_workflows.is_v2(wf):
+            converted, _, _ = v2_workflows.convert(wf, hero=hero, layout=v2_layout())
+            return converted, True
+        if not v2 and v2_workflows.is_v2(wf):
+            return v2_workflows.revert(wf), True
+    except v2_workflows.Skip:
+        pass
+    return wf, False
+
+
+def standard_form(wf):
+    """A standard-node copy for the _static mirror."""
+    return as_format(wf, False, "")[0]
+
+
+@functools.lru_cache(maxsize=1)
+def v2_layout():
+    path = v2_workflows.LAYOUT_TEMPLATE
+    return v2_workflows.placement(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else None
+
+
+def refresh_values(wf, source, cfg, hero):
+    """Deploy's in-place update of an existing workflow: prompts, prefix, size, seed and denoise; the V2 prefix fields follow the prefix."""
+    patch_wf(wf, *get_values(source))
+    align_size(wf, cfg)
+    randomize_seed(wf)
+    carry_denoise(wf, source)
+    v2_workflows.sync_fields(wf, hero)
+    return wf
+
+
 def empty_dirs(d, ignore=()):
     """Empty folders, deepest first; custom, hidden and reserved directories are protected."""
     ignore = set(ignore)
@@ -811,6 +884,18 @@ def install_duplicate_paths(cfg, ws, root=None):
     return duplicate_paths(iter_install_files(cfg, ws, root))
 
 
+def workspace_workflows(cfg, ws, root=None):
+    """(name, path) for the indexed workspace workflows, then their _static mirror copies (which share names with the root)."""
+    yield from install_files(cfg, ws, root).items()
+    yield from static_files(install_dir(cfg, ws, root) / STATIC_DIR).items()
+
+
+def backup_name(cfg, ws, p, root=None):
+    """Backup-relative name of a workspace workflow: its file name, kept apart for a _static copy."""
+    rel = p.relative_to(install_dir(cfg, ws, root))
+    return f"{STATIC_DIR}/{p.name}" if rel.parts[0] == STATIC_DIR else p.name
+
+
 def install_files(cfg, ws, root=None):
     """{name: path} for the workflows saved in a workspace (found by file name, whatever folder they sit in)."""
     out = {}
@@ -1036,7 +1121,7 @@ def align_size(wf, cfg):
 
 
 def input_image(wf):
-    n = node_of(wf, "LoadImage")
+    n = v2_workflows.loader_node(wf)
     return n["widgets_values"][0] if n else None
 
 
@@ -1455,6 +1540,15 @@ def cmd_status(args):
         counts = ", ".join(f"{len(rows[k])} {k}" for k in kinds
                            if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
         print(f"{ws} [{info['status']}]: {counts}")
+        v2, static = workspace_flag(cfg, ws, "v2"), workspace_flag(cfg, ws, "static")
+        mirror = static_files(workflow_root / STATIC_DIR)
+        if v2 or static or mirror:
+            root_names = {n for n in inst if not is_hand_made(cfg, ws, inst[n], args.root)}
+            print(f"  {'v2' if v2 else 'standard'} root; _static mirror: {len(mirror)} file(s), "
+                  f"{len(root_names - set(mirror)) if static else 0} root workflow(s) without a twin"
+                  + ("" if static else " (static is off; deploy removes the mirror)" if mirror else "")
+                  + (f"; filename node needs {len(node_changes(cfg, ws, args.root))} file(s): comfy-nodes.cmd"
+                     if v2 and node_changes(cfg, ws, args.root) else ""))
         hints = {
             "stale": "deploy", "missing": "deploy",
             "install-only": "save under zz_ and pull to keep; deploy may retire obsolete generated names",
@@ -1744,6 +1838,93 @@ def prune_left_behind(d, sources, destinations, apply, everything):
     return out
 
 
+def static_files(sd):
+    """{name: path} of the generated mirror; zz_, hidden and reserved folders inside it are left alone."""
+    out = {}
+    if sd.is_dir():
+        for p in sorted(sd.rglob("*.json")):
+            rel = p.relative_to(sd)
+            if not any(part.casefold().startswith("zz_") or part.startswith((".", "_")) for part in rel.parts):
+                out.setdefault(p.name, p)
+    return out
+
+
+def sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, backup_before_change):
+    """Keep <workspace>/_static as a standard-node twin of the deployed root: same relative paths, kept inputs and edits, repo values.
+    Within the deploy filters it creates, moves and refreshes copies and removes those whose root workflow is gone (or every copy when
+    "static" is off). Seeds (pre-conversion root workflows) start a missing copy; otherwise the root file or the repo file does."""
+    sd = dest / STATIC_DIR
+    tally = collections.Counter()
+    existing = static_files(sd)
+    groups = hero_groups()
+    refresh = not getattr(args, "new_only", False)
+
+    def scoped(name):
+        if name in repo:
+            g, h, _ = repo[name]
+            return in_scope(args, name, g, h)
+        h = hero_of(name)
+        return bool(h) and in_scope(args, name, groups[h], h)
+
+    def show(path):
+        return f"{ws}/{path.relative_to(dest).as_posix()}"
+
+    wanted = {name: sd / rp.relative_to(dest) for name, rp in root_paths.items()} if static else {}
+    for name, p in sorted(existing.items()):
+        if name in wanted or not scoped(name) or (static and name in final):
+            continue
+        print(f"  static   remove {show(p)}  ({'its root workflow is gone' if static else 'static is off'}; backed up first)")
+        if not args.dry_run:
+            backup_before_change(p, by_folder=True)
+            p.unlink()
+        tally["static removed"] += 1
+    for name, target in sorted(wanted.items()):
+        g, h, src = repo[name]
+        source = read_wf(src)
+        p = existing.get(name)
+        if p is None:
+            print(f"  static   new    {show(target)}")
+            if not args.dry_run:
+                if args.overwrite:
+                    wf = standard_form(source)
+                else:
+                    root = root_paths[name]
+                    base = seeds.get(name) or (standard_form(read_wf(root)) if root.is_file() else None)
+                    wf = refresh_values(base, source, cfg, h) if base is not None else standard_form(source)
+                write_wf(target, wf)
+            tally["static new"] += 1
+            continue
+        if p != target:
+            if target.exists() and not same_place(p, target):
+                print(f"  SKIP     {show(p)}: another copy already sits at {show(target)} (remove one yourself)")
+                tally["static skipped"] += 1
+                continue
+            print(f"  static   move   {show(p)} -> {show(target)}")
+            if not args.dry_run:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(p), str(target))
+            tally["static moved"] += 1
+            if not args.dry_run:
+                p = target
+        if not refresh:
+            continue
+        current = read_wf(p)
+        wf = standard_form(source) if args.overwrite else refresh_values(standard_form(json.loads(json.dumps(current))), source, cfg, h)
+        if wf == current:
+            tally["static aligned"] += 1
+            continue
+        print(f"  static   update {show(target)}")
+        if not args.dry_run:
+            backup_before_change(p, by_folder=True)
+            write_wf(p, wf)
+        tally["static updated"] += 1
+    if not args.dry_run and sd.is_dir():
+        prune_empty_dirs(sd, True)
+        if not static and not any(sd.iterdir()):
+            sd.rmdir()
+    return tally
+
+
 def cmd_deploy(args):
     cfg = load_cfg()
     repo = repo_files(cfg)
@@ -1757,6 +1938,11 @@ def cmd_deploy(args):
     )
     targets = pick_targets(cfg, args, "home")
     changes = 0
+    if not args.templates:
+        for ws in targets:
+            if (workspace_ready(cfg, ws, args.root)[0] and workspace_flag(cfg, ws, "v2")
+                    and node_changes(cfg, ws, args.root) and not args.dry_run):
+                sys.exit(f'{ws}: "v2" is on but its filename node is not current; run `nodes -w "{ws}" --apply` first.')
     if args.workspace and not args.templates and not whole:
         for ws in targets:
             refused = refused_groups(cfg, ws, args.hero, args.group, route_stage(args))
@@ -1769,11 +1955,18 @@ def cmd_deploy(args):
         dest = install_dir(cfg, ws, args.root)
         local_backup = workspace_backup_root(cfg, ws, args.root) if workspace_backups else None
         local_run_started = False
+        backed_up = set()
+        v2, static = workspace_flag(cfg, ws, "v2"), workspace_flag(cfg, ws, "static")
+        if v2 and not args.templates and node_changes(cfg, ws, args.root):
+            print(f'  NOTE     the filename node is not current here; run `nodes -w "{ws}" --apply` before applying')
         if local_backup is not None:
             print(f"  workspace backups: {local_backup / stamp} (created only for updates)")
 
         def backup_before_change(path, by_folder=False):
             nonlocal local_run_started
+            if path in backed_up:
+                return  # the first copy this run holds the state before any change
+            backed_up.add(path)
             if local_backup is None:
                 backup(cfg, stamp, ws, path.relative_to(dest).as_posix() if by_folder else path.name, path)
             else:
@@ -1783,6 +1976,7 @@ def cmd_deploy(args):
                 workspace_backup(cfg, stamp, local_backup, dest, path)
 
         tally = collections.Counter()
+        moves, removals = [], []
         if not args.templates:
             moves, removals, kept = reconcile(cfg, ws, args, repo, whole)
             for p, want in moves:
@@ -1828,6 +2022,8 @@ def cmd_deploy(args):
             changes += tt["new"] + tt["updated"]
             if args.templates:
                 continue
+        root_paths, seeds = {}, {}
+        moved_to = {want.name: want for _, want in moves}
         for name, (g, h, p) in selected(cfg, ws, args, repo, home_only=whole).items():
             replace = args.overwrite
             if name not in inst and getattr(args, "existing", False):
@@ -1839,19 +2035,30 @@ def cmd_deploy(args):
                 print(f"  KEEP     {ws}/{name} is custom (zz_ folder); deploy never changes it")
                 tally["hand-made kept"] += 1
                 continue
+            root_paths[name] = moved_to.get(name) or inst.get(name) or dest / workspace_subdir(ws, name) / name
             if name in inst and getattr(args, "new_only", False):
                 tally["kept"] += 1
                 continue
-            if workspace_backups and name in inst and replace and p.read_bytes() == inst[name].read_bytes():
+            if workspace_backups and name in inst and replace and not v2 and p.read_bytes() == inst[name].read_bytes():
                 tally["aligned"] += 1
                 continue
             if name not in inst:
                 print(f"  new      {ws}/{name}")
                 if not args.dry_run:
-                    wf = read_wf(p)
+                    wf = as_format(read_wf(p), v2, h)[0]
                     write_wf(dest / workspace_subdir(ws, name) / name, wf)
                 tally["new"] += 1
                 continue
+            current = read_wf(inst[name])
+            formatted, reformatted = as_format(current, v2, h)
+            if reformatted:
+                print(f"  {'v2' if v2 else 'standard':<8} {ws}/{name}  (converted; input and edits kept)")
+                if static:
+                    seeds[name] = standard_form(current)
+                if not args.dry_run:
+                    backup_before_change(inst[name])
+                    write_wf(inst[name], formatted)
+                tally["converted to V2" if v2 else "restored to standard"] += 1
             state = classify(p, inst[name])
             if state == "aligned" and not replace:
                 probe = read_wf(inst[name])
@@ -1877,21 +2084,19 @@ def cmd_deploy(args):
             if not args.dry_run:
                 backup_before_change(inst[name])
                 if replace:
-                    write_wf(inst[name], read_wf(p))
+                    write_wf(inst[name], as_format(read_wf(p), v2, h)[0])
                 else:
-                    wf = read_wf(inst[name])
-                    source = read_wf(p)
-                    patch_wf(wf, *get_values(source))
-                    align_size(wf, cfg)
-                    randomize_seed(wf)
-                    carry_denoise(wf, source)
-                    write_wf(inst[name], wf)
+                    write_wf(inst[name], refresh_values(read_wf(inst[name]), read_wf(p), cfg, h))
             tally["updated"] += 1
+        if not args.templates and (static or (dest / STATIC_DIR).is_dir()):
+            final = (set(inst) | set(root_paths)) - {p.name for p, _ in removals}
+            tally.update(sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, backup_before_change))
         if whole or args.custom:
             tally.update(custom_workflows.deploy(
                 ws, dest, custom_store(ws), custom_filter(args), args.dry_run, write_custom))
         print(f"{ws}: " + ", ".join(f"{v} {k}" for k, v in tally.items()) + (" (dry run)" if args.dry_run else ""))
-        changes += sum(tally[k] for k in ("moved", "removed", "new", "updated"))
+        changes += sum(tally[k] for k in ("moved", "removed", "new", "updated", "converted to V2", "restored to standard",
+                                          "static new", "static updated", "static moved", "static removed"))
     if not args.dry_run:
         print(f"deploy changes: {changes}")  # refresh reads this to skip post-checks of scopes deploy left untouched
     print("Restart the ComfyUI workspace (or reload the workflow list) to see changes.")
@@ -2085,7 +2290,7 @@ def reset_inputs(cfg, args, workspaces=None, include_repo=True):
         flow = flows.get(name[:-5] if name.endswith(".json") else name)
         want = flow_photo(cfg, flow, hero) if flow else default_input(cfg, hero, stage, family, bare_heroes)
         wf = read_wf(p)
-        ln = node_of(wf, "LoadImage") if isinstance(wf, dict) else None
+        ln = v2_workflows.loader_node(wf) if isinstance(wf, dict) else None
         if not want or not ln:
             return
         if ws and not PLACEHOLDER_WORKFLOW_INPUT.search(want):
@@ -2096,7 +2301,7 @@ def reset_inputs(cfg, args, workspaces=None, include_repo=True):
         if args.dry_run:
             return
         if ws:
-            backup(cfg, stamp, ws, p.name, p)
+            backup(cfg, stamp, ws, backup_name(cfg, ws, p, args.root), p)
         ln["widgets_values"][0] = want
         if isinstance(ln.get("widgets_values_named"), dict) and "image" in ln["widgets_values_named"]:
             ln["widgets_values_named"]["image"] = want
@@ -2108,7 +2313,7 @@ def reset_inputs(cfg, args, workspaces=None, include_repo=True):
     for ws in workspaces if workspaces is not None else list(cfg["workspaces"]):
         if not workspace_ready(cfg, ws, args.root)[0]:
             continue
-        for name, p in install_files(cfg, ws, args.root).items():
+        for name, p in workspace_workflows(cfg, ws, args.root):
             if name in repo and not is_hand_made(cfg, ws, p, args.root):
                 retarget(p, name, ws)
     for ws, names in needs.items():
@@ -2442,7 +2647,7 @@ def repoint_photos(cfg, renames, dry_run, root=None):
 
     def retarget(p, ws):
         wf = read_wf(p)
-        ln = node_of(wf, "LoadImage") if isinstance(wf, dict) else None
+        ln = v2_workflows.loader_node(wf) if isinstance(wf, dict) else None
         if not ln:
             return
         for h, (old, newp) in renames.items():
@@ -2450,7 +2655,7 @@ def repoint_photos(cfg, renames, dry_run, root=None):
                 touched[ws or "repo"] += 1
                 if not dry_run:
                     if ws:
-                        backup(cfg, stamp, ws, p.name, p)
+                        backup(cfg, stamp, ws, backup_name(cfg, ws, p, root), p)
                     ln["widgets_values"][0] = newp.name
                     if isinstance(ln.get("widgets_values_named"), dict) and "image" in ln["widgets_values_named"]:
                         ln["widgets_values_named"]["image"] = newp.name
@@ -2468,7 +2673,7 @@ def repoint_photos(cfg, renames, dry_run, root=None):
     for ws in list(cfg["workspaces"]):
         if not workspace_ready(cfg, ws, root)[0]:
             continue
-        for name, p in install_files(cfg, ws, root).items():
+        for name, p in workspace_workflows(cfg, ws, root):
             if name in repo and repo[name][1] in renames and not is_hand_made(cfg, ws, p, root):
                 retarget(p, ws)
     if not dry_run:
@@ -2497,7 +2702,46 @@ def subgraph_nodes(wf):
         yield from sg.get("nodes", [])
 
 
-WRITES = ("deploy", "pull", "make", "inputs")
+def cmd_nodes(args):
+    """Install or update the filename-naming custom node in ComfyUI/custom_nodes; changed files are backed up first."""
+    cfg = load_cfg()
+    targets = args.workspace or [ws for ws in cfg["workspaces"] if workspace_flag(cfg, ws, "v2")]
+    if args.workspace:
+        bad = [n for n in args.workspace if n not in cfg["workspaces"]]
+        if bad:
+            sys.exit(f"Unknown workspace(s): {bad}. Known: {list(cfg['workspaces'])}")
+    if not targets:
+        print('No workspace has "v2": true in workflows/workspaces.json; name one with -w.')
+        return
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    for ws in targets:
+        comfy = comfy_dir(cfg, ws, args.root)
+        if not (comfy / "custom_nodes").is_dir():
+            print(f"{ws}: SKIP no ComfyUI/custom_nodes folder at {comfy}")
+            continue
+        changes = node_changes(cfg, ws, args.root)
+        if not changes:
+            print(f"{ws}: filename node current")
+            continue
+        target = comfy / "custom_nodes" / NODE_PACKAGE
+        started = False
+        for rel, kind in changes:
+            print(f"  {kind:<8} {ws}/custom_nodes/{NODE_PACKAGE}/{rel}")
+            if args.dry_run:
+                continue
+            path = target / rel
+            if kind == "update":
+                root = workspace_backup_root(cfg, ws, args.root)
+                if not started:
+                    (root / stamp).mkdir(parents=True, exist_ok=False)
+                    started = True
+                workspace_backup(cfg, stamp, root, comfy, path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(NODE_SOURCE / rel, path)
+        print(f"{ws}: {len(changes)} node file(s) " + ("to install (dry run)" if args.dry_run else "installed; restart ComfyUI and hard-refresh the browser"))
+
+
+WRITES = ("deploy", "pull", "make", "inputs", "nodes")
 INCLUDE_KINDS = ("custom", "staged")
 DEPLOY_MODES = {"overwrite": "overwrite", "existing": "existing", "new_only": "new"}
 
@@ -2589,12 +2833,16 @@ def main(argv=None):
     s.add_argument("--photo", help="with --set: original photo file name")
     s.add_argument("--flow", help="with --set --photo: the configured alternate flow this photo belongs to")
     sub.choices["inputs"].set_defaults(reset=False, set=None, photos=False)
+    s = sub.add_parser("nodes", help='install or update the filename-naming custom node (default: workspaces with "v2": true)')
+    common(s, True)
+    s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
     args = ap.parse_args(argv)
     previewed = normalise(args)
     global _run_memo
     _run_memo = {}
     try:
-        {"status": cmd_status, "deploy": cmd_deploy, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs}[args.cmd](args)
+        {"status": cmd_status, "deploy": cmd_deploy, "pull": cmd_pull, "make": cmd_make, "inputs": cmd_inputs,
+         "nodes": cmd_nodes}[args.cmd](args)
     finally:
         _run_memo = None
     if previewed:

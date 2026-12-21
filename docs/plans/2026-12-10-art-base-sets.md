@@ -1259,6 +1259,34 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
   name; Sovereign Females as the general-purpose workspace) is recorded in
   the prototype's
   [design notes](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md#december-21-models-trial-and-the-runtime-path-direction).
+  - Dec 21, user-activated: dual-output adoption, one workspace at a time,
+    starting with Sovereign Test
+    ([design](../design/art-base-sets.md#dual-output-workspaces-v2-at-the-root-static-back-door-december-21)).
+    The user chose: deploy derives V2 from the standard-node repository
+    workflows; the back door is a generated `_static\` mirror; `pull` skips
+    it; Sovereign Test `zz_V2` is retired after the swap.
+    - [x] BS8c1 Promote the node package and converter from `prototypes/`
+      into `tools/workflows/`, with tests in the validation suite.
+    - [x] BS8c2 Deploy: `v2` and `static` workspace switches, root
+      conversion and reversal, the `_static` mirror and its removal, and the
+      node-installed check.
+    - [x] BS8c3 Input tools and `sync_inputs` accept the filename loader and
+      cover `_static`; status reports the back door.
+    - [x] BS8c4 A supported node-sync command (preview, backups, help):
+      `bin\comfy-nodes.cmd`. Sovereign Test has `v2` and `static` on; its
+      deploy preview (Dec 21) shows 2,130 conversions and 2,510 `_static` twins.
+    - [ ] BS8c5 Sovereign Test pilot: preview, apply, verify, retire
+      `zz_V2`; then the user tests in ComfyUI.
+    - [ ] BS8c6 Later, one workspace at a time, then the user's sunset of
+      `_static`.
+    - [ ] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the
+      original experiment) in every workspace, its `workflows\_custom`
+      mirror and related backups. Then review every other `zz_` folder with
+      the user one at a time, `zz_Candidates` included (outputs can now be
+      loaded directly), keeping only the historical items the user still
+      needs.
+    - Afterwards, a new prototype phase adds runtime features to the custom
+      nodes to replace more generated workflows (BS8a/BS8b).
 - [ ] **P3 either** BS8d Later and optional: add only the source ID to
   assigned-character workspaces, once the identity record exists
   ([AT14](2026-12-10-art-open-topics.md)).
