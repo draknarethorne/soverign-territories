@@ -6,8 +6,8 @@ The command line is for one-off folders:
 copy    SRC DEST          write converted copies of SRC's workflows under DEST, same relative paths
 inplace ROOT --backup-dir convert ROOT's workflows in place after backing each one up
 
-Only graphs with exactly one top-level LoadImage and one SaveImage are converted. The
-SaveImage prefix becomes a {name}/{id} template; everything else in the graph is unchanged.
+Only graphs with exactly one top-level LoadImage and one SaveImage or SaveVideo are converted.
+The saver's prefix becomes a template; everything else in the graph is unchanged.
 """
 
 import argparse
@@ -26,6 +26,7 @@ PREVIEW = "PreviewAny"  # core "Preview as Text": shows the resolved prefix afte
 TEMPLATE_FILE = re.compile(r"^ST\d+_.*\.json$", re.IGNORECASE)
 LAYOUT_TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json"
 WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character")
+SAVERS = ("SaveImage", "SaveVideo")
 DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"  # same as filename_node/naming.py
 GENERIC_HEROES = {"female", "male"}
 
@@ -78,6 +79,11 @@ def top(workflow, kind):
     return [node for node in workflow.get("nodes", []) if node.get("type") == kind]
 
 
+def savers(workflow):
+    """Top-level nodes that name the output: SaveImage for stills, SaveVideo for animations."""
+    return [node for node in workflow.get("nodes", []) if node.get("type") in SAVERS]
+
+
 def loader_node(workflow):
     """The first top-level image loader, standard or filename-naming."""
     return next((node for node in workflow.get("nodes", []) if node.get("type") in ("LoadImage", LOADER)), None)
@@ -89,7 +95,7 @@ def is_v2(workflow):
 
 def sync_fields(workflow, hero):
     """After the SaveImage prefix changed, set the prefix node's group, stage and label to match it; return True if any changed."""
-    saver, nodes = (top(workflow, "SaveImage") or [None])[0], top(workflow, PREFIX)
+    saver, nodes = (savers(workflow) or [None])[0], top(workflow, PREFIX)
     parts = split_prefix(((saver or {}).get("widgets_values") or [None])[0] or "", hero) if saver and len(nodes) == 1 else None
     if not parts:
         return False
@@ -158,19 +164,19 @@ def convert(workflow, hero=None, stem="", layout=None):
         raise Skip("not a ComfyUI graph")
     if top(workflow, PREFIX) or top(workflow, LOADER):
         raise Skip("already converted")
-    loaders, savers = top(workflow, "LoadImage"), top(workflow, "SaveImage")
-    if len(loaders) != 1 or len(savers) != 1:
-        raise Skip(f"needs one top-level LoadImage and SaveImage (found {len(loaders)} and {len(savers)})")
+    loaders, found = top(workflow, "LoadImage"), savers(workflow)
+    if len(loaders) != 1 or len(found) != 1:
+        raise Skip(f"needs one top-level LoadImage and one SaveImage or SaveVideo (found {len(loaders)} and {len(found)})")
     result = copy.deepcopy(workflow)
-    loader, saver = top(result, "LoadImage")[0], top(result, "SaveImage")[0]
+    loader, saver = top(result, "LoadImage")[0], savers(result)[0]
     prefix = (saver.get("widgets_values") or [None])[0]
     if not isinstance(prefix, str):
-        raise Skip("unsupported SaveImage prefix")
+        raise Skip(f"unsupported {saver['type']} prefix")
     if len(loader.get("outputs", [])) != 2:
         raise Skip("unexpected LoadImage outputs")
     slot = next((i for i, item in enumerate(saver.get("inputs", [])) if item.get("name") == "filename_prefix"), None)
     if slot is not None and saver["inputs"][slot].get("link") is not None:
-        raise Skip("SaveImage prefix is already linked")
+        raise Skip(f"{saver['type']} prefix is already linked")
     warnings = ["prefix has %...% placeholders; linked prefixes skip frontend expansion"] if "%" in prefix else []
     hero = hero if hero is not None else guess_hero(stem, prefix)
     parts = split_prefix(prefix, hero)

@@ -310,7 +310,7 @@ def assert_wired(test, workflow):
     nodes = {node["id"]: node for node in workflow["nodes"]}
     loader = next(node for node in nodes.values() if node["type"] == "STPOCLoadImage")
     prefix = next(node for node in nodes.values() if node["type"] == "STPOCFilenamePrefix")
-    saver = next(node for node in nodes.values() if node["type"] == "SaveImage")
+    saver = next(node for node in nodes.values() if node["type"] in ("SaveImage", "SaveVideo"))
     links = {link[0]: link for link in workflow["links"]}
     for destination, input_name, source, output_slot, kind in (
         (prefix, "filename", loader, 2, "STRING"),
@@ -389,6 +389,22 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(convert.guess_hero("0a_Action_Bikini_Pool", "POC/0_Test/Qwen_Bikini_Pool"), "")
         self.assertEqual(convert.name_template("POC/0_Test/Qwen_Bikini_Pool", ""),
                          "{name}/POC/0_Test/{name}_Qwen_Bikini_Pool_{id}")
+
+    def test_video_saver_converts_reverts_and_names_from_the_source_still(self):
+        path = ROOT / "workflows" / "sovereign-females" / "Female" / "Female_MiniMax_Video_Modern_Beach.json"
+        original = json.loads(path.read_text(encoding="utf-8"))
+        converted, template, _ = convert.convert(original, stem=path.stem)
+        prefix = assert_wired(self, converted)
+        self.assertEqual(template, DEFAULT_TEMPLATE)
+        self.assertEqual(prefix["widgets_values"][4:],
+                         ["sovereign-females", "7_Video/modern/Beach", "MiniMax_Video_Modern_Beach", ""])
+        self.assertEqual(convert.revert(converted)["links"], original["links"])
+        still = ("sovereign-females/Angels/Angelica/5_Scenes/modern/"
+                 "angelica_vale_Qwen_Scene_Modern_Beach_7513772789697085962_00001_.png [output]")
+        name, _ = build_prefix(still, "Custom", group="sovereign-females", stage="7_Video/modern/Beach",
+                               label="MiniMax_Video_Modern_Beach")
+        self.assertEqual(name, "sovereign-females/Angels/Angelica/7_Video/modern/Beach/"
+                               "angelica_vale_MiniMax_Video_Modern_Beach_7513772789697085962")
 
     def test_ineligible_graphs_are_skipped(self):
         workflow = self.static()

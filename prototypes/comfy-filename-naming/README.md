@@ -206,10 +206,10 @@ python -B tools\workflows\v2_workflows.py copy SRC DEST [--match GLOB] [--hero N
 python -B tools\workflows\v2_workflows.py inplace ROOT --backup-dir DIR [--match GLOB] [--hero NAME] [--verbose]
 ```
 
-- Only graphs with exactly one top-level `LoadImage` and one `SaveImage`
-  convert. Video saves, multiple loaders or savers, `ST*` stage templates and
+- Only graphs with exactly one top-level `LoadImage` and one `SaveImage` or
+  `SaveVideo` convert. Multiple loaders or savers, `ST*` stage templates and
   already-converted graphs are skipped (`--verbose` lists the reasons), so
-  reruns are safe.
+  reruns are safe. A video names itself from the still it loads.
 - A prefix shaped `<group>/<hero folder>/<stage...>/<Hero>_<label>` gets the
   Custom default template, with `group`, `stage` and `label` split from it.
   `character` is the hero for named heroes (`Sarazin`) and blank for the
