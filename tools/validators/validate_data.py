@@ -59,7 +59,13 @@ def load(path):
     return data
 
 
+_ROOT_PREFIX = ROOT.as_posix() + "/"
+
+
 def rel(path):
+    text = pathlib.Path(path).as_posix()
+    if text.startswith(_ROOT_PREFIX):
+        return text[len(_ROOT_PREFIX):]
     return pathlib.Path(path).relative_to(ROOT).as_posix()
 
 

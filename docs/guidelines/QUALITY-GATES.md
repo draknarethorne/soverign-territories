@@ -20,6 +20,13 @@ Configured in `.pre-commit-config.yaml`:
 - PowerShell analysis via `scripts/Invoke-QualityChecks.ps1`
 - data/schema/link validation when data or validator files change
 
+Generator output (the set folders under `workflows/` and `prompts/`, about
+95,000 tracked files) is excluded from every hook by the config's top-level
+`exclude`; it is regenerated rather than hand-edited, and its generator tests
+cover its shape. Folders starting with `_` (`_templates`, `_custom`, `_edit`,
+`_reference`, `_archive`) remain checked. A new set folder is excluded
+automatically.
+
 Routine commits do **not** run unit suites or mutation self-tests. Those run
 explicitly during development and in CI. Hooks are restricted to `pre-commit`;
 the installed pre-push hook has no selected checks, so pushing does not

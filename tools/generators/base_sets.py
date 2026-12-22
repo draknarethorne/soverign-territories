@@ -19,6 +19,7 @@ See docs/design/art-base-sets.md.
 """
 import copy
 import json
+import os
 import pathlib
 
 BASES = ("data", "art", "_base_sets")
@@ -31,6 +32,7 @@ SEX = "{sex}"
 SEXES = {"bust": "female", "chest": "male"}
 
 _CACHE = {}
+_ROOTS = {}
 
 
 def _load(path):
@@ -164,9 +166,28 @@ def expand(root):
     return out
 
 
+def _resolved(root):
+    key = str(root)
+    if key not in _ROOTS:
+        _ROOTS[key] = pathlib.Path(root).resolve()
+    return _ROOTS[key]
+
+
+def _rel(root, path):
+    """Posix path of an absolute path below root, else None. A lexical match avoids a filesystem resolve per card; links fall back to resolve."""
+    prefix = _resolved(root).as_posix().rstrip("/") + "/"
+    text = pathlib.Path(os.path.abspath(path)).as_posix()
+    if text.startswith(prefix):
+        return text[len(prefix):]
+    try:
+        return path.resolve().relative_to(_resolved(root)).as_posix()
+    except ValueError:
+        return None
+
+
 def cards(root):
     """expand(root), computed once per root in a process; clear() after changing base sets or hero files mid-process."""
-    key = str(pathlib.Path(root).resolve())
+    key = str(_resolved(root))
     if key not in _CACHE:
         _CACHE[key] = expand(root)
     return _CACHE[key]
@@ -174,6 +195,7 @@ def cards(root):
 
 def clear():
     _CACHE.clear()
+    _ROOTS.clear()
 
 
 def paths(root):
@@ -186,10 +208,7 @@ def read(root, path):
     path = pathlib.Path(path)
     if not path.is_absolute():
         path = pathlib.Path(root, path)
-    try:
-        rel = path.resolve().relative_to(pathlib.Path(root).resolve()).as_posix()
-    except ValueError:
-        rel = None
+    rel = _rel(root, path)
     card = cards(root).get(rel) if rel else None
     return copy.deepcopy(card) if card is not None else resolve(root, path, _load(path))
 

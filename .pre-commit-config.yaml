@@ -1,6 +1,9 @@
 minimum_pre_commit_version: "4.6.1"
 default_install_hook_types: [pre-commit, pre-push]
 default_stages: [pre-commit]
+# Generator output (tools/workflows/comfy_workflows.py make): set folders under workflows/ and prompts/.
+# Hand-made folders start with "_" (_templates, _custom, _edit, _reference, _archive) and stay checked.
+exclude: "^(workflows|prompts)/[^_/][^/]*/"
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
