@@ -590,6 +590,7 @@ def refresh_values(wf, source, cfg, hero):
     randomize_seed(wf)
     carry_denoise(wf, source)
     v2_workflows.sync_fields(wf, hero)
+    v2_workflows.ensure_queue(wf)
     return wf
 
 
@@ -2066,11 +2067,13 @@ def cmd_deploy(args):
                 stale_size = align_size(probe, cfg)
                 stale_seed = randomize_seed(probe)
                 stale_denoise = carry_denoise(probe, read_wf(p))
-                if not (stale_size or stale_seed or stale_denoise):
+                stale_queue = bool(v2) and v2_workflows.ensure_queue(probe)
+                if not (stale_size or stale_seed or stale_denoise or stale_queue):
                     tally["aligned"] += 1
                     continue
                 what = ("denoise", "denoise set to the generated value") if stale_denoise else \
-                    ("size", "total pixels set to the standard size") if stale_size else ("seed", "seed set to randomize")
+                    ("size", "total pixels set to the standard size") if stale_size else \
+                    ("seed", "seed set to randomize") if stale_seed else ("queue", "ST Folder Queue node added")
                 print(f"  {what[0]:<8} {ws}/{name}  ({what[1]}; prompt, seed value and input untouched)")
                 if not args.dry_run:
                     backup_before_change(inst[name])

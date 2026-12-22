@@ -9,6 +9,7 @@ except ImportError:  # tests import the modules directly, without the package
 
 ALL = "(all categories)"
 CAP = 10
+MAX_CAP = 500
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
 # ComfyUI scratch folders and retired material never join a batch, even inside a category.
 SKIP = {"archive", "clipspace", "pasted", "webcam", "3d"}
@@ -54,17 +55,28 @@ def resolve(root, folder: str) -> list[Path]:
     return [target]
 
 
-def folder_images(root, folder: str, cap: int = CAP) -> list[str]:
-    """Input-relative paths ("Sisters/Drakness/x.png") of the first `cap` images, by name, in each folder walked.
+def _character(rel: Path) -> tuple[str, ...]:
+    """The cap group of an image: its Category/Character folder, or the category for an image loose in one."""
+    return tuple(p.casefold() for p in rel.parts[:2 if len(rel.parts) > 2 else 1])
 
-    Folders are walked depth first in name order, so a character folder's images stay together."""
+
+def folder_images(root, folder: str, cap: int = CAP) -> list[str]:
+    """Input-relative paths ("Sisters/Drakness/x.png") of at most `cap` images per character, subfolders included.
+
+    Folders are walked depth first in name order, so a character's images stay together and the cap keeps the
+    first ones found across the character's whole folder tree."""
     root = Path(root).resolve()
-    found = []
+    found, counts = [], {}
     stack = resolve(root, folder)
     while stack:
         current = stack.pop(0)
         files = sorted((p for p in current.iterdir() if p.is_file() and p.suffix.casefold() in IMAGE_TYPES),
                        key=lambda p: p.name.casefold())
-        found += [p.relative_to(root).as_posix() for p in files[:cap]]
+        for path in files:
+            rel = path.relative_to(root)
+            group = _character(rel)
+            if counts.get(group, 0) < cap:
+                counts[group] = counts.get(group, 0) + 1
+                found.append(rel.as_posix())
         stack[:0] = _subfolders(current)
     return found

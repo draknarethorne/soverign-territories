@@ -154,7 +154,7 @@ way.
 
 | Switch | Effect |
 | --- | --- |
-| `"v2": true` | Deploy converts each eligible root workflow (one top-level `LoadImage` and one `SaveImage` or `SaveVideo`) to the filename-naming nodes, in place, keeping its input and edits. A video takes its name and ID from the still it loads. Prompt refreshes keep the prefix node's `group`, `stage` and `label` in step with the generated prefix. Turning it off restores the standard nodes on the next deploy. |
+| `"v2": true` | Deploy converts each eligible root workflow (one top-level `LoadImage` and one `SaveImage` or `SaveVideo`) to the filename-naming nodes, in place, keeping its input and edits. A video takes its name and ID from the still it loads. Each V2 workflow also gets an **ST Folder Queue** node, which queues it once per image in an input folder; it never runs as part of a job. Prompt refreshes keep the prefix node's `group`, `stage` and `label` in step with the generated prefix, and add the folder-queue node where it is missing. Turning it off restores the standard nodes on the next deploy. |
 | `"static": true` | Deploy keeps `_static\` as a standard-node twin of the root: same relative paths, its own input choices, the same prompt updates. A copy whose root workflow was retired is removed; with the switch off, the whole mirror is removed. Changes are backed up first. |
 
 `_static` is generated: `pull` never mirrors it and the root index ignores it.

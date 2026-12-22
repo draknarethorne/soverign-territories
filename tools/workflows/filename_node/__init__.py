@@ -5,7 +5,7 @@ import logging
 
 from nodes import LoadImage
 
-from .folders import ALL, CAP, folder_images, queue_folders
+from .folders import ALL, CAP, MAX_CAP, folder_images, queue_folders
 from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, build_prefix, trace_source
 
 
@@ -39,41 +39,48 @@ class STPOCLoadImage(LoadImage):
     FUNCTION = "load_with_filename"
     DESCRIPTION = ("Core LoadImage behavior. 'filename' is the original the image came from: for a generated image, the photo its "
                    "chain started with (read from the prompt saved in each PNG); otherwise the selection itself, with its folders. "
-                   "'selected' is always the selection. The 'Queue folder' button queues this workflow once per image in "
-                   f"queue_folder (the first {CAP} by name in each folder), runs_per_image times each.")
+                   "'selected' is always the selection. To batch a folder, use the ST Folder Queue node.")
 
-    @classmethod
-    def INPUT_TYPES(cls):
-        # Optional and after the core widgets, so workflows saved before these existed load unchanged.
-        types = super().INPUT_TYPES()
-        try:
-            folders = queue_folders(input_root())
-        except OSError:
-            folders = [ALL]
-        types.setdefault("optional", {}).update({
-            "queue_folder": (folders, {"default": ALL, "tooltip": (
-                f"For the Queue folder button only: the input folder to walk (subfolders included, first {CAP} images "
-                "per folder). A normal Run uses the image above.")}),
-            "runs_per_image": ("INT", {"default": 1, "min": 1, "max": 64, "tooltip": (
-                "For the Queue folder button only: how many runs to queue for each image.")}),
-        })
-        return types
-
-    @classmethod
-    def IS_CHANGED(cls, image, **_):
-        return super().IS_CHANGED(image)
-
-    @classmethod
-    def VALIDATE_INPUTS(cls, image, queue_folder=ALL, runs_per_image=1):
-        # Taking queue_folder here skips the list check, so a saved folder another workspace lacks never blocks a run.
-        return super().VALIDATE_INPUTS(image)
-
-    def load_with_filename(self, image: str, queue_folder: str = ALL, runs_per_image: int = 1):
+    def load_with_filename(self, image: str):
         loaded_image, mask = super().load_image(image)
         source = trace_source(image, read_prompt)
         if source != image:
             LOGGER.info("Sovereign filename POC: %s was made from %s", image, source)
         return loaded_image, mask, source, image
+
+
+class STFolderQueue:
+    """Browser-only batch control: its Queue folder button (web/folder_queue_button.js) sets the workflow's image loader to
+    each file in turn and queues it. It never runs: it has no outputs, and the browser leaves it out of the job."""
+
+    CATEGORY = "Sovereign"
+    RETURN_TYPES = ()
+    FUNCTION = "noop"
+    DESCRIPTION = ("Queue this workflow once per image in queue_folder: at most max_images_per_character per character "
+                   "(Category/Character folder, subfolders included, first by name), runs_per_image times each. "
+                   "The workflow needs exactly one image loader. A normal Run ignores this node.")
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        try:
+            folders = queue_folders(input_root())
+        except OSError:
+            folders = [ALL]
+        return {"required": {
+            "queue_folder": (folders, {"default": ALL, "tooltip": (
+                "The input folder to walk, subfolders included: all categories, a category or a character folder.")}),
+            "max_images_per_character": ("INT", {"default": CAP, "min": 1, "max": MAX_CAP, "tooltip": (
+                "The most images queued for each character (its subfolders included), first by name.")}),
+            "runs_per_image": ("INT", {"default": 1, "min": 1, "max": 64, "tooltip": "How many runs to queue for each image."}),
+        }}
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, **_):
+        # A saved folder another workspace lacks never blocks anything.
+        return True
+
+    def noop(self, **_):
+        return ()
 
 
 class STPOCFilenamePrefix:
@@ -122,17 +129,22 @@ class STPOCFilenamePrefix:
 NODE_CLASS_MAPPINGS = {
     "STPOCLoadImage": STPOCLoadImage,
     "STPOCFilenamePrefix": STPOCFilenamePrefix,
+    "STFolderQueue": STFolderQueue,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "STPOCLoadImage": "ST POC Load Image + Filename",
     "STPOCFilenamePrefix": "ST POC Filename Prefix",
+    "STFolderQueue": "ST Folder Queue",
 }
 
 
-def queue_folder_listing(folder: str) -> tuple[dict, int]:
+def queue_folder_listing(folder: str, cap=CAP) -> tuple[dict, int]:
     """The /sovereign/queue_folder answer: the images the button queues, or an error."""
     try:
-        return {"folder": folder, "cap": CAP, "images": folder_images(input_root(), folder)}, 200
+        cap = int(cap)
+        if not 1 <= cap <= MAX_CAP:
+            raise ValueError(f"max_images_per_character must be 1 to {MAX_CAP}, not {cap}.")
+        return {"folder": folder, "cap": cap, "images": folder_images(input_root(), folder, cap)}, 200
     except (ValueError, OSError) as error:
         return {"error": str(error)}, 400
 
@@ -148,7 +160,7 @@ def register_routes():
 
     @PromptServer.instance.routes.get("/sovereign/queue_folder")
     async def queue_folder(request):
-        body, status = queue_folder_listing(request.query.get("folder", ALL))
+        body, status = queue_folder_listing(request.query.get("folder", ALL), request.query.get("cap", CAP))
         return web.json_response(body, status=status)
 
 

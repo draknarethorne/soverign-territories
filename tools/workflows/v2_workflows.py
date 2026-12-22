@@ -23,6 +23,9 @@ import sys
 LOADER = "STPOCLoadImage"
 PREFIX = "STPOCFilenamePrefix"
 PREVIEW = "PreviewAny"  # core "Preview as Text": shows the resolved prefix after a run
+QUEUE = "STFolderQueue"  # browser-only batch control; never part of a job
+QUEUE_WIDGETS = (("queue_folder", "COMBO", "(all categories)"), ("max_images_per_character", "INT", 10),
+                 ("runs_per_image", "INT", 1))
 TEMPLATE_FILE = re.compile(r"^ST\d+_.*\.json$", re.IGNORECASE)
 LAYOUT_TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json"
 WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character")
@@ -45,12 +48,39 @@ def split_prefix(prefix, hero):
 
 
 def placement(template):
-    """{type: (id, pos, size)} for the loader, saver, prefix and preview nodes of an arranged V2 template."""
+    """{type: (id, pos, size)} for the loader, saver, prefix, preview and folder-queue nodes of an arranged V2 template."""
     out = {}
     for node in (template or {}).get("nodes", []):
-        if node.get("type") in (LOADER, "SaveImage", PREFIX, PREVIEW):
+        if node.get("type") in (LOADER, "SaveImage", PREFIX, PREVIEW, QUEUE):
             out[node["type"]] = (node["id"], list(node.get("pos") or []), list(node.get("size") or []))
     return out
+
+
+def add_queue(workflow, pos, size=None):
+    """Append an ST Folder Queue node with its defaults at pos; return it."""
+    nodes = workflow["nodes"]
+    node_id = max([workflow.get("last_node_id", 0)] + [n["id"] for n in nodes]) + 1
+    node = {
+        "id": node_id, "type": QUEUE, "title": "ST Folder Queue",
+        "pos": list(pos), "size": list(size or [400, 170]), "flags": {}, "order": len(nodes), "mode": 0,
+        "inputs": [{"name": name, "type": kind, "widget": {"name": name}, "link": None} for name, kind, _ in QUEUE_WIDGETS],
+        "outputs": [],
+        "properties": {"Node name for S&R": QUEUE},
+        "widgets_values": [value for _, _, value in QUEUE_WIDGETS],
+    }
+    nodes.append(node)
+    workflow["last_node_id"] = node_id
+    return node
+
+
+def ensure_queue(workflow):
+    """Give a converted workflow its folder-queue node if it lacks one (below the prefix preview); return True if added."""
+    if not is_v2(workflow) or top(workflow, QUEUE) or len(top(workflow, LOADER)) != 1:
+        return False
+    anchor = (top(workflow, PREVIEW) or top(workflow, PREFIX))[0]
+    x, y = (anchor.get("pos") or [0, 0])[:2]
+    add_queue(workflow, [x, y + (anchor.get("size") or [0, 140])[1] + 40])
+    return True
 
 
 def guess_hero(stem, prefix):
@@ -134,7 +164,7 @@ def revert(workflow):
         for link_id in out.get("links") or []:
             if link_id in links and links[link_id][3] != prefix["id"]:
                 raise Skip("the loader's filename output feeds another node")
-    dropped = {prefix["id"], *previews}
+    dropped = {prefix["id"], *previews, *(n["id"] for n in top(result, QUEUE))}
     gone = {link_id for link_id, link in links.items() if link[1] in dropped or link[3] in dropped}
     gone |= {link_id for out in added for link_id in (out.get("links") or [])}
     result["nodes"] = [n for n in result["nodes"] if n["id"] not in dropped]
@@ -248,6 +278,10 @@ def convert(workflow, hero=None, stem="", layout=None):
         [to_preview, node_id, 0, node_id + 1, 0, "STRING"],
     ])
     result["last_node_id"], result["last_link_id"] = node_id + 1, to_preview
+    queue_pos, queue_size = [preview_pos[0], preview_pos[1] + preview_size[1] + 40], None
+    if QUEUE in arranged:
+        queue_pos, queue_size = arranged[QUEUE][1], arranged[QUEUE][2]
+    add_queue(result, queue_pos, queue_size)
     return result, template, warnings
 
 

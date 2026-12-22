@@ -46,15 +46,20 @@ while that installation is stopped. Existing outputs are not removed.
   the first loaded image (up to eight steps; it stops at a graph with several
   loaders). Its `selected` output is the raw selection, including any
   ComfyUI annotation such as `[output]`.
-  Its **Queue folder** button runs the open workflow over an input folder:
-  choose `queue_folder` (`(all categories)`, a category such as `Sisters`,
-  or a character folder such as `Angels/Angelica`) and `runs_per_image`,
-  confirm the job total, and it queues one entry per image with the
-  loader's image set to that file, then restores your selection. It walks
-  subfolders by name, takes the first 10 images in each folder, enters only
-  the Sisters/Angels/Models... category folders from the top, and skips
-  `archive`, `3d`, `clipspace` and `_`/`zz_` folders. A normal Run ignores
-  both inputs. Don't press Run while it is queuing; it stops at the first
+- **ST Folder Queue** batches the open workflow over an input folder. Every
+  V2 workflow has one (deploy adds it; the `_static` copies don't), and you
+  can add it to any workflow from the node menu (Sovereign). Choose
+  `queue_folder` (`(all categories)`, a category such as `Sisters`, or a
+  character folder such as `Angels/Angelica`), `max_images_per_character`
+  (default 10, up to 500) and `runs_per_image`, press **Queue folder** and
+  confirm the job total. It sets the workflow's image loader to each file
+  in turn, queues it, then restores your selection. It walks subfolders by
+  name, takes at most `max_images_per_character` images per character
+  (counted across the character's subfolders too), enters only the
+  Sisters/Angels/Models... category folders from the top, and skips
+  `archive`, `3d`, `clipspace` and `_`/`zz_` folders. The workflow needs
+  exactly one active image loader. The node never runs: a normal Run
+  ignores it. Don't press Run while it is queuing; it stops at the first
   job ComfyUI refuses.
 - **ST POC Filename Prefix** parses the filename and supplies a `STRING` to
   standard `SaveImage.filename_prefix`. It also exposes the parsed person

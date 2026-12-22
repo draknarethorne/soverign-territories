@@ -246,24 +246,28 @@ class NodeIntegrationTests(unittest.TestCase):
 
     def test_loader_delegates_without_changing_pixels_mask_or_selected_filename(self):
         with patch.object(FakeLoadImage, "load_image", return_value=("pixels", "mask")) as load:
-            result = self.module.STPOCLoadImage().load_with_filename("Jane_image_123.png", "Sisters", 3)
+            result = self.module.STPOCLoadImage().load_with_filename("Jane_image_123.png")
         load.assert_called_once_with("Jane_image_123.png")
         self.assertEqual(result, ("pixels", "mask", "Jane_image_123.png", "Jane_image_123.png"))
-        loader = self.module.STPOCLoadImage
-        # The queue-folder inputs never reach the core checks, and a folder this workspace lacks still validates.
-        self.assertEqual(loader.IS_CHANGED("example.png", queue_folder="Sisters", runs_per_image=2), "core-hash")
-        self.assertIs(loader.VALIDATE_INPUTS("example.png", "Angels/Gone", 2), True)
+        self.assertEqual(self.module.STPOCLoadImage.INPUT_TYPES(), FakeLoadImage.INPUT_TYPES())
+
+    def test_folder_queue_node_offers_the_input_folders_and_never_runs(self):
+        queue = self.module.STFolderQueue
         with tempfile.TemporaryDirectory() as root, patch.object(self.module, "input_root", return_value=root):
             (Path(root) / "Sisters" / "Drakness").mkdir(parents=True)
-            types = loader.INPUT_TYPES()
-        self.assertEqual(types["required"], FakeLoadImage.INPUT_TYPES()["required"])
-        self.assertEqual(types["optional"]["queue_folder"][0], ["(all categories)", "Sisters", "Sisters/Drakness"])
-        self.assertEqual(list(types["optional"]), ["queue_folder", "runs_per_image"])
+            types = queue.INPUT_TYPES()["required"]
+        self.assertEqual(list(types), ["queue_folder", "max_images_per_character", "runs_per_image"])
+        self.assertEqual(types["queue_folder"][0], ["(all categories)", "Sisters", "Sisters/Drakness"])
+        self.assertEqual(types["max_images_per_character"][1]["default"], 10)
+        # No outputs, and a folder this workspace lacks still validates.
+        self.assertEqual((queue.RETURN_TYPES, getattr(queue, "OUTPUT_NODE", False)), ((), False))
+        self.assertIs(queue.VALIDATE_INPUTS(queue_folder="Angels/Gone", max_images_per_character=25, runs_per_image=2), True)
 
-    def test_queue_folder_listing_walks_categories_with_a_per_folder_cap(self):
+    def test_queue_folder_listing_walks_categories_with_a_per_character_cap(self):
         with tempfile.TemporaryDirectory() as root:
             base = Path(root)
-            for rel in ([f"Sisters/Drakness/d{i:02}.png" for i in range(12)]
+            for rel in ([f"Sisters/Drakness/d{i:02}.png" for i in range(8)]
+                        + [f"Sisters/Drakness/edits/e{i:02}.png" for i in range(5)]
                         + ["Sisters/Drakness/notes.txt", "Sisters/Drakness/archive/old.png", "Sisters/Draknara/b.JPG",
                            "Angels/Angelica/a.png", "archive/x.png", "3d/y.png", "loose.png"]):
                 (base / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -271,12 +275,19 @@ class NodeIntegrationTests(unittest.TestCase):
             with patch.object(self.module, "input_root", return_value=root):
                 everything, status = self.module.queue_folder_listing("(all categories)")
                 sisters, _ = self.module.queue_folder_listing("Sisters/Drakness")
+                edits, _ = self.module.queue_folder_listing("Sisters/Drakness/edits")
+                wider, _ = self.module.queue_folder_listing("Sisters/Drakness", "12")
                 refused = [self.module.queue_folder_listing(f)[1] for f in ("../x", "archive", "Sisters/Drakness/archive", "Nope")]
+                refused += [self.module.queue_folder_listing("Sisters", cap)[1] for cap in ("0", "501", "ten")]
         self.assertEqual(status, 200)
-        drakness = [f"Sisters/Drakness/d{i:02}.png" for i in range(10)]
+        # The cap covers the character's whole tree: 8 of its own images, then the first 2 from its subfolder.
+        drakness = [f"Sisters/Drakness/d{i:02}.png" for i in range(8)] + ["Sisters/Drakness/edits/e00.png",
+                                                                         "Sisters/Drakness/edits/e01.png"]
         self.assertEqual(everything["images"], ["Angels/Angelica/a.png", "Sisters/Draknara/b.JPG", *drakness])
         self.assertEqual(sisters["images"], drakness)
-        self.assertEqual(refused, [400, 400, 400, 400])
+        self.assertEqual(edits["images"], [f"Sisters/Drakness/edits/e{i:02}.png" for i in range(5)])
+        self.assertEqual((wider["cap"], len(wider["images"])), (12, 12))
+        self.assertEqual(refused, [400] * 7)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
     def test_queue_folder_script_queues_each_image_and_restores_the_selection(self):
@@ -360,6 +371,9 @@ def assert_wired(test, workflow):
     test.assertGreaterEqual(workflow["last_link_id"], max(links))
     preview = next(node for node in nodes.values() if node["type"] == "PreviewAny")
     test.assertEqual(links[preview["inputs"][0]["link"]][1:3], [prefix["id"], 0])
+    queues = [node for node in nodes.values() if node["type"] == "STFolderQueue"]
+    test.assertEqual(len(queues), 1)
+    test.assertEqual((queues[0]["outputs"], [i["link"] for i in queues[0]["inputs"]]), ([], [None, None, None]))
     return prefix
 
 
@@ -398,6 +412,16 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(reverted["nodes"], expected)
         with self.assertRaisesRegex(convert.Skip, "not converted"):
             convert.revert(original)
+
+    def test_ensure_queue_adds_the_folder_queue_to_older_v2_workflows_once(self):
+        converted, _, _ = convert.convert(self.static(), hero="Female")
+        converted["nodes"] = [node for node in converted["nodes"] if node["type"] != "STFolderQueue"]
+        self.assertTrue(convert.ensure_queue(converted))
+        self.assertFalse(convert.ensure_queue(converted))
+        assert_wired(self, converted)
+        queue = convert.top(converted, "STFolderQueue")[0]
+        self.assertEqual(queue["widgets_values"], ["(all categories)", 10, 1])
+        self.assertFalse(convert.ensure_queue(self.static()))
 
     def test_sync_fields_follows_a_patched_prefix(self):
         converted, _, _ = convert.convert(self.static(), hero="Female")

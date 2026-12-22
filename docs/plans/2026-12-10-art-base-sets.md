@@ -1301,14 +1301,31 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
       `SaveVideo`, and the 74 Sovereign Test Female videos are V2 (a test
       covers a real video workflow and a new-style still). Remaining: the
       user renders a video from a new-named still and checks the name.
-    - [ ] BS8c9 Folder queue (user, Dec 21; opt-in, not a new format): the
-      V2 loader's **Queue folder** button queues the open workflow once per
-      image in a chosen input folder (all categories, a category or a
-      character), `runs_per_image` each, first 10 images per folder.
-      Implemented and installed in Sovereign Test only (Dec 21; 119 images
-      there across all categories). Remaining: the user tries it in
-      ComfyUI; on acceptance, sync the node to the other V2 workspaces with
-      `comfy-nodes`. A Studio app for multi-workflow batches stays an idea.
+    - [ ] BS8c9 Folder queue (user, Dec 21-22; opt-in, not a new format):
+      a separate **ST Folder Queue** node (user, Dec 22: cleaner than
+      batch fields on the image loader) whose **Queue folder** button
+      queues the open workflow once per image in a chosen input folder (all
+      categories, a category or a character), `runs_per_image` each, at
+      most `max_images_per_character` (default 10, subfolders included).
+      It drives the workflow's single image loader and is left out of every
+      job. Conversion adds it to every V2 workflow, deploy adds it to
+      existing V2 files, `_static` drops it, and the V2 template carries
+      it. Installed in Sovereign Test (Dec 22; 119 images there across all
+      categories). Remaining: the user tries it in ComfyUI; then deploy
+      Sovereign Test to add the node to its V2 workflows; on acceptance,
+      sync the node to the other V2 workspaces with `comfy-nodes`. A Studio
+      app for multi-workflow batches stays an idea.
+    - [ ] BS8c10 Template V2 audit (user, Dec 22): give every stage template
+      in use a V2 form and archive the ones not in use or planned for any
+      experiment, decided with the user one at a time. Dec 22 inventory
+      (top-level loaders/savers): ST1 A Pose, ST2 Qwen Edit, ST3 FireRed,
+      ST6 Reel and Match convert now (1/1); ST3 Flux Final and ST4 Flux
+      Polish have two loaders; ST1 B Pose, ST2 MageFlow and ST4 Qwen Polish
+      have no top-level standard saver; ST0 Qwen Text has no loader (name
+      from the card only). Per the workflows README table, B Pose, MageFlow,
+      Flux Final and Flux Polish have no generator use. Polish naming
+      (including the two-loader Polish Detail workflows) comes out of this
+      pass, as does retiring `ST2_Qwen_Edit_V2` once deploy covers it.
     - [ ] BS8c6 Later, one workspace at a time, then the user's sunset of
       `_static`.
     - [ ] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the
