@@ -181,23 +181,36 @@ keep the off-topic ideas visible without pulling them into Phase 1.
 
 ## Workflow V2 prototype next phase (December 22)
 
-- [ ] **P2 either** AT20 Design the next art-workflow prototype around the
-  supported V2 templates and ComfyUI custom nodes. Preserve the two requested
-  prompt paths: fully server-generated prompts, and prompts with only
-  deliberately declared tags/tokens left for ComfyUI-side substitution.
-  Decide the token/data contract, composition boundary, prompt ordering,
-  runtime choices (including poses), opt-in/fallback behavior and output
-  naming/path parity before implementation. Treat the current filename,
-  naming and folder-queue nodes as separate supported foundations; the queue
-  node batches images and does not compose prompts. Keep the existing art
-  source data authoritative and do not duplicate hand-curated prompt text in
-  templates. **Gate:** current BS1e review, BS1d, and one-set-at-a-time BS5a
-  migrations; then Harbor independently verifies generation and deployment
-  after branch closeout. Start implementation only on a separate branch
-  after the design decisions and focused acceptance fixtures are approved.
-  Evidence and canonical requirements: the
-  [Workflow V2 design](../design/art-base-sets.md#prompt-realization-and-runtime-choice-prototype-december-22)
-  and the [prototype handoff](../handoffs/2026-12-22-art-workflow-vnext/README.md).
+- AT20 transferred December 22 to the
+  [Workflow V2 prompts prototype](2026-12-22-art-workflow-v2-prompts-prototype.md), with its gate
+  updated to the base-set Phase 1 exit.
+
+## Base-set transfers (December 22)
+
+Moved from the [art base sets plan](2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
+when the user rescoped Phase 1; no exit criterion depends on them.
+
+- [ ] **P3 either** BS2d Edit-series tuning, transferred from WFC1 on
+  December 10 and from the base-set plan on December 22; the recipes now live in base sets. Background and Cleanup
+  should keep as much of the original person as possible (including
+  expression, which some outputs lose), changing only the selected
+  attributes such as hair, eyes, bust and body. Review the Edit-series
+  template inconsistencies. Add a shared face custom policy to the
+  `edit-custom-<family>-<target>` suite with a reusable base that keeps the
+  incoming face, expression and hairstyle more reliably. Decide which base
+  piece it extends (`preserve-face-expression-makeup.json` is selected; the
+  user edited `preserve-face-makeup.json` as a trial patch), whether
+  hairstyle belongs in `hair_policy`, and how Background, Deluxe and Pose,
+  which select no face policy, render it. Source: December 4 Edit-series
+  tuning chat. **Gate:** the user's tuning session and base-piece decision.
+- [ ] **P3 you** BS3d Placeholder (from the base-set plan): normalize hero identity file naming.
+- [ ] **P3 either** AT23 Remove the stale "WARDROBE TEST" notes. The
+  Angel WARDROBE TEST item (BS1e, from AT10) closed on December 22 as
+  resolved by the BS5a wardrobe work, but 302 notes remain: 139 in
+  `_base_sets/female/4_Wardrobe`, 71 in `_base_sets/male/4_Wardrobe` and
+  the rest in set and character cards. Prompt assembly does not read
+  `notes`, so a prompt dry run should report no change. Raised by the user
+  on December 22; no exit criterion depends on it.
 
 ## Not carried
 

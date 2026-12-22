@@ -169,8 +169,8 @@ way.
 The filename loader, naming node and ST Folder Queue node handle input
 identity, output paths and batching; they do not compose or substitute prompt
 content. Prompt generation remains server-side. Runtime prompt choices, where
-only declared tags are substituted in ComfyUI, are future design work under
-[AT20](../docs/plans/2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22).
+only declared tags are substituted in ComfyUI, are future design work in the
+[Workflow V2 prompts prototype plan](../docs/plans/2026-12-22-art-workflow-v2-prompts-prototype.md).
 
 `_static` is generated: `pull` never mirrors it and the root index ignores it.
 `deploy --all -w` converts only the sets the workspace is home for; deploy an

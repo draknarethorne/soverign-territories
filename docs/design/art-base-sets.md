@@ -1787,9 +1787,11 @@ Before implementation, record decisions and acceptance fixtures for:
 - how tests prove exact resolved values, intentional ordering, missing-token
   failures and compatibility without requiring a live render.
 
-This work is held in [AT20](../plans/2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22).
-It starts on a separate branch after the current BS1e, BS1d and BS5a work and
-the Harbor generation/deploy check. It does not change the active Queue.
+This work is held in the
+[Workflow V2 prompts prototype plan](../plans/2026-12-22-art-workflow-v2-prompts-prototype.md)
+(AT20, December 22). It starts on a separate branch after the base-set
+Phase 1 exit, including the Harbor generation/deploy check. It does not
+change the active Queue.
 
 ## Phase 1 decisions (December 14)
 

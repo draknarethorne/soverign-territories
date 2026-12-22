@@ -39,7 +39,8 @@ The repository changed after the December 20 handoff:
 
 Runtime prompt composition is **not** part of this handoff. It is the next
 prototype, after this acceptance, on its own branch
-([AT20](../../plans/2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22)).
+([prototype plan](../../plans/2026-12-22-art-workflow-v2-prompts-prototype.md),
+AT20).
 
 ## Authority
 

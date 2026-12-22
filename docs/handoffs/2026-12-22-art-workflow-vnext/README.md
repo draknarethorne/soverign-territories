@@ -6,25 +6,30 @@
 - **Created:** 2026-12-22T17:45:48Z
 - **Branch/revision:** `work/sandbox-rebase-acceptance` at
   `2ff1b4b74488f44c9e202c8d46c538a5375cb2e5` (same as origin at creation)
-- **Status:** Local draft; not committed, published or acknowledged.
+- **Status:** Committed locally (`cdac3cd513`), not pushed or acknowledged.
+  The order below was updated on 2026-12-22 for the user's Phase 1 rescope.
 
 ## Current work and next order
 
 The workflow stream is owned by the
-[active art base sets plan](../../plans/2026-12-10-art-base-sets.md). Preserve
-the user-directed sequence:
+[active art base sets plan](../../plans/2026-12-10-art-base-sets.md), now
+limited to Phase 1. Its
+[rescope and exit](../../plans/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
+and Queue focus (BS2c, BS1g, BS3c, BS5a, BS8c, BS0b, BS0) set the order:
 
-1. Finish BS1e: build and review v3f against the current pre-BS5a library.
-   Rerun it after migrations only if a migration materially changes an audit
-   input or finding.
-2. Proceed to BS1d only after BS1e closes and its entry checklist is satisfied.
-3. Then continue one set and workspace at a time under BS5a, with a scoped
-   preview and approval for each migration. Drakn Bound is the next named set
-   in the plan.
+1. Retire all `_kits` and scaffolders (BS2c, BS3c), after table-driven
+   scenes (BS1g) let the scaffold-made scene files regenerate from data.
+   Keep unique kit content and coordinate the likeness hero/slug source
+   with Harbor.
+2. Migrate Drakn Bound in the repository under BS5a, with a scoped preview
+   and approval; no deploy until its workspace is active.
+3. Support the user's BS8c review and the workspace deploys, the missing
+   default photos (BS0b) and Harbor's independent run toward BS0.
 
-BS0/BS0b retain their existing placement and do not reorder those three
-steps. The [open-topics plan](../../plans/2026-12-10-art-open-topics.md)
-holds AT20; it is not part of this active sequence.
+The earlier BS1e, BS1d sequence is now the entry of the holding
+[Phase 1a plan](../../plans/2026-12-22-art-base-sets-phase-1a.md). The
+holding [prototype plan](../../plans/2026-12-22-art-workflow-v2-prompts-prototype.md)
+owns AT20; neither is part of this active sequence.
 
 ## Verified state at handoff
 
@@ -72,10 +77,10 @@ after its separate approval. This handoff grants no deployment permission.
 
 ## AT20 and authority
 
-After branch closeout and Harbor's independent generation/deploy check, start
-AT20 on a separate branch. Begin with the open design decisions in the
-[canonical base-set design](../../design/art-base-sets.md) and
-[AT20](../../plans/2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22):
+After Phase 1 closes, including Harbor's independent generation/deploy check,
+start AT20 on a separate branch. Begin with the open design decisions in the
+[canonical base-set design](../../design/art-base-sets.md) and the
+[prototype plan](../../plans/2026-12-22-art-workflow-v2-prompts-prototype.md):
 fully server-generated prompts versus declared tags substituted in ComfyUI,
 token schema and ownership, prompt boundaries/order, runtime choices,
 opt-in/fallback behavior and output-path parity. This handoff does not select
