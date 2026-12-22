@@ -2,6 +2,7 @@
 import json
 import pathlib
 import shutil
+import time
 
 from . import derivatives, file_links, metadata, retained_preparation
 
@@ -42,6 +43,14 @@ def _tuning():
     return image_preparation.machine_tuning
 
 
+def _record_timing(timings, step, started):
+    if timings is not None:
+        timings.append({
+            "step": step,
+            "durationSeconds": time.perf_counter() - started,
+        })
+
+
 def validate_workers(workers):
     maximum = _tuning().max_workers()
     if isinstance(workers, bool) or not isinstance(workers, int) or not 1 <= workers <= maximum:
@@ -69,13 +78,14 @@ def require_worker_memory(workers):
             )
 
 
-def prepare(root, run, paths, profile, *, workers=1):
+def prepare(root, run, paths, profile, *, workers=1, timing_steps=None):
     import image_preparation
 
     require_worker_memory(workers)
     root, run = pathlib.Path(root).resolve(), pathlib.Path(run).resolve()
     mirror = run / "inputs"
     selected = []
+    started = time.perf_counter()
     for source in paths:
         target = mirror / source.relative_to(root)
         checksum = metadata.content_sha256(source)
@@ -88,20 +98,37 @@ def prepare(root, run, paths, profile, *, workers=1):
         if metadata.content_sha256(target) != checksum:
             raise OSError(f"normal frozen input copy changed: {source}")
         selected.append(target)
+    _record_timing(timing_steps, "freeze and verify selected source inputs", started)
     output = mirror / "_reports" / "preparation" / "selected"
+    started = time.perf_counter()
+    generation_details = []
     with image_preparation.models.offline():
-        result = image_preparation.publish(
-            mirror, output, selected, workers=workers,
-            storage_mode="full" if profile == "full" else "lean",
-        )
+        if timing_steps is None:
+            result = image_preparation.publish(
+                mirror, output, selected, workers=workers,
+                storage_mode="full" if profile == "full" else "lean",
+            )
+        else:
+            result = image_preparation.publish(
+                mirror, output, selected, workers=workers,
+                storage_mode="full" if profile == "full" else "lean",
+                timing_steps=generation_details,
+            )
+    _record_timing(timing_steps, "generate accepted native preparation", started)
+    if timing_steps is not None:
+        timing_steps[-1]["details"] = generation_details
+    started = time.perf_counter()
     data = image_preparation.verify(mirror, output)
+    _record_timing(timing_steps, "verify prepared artifacts and source bindings", started)
     if result:
         raise ValueError(f"selected preparation has unprocessable/assessment-failed inputs; retained report: {output}")
     from .clean_preparation import selected_path
 
+    started = time.perf_counter()
     native = {
         row["source"]: selected_path(output, row) for row in data["photos"]
     }
+    _record_timing(timing_steps, "map selected native paths", started)
     return output, data, native
 
 
@@ -401,7 +428,7 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
           released_source_catalog=None,
           trusted_named_bindings=None, trusted_named_person_marker_bindings=(),
           trusted_complete_reclaims=None, trusted_remainder_splits=(),
-          unformed_upgrades=None,
+          unformed_upgrades=None, timing_steps=None,
           cast_marker_bindings=(), cast_run_id=None, progress=None):
     """Stage products; optional released_source_catalog is the caller-verified pre-retirement catalogue."""
     from . import maintenance, derivatives, normal_history
@@ -522,6 +549,7 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
 
     report_progress("native/product staging", 0, destination_total)
     staged_destinations = 0
+    phase_started = time.perf_counter()
     for row in disposed:
         target = safe(stage_root, row["destination"])
         source = safe(root, row["source"])
@@ -539,6 +567,8 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         })
         staged_destinations += 1
         report_progress("native/product staging", staged_destinations, destination_total)
+    _record_timing(timing_steps, "stage archived and junk dispositions", phase_started)
+    phase_started = time.perf_counter()
     for move in moves:
         framing = {"full": "deferred", "head": "deferred"} if profile == "fast" else {
             "full": "unavailable: no usable measured face",
@@ -632,6 +662,8 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         })
         staged_destinations += 1
         report_progress("native/product staging", staged_destinations, destination_total)
+    _record_timing(timing_steps, "stage moved natives, preparation, and derivatives", phase_started)
+    phase_started = time.perf_counter()
     if cast_marker_bindings:
         cast_removed, cast_staged = _stage_cast_markers(root, stage_root, cast_marker_bindings)
         if set(removed).intersection(cast_removed):
@@ -741,4 +773,5 @@ def stage(root, stage_root, moves, prepared, *, profile, photos, cfg, catalog, p
         retire_derivatives(move)
         report_progress("selected derivative retirement", completed, len(moves))
     metadata.save_catalog(updated, stage_root / ".likeness-library.json")
+    _record_timing(timing_steps, "stage identity metadata and updated catalogue", phase_started)
     return published, updated, removed

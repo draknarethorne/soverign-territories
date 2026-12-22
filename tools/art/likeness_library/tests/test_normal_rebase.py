@@ -1334,8 +1334,8 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         evidence["alignmentEvidence"]["modelId"] = model_id
         proof = normal_rebase._fresh_measurement_proof
 
-        def mutate_after_measurement(*args):
-            result = proof(*args)
+        def mutate_after_measurement(*args, **kwargs):
+            result = proof(*args, **kwargs)
             recovered.write_bytes(b"changed")
             return result
 
@@ -3268,6 +3268,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
 
         source = self.photo("Various/gallery/various_image_902.jpg", b"source pixels")
         observations = {}
+        timing = {}
 
         class FakeEmbedder:
             det = None
@@ -3284,10 +3285,70 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         digest, data = normal_rebase._infer(
             api, cache, FakeEmbedder(), source,
             persist_evidence=True,
+            timing=timing,
         )
         self.assertTrue(observations["load_read_only"])
         self.assertFalse(observations["infer_read_only"])
         self.assertEqual(cache.emb[digest], data)
+        self.assertEqual(timing["sourceHashCount"], 1)
+        self.assertEqual(timing["cacheMissCount"], 1)
+        self.assertEqual(timing["cacheHitCount"], 0)
+        self.assertEqual(timing["inferenceCount"], 1)
+        self.assertGreaterEqual(timing["sourceHashSeconds"], 0.)
+        self.assertGreaterEqual(timing["modelLoadSeconds"], 0.)
+        self.assertGreaterEqual(timing["inferenceSeconds"], 0.)
+
+    def test_measurement_timing_reports_cache_hit_without_inference(self):
+        from tools.art import likeness as api
+
+        source = self.photo("Various/gallery/various_image_905.jpg", b"cached source pixels")
+        digest = hashlib.sha1(source.read_bytes()).hexdigest()
+        data = {"v": [1.0, 0.0], "faces": 1, "px": 100, "s": 0.9}
+        cache = SimpleNamespace(stat={}, emb={digest: data})
+
+        class FakeEmbedder:
+            det = object()
+
+            def __call__(self, _path):
+                raise AssertionError("a valid cache hit must not infer")
+
+        timing = {}
+        actual_digest, actual_data = normal_rebase._infer(
+            api, cache, FakeEmbedder(), source, timing=timing,
+        )
+
+        self.assertEqual((actual_digest, actual_data), (digest, data))
+        self.assertEqual(timing["sourceHashCount"], 1)
+        self.assertEqual(timing["cacheHitCount"], 1)
+        self.assertEqual(timing.get("cacheMissCount", 0), 0)
+        self.assertEqual(timing.get("inferenceCount", 0), 0)
+        self.assertGreaterEqual(timing["sourceHashSeconds"], 0.)
+
+    def test_fresh_measurement_proof_times_native_source_hashes(self):
+        source = self.photo("Prospects/Owner/gallery/owner_image_906.jpg", b"proof source")
+        relative = source.relative_to(self.root).as_posix()
+        native_hash = metadata.content_sha256(source)
+        model = {"fixture": "model"}
+        data = {
+            "v": [1., 0.], "faces": 1, "px": 100,
+            "alignmentEvidence": {
+                "state": "persisted", "sourceSha256": native_hash,
+                "modelId": "fixture-model", "model": model,
+            },
+        }
+        embedder = SimpleNamespace(_model_identity=lambda _cv2: (model, "fixture-model"))
+        timing = {}
+
+        with mock.patch.dict(sys.modules, {"cv2": SimpleNamespace(__version__="fixture")}):
+            proof = normal_rebase._fresh_measurement_proof(
+                self.root, [{"source": relative, "sourceHash": "a" * 64}],
+                {relative: ("cache-key", data)}, {}, embedder, np.asarray([1., 0.]),
+                timing=timing,
+            )
+
+        self.assertEqual(proof["measurementCount"], 1)
+        self.assertEqual(timing["nativeSourceHashCount"], 1)
+        self.assertGreaterEqual(timing["nativeSourceHashSeconds"], 0.)
 
     def test_various_pool_review_move_skips_identity_category_policy_audit(self):
         pool_move = {
@@ -4364,10 +4425,31 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             publish=mock.Mock(return_value=0),
             verify=mock.Mock(return_value={"photos": [row]}),
         )
+        preparation.publish.side_effect = lambda *_args, timing_steps, **_kwargs: (
+            timing_steps.append({"step": "fixture generation detail", "durationSeconds": 0.1}) or 0
+        )
         with mock.patch.dict("sys.modules", {"image_preparation": preparation}), \
                 mock.patch("tools.art.likeness_library.clean_preparation.selected_path", return_value=native):
-            normal_products.prepare(self.root, self.root / "run", [source], "lean", workers=3)
+            timings = []
+            normal_products.prepare(
+                self.root, self.root / "run", [source], "lean", workers=3,
+                timing_steps=timings,
+            )
             self.assertEqual(preparation.publish.call_args.kwargs["workers"], 3)
+            self.assertEqual(
+                [step["step"] for step in timings],
+                [
+                    "freeze and verify selected source inputs",
+                    "generate accepted native preparation",
+                    "verify prepared artifacts and source bindings",
+                    "map selected native paths",
+                ],
+            )
+            self.assertTrue(all(step["durationSeconds"] >= 0 for step in timings))
+            self.assertEqual(
+                timings[1]["details"],
+                [{"step": "fixture generation detail", "durationSeconds": 0.1}],
+            )
             preparation.publish.side_effect = OSError("worker failed")
             with self.assertRaisesRegex(OSError, "worker failed"):
                 normal_products.prepare(self.root, self.root / "other", [source], "lean", workers=2)
@@ -4893,6 +4975,16 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     for step in steps
                 ))
                 self.assertEqual(len({step["step"] for step in steps}), len(steps))
+                product_step = next(step for step in steps if step["step"] == "product and workflow staging")
+                self.assertEqual(
+                    [step["step"] for step in product_step["details"]],
+                    [
+                        "stage archived and junk dispositions",
+                        "stage moved natives, preparation, and derivatives",
+                        "stage identity metadata and updated catalogue",
+                    ],
+                )
+                self.assertTrue(all(step["durationSeconds"] >= 0 for step in product_step["details"]))
                 step_total = sum(step["durationSeconds"] for step in steps)
                 self.assertLessEqual(
                     abs(step_total - saved_phase["durationSeconds"]),
@@ -5066,12 +5158,14 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             "producerUnchangedDuringGeneration": True,
         }
 
-        def prepare_with_origin(_root, _cfg, _run, profile, paths, *, workers):
+        def prepare_with_origin(_root, _cfg, _run, profile, paths, *, workers, timing_steps=None):
             self.assertEqual(api.domains.CURRENT.get(), "general")
             self.assertTrue(api.domains.READ_ONLY.get())
             self.assertEqual(profile, "lean")
             self.assertEqual(workers, 1)
             self.assertEqual(paths, [core, candidate])
+            if timing_steps is not None:
+                timing_steps.append({"step": "fixture preparation", "durationSeconds": 0.1})
             return prep_result, generation_seal
 
         def reuse_selected(*_args, **_kwargs):
@@ -5155,6 +5249,10 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
         self.assertEqual(report["phaseLog"][-1]["status"], "apply-only")
         self.assertNotIn("durationSeconds", report["phaseLog"][-1])
         self.assertEqual(report["phaseLog"][2]["timingScope"], "current preparation and verification")
+        self.assertEqual(
+            report["phaseLog"][2]["steps"],
+            [{"step": "fixture preparation", "durationSeconds": 0.1}],
+        )
         self.assertEqual(applied_plan["phaseLog"][2]["timingScope"], "current reuse verification")
         self.assertEqual(reused_preview["phaseLog"][2]["timingScope"], "current reuse verification")
         self.assertIn("accepted native recipe", report["preparation"])
@@ -5201,6 +5299,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             self.assertNotIn("membershipOnly", move)
             stage = self.root / "reports" / "runs" / "publication-proof"
             progress = []
+            stage_timings = []
             with mock.patch.object(retained_preparation, "stage_photo") as retain, \
                     mock.patch.object(normal_history, "stage") as history, \
                     mock.patch.object(maintenance, "_updated_catalog", return_value=self.empty_catalog()), \
@@ -5215,6 +5314,7 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
                     )],
                     cfg={}, catalog=catalog, policy=policy,
                     progress=lambda phase, completed, total: progress.append((phase, completed, total)),
+                    timing_steps=stage_timings,
                 )
             self.assertEqual((stage / candidate_relative).read_bytes(), prepared_native.read_bytes())
             self.assertEqual(published[0]["sha256"], metadata.content_sha256(prepared_native))
@@ -5222,6 +5322,15 @@ with mock.patch.object(normal_named_import.os, method, side_effect=lambda *_args
             self.assertIn(("native/product staging", 1, 1), progress)
             self.assertIn(("selected derivative retirement", 0, 1), progress)
             self.assertIn(("selected derivative retirement", 1, 1), progress)
+            self.assertEqual(
+                [step["step"] for step in stage_timings],
+                [
+                    "stage archived and junk dispositions",
+                    "stage moved natives, preparation, and derivatives",
+                    "stage identity metadata and updated catalogue",
+                ],
+            )
+            self.assertTrue(all(step["durationSeconds"] >= 0 for step in stage_timings))
             retain.assert_called_once()
             self.assertEqual(history.call_args.args[2][0]["source"], candidate_relative)
             self.assertNotIn("membershipOnly", history.call_args.args[2][0])

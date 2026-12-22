@@ -1010,7 +1010,7 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             with self.subTest(profile=profile):
                 prepared_result = {}
 
-                def prepare(root, _cfg, run, _profile, sources):
+                def prepare(root, _cfg, run, _profile, sources, **_kwargs):
                     output = run / "preparation" / "inputs" / "_reports" / "preparation" / "selected"
                     output.mkdir(parents=True)
                     (output / "manifest.json").write_text(profile, encoding="utf-8")
@@ -4149,6 +4149,18 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
         self.assertEqual(self.permissions.call_args.kwargs["released_bindings"], report["releasedPhotoBindings"])
         phase = next(row for row in report["phaseLog"] if row["phase"] == "fresh-source-release-selection")
         self.assertGreaterEqual(phase["durationSeconds"], 0)
+        self.assertEqual(
+            [step["step"] for step in phase["steps"]],
+            [
+                "verify current source and model measurement proof",
+                "assess current Gallery candidates",
+                "bind release decisions and roles",
+            ],
+        )
+        measurement = next(row for row in report["phaseLog"] if row["phase"] == "fresh-source-measurement")
+        self.assertEqual(measurement["measurement"]["scope"], "selected sources in the initial measurement loop")
+        self.assertGreater(measurement["measurement"]["selectedSourceCount"], 0)
+        self.assertGreaterEqual(measurement["measurement"]["measurementLoopSeconds"], 0)
         self.assertEqual((report["freshGalleryCount"], report["freshNonVotingCount"]), (6, 0))
         phases = [item["phase"] for item in report["phaseLog"]]
         self.assertLess(phases.index("fresh-source-measurement"), phases.index("fresh-source-release-selection"))

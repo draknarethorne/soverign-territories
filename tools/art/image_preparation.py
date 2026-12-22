@@ -1453,9 +1453,18 @@ def checkpointed_rows(root, recovery, stage, selected, input_rows, binding, base
             raise
 
 
-def publish(root, output, selected, *, limit=0, source_folder=None, counts=None, workers=None, storage_mode="full"):
+def publish(root, output, selected, *, limit=0, source_folder=None, counts=None, workers=None, storage_mode="full",
+            timing_steps=None):
     """Publish one immutable report; sandbox orchestration supplies a verified source mirror."""
     started = time.perf_counter()
+
+    def record_timing(step, step_started):
+        if timing_steps is not None:
+            timing_steps.append({
+                "step": step,
+                "durationSeconds": time.perf_counter() - step_started,
+            })
+
     if storage_mode not in ("full", "lean"):
         raise ValueError("storage mode must be full or lean")
     if workers is None:
@@ -1490,6 +1499,7 @@ def publish(root, output, selected, *, limit=0, source_folder=None, counts=None,
     if storage_mode != "full":
         data["storageMode"] = storage_mode
     safe_path(root, temporary_root)
+    binding_started = time.perf_counter()
     input_rows = [
         {"source": source.relative_to(root).as_posix(), "sha256": sha_file(source)}
         for source in selected
@@ -1512,6 +1522,7 @@ def publish(root, output, selected, *, limit=0, source_folder=None, counts=None,
     binding["fingerprint"] = canonical_sha(binding)
     binding["recipeSha256"] = canonical_sha(RECIPE)
     binding["configurationSha256"] = canonical_sha(data["configurationReceipt"])
+    record_timing("bind source hashes and preparation configuration", binding_started)
     recovery_name = f"prep-{binding['fingerprint'][:20]}"
     with temporary_storage.resumable_staging_directory(temporary_root, recovery_name) as recovery:
         binding_path = recovery / "binding.json"
@@ -1547,6 +1558,7 @@ def publish(root, output, selected, *, limit=0, source_folder=None, counts=None,
         else:
             stage.mkdir()
         print(f"Preparing {len(selected)} images with {workers} worker process(es).", flush=True)
+        pipeline_started = time.perf_counter()
         for index, row in checkpointed_rows(
                 root, recovery, stage, selected, input_rows, binding, data, workers):
             index += 1
@@ -1568,6 +1580,8 @@ def publish(root, output, selected, *, limit=0, source_folder=None, counts=None,
             remove_worker_directory(root, worker_dir)
             data["photos"].append(row)
             print(f"Ordered report rows: {index}/{len(selected)}.", flush=True)
+        record_timing("validate, render, and materialize ordered image checkpoints", pipeline_started)
+        report_started = time.perf_counter()
         data["statistics"] = {
             **image_statistics(stage, data["photos"]), "workers": workers,
             "preparationSeconds": round(time.perf_counter() - started, 6),
@@ -1578,9 +1592,12 @@ def publish(root, output, selected, *, limit=0, source_folder=None, counts=None,
         validate(data)
         write_new(stage / "manifest.json", (json.dumps(data, indent=2) + "\n").encode("utf-8"))
         verify(root, stage)
+        record_timing("build and verify preparation report", report_started)
+        publish_started = time.perf_counter()
         from likeness_library.report_assets import rename_directory
         rename_directory(stage, output)
         shutil.rmtree(recovery)
+        record_timing("publish preparation output and clean recovery", publish_started)
     print(f"Published comparison report: {output / 'index.html'}")
     return int(any(row["outcome"] in ("unprocessable", "assessment-failed") for row in data["photos"]))
 

@@ -259,7 +259,7 @@ def _fixed_centering(root, centering, usable_rows, raw_photos, embedder):
     return np.asarray(record["vector"], float), receipt
 
 
-def _fresh_measurement_proof(root, measured_rows, raw_data, native_paths, embedder, mean):
+def _fresh_measurement_proof(root, measured_rows, raw_data, native_paths, embedder, mean, *, timing=None):
     """Bind the entire centering population and vectors to one current local model."""
     import cv2
 
@@ -268,7 +268,13 @@ def _fresh_measurement_proof(root, measured_rows, raw_data, native_paths, embedd
     for row in sorted(measured_rows, key=lambda item: item["source"]):
         source = row["source"]
         path = native_paths.get(source, root / pathlib.PurePosixPath(source))
+        hash_started = time.perf_counter()
         native_hash = metadata.content_sha256(path)
+        if timing is not None:
+            timing["nativeSourceHashCount"] = timing.get("nativeSourceHashCount", 0) + 1
+            timing["nativeSourceHashSeconds"] = (
+                timing.get("nativeSourceHashSeconds", 0.) + time.perf_counter() - hash_started
+            )
         digest, data = raw_data[source]
         if not isinstance(data, dict):
             raise ValueError(f"{source}: fresh assessment measurement unavailable")
@@ -620,20 +626,39 @@ def _validate_preparation_reuse(root, cfg, profile, prepared, source_paths):
     }
 
 
-def _prepare_with_origin(root, cfg, run, profile, source_paths, *, workers=1, resume=False):
+def _prepare_with_origin(root, cfg, run, profile, source_paths, *, workers=1, resume=False,
+                         timing_steps=None):
     normal_products.require_worker_memory(workers)
+    started = time.perf_counter()
     start_record, _start_path, start_hash = _write_preparation_origin_start(
         root, cfg, run, profile, source_paths, workers=workers, resume=resume,
     )
-    prepared = normal_products.prepare(
-        root, pathlib.Path(run) / "preparation", source_paths, profile, workers=workers,
-    )
+    if timing_steps is not None:
+        timing_steps.append({
+            "step": "write preparation origin start record",
+            "durationSeconds": time.perf_counter() - started,
+        })
+    if timing_steps is None:
+        prepared = normal_products.prepare(
+            root, pathlib.Path(run) / "preparation", source_paths, profile, workers=workers,
+        )
+    else:
+        prepared = normal_products.prepare(
+            root, pathlib.Path(run) / "preparation", source_paths, profile, workers=workers,
+            timing_steps=timing_steps,
+        )
+    started = time.perf_counter()
     generation_seal = _write_preparation_origin_complete(
         root, cfg, profile, source_paths, prepared, start_record, start_hash,
     )
     validated = _validate_preparation_reuse(root, cfg, profile, prepared, source_paths)
     if validated.get("generationSeal") != generation_seal:
         raise ValueError("completed preparation origin seal failed verification")
+    if timing_steps is not None:
+        timing_steps.append({
+            "step": "seal and verify preparation origin",
+            "durationSeconds": time.perf_counter() - started,
+        })
     return prepared, generation_seal
 
 
@@ -2255,24 +2280,47 @@ def _bindings(api, cfg, policy):
     return bindings
 
 
-def _infer(api, cache, embedder, path, *, persist_evidence=False):
+def _infer(api, cache, embedder, path, *, persist_evidence=False, timing=None):
+    if timing is not None:
+        for key in ("sourceHashCount", "sourceHashSeconds", "cacheHitCount", "cacheMissCount",
+                    "inferenceCount", "inferenceSeconds", "modelLoadSeconds"):
+            timing.setdefault(key, 0)
+    hash_started = time.perf_counter()
     digest = normal_import._refresh_content_digest(cache, path)
+    if timing is not None:
+        timing["sourceHashCount"] = timing.get("sourceHashCount", 0) + 1
+        timing["sourceHashSeconds"] = timing.get("sourceHashSeconds", 0.) + time.perf_counter() - hash_started
     data = cache.emb.get(digest)
     if normal_import._current_measurement(data):
+        if timing is not None:
+            timing["cacheHitCount"] = timing.get("cacheHitCount", 0) + 1
         return digest, data
+    if timing is not None:
+        timing["cacheMissCount"] = timing.get("cacheMissCount", 0) + 1
     if embedder.det is None:
         # Load the pinned local models before enabling apply-time evidence writes.
         # Engine loading in read-only mode fails closed when either model is absent.
         token = api.domains.READ_ONLY.set(True)
+        load_started = time.perf_counter()
         try:
             embedder.load()
         finally:
             api.domains.READ_ONLY.reset(token)
+            if timing is not None:
+                timing["modelLoadSeconds"] = (
+                    timing.get("modelLoadSeconds", 0.) + time.perf_counter() - load_started
+                )
     token = api.domains.READ_ONLY.set(not persist_evidence)
+    inference_started = time.perf_counter()
     try:
         data = embedder(path)
     finally:
         api.domains.READ_ONLY.reset(token)
+        if timing is not None:
+            timing["inferenceCount"] = timing.get("inferenceCount", 0) + 1
+            timing["inferenceSeconds"] = (
+                timing.get("inferenceSeconds", 0.) + time.perf_counter() - inference_started
+            )
     if not data or not data.get("v"):
         data = data or {"faces": -1}
     cache.emb[digest] = data
@@ -2648,6 +2696,16 @@ def _plan_once(
     run_suffix = f"normal-rebase-{run_id}" if for_apply else f"normal-rebase-{run_id}-preview"
     run = cw.storage_root(cfg, "reports", root=root) / "runs" / run_suffix
     raw_photos, raw_data = {}, {}
+    measurement_timing = {
+        "sourceHashCount": 0,
+        "sourceHashSeconds": 0.,
+        "cacheHitCount": 0,
+        "cacheMissCount": 0,
+        "inferenceCount": 0,
+        "inferenceSeconds": 0.,
+        "modelLoadSeconds": 0.,
+    }
+    measurement_loop_seconds = 0.
     measured_rows = active + nonvoting
     prepare_paths = [
         root / pathlib.PurePosixPath(row["source"])
@@ -2665,17 +2723,28 @@ def _plan_once(
     read_only_token = api.domains.READ_ONLY.set(True)
     try:
         phase_started = time.perf_counter()
+        preparation_steps = []
+
+        def record_preparation_step(step, started):
+            preparation_steps.append({
+                "step": step,
+                "durationSeconds": time.perf_counter() - started,
+            })
+
         if profile in ("full", "lean") and prepare_paths:
             if reuse_plan is not None:
                 preparation_root = reuse_plan.get("preparationRoot")
                 manifest_hash = reuse_plan.get("preparationManifestSHA256")
                 if not preparation_root or not manifest_hash:
                     raise ValueError("preview lacks complete FULL/LEAN preparation evidence")
+                reuse_started = time.perf_counter()
                 prepared = normal_products.reuse_prepared(
                     root, preparation_root, prepare_paths, profile, manifest_hash,
                     allow_subset=bool(reuse_plan.get("preparationReuse")),
                 )
+                record_preparation_step("verify reused preparation files and sources", reuse_started)
                 if reuse_plan.get("preparationReuse") or reuse_plan.get("preparationGeneration"):
+                    binding_started = time.perf_counter()
                     preparation_reuse = _validate_preparation_reuse(
                         root, cfg, profile, prepared, prepare_paths,
                     )
@@ -2686,18 +2755,24 @@ def _plan_once(
                         preparation_generation = reuse_plan["preparationGeneration"]
                         if preparation_reuse.get("generationSeal") != preparation_generation:
                             raise ValueError("preparation generation origin seal changed since preview")
+                    record_preparation_step("verify reused preparation origin and bindings", binding_started)
             elif reuse_preparation is not None:
+                reuse_started = time.perf_counter()
                 prepared = normal_products.reuse_prepared(
                     root, reuse_preparation, prepare_paths, profile,
                     reuse_preparation_sha256, allow_subset=True,
                 )
+                record_preparation_step("verify reused preparation files and sources", reuse_started)
+                binding_started = time.perf_counter()
                 preparation_reuse = _validate_preparation_reuse(
                     root, cfg, profile, prepared, prepare_paths,
                 )
                 preparation_generation = preparation_reuse.get("generationSeal")
+                record_preparation_step("verify reused preparation origin and bindings", binding_started)
             else:
                 prepared, preparation_generation = _prepare_with_origin(
                     root, cfg, run, profile, prepare_paths, workers=preparation_workers,
+                    timing_steps=preparation_steps,
                 )
             native_paths.update(prepared[2])
         elif (
@@ -2707,24 +2782,31 @@ def _plan_once(
             raise ValueError("preview preparation scope differs from current selected source set")
 
         if trusted_named_intake:
+            validation_started = time.perf_counter()
             _validate_trusted_measurements(measured_rows, {
                 row["source"]: metadata.content_sha256(
                     native_paths.get(row["source"], root / pathlib.PurePosixPath(row["source"]))
                 ) for row in measured_rows
             })
+            record_preparation_step("verify trusted prepared source bindings", validation_started)
         preparation_seconds = time.perf_counter() - phase_started
         phase_started = time.perf_counter()
         # FULL/LEAN measure the selected native output for references and candidates
         # alike. FAST measures unchanged source pixels.
         print(f"Measuring {len(measured_rows)} selected source(s).", flush=True)
+        measurement_loop_started = time.perf_counter()
         for index, row in enumerate(measured_rows, 1):
             source = root / pathlib.PurePosixPath(row["source"])
             measured_path = native_paths.get(row["source"], source)
-            digest, data = _infer(api, cache, embedder, measured_path, persist_evidence=for_apply)
+            digest, data = _infer(
+                api, cache, embedder, measured_path, persist_evidence=for_apply,
+                timing=measurement_timing,
+            )
             raw_photos[row["source"]] = _as_photo(api, row, source, data, digest)
             raw_data[row["source"]] = (digest, data)
             if index % 100 == 0 or index == len(measured_rows):
                 print(f"Measured {index}/{len(measured_rows)} selected source(s).", flush=True)
+        measurement_loop_seconds = time.perf_counter() - measurement_loop_started
         unformed, unformed_upgrades, unformed_bindings = {}, {}, {}
         if trusted_named_intake:
             formation = named_intake.new_named_formation(
@@ -2940,20 +3022,37 @@ def _plan_once(
         fresh_measurement_proof = None
         fresh_selection_seconds = 0.
         fresh_measurement_seconds = None
+        fresh_selection_steps = []
         if fresh_source_release:
             selection_started = time.perf_counter()
             fresh_measurement_seconds = selection_started - phase_started - (trusted_assessment_seconds or 0.)
+            proof_timing = {}
+            proof_started = time.perf_counter()
             fresh_measurement_proof = _fresh_measurement_proof(
                 root, measured_rows, raw_data, native_paths, embedder, raw_space.mean,
+                timing=proof_timing,
             )
+            proof_seconds = time.perf_counter() - proof_started
+            fresh_selection_steps.append({
+                "step": "verify current source and model measurement proof",
+                "durationSeconds": proof_seconds,
+                "details": proof_timing,
+            })
             if reuse_plan is not None and reuse_plan.get("freshMeasurementProof") != fresh_measurement_proof:
                 raise ValueError("fresh source measurement proof differs from preview")
+            assessment_started = time.perf_counter()
             fresh_assessment = _fresh_gallery_assessment(
                 root, rows, active, held, raw_photos, native_paths, decision_catalog, settings, policy,
                 named_folders=named,
                 exclude_sources=contested_sources | unformed_member_sources,
                 **({"trusted_sources": trusted_sources} if trusted_named_intake else {}),
             )
+            assessment_seconds = time.perf_counter() - assessment_started
+            fresh_selection_steps.append({
+                "step": "assess current Gallery candidates",
+                "durationSeconds": assessment_seconds,
+                "candidateCount": len(fresh_assessment["assessment"]),
+            })
             if trusted_named_intake:
                 trusted_ids = {photo_id for sources in trusted_sources.values() for photo_id in sources}
                 nonvoting_ids = {
@@ -2993,6 +3092,12 @@ def _plan_once(
                 row["rebaseRole"] = "released-nonvoting-candidate"
             nonvoting_hashes = {row["sourceHash"] for row in released_nonvoting}
             fresh_selection_seconds = time.perf_counter() - selection_started
+            fresh_selection_steps.append({
+                "step": "bind release decisions and roles",
+                "durationSeconds": max(
+                    0., fresh_selection_seconds - proof_seconds - assessment_seconds,
+                ),
+            })
         reference_photos = [
             raw_photos[row["source"]]
             for row in active
@@ -3842,10 +3947,18 @@ def _plan_once(
                 {"phase": "source-inventory-and-sha256", "status": "complete", "durationSeconds": inventory_seconds},
                 {"phase": "stable-id-normalization-and-version-selection", "status": "complete", "durationSeconds": normalization_seconds},
                 {"phase": "accepted-profile-preparation", "status": "complete" if prepared else "deferred",
+                 **({"steps": preparation_steps} if preparation_steps else {}),
                  **({"durationSeconds": preparation_seconds,
                      "timingScope": "current reuse verification" if (reuse_plan is not None or reuse_preparation is not None)
                      else "current preparation and verification"} if prepared else {})},
-                {"phase": "source-bound-measurement-and-frozen-cores", "status": "complete", "durationSeconds": measurement_seconds},
+                {"phase": "source-bound-measurement-and-frozen-cores", "status": "complete",
+                 "durationSeconds": measurement_seconds,
+                 "measurement": {
+                     "scope": "selected sources in the initial measurement loop",
+                     "selectedSourceCount": len(measured_rows),
+                     "measurementLoopSeconds": measurement_loop_seconds,
+                     **measurement_timing,
+                 }},
                 {"phase": "single-pass-admission" if report.get("singlePass") else "bounded-two-round-admission",
                  "status": "complete", "durationSeconds": admission_seconds,
                  "steps": admission_clock.steps},
@@ -3856,12 +3969,19 @@ def _plan_once(
         if fresh_source_release:
             report["phaseLog"][3:4] = [
                 {"phase": "fresh-source-measurement", "status": "complete",
-                 "durationSeconds": fresh_measurement_seconds},
+                 "durationSeconds": fresh_measurement_seconds,
+                 "measurement": {
+                     "scope": "selected sources in the initial measurement loop",
+                     "selectedSourceCount": len(measured_rows),
+                     "measurementLoopSeconds": measurement_loop_seconds,
+                     **measurement_timing,
+                 }},
                 *([{"phase": "trusted-source-assessment-references", "status": "complete",
                     "durationSeconds": trusted_assessment_seconds}]
                   if trusted_assessment_seconds is not None else []),
                 {"phase": "fresh-source-release-selection", "status": "complete",
-                 "durationSeconds": fresh_selection_seconds},
+                 "durationSeconds": fresh_selection_seconds,
+                 "steps": fresh_selection_steps},
                 {"phase": "fresh-post-release-frozen-cores", "status": "complete",
                  "durationSeconds": fresh_core_seconds},
             ]
@@ -4920,6 +5040,7 @@ def main(argv=None):
                 if release_bindings is not None else catalog
             )
             products_started = time.perf_counter()
+            product_stage_steps = []
             product_progress = _progress_reporter("SIMPLE product/workflow staging")
             published, updated, removed = normal_products.stage(
                 root, stage_root, moves, prepared, profile=args.profile,
@@ -4928,6 +5049,7 @@ def main(argv=None):
                 cast_marker_bindings=report.get("castMarkerBindings", []), cast_run_id=run_id,
                 trusted_named_person_marker_bindings=report.get("trustedNamedPersonMarkerBindings", []),
                 progress=product_progress,
+                timing_steps=product_stage_steps,
                 **({"released_source_catalog": catalog} if release_bindings is not None else {}),
                 **({"trusted_named_bindings": report["trustedNamedBindings"],
                     "trusted_complete_reclaims": report["trustedCompleteReclaims"]["complete"],
@@ -4945,6 +5067,7 @@ def main(argv=None):
             publication_steps.append({
                 "step": "product and workflow staging",
                 "durationSeconds": time.perf_counter() - products_started,
+                "details": product_stage_steps,
             })
             final_data_started = time.perf_counter()
             report["finalAuditWarningFolders"] = normal_finish.mark_final_audit_warnings(

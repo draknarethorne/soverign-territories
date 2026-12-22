@@ -124,6 +124,25 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(self.source_tree(), self.before)
         self.assertEqual(self.call("--check"), 0)
 
+    def test_publish_reports_optional_timing_steps(self):
+        timings = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            preparation.publish(
+                self.root, self.output, [self.photo], workers=1, storage_mode="lean",
+                timing_steps=timings,
+            )
+        self.assertEqual(
+            [step["step"] for step in timings],
+            [
+                "bind source hashes and preparation configuration",
+                "validate, render, and materialize ordered image checkpoints",
+                "build and verify preparation report",
+                "publish preparation output and clean recovery",
+            ],
+        )
+        self.assertTrue(all(step["durationSeconds"] >= 0 for step in timings))
+        self.assertEqual(self.source_tree(), self.before)
+
     def test_apply_repeat_and_check_do_not_rewrite_any_artifact(self):
         self.assertEqual(self.call("--apply"), 0)
         times = {p: p.stat().st_mtime_ns for p in self.output.rglob("*") if p.is_file()}
