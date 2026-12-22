@@ -1,7 +1,7 @@
 # Most Wanted, Dec 8: L1 single-pass run
 
 First fresh Universe run of the L1 code for
-[L1 trusted rebase correct](../../plans/2026-12-02-likeness-delivery.md#milestones).
+[L1 trusted rebase correct](../../plans/_archive/completed/2026-12-02-likeness-delivery.md#milestones).
 The changes under test are single-pass admission, the nonmoving audit,
 persisted trusted protection (C6), warning-only trusted holds and rivals,
 and empty-source-folder removal. The run uses the same input as the

@@ -4,8 +4,8 @@ This guide describes existing commands and observed behavior, not a claim
 that the [shared-engine target](../design/likeness-processing.md) is
 implemented. Where older behavior differs, the
 [processing contract](likeness-processing-contract.md#latest-precedence-and-ownership)
-owns the selected target; follow the
-[delivery plan](../plans/2026-12-02-likeness-delivery.md) for remaining work.
+owns the selected target; remaining work is held in the
+[likeness open topics](../plans/2026-12-11-likeness-open-topics.md).
 
 `bin\likeness.cmd` analyzes faces in the local original-photo library. It helps
 answer three different questions:
@@ -540,7 +540,7 @@ even when the photos are unchanged.
 For current state and the sandbox/production boundary, see
 [STATUS.md](../STATUS.md), the
 [processing contract](likeness-processing-contract.md) and the
-[likeness delivery plan](../plans/2026-12-02-likeness-delivery.md).
+[current state](../design/likeness-processing.md).
 The photo-library ingest routine is documented in
 [original-photos.md](original-photos.md).
 
@@ -1479,7 +1479,7 @@ apply refuses a changed outcome.
 
 The former Sisters/Angels cast-seed and cast-core release exceptions are
 retired. Initial source selection uses the same score bands across these
-categories; separate cast-routing and identity-slot work remains under L3.
+categories; cast routing now follows the Model rules (L3, Dec 17).
 
 When a selected Sister or Angel photo is renamed in its Gallery, SIMPLE
 follows that same photo ID. If it leaves the Gallery, SIMPLE previews a
@@ -2640,8 +2640,8 @@ recovery; an unresolved reclaim blocks retirement on apply. Partial, split,
 Review-only or blocked recovery does not merge it. Protected identities and
 rejection dependencies hold the continuity decision. Cast folders are never
 automatically retired. A differently named cast person needs an explicit
-slot choice or verified name match; the separate legacy cast routing and
-conflict gates remain pending L3 retirement. Unresolved old members and name
+slot choice or verified name match; the legacy cast routing and conflict
+gates were retired in L3 (Dec 17). Unresolved old members and name
 collisions still hold publication. A successful
 technical run is not human identity or crop acceptance.
 

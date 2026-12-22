@@ -1,7 +1,7 @@
 # Most Wanted, Dec 8: L1 baseline
 
 Baseline for likeness milestone
-[L1 trusted rebase correct](../../plans/2026-12-02-likeness-delivery.md#milestones),
+[L1 trusted rebase correct](../../plans/_archive/completed/2026-12-02-likeness-delivery.md#milestones),
 written from the existing receipts of Universe `mw-20261208-01`. Nothing
 was rerun. It records what the current `normal-rebase` path (SIMPLE
 workflow, `lean` profile) does with the user's adjusted Most Wanted source

@@ -76,6 +76,16 @@ from its reviewed preview and passed its installed check. See the [run
 report](2026-12-18-mw-cast-l3-applied.md); step-back and human identity/crop
 acceptance remain open.
 
+## Dec 19 storage and performance comparison
+
+Eight fresh LEAN Universes ran from the cleaned inputs on Dec 18-19. All
+preview, apply, receipt and Gallery checks passed. The [comparison report](2026-12-19-storage-performance.md)
+records timing, logical and inode-aware storage measurements, and the
+unresolved performance/storage questions. The user's approval of the Dec 19
+Sovereign Females baseline (`sovfem-1209-l3-20261219-01`) and the Katia
+viewer evidence on that baseline are recorded in the
+[delivery closeout](../../plans/_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout).
+
 ## Dec 17 Most Wanted control
 
 Harbor, `B:\Sovereign Territories Universes`, L2 `mw-l2-20261215-03`
@@ -170,6 +180,7 @@ combined Most Wanted + Sisters + Angels Universe remains cast acceptance.
 
 | Run | Input | Code | Outcome |
 | --- | --- | --- | --- |
+| [Storage and performance comparison, Dec 19](2026-12-19-storage-performance.md) | Most Wanted 243; Duvals 134; Angels 817; People 944; Sisters 1,075; Female 2,309; MWSA 2,056; Sovereign Females 3,641 | `42fb38e10e` + worktree diff | All eight preview/apply/receipt/Gallery checks pass. No broad, controlled speedup established; logical footprint is lower, but physical savings are unpaired. Sovereign Females: 23.35 GiB unique, 28,860 hard-linked paths |
 | [Performance slice 1, Dec 12: config reuse](2026-12-12-performance-config-reuse.md) | Same six inputs as the Dec 12 series | `7506381ea7` + worktree | Observed apply 24-34% lower (superset 6,220 to 4,109 s); six-run image/placement parity verified; all run checks and 186 focused tests pass; broader selection has one pre-existing import failure |
 | [Verification series, Dec 12](2026-12-12-verification-series.md) | Superset 3,641; People 944; Most Wanted 243; Duvals 134; Female 1,722; Combined 1,964 | `3dfbc2e6ff` | All six preview/apply/receipt/Gallery checks pass. Superset A15 moves 14 -> 6; unformed photos stay staged. Duvals catalogue parity holds; Combined differs only by Katia's 3 staged photos. Browser/human acceptance remains |
 | [Timing baseline, Dec 4](2026-12-04-timing-most-wanted.md) | `B:\Most Wanted`, 248 photos | `779820d98` | Passed; 758 s preview, 510 s apply |

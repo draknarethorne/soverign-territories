@@ -24,6 +24,14 @@ appropriate group and update this index and the live transfer ledger together.
   [art open topics](../2026-12-10-art-open-topics.md), and WFP8 to the
   [ComfyUI execution plan](../2026-12-07-comfyui-execution.md); WFC3 is
   superseded by base-set catalogs. Transfers are not completion.
+- [Likeness delivery](completed/2026-12-02-likeness-delivery.md), archived
+  December 21 after the fresh trusted rebase (L1-L3) was approved. Its
+  [Result](completed/2026-12-02-likeness-delivery.md#result) moved the
+  current sources and retired concepts to the
+  [current-state design](../../design/likeness-processing.md#current-sources-and-retired-concepts)
+  and remaining items to the [library spine](../2026-11-05-priority-reset.md)
+  and [likeness open topics](../2026-12-11-likeness-open-topics.md),
+  including daily intake (IU19). Transfers are not completion.
 
 ## Superseded prompt and workflow plans
 
@@ -48,7 +56,7 @@ transfer ledger; current workflow work belongs to the
 
 These also have `Status: dropped`. Current ownership: the
 [spine](../2026-11-05-priority-reset.md), the
-[likeness delivery plan](../2026-12-02-likeness-delivery.md) and the
+[likeness delivery plan](completed/2026-12-02-likeness-delivery.md) and the
 [likeness open topics](../2026-12-11-likeness-open-topics.md); ideas no
 milestone needs are in the [ideas folder](../ideas/README.md).
 
@@ -87,7 +95,7 @@ milestone needs are in the [ideas folder](../ideas/README.md).
 - [Member-refinement scope test](superseded-library/2026-11-12-member-refinement-scope-test.md)
   and [SIMPLE review and tuning](superseded-library/2026-11-16-simple-review-and-tuning.md):
   their dated delivery sequences and scoped red overrides are superseded by
-  the [shared-engine delivery plan](../2026-12-02-likeness-delivery.md).
+  the [shared-engine delivery plan](completed/2026-12-02-likeness-delivery.md).
   Preserve their raw feedback, failed/successful run evidence and links.
   RA2j retains profile/recovery and experimental isolation; RA2d's rule
   evidence and human acceptance moved to likeness open topics LT1 on Dec 16,

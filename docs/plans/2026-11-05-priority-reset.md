@@ -1,20 +1,20 @@
 # 2026-11-05: priority reset toward character art
 
-**Status:** active (execution spine: FAST likeness, LEAN/FULL acceptance, then character art)
+**Status:** holding (library execution spine; fresh Universe rebase accepted Dec 21)
 
 **Dec 8 reading rule for likeness work:** use only the
-[current sources](2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts)
-listed in the likeness milestones plan. Likeness instructions, milestones and
+[current sources](../design/likeness-processing.md#current-sources-and-retired-concepts)
+listed in the current-state design. Likeness instructions, milestones and
 task details in this spine dated before Dec 6 are historical evidence, not
 instructions; do not reintroduce the retired concepts listed there.
 
-**Queue focus:** IU22, RA2o
+**Library queue:** paused after fresh-rebase closeout. No successor task is selected.
 
 **Dec 2 precedence for this entire spine:** The
 [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 owns selected likeness rules, the [design](../design/likeness-processing.md)
 explains the target and open decisions, and the
-[likeness delivery plan](2026-12-02-likeness-delivery.md) orders existing
+[likeness delivery plan](_archive/completed/2026-12-02-likeness-delivery.md) (archived Dec 21) ordered existing
 owners' work. Dated instructions, milestones, task details and run permissions
 below are historical where they conflict: do not resume an old release,
 settlement, replay, threshold experiment or singleton-identity route as
@@ -26,17 +26,17 @@ owners, independent work and human/Production gates remain intact; this
 notice does not activate holding tasks or authorize a run.
 
 **Dec 8 delivery path (supersedes the Dec 2 path below):** likeness work
-follows the [likeness milestones L1-L5](2026-12-02-likeness-delivery.md#milestones),
+follows the [likeness milestones L1-L5](_archive/completed/2026-12-02-likeness-delivery.md#milestones),
 which together make up spine milestone M1: L1 trusted rebase correct, L2
 clean-out, L3 cast, L4 daily intake, L5 rebuild root. Each ends with a fresh
 Universe run and a step-back review; new ideas go to that plan's parking
-list. L1 and L2 have closed; Queue focus is L3 (IU22) plus RA2o for the
-step-back and documentation alignment. The Dec 16 closeout below records the
-current proof and next gate. The source path is the
+list. Dec 21 closes L1-L3 for the fresh Universe branch and defers the
+remaining scope without selecting the next milestone; see the
+[closeout](#dec-21-harbor-fresh-rebase-closeout). The source path is the
 [Dec 8 step-back and milestone path](#dec-8-harbor-step-back-and-milestone-path-verbatim).
 
 **Historical Dec 2 delivery path (withdrawn Dec 4):** Start likeness work at the
-[likeness delivery plan](2026-12-02-likeness-delivery.md): freeze the
+[likeness delivery plan](_archive/completed/2026-12-02-likeness-delivery.md): freeze the
 small design, build the new isolated `likeness-pipeline` shared engine,
 connect its intake/rebase modes, prove the complete contract, and
 deliver/inspect Sandbox. Its naming and cutover are a target design, not
@@ -1147,7 +1147,7 @@ unresolved human identity acceptance remains open.
   not held-out accuracy. Keep secondary-cue cost/availability and unresolved
   lookalikes visible; do not assume face-only summaries will suffice.
   **Dec 2 precedence:** use the
-  [likeness delivery plan](2026-12-02-likeness-delivery.md) and
+  [likeness delivery plan](_archive/completed/2026-12-02-likeness-delivery.md) and
   [design](../design/likeness-processing.md). The dated red-release and
   multi-round implementation instructions below are historical evidence
   where they conflict with the selected protection and nonmoving-audit
@@ -1276,7 +1276,7 @@ unresolved human identity acceptance remains open.
   likeness milestones and current design at each step-back, preserving
   unfinished independent work, historical evidence and explicit task owners.
   **Dec 16:** archive superseded likeness documents milestone by milestone,
-  per the [retirement schedule](2026-12-02-likeness-delivery.md#older-documents-and-retirement);
+  per the [retirement schedule](_archive/completed/2026-12-02-likeness-delivery.md#older-documents-and-retirement);
   the L3 batch is part of L3's exit.
   **Historical Nov21 scope:** reconcile the affected protection and
   release guidance with the then-scoped
@@ -1343,7 +1343,7 @@ unresolved human identity acceptance remains open.
   and comparing it with the blank run per the [identity-universe contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-iu9-named-core-most-wanted-run).
   Done Nov 23: `most-wanted-seeded-02` (66 identities vs 121); routed
   photos await the user's review.
-- [ ] **P1 ai** IU19 Building and verifying selected incremental trusted
+- **[moved Dec 21 to the holding likeness open topics](2026-12-11-likeness-open-topics.md#intake)** IU19 Building and verifying selected incremental trusted
   named-folder recovery and confirming ordinary `Various/gallery` routing,
   per the [full contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#incremental-trusted-named-intake-and-full-library-proof).
   **Transferred from IU19:** existing task ID, contract and acceptance gates
@@ -1351,34 +1351,41 @@ unresolved human identity acceptance remains open.
   Production writes require separate authorization. The Most Wanted
   settlement code/config/docs and its 229-test verification are historical;
   the later audit-only target supersedes automatic settlement movement.
-  Complete the trusted-folder work in likeness milestones L1 and L4 of the
-  [delivery plan](2026-12-02-likeness-delivery.md#milestones), not an old-policy run.
+  The fresh-rebase portion is accepted. L4 daily intake waits for a new
+  branch and explicit selection, not an old-policy run.
   Acceptance includes the Dec 7 daily-intake equivalence test in the
   [future state](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first).
-- [ ] **P1 ai** IU12 Taking `Various/<Name>` photos as native named rebase
+- [x] **P1 ai** IU12 Taking `Various/<Name>` photos as native named rebase
   inputs without a separate seed step, using the shared decision engine and
-  preserving trusted names, protection and source history.
+  preserving trusted names, protection and source history. The fresh-rebase
+  scope was accepted Dec 21; daily-intake parity transfers to
+  [IU19](2026-12-11-likeness-open-topics.md#intake).
 - [x] **P1 ai** IU13 Recomputing an identity's core without a departing
   member instead of switching the whole core off, and moving existing
   members only when low at home and clearly higher elsewhere (all
   identities, no exemptions) per the [named-core fix contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
-- [ ] **P1 ai** IU14 Verifying eligible stronger-rival placement and Review
+- [x] **P1 ai** IU14 Verifying eligible stronger-rival placement and Review
   outcomes during initial matching, and nonmoving audit flags afterward.
   A raw higher score alone is not permission to move a protected photo.
-- [ ] **P2 either** IU15 Designing a Sandbox-local workflow selection store
+  Accepted Dec 21 with the fresh rebase (A15/B2 rival rule and nonmoving
+  audit on `sovfem-1209-l3-20261219-01`).
+- **[moved 2026-12-21 to likeness open topics LT3](2026-12-11-likeness-open-topics.md#workflow-coordination)** **P2 either** IU15 Designing a Sandbox-local workflow selection store
   (coordinated with Beacon; workflow selection follows the [source-driven plan's WFP4/WFP5](_archive/completed/2026-12-03-source-driven-art-pipeline.md#implementation-phases-and-gates)) per the [named-core fix contract](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-23-named-core-fix-contract).
-- [ ] **P1 ai** IU16 Retaining user-named identities, valid cores and
+- [x] **P1 ai** IU16 Retaining user-named identities, valid cores and
   protected members across rebases, with durable identity and source history.
   **Dec 8:** likeness milestone L1 owns concern C6 (durable protection;
-  needs the user's decision).
-- [ ] **P1 ai** IU22 Re-establishing cast characters from `x_`/`z_` markers
+  needs the user's decision). Accepted Dec 21 with the fresh rebase.
+  Retention across a later daily intake is part of
+  [IU19](2026-12-11-likeness-open-topics.md#intake).
+- [x] **P1 ai** IU22 Re-establishing cast characters from `x_`/`z_` markers
   in trusted named folders (current rules in
   [cast identities](../design/likeness-processing.md#cast-identities)) and
-  making Universes test cast (concern C14). Likeness milestone L3. **Active
-  Dec 16:** marker carry-through, kit-validated binding, transactional marker
-  staging and catalogue cast assignment are fixture-tested; remaining legacy
-  cast-rule retirement, identity-transfer actions and combined Universe
-  acceptance are still open. **Dec 16 transfers from archived plans:** the
+  making Universes test cast (concern C14). Fresh L3 cast rebase accepted
+  Dec 21 on `sovfem-1209-l3-20261219-01`; legacy cast rules retired and the
+  identity-transfer CLI is implemented and fixture-tested. Installed
+  transfer/undo verification is separate and stays in the
+  [GUI and manual-action follow-ups](2026-12-11-likeness-open-topics.md#gallery-and-review).
+  **Dec 16 transfers from archived plans:** the
   identity-transfer actions record original, current and character names as
   history (family N9) and refresh the people index and galleries after apply
   and undo, keeping fixed cast keys (N8). Acceptance shows cast slot, name,
@@ -1389,7 +1396,8 @@ unresolved human identity acceptance remains open.
 - [ ] **P1 either** IU23 Deciding and enabling the from-scratch library
   rebuild at its new root: confirm the root and categories, guard a run at
   an empty new root or promote a Universe, using L3's measured time.
-  Likeness milestone L5; Production stays read-only until the user
+  **Holding Dec 21:** outside the accepted fresh-rebase scope. Production
+  stays read-only until the user
   authorizes the rebuild. **Dec 16 transfers from the archived engine
   plan:** verify isolated roots, caches, outputs and reset allowlists (E1);
   freeze the accepted rules and source scope (P1); the user approves the
@@ -1400,6 +1408,12 @@ unresolved human identity acceptance remains open.
   configured path authority for the new root (S1, S4, S5) and the
   first-library runbook (S16). Review the rebuilt library's pages
   (gallery L5).
+  **Dec 21 transfers from the archived delivery plan's parking list:**
+  confirm named library roots, independent versus merged libraries and a
+  copy-for-test path, then retire "sandbox" wording for Universes (Dec 9);
+  revisit and version the fixed `females-v1` centering reference (Dec 9);
+  rename `Various` to `Intake` and make `Various` the lowest category before
+  the first Production build (Dec 11).
 
 IU16's [earlier retention and category-release record](_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-24-named-identity-retention-and-gate-round-2-approved)
 remains evidence, not an override of the current protection contract.
@@ -1416,7 +1430,7 @@ remains evidence, not an override of the current protection contract.
   **Dec 2 precedence:** the shared intake/rebase engine, durable trusted
   protection and nonmoving audit replace the older release and settlement
   delivery path. Earlier scoped red overrides are historical only.
-  See the [delivery plan](2026-12-02-likeness-delivery.md).
+  See the [delivery plan](_archive/completed/2026-12-02-likeness-delivery.md).
   **Historical integrated completion follow-up:** the
   [Nov21 record](_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
   also described release into normal candidate scoring and identity formation at
@@ -2129,7 +2143,9 @@ acceptance of family associations or convergence.
 | Performance before another partial run | T29/T20-T22/L18: shared verified inventory/history/read sessions, batched derivative work and bounded jobs/detail refresh, paired identical-output evidence; no new full intake |
 | Known mixed-identity/detector cases | E19/L23: preserve stable-ID evidence and unresolved human cases; carry explicit dispositions into next preview rather than silently accepting them |
 
-**Current milestone: M1, the Dec 2 shared likeness delivery and acceptance.**
+**Historical milestone: M1, the Dec 2 shared likeness delivery and acceptance.**
+Its fresh-rebase scope is accepted; see the [Dec 21 closeout](#dec-21-harbor-fresh-rebase-closeout)
+for the paused queue and remaining owners.
 The paragraph below records the earlier historical LEAN checkpoint, not a
 claim that new-rule regrouping or current FULL acceptance is complete.
 Installation, installed-run check
@@ -2159,8 +2175,8 @@ Production/shared-workspace publication implied by restart permission.
 
 | Order | Milestone / entry | Exit condition and non-goals |
 | --- | --- | --- |
-| M1 now | Follow the [likeness milestones L1-L5](2026-12-02-likeness-delivery.md#milestones), using the explicit Queue focus above | Each likeness milestone ends with its fresh Universe run, run report and step-back review; preserve independent acceptance, performance and recovery owners. The old LEAN continuation and the withdrawn Dec 2 new-tool steps are evidence, not current run instructions |
-| M2 next | Trust Sister/Angel Gallery **and Review**, after M1's correctness/viewer evidence | C7, LY11, N7 and I60 results recorded with user acceptance and explicit unresolved cases; not blanket acceptance of all Models/Various or all recipe experiments |
+| M1 fresh rebase accepted | [Likeness delivery closeout](_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout) | L1-L3 closed; daily intake, first official library, performance and GUI work remain with their explicit deferred owners |
+| M2 holding | Trust Sister/Angel Gallery **and Review** | The accepted rebase does not require repeating its cast-placement review. Any further Gallery/Review acceptance is separately selected; no blanket approval of other identities, visual results or recipes |
 | M3 | Select inputs after trusted cast | Review selections, promotions/replacements and source validity; explicitly approve changes. Production comparison PR3 follows, but cutover does not block M4-M6 |
 | M4 | Restore current manual-source fidelity using verified sandbox inputs | Manual P14-P16/P21 and PR4 reconciliation, supported clauses/exclusions and human approval; no assumption an earlier pilot was faithful |
 | M5 | Establish generic Sovereign Females after fidelity approval | Manual P17/P19/P20 scoped female pilot, routing R44, checked links/inputs and visual acceptance; preserve cast/manual/curated sets. The user removed the Deluxe manual-only gate; male workspace rollout remains separate |
@@ -2461,13 +2477,13 @@ reuse and measured parity. Local and remote workloads must not compete with
 active writers. This extends T29/T30 rather than making either machine's
 settings universal or authorizing a new full-library replay.
 
-- [ ] **P1 ai** T29 Freeze same-machine representative generation/no-op,
+- **[moved Dec 21 to the holding likeness open topics](2026-12-11-likeness-open-topics.md#rebase-performance-and-storage)** T29 Freeze same-machine representative generation/no-op,
   warm/cache phase baselines before runtime/path changes, with input/config/
   code/resource IDs, timings, read/byte counts and output contracts.
   **Nov21:** maintain separate new-PC and old-PC resource and benchmark
   evidence for worker/cache experiments and comparable cross-machine runs.
   [Full benchmark contract](_archive/superseded-library/2026-10-28-intake-performance.md#milestone-transfer-record).
-- [ ] **P1 ai** T30 Remove established repeated work across phase and
+- **[moved Dec 21 to the holding likeness open topics](2026-12-11-likeness-open-topics.md#rebase-performance-and-storage)** T30 Remove established repeated work across phase and
   standalone/continuous boundaries; publish per-hotspot ownership, cost,
   cache dependencies/invalidation, tests and fixed/deferred/no-gain status.
   Coordinator decisions, disjoint workers, bounded memory and explicit
@@ -2505,10 +2521,14 @@ not silent removal. Basic machine setup does not await every extra.
 
 ### M2 human acceptance
 
-- [ ] **P1 you** C7 Accept Sister/Angel Gallery **and Review**, before/after
+- [x] **P1 you** C7 Accept Sister/Angel Gallery **and Review**, before/after
   frozen seeds, hair/overlay results and every released-cast destination;
   record counts, holds and configuration decision. Saved scores do not
   establish real identity. [Contract](_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#milestone-transfer-record).
+  **Closed Dec 21 by user decision:** the Dec 18 acceptance of the
+  Sister/Angel assignments and image moves and the Dec 21 fresh-rebase
+  approval cover it. Seeds and released cast are retired concepts; GUI
+  cleanup stays in [LT9](2026-12-11-likeness-open-topics.md#gallery-and-review).
 - **[dropped 2026-12-16 by user decision: old-engine outcomes and family naming are sunset by the from-scratch rebuild]** **P1 you** LY11 Record expected placements/look-alike picks by stable
   ID in `rebase-expectations.json`, Review/admission feedback and Camaris
   identity collision outcome. Share C7's review, do not request it twice.
@@ -4004,7 +4024,7 @@ Coverage: the user selected consolidating the documentation in this chat,
 then handing off L1 to a fresh chat, with the likeness milestones in the
 proposed order (L1 trusted rebase correct, L2 clean-out, L3 cast, L4 daily
 intake, L5 rebuild root). The
-[delivery plan](2026-12-02-likeness-delivery.md#milestones) was rewritten
+[delivery plan](_archive/completed/2026-12-02-likeness-delivery.md#milestones) was rewritten
 around them, with a concern and task map, a parking list and a step-back
 log. Queue focus moved to L1; IU22 (cast) and IU23 (rebuild root) were added.
 The Haniya marker fix is recorded in the
@@ -4020,7 +4040,7 @@ A couple things.  a) I fixed my typo on x_haniya.txt and all should be renamed  
 
 Gut-check follow-up: the user asked that older plans not pollute the new
 work. The milestones plan now lists the
-[current sources and retired concepts](2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts);
+[current sources and retired concepts](_archive/completed/2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts);
 the processing contract has a Dec 8 reading guide; this spine and the family
 naming plan carry Dec 8 notices; L2 includes a full contract reconciliation.
 
@@ -4038,7 +4058,7 @@ selected rule is recorded in the
 [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 (Dec 8, L1, C6) and in the [current state](../design/likeness-processing.md);
 parked ideas are in the
-[delivery plan](2026-12-02-likeness-delivery.md#parking-list). Not
+[delivery plan](_archive/completed/2026-12-02-likeness-delivery.md#parking-list). Not
 implemented.
 
 Question 1, form of durable photo protection: the user selected reusing the
@@ -4113,7 +4133,7 @@ human acceptance remain open.
 L2's large acceptance run, `sovereign-females-l2-20261215-01`, passed all six
 performance steps against `sovereign-females-perf-20261214-02` on revision
 `2d7ba71363`. Its image, retained-set, workflow-pick and receipt comparisons
-are recorded in the [delivery plan](2026-12-02-likeness-delivery.md#step-back-log).
+are recorded in the [delivery plan](_archive/completed/2026-12-02-likeness-delivery.md#step-back-log).
 Browser/human acceptance remains with the user.
 
 L1 and L2 are closed for this sequence. L3 is active under IU22: finish the
@@ -4123,6 +4143,51 @@ combined Universe acceptance. The transaction integration regression passed
 publish and rollback; the marker, rebase and Universe suites passed 297 tests
 with one expected failure. No full L3 cast apply had run at entry. The entry
 revision on `work/sandbox-rebase-acceptance` was `2d7ba71363`; later results
-are in the [delivery plan](2026-12-02-likeness-delivery.md#step-back-log).
+are in the [delivery plan](_archive/completed/2026-12-02-likeness-delivery.md#step-back-log).
 No Production change, Universe reset or new intake is authorized by this
 closeout.
+
+## Dec 21 Harbor fresh rebase closeout
+
+L1-L3 are accepted for the fresh-rebase branch on
+`sovfem-1209-l3-20261219-01`. Preserve that Universe as the shared photo
+baseline for Beacon; the workflow stream retains its own plan and gates.
+The [delivery closeout](_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout)
+records the evidence and exceptions. IU22 is done for fresh rebase; RA2o's
+closeout reconciliation is recorded here, and broader plan maintenance is
+not selected. Daily intake (IU19 and the intake portion of IU12) and T29/T30
+are transferred to [holding likeness open topics](2026-12-11-likeness-open-topics.md).
+IU23, RA2j's wider scope, wider GUI acceptance and independent FULL recovery
+remain holding. No next library Queue focus, branch publication, workspace
+deployment, source pruning, or Production change is authorized.
+
+**Dec 21 follow-up dispositions (user selections):** IU14 and IU16 are done
+for the fresh rebase; IU15 moved to LT3; C7 is closed by the Dec 18
+assignment acceptance and this approval. The delivery plan was archived to
+[completed plans](_archive/completed/2026-12-02-likeness-delivery.md) after
+its reading rules moved to the
+[current-state design](../design/likeness-processing.md#current-sources-and-retired-concepts),
+its L5 parking items to IU23, and its other unowned parking items to the
+[likeness open topics](2026-12-11-likeness-open-topics.md).
+
+### Dec 21 fresh rebase approval: original user words
+
+Source: Harbor conversation, Dec 21.
+
+<!-- markdownlint-disable MD013 -->
+````text
+What we build on Dec 19th is approved.  So I actually think the rebase is fine and the work Beacon is doing assume the same with the actual universe name.  We can push the performance and daily intake to additional pieces of work or docs/plans or just have in the open topics so we can close out this specific plan and not continue scope creep.  But we have done a huge, I mean huge amount of work to get rebase working from scratch on a fresh universe to a point where I like it.  There is GUI work to clean things up, but the core process is now solid and approved.
+````
+<!-- markdownlint-enable MD013 -->
+
+### Dec 21 documentation closeout: original user words and selections
+
+Source: Harbor conversation, Dec 21. The question, then the form answers.
+
+<!-- markdownlint-disable MD013 -->
+````text
+So what does that means to the docs/plans and what can we _archive and what needs to be pulled to open-topics or another docs/plans and more importantly is all our documentation updated in terms of our likeness processing now and where we are at and that daily intake is yet to come
+
+archive_delivery=archive_now, spine_tasks=close, c7_acceptance=close, update_docs=true
+````
+<!-- markdownlint-enable MD013 -->

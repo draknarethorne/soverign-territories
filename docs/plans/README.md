@@ -7,9 +7,9 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
 ## The pattern
 
 1. Start with the active plan for your stream, not the newest dated paragraph
-   or every domain's old checklist. Two streams are active: the library
+   or every domain's old checklist. The two streams have separate owners: the library
    stream's [execution spine](2026-11-05-priority-reset.md#execution-spine)
-   and the workflow stream's
+   (on hold after the fresh-rebase closeout) and the workflow stream's
    [art base sets plan](2026-12-10-art-base-sets.md).
 2. Work one milestone or phase to an explicit finish line. Each active plan
    declares its own **Queue focus**; later tasks are not current work.
@@ -49,16 +49,16 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
 
 | Window | Single authoritative execution home | Boundary |
 | --- | --- | --- |
-| Now | [M1 / current Queue focus](2026-11-05-priority-reset.md#execution-spine) | Harbor leads likeness, Gallery, studio, intake and processing through existing owners; Beacon assists those only when directly requested. Human acceptance and recovery gates remain open. Preserve run15, run13 and frozen Source. |
-| Next | [M2-M6](2026-11-05-priority-reset.md#execution-spine) | Trusted cast -> selections -> source fidelity -> generic female pilot -> character art/video; advance only at entry gates |
+| Library checkpoint | [Fresh rebase accepted](_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout) | Harbor's library queue is paused; preserve the Dec 19 baseline, run15, run13 and frozen Source. |
+| Later library work | [Execution spine](2026-11-05-priority-reset.md#execution-spine) and [likeness open topics](2026-12-11-likeness-open-topics.md) | Daily intake belongs to a later branch. GUI, performance, first official library and independent acceptance/recovery gates are not activated by this closeout. |
 | Workflow stream | [Art base sets plan](2026-12-10-art-base-sets.md), Queue focus BS0, BS1a | Beacon leads. Took over on December 10 from the [source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md), archived that day (WFP0-WFP6 closed; WFP7, WFI1 and WFC1 moved to BS0, BS0b and BS2d; the remaining follow-ups to the holding [art open topics](2026-12-10-art-open-topics.md)). The archived plan keeps the Dec 3 transfer ledger. Spelling/new-PC track stays with the spine. |
 | Holding | Remaining open domain tasks in the [inventory](#plans) | Deferred, not completed; select/transfer only needed tasks at a milestone gate |
 
-The spine is the active plan for the library stream and the art base sets
-plan for the workflow stream. Domain plans use `holding` and
+The spine owns the library stream, now on hold. The art base sets plan owns
+the independent workflow stream. Deferred plans use `holding` and
 explicit resume gates; a contract may be consulted without reactivating its
-backlog. There are 10 current plan files: two active, seven holding and
-one supporting. Ideas that no milestone exit needs live in the undated
+backlog. The completed likeness delivery plan stays linked as evidence.
+Ideas that no milestone exit needs live in the undated
 [ideas folder](ideas/README.md), which the generated queue does not list.
 The historical CLI proposal, tidy/classification plan,
 superseded likeness execution records, the Dec 16 likeness and holding-plan
@@ -70,9 +70,12 @@ An independent project priority needs an explicit scheduling decision.
 For the current likeness work, the
 [likeness future state](../design/likeness-processing-future-state.md) is the
 target; the [current state](../design/likeness-processing.md) records what
-runs today. The [likeness delivery plan](2026-12-02-likeness-delivery.md#milestones)
-orders the work as milestones L1-L5 (rewritten Dec 8; the Dec 2 new-tool
-approach was withdrawn on Dec 4). The processing
+runs today. The [likeness delivery plan](_archive/completed/2026-12-02-likeness-delivery.md#milestones)
+preserves the original L1-L5 sequence and closed the approved fresh-rebase
+scope; it was archived Dec 21, and its current sources and retired concepts
+moved to the [current state](../design/likeness-processing.md#current-sources-and-retired-concepts).
+Remaining likeness work, including daily intake (IU19) and LT10-LT12, is
+held in the [likeness open topics](2026-12-11-likeness-open-topics.md). The Dec 2 new-tool approach was withdrawn on Dec 4. The processing
 contract owns selected rules. None of these creates a second queue or
 retires untransferred work.
 
@@ -609,7 +612,7 @@ When you get some time - I want to revise our docs/plans overall process to use 
 
 The dated work order and filing records below are historical. The
 [current spine](2026-11-05-priority-reset.md#execution-spine) and
-[likeness delivery plan](2026-12-02-likeness-delivery.md) govern current
+[likeness open topics](2026-12-11-likeness-open-topics.md) govern current
 execution; filing does not complete their surviving work.
 
 ### Oct 27 feedback disposition and intake restart
@@ -713,19 +716,18 @@ earlier 30.
 
 Dec 2: this machine also retains `protected_and_groupings.md` in its local
 archive. Its complete source and request-to-owner coverage are in the
-[delivery plan](2026-12-02-likeness-delivery.md#trusted-folder-and-grouping-source);
+[delivery plan](_archive/completed/2026-12-02-likeness-delivery.md#trusted-folder-and-grouping-source);
 filing does not complete the underlying design and implementation.
 
 ## Plans
 
 | Plan | Status | What it is |
 | --- | --- | --- |
-| [2026-11-05-priority-reset.md](2026-11-05-priority-reset.md) | active | Library stream execution spine: M1 LEAN finish line, M2 trusted cast, M3 selections, M4 fidelity, M5 generic workspace, M6 art/video, M7 deliberate backlog selection; explicit source transfers and bounded companion setup |
+| [2026-11-05-priority-reset.md](2026-11-05-priority-reset.md) | holding | Library stream execution spine: fresh rebase accepted, successor work waits for explicit selection |
 | [2026-12-10-art-base-sets.md](2026-12-10-art-base-sets.md) | active | Workflow stream plan: workspace acceptance and hero inputs carried from WFP7/WFI1 (BS0, BS0b), shared `_base_sets` composed by `_sets/<group>/<group>.json`, prototype in Sovereign Test, analysis including Edit tuning (BS2d, was WFC1), bindings, refresh-speed prerequisites and set-by-set migration (BS1-BS5) |
 | [2026-12-10-art-open-topics.md](2026-12-10-art-open-topics.md) | holding | Workflow stream backlog from the source-driven closeout: template/tag rationalization, small data decisions, review of existing output and later capabilities (AT1-AT9, including the JSON editor, was WFC2), plus base-set standardisation follow-ups (AT10-AT13) |
 | [2026-12-07-comfyui-execution.md](2026-12-07-comfyui-execution.md) | holding | Analysis-only lessons from the retired execution code and principles for a separate execution layer; EX1 (was WFP8) waits for BS0 workspace acceptance (was WFP7) and the user's execution contract |
-| [2026-12-02-likeness-delivery.md](2026-12-02-likeness-delivery.md) | supporting | Likeness milestones L1-L5 within spine M1 (rewritten Dec 8): concern and task map, parking list and step-back log; uses existing spine owners and canonical rules, with no second likeness queue |
-| [2026-12-11-likeness-open-topics.md](2026-12-11-likeness-open-topics.md) | holding | Likeness backlog split from the delivery plan on Dec 11: untrusted-photo flow, auto-protect on green, workflow photo selection by image id, more Prospects/Potentials sources, user source curation and tooling (LT1-LT6); reviewed in the delivery plan's final acceptance step |
+| [2026-12-11-likeness-open-topics.md](2026-12-11-likeness-open-topics.md) | holding | Likeness backlog: next-branch daily intake (IU19), measured performance/storage (T29/T30), GUI and other deferred topics (LT1-LT12) |
 | [2026-10-12-roadmap-and-mvp-data.md](2026-10-12-roadmap-and-mvp-data.md) | holding | Explicitly select the independent Darkness/Light data or game-design track after this milestone |
 | [2026-10-12-tooling-debt.md](2026-10-12-tooling-debt.md) | holding | Resume selected tooling slice or demonstrated blocker; day-close automation/non-art audit remain separate |
 | [2026-10-20-art-tools-structure.md](2026-10-20-art-tools-structure.md) | holding | Resume bounded extraction needed by approved implementation; preserve current engine bindings |
@@ -740,7 +742,7 @@ historical counts are not new runtime acceptance.
 ### Retired in the Dec 16 likeness cleanup
 
 Retired with the code during L3, per the
-[retirement schedule](2026-12-02-likeness-delivery.md#older-documents-and-retirement),
+[retirement schedule](_archive/completed/2026-12-02-likeness-delivery.md#older-documents-and-retirement),
 then the holding-plan triage the user approved the same day. Each plan carries a Dec 16 archive record mapping every open task; none is
 declared delivered.
 

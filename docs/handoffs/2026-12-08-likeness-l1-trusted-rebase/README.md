@@ -21,10 +21,10 @@ documents linked below; the old chat holds nothing that is not recorded.
 
 Read only these. Older documents contain retired ideas; the milestones plan
 lists them under
-[current sources and retired concepts](../../plans/2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts).
+[current sources and retired concepts](../../plans/_archive/completed/2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts).
 Do not use anything else as instructions; on any conflict these win.
 
-1. [Likeness milestones](../../plans/2026-12-02-likeness-delivery.md): L1-L5,
+1. [Likeness milestones](../../plans/_archive/completed/2026-12-02-likeness-delivery.md): L1-L5,
    how we work, current sources, retired concepts, the concern and task
    map, the parking list and the step-back log.
 2. [Current state](../../design/likeness-processing.md), especially

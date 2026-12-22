@@ -3,7 +3,7 @@
 Two fresh, disposable Universes, run one after the other on Harbor with no
 earlier metadata reused. Both intakes were preflight-clean: cross-person
 duplicates and unprocessable files had been set aside beforehand (see the
-[delivery plan](../../plans/2026-12-02-likeness-delivery.md) parking list).
+[delivery plan](../../plans/_archive/completed/2026-12-02-likeness-delivery.md) parking list).
 
 | Field | `female-20261208-01` | `people-20261208-01` |
 | --- | --- | --- |

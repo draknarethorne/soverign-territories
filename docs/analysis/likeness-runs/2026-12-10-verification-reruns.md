@@ -93,7 +93,7 @@ Varela's Gallery, and the other to Daniela Miranda's Review through "close
 identity rivals need review". This is unchanged from the baselines, so it
 is not a regression. It is still a path outside the band rule, and the same
 kind of path that fragmented the old Production library. It is recorded as
-a decision in the [delivery plan](../../plans/2026-12-02-likeness-delivery.md).
+a decision in the [delivery plan](../../plans/_archive/completed/2026-12-02-likeness-delivery.md).
 
 ## Sovereign Females superset: stopped at preflight
 

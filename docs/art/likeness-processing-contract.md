@@ -1,8 +1,13 @@
 # Likeness processing contract
 
-**Reconciled:** 2026-11-03. Approved target rules, not a claim that all
-acceptance gates have passed. The [likeness delivery plan](../plans/2026-12-02-likeness-delivery.md)
-owns execution (the earlier [engine acceptance plan](../plans/_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md)
+**Reconciled:** 2026-11-03; ownership and reading guide updated 2026-12-21.
+Approved target rules, not a claim that all acceptance gates have passed.
+The fresh trusted rebase was approved Dec 21; daily intake is not yet
+accepted. Execution is owned by the
+[library spine](../plans/2026-11-05-priority-reset.md) and the held
+[likeness open topics](../plans/2026-12-11-likeness-open-topics.md); the
+[completed delivery plan](../plans/_archive/completed/2026-12-02-likeness-delivery.md)
+holds the L1-L5 history (the earlier [engine acceptance plan](../plans/_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md)
 was archived Dec 16); [installed evidence](likeness-sandbox-trial.md) owns the
 dated run record; [likeness guide](likeness.md) owns runnable command syntax.
 The older phase/example command names below are design illustrations, not
@@ -17,19 +22,20 @@ implementation or acceptance claim.
 ## Latest precedence and ownership
 
 **Dec 8 reading guide.** Read this contract with the
-[likeness milestones](../plans/2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts),
+[current sources and retired concepts](../design/likeness-processing.md#current-sources-and-retired-concepts),
 which list the retired concepts not to reintroduce.
 
 - **Implementation status:** the [current state](../design/likeness-processing.md)
   is authoritative. A "not yet implemented" note in a bullet dated before
-  Dec 8 may be out of date. Since then, the Dec 6 initial green, yellow and
-  orange trusted-photo rule keeps those photos in their home Gallery as
-  voters within a run; nothing writes the photo `protected` flag yet, so
-  the next run and the viewers do not see it (C6, L1; the Dec 8 C6
-  decision below selects the durable form). Each trusted photo has one first-pass score of
+  Dec 8 may be out of date. **Dec 21:** the Dec 8 C6 decision below is
+  implemented: publication writes the photo `protected` flag with
+  `protectionProvenance`, and later runs and the viewers read it. Before
+  that, the Dec 6 initial green, yellow and
+  orange trusted-photo rule kept those photos in their home Gallery as
+  voters within a run only. Each trusted photo has one first-pass score of
   record (Dec 7, C1 and C2). Trusted rival matches follow the Dec 9
-  green-rival-lead move and two-band flag rule; the Dec 7 rival Review now
-  applies only to cast (Sisters/Angels) sources and destinations.
+  green-rival-lead move and two-band flag rule; the Dec 7 rival Review was
+  retired with cast-specific admission in L3 (Dec 17).
 - **Dec 15, C8:** No appearance subgroup records, family surnames, or
   automatic look-alike associations. An individual photo's `membership`
   owns its person assignment, voting eligibility, and `assignmentEvidence`,
@@ -50,7 +56,10 @@ which list the retired concepts not to reintroduce.
   reprocessing of existing outliers is replaced by the Dec 2 rule that daily
   intake does not sweep existing members. Bullets dated Dec 1 onward and
   later decisions win on any conflict.
-- A full reconciliation of this contract is part of likeness milestone L2.
+- A full reconciliation of this contract's older sections was planned for
+  milestone L2 and not completed; the bullets above mark what is superseded.
+  Further reconciliation happens when daily intake (IU19) or the
+  untrusted-photo flow (LT1) touches a section.
 
 - Dec 6 clarifies **one category-aware color/gate model for placement**,
   not new per-case routing rules. Do not automatically send an initial

@@ -6,6 +6,15 @@ been decided, what is open, and what is next. Rules live in the canonical docs l
 
 ## Current checkpoint
 
+**Dec 21 fresh Universe rebase:** the user approved the Dec 19 Sovereign
+Females baseline `sovfem-1209-l3-20261219-01`, also the photo baseline for
+Beacon. The [likeness delivery plan](plans/_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout)
+is closed for fresh rebase and archived; remaining work is in the
+[likeness open topics](plans/2026-12-11-likeness-open-topics.md). Daily
+intake (IU19) belongs on a later branch;
+performance and GUI follow-ups remain held. No Production cutover or
+workspace deployment is implied.
+
 **Dec 14 Workflow V2 direction:** the generator will later emit both
 static workflows and runtime-choice "V2" workflows from the same art data,
 building on the side-bar
@@ -302,13 +311,12 @@ in the [workflow plan](plans/_archive/completed/2026-12-03-source-driven-art-pip
 target, reached by incrementally simplifying the existing path; the
 [current state](design/likeness-processing.md) records today's flow and the
 fresh 248-photo timing baseline. The Dec 2
-[delivery plan](plans/2026-12-02-likeness-delivery.md) was rewritten Dec 8
+[delivery plan](plans/_archive/completed/2026-12-02-likeness-delivery.md) was rewritten Dec 8
 as likeness milestones L1-L5 (trusted rebase correct, clean-out, cast, daily
 intake, rebuild root), each closed by a fresh Universe run and a step-back.
-Trusted-folder protection works within a run; saving it in the catalogue
-(C6b) is implemented and fixture-tested. L1 and L2 are closed for the current
-sequence; the L2 acceptance evidence is recorded in the
-[likeness delivery plan](plans/2026-12-02-likeness-delivery.md#step-back-log).
+Trusted-folder protection is saved in the catalogue (C6b) and was accepted
+with the Dec 21 fresh rebase. L1-L3 are closed; the L2 acceptance evidence is recorded in the
+[likeness delivery plan](plans/_archive/completed/2026-12-02-likeness-delivery.md#step-back-log).
 The target is a clean-start rebuild: Production and retired runs are not
 compatibility constraints, and no Production changes are authorized. Dec 10
 clarified that the current fresh Universe build (no clone, trusted named

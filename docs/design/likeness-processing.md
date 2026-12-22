@@ -1,15 +1,70 @@
 # Likeness processing: current state
 
-**Status:** describes how the flow works today, as of `51e69dd21` plus the
-uncommitted slice-1 trusted auto-protection. It is updated as each
-increment toward the [future state](likeness-processing-future-state.md)
-lands. It is a description, not an approval of current behavior. Rules are
+**Status:** describes how the flow works today. Updated Dec 21, when the
+user approved the from-scratch trusted rebase on
+`sovfem-1209-l3-20261219-01` (Sovereign Females, LEAN, `females-v1`). It
+is updated as each increment toward the
+[future state](likeness-processing-future-state.md) lands. It is a
+description, not an approval of current behavior. Rules are
 owned by the
 [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership);
 runnable syntax by the [likeness guide](../art/likeness.md). Run evidence,
 timings and comparisons are in [likeness runs](../analysis/likeness-runs/README.md);
 [areas of concern](#areas-of-concern) lists what needs work and links to
 that evidence.
+
+## Where likeness work stands (Dec 21)
+
+| Area | State |
+| --- | --- |
+| Fresh trusted rebase (Most Wanted, Sisters, Angels, Females) | Approved Dec 21. Durable photo protection, one score of record, A15/B2 rivals, nonmoving audit, cast `x_`/`z_` markers and below-minimum Potentials are in the accepted run. The [completed delivery plan](../plans/_archive/completed/2026-12-02-likeness-delivery.md) holds the milestone history and step-back log. |
+| Daily intake of new arrivals into a finished library | **Not yet done.** It still uses a separate scoring path (C13) and is held for a later branch as [IU19](../plans/2026-12-11-likeness-open-topics.md#intake). |
+| Untrusted (loose) photos | Held as [LT1](../plans/2026-12-11-likeness-open-topics.md#untrusted-photos); no new matching or grouping rule is selected. |
+| Performance and storage | Storage reduced and measured; no general speedup established. Held as [T29/T30](../plans/2026-12-11-likeness-open-topics.md#rebase-performance-and-storage). |
+| Gallery/Review cleanup and identity-transfer apply | Held as [LT9](../plans/2026-12-11-likeness-open-topics.md#gallery-and-review). The transfer CLI is fixture-tested only. |
+| First official library at a new root | Held as IU23 in the [library spine](../plans/2026-11-05-priority-reset.md#dec-21-harbor-fresh-rebase-closeout). Production stays read-only. |
+
+## Current sources and retired concepts
+
+Moved Dec 21 from the archived delivery plan. Older documents contain ideas
+that were tried and dropped; reading them as instructions has repeatedly
+pulled retired concepts back into new work. Use only these sources, in this
+order:
+
+1. The user's latest words, preserved verbatim at the end of the
+   [spine](../plans/2026-11-05-priority-reset.md) from Dec 6 onward.
+2. The [likeness open topics](../plans/2026-12-11-likeness-open-topics.md)
+   item selected for the work.
+3. This document: what the code does today and what is implemented.
+4. The [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)'s
+   precedence bullets from Dec 1 onward, read with its Dec 8 reading guide.
+5. The [future state](likeness-processing-future-state.md) and
+   [cast identities](#cast-identities), for direction.
+
+Everything else, including older spine sections, holding plans, phase
+sheets, run reports and archives, is historical evidence. Read it only to
+answer a specific question; on any conflict the sources above win.
+
+Do not reintroduce these retired or replaced concepts:
+
+| Concept | Status |
+| --- | --- |
+| A new `likeness-pipeline` tool with a big-bang cutover (Dec 2 five steps) | Withdrawn Dec 4 |
+| Withdraw-and-reassess, joint restoration, final rejected recheck | Removed Dec 7 (C1) |
+| Post-settle trusted reassessment, settled-core recovery re-plan, cast recovery recheck, red check | Removed Dec 7 (C2) |
+| Re-scoring a trusted photo after its first-pass score | Removed Dec 7 (C2) |
+| Deep joint regrouping diagnostic, `--skip-joint-diagnostic` | Removed Dec 7 (C3) |
+| Close-rival Review path | Removed Dec 7 (C5) |
+| Experiments package: shadow, trial, reformation, realignment, packets, clean-rebase `--regroup`/`--directed` | Removed Dec 7 (C17) |
+| Family surnames, automatic look-alike association, appearance subgroups | Removed Dec 15 (C8) |
+| Category re-plan loop | Reduced Dec 10 (C4) to at most one relabel pass; a remaining mismatch is a warning |
+| Old whole-library clean-rebase engine, cast-only seeding, reset from a source snapshot, `rebase-flow`/`lean-continue` recipes | Retired Dec 9-15 (C16) |
+| Automatic settlement moves as the target | Replaced Dec 2 by a nonmoving audit; movement code removed Dec 8. Git history keeps it for any separately chosen future maintenance tool |
+| Cast-specific admission (`castAdmission`, `cast_route`) and automatic name-to-slot inference | Retired Dec 16-17; Sisters/Angels follow the Model rules |
+| Automatic cast-name correction during intake/rebase | Removed in L3: incoming folder names do not rewrite a cast person's recorded names or `z_` history. Explicit identity transfers are separate |
+| Daily intake re-processing existing members' outliers | Replaced Dec 2: daily intake does not sweep existing members |
+| Scoped red/orange release overrides, Nov 21 cleanup runs | Historical evidence only |
+| Migrating or renaming Production's character-named photos | Dropped Dec 8: Production is reference only and will be rebuilt |
 
 ## Entry points
 
@@ -75,8 +130,8 @@ and `planner`, not `two_round_plan`; its named recovery path uses
 
 ## Long-running reconciliation
 
-The trusted-source assessment (step 5) is now one pass (C1, not yet
-installed-verified). The remaining repeated work is below.
+The trusted-source assessment (step 5) is now one pass (C1, installed-verified
+Dec 7). The remaining repeated work is below.
 
 | Mechanism | What it does | Benefit | Concern |
 | --- | --- | --- | --- |
@@ -96,10 +151,9 @@ cores; on Dec 6 they changed one decision of 907.
 
 | Safeguard | Where it applies today |
 | --- | --- |
-| Automatic photo protection (`protection.plan_protection`) | Only in clean-rebase core mode. Not called by SIMPLE rebase or daily intake. The turn-112 and timing catalogues have 0 protected photos. |
-| Trusted-arrival protection (green/yellow/orange) | Slice 1: in practice a placement rule. The first pass of step 5 marks the photo `supported` with a run-local `trustedInitialProtection` label, which keeps it in its home Gallery as a voter and exempts it from the clear-rival release. Nothing else reads the label, and nothing writes the photo `protected` flag, so the next run, the Overview and the Review page see these photos as unprotected (`mw-20261208-01`: 243 catalogue photos, 0 protected). See [trusted auto-protection](#trusted-auto-protection-slice-1) and C6. |
-| Protection on landing in a Gallery | Not implemented. |
-| Cast (Sisters/Angels) | Trusted cast photos follow the Model rules; identity-level slot protection remains. See [cast identities](#cast-identities). Combined Universe acceptance remains open. |
+| Trusted-arrival protection (green/yellow/orange) | Durable since C6 (Dec 8), accepted with the Dec 21 fresh rebase. The first pass labels the photo `trustedInitialProtection`; publication writes the photo `protected` flag with a rule-named `protectionProvenance`, which later runs and the viewers read. The old clean-rebase `protection.plan_protection` path was retired with C16. See [trusted auto-protection](#trusted-auto-protection-slice-1) and C6. |
+| Protection on landing in a Gallery | Not implemented ([LT2](../plans/2026-12-11-likeness-open-topics.md#untrusted-photos)). |
+| Cast (Sisters/Angels) | Trusted cast photos follow the Model rules; identity-level slot protection remains. See [cast identities](#cast-identities). Accepted with the Dec 21 fresh rebase. |
 | Rejections, workflow selections, cores | Honored by classification, admission and the final audit's rival reporting. |
 
 | Band | Score | Used for |
@@ -134,8 +188,8 @@ identity, like red; only an A15 move takes it elsewhere.
 ## Cast identities
 
 Sisters and Angels are Models that hold a character slot (user decisions
-Dec 9 and Dec 15). Fixture-tested in L3; no full cast apply or combined
-Universe acceptance has run yet.
+Dec 9 and Dec 15). Implemented in L3 and accepted with the Dec 21 fresh
+rebase; installed identity-transfer apply/undo is not yet proven.
 
 **Layout.** A cast folder is named by character, `<Angels|Sisters>\<Character>`.
 It holds the slot marker `x_<character>.txt` and, in its `gallery` folder,
@@ -323,10 +377,11 @@ Shared readers that carried the old engine's protection meaning:
 
 Each row is a concern to re-align with the future state. Evidence lives in
 the linked run documents; decisions and task status live in the
-[priority-reset plan](../plans/2026-11-05-priority-reset.md). "Next" is a
-proposal until the user selects it. The
-[likeness milestones](../plans/2026-12-02-likeness-delivery.md#concern-and-task-map)
-assign each concern to L1-L5 or another plan.
+[priority-reset plan](../plans/2026-11-05-priority-reset.md) and the
+[likeness open topics](../plans/2026-12-11-likeness-open-topics.md). "Next" is a
+proposal until the user selects it. The archived
+[likeness milestones](../plans/_archive/completed/2026-12-02-likeness-delivery.md#concern-and-task-map)
+record how each concern was assigned to L1-L5.
 
 | # | Concern | Evidence | Next | Status |
 | --- | --- | --- | --- | --- |
@@ -335,18 +390,18 @@ assign each concern to L1-L5 or another plan.
 | C3 | **Deep joint regrouping diagnostic inside the routine path.** Runs only when the trusted assessment blocks, in normal-rebase and named import. | Part of Dec 5's 8,646 s admission; never finished on Dec 2. No run has blocked since protection and C1 (Duvals, Clean, MW Angels Dec 7), so removing it cuts complexity and the risk of an hours-long blocked run, not routine time. [Blocked](../analysis/likeness-runs/2026-12-05-mw-angels-blocked.md#counts-diagnostic-loops-and-the-8646-seconds) | Retire to git history; a blocked run stops and lists its blockers; drop `--skip-joint-diagnostic` | Implemented and fixture-tested Dec 7: about 2,800 lines removed from `named_intake`, `normal_named_import`, `normal_rebase` and both recaps; a blocked preview stays blocked and apply is refused; old previews show a "retired" note. Blocked previews no longer show the per-photo history that only that column displayed |
 | C4 | **Category re-plan loop.** Crossing a category threshold re-runs the whole plan up to 8 times, repeating measurement, trusted assessment and admission (preparation is reused). The category depends only on photo count. | Two fixtures failed once protection raised counts (expected failures); C2 fixed one, and one remains. Clean, Dec 7: one extra pass, 47 s. The slow runs (MW Angels, Sisters, Duvals) did not re-plan. [Clean](../analysis/likeness-runs/2026-12-07-mw-clean-timers.md) | One relabel at the end of the plan; loop to `_archive` | Implemented and fixture-tested Dec 10 on both trusted paths (rebase and selected named import): at most one extra planning pass, reusing preparation, applies the category the final count requires (`categoryRelabel`; its first-pass timings are `categoryRelabelPhaseLog`). A category that still differs after that pass no longer blocks publication: it is listed in `categoryMismatchWarnings` (receipt, console and recap), and a later run relabels it, at the user's request. An older preview with the retired `formationReplan` history must be previewed again |
 | C5 | **Dead close-rival Review path** (`_initial_core_close_rival_review`, `initialTrustedCoreReviewRelease`, `releasedToRivalReviewPhotoIds`). | Unreachable for new runs after C1: it needed a `priorAssessment` marker only the removed loop wrote | Remove; history in git | Removed Dec 7 with increment c, together with the `initialTrustedCoreClearRival` marker it read and its recap line; two tests that exercised it only through injected markers were deleted |
-| C6 | **Protection is not durable.** | The applied Angels catalogue has 0 protected people and photos | Dec 8 decision: the single photo `protected` flag with rule-named `protectionProvenance` (first rule: trusted named intake, green/yellow/orange); protected photos stay put, keep any vote they have and never block publication by protection status alone; person `namedIntake` is the trusted-identity marker; viewers show both; old-engine readers switched | C6a core-eligibility change and C6b durable trusted-photo protection implemented and fixture-tested Dec 8. Universe/installed verification remains within L1; trusted hold/rival publication disposition is C7 |
-| C7 | **Several scores per photo.** One formula, several reference sets; saved conflict scores can come from intermediate rounds. | [Where scores are produced](#where-scores-are-produced); Dec 6: 112 continuity conflicts, 174 after the post-settle pass | Resolved mostly by C1 and C2: one first-pass score of record | Trusted photos now have one score of record. Remaining: the first pass scores against `initial_cores`, while placement, the red check and recovery use the frozen `cores` (normally the same folders, but built separately); and with the final audit disabled, any trusted hold or rival still blocks publication |
-| C8 | **Family surname naming, automatic look-alike association, and appearance subgroups within an identity.** | The prior family writer linked similar but distinct people; the subgroup model recorded subsets within one person. Neither is required for per-photo voting or rival evidence in the retained timing runs. | Removed the writers, persisted fields, policy, and Gallery/Review/recap surfaces. Per-photo membership still carries assignment, voting and rival/conflict evidence. Recorded name provenance, normal formation and explicit actions remain. | Implemented Dec 15; browser fixture checked, fresh-run acceptance pending |
+| C6 | **Protection is not durable.** | The applied Angels catalogue has 0 protected people and photos | Dec 8 decision: the single photo `protected` flag with rule-named `protectionProvenance` (first rule: trusted named intake, green/yellow/orange); protected photos stay put, keep any vote they have and never block publication by protection status alone; person `namedIntake` is the trusted-identity marker; viewers show both; old-engine readers switched | C6a core-eligibility change and C6b durable trusted-photo protection implemented and fixture-tested Dec 8; accepted with the Dec 21 fresh rebase |
+| C7 | **Several scores per photo.** One formula, several reference sets; saved conflict scores can come from intermediate rounds. | [Where scores are produced](#where-scores-are-produced); Dec 6: 112 continuity conflicts, 174 after the post-settle pass | Resolved mostly by C1 and C2: one first-pass score of record | Trusted photos have one score of record; candidate issues warn when a safe per-photo outcome exists (L1). Accepted with the Dec 21 fresh rebase. Remaining detail: the first pass scores against `initial_cores`, while placement and recovery use the frozen `cores` (normally the same folders, built separately) |
+| C8 | **Family surname naming, automatic look-alike association, and appearance subgroups within an identity.** | The prior family writer linked similar but distinct people; the subgroup model recorded subsets within one person. Neither is required for per-photo voting or rival evidence in the retained timing runs. | Removed the writers, persisted fields, policy, and Gallery/Review/recap surfaces. Per-photo membership still carries assignment, voting and rival/conflict evidence. Recorded name provenance, normal formation and explicit actions remain. | Implemented Dec 15; accepted with the Dec 21 fresh rebase |
 | C9 | **Stacked thresholds.** Display bands, legacy category gates, the lower-category override and the orange exception are separate rules. | [Protection and color bands](#protection-and-color-bands) | Future-state open decisions 1 and 3 | Open |
 | C10 | **Duplicated work.** Apply recomputes measurement and admission; viewer inputs are sealed in apply and again by the Gallery check. | Dec 6 apply ran admission again for hours. Dec 7 MW Angels apply recomputed it in 102 s; publication took 1,361 s of the 1,666 s apply ([MW Angels Dec 7](../analysis/likeness-runs/2026-12-07-mw-angels-confirmation.md)). [Timing baseline](../analysis/likeness-runs/2026-12-04-timing-most-wanted.md) | Reuse the reviewed preview plan (A7). Lower priority now: the recompute costs about 290 s; the Gallery check re-reads about 5 GB to hash images | Open |
 | C11 | **Observability remains incomplete.** Some console output still lacks timestamps; product/workflow staging remains a broad timed step, and receipt/recap are outside the publication total. | Dec 6 admission 18,485 s could not be split; later admission timers explain the post-settle cost | Timestamps, full phase totals and progress, paired with C1 | Admission sub-step timers and superseded re-plan phase logs are implemented and fixture-tested. Publication sub-step timers were measured in the [MW Angels publication run](../analysis/likeness-runs/2026-12-07-mw-angels-publication-timers.md): publication 1,379 s, with product/workflow staging 974 s and viewer finalization/report binding 315 s. The run report holds the breakdown and limits; broader wall-time coverage remains open |
 | C12 | **Flow variants and command surface.** SIMPLE, LEAN, FULL and clean-rebase core mode carry different rules. Split into C16 to C20 on Dec 7. | [Entry points](#entry-points) | Inventory toward one flow; keep one-time utilities outside it (A9) | Split |
-| C13 | **Daily intake not traced; two scoring engines.** | `normal_import` and parts of admission score through `api.plan_reconciliation` (`likeness.py` engine; five calls in `normal_admission.py`), while trusted photos use `named_intake.assess_trusted_sources` | Trace (A4); converge on one shared assessment (future state) | Open |
-| C14 | **Cast behavior differs between fresh-build and clone-rebase scenarios.** | Current `castAdmission` still gates fresh-source release in `normal_rebase`; `normal_import` and `named_intake` route candidates through cast-specific admission; policy validation retains Sisters/Angels Gallery gates. A Dec 10 source search found no `x_*.txt` reader under `tools/art`. | Inventory the active intersections, define fresh marker-based cast creation separately from cloned existing cast, and approve replacement behavior before removal. Do not equate selected Model-like trusted rules with completed L3 work. | Resolved in code Dec 15-17 (user decisions): markers form new cast and stop on an already-cast character, existing cast needs no marker, slot changes go through `likeness transfer`, and cast-specific admission is retired. See [cast identities](#cast-identities). Combined Universe acceptance remains (L3) |
+| C13 | **Daily intake not traced; two scoring engines.** | `normal_import` and parts of admission score through `api.plan_reconciliation` (`likeness.py` engine; five calls in `normal_admission.py`), while trusted photos use `named_intake.assess_trusted_sources` | Trace (A4); converge on one shared assessment (future state) | Open. This is the next likeness branch: daily intake, [IU19](../plans/2026-12-11-likeness-open-topics.md#intake), held until selected |
+| C14 | **Cast behavior differs between fresh-build and clone-rebase scenarios.** | Current `castAdmission` still gates fresh-source release in `normal_rebase`; `normal_import` and `named_intake` route candidates through cast-specific admission; policy validation retains Sisters/Angels Gallery gates. A Dec 10 source search found no `x_*.txt` reader under `tools/art`. | Inventory the active intersections, define fresh marker-based cast creation separately from cloned existing cast, and approve replacement behavior before removal. Do not equate selected Model-like trusted rules with completed L3 work. | Resolved in code Dec 15-17 (user decisions): markers form new cast and stop on an already-cast character, existing cast needs no marker, slot changes go through `likeness transfer`, and cast-specific admission is retired. See [cast identities](#cast-identities). Accepted with the Dec 21 fresh rebase |
 | C15 | **Module size.** `_plan_once` is about 2,240 lines; `normal_rebase.py` about 5,730. | — | Extract as each increment touches it | Ongoing |
 | C16 | **Old whole-library engine.** `clean-rebase` (via `sandbox-rebase`, `rebase-flow`, `lean-continue`) resets Working to originals and rebuilds every identity. SIMPLE does not import it. Both are Sandbox-only. | `clean_rebase.py` 4,819 lines, `rebase_flow.py` 743, `rebase_recap.py` 2,120, `rebase_manifest.py` 2,257, `refinement.py` 573. Largest SIMPLE run so far: about 1,060 photos; full Sandbox: about 3,300 | Retire after SIMPLE passes a full-library Universe run (needs separate approval). Old rules and their purpose: [legacy rules reference](likeness-legacy-rules.md) | Retired Dec 9 (L2) by user direction; see the [legacy rules reference](likeness-legacy-rules.md#retirement-candidates) |
 | C17 | **Experiments package.** Shadow, trial, reformation, realignment and packet tools, plus clean-rebase's `--regroup`/`--directed` modes. | 15,196 lines; 14 launchers; 38 compatibility shims; not imported by SIMPLE | Remove; history retained in git at the parent of the removal commit | Removed Dec 7 in `d15305b06`: 118 files (about 24,900 lines) deleted, 22 edited; targeted tests pass. Saved regroup/directed runs are now refused; `library-legacy` lost its reconcile step. Leftovers: `reference_report.py` (unused; removed Dec 15), the directed-only quality-disposition action, `lean-continue --undone-quality-run` |
 | C18 | **Three processing profiles.** `full`, `lean` and `fast` are distinct processing profiles; "SIMPLE" is not a profile. | All 21 Universe receipts are `lean`; `fast` skips preparation and defers framing, while `full` uses full preparation storage/evidence | Keep all three selectable; use `lean` as the routine CLI default, with `fast` for already-prepared proofing and `full` for diagnostics | Decided Dec 10 by the user. Both routine CLI parsers already default to `lean`; a focused test now locks this. |
-| C19 | **normal-rebase options and root lifecycle.** | `--fresh-source-release`, `--trusted-named-intake`, and `--reconsider-holds` remain explicit; fresh release already enables hold reconsideration. Fresh/trusted modes require `is_sandbox_working_path`, which currently accepts both legacy Sandbox Working and flat Universe roots. `--release-named-category` is the remaining force-category override; historical release-chain options and `--skip-joint-diagnostic` are already retired. | Reconcile new-library build, cloned-library rebase, and incremental intake before changing defaults or relocating the force override | Paused Dec 10 at the user's request for a scenario review; see the [Dec 10 processing-scenario parking item](../plans/2026-12-02-likeness-delivery.md#parking-list) |
-| C20 | **Unused and old-engine policy keys.** | `familyNaming`, `groupCastReviewEnabled`, `highCastSimilarityMinimum` and `smallGroup*` are absent from the active policy and runtime readers. C8 also removes `lookalikeGroups`. | Remove only proven-unused policy/UI surfaces; retain active cast/category policy until its approved replacement | Remaining cleanup is paused with C19 pending the user's scenario review |
+| C19 | **normal-rebase options and root lifecycle.** | `--fresh-source-release`, `--trusted-named-intake`, and `--reconsider-holds` remain explicit; fresh release already enables hold reconsideration. Fresh/trusted modes require `is_sandbox_working_path`, which currently accepts both legacy Sandbox Working and flat Universe roots. `--release-named-category` is the remaining force-category override; historical release-chain options and `--skip-joint-diagnostic` are already retired. | Reconcile new-library build, cloned-library rebase, and incremental intake before changing defaults or relocating the force override | Paused Dec 10 at the user's request for a scenario review; held as [LT12](../plans/2026-12-11-likeness-open-topics.md#rebase-performance-and-storage) |
+| C20 | **Unused and old-engine policy keys.** | `familyNaming`, `groupCastReviewEnabled`, `highCastSimilarityMinimum` and `smallGroup*` are absent from the active policy and runtime readers. C8 also removes `lookalikeGroups`. | Remove only proven-unused policy/UI surfaces; retain active cast/category policy until its approved replacement | Remaining cleanup is paused with C19 ([LT12](../plans/2026-12-11-likeness-open-topics.md#rebase-performance-and-storage)) |

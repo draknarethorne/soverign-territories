@@ -3,7 +3,7 @@
 Scope: Beacon's review of Harbor's first likeness performance slice, which
 changes shared `comfy_workflows.py`, and of the next candidate in shared
 image preparation. The owner is the
-[likeness delivery plan](../../plans/2026-12-02-likeness-delivery.md); the
+[likeness delivery plan](../../plans/_archive/completed/2026-12-02-likeness-delivery.md); the
 evidence is in the
 [performance report](../../analysis/likeness-runs/2026-12-12-performance-config-reuse.md).
 Answers are advice. The user approves commits and the next slice.

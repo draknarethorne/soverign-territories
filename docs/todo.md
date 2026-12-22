@@ -13,13 +13,6 @@
 - [ ] BS5a For each set in the agreed order: add its set file, preview the prompt changes against current output, review drift normalization, delete per-hero copies that bases now provide, refresh and deploy with inputs preserved, ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 - [ ] BS0 Workspace acceptance, transferred unchanged from WFP7 on December 10: verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace; the user then inspects and tests ... ([art base sets](plans/2026-12-10-art-base-sets.md))
 
-### For the assistant, when you say go (2)
-
-**P1 (blocks other work, or cheap and valuable)**
-
-- [ ] IU22 Re-establishing cast characters from `x_`/`z_` markers in trusted named folders (current rules in [cast identities](design/likeness-processing.md#cast-identities)) and making Universes test cast (concern C14). Likeness ... ([priority reset](plans/2026-11-05-priority-reset.md))
-- [ ] RA2o Reconciling plans, feedback and navigation with the likeness milestones and current design at each step-back, preserving unfinished independent work, historical evidence and explicit task owners. **Dec 16:** archive ... ([priority reset](plans/2026-11-05-priority-reset.md))
-
 <details>
 <summary>Deferred work by owning plan</summary>
 
@@ -33,16 +26,16 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-10-12-tooling-debt.md](plans/2026-10-12-tooling-debt.md) | holding | 3 |
 | [2026-10-20-art-tools-structure.md](plans/2026-10-20-art-tools-structure.md) | holding | 10 |
 | [2026-11-02-sovereign-spelling-rename.md](plans/2026-11-02-sovereign-spelling-rename.md) | holding | 6 |
-| [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | active | 11 |
+| [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | holding | 4 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
 | [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 38 |
 | [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 15 |
-| [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 8 |
+| [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 15 |
 
 </details>
 
 <details>
-<summary>Archived plans (33 historical records, not all completed)</summary>
+<summary>Archived plans (34 historical records, not all completed)</summary>
 
 ### Archived plans
 
@@ -51,6 +44,7 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 - **done**: [Plan: names that follow the photos, the new Various batch, headshots, look-alike guard](plans/_archive/completed/2026-10-10-names-ingest-headshots.md)
 - **done**: [2026-10-22: manual prompt migration into reusable art data](plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
 - **done**: [2026-10-22: preservation-first plan reconciliation](plans/_archive/completed/2026-10-22-plan-reconciliation.md)
+- **done**: [Likeness delivery: milestones](plans/_archive/completed/2026-12-02-likeness-delivery.md)
 - **done**: [2026-12-03: source-driven art and animation pipeline](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
 - **dropped**: [Plan: tidy the library, junk and screenshots, organise people for the lower tiers](plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md)
 - **dropped**: [2026-10-12: Artists reset, auto-crop, one ingest routine](plans/_archive/superseded-library/2026-10-12-artists-reset-and-auto-crop.md)

@@ -4,7 +4,9 @@
 No run or photo action was applied during documentation reconciliation.
 The [engine plan](../plans/_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md) that owned remaining acceptance,
 convergence and the clean-full production rebase was archived Dec 16; the
-[likeness delivery plan](../plans/2026-12-02-likeness-delivery.md) owns current acceptance.
+[likeness delivery plan](../plans/_archive/completed/2026-12-02-likeness-delivery.md), now archived, closed the fresh-rebase
+acceptance on Dec 21; the [likeness open topics](../plans/2026-12-11-likeness-open-topics.md)
+hold daily-intake acceptance (IU19).
 
 ## Oct 28 applicability
 

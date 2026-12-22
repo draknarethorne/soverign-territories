@@ -17,7 +17,7 @@ while verifying the frozen sandbox engine and rollback.
   named/unnamed Various intake, crop/masks/erase/composition, face comparison,
   grouping/core protection, placement, names/history and GUI evidence.
   Map module responsibilities, duplicated policy and state transitions;
-  support the [selected shared decision-layer replacement](2026-12-02-likeness-delivery.md)
+  support the [selected shared decision-layer replacement](_archive/completed/2026-12-02-likeness-delivery.md)
   with regression coverage, while retaining suitable preparation,
   transaction and viewer infrastructure. This is not a wholesale pipeline
   replacement or permission to remove safeguards.

@@ -2,8 +2,12 @@
 
 **Status:** draft for discussion, updated Dec 10 2026 with library lifecycle
 scenarios and the selected trusted-protection trigger. This is the target that guides
-the work; it is **not implemented**. The
-[current state](likeness-processing.md) describes what runs today and is
+the work. **Dec 21:** the trusted fresh-build path is implemented and was
+approved on `sovfem-1209-l3-20261219-01`; daily intake (IU19), the
+untrusted-photo flow (LT1), clone-based rebase and the first official
+library root (IU23) are not yet done. The
+[current state](likeness-processing.md#where-likeness-work-stands-dec-21)
+describes what runs today and is
 updated as each increment lands. The
 [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 still owns selected rules: a proposal below that changes a rule needs the
@@ -29,14 +33,14 @@ infrastructure, not additional matching engines.
 
 | Scenario | Starting state | Result and lifecycle |
 | --- | --- | --- |
-| Fresh library build | No clone; build a new Universe from selected trusted named folders | The current fresh Universe build is intended to become the first official Production library from the new process after acceptance. The legacy/current Production library is not its source or a compatibility requirement. Fresh-build `x_` handling is a proposed L3 task to establish new cast identities; detailed rules and implementation are not done. |
-| Existing-library rebase | Copy a verified existing library, including its current Sisters/Angels identities and state, to a separate candidate root; add only selected new inputs | Processing leaves the source library unchanged. After acceptance, the candidate may replace the source, remain an independent library, or be discarded as a test. How incoming `x_` markers apply to already-existing cast identities is a separate open L3 behavior; do not replay fresh-build formation assumptions automatically. Acceptance, promotion, retention and discard are distinct lifecycle actions, not part of rebase processing. |
+| Fresh library build | No clone; build a new Universe from selected trusted named folders | The current fresh Universe build is intended to become the first official Production library from the new process after acceptance. The legacy/current Production library is not its source or a compatibility requirement. Fresh-build `x_` handling forms new cast identities; implemented in L3 and accepted Dec 21 (see [cast identities](likeness-processing.md#cast-identities)). |
+| Existing-library rebase | Copy a verified existing library, including its current Sisters/Angels identities and state, to a separate candidate root; add only selected new inputs | Processing leaves the source library unchanged. After acceptance, the candidate may replace the source, remain an independent library, or be discarded as a test. How incoming `x_` markers apply to already-existing cast identities: a marker on an already-cast character stops the run, and slot changes go through `likeness transfer`; clone-based rebase itself is not implemented. Acceptance, promotion, retention and discard are distinct lifecycle actions, not part of rebase processing. |
 | Daily `Various` intake | Existing target library plus selected arrivals | Update the target incrementally; this is not a whole-library rebase or a clone. |
 
 The user intends to abandon/discard the legacy/current Production library once
 the new-process library is accepted. This direction does not authorize a
 physical change to that library. The exact root and how the first accepted
-Universe becomes the official library remain open under L5. A general
+Universe becomes the official library remain open under IU23. A general
 clone-to-candidate rebase and its explicit outcome actions are future
 capabilities, not current implementation.
 
@@ -96,7 +100,7 @@ and tests before removing anything.
 | Per-category merge, split, Review and routing thresholds | Patches for pollution and fragmentation | No, per Dec 10 direction | Retire or express as band rules; inventory before removal |
 | Non-trusted routing and clustering into new identities | Daily intake | Yes | Not the future design; redesign incrementally with the band rules; discuss new-identity formation first |
 | Sisters/Angels category gates | Extra caution for slots | Partly | Model rules for photos (trusted path: done Dec 10); keep identity-level slot protection |
-| Cast receiving lock | Freeze cast during runs | Likely no | Covered by trust and protection; confirm in L3 |
+| Cast receiving lock | Freeze cast during runs | Likely no | Removed Dec 16 (L3); covered by trust and protection |
 | Workflow-selected photo protection | Art workflows bind photos | Yes | Keep as shared photo protection |
 
 ## Direction: simplify the existing path
@@ -224,7 +228,7 @@ removing anything, inventory its callers, receipt readers and tests.
 | --- | --- |
 | Iterative withdraw-and-reassess of trusted folders and the joint restoration loop | **Removed Dec 7 (C1).** Replaced with one leave-one-out assessment per trusted photo. On the Duvals input, admission fell from 976 s to 17 s ([run](../analysis/likeness-runs/2026-12-07-mw-duvals-timers.md)). |
 | Deep joint regrouping diagnostic | Was the long-running stage that stopped the Dec 2 expanded preview. **Selected Dec 7 for retirement to git history (C3):** it ran only when the trusted assessment blocked, which protection and C1 now prevent on the measured inputs. A blocked run stops and lists its blockers. |
-| Movement-capable settlement | **Retired Dec 8 (L1)**: rebase settlement is a nonmoving audit that flags red/orange members with their best rival; fixture-tested, not yet installed-verified. |
+| Movement-capable settlement | **Retired Dec 8 (L1)**: rebase settlement is a nonmoving audit that flags red/orange members with their best rival; accepted with the Dec 21 fresh rebase. |
 | Second, post-settle trusted reassessment | **Removed Dec 7 (C2)**, with the settled-core recovery re-plan, cast recovery recheck and red check. Settlement already exempts trusted photos, so the first-pass score is the one score of record for trusted photos. Lost cores after settlement are now a warning. |
 | Category re-plan loop | Redoes measurement, trusted assessment and admission (up to 8 passes) only to relabel a category that depends on photo count. **Reduced Dec 10 (C4)** to at most one relabel pass; a category that still differs is a warning, not a publication block. |
 | Family surname naming and appearance subgroups | **Retired from active code Dec 15 (C8)**, including automatic look-alike association and report/UI surfaces. Keep recorded names and history; the individual photo's assignment evidence keeps rival scores and protected-photo conflicts visible. |
@@ -240,7 +244,7 @@ removing anything, inventory its callers, receipt readers and tests.
 | Trusted purple | A reliably scored, unprotected, non-core trusted photo below 0.05 is released to matching without needing a rival. Today release requires a proven non-cast rival. |
 | Core snapshots and final scores | **Selected Dec 8:** implement the lifecycle in the [canonical contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership). Build one reference snapshot up front from the operation's selected inputs; score/place once. After moves, refresh scores once for every member of only the identities whose membership changed. Do not loop back to placement; the final audit may flag newly red photos but does not move them. Candidate-level issues are warnings when a safe per-photo disposition exists; transaction-integrity failures still stop publication. Daily intake and rebase share this engine and lifecycle. |
 | Apply | Reuse the reviewed preview plan instead of recomputing measurement and admission, while keeping its bindings. |
-| Observability | Phase log covers all wall time, including preparation, worker count, reference build, first-pass scoring/placement, moved-item counts, the one affected-identity post-move refresh, final audit, publication and receipt writing; console lines carry timestamps; long loops report totals. Partly done Dec 7: admission sub-step timers with timestamped lines, and earlier category-pass timings kept in the receipt. L4 must verify complete phase coverage and comparable daily/rebase timings. |
+| Observability | Phase log covers all wall time, including preparation, worker count, reference build, first-pass scoring/placement, moved-item counts, the one affected-identity post-move refresh, final audit, publication and receipt writing; console lines carry timestamps; long loops report totals. Partly done Dec 7: admission sub-step timers with timestamped lines, and earlier category-pass timings kept in the receipt. Daily intake ([IU19](../plans/2026-12-11-likeness-open-topics.md#intake)) must verify complete phase coverage and comparable daily/rebase timings. |
 | Content sealing | Avoid reading the same ~1.8 GB of viewer inputs several times per run. |
 
 ### Add

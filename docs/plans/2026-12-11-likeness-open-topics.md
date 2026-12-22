@@ -1,23 +1,24 @@
 # 2026-12-11: likeness open topics
 
 **Status:** holding (likeness backlog; none of these items is Queue focus.
-Select or transfer an item into the
-[likeness delivery plan](2026-12-02-likeness-delivery.md) at a step-back.)
+Select or transfer an item via the
+[library execution spine](2026-11-05-priority-reset.md#execution-spine)
+when the user chooses the next slice.)
 
 **Stream:** the library stream (Harbor leads likeness). This file holds
-likeness questions, debt and later ideas found during the L1-L5 work that
-no L1-L5 exit depends on. It is a backlog, not a second active plan. The
-delivery plan keeps only what its milestones need, so it can close without
-closing these.
+likeness questions, debt and later work. The
+[Dec 21 closeout](_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout)
+accepts the fresh rebase and leaves these follow-ups open. This is a
+backlog, not a second active plan.
 
 **Origin:** Dec 11, moved from the delivery plan's parking list and
 milestone notes. Each item names where its evidence lives. The user's words
 are at the [end](#dec-11-open-topics-plan-original-user-words). The art
 equivalent is the [art open topics](2026-12-10-art-open-topics.md).
 
-**Review gate:** the final acceptance step of the likeness delivery work is
-to re-review every item here together with the older likeness plans: close
-it, transfer it with its remaining work, or archive it as no longer needed.
+**Review gate:** at the next selection, review the relevant item and its
+evidence before activation. Do not reopen the accepted fresh rebase merely
+to close these items.
 
 ## Untrusted photos
 
@@ -28,9 +29,8 @@ it, transfer it with its remaining work, or archive it as no longer needed.
   untrusted clusters before building: past clustering without
   auto-protection caused the Production fragmentation. Evidence: the
   delivery plan's Dec 10 scenario review and its verbatim Dec 10 answers.
-  **Open conflict:** the delivery plan's Dec 9 cast row puts the untrusted
-  redesign in L4, while its milestone notes put this flow after L5;
-  confirm which at the L2 step-back.
+  **Dec 21:** separately held; the later daily-intake branch does not
+  automatically select a new loose-photo matching or grouping rule.
   **Dec 16, parked from archived plans:** an evidence base for this flow:
   whole-process Q&A on identity and category meanings (reassessment OST1);
   labelled positive, negative and uncertain examples with held-out
@@ -40,6 +40,11 @@ it, transfer it with its remaining work, or archive it as no longer needed.
   persistent manual-override semantics (engine E13); and one validated
   effective-policy resolver with provenance and conflict refusal (engine
   E3).
+  **Dec 21, from the archived delivery plan:** the remaining cast
+  `categoryPolicies` safeguards (`identityProtectedByDefault`,
+  `automaticPhotoRoutingEnabled: false`, route and merge minimums) stay until
+  this flow defines the untrusted gates; see the
+  [legacy rules reference](../design/likeness-legacy-rules.md).
 - [ ] **P3 either** LT2 Auto-protect a photo that lands in a Gallery, or
   moves to a rival, with a green score. A second rule on the single photo
   `protected` flag with its own provenance; when adopted it amends the
@@ -50,8 +55,12 @@ it, transfer it with its remaining work, or archive it as no longer needed.
 ## Workflow coordination
 
 - [ ] **P3 either** LT3 Select workflow photos by image id (cast slice 4,
-  IU15). **Gate:** after L3 cast, coordinated with Beacon. Evidence:
+  IU15, the sole owner since Dec 21). **Gate:** after L3 cast, coordinated with Beacon. Evidence:
   [cast markers and rebuild](_archive/superseded-library/likeness-cast-and-rebuild.md).
+  Retain the Dec 20 ranked-selection idea here: consider a top-30
+  `944x1104\full` plus `944x1104\full_extra` overflow without losing photos
+  or rank; a future GUI should use the supported CLI rather than require
+  hand-authored JSON. Neither layout nor workflow deployment is selected.
 - [ ] **P3 either** LT7 Embedded identity record for the generator
   (`st_identity` PNG text chunk; Beacon's AT14 in the
   [art open topics](2026-12-10-art-open-topics.md) and the
@@ -88,9 +97,83 @@ it, transfer it with its remaining work, or archive it as no longer needed.
 
 ## Intake
 
+- [ ] **P1 ai** IU19 Daily intake, transferred Dec 21 from the
+  [spine](2026-11-05-priority-reset.md#execution-spine) and the original L4
+  scope (C13 and the intake portion of IU12). **Gate:** select a later
+  branch and agree the proof scope before running anything. Trace the
+  existing guarded route; verify shared trusted named-folder decisions
+  against the [combined-rebase scenario](../design/likeness-processing-future-state.md#order-of-work-trusted-named-folders-first),
+  without sweeping or rescoring existing library members. Preserve the
+  ordinary 200+ photo, no-reset check and user approval of the guarded
+  incoming path as open criteria; settle the sample and how it relates to
+  the trusted equivalence check when selected. Record wall time, worker
+  count, phase timings and long-loop totals for preparation, reference
+  build, placement, moves, affected refresh, audit, publication and
+  receipts. Preserve [current processing safeguards](../art/likeness-processing-contract.md#latest-precedence-and-ownership).
+  No new loose-photo policy, intake apply or Production change is implied.
 - [ ] **P3 either** LT8 Before a run with competing same-ID incoming files,
   choose the file with the newest modification time, per the user's earlier
   decision. Parked Dec 16 from the archived cast-seeded rebase plan (C10).
+- [ ] **P3 either** LT10 Oversized source photos (over 20 megapixels) are held
+  with a warning, not placed. Decide whether preparation should downscale
+  them instead, and whether held files move recoverably to
+  `_unprocessable\<run>\` inside the publication transaction. Raised Dec 8;
+  transferred Dec 21 from the archived delivery plan's parking list.
+
+## Rebase performance and storage
+
+Transferred Dec 21 from the
+[spine](2026-11-05-priority-reset.md#dec-21-harbor-fresh-rebase-closeout).
+The [Dec 19 comparison](../analysis/likeness-runs/2026-12-19-storage-performance.md)
+shows a lower storage footprint, not a controlled general speedup.
+These are not rebase closeout or daily-intake entry gates.
+
+- [ ] **P1 ai** T29 Freeze same-machine representative generation/no-op
+  and warm/cache baselines with input, config, code and resource IDs,
+  timings, read/byte counts and output contracts. Preserve independent
+  old/new machine evidence and configured defaults. Evaluate the
+  fixture-tested C11 preparation, staging and measurement diagnostics only
+  in a separately authorized comparable run.
+  **Dec 21, from the archived delivery plan's Dec 8 rows:** trusted
+  reference build growing faster than photo count; the 11 GiB memory need
+  of the machine's 4 preparation workers; the Dec 20 preparation and
+  repeated-measurement timing details.
+- [ ] **P1 ai** T30 Investigate staged-file publication and installed
+  Gallery-check costs before tuning. Attribute work by operation, prove
+  parity and invalidation/rollback safeguards, and report actual gains or
+  no gain. Keep latest preparation and live `_processing` dependencies
+  intact; only design further retention after tracing consumers and getting
+  approval. No pruning, weakened checks, or worker/default changes follow
+  from the existing timings. The original design constraints remain in
+  the [spine transfer record](2026-11-05-priority-reset.md#execution-spine).
+  **Dec 21:** also owns concern C10 (apply recomputes measurement and
+  admission; the Gallery check re-hashes images) and the Dec 18 question of
+  trimming LEAN `_processing` history, which the user wants kept for now.
+  Also the Dec 8 rows: generating three head/chest versions for
+  low-scoring Gallery photos, and per-run evidence size (`_reports` is
+  65-70% of a Universe).
+- [ ] **P3 ai** LT12 Rebase command surface and policy keys (concerns C19
+  and C20): reconcile `--fresh-source-release`, `--trusted-named-intake`,
+  `--reconsider-holds` and `--release-named-category` with the fresh-build,
+  clone-rebase and daily-intake scenarios, and remove proven-unused policy
+  keys. Paused Dec 10 for the scenario review; settle it with IU19 or IU23.
+
+## Gallery and Review
+
+- [ ] **P2 either** LT9 Clean up Gallery/report UX as a separate user-selected
+  slice. Capture the page, run and expected behavior for long filenames,
+  stale preview links and banner behavior before choosing changes. The
+  Dec 18 Katia snapshot gap is historical; the approved Dec 19 baseline
+  shows her below-minimum, nonvoting state in both generated viewers.
+  Keep the manual identity-transfer UI idea and installed apply/undo proof
+  separate from the [fresh rebase approval](_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout)
+  (IU22 manual-action residual: fixed cast keys, name history, refresh and
+  undo). The CLI is implemented and fixture-tested; neither a live apply
+  nor comprehensive browser, crop or GUI acceptance is inferred.
+- [ ] **P3 either** LT11 Rename steps, receipt keys and GUI wording inherited
+  from the old engine so names fit the current rules, in one pass that still
+  reads old receipts. C4 already renamed its keys. Raised Dec 10;
+  transferred Dec 21 from the archived delivery plan.
 
 ## Tooling
 

@@ -1,7 +1,7 @@
-﻿# Dec 12 performance slice 1: config and storage-root reuse
+# Dec 12 performance slice 1: config and storage-root reuse
 
 The first measured performance change from the Dec 11 "performance before
-L3" decision in the [delivery plan](../../plans/2026-12-02-likeness-delivery.md).
+L3" decision in the [delivery plan](../../plans/_archive/completed/2026-12-02-likeness-delivery.md).
 It removes repeated configuration loading and storage-root resolution during
 publication. Placement and output bytes match the
 [Dec 12 verification series](2026-12-12-verification-series.md) baselines.

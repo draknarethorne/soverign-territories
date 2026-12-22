@@ -1,7 +1,7 @@
 # Duvals, Dec 8: L1 single-pass run
 
 Second Universe run of the L1 code for
-[L1 trusted rebase correct](../../plans/2026-12-02-likeness-delivery.md#milestones).
+[L1 trusted rebase correct](../../plans/_archive/completed/2026-12-02-likeness-delivery.md#milestones).
 It uses the same code as the
 [Most Wanted single-pass run](2026-12-08-mw-l1-single-pass.md). The input is
 the user's hand-curated Duvals intake, run on its own to show how much

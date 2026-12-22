@@ -10,7 +10,7 @@
 ## Context
 
 The user chose performance work before L3 (Dec 11 row in the
-[likeness delivery plan](../../../plans/2026-12-02-likeness-delivery.md)).
+[likeness delivery plan](../../../plans/_archive/completed/2026-12-02-likeness-delivery.md)).
 While the user was away, Harbor implemented and measured one slice. The
 [performance report](../../../analysis/likeness-runs/2026-12-12-performance-config-reuse.md)
 has the change, timings and parity. In short, publication reloaded the

@@ -2,7 +2,7 @@
 
 Verification Universe `duvals-20261208-02`. This run is a fresh, disposable
 Universe with no earlier metadata reused. It checks the Molly/Mauve fix
-recorded in the [delivery plan](../../plans/2026-12-02-likeness-delivery.md)
+recorded in the [delivery plan](../../plans/_archive/completed/2026-12-02-likeness-delivery.md)
 parking list.
 
 | Field | Value |

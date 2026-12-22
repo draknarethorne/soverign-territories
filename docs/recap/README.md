@@ -7,15 +7,16 @@ and preserves chronological access to manually archived records.
 
 ## Pinned and current
 
-**Dec 8 precedence:** resume likeness work at the
-[likeness milestones](../plans/2026-12-02-likeness-delivery.md#milestones),
-the [current state](../design/likeness-processing.md) and the latest
-[handoff](../handoffs/README.md). Earlier pins below preserve
-receipts and other-machine state, not instructions to restart an old
-settlement or gate experiment.
+**Dec 21 likeness checkpoint:** the fresh rebase is accepted; use the
+[closeout](../plans/_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout)
+and [library spine](../plans/2026-11-05-priority-reset.md#dec-21-harbor-fresh-rebase-closeout)
+for the approved Universe, deferred owners and paused queue. Earlier pins
+preserve receipts and other-machine state, not instructions to restart an
+old run or experiment.
 
 | State | Recap | Why it remains active |
 | --- | --- | --- |
+| **Library stream — Dec 21** | [Fresh Universe rebase accepted](2026-12-21-fresh-rebase-closeout.md) | Approved baseline, archived delivery plan and held next branches (daily intake first). |
 | Workflow stream — Dec 15 | [Base-set deployment baseline](../handoffs/2026-12-15-base-set-baseline/README.md) | Home and test deployments are reconciled; resume at BS1e/BS1d, then plan the one-set-at-a-time migrations. The `zz_Workflows` prototype pilot was regenerated and replaced (218 files) in Sovereign Females and Sovereign Test; no visual acceptance is claimed. |
 | Workflow stream — Dec 8 continuation | [WFP2 inventory and Slice 5 closeout](2026-12-02-2148-recap.md#december-8-continuation-wfp2-and-slice-5-closed) | Verified custom migration and pose republish; superseded as the resume point by Dec 9. |
 | **Paused — Most Wanted** | [Standalone expectations and restart point](../plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#nov-27-most-wanted-standalone-expected-outcome-and-restart-point) | User's 13-name expectation, blocked diagnostic, preserved evidence and next gate; resume only after discussion. |

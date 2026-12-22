@@ -4,7 +4,7 @@ This is a reference record, not a rule. It lists the gates and thresholds
 inherited from the old whole-library engine and the older cast caution, what
 each appears to have guarded against, and whether the current rules cover the
 same risk. Use it when retiring the old engine
-([C16, milestone L2](../plans/2026-12-02-likeness-delivery.md#milestones))
+([C16, milestone L2](../plans/_archive/completed/2026-12-02-likeness-delivery.md#milestones))
 and when writing the Sisters/Angels and daily-intake rules. The current rules
 are in the [processing contract](../art/likeness-processing-contract.md) and
 the [current state](likeness-processing.md).
