@@ -137,11 +137,19 @@ CARD = "data/cards/sovereign-dawn/heroes/hero-drakness-thorne.json"
 IDENT = "data/art/heroes/drakn-sisters/drakness-thorne.json"
 SCENE = "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/drakness-scene-signature.json"
 ANIM = "data/animation/_sets/drakn-sisters/drakness/7_Video/poses/drakness-video-prime-kiss-toss-laugh.json"
-POSE = "data/art/_sets/drakn-sisters/drakness/1_Alpha/1_Prime/drakness-alpha-prime-3qg.json"
-HALTER = "data/art/_sets/drakn-sisters/drakness/1_Alpha/4_Outfits/dresses/halter/drakness-alpha-outfit-halter.json"
+POSE = "data/art/_sets/drakn-sisters/drakness/1_Alpha/1_Prime/ponytail-test/drakness-alpha-prime-ponytail-test-3qg.json"
+POSE_SOURCE = "data/art/_sets/drakn-sisters/drakness/1_Alpha/1_Prime/ponytail-test/drakness-alpha-prime-ponytail-test.json"
 SIB_SCENE = "draknora-scene-signature"
 CELESTIAL = "data/art/heroes/drakn-sisters/draknava/armor/celestial-plate-armor.json"
 HOLO_SCENE = "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/drakness-scene-signature-holo.json"
+
+def add_second_alpha_source(root):
+    """File another Alpha source beside an existing pose group, as a second outfit in its folder would be."""
+    source = root / POSE_SOURCE
+    second = source.with_name("drakness-alpha-prime-second-source.json")
+    copy_file(source, second)
+    edit(second, lambda d: d.update({"artId": second.stem}))
+
 
 CASES = [
     ("baseline is clean", lambda r: None, None),
@@ -164,7 +172,7 @@ CASES = [
     ("pose variant naming a missing art source stem",
      lambda r: edit(r / POSE, lambda d: d.update({"poseSource": "drakness-alpha-missing"})), "poseSource: art source stem"),
     ("second Alpha outfit filed in another outfit's folder",
-     lambda r: move(r / HALTER, r / pathlib.Path(HALTER).parent.parent / "slip-dress" / pathlib.Path(HALTER).name), "pose groups"),
+     add_second_alpha_source, "pose groups"),
     ("art card with a valid but mismatched ID",
      lambda r: edit(r / POSE, lambda d: d.update({"artId": "drakness-alpha-prime-other"})), "artId must equal the file name"),
     ("art card with an unknown workflow mode",

@@ -27,7 +27,7 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% -m unittest discover -s tools\workflows\filename_node\tests
+%PY% -m unittest discover -s tools/workflows/filename_node/tests -p test_*.py
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1

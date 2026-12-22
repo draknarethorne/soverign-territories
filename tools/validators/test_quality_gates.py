@@ -11,6 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 DISCOVERED_TEST_DIRS = {
     pathlib.Path("tools", "art", "likeness_library", "tests"),
     pathlib.Path("tools", "art", "likeness_utils", "tests"),
+    pathlib.Path("tools", "workflows", "filename_node", "tests"),
 }
 
 

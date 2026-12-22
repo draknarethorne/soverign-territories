@@ -9,12 +9,34 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import base_sets  # noqa: E402
 import gen_prompt as gp  # noqa: E402
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CARD_DIR = pathlib.Path("data/art/_sets/sovereign-females/female/0_Edit/deluxe")
 VARIANTS = ("seated", "reclining", "side-resting", "resting")
+NAMED_ROOTS = (
+    "data/art/_sets/angel-primes/female",
+    "data/art/_sets/angel-primes/male",
+    "data/art/_sets/drakn-sisters",
+)
+
+
+def source_exists(relative):
+    """A hero source card exists as a file or as a base-set recipe composed at that path."""
+    relative = pathlib.PurePosixPath(relative).as_posix()
+    return (ROOT / relative).is_file() or relative in base_sets.cards(ROOT)
+
+
+def named_deluxe_seeds(root):
+    """(slug, seed path) for every named hero under root with a Deluxe seated card, on disk or composed."""
+    composed = (ROOT / rel for rel in base_sets.cards(ROOT) if rel.startswith(root + "/"))
+    seeds = {*(ROOT / root).rglob("*-edit-deluxe-seated.json"), *composed}
+    return sorted(
+        (seed.name.removesuffix("-edit-deluxe-seated.json"), seed)
+        for seed in seeds if seed.name.endswith("-edit-deluxe-seated.json")
+    )
 
 
 class DeluxeReferenceTests(unittest.TestCase):
@@ -35,11 +57,11 @@ class DeluxeReferenceTests(unittest.TestCase):
 
     def test_original_neutral_bedroom_cards_use_shared_edit_controls(self):
         paths = [ROOT / CARD_DIR / f"female-edit-deluxe-{name}.json" for name in VARIANTS]
-        self.assertTrue(all(path.is_file() for path in paths))
+        self.assertTrue(all(source_exists(path.relative_to(ROOT)) for path in paths))
 
         for path in paths:
-            card = json.loads(path.read_text(encoding="utf-8"))
             relative = path.relative_to(ROOT).as_posix()
+            card = gp.load_card(relative)
             with self.subTest(card=card["artId"]):
                 self.assertEqual(card["artId"], path.stem)
                 self.assertEqual(card["stage"], "edit")
@@ -82,18 +104,14 @@ class DeluxeReferenceTests(unittest.TestCase):
             self.assertNotIn("{{", positive + negative)
 
     def test_named_source_inspired_deluxe_uses_each_character_frame(self):
-        roots = (
-            ROOT / "data/art/_sets/angel-primes/female",
-            ROOT / "data/art/_sets/angel-primes/male",
-            ROOT / "data/art/_sets/drakn-sisters",
-        )
         variants = ("side-propped", "relaxed-edge", "resting-propped", "seated-edge")
-        for root in roots:
-            for seed in root.rglob("*-edit-deluxe-seated.json"):
-                slug = seed.name.removesuffix("-edit-deluxe-seated.json")
+        for root in NAMED_ROOTS:
+            seeds = named_deluxe_seeds(root)
+            self.assertTrue(seeds, root)
+            for slug, seed in seeds:
                 for variant in variants:
                     path = seed.with_name(f"{slug}-edit-deluxe-{variant}.json")
-                    card = json.loads(path.read_text(encoding="utf-8"))
+                    card = gp.load_card(path.relative_to(ROOT))
                     identity = gp.load_identity(card["heroArt"])
                     figure = gp.tokens_for(identity, ["hair", "eyes", "skin"])["FIGURE"]
                     with self.subTest(card=card["artId"]), \
@@ -108,21 +126,17 @@ class DeluxeReferenceTests(unittest.TestCase):
                     self.assert_selected_tokens_rendered(positive, tokens, ("VIEW", "CAMERA", "LIGHTING"))
                     self.assert_optional_clothing_rendered(positive, tokens)
                     self.assertNotIn("{{", positive + negative)
-                    if "male" in root.parts:
+                    if root.endswith("/male"):
                         self.assertNotIn("Bust:", positive)
 
     def test_original_named_deluxe_uses_character_frame_and_source_light(self):
-        roots = (
-            ROOT / "data/art/_sets/angel-primes/female",
-            ROOT / "data/art/_sets/angel-primes/male",
-            ROOT / "data/art/_sets/drakn-sisters",
-        )
-        for root in roots:
-            for seed in root.rglob("*-edit-deluxe-seated.json"):
-                slug = seed.name.removesuffix("-edit-deluxe-seated.json")
+        for root in NAMED_ROOTS:
+            seeds = named_deluxe_seeds(root)
+            self.assertTrue(seeds, root)
+            for slug, seed in seeds:
                 for variant in ("reclining", "resting", "seated", "side-resting"):
                     path = seed.with_name(f"{slug}-edit-deluxe-{variant}.json")
-                    card = json.loads(path.read_text(encoding="utf-8"))
+                    card = gp.load_card(path.relative_to(ROOT))
                     figure = gp.tokens_for(gp.load_identity(card["heroArt"]), ["hair", "eyes", "skin"])["FIGURE"]
                     with self.subTest(card=card["artId"]), \
                          mock.patch.object(pathlib.Path, "mkdir"), \
@@ -139,7 +153,7 @@ class DeluxeReferenceTests(unittest.TestCase):
 
     def test_deluxe_can_explicitly_select_a_wearing_piece(self):
         source = ROOT / CARD_DIR / "female-edit-deluxe-seated.json"
-        card = json.loads(source.read_text(encoding="utf-8"))
+        card = gp.load_card(source.relative_to(ROOT))
         with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as tmp:
             path = pathlib.Path(tmp) / CARD_DIR / source.name
             path.parent.mkdir(parents=True)
