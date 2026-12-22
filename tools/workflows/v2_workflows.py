@@ -36,6 +36,8 @@ TEMPLATES = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templa
 # The stage templates the generator uses that have a source image; each gets a <name>_V2.json twin for manual V2 work.
 # ST2_Qwen_Edit_V2 is the hand-arranged layout master, so it is not regenerated.
 V2_TEMPLATES = ("ST1_Qwen_A_Pose", "ST3_FireRed_Final", "ST4_Qwen_Polish", "ST6_MiniMax_Match", "ST6_MiniMax_Reel")
+# Every master with an arranged V2 twin; the twin's arrangement is the layout for the master and everything built from it.
+V2_MASTERS = ("ST2_Qwen_Edit",) + V2_TEMPLATES
 DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"  # same as filename_node/naming.py
 GENERIC_HEROES = {"female", "male"}
 
@@ -59,6 +61,49 @@ def placement(template):
     for node in (template or {}).get("nodes", []):
         if node.get("type") in (LOADER, "SaveImage", PREFIX, PREVIEW, QUEUE):
             out[node["type"]] = (node["id"], list(node.get("pos") or []), list(node.get("size") or []))
+    return out
+
+
+def node_key(node):
+    """(id, type) with the V2 loader counted as the LoadImage it replaces, so a master and its V2 twin match node for node."""
+    kind = node.get("type")
+    return node.get("id"), "LoadImage" if kind == LOADER else kind
+
+
+def signature(workflow):
+    """The top-level nodes a standard workflow shares with its master (the nodes a conversion adds are left out)."""
+    return frozenset(node_key(n) for n in workflow.get("nodes") or [] if n.get("type") not in (PREFIX, PREVIEW, QUEUE))
+
+
+def apply_layout(workflow, arranged):
+    """Copy an arranged template's node pos/size (same id and type; a node the conversion adds, by type), group boxes
+    (by title) and canvas view onto workflow; returns it."""
+    nodes = arranged.get("nodes") or []
+    by_key = {node_key(n): n for n in nodes}
+    added = {n["type"]: n for n in nodes if n.get("type") in (PREFIX, PREVIEW, QUEUE)}
+    for node in workflow.get("nodes") or []:
+        prior = by_key.get(node_key(node)) or added.get(node.get("type"))
+        if prior:
+            for key in ("pos", "size"):
+                if key in prior:
+                    node[key] = copy.deepcopy(prior[key])
+    boxes = {g.get("title"): g.get("bounding") for g in arranged.get("groups") or [] if g.get("bounding")}
+    for group in workflow.get("groups") or []:
+        if group.get("title") in boxes:
+            group["bounding"] = copy.deepcopy(boxes[group["title"]])
+    ds = (arranged.get("extra") or {}).get("ds")
+    if ds is not None:
+        workflow.setdefault("extra", {})["ds"] = copy.deepcopy(ds)
+    return workflow
+
+
+def arrangements(folder=TEMPLATES):
+    """{master signature: arranged V2 twin} for each V2 master; masters with the same nodes (ST1/ST2) share the first twin."""
+    out = {}
+    for name in V2_MASTERS:
+        master, twin = folder / f"{name}.json", folder / f"{name}_V2.json"
+        if master.is_file() and twin.is_file():
+            out.setdefault(signature(json.loads(master.read_text(encoding="utf-8"))), json.loads(twin.read_text(encoding="utf-8")))
     return out
 
 
@@ -190,16 +235,18 @@ def revert(workflow):
     return result
 
 
-def convert(workflow, hero=None, stem="", layout=None):
+def convert(workflow, hero=None, stem="", layout=None, arranged=None):
     """Return (converted copy, template, warnings); raise Skip when the graph is not eligible.
 
     A generated prefix (<group>/<hero>/<stage>/<Hero>_<label>) becomes the default template with the node's group, stage and
     label fields filled in, and character filled for a named hero (blank for Female/Male, so the input folder decides).
-    Any other prefix keeps the older {name}/{id} rewrite. layout: placement() of an arranged template."""
+    Any other prefix keeps the older {name}/{id} rewrite. layout: placement() of an arranged template. arranged:
+    arrangements(); a workflow with exactly a V2 master's nodes takes that master's whole arranged V2 layout."""
     if not isinstance(workflow, dict) or not isinstance(workflow.get("nodes"), list):
         raise Skip("not a ComfyUI graph")
     if top(workflow, PREFIX) or top(workflow, LOADER):
         raise Skip("already converted")
+    twin = (arranged or {}).get(signature(workflow))
     loaders, found = top(workflow, "LoadImage"), savers(workflow)
     if len(loaders) != 1 or len(found) != 1:
         raise Skip(f"needs one top-level LoadImage and one SaveImage or SaveVideo (found {len(loaders)} and {len(found)})")
@@ -288,18 +335,20 @@ def convert(workflow, hero=None, stem="", layout=None):
     if QUEUE in arranged:
         queue_pos, queue_size = arranged[QUEUE][1], arranged[QUEUE][2]
     add_queue(result, queue_pos, queue_size)
+    if twin is not None:
+        apply_layout(result, twin)
     return result, template, warnings
 
 
-def make_template(standard, layout=None):
+def make_template(standard, layout=None, name=""):
     """The V2 twin of a standard stage template: converted, with the prefix node set like ST2_Qwen_Edit_V2
     (the default template, group/stage/label left for the user to fill in)."""
     converted, _, _ = convert(standard, hero="", layout=layout)
     values = ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", ""]
     node = top(converted, PREFIX)[0]
     node["widgets_values"], node["widgets_values_named"] = values, dict(zip(WIDGETS, values))
-    if converted.get("id"):  # a stable id of its own, so ComfyUI never treats the twins as the same workflow
-        converted["id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, f"sovereign-v2-template/{converted['id']}"))
+    if converted.get("id"):  # a stable id of its own (masters can share one), so ComfyUI never treats two templates as one workflow
+        converted["id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, f"sovereign-v2-template/{name or converted['id']}"))
     return converted
 
 
@@ -308,33 +357,38 @@ def template_text(workflow):
 
 
 def keep_layout(built, existing):
-    """Carry the user's arrangement (node pos/size by id and type, group boxes by title, canvas view) from an
-    existing V2 template onto a rebuilt one, so a rebuild from the master never undoes hand positioning."""
-    old = {(n.get("id"), n.get("type")): n for n in existing.get("nodes") or []}
-    for node in built.get("nodes") or []:
-        prior = old.get((node.get("id"), node.get("type")))
-        if prior:
-            for key in ("pos", "size"):
-                if key in prior:
-                    node[key] = prior[key]
-    boxes = {g.get("title"): g.get("bounding") for g in existing.get("groups") or [] if g.get("bounding")}
-    for group in built.get("groups") or []:
-        if group.get("title") in boxes:
-            group["bounding"] = boxes[group["title"]]
-    ds = (existing.get("extra") or {}).get("ds")
-    if ds is not None:
-        built.setdefault("extra", {})["ds"] = ds
-    return built
+    """Carry the user's arrangement from an existing V2 template onto a rebuilt one, so a rebuild from the master
+    never undoes hand positioning."""
+    return apply_layout(built, existing)
+
+
+def master_text(workflow, previous):
+    """A master's JSON in the layout its file already uses (indented or compact)."""
+    if previous.startswith("{\n"):
+        return json.dumps(workflow, ensure_ascii=False, indent=2) + "\n"
+    return template_text(workflow)
 
 
 def build_templates(apply, folder=TEMPLATES):
-    """Write each V2 template whose content differs from its standard master's conversion (keeping any hand
-    arrangement already in the V2 file); returns the names that differ."""
-    layout = placement(json.loads(LAYOUT_TEMPLATE.read_text(encoding="utf-8"))) if LAYOUT_TEMPLATE.is_file() else None
+    """Give each V2 master its twin's arrangement, then write each V2 template whose content differs from its
+    master's conversion (keeping any hand arrangement already in the V2 file); returns the names that differ."""
     changed = []
+    for name in V2_MASTERS:
+        master, twin = folder / f"{name}.json", folder / f"{name}_V2.json"
+        if not (master.is_file() and twin.is_file()):
+            continue
+        before = master.read_text(encoding="utf-8")
+        text = master_text(apply_layout(json.loads(before), json.loads(twin.read_text(encoding="utf-8"))), before)
+        if text != before:
+            print(f"  layout   {master.name}")
+            changed.append(master.name)
+            if apply:
+                master.write_text(text, encoding="utf-8")
+    template = folder / LAYOUT_TEMPLATE.name
+    layout = placement(json.loads(template.read_text(encoding="utf-8"))) if template.is_file() else None
     for name in V2_TEMPLATES:
         target = folder / f"{name}_V2.json"
-        built = make_template(json.loads((folder / f"{name}.json").read_text(encoding="utf-8")), layout)
+        built = make_template(json.loads((folder / f"{name}.json").read_text(encoding="utf-8")), layout, f"{name}_V2")
         if target.is_file():
             built = keep_layout(built, json.loads(target.read_text(encoding="utf-8")))
         text = template_text(built)
@@ -346,7 +400,7 @@ def build_templates(apply, folder=TEMPLATES):
             if apply:
                 target.write_text(text, encoding="utf-8")
     mode = "applied" if apply else "preview; add --apply to write"
-    print(f"{len(changed)} V2 template(s) to write ({mode})")
+    print(f"{len(changed)} template file(s) to write ({mode})")
     return changed
 
 
@@ -358,14 +412,14 @@ def workflows(root, match):
         yield path, rel
 
 
-def plan(source_root, match, hero, layout=None):
+def plan(source_root, match, hero, layout=None, arranged=None):
     for path, rel in workflows(source_root, match):
         if TEMPLATE_FILE.match(path.name):
             yield rel, None, None, "stage template", []
             continue
         try:
             workflow = json.loads(path.read_text(encoding="utf-8"))
-            converted, template, warnings = convert(workflow, hero, path.stem, layout)
+            converted, template, warnings = convert(workflow, hero, path.stem, layout, arranged)
             yield rel, converted, template, None, warnings
         except (Skip, ValueError) as error:
             yield rel, None, None, str(error), []
@@ -395,7 +449,7 @@ def run(args):
             backup = backup / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     counts = {"convert": 0, "exists": 0, "skip": 0}
     layout = placement(json.loads(LAYOUT_TEMPLATE.read_text(encoding="utf-8"))) if LAYOUT_TEMPLATE.is_file() else None
-    for rel, converted, template, reason, warnings in plan(source, args.match, args.hero, layout):
+    for rel, converted, template, reason, warnings in plan(source, args.match, args.hero, layout, arrangements()):
         target = dest / rel
         if converted is None:
             counts["skip"] += 1

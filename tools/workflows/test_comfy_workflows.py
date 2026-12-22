@@ -1049,6 +1049,38 @@ class FirstShotTests(unittest.TestCase):
         self.assertEqual(graph.get("id"), identity)
         self.assertEqual(list(output.rglob("*.json")), [path], "a text change never renames or relocates the graph")
 
+    def test_make_rebuild_takes_the_master_layout_and_keeps_the_input(self):
+        rel = "set-a/alice/5_Scenes/glamour/alice-scene-glamour.json"
+        root = source_world(self, [rel])
+        master = root / "master.json"
+        graph = {"definitions": {"subgraphs": [{"id": "prompt"}]},
+                 "nodes": [{"id": 1, "type": "LoadImage", "pos": [0, 0], "widgets_values": ["template.png", "image"]},
+                           {"id": 3, "type": "prompt", "widgets_values": ["", "", 1.0],
+                            "widgets_values_named": {"positive": "", "negative": "", "denoise": 1.0}},
+                           {"id": 2, "type": "SaveImage", "pos": [0, 0], "widgets_values": [""]}]}
+        master.write_text(json.dumps(graph), encoding="utf-8")
+        cfg = {"templates": {"default": str(master)}, "denoise": {"pick": "high", "default": 0.9}}
+        output = root / "workflows"
+        args = types.SimpleNamespace(engine="qwen", group=None, hero=None, stage=None, match=None, create=True,
+                                     rebuild=False, dry_run=False, verbose=False, input=None)
+        with mock.patch.object(cw, "load_cfg", return_value=cfg), \
+                mock.patch.object(cw, "WF", output), contextlib.redirect_stdout(io.StringIO()):
+            cw.cmd_make(args)
+            path = next(output.rglob("*.json"))
+            built = cw.read_wf(path)
+            built["nodes"][0]["widgets_values"][0] = "my-selection.png"
+            cw.write_wf(path, built)
+            graph["nodes"][0]["pos"] = [-500, 120]
+            master.write_text(json.dumps(graph), encoding="utf-8")
+            cw.cmd_make(args)
+            self.assertEqual(cw.read_wf(path)["nodes"][0]["pos"], [0, 0], "make alone never changes a layout")
+            args.rebuild = True
+            cw.cmd_make(args)
+        rebuilt = cw.read_wf(path)
+        self.assertEqual(rebuilt["nodes"][0]["pos"], [-500, 120])
+        self.assertEqual(cw.input_image(rebuilt), "my-selection.png")
+        self.assertEqual(rebuilt["id"], built["id"])
+
     def test_input_sync_recognizes_workflow_placeholders_but_not_the_collage(self):
         self.assertTrue(sync_inputs.is_placeholder("Alice_Qwen_Alpha_2_Bare_00000.png"))
         self.assertTrue(sync_inputs.is_placeholder("Alice_Qwen_Alpha_2_Bare_00001_.png"))
@@ -1497,6 +1529,25 @@ class HandMadeGuardTests(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text()), hand)
             self.assertTrue((w.dir("A-Home") / "Alice" / "Alice_Qwen_Scene_One.json").exists(),
                             "a custom's basename must not suppress the generated workflow")
+
+    def test_deploy_rebuild_replaces_the_layout_and_keeps_the_workspace_input(self):
+        with World() as w:
+            name = "Alice_Qwen_Scene_One.json"
+            repo = {"id": "master", "nodes": [
+                {"id": 1, "type": "LoadImage", "pos": [-500, 120], "widgets_values": ["default.png", "image"]},
+                {"id": 2, "type": "SaveImage", "pos": [300, 0], "widgets_values": ["set-a/Alice/scene/Alice_One"]}]}
+            w.master(name, repo)
+            old = copy.deepcopy(repo)
+            old["nodes"][0].update(pos=[0, 0], widgets_values=["chosen.png", "image"])
+            path = w.put("A-Home", "scene/" + name, old)
+            out, _ = w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--mode", "rebuild")
+            self.assertIn("rebuild", out)
+            path = next(w.dir("A-Home").rglob(name))
+            placed = cw.read_wf(path)
+            self.assertEqual(placed["nodes"][0]["pos"], [-500, 120])
+            self.assertEqual(cw.input_image(placed), "chosen.png")
+            out, _ = w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--mode", "rebuild")
+            self.assertNotIn("rebuild ", out, "a rebuilt workflow is aligned on the next run")
 
     def test_workspace_deploy_backups_are_incremental_and_separate(self):
         with World() as w:

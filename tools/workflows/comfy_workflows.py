@@ -22,8 +22,10 @@ Commands
   list                                 workspaces, homes and repo contents
   status  [targets] [filters] [--lint]      repo vs workspace(s): aligned / stale / missing / install-only / published / unrouted
   make    [filters] [--create]         prompt -> repo workflow: set positive, negative, filename prefix (and file name)
+          [--rebuild]                  rebuild existing repo workflows from their master (new layout), keeping each input image
   deploy  [targets] [filters]          repo -> home workspace(s), or -w a workspace that accepts the set. Existing workflows only get the three
-                                       prompt values updated, so input image, seed and toggles survive. --overwrite replaces.
+                                       prompt values updated, so input image, seed and toggles survive. --mode overwrite replaces;
+                                       --mode rebuild replaces too but keeps the workspace's input image.
                                        Within its filters deploy also reconciles: misplaced workflows move to their standard folder and
                                        generated-named workflows no source defines any more are backed up and removed (never root-level or custom files).
   deploy  --all [-w WORKSPACE]         the whole job per workspace: every home set, stage templates and missing custom workflows,
@@ -565,7 +567,7 @@ def as_format(wf, v2, hero):
     """The workflow in the workspace's root format: converted for v2 (when eligible), standard otherwise. Returns (workflow, changed)."""
     try:
         if v2 and not v2_workflows.is_v2(wf):
-            converted, _, _ = v2_workflows.convert(wf, hero=hero, layout=v2_layout())
+            converted, _, _ = v2_workflows.convert(wf, hero=hero, layout=v2_layout(), arranged=v2_arrangements())
             return converted, True
         if not v2 and v2_workflows.is_v2(wf):
             return v2_workflows.revert(wf), True
@@ -583,6 +585,21 @@ def standard_form(wf):
 def v2_layout():
     path = v2_workflows.LAYOUT_TEMPLATE
     return v2_workflows.placement(json.loads(path.read_text(encoding="utf-8"))) if path.is_file() else None
+
+
+@functools.lru_cache(maxsize=1)
+def v2_arrangements():
+    return v2_workflows.arrangements()
+
+
+def keep_input(wf, current):
+    """wf with current's input image (a rebuild replaces everything else); returns wf."""
+    loader, image = v2_workflows.loader_node(wf), input_image(current)
+    if loader and image:
+        loader["widgets_values"][0] = image
+        if isinstance(loader.get("widgets_values_named"), dict) and "image" in loader["widgets_values_named"]:
+            loader["widgets_values_named"]["image"] = image
+    return wf
 
 
 def refresh_values(wf, source, cfg, hero):
@@ -1914,7 +1931,7 @@ def sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, bac
         if p is None:
             print(f"  static   new    {show(target)}")
             if not args.dry_run:
-                if args.overwrite:
+                if args.overwrite or getattr(args, "rebuild", False):
                     wf = standard_form(source)
                 else:
                     root = root_paths[name]
@@ -1938,7 +1955,12 @@ def sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, bac
         if not refresh:
             continue
         current = read_wf(p)
-        wf = standard_form(source) if args.overwrite else refresh_values(standard_form(json.loads(json.dumps(current))), source, cfg, h)
+        if getattr(args, "rebuild", False):
+            wf = keep_input(standard_form(source), current)
+        elif args.overwrite:
+            wf = standard_form(source)
+        else:
+            wf = refresh_values(standard_form(json.loads(json.dumps(current))), source, cfg, h)
         if wf == current:
             tally["static aligned"] += 1
             continue
@@ -2070,7 +2092,7 @@ def cmd_deploy(args):
                     tt["new"] += 1
                 elif same_bytes(p, home[name]):
                     tt["aligned"] += 1
-                elif args.overwrite:
+                elif args.overwrite or getattr(args, "rebuild", False):
                     print(f"  template {ws}/{TEMPLATE_DIR}/{name} (replace)")
                     if not args.dry_run:
                         backup_before_change(home[name])
@@ -2111,6 +2133,17 @@ def cmd_deploy(args):
                 tally["new"] += 1
                 continue
             current = read_wf(inst[name])
+            if getattr(args, "rebuild", False):
+                wf = keep_input(as_format(read_wf(p), v2, h)[0], current)
+                if wf == current:
+                    tally["aligned"] += 1
+                    continue
+                print(f"  rebuild  {ws}/{name}  (keeps input {input_image(current)})")
+                if not args.dry_run:
+                    backup_before_change(inst[name])
+                    write_wf(inst[name], wf)
+                tally["updated"] += 1
+                continue
             formatted, reformatted = as_format(current, v2, h)
             if reformatted:
                 print(f"  {'v2' if v2 else 'standard':<8} {ws}/{name}  (converted; input and edits kept)")
@@ -2253,6 +2286,36 @@ def workflow_template(cfg, item, prompt_text, is_text):
     return stage_template or templates["poses" if takes_photo(item) else "default"]
 
 
+def build_from_master(cfg, it, prompt_text, pos, neg, is_text, dn, args, bare_heroes):
+    """A new generated workflow for a prompt item: its master template with the prompt values, size, denoise, seed mode,
+    video settings, a fresh id and the default input image."""
+    master = ROOT / workflow_template(cfg, it, prompt_text, is_text)
+    if not master.exists():
+        sys.exit(f"Master template not found: {master}")
+    wf = read_wf(master)
+    patch_wf(wf, pos, neg, it["prefix"])
+    if is_text:
+        set_size(wf, prompt_text)
+    if it["engine"] == "firered":
+        set_turbo(wf, cfg["engines"]["firered"].get("turbo", True))
+    if not is_text:
+        if dn is not None:
+            set_denoise(wf, dn)
+    if not is_text:
+        align_size(wf, cfg)
+    randomize_seed(wf)
+    video = set_video(wf, prompt_text, cfg["engines"]["minimax"]) if it["engine"] == "minimax" else None
+    wf["id"] = str(uuid.uuid4())
+    ln = node_of(wf, "LoadImage")
+    want = args.input or video or (flow_photo(cfg, it["flow"], it["hero"]) if it.get("flow") else None) \
+        or default_input(cfg, it["hero"], it["stage"], it["family"], bare_heroes)
+    if ln and want:
+        ln["widgets_values"][0] = want
+        if isinstance(ln.get("widgets_values_named"), dict) and "image" in ln["widgets_values_named"]:
+            ln["widgets_values_named"]["image"] = want
+    return wf
+
+
 def cmd_make(args):
     cfg = load_cfg()
     engines = {"firered": ["firered"], "minimax": ["minimax"], "both": ["qwen", "firered"]}.get(args.engine, ["qwen"])
@@ -2278,7 +2341,7 @@ def cmd_make(args):
         items = [i for i in items if stage_ok(args, i["stage"], True)]
     if args.match:
         items = [i for i in items if name_matches(args.match, i["stem"])]
-    tally = {"created": 0, "updated": 0, "unchanged": 0, "missing": 0}
+    tally = {"created": 0, "updated": 0, "rebuilt": 0, "unchanged": 0, "missing": 0}
     for it in items:
         target = WF / it["group"] / it["hero"] / f"{it['name']}.json"
         prompt_text = it["path"].read_text(encoding="utf-8")
@@ -2286,6 +2349,21 @@ def cmd_make(args):
         pos = engine_prompt(cfg, it, pos)
         is_text = is_text_item(it)
         dn = None if is_text else denoise_for(cfg, prompt_text)
+        if target.exists() and getattr(args, "rebuild", False):
+            current = read_wf(target)
+            wf = build_from_master(cfg, it, prompt_text, pos, neg, is_text, dn, args, bare_heroes)
+            wf["id"] = current.get("id") or wf["id"]
+            if not args.input:
+                keep_input(wf, current)
+            if wf == current:
+                tally["unchanged"] += 1
+                continue
+            if not args.dry_run:
+                write_wf(target, wf)
+            tally["rebuilt"] += 1
+            if args.verbose:
+                print(f"  rebuilt  {it['group']}/{it['hero']}/{target.name}")
+            continue
         if target.exists():
             wf = read_wf(target)
             resized = set_size(wf, prompt_text) if is_text else align_size(wf, cfg)
@@ -2304,30 +2382,8 @@ def cmd_make(args):
             if args.verbose:
                 print(f"  missing  {it['group']}/{it['hero']}/{target.name}")
             continue
-        master = ROOT / workflow_template(cfg, it, prompt_text, is_text)
-        if not master.exists():
-            sys.exit(f"Master template not found: {master}")
-        wf = read_wf(master)
-        patch_wf(wf, pos, neg, it["prefix"])
-        if is_text:
-            set_size(wf, prompt_text)
-        if it["engine"] == "firered":
-            set_turbo(wf, cfg["engines"]["firered"].get("turbo", True))
-        if not is_text:
-            if dn is not None:
-                set_denoise(wf, dn)
-        if not is_text:
-            align_size(wf, cfg)
-        randomize_seed(wf)
-        video = set_video(wf, prompt_text, cfg["engines"]["minimax"]) if it["engine"] == "minimax" else None
-        wf["id"] = str(uuid.uuid4())
+        wf = build_from_master(cfg, it, prompt_text, pos, neg, is_text, dn, args, bare_heroes)
         ln = node_of(wf, "LoadImage")
-        want = args.input or video or (flow_photo(cfg, it["flow"], it["hero"]) if it.get("flow") else None) \
-            or default_input(cfg, it["hero"], it["stage"], it["family"], bare_heroes)
-        if ln and want:
-            ln["widgets_values"][0] = want
-            if isinstance(ln.get("widgets_values_named"), dict) and "image" in ln["widgets_values_named"]:
-                ln["widgets_values_named"]["image"] = want
         if not args.dry_run:
             write_wf(target, wf)
         tally["created"] += 1
@@ -2818,7 +2874,7 @@ def cmd_nodes(args):
 
 WRITES = ("deploy", "pull", "make", "inputs", "nodes")
 INCLUDE_KINDS = ("custom", "staged")
-DEPLOY_MODES = {"overwrite": "overwrite", "existing": "existing", "new_only": "new"}
+DEPLOY_MODES = {"overwrite": "overwrite", "rebuild": "rebuild", "existing": "existing", "new_only": "new"}
 
 
 def normalise(args):
@@ -2875,14 +2931,15 @@ def main(argv=None):
     s.add_argument("--all", action="store_true", help="no filter: reconcile home sets and templates, restore missing customs; preserve workspace custom edits")
     s.add_argument("--templates", action="store_true", help="deploy the ST?_ stage templates instead of hero workflows")
     s.add_argument("--include", help="extra kinds, comma separated: custom (restore missing only), staged (scenes held back by default)")
-    s.add_argument("--mode", choices=["new", "existing", "overwrite"],
-                   help="default: update prompt values in place, keeping input, seed and toggles; new: only add files the workspace lacks; existing: only refresh files it already has; overwrite: replace the whole file")
+    s.add_argument("--mode", choices=["new", "existing", "overwrite", "rebuild"],
+                   help="default: update prompt values in place, keeping input, seed and toggles; new: only add files the workspace lacks; existing: only refresh files it already has; "
+                        "overwrite: replace the whole file; rebuild: replace the whole file (and the stage templates) but keep the workspace's input image")
     s.add_argument("--workspace-backups", action="store_true",
                    help="back up deploy updates inside each workspace installation, outside its workflow tree")
     s.add_argument("--prune-customs", action="store_true",
                    help="with --all or --include custom: move legacy zz_ folders and _custom workflows the repo no longer has to <install>/.sovereign/retired")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
-    s.set_defaults(custom=False, staged=False, existing=False, new_only=False, overwrite=False)
+    s.set_defaults(custom=False, staged=False, existing=False, new_only=False, overwrite=False, rebuild=False)
     s = sub.add_parser("pull")
     common(s, True)
     s.add_argument("--match", help="case-insensitive substring or anchored regex of the workspace-relative path")
@@ -2893,6 +2950,8 @@ def main(argv=None):
     s = sub.add_parser("make")
     common(s, False, True)
     s.add_argument("--create", action="store_true", help="also build workflows that do not exist yet")
+    s.add_argument("--rebuild", action="store_true",
+                   help="rebuild existing workflows from their master template (its layout and nodes), keeping each input image")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
     s.add_argument("--input", help="LoadImage file for created workflows")
     s.add_argument("-v", "--verbose", action="store_true")

@@ -1,6 +1,6 @@
 # Shared base sets for art sources: design draft
 
-**Status:** draft design, updated December 20, 2026 (the
+**Status:** draft design, updated December 22, 2026 (the
 [Phase 1 decisions](#phase-1-decisions-december-14) supersede earlier
 text they contradict). The trait-driven unified model (v3e) is still a
 prototype in ignored scratch, not the production generator; its code is in
@@ -12,7 +12,10 @@ the non-human sets have not. The
 [art base sets plan](../plans/2026-12-10-art-base-sets.md) is the workflow
 stream's active plan and orders the work; this design is not approval to
 migrate a set. The [art-data reference](../../data/art/README.md) and
-[workflow runbook](../../workflows/README.md) describe current behavior. The
+[workflow runbook](../../workflows/README.md) describe current behavior.
+The naming/folder-queue V2 foundation and selected V2 templates have since
+been promoted and applied to Sovereign Test; runtime prompt composition
+remains an open, separate design. The
 archived [source-driven art pipeline plan](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
 holds the history this design builds on.
 
@@ -1672,9 +1675,12 @@ separately. The layout is not final until the user confirms it; the
 generator and workspace adoption are owned by plan BS0b and BS8c, and the
 first dynamic-naming trial is in Sovereign Test.
 
-Not in Phase 1: the custom nodes, V2 templates in the generator, choice
-export, the embedded identity record (a proposal for the likeness lane)
-and any workspace opt-in.
+The filename loader, naming node, ST Folder Queue node and selected V2 stage
+templates have since been promoted and are supported under BS8c. They handle
+input identity, output paths and batching; they do not dynamically assemble
+or substitute prompt content. Runtime prompt choices, choice export and the
+embedded identity record (a proposal for the likeness lane) remain separate
+design work.
 
 ### Dual-output workspaces: V2 at the root, static back door (December 21)
 
@@ -1739,6 +1745,53 @@ A first draft of that identity record (`st_identity`) and the order of
 work after Phase 1 went to Harbor on December 14 as a working alignment
 draft, not a final design; see the
 [identity record draft](../collab/2026-12-10-art-base-sets-review/messages/20261215T035500Z-agent-988b0aa1a698-identity-record-draft.md).
+
+### Prompt realization and runtime-choice prototype (December 22)
+
+The next art-workflow prototype must align with the supported V2 templates,
+filename-naming nodes and folder queue, rather than treating the old V3
+converted tree as the future workflow layout. Existing V3 runs remain
+historical prototype evidence; new runs still write to disposable `tmp\`.
+
+The user wants the system to preserve both prompt paths:
+
+1. A fully server-generated prompt, with its declared data and template
+   resolved before the workflow is saved.
+2. A runtime-choice prompt where only deliberately declared tags/tokens are
+   left for ComfyUI to substitute when the job is queued.
+
+This is a requirement to investigate, not a selected implementation. The
+prototype must not assume that all prompt assembly moves into ComfyUI or that
+every tag is runtime-editable. The exact token schema, ownership of
+substitution, prompt-section boundaries, workflow/set opt-in and behavior
+when a token is missing remain open.
+
+The prototype should explore dynamic selections for complex variations such
+as poses and other declared choices, using the current templates and
+data-driven choices. Static/server-generated output remains a compatibility
+path. For the same selected values, the resulting prompt ordering and
+output subdirectory/filename should agree with the static workflow. The
+existing folder-queue node is an independent batching control, not a prompt
+composer or token resolver.
+
+Before implementation, record decisions and acceptance fixtures for:
+
+- which source values and tags may remain unresolved at generation time;
+- which component, pose and prompt-order rules stay server-owned;
+- how ComfyUI receives and substitutes selected values without hand-copying
+  curated text into workflow templates;
+- how static, runtime-substitution and hybrid workflows are opted into and
+  fall back to the supported standard-node/static path;
+- how a choice maps to the same output folder and filename as its static
+  counterpart; and
+- how tests prove exact resolved values, intentional ordering, missing-token
+  failures and compatibility without requiring a live render.
+
+This work is held in the
+[Workflow V2 prompts prototype plan](../plans/2026-12-22-art-workflow-v2-prompts-prototype.md)
+(AT20, December 22). It starts on a separate branch after the base-set
+Phase 1 exit, including the Harbor generation/deploy check. It does not
+change the active Queue.
 
 ## Phase 1 decisions (December 14)
 

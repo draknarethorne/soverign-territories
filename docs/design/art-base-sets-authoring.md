@@ -6,7 +6,7 @@ authoring contract for Phase 1. Production generators and schemas do not
 implement it yet; each new schema key is approved when it is added. The
 [design](art-base-sets.md#phase-1-decisions-december-14) owns the
 rationale; this page owns the field list. Keys are taken from the v3
-converted tree (`tmp\prototype-v3d\out_pipeline\art`), with the v3e
+converted tree (`_local\evidence\prototype-v3d\out_pipeline\art`), with the v3e
 changes noted.
 
 ## Where things live
@@ -88,7 +88,7 @@ see [drift rationalization](art-base-sets.md#phase-1-decisions-december-14).
 
 - The v3 tree spells sharing `character`; v3e renames it to `shareWith`.
 - 58 converted files reference new shared pieces by scratch paths
-  (`tmp/prototype-v3d/...`); the migration output must use their
+  (`_local/evidence/prototype-v3d/...`); the migration output must use their
   `data/art/...` home. v3e checks this.
 - 39 `-3qg`, `-3qr` and `-crouch` files remain in `_base_sets/human`
   because they differ from their primary by more than the catalogue

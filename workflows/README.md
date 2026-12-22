@@ -17,16 +17,24 @@ workflows/
 
 ## Quick reference: the commands you will use most
 
-**Preview by default (Oct 2026).** Every command that changes files (`deploy`, `pull`, `make`, `inputs`) shows what it would do unless you add `--apply`; `--dry-run` still works and always previews. The `bin\*.cmd` launchers add `--apply` for you, so they do the work and `--dry-run` as the last argument previews them.
+**Preview by default (Oct 2026).** The low-level `deploy`, `pull`, `make`
+and `inputs` commands preview unless you add `--apply`; `--dry-run` also
+previews. Their `bin\*.cmd` launchers add `--apply` by default. The composite
+`refresh.cmd` is an exception: it always runs prompt generation, which writes
+generated prompts, even when `--dry-run` is supplied. That flag previews only
+its later workflow and workspace phases. Use `prompts.cmd --dry-run` for a
+no-write prompt preview, then preview `make` and `deploy` separately.
 
 The options were simplified at the same time and the old switches are gone:
-`deploy --include custom,staged` and `--mode new|existing|overwrite` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors the workspace's `_custom` folder (and refuses while legacy `zz_` folders remain; `deploy --all --prune-customs` retires them first). Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
+`deploy --include custom,staged` and `--mode new|existing|overwrite|rebuild` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors the workspace's `_custom` folder (and refuses while legacy `zz_` folders remain; `deploy --all --prune-customs` retires them first). Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
 
-Run the scripts from a terminal or double-click `bin\menu.cmd` (`bin\help.cmd` lists everything). `refresh.cmd` applies by
-default; add `--dry-run` to preview all phases without writing. The prompt step lists changed prompts, while workflow and
-deploy previews compare against prompts already on disk, so pending prompt changes appear only in the prompt list until an
-apply run. STAGE is optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor`, `clothing`, `video`, `studio`, or the
-`scene` class.
+Run the scripts from a terminal or double-click `bin\menu.cmd`
+(`bin\help.cmd` lists everything). `refresh.cmd` applies by default;
+`--dry-run` still generates and writes prompts before previewing its later
+workflow/deploy phases. The prompt step lists changed prompts, while workflow
+and deploy previews compare against prompts already on disk. STAGE is
+optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor`, `clothing`,
+`video`, `studio`, or the `scene` class.
 
 | I want to | Run |
 | --- | --- |
@@ -158,6 +166,12 @@ way.
 | `"v2": true` | Deploy converts each eligible root workflow (one top-level `LoadImage` and one `SaveImage`, `SaveImageAdvanced` or `SaveVideo`) to the filename-naming nodes, in place, keeping its input and edits. A video takes its name and ID from the still it loads. Each V2 workflow also gets an **ST Folder Queue** node, which queues it once per image in an input folder; it never runs as part of a job. Prompt refreshes keep the prefix node's `group`, `stage` and `label` in step with the generated prefix, and add the folder-queue node where it is missing. Turning it off restores the standard nodes on the next deploy. |
 | `"static": true` | Deploy keeps `_static\` as a standard-node twin of the root: same relative paths, its own input choices, the same prompt updates. A copy whose root workflow was retired is removed; with the switch off, the whole mirror is removed. Changes are backed up first. |
 
+The filename loader, naming node and ST Folder Queue node handle input
+identity, output paths and batching; they do not compose or substitute prompt
+content. Prompt generation remains server-side. Runtime prompt choices, where
+only declared tags are substituted in ComfyUI, are future design work in the
+[Workflow V2 prompts prototype plan](../docs/plans/2026-12-22-art-workflow-v2-prompts-prototype.md).
+
 `_static` is generated: `pull` never mirrors it and the root index ignores it.
 `deploy --all -w` converts only the sets the workspace is home for; deploy an
 accepted set with `--group` as well (Sovereign Test: `--group
@@ -180,16 +194,28 @@ reference and its design history. `inputs reset`, `inputs photos` and
 
 The filename-naming templates are available for manual work and need the
 filename-naming node (see above); the generator does not select them.
-[ST2_Qwen_Edit_V2.json](_templates/ST2_Qwen_Edit_V2.json) is hand-arranged and
-sets where V2 conversions place their nodes. The other `_V2` templates (ST1 A
-Pose, ST3 FireRed, ST4 Qwen Polish, ST6 Match and Reel) are built from their
-standard masters; rebuild them after changing a master (a test fails until
-you do):
+[ST2_Qwen_Edit_V2.json](_templates/ST2_Qwen_Edit_V2.json) is hand-arranged.
+The other `_V2` templates (ST1 A Pose, ST3 FireRed, ST4 Qwen Polish, ST6
+Match and Reel) are built from their standard masters but keep their own
+hand arrangement. Each `_V2` template is the layout for its engine: the
+templates command copies its node positions, sizes, group boxes and canvas
+view onto its standard master, and a V2 conversion of a workflow built from
+that master takes the whole arrangement (a workflow matching no master falls
+back to ST2's placement of the added nodes). Rebuild them after changing a
+master or rearranging a `_V2` template (a test fails until you do):
 
 ```text
 python tools\workflows\v2_workflows.py templates           # preview
 python tools\workflows\v2_workflows.py templates --apply   # write
 ```
+
+A new layout reaches existing workflows only through a rebuild:
+`make --rebuild` rebuilds every generated repo workflow from its master
+(keeping each input image and workflow id), and `deploy --mode rebuild`
+replaces the workspace copies and stage templates, keeping only the
+workspace's input image. Hand-made `_custom` workflows are never changed.
+Every stage template has its own workflow `id`, so ComfyUI never treats two
+templates as one workflow.
 
 Fill in the prefix node's `group`, `stage` and `label` when you use one.
 Explicit stage-template deployment can include them because their
@@ -201,15 +227,16 @@ filenames match the normal `ST` template glob.
 | `ST1_Qwen_A_Pose` | A-pose from the source photo | `templates.poses` |
 | `ST2_Qwen_Edit` | every edit after the A-pose: hair, motion, armor, scenes | `templates.default` |
 | `ST3_FireRed_Final` | FireRed final (the FireRed test engine) | `engines.firered.template` |
-| `ST3_Flux_Final` | Flux final (kept for experiments) | none |
 | `ST4_Qwen_Polish` | Qwen polish (int8) | `templates.byStage.polish` |
-| `ST4_Flux_Polish` | Flux polish (kept for experiments) | none |
 | `ST6_MiniMax_Reel` | MiniMax H3 image to video, 9:16 for Facebook reels (640x1152, still cover-cropped, 8 s, turbo) | `engines.minimax.templates.reel` (the default format) |
 | `ST6_MiniMax_Match` | the same, the video keeps the still's shape (944x1104 gives 928x1088) | `engines.minimax.templates.match` |
 
 `ST1_Qwen_B_Pose` (Qwen 2.1 A-pose) and `ST2_MageFlow_Edit` were retired to
-[`_archive/templates`](_archive/templates) on Dec 22, 2026; the next template
-deploy removes their workspace copies after a backup.
+[`_archive/templates`](_archive/templates) on Dec 22, 2026, followed the same
+day by `ST3_Flux_Final` and `ST4_Flux_Polish` (Flux 2 is no longer used)
+and the leftover workspace copies of `ST0_FireRed_Text` (removed from the
+repo earlier; `ST0_Qwen_Text` is the kept text template);
+the next template deploy removes their workspace copies after a backup.
 The source card's `template` selects the prompt text template, not the ComfyUI
 graph. For new Qwen graphs, source text mode takes priority, then
 `templates.byStage` (keyed by workflow stage ID), then the first-shot or
@@ -509,7 +536,7 @@ Run these from a terminal, or double-click `bin\menu.cmd`. `bin\help.cmd` lists 
 
 ```text
 bin\refresh.cmd                             all sources and eligible active homes
-bin\refresh.cmd Drakness --dry-run          selected hero, preview only
+bin\refresh.cmd Drakness --dry-run          prompt generation writes; workflow/deploy phases preview
 bin\refresh.cmd --group drakn-sisters       selected set, all engines
 bin\deploy.cmd HERO [STAGE]              deploy to the hero's home workspace(s)
 bin\deploy.cmd HERO [STAGE] -w "Workspace"  a temporary copy in a workspace that accepts the set
@@ -519,13 +546,19 @@ bin\status.cmd [--check] [--backup RUN --workspace "Workspace"] | inputs.cmd
 bin\prompts.cmd [--group G] [--slug H] [--stage S] [--dry-run] | validate.cmd | check.cmd | audit.cmd | extract-literals.cmd
 ```
 
-Add `--dry-run` to preview. The tool behind the lower-level workflow commands is `tools/workflows/comfy_workflows.py`; its tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the `accepts` rule and the custom guards.
+Add `--dry-run` to preview the lower-level workflow and workspace operations.
+The composite `refresh.cmd --dry-run` still writes generated prompts; use
+`prompts.cmd --dry-run` for a no-write prompt preview. The tool behind the
+lower-level workflow commands is `tools/workflows/comfy_workflows.py`; its
+tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the
+`accepts` rule and the custom guards.
 
 ## Rules worth knowing
 
 - **Deploy needs a filter** (hero, group, stage or match), or `--all`. A set with no home workspace stops the command, and a workspace given with `-w` must be home for the set or accept it.
 - **Deploy keeps your tuning.** An existing workflow only gets its positive prompt, negative prompt and filename prefix
-  updated; input image, seed and toggles stay. `--overwrite` replaces the whole file. Hand-made `_custom` items are never touched either way.
+  updated; input image, seed and toggles stay. `--mode overwrite` replaces the whole file; `--mode rebuild` replaces it too
+  (with the stage templates) but keeps the workspace's input image. Hand-made `_custom` items are never touched either way.
 - **Workspace backups:** deploy updates and removals use
   `storageRoots.backup` beneath the configured Production photo-library root
   (currently `_backup`), with receipts, unless deploy explicitly selects
@@ -564,6 +597,12 @@ Add `--dry-run` to preview. The tool behind the lower-level workflow commands is
 ## Where files live
 
 Folder locations are set once in `workspaces.json` under `paths`; the tools read them from there.
+
+Repository-local disposable scratch belongs in ignored `tmp\`. Intentionally
+retained machine-local backups, evidence and archives belong in ignored
+root `_local\` (`backups\`, `evidence\`, `archive\` as applicable). `_local\`
+is not scratch and is not transferred by Git; do not point generated outputs
+or tests there by default.
 
 ```text
 B:\Sovereign Territories\Models        original reference photos: the source, never an upload target

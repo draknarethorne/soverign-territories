@@ -1,6 +1,6 @@
 # Project Status
 
-**Updated:** 2026-12-17 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-22 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
@@ -23,14 +23,40 @@ Beacon's updated handoff (workspace alignment) and the `tmp` cleanup; the
 [priority-reset spine](plans/2026-11-05-priority-reset.md#dec-22-universes-are-the-library)
 is retired after that.
 
-**Dec 14 Workflow V2 direction:** the generator will later emit both
-static workflows and runtime-choice "V2" workflows from the same art data,
-building on the side-bar
-[comfy-filename-naming prototype](../prototypes/comfy-filename-naming/README.md).
-V2 is held as BS8 until the base-set work is done; Phase 1 carries five
-[groundwork constraints](design/art-base-sets.md#workflow-v2-groundwork-december-14).
-The generic `female` and `male` heroes keep their names (the Evette and
-Kris rename is reversed).
+**Dec 22 workflow state:** filename naming, the ST Folder Queue node and
+selected V2 stage templates are promoted under BS8c; Sovereign Test's V2
+workflow/template deployment is applied and verified. These features handle
+identity-based paths and batching, not runtime prompt composition. The next
+custom-node prompt prototype is the holding
+[Workflow V2 prompts prototype plan](plans/2026-12-22-art-workflow-v2-prompts-prototype.md)
+(AT20, BS8a, BS8b, BS8d);
+the exact boundary between fully server-generated prompts and declared
+ComfyUI-substituted tags remains to be designed.
+
+**Dec 22 Phase 1 rescope:** the user narrowed the
+[art base sets plan](plans/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
+to Phase 1, which closes with all kits and scaffolders retired, table-driven
+scenes (BS1g), the Drakn Bound repository migration, the 15 missing default
+photos and Female's photo, every active workspace on the Dec 22 layout,
+Harbor's clean independent run and the user's ComfyUI acceptance. Queue
+focus is BS2c, BS1g, BS3c, BS5a, BS8c, BS0b, BS0. The BS1e review (v3f
+audit, 41-piece variety, `fill`), the rest of the generator model (BS1d),
+analysis, bindings, refresh speed and the input layout moved to the holding
+[Phase 1a and Phase 2 plan](plans/2026-12-22-art-base-sets-phase-1a.md),
+which becomes active when Phase 1 closes. This supersedes the earlier Dec 22
+order of BS1e, BS1d, then BS5a.
+
+**Local scratch/evidence:** `tmp\` is disposable scratch. Thirteen prototype
+runs and four workflow/audit evidence folders were moved to ignored
+`_local\evidence\`; their before/after SHA-256 manifests matched. The
+user-approved repository cleanup removed 61 folders and 233 loose files,
+preserving the six live scratch folders recorded under AT18. Workspace backup
+folders were not touched, so AT18 remains open for that gated work.
+`_local\evidence\` is machine-local and is not shared by Git. Older references
+to `tmp\` in historical records do not guarantee that the files remain
+available. See the
+[local-data rule](guidelines/QUALITY-GATES.md#test-scratch) and the
+[workflow handoff](handoffs/2026-12-22-art-workflow-vnext/README.md).
 
 **Dec 13 workflow prototype v3d audit (refreshed for v3e):** a read-only HTML audit
 (`_analysis\audit\index.html` in the scratch chain) now explains every
@@ -61,10 +87,11 @@ independent reviews and the user's decisions are recorded in the
 [active plan](plans/2026-12-10-art-base-sets.md) and its linked design.
 Beacon's second BS1e design review on Dec 15 found no additional Phase 1
 model change and reconciled the old S1-S7/O1-O4 proposals. BS1e remains open
-for the user's v3e audit and Sister-piece variety reviews and the BS1d entry
-checklist; BS1d has not started. The user then reordered the queue: BS5a
-migrations on the current generator come first, starting with Drakn Sisters
-(read-only preview recorded in the plan); the prototype folds in afterwards.
+for the user's v3f audit and Sister-piece variety reviews and the BS1d entry
+checklist; BS1d has not started. The user set the Dec 22 order to BS1e, BS1d,
+then one-set-at-a-time BS5a migrations on the current generator; the later
+Dec 22 Phase 1 rescope (above) moved BS1e and BS1d to Phase 1a. A later
+prototype phase remains holding work in its own prototype plan.
 Dec 15: Drakn Sisters migrated (set file, 2,303 redundant per-hero cards
 removed, face line moved into the female base) and deployed with clean
 post-checks. Angel Primes migrated in the repository (3,371 cards removed,

@@ -23,11 +23,15 @@ new structure. That work is owned by the
 ## Scratch location
 
 [scratch.py](scratch.py) defines `ROOT`, the repository, and `SCRATCH`, the
-output folder:
+output folder. New runs remain disposable scratch:
 
 - `SCRATCH` defaults to `tmp\base_model`, which is ignored.
 - To get a clean, independent run, set `ART_PROTOTYPE_SCRATCH` to another
   ignored folder under `tmp\`.
+- Historical run outputs selected for future prototype work are retained
+  under `_local\evidence\prototype-*`; they are not scratch destinations and
+  are not shared by Git. V3b's accepted V3a parity baseline is read from
+  `_local\evidence\prototype-v3a\out_pipeline\_analysis\selections`.
 
 ## Run
 
@@ -149,7 +153,7 @@ The v3a follow-up decisions, again in the converted tree only:
   group table recipes. Celebration rows use the existing set-specific scene
   when present, otherwise the human-base scene; per-character differences
   live once in `_hero.json` as `scenePicks`.
-- In `tmp\prototype-v3c-accepted`, all 92 converted output IDs and card
+- In `_local\evidence\prototype-v3c-accepted`, all 92 converted output IDs and card
   payloads regenerated identically, with no restored files or added outputs.
   The overlap proof found zero duplicates with identity `default*` fields or
   scene-table values. The full chain reported zero unexplained parity changes;
@@ -175,7 +179,7 @@ shared, removed, added or out of scope. For an edit, the reason names the
 parent file that now supplies each removed key, such as an `extends` chain,
 folder `_defaults.json`, set `setDefaults`, sex section or item family.
 
-In `tmp\prototype-v3d` (full chain 1,161 s, audit about 20 s), every file has
+In `_local\evidence\prototype-v3d` (full chain 1,161 s, audit about 20 s), every file has
 a specific reason except one, which is flagged for prompt review: the male
 `alpha-prime-ordered-crouch.json` drops `eye_neg` and `skin_neg`. The index
 is about 19 MB; tables render when opened.
@@ -224,7 +228,7 @@ Run the same chain as above with
 `v3e-notes.json`, `v3e-negatives.json`, `v3e-proofs.json` and
 `drift-rationalization.json` in `_analysis`.
 
-Results in `tmp\prototype-v3e` (pipeline 1,257 s, `--check` 70 s, audit
+Results retained in `_local\evidence\prototype-v3e` (pipeline 1,257 s, `--check` 70 s, audit
 34 s):
 
 - Pose-variant files went from 42 to 4 (39 human and 3 Sarazin custom

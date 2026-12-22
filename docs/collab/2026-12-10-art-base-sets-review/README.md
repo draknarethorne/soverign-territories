@@ -26,6 +26,11 @@ Each reviewer compared its findings with the BS1e self-review at the end
 of the brief, after writing them. Evidence stays local and was not
 transferred.
 
+Beacon's local `prototype-*` result folders were moved on December 22 from
+`tmp\` to ignored `_local\evidence\prototype-*`. Paths in the original
+messages remain the reviewers' historical observations; the evidence is
+still local to Beacon's machine and was not transferred to Harbor.
+
 The answers are advice only. The user decides, and no design, plan, data
 or prototype change follows from them without approval.
 

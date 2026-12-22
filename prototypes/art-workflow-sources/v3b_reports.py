@@ -51,7 +51,7 @@ def run(pm, chars, cards, built, prompts, diagnostics):
     explained = v3b_parity.report(cards, man, chars, prompts, pm.LOG, set(pm.LOG.get("classSettled", [])),
                                   {m["from"] for m in pm.LOG.get("movedToTest", [])}, absorbed_files, table_recipes)
     tagged = [r["item"] for r in female["items"] if r["decision"].startswith("tagged")]
-    explained["sinceV3a"] = v3b_parity.delta_v3a(man, chars, pm.ROOT / "tmp/prototype-v3a/out_pipeline/_analysis/selections",
+    explained["sinceV3a"] = v3b_parity.delta_v3a(man, chars, pm.ROOT / "_local/evidence/prototype-v3a/out_pipeline/_analysis/selections",
                                                  tagged, v3bd.RETIRED_BASE_VIDEOS)
     write(a / "explained-parity-rows.json", explained.pop("rows"))
     write(a / "explained-parity.json", explained)

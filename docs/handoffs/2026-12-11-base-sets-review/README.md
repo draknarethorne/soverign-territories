@@ -45,7 +45,8 @@ self-review only after writing your own findings. The user decides.
 
 ## Evidence
 
-- Rebuild on December 11 after the Angel classes (`tmp\prototype-final`,
+- Rebuild on December 11 after the Angel classes
+  (`_local\evidence\prototype-final`,
   local only): all seven steps exit 0 in about 6.1 minutes; 21 proofs;
   prompt parity 4,450 identical, 9 class-settled, 1 moved to test;
   186 production outputs removed, each with a reason; 4,087 source files;

@@ -145,11 +145,72 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   pruning. Gate: after the Universe mirror and the input realignment
   (BS0b), so backups from that pass are covered. Raised by the user on
   December 19; no exit criterion depends on it.
+
+  **Progress (December 22):** The user-approved repository `tmp\` pass is
+  complete. Thirteen prototype runs and four workflow/audit evidence folders
+  were moved to ignored `_local\evidence\`; before/after SHA-256 manifests
+  matched. Removed the 23 specified disposable folders (17 deep Python temp
+  fixtures each held only the same 7-byte `photo.jpg`), eight additional
+  Python temp trees, 16 pre-change backup folders, 12 archive-only folders,
+  two generated/cache folders and 233 loose root files (168 logs, 65 other).
+  Preserved `base_model`, `deploy-preview`, `wfp`, `zz-regen`,
+  `female-compare` and `node-sync-1221`. No workspace backup folders were
+  touched. AT18 remains open for its gated workspace-backup disposition.
 - [ ] **P3 either** AT19 `status` is slow on large workspaces: before V2 it
   ran past 6 minutes, and on December 21 `status -w "Sovereign Test"`
   (about 6,500 workflows) used 15 CPU-minutes without finishing and was
   stopped. Profile it before changing it. The pilot was verified with a
   direct file count instead. No exit criterion depends on it.
+- [ ] **P3 either** AT21 `workflows/workspaces.json` `productionRoot` still
+  names `B:/Sovereign Territories`, which Harbor archived on December 22
+  ([Universes are the library](2026-11-05-priority-reset.md#dec-22-universes-are-the-library)).
+  Deploy and pull write backups there unless `--workspace-backups` is
+  passed, which the
+  [Harbor regeneration handoff](../handoffs/2026-12-22-harbor-workflow-regeneration/README.md)
+  therefore requires. Decide the backup home (workspace-local by default,
+  or a `_local` root) with AT18, then retarget or remove the key and its
+  readers. Raised by Beacon on December 22; no exit criterion depends on it.
+- [ ] **P3 either** AT22 Video-prompt outfit summaries cut at a fixed
+  length, which can end mid-clause. After the December 19 Wardrobe
+  body-showcase pass (`99a92be4c9`), the one-shoulder gown's MiniMax line
+  reads "a sculpted draped bodice plunging diagonally from the," (for
+  example `prompts/angel-primes/female/Angelica/Angelica_Video_Bond.txt`).
+  Cut at a clause boundary (comma) instead, and add a structural prompt test.
+  Raised by Beacon on December 22 while regenerating 395 MiniMax workflows;
+  no exit criterion depends on it.
+
+## Workflow V2 prototype next phase (December 22)
+
+- AT20 transferred December 22 to the
+  [Workflow V2 prompts prototype](2026-12-22-art-workflow-v2-prompts-prototype.md), with its gate
+  updated to the base-set Phase 1 exit.
+
+## Base-set transfers (December 22)
+
+Moved from the [art base sets plan](2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
+when the user rescoped Phase 1; no exit criterion depends on them.
+
+- [ ] **P3 either** BS2d Edit-series tuning, transferred from WFC1 on
+  December 10 and from the base-set plan on December 22; the recipes now live in base sets. Background and Cleanup
+  should keep as much of the original person as possible (including
+  expression, which some outputs lose), changing only the selected
+  attributes such as hair, eyes, bust and body. Review the Edit-series
+  template inconsistencies. Add a shared face custom policy to the
+  `edit-custom-<family>-<target>` suite with a reusable base that keeps the
+  incoming face, expression and hairstyle more reliably. Decide which base
+  piece it extends (`preserve-face-expression-makeup.json` is selected; the
+  user edited `preserve-face-makeup.json` as a trial patch), whether
+  hairstyle belongs in `hair_policy`, and how Background, Deluxe and Pose,
+  which select no face policy, render it. Source: December 4 Edit-series
+  tuning chat. **Gate:** the user's tuning session and base-piece decision.
+- [ ] **P3 you** BS3d Placeholder (from the base-set plan): normalize hero identity file naming.
+- [ ] **P3 either** AT23 Remove the stale "WARDROBE TEST" notes. The
+  Angel WARDROBE TEST item (BS1e, from AT10) closed on December 22 as
+  resolved by the BS5a wardrobe work, but 302 notes remain: 139 in
+  `_base_sets/female/4_Wardrobe`, 71 in `_base_sets/male/4_Wardrobe` and
+  the rest in set and character cards. Prompt assembly does not read
+  `notes`, so a prompt dry run should report no change. Raised by the user
+  on December 22; no exit criterion depends on it.
 
 ## Not carried
 

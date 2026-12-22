@@ -47,6 +47,11 @@ Tracked files use `git mv`; ignored feedback uses non-overwriting moves and
 byte/hash verification. Historical prose and fenced raw source remain intact;
 only link destinations may change to retain the same intended targets.
 
+References to repository `tmp\` paths in older plans, recaps and reports are
+historical observations, not availability guarantees. Disposable scratch may
+be cleared after checking active dependencies; retained local evidence belongs
+in ignored `_local\evidence\` and is not transferred by Git.
+
 ## Filing and retrieval rules
 
 - Keep archives beside their domain. Do not merge art reports, execution plans

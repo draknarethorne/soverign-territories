@@ -176,6 +176,12 @@ Generated untracked trees can trigger editor/Git scans, but are not
 automatically tracked or committed. Do not mask misplaced output with a
 blanket root `tmp*` ignore rule.
 
+Use repository-root `tmp\` for disposable scratch and test output. The ignored
+root `_local\` is for deliberately retained machine-local backups, evidence
+and archives; it is not a test-temp substitute and its contents are not
+shared by Git. A new task may clean `tmp\` only after checking active plans,
+handoffs and code dependencies.
+
 Workflow fixture tests remove machine root overrides for the test module and
 restore the environment afterward. Tests of overrides set them explicitly, so
 configured real ComfyUI workspaces are not used as throwaway fixtures.

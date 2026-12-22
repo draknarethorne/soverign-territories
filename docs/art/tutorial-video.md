@@ -34,9 +34,13 @@ bin\refresh.cmd Drakness --stage video --engine minimax --dry-run
 bin\refresh.cmd Drakness --stage video --engine minimax
 ```
 
-The first command previews the complete video prompt, workflow, and deployment
-pipeline without writes; omit `--dry-run` only when ready to regenerate and
-deploy. In ComfyUI: open the workflow, check the image in the loader (it must exist in the
+The first command runs prompt generation normally, then previews the workflow
+and deployment phases; prompt generation may write changed prompts. For a
+no-write prompt preview, use
+`bin\prompts.cmd --slug Drakness --stage video --dry-run`. Keep `--dry-run`
+on `refresh.cmd` to preview workflow and deployment after prompt generation;
+remove it only when ready to apply those later phases. In ComfyUI: open the
+workflow, check the image in the loader (it must exist in the
 shared `input` folder, so copy the render there from `output` if needed), and run it.
 
 ## What the prompt looks like

@@ -12,6 +12,14 @@ This is a communication handoff. It does not move likeness work or change
 Harbor's Queue focus. It is also a test of whether the runbook and launchers
 are enough on their own, so report any step that does not behave as written.
 
+**Superseded for execution on December 22.** The repo's workflow/custom
+layout and V2 templates have changed since this handoff. The user reports
+Harbor's rebase-acceptance goals are met and his documentation cleanup is in
+progress, but this workspace-sync handoff has no independent execution
+confirmation. Do not use its old counts or steps for the next sync; use the
+[December 22 regeneration handoff](../2026-12-22-harbor-workflow-regeneration/README.md)
+instead.
+
 ## Work
 
 Bring Harbor's active ComfyUI workspaces to the repository's December 19
