@@ -6,7 +6,7 @@ transfer from the
 archived on December 10 once its open items were transferred here or to
 the holding [art open topics](2026-12-10-art-open-topics.md))
 
-**Queue focus:** BS5a, BS0
+**Queue focus:** BS1e, BS1d, BS5a, BS0, BS0b
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -141,8 +141,46 @@ remains.
     carry relative paths such as `Sisters/Drakness/<file>.png`, which
     replaces the hero-prefixed copies. Output folder naming may differ and is
     reviewed separately.
-  - After the corrected Universe is mirrored to this machine (one Sister's
-    filenames are being fixed), do the following in order:
+  - Baseline source (user, December 20): the Sovereign Females gallery
+    in the `sovfem-1209-l3-20261219-01` Universe replaces
+    `mw-cast-l3-20261217-01`. It covers Sisters, Angels, Models, Prospects
+    and other categories shared across Universes. Confirm it is present and
+    complete only after the user says the copy has finished, then record
+    its path here. The first cross-category test assigns Sarazin to the
+    model `petra_cole`, using `photos` plus the `Models/<person>` input
+    path to show how a hero workspace takes a Model's photo.
+  - Baseline confirmed (December 20). The copy is at
+    `B:\Sovereign Territories Universes\sovfem-1209-l3-20261219-01` and
+    holds Sisters 10, Angels 11, Models 51, Prospects 8 and Potentials 3
+    folders, plus a Various review area.
+    - `bin\people-gallery.cmd --check` exited 0 here. It sealed 32,364 files
+      (16,816,496,927 bytes), the same as the source run.
+    - The receipt run ID is `sovfem-1209-l3-20261219-01`, without the `-01`
+      suffix the Universe README shows. Its `normal-rebase --check` now
+      stops with "implementation changed", a code-version guard rather than
+      a copy fault.
+    - All 20 Sister and Angel photo IDs in `photos` are present under
+      `<Category>\<Hero>\944x1104\gallery\full\`. The files are now named
+      after the person (for example
+      `molly_duval_image_7500527121164427158_944x1104.png`), so the map
+      needs new filenames. Female's
+      `various_image_7500732784539999043` is not in this Universe, and the
+      male placeholders are out of its scope.
+  - Photo map re-pointed (December 21, user go-ahead). `inputs photos
+    --apply`, with `SOVEREIGN_TERRITORIES_PRODUCTION_ROOT` set to the
+    baseline Universe for that run only, matched all 21 Sister and Angel
+    photos by image ID to the person-named files.
+    - `photos` now uses those names. 1,093 repository workflows changed.
+    - In the workspaces, only the workflows that loaded the previous default
+      changed: Drakness 68, Angel Primes 119 and Drakn Sisters 324, each
+      backed up first. Workflows with hand-picked inputs were left alone.
+    - Seven new photos were copied into the Drakness, Drakn Sisters and
+      Angel Primes inputs. A rerun reports every chosen photo in place.
+    - Still open: 15 new default photos are not yet in their home input
+      folders (six Sisters, nine Angels). Female needs a new photo. The
+      deploy backup and log are in `tmp\deploy-audit-1218\photos-sovfem-*`.
+  - After that Universe is on this machine (one Sister's filenames were
+    corrected upstream), do the following in order:
     1. Fix the photo map.
     2. Regenerate the workflows.
     3. Preview the workspace photo retarget.
@@ -230,6 +268,12 @@ remains.
   trim the static catalogue. December 18 (user): the v3e audit predates the
   BS5a library changes, so a v3f rerun against the settled library replaces
   its review; the 41-piece variety review is checked against v3f.
+  December 19 realignment: Drakn Sisters and Angel Primes have migrated,
+  drift is settled, and the wardrobe pass is deployed (BS5a). The only human
+  set left is Drakn Bound, whose workspace is still planned. Queue order is
+  now the BS1e v3f audit and review, then BS1d, then Drakn Bound under BS5a
+  (the user's order). BS0 and BS0b run alongside as the user sorts the
+  images.
   - [x] Beacon's first pass (December 10). It found seven simplifications
     (S1 to S7) and four over-simplifications (O1 to O4); see the
     [self-review](../design/art-base-sets.md#bs1e-self-review-first-pass-december-10).
@@ -1209,7 +1253,75 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
   once the generator emits V2. The user will verify the dynamic output
   naming (keeping the input's name and ID) in Sovereign Test first, and will
   decide when to adopt it (December 19). Adoption is also the point at which
-  existing workspace inputs are realigned (BS0b).
+  existing workspace inputs are realigned (BS0b). On Dec 21 the user
+  confirmed the order: prove the static workflows for the named characters
+  first. The longer-term runtime path (character, person, ID and workflow
+  name; Sovereign Females as the general-purpose workspace) is recorded in
+  the prototype's
+  [design notes](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md#december-21-models-trial-and-the-runtime-path-direction).
+  - Dec 21, user-activated: dual-output adoption, one workspace at a time,
+    starting with Sovereign Test
+    ([design](../design/art-base-sets.md#dual-output-workspaces-v2-at-the-root-static-back-door-december-21)).
+    The user chose: deploy derives V2 from the standard-node repository
+    workflows; the back door is a generated `_static\` mirror; `pull` skips
+    it; Sovereign Test `zz_V2` is retired after the swap.
+    - [x] BS8c1 Promote the node package and converter from `prototypes/`
+      into `tools/workflows/`, with tests in the validation suite.
+    - [x] BS8c2 Deploy: `v2` and `static` workspace switches, root
+      conversion and reversal, the `_static` mirror and its removal, and the
+      node-installed check.
+    - [x] BS8c3 Input tools and `sync_inputs` accept the filename loader and
+      cover `_static`; status reports the back door.
+    - [x] BS8c4 A supported node-sync command (preview, backups, help):
+      `bin\comfy-nodes.cmd`. Sovereign Test has `v2` and `static` on; its
+      deploy preview (Dec 21) shows 2,130 conversions and 2,510 `_static` twins.
+    - [ ] BS8c5 Sovereign Test pilot: preview, apply, verify, retire
+      `zz_V2`; then the user tests in ComfyUI. Applied Dec 21
+      (`deploy --all`): 2,130 converted, 379 new, 113 removed, 2,510
+      `_static` twins for Sarazin and Nizaras (`--all` deploys home sets
+      only; it left the 1,978 accepted `Female/*` copies standard). `zz_V2`
+      (4,146 files) was moved to `.sovereign\retired\zz_V2-20261221`.
+      Female (accepted set) then deployed with `--group sovereign-females
+      --include staged`: 1,978 converted, 428 new, 2,406 more `_static`
+      twins; `zz_Workflows` (218 files) moved to
+      `.sovereign\retired\zz_Workflows-20261221`. The workspace now has
+      4,914 V2 workflows (with the videos); still standard are the 3 Polish Detail workflows
+      (two loaders) and the stage templates.
+      Remaining: the user's ComfyUI test. Default (user, Dec 21): the
+      Custom text starts as "Category and character folders"
+      (`{group}/{category}/{character}/{stage}/{name}_{label}_{id}`); the
+      other three presets stay selectable, and editing Custom never changes
+      them.
+    - [ ] BS8c8 Video naming (user, Dec 21; required before BS8c closes):
+      V2 video workflows link the same prefix node to `SaveVideo`, named
+      from the source still with the same default template; `{stage}` keeps
+      videos apart from stills. Test after the image pilot. The user then
+      archives and clears the workspace `output` folders so all new output
+      carries the name and ID. Implemented Dec 21: the converter accepts
+      `SaveVideo`, and the 74 Sovereign Test Female videos are V2 (a test
+      covers a real video workflow and a new-style still). Remaining: the
+      user renders a video from a new-named still and checks the name.
+    - [ ] BS8c9 Folder queue (user, Dec 21; opt-in, not a new format): the
+      V2 loader's **Queue folder** button queues the open workflow once per
+      image in a chosen input folder (all categories, a category or a
+      character), `runs_per_image` each, first 10 images per folder.
+      Implemented and installed in Sovereign Test only (Dec 21; 119 images
+      there across all categories). Remaining: the user tries it in
+      ComfyUI; on acceptance, sync the node to the other V2 workspaces with
+      `comfy-nodes`. A Studio app for multi-workflow batches stays an idea.
+    - [ ] BS8c6 Later, one workspace at a time, then the user's sunset of
+      `_static`.
+    - [ ] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the
+      original experiment) in each workspace as part of its V2 conversion:
+      Sovereign Test now, Sovereign Females (with its `workflows\_custom`
+      mirror) and Sovereign Males at their turn, plus related backups.
+      Retired folders move to the install's `.sovereign\retired\`. Then
+      review every other `zz_` folder with
+      the user one at a time, `zz_Candidates` included (outputs can now be
+      loaded directly), keeping only the historical items the user still
+      needs.
+    - Afterwards, a new prototype phase adds runtime features to the custom
+      nodes to replace more generated workflows (BS8a/BS8b).
 - [ ] **P3 either** BS8d Later and optional: add only the source ID to
   assigned-character workspaces, once the identity record exists
   ([AT14](2026-12-10-art-open-topics.md)).

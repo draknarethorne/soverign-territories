@@ -1,0 +1,339 @@
+"""Convert standard ComfyUI workflows to the filename-naming nodes, and back (preview by default).
+
+Deploy uses convert(), revert() and sync_fields() for workspaces with "v2": true (see workflows/README.md).
+The command line is for one-off folders:
+
+copy    SRC DEST          write converted copies of SRC's workflows under DEST, same relative paths
+inplace ROOT --backup-dir convert ROOT's workflows in place after backing each one up
+
+Only graphs with exactly one top-level LoadImage and one SaveImage or SaveVideo are converted.
+The saver's prefix becomes a template; everything else in the graph is unchanged.
+"""
+
+import argparse
+import copy
+import datetime
+import fnmatch
+import json
+import pathlib
+import re
+import shutil
+import sys
+
+LOADER = "STPOCLoadImage"
+PREFIX = "STPOCFilenamePrefix"
+PREVIEW = "PreviewAny"  # core "Preview as Text": shows the resolved prefix after a run
+TEMPLATE_FILE = re.compile(r"^ST\d+_.*\.json$", re.IGNORECASE)
+LAYOUT_TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json"
+WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character")
+SAVERS = ("SaveImage", "SaveVideo")
+DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"  # same as filename_node/naming.py
+GENERIC_HEROES = {"female", "male"}
+
+
+class Skip(Exception):
+    pass
+
+
+def split_prefix(prefix, hero):
+    """(group, stage, label) of a generated prefix <group>/<hero folder>/<stage...>/<Hero>_<label>, or None for any other shape."""
+    *folders, filename = prefix.replace("\\", "/").split("/")
+    head, _, label = filename.partition("_")
+    if not hero or len(folders) < 3 or folders[1].casefold() != hero.casefold() or head.casefold() != hero.casefold() or not label:
+        return None
+    return folders[0], "/".join(folders[2:]), label
+
+
+def placement(template):
+    """{type: (id, pos, size)} for the loader, saver, prefix and preview nodes of an arranged V2 template."""
+    out = {}
+    for node in (template or {}).get("nodes", []):
+        if node.get("type") in (LOADER, "SaveImage", PREFIX, PREVIEW):
+            out[node["type"]] = (node["id"], list(node.get("pos") or []), list(node.get("size") or []))
+    return out
+
+
+def guess_hero(stem, prefix):
+    """The workflow filename's first part, if it is a word that the static prefix also uses."""
+    head = stem.split("_", 1)[0]
+    parts = prefix.replace("\\", "/").split("/")
+    used = {part.casefold() for part in parts[:-1]} | {parts[-1].split("_", 1)[0].casefold()}
+    return head if head.isalpha() and head.casefold() in used else ""
+
+
+def name_template(prefix, hero):
+    """Turn a static SaveImage prefix into a {name}/{id} template."""
+    *folders, filename = prefix.replace("\\", "/").split("/")
+    if not filename:
+        raise Skip("empty SaveImage filename")
+    key = hero.casefold() if hero else None
+    replaced = [("{name}" if key and part.casefold() == key else part) for part in folders]
+    if "{name}" not in replaced:
+        replaced.insert(0, "{name}")
+    head, _, rest = filename.partition("_")
+    filename = "{name}_" + (rest if key and head.casefold() == key and rest else filename)
+    return "/".join(replaced + [filename + "_{id}"])
+
+
+def top(workflow, kind):
+    return [node for node in workflow.get("nodes", []) if node.get("type") == kind]
+
+
+def savers(workflow):
+    """Top-level nodes that name the output: SaveImage for stills, SaveVideo for animations."""
+    return [node for node in workflow.get("nodes", []) if node.get("type") in SAVERS]
+
+
+def loader_node(workflow):
+    """The first top-level image loader, standard or filename-naming."""
+    return next((node for node in workflow.get("nodes", []) if node.get("type") in ("LoadImage", LOADER)), None)
+
+
+def is_v2(workflow):
+    return bool(top(workflow, PREFIX))
+
+
+def sync_fields(workflow, hero):
+    """After the SaveImage prefix changed, set the prefix node's group, stage and label to match it; return True if any changed."""
+    saver, nodes = (savers(workflow) or [None])[0], top(workflow, PREFIX)
+    parts = split_prefix(((saver or {}).get("widgets_values") or [None])[0] or "", hero) if saver and len(nodes) == 1 else None
+    if not parts:
+        return False
+    node = nodes[0]
+    values = node.get("widgets_values") or []
+    if len(values) != len(WIDGETS):
+        return False
+    changed = False
+    for name, value in zip(("group", "stage", "label"), parts):
+        index = WIDGETS.index(name)
+        if values[index] != value:
+            values[index] = value
+            changed = True
+        if isinstance(node.get("widgets_values_named"), dict):
+            node["widgets_values_named"][name] = value
+    return changed
+
+
+def revert(workflow):
+    """Return a standard-node copy of a converted workflow, keeping its input, prompts and every other edit; raise Skip if not eligible."""
+    if not isinstance(workflow, dict) or not isinstance(workflow.get("nodes"), list):
+        raise Skip("not a ComfyUI graph")
+    prefixes, loaders = top(workflow, PREFIX), top(workflow, LOADER)
+    if not prefixes and not loaders:
+        raise Skip("not converted")
+    if len(prefixes) != 1 or len(loaders) != 1:
+        raise Skip(f"needs one filename loader and one prefix node (found {len(loaders)} and {len(prefixes)})")
+    result = copy.deepcopy(workflow)
+    loader, prefix = top(result, LOADER)[0], top(result, PREFIX)[0]
+    links = {link[0]: link for link in result.get("links", [])}
+    prefix_out = {link_id for out in prefix.get("outputs", []) for link_id in (out.get("links") or [])}
+    previews = {links[i][3] for i in prefix_out if i in links and next(
+        (n for n in result["nodes"] if n["id"] == links[i][3] and n.get("type") == PREVIEW), None)}
+    added = [out for out in loader.get("outputs", []) if out.get("name") in ("filename", "selected")]
+    for out in added:
+        for link_id in out.get("links") or []:
+            if link_id in links and links[link_id][3] != prefix["id"]:
+                raise Skip("the loader's filename output feeds another node")
+    dropped = {prefix["id"], *previews}
+    gone = {link_id for link_id, link in links.items() if link[1] in dropped or link[3] in dropped}
+    gone |= {link_id for out in added for link_id in (out.get("links") or [])}
+    result["nodes"] = [n for n in result["nodes"] if n["id"] not in dropped]
+    result["links"] = [link for link in result.get("links", []) if link[0] not in gone]
+    loader["type"] = "LoadImage"
+    loader.setdefault("properties", {})["Node name for S&R"] = "LoadImage"
+    if loader.get("title") == "ST POC Load Image + Filename":
+        del loader["title"]
+    loader["outputs"] = [out for out in loader.get("outputs", []) if out not in added]
+    for node in result["nodes"]:
+        for item in node.get("inputs", []) or []:
+            if item.get("link") in gone:
+                item["link"] = None
+        for out in node.get("outputs", []) or []:
+            if out.get("links"):
+                out["links"] = [i for i in out["links"] if i not in gone] or None
+    return result
+
+
+def convert(workflow, hero=None, stem="", layout=None):
+    """Return (converted copy, template, warnings); raise Skip when the graph is not eligible.
+
+    A generated prefix (<group>/<hero>/<stage>/<Hero>_<label>) becomes the default template with the node's group, stage and
+    label fields filled in, and character filled for a named hero (blank for Female/Male, so the input folder decides).
+    Any other prefix keeps the older {name}/{id} rewrite. layout: placement() of an arranged template."""
+    if not isinstance(workflow, dict) or not isinstance(workflow.get("nodes"), list):
+        raise Skip("not a ComfyUI graph")
+    if top(workflow, PREFIX) or top(workflow, LOADER):
+        raise Skip("already converted")
+    loaders, found = top(workflow, "LoadImage"), savers(workflow)
+    if len(loaders) != 1 or len(found) != 1:
+        raise Skip(f"needs one top-level LoadImage and one SaveImage or SaveVideo (found {len(loaders)} and {len(found)})")
+    result = copy.deepcopy(workflow)
+    loader, saver = top(result, "LoadImage")[0], savers(result)[0]
+    prefix = (saver.get("widgets_values") or [None])[0]
+    if not isinstance(prefix, str):
+        raise Skip(f"unsupported {saver['type']} prefix")
+    if len(loader.get("outputs", [])) != 2:
+        raise Skip("unexpected LoadImage outputs")
+    slot = next((i for i, item in enumerate(saver.get("inputs", [])) if item.get("name") == "filename_prefix"), None)
+    if slot is not None and saver["inputs"][slot].get("link") is not None:
+        raise Skip(f"{saver['type']} prefix is already linked")
+    warnings = ["prefix has %...% placeholders; linked prefixes skip frontend expansion"] if "%" in prefix else []
+    hero = hero if hero is not None else guess_hero(stem, prefix)
+    parts = split_prefix(prefix, hero)
+    if parts:
+        template = DEFAULT_TEMPLATE
+        values = ["Custom", template, "Unknown", "", *parts, "" if hero.casefold() in GENERIC_HEROES else hero]
+    else:
+        template = name_template(prefix, hero)
+        values = ["Custom", template, "Unknown", "", "", "", "", ""]
+
+    nodes = result["nodes"]
+    node_id = max([result.get("last_node_id", 0)] + [n["id"] for n in nodes]) + 1
+    link_ids = [link[0] for link in result.get("links", [])]
+    first_link = max([result.get("last_link_id", 0)] + link_ids) + 1
+    to_prefix, to_saver, to_preview = first_link, first_link + 1, first_link + 2
+
+    loader["type"] = LOADER
+    loader.setdefault("properties", {})["Node name for S&R"] = LOADER
+    if loader.get("title") in (None, "Load Image"):
+        loader["title"] = "ST POC Load Image + Filename"
+    loader["outputs"].append({"name": "filename", "type": "STRING", "links": [to_prefix]})
+    loader["outputs"].append({"name": "selected", "type": "STRING", "links": None})
+
+    if slot is None:
+        saver.setdefault("inputs", []).append({
+            "localized_name": "filename_prefix", "name": "filename_prefix", "type": "STRING",
+            "widget": {"name": "filename_prefix"}, "link": None,
+        })
+        slot = len(saver["inputs"]) - 1
+    saver["inputs"][slot]["link"] = to_saver
+
+    x, y = (loader.get("pos") or [0, 0])[:2]
+    height = (loader.get("size") or [0, 320])[1]
+    pos, size = [x, y + height + 60], [480, 430]
+    arranged = layout or {}
+    if arranged.get(LOADER, (None,))[0] == loader["id"] and arranged.get("SaveImage", (None,))[0] == saver["id"]:
+        for node, kind in ((loader, LOADER), (saver, "SaveImage")):
+            node["pos"], node["size"] = list(arranged[kind][1]), list(arranged[kind][2])
+        if PREFIX in arranged:
+            pos, size = list(arranged[PREFIX][1]), list(arranged[PREFIX][2])
+    preview_pos, preview_size = [pos[0], pos[1] + size[1] + 40], [size[0], 140]
+    if PREVIEW in arranged:
+        preview_pos, preview_size = list(arranged[PREVIEW][1]), list(arranged[PREVIEW][2])
+    nodes.append({
+        "id": node_id, "type": PREFIX, "title": "ST POC Filename Prefix",
+        "pos": pos, "size": size, "flags": {}, "order": len(nodes), "mode": 0,
+        "inputs": [{"name": "filename", "type": "STRING", "link": to_prefix}] + [
+            {"name": name, "type": "COMBO" if name == "layout" else "STRING", "widget": {"name": name}, "link": None}
+            for name in WIDGETS
+        ],
+        "outputs": [{"name": "filename_prefix", "type": "STRING", "links": [to_saver, to_preview]}] + [
+            {"name": name, "type": "STRING", "links": None} for name in ("person_name", "image_id", "status", "character", "category")
+        ],
+        "properties": {"Node name for S&R": PREFIX},
+        "widgets_values": values,
+        "widgets_values_named": dict(zip(WIDGETS, values)),
+    })
+    nodes.append({
+        "id": node_id + 1, "type": PREVIEW, "title": "Resolved filename prefix",
+        "pos": preview_pos, "size": preview_size, "flags": {}, "order": len(nodes), "mode": 0,
+        "inputs": [{"name": "source", "type": "*", "link": to_preview}],
+        "outputs": [{"name": "STRING", "type": "STRING", "links": None}],
+        "properties": {"Node name for S&R": PREVIEW},
+        "widgets_values": [],
+    })
+    result.setdefault("links", []).extend([
+        [to_prefix, loader["id"], 2, node_id, 0, "STRING"],
+        [to_saver, node_id, 0, saver["id"], slot, "STRING"],
+        [to_preview, node_id, 0, node_id + 1, 0, "STRING"],
+    ])
+    result["last_node_id"], result["last_link_id"] = node_id + 1, to_preview
+    return result, template, warnings
+
+
+def workflows(root, match):
+    for path in sorted(root.rglob("*.json")):
+        rel = path.relative_to(root)
+        if match and not fnmatch.fnmatch(rel.as_posix().casefold(), match.casefold()):
+            continue
+        yield path, rel
+
+
+def plan(source_root, match, hero, layout=None):
+    for path, rel in workflows(source_root, match):
+        if TEMPLATE_FILE.match(path.name):
+            yield rel, None, None, "stage template", []
+            continue
+        try:
+            workflow = json.loads(path.read_text(encoding="utf-8"))
+            converted, template, warnings = convert(workflow, hero, path.stem, layout)
+            yield rel, converted, template, None, warnings
+        except (Skip, ValueError) as error:
+            yield rel, None, None, str(error), []
+
+
+def write(path, workflow):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(workflow, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def run(args):
+    source = pathlib.Path(args.source).resolve()
+    if not source.is_dir():
+        sys.exit(f"Not a folder: {source}")
+    if args.command == "copy":
+        dest = pathlib.Path(args.dest).resolve()
+        if dest == source or source in dest.parents or dest in source.parents:
+            sys.exit("DEST must not overlap SRC.")
+    else:
+        dest = source
+        if args.apply and not args.backup_dir:
+            sys.exit("--backup-dir is required to apply an in-place conversion.")
+        if args.backup_dir:
+            backup = pathlib.Path(args.backup_dir).resolve()
+            if backup == source or source in backup.parents:
+                sys.exit("--backup-dir must be outside the converted folder.")
+            backup = backup / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    counts = {"convert": 0, "exists": 0, "skip": 0}
+    layout = placement(json.loads(LAYOUT_TEMPLATE.read_text(encoding="utf-8"))) if LAYOUT_TEMPLATE.is_file() else None
+    for rel, converted, template, reason, warnings in plan(source, args.match, args.hero, layout):
+        target = dest / rel
+        if converted is None:
+            counts["skip"] += 1
+            if args.verbose:
+                print(f"  skip     {rel}  ({reason})")
+            continue
+        if args.command == "copy" and target.exists():
+            counts["exists"] += 1
+            print(f"  exists   {rel}  (kept)")
+            continue
+        counts["convert"] += 1
+        print(f"  convert  {rel}\n           -> {template}" + "".join(f"\n           ! {w}" for w in warnings))
+        if args.apply:
+            if args.command == "inplace":
+                (backup / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(target, backup / rel)
+            write(target, converted)
+    mode = "applied" if args.apply else "preview; add --apply to write"
+    print(f"{counts['convert']} to convert, {counts['exists']} already present, {counts['skip']} skipped ({mode})")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("copy", "inplace"):
+        p = sub.add_parser(name)
+        p.add_argument("source")
+        if name == "copy":
+            p.add_argument("dest")
+        else:
+            p.add_argument("--backup-dir", help="required with --apply; must be outside the folder")
+        p.add_argument("--hero", help="name to replace with {name}; default is each filename's first part")
+        p.add_argument("--match", help="relative-path glob, for example '0_Edit/*'")
+        p.add_argument("--apply", action="store_true")
+        p.add_argument("--verbose", action="store_true", help="list skipped files and reasons")
+    run(parser.parse_args(argv))
+
+
+if __name__ == "__main__":
+    main()

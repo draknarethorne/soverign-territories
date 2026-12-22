@@ -1,12 +1,14 @@
 # Shared base sets for art sources: design draft
 
-**Status:** draft design, updated December 14, 2026 (the
+**Status:** draft design, updated December 20, 2026 (the
 [Phase 1 decisions](#phase-1-decisions-december-14) supersede earlier
-text they contradict). The implemented
-prototype covers phases 0 to 3 in the `sovereign-test` set only; the newer
-trait-driven experiment covers phases 0 to 7 in ignored scratch, not the
-production generator. Its code is in the tracked
-[prototype folder](../../prototypes/art-workflow-sources/README.md). No existing set has migrated. The
+text they contradict). The trait-driven unified model (v3e) is still a
+prototype in ignored scratch, not the production generator; its code is in
+the tracked [prototype folder](../../prototypes/art-workflow-sources/README.md).
+By December 19, Sovereign Females, Sovereign Males, Sovereign Test, Drakn
+Sisters and Angel Primes had moved to set files (`bases`, `extends` and
+`replace`) on the current generator (plan BS0 and BS5a). Drakn Bound and
+the non-human sets have not. The
 [art base sets plan](../plans/2026-12-10-art-base-sets.md) is the workflow
 stream's active plan and orders the work; this design is not approval to
 migrate a set. The [art-data reference](../../data/art/README.md) and
@@ -1660,9 +1662,67 @@ features. Each is checked as a BS1d entry item.
    single mapping, so a V2 twin template can be added per set later as an
    opt-in.
 
+**Input and output paths (user, December 19).** ComfyUI now reads inputs
+from subfolders. The planned input layout is `Inputs\<Category>\<Name>\`:
+`Sisters` and `Angels` by character, `Models` by person. Folders are flat
+(no size subfolders) and files keep their source names. A loaded path such
+as `Sisters/Drakness/<file>.png` then carries the category, name and source
+ID that V2 naming reads. Output folder naming may differ and is reviewed
+separately. The layout is not final until the user confirms it; the
+generator and workspace adoption are owned by plan BS0b and BS8c, and the
+first dynamic-naming trial is in Sovereign Test.
+
 Not in Phase 1: the custom nodes, V2 templates in the generator, choice
 export, the embedded identity record (a proposal for the likeness lane)
 and any workspace opt-in.
+
+### Dual-output workspaces: V2 at the root, static back door (December 21)
+
+The user chose to adopt the filename-naming workflows (plan BS8c) one
+workspace at a time, starting with Sovereign Test. The goal: build the
+deploy path once, so later workspaces only flip a switch, and keep a
+standard-node "back door" until the user retires it.
+
+- **The repository stays standard-node only.** Generated workflows under
+  `workflows/<set>/<Hero>/` keep using only core ComfyUI nodes. They are
+  the back door's source and never depend on the custom node.
+- **Deploy derives V2.** In a workspace with `"v2": true` in
+  `workflows/workspaces.json`, deploy converts each workflow it writes at
+  the workspace root: the loader becomes the filename loader, and the
+  prefix node and the "Resolved filename prefix" preview are added. The
+  prefix node gets `group`, `stage` and `label` from the generated prefix,
+  and `character` for a named hero (blank for Female and Male, so the input
+  folder decides). Prompt, prefix, size, seed and denoise updates then
+  patch V2 files exactly as they patch static ones, and the prefix node's
+  fields follow the patched prefix. An existing static root workflow is
+  converted in place after a backup, keeping its input and edits. Graphs
+  without exactly one top-level loader and saver, such as text-to-image,
+  stay standard at the root.
+- **The back door is a generated mirror.** With `"static": true`, deploy
+  also keeps a standard-node copy of every generated root workflow under
+  `_static\`, at the same relative path. The leading underscore keeps it out
+  of the by-name workspace index, so V2 and static twins never collide,
+  and `pull` (which takes only `zz_` folders) never copies it into the
+  repository. It is not a `zz_` folder because deploy must manage it: it is
+  created, patched, moved and removed (with backups) as the root changes.
+  When the back door is first created, each copy is taken from the root
+  workflow before conversion, so input selections carry over.
+- **Switching off.** Turning `static` off makes the next deploy in that
+  scope remove `_static` copies after backing them up; that is the sunset
+  cleanup. Turning `v2` off makes deploy restore the standard graph at the
+  root (the reverse conversion keeps the input and edits), which removes
+  the custom-node dependency if it ever becomes a problem. Neither switch
+  needs a generator change.
+- **Supported tooling.** The node package and converter move from
+  `prototypes/` into `tools/workflows/`. A supported command syncs the node
+  into the V2 workspaces' `custom_nodes`, with a preview and backups. The
+  input tools (reset, re-point, photo reconciliation, input sync and the
+  likeness Gallery actions) accept the filename loader and cover `_static`.
+- **Retired by this.** Sovereign Test `zz_V2` (the side-by-side trial) is
+  backed up and removed once its root is V2. `zz_Workflows` (the original
+  experiment) is retired in every workspace with its `workflows\_custom`
+  mirror; the other `zz_` folders are reviewed with the user one at a time
+  (plan BS8c7).
 
 A first draft of that identity record (`st_identity`) and the order of
 work after Phase 1 went to Harbor on December 14 as a working alignment

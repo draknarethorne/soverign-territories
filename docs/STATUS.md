@@ -121,9 +121,11 @@ Dec 19: the wardrobe body-showcase pass (`99a92be4c9`) is deployed with
 inputs kept. Every active workspace dry run is aligned: Drakn Sisters,
 Drakness, Angel Primes, Sovereign Females, and Sovereign Test for Sarazin.
 The workspace photo retarget and the new `Sisters/Angels/Models` input
-layout wait for the corrected Universe mirror (BS0b). Backup and scratch
+layout wait for the new baseline gallery, `sovfem-1209-l3-20261219-01`
+(BS0b). Backup and scratch
 cleanup is AT18.
-Queue focus: BS5a, BS0; BS1e and BS1d follow the migrations.
+Queue focus (Dec 20): BS1e (the v3f audit and review), then BS1d, then
+Drakn Bound under BS5a. BS0 and BS0b follow the image work.
 
 **Dec 10 workflow stream moved to base sets:** at the user's request the
 [art base sets plan](plans/2026-12-10-art-base-sets.md) is now the

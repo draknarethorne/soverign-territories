@@ -1,0 +1,203 @@
+"""Pure filename parsing and prefix construction for the standalone ComfyUI POC."""
+
+from dataclasses import dataclass, replace
+import hashlib
+import re
+from string import Formatter
+
+
+# The Custom text starts as the preferred preset; editing it never changes the named presets below.
+DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"
+CUSTOM = "Custom"
+LAYOUTS = {
+    "Character folder, person file": "{group}/{character}/{stage}/{name}_{label}_{id}",
+    "Character folder and file": "{group}/{character}/{stage}/{character}_{label}_{name}_{id}",
+    "Category and character folders": DEFAULT_TEMPLATE,
+    "Person folder": "{group}/{character}/{name}/{stage}/{label}_{id}",
+}
+LAYOUT_CHOICES = [CUSTOM, *LAYOUTS]
+FIELDS = ("name", "id", "source_stem", "character", "category", "group", "stage", "label")
+# Input layout: <Category>/<Character or person folder>/<person>_image_<id>_944x1104.png (Models use the person as the folder).
+CATEGORIES = ("Sisters", "Angels", "Models", "Prospects", "Potentials", "Artists", "Various")
+LOADERS = ("LoadImage", "STPOCLoadImage")
+GENERIC_NAMES = {
+    "alpha", "facebook", "female", "image", "input", "male", "output",
+    "photo", "pic", "shot", "unknown", "various",
+}
+MARKER = re.compile(r"^(.*?)_(image|shot|photo|pic)(?:_(.*))?$", re.IGNORECASE)
+QWEN_OUTPUT = re.compile(r"^(.+?)_(?:qwen|firered)_(.+)_[0-9]{5,}_$", re.IGNORECASE)
+# pic_<8 hex> is the library's canonical content id for photos without a Facebook or screenshot id (originals.py writes <name>_pic_<8 hex>).
+OUTPUT_ID = re.compile(r"[0-9]{10,}|file-[0-9a-f]{12}|pic_[0-9a-f]{8}", re.IGNORECASE)
+TRAILING_ID = re.compile(rf"^(.*?)_({OUTPUT_ID.pattern})$", re.IGNORECASE)
+RESERVED = re.compile(r"^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", re.IGNORECASE)
+INVALID_COMPONENT = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+
+
+@dataclass(frozen=True)
+class Identity:
+    name: str
+    image_id: str
+    source_stem: str
+    warnings: tuple[str, ...]
+    character: str = ""
+    category: str = ""
+
+
+def clean_filename(filename: str) -> str:
+    return re.sub(r" \[(?:input|output|temp)\]$", "", filename.strip().strip("\"'").strip())
+
+
+def is_generated(filename: str) -> bool:
+    """An image ComfyUI saved (an [output] or [temp] selection, or a ..._Qwen_..._00001_ name)."""
+    text = filename.strip().strip("\"'").strip()
+    stem = clean_filename(text).replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
+    return bool(re.search(r" \[(?:output|temp)\]$", text) or QWEN_OUTPUT.fullmatch(stem))
+
+
+def path_folder(filename: str) -> tuple[str, str]:
+    """(category, character) from <Category>/<Folder>/... anywhere in the path, else ("", "")."""
+    parts = [p for p in clean_filename(filename).replace("\\", "/").split("/")[:-1] if p]
+    known = {c.casefold(): c for c in CATEGORIES}
+    for i, part in enumerate(parts[:-1]):
+        if part.casefold() in known:
+            return known[part.casefold()], safe_component(parts[i + 1])
+    return "", ""
+
+
+def loader_images(prompt) -> list[str]:
+    """The distinct images the loaders of a saved ComfyUI prompt (API format) read."""
+    found = []
+    if isinstance(prompt, dict):
+        for node in prompt.values():
+            if isinstance(node, dict) and node.get("class_type") in LOADERS:
+                image = (node.get("inputs") or {}).get("image")
+                if isinstance(image, str) and image not in found:
+                    found.append(image)
+    return found
+
+
+def trace_source(image: str, read_prompt, limit: int = 8) -> str:
+    """Follow a generated image back through the prompts embedded in each saved PNG to the image the chain started from.
+
+    read_prompt(image) returns that image's saved prompt or None. The walk stops at an image without a
+    prompt (an original photo), at a prompt with no loader or several different loaders, or at a loop."""
+    seen = {image}
+    for _ in range(limit):
+        if not is_generated(image):
+            break
+        found = loader_images(read_prompt(image))
+        if len(found) != 1 or found[0] in seen:
+            break
+        image = found[0]
+        seen.add(image)
+    return image
+
+
+def safe_component(value: str) -> str:
+    value = INVALID_COMPONENT.sub("-", value.strip()).rstrip(". ")
+    if not value or value in {".", ".."}:
+        raise ValueError("A filename component must contain usable characters.")
+    if RESERVED.match(value):
+        value = "_" + value
+    return value
+
+
+def parse_identity(filename: str, fallback_name: str = "Unknown", fallback_id: str = "", character: str = "") -> Identity:
+    """Person name and image ID from the filename; category and character from the input folder.
+
+    character: an explicit character (filled in per workflow) wins over the folder; without either, a generated
+    image's leading word (Sarazin_Qwen_...) and then the person name stand in, so Models file under the person."""
+    category, folder = path_folder(filename)
+    filename = clean_filename(filename)
+    basename = filename.replace("\\", "/").rsplit("/", 1)[-1]
+    if not basename:
+        raise ValueError("Select an image filename before building an output prefix.")
+    stem = basename.rsplit(".", 1)[0] if "." in basename else basename
+    source_stem = safe_component(stem)
+    generated = QWEN_OUTPUT.fullmatch(stem)
+    candidate = ""
+    image_id = ""
+    if generated:
+        candidate, label = generated.groups()
+        legacy = TRAILING_ID.fullmatch(candidate)
+        if legacy and legacy.group(1):
+            candidate, image_id = legacy.groups()
+        trailing = TRAILING_ID.fullmatch("_" + label)
+        if trailing:
+            image_id = trailing.group(2)
+        if image_id.casefold().startswith("pic_"):
+            image_id = image_id.lower()
+    elif match := MARKER.fullmatch(stem):
+        candidate, marker, tail = match.group(1), match.group(2).lower(), match.group(3) or ""
+        if marker == "pic":
+            id_match = re.match(r"^([0-9a-f]{8})(?:_|$)", tail, re.IGNORECASE)
+            if id_match:
+                image_id = "pic_" + id_match.group(1).lower()
+        else:
+            id_match = re.match(r"^([0-9]+)(?:_|$)", tail)
+            if id_match:
+                image_id = id_match.group(1)
+    elif re.fullmatch(r"[0-9]+(?:_[0-9]+x[0-9]+)?", stem):
+        image_id = stem.split("_", 1)[0]
+
+    generic = all(part in GENERIC_NAMES or part.isdecimal() for part in candidate.casefold().split("_"))
+    name = safe_component(candidate) if not generic and any(c.isalpha() for c in candidate) else ""
+    warnings = []
+    character = safe_component(character) if character.strip() else folder or (name if generated else "")
+    if not name:
+        name = safe_component(fallback_name)
+        warnings.append(f"No reliable person name in {basename!r}; using {name!r}.")
+    if not image_id:
+        image_id = safe_component(fallback_id) if fallback_id.strip() else (
+            "file-" + hashlib.sha256(basename.encode("utf-8")).hexdigest()[:12]
+        )
+        warnings.append(f"No reliable image ID in {basename!r}; using {image_id!r}.")
+    return Identity(name, image_id, source_stem, tuple(warnings), character or name, category)
+
+
+def build_prefix(
+    filename: str,
+    layout: str = CUSTOM,
+    custom_template: str = DEFAULT_TEMPLATE,
+    fallback_name: str = "Unknown",
+    fallback_id: str = "",
+    group: str = "",
+    stage: str = "",
+    label: str = "",
+    character: str = "",
+) -> tuple[str, Identity]:
+    """The SaveImage prefix: the template filled from the input (name, id, source_stem, character, category)
+    and from the workflow's own fields (group, stage and label, filled in per workflow and editable)."""
+    if layout == CUSTOM:
+        template = custom_template
+    elif layout in LAYOUTS:
+        template = LAYOUTS[layout]
+    else:
+        raise ValueError(f"Unknown prefix layout: {layout!r}.")
+
+    identity = parse_identity(filename, fallback_name, fallback_id, character)
+    values = {
+        "name": identity.name, "id": identity.image_id, "source_stem": identity.source_stem,
+        "character": identity.character, "category": identity.category or "Unsorted",
+        "group": group.strip().strip("/\\"), "stage": stage.strip().replace("\\", "/").strip("/"), "label": label.strip(),
+    }
+    used = set()
+    for _, field, format_spec, conversion in Formatter().parse(template):
+        if field is not None and (field not in values or format_spec or conversion):
+            raise ValueError("Use only " + ", ".join("{%s}" % f for f in FIELDS) + ", without formatting or conversions.")
+        if field:
+            used.add(field)
+    empty = [f for f in ("group", "stage", "label") if f in used and not values[f]]
+    if empty:
+        raise ValueError("Fill in the node's " + ", ".join(empty) + " field(s); the template uses them.")
+    if "category" in used and not identity.category:
+        identity = replace(identity, warnings=identity.warnings + ("No Sisters/Angels/Models... folder in the input path; using 'Unsorted'.",))
+    prefix = template.format_map(values).replace("\\", "/")
+    parts = prefix.split("/")
+    if any(
+        not part or part in {".", ".."} or part != part.strip() or part.endswith(".")
+        or INVALID_COMPONENT.search(part) or RESERVED.match(part)
+        for part in parts
+    ):
+        raise ValueError("The prefix must be a safe relative path with a filename, not an absolute or traversal path.")
+    return prefix, identity

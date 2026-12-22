@@ -1352,6 +1352,107 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(cw.input_image(deployed), "my-selection.png")
 
 
+class V2WorkspaceTests(unittest.TestCase):
+    NAME = "Alice_Qwen_Scene_One.json"
+
+    @staticmethod
+    def graph(text, image="template.png", prefix="set-a/Alice/scene/Alice_Scene_One"):
+        return {"id": "g", "last_node_id": 3, "last_link_id": 0, "links": [], "definitions": {"subgraphs": [{"id": "sg"}]}, "nodes": [
+            {"id": 1, "type": "LoadImage", "widgets_values": [image, "image"],
+             "outputs": [{"name": "IMAGE", "links": None}, {"name": "MASK", "links": None}]},
+            {"id": 2, "type": "sg", "widgets_values": [text, "bad"], "widgets_values_named": {"positive": text, "negative": "bad"}},
+            {"id": 3, "type": "SaveImage", "widgets_values": [prefix]}]}
+
+    @staticmethod
+    def state(wf):
+        return cw.get_values(wf)[0], cw.input_image(wf), cw.node_of(wf, "SaveImage")["widgets_values"][0], cw.v2_workflows.is_v2(wf)
+
+    def world(self, w, **flags):
+        w.cfg["workspaces"]["A-Home"].update(flags)
+        (w.tmp / "installs" / "A-Home" / "ComfyUI" / "custom_nodes").mkdir(parents=True, exist_ok=True)
+
+    def deploy(self, w):
+        out, code = w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--workspace-backups")  # unique backup stamps for quick reruns
+        self.assertIsNone(code, out)
+        return out
+
+    def static_copy(self, w):
+        return w.dir("A-Home") / cw.STATIC_DIR / "Alice" / "scene" / self.NAME
+
+    def test_node_install_lists_every_shipped_node_file(self):
+        shipped = {p.relative_to(cw.NODE_SOURCE).as_posix() for p in cw.NODE_SOURCE.rglob("*")
+                   if p.is_file() and p.suffix in (".py", ".js") and "tests" not in p.parts and "__pycache__" not in p.parts}
+        self.assertEqual(shipped, set(cw.NODE_FILES))
+
+    def test_v2_root_and_static_twin_follow_the_repo_and_keep_inputs(self):
+        with World() as w:
+            self.world(w, v2=True, static=True)
+            w.master(self.NAME, self.graph("hello"))
+            out, code = w.run("deploy", "--hero", "Alice", "-w", "A-Home")
+            self.assertIn("nodes", str(code))
+            self.assertFalse(list(w.dir("A-Home").rglob("*.json")))
+            w.run("nodes", "-w", "A-Home")
+            self.assertEqual(cw.node_changes(w.cfg, "A-Home"), [])
+            self.deploy(w)
+            root = w.dir("A-Home") / "Alice" / "scene" / self.NAME
+            static = self.static_copy(w)
+            self.assertTrue(cw.v2_workflows.is_v2(cw.read_wf(root)))
+            self.assertEqual(self.state(cw.read_wf(static)), ("hello", "template.png", "set-a/Alice/scene/Alice_Scene_One", False))
+            self.assertEqual(w.names("A-Home"), [self.NAME, self.NAME])
+
+            mine = cw.read_wf(root)
+            cw.v2_workflows.loader_node(mine)["widgets_values"][0] = "root-pick.png"
+            cw.write_wf(root, mine)
+            cw.write_wf(static, self.graph("hello", "static-pick.png"))
+            w.master(self.NAME, self.graph("changed", prefix="set-a/Alice/scene/Alice_Scene_Two"))
+            self.deploy(w)
+            root_wf, static_wf = cw.read_wf(root), cw.read_wf(static)
+            self.assertEqual((cw.get_values(root_wf)[0], cw.input_image(root_wf)), ("changed", "root-pick.png"))
+            prefix_node = cw.v2_workflows.top(root_wf, cw.v2_workflows.PREFIX)[0]
+            self.assertEqual(prefix_node["widgets_values_named"]["label"], "Scene_Two")
+            self.assertEqual(self.state(static_wf), ("changed", "static-pick.png", "set-a/Alice/scene/Alice_Scene_Two", False))
+            self.assertIn("1 static aligned", self.deploy(w))
+            status, _ = w.run("status", "-w", "A-Home")
+            self.assertIn("v2 root; _static mirror: 1 file(s), 0 root workflow(s) without a twin", status)
+
+    def test_switching_off_reverts_the_root_and_removes_the_mirror_with_backups(self):
+        with World() as w:
+            self.world(w)
+            w.master(self.NAME, self.graph("hello"))
+            self.deploy(w)
+            root = w.dir("A-Home") / "Alice" / "scene" / self.NAME
+            cw.write_wf(root, self.graph("hello", "my-pick.png"))
+            self.world(w, v2=True, static=True)
+            w.run("nodes", "-w", "A-Home")
+            out = self.deploy(w)
+            self.assertIn("1 converted to V2", out)
+            self.assertEqual(cw.input_image(cw.read_wf(root)), "my-pick.png")
+            self.assertEqual(self.state(cw.read_wf(self.static_copy(w))), ("hello", "my-pick.png", "set-a/Alice/scene/Alice_Scene_One", False))
+
+            self.world(w, v2=False)
+            self.assertIn("1 restored to standard", self.deploy(w))
+            self.assertEqual(self.state(cw.read_wf(root)), ("hello", "my-pick.png", "set-a/Alice/scene/Alice_Scene_One", False))
+            self.assertEqual([n["type"] for n in cw.read_wf(root)["nodes"]], ["LoadImage", "sg", "SaveImage"])
+
+            self.world(w, static=False)
+            self.assertIn("1 static removed", self.deploy(w))
+            self.assertFalse((w.dir("A-Home") / cw.STATIC_DIR).exists())
+            backups = [p for p in w.tmp.rglob(self.NAME) if cw.STATIC_DIR in p.parts]
+            self.assertTrue(backups)
+
+    def test_a_retired_source_removes_root_and_static_copies(self):
+        with World() as w:
+            self.world(w, v2=True, static=True)
+            w.run("nodes", "-w", "A-Home")
+            w.master(self.NAME, self.graph("hello"))
+            self.deploy(w)
+            del w.masters[self.NAME]
+            out = self.deploy(w)
+            self.assertIn("1 removed", out)
+            self.assertIn("1 static removed", out)
+            self.assertEqual(w.names("A-Home"), [])
+
+
 class HandMadeGuardTests(unittest.TestCase):
     def test_reference_jobs_do_not_shadow_or_get_patched_by_deployment(self):
         with World() as w:

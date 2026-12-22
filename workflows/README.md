@@ -146,14 +146,42 @@ stages of that class (the class of each stage folder is defined in `data/art/_sc
 
 All workspaces that share an output project folder (see Where files live) write there, and the `SaveImage` prefix (`<set>/<Hero>/<phase>/...`) sorts renders into hero folders whichever workspace ran them.
 
+### V2 workspaces and the _static mirror
+
+Two optional switches on a workspace in `workspaces.json` change what deploy
+writes there; the repository's generated workflows stay standard-node either
+way.
+
+| Switch | Effect |
+| --- | --- |
+| `"v2": true` | Deploy converts each eligible root workflow (one top-level `LoadImage` and one `SaveImage` or `SaveVideo`) to the filename-naming nodes, in place, keeping its input and edits. A video takes its name and ID from the still it loads. Prompt refreshes keep the prefix node's `group`, `stage` and `label` in step with the generated prefix. Turning it off restores the standard nodes on the next deploy. |
+| `"static": true` | Deploy keeps `_static\` as a standard-node twin of the root: same relative paths, its own input choices, the same prompt updates. A copy whose root workflow was retired is removed; with the switch off, the whole mirror is removed. Changes are backed up first. |
+
+`_static` is generated: `pull` never mirrors it and the root index ignores it.
+`deploy --all -w` converts only the sets the workspace is home for; deploy an
+accepted set with `--group` as well (Sovereign Test: `--group
+sovereign-females`). Keep hand-made work in `zz_` folders as usual. Install or
+update the node before applying a deploy to a `v2` workspace (deploy stops
+otherwise):
+
+```text
+bin\comfy-nodes.cmd -w "Sovereign Test"           # preview
+bin\comfy-nodes.cmd -w "Sovereign Test" --apply   # copy, backing up changed files; restart ComfyUI
+```
+
+The node source is [tools/workflows/filename_node](../tools/workflows/filename_node);
+the conversion is [v2_workflows.py](../tools/workflows/v2_workflows.py). The
+[prototype notes](../prototypes/comfy-filename-naming/README.md) keep the node
+reference and its design history. `inputs reset`, `inputs photos` and
+`sync-inputs` also cover `_static` copies and the V2 loader.
+
 ### Stage templates
 
-A standalone filename-naming POC,
+The filename-naming template,
 [ST2_Qwen_Edit_V2.json](_templates/ST2_Qwen_Edit_V2.json), is available for manual
-image-edit workflows in a test installation. It needs the
-[prototype custom-node package](../prototypes/comfy-filename-naming/README.md);
-the generator does not select it. Existing templates and character workflows
-are unchanged. Explicit stage-template deployment can include it because its
+image-edit workflows and sets where V2 conversions place their nodes. It
+needs the filename-naming node (see above); the generator does not select it.
+Explicit stage-template deployment can include it because its
 filename matches the normal `ST` template glob.
 
 | Template | Stage | Used by `make --create` |

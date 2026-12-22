@@ -216,6 +216,10 @@ def workflow_photo_references(workflow, tokens):
     return matches
 
 
+# STPOCLoadImage is the filename-naming loader that V2 workspaces use in place of LoadImage.
+IMAGE_LOADERS = ("LoadImage", "STPOCLoadImage")
+
+
 def plan_workflow_photo_retarget(workflow, before, after):
     """Plan exact LoadImage changes, refusing other references to the old photo."""
     for name in (before, after):
@@ -231,7 +235,7 @@ def plan_workflow_photo_retarget(workflow, before, after):
 
     def visit(value, pointer):
         if isinstance(value, dict):
-            if value.get("type") == "LoadImage" or value.get("class_type") == "LoadImage":
+            if value.get("type") in IMAGE_LOADERS or value.get("class_type") in IMAGE_LOADERS:
                 slots = []
                 values = value.get("widgets_values")
                 if isinstance(values, list) and values and isinstance(values[0], str):
