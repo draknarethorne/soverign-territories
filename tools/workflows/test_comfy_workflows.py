@@ -1379,6 +1379,11 @@ class V2WorkspaceTests(unittest.TestCase):
     def static_copy(self, w):
         return w.dir("A-Home") / cw.STATIC_DIR / "Alice" / "scene" / self.NAME
 
+    def test_node_install_lists_every_shipped_node_file(self):
+        shipped = {p.relative_to(cw.NODE_SOURCE).as_posix() for p in cw.NODE_SOURCE.rglob("*")
+                   if p.is_file() and p.suffix in (".py", ".js") and "tests" not in p.parts and "__pycache__" not in p.parts}
+        self.assertEqual(shipped, set(cw.NODE_FILES))
+
     def test_v2_root_and_static_twin_follow_the_repo_and_keep_inputs(self):
         with World() as w:
             self.world(w, v2=True, static=True)

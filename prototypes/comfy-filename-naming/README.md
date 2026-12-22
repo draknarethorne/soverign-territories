@@ -46,6 +46,16 @@ while that installation is stopped. Existing outputs are not removed.
   the first loaded image (up to eight steps; it stops at a graph with several
   loaders). Its `selected` output is the raw selection, including any
   ComfyUI annotation such as `[output]`.
+  Its **Queue folder** button runs the open workflow over an input folder:
+  choose `queue_folder` (`(all categories)`, a category such as `Sisters`,
+  or a character folder such as `Angels/Angelica`) and `runs_per_image`,
+  confirm the job total, and it queues one entry per image with the
+  loader's image set to that file, then restores your selection. It walks
+  subfolders by name, takes the first 10 images in each folder, enters only
+  the Sisters/Angels/Models... category folders from the top, and skips
+  `archive`, `3d`, `clipspace` and `_`/`zz_` folders. A normal Run ignores
+  both inputs. Don't press Run while it is queuing; it stops at the first
+  job ComfyUI refuses.
 - **ST POC Filename Prefix** parses the filename and supplies a `STRING` to
   standard `SaveImage.filename_prefix`. It also exposes the parsed person
   name, ID, status, character and category. The connected string controls

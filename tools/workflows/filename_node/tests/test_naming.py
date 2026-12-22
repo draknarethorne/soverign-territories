@@ -241,17 +241,48 @@ class NodeIntegrationTests(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        for name in ("st_filename_poc_test.naming", "st_filename_poc_test"):
+        for name in ("st_filename_poc_test.naming", "st_filename_poc_test.folders", "st_filename_poc_test"):
             sys.modules.pop(name, None)
 
     def test_loader_delegates_without_changing_pixels_mask_or_selected_filename(self):
         with patch.object(FakeLoadImage, "load_image", return_value=("pixels", "mask")) as load:
-            result = self.module.STPOCLoadImage().load_with_filename("Jane_image_123.png")
+            result = self.module.STPOCLoadImage().load_with_filename("Jane_image_123.png", "Sisters", 3)
         load.assert_called_once_with("Jane_image_123.png")
         self.assertEqual(result, ("pixels", "mask", "Jane_image_123.png", "Jane_image_123.png"))
-        self.assertIs(self.module.STPOCLoadImage.INPUT_TYPES.__func__, FakeLoadImage.INPUT_TYPES.__func__)
-        self.assertIs(self.module.STPOCLoadImage.IS_CHANGED.__func__, FakeLoadImage.IS_CHANGED.__func__)
-        self.assertIs(self.module.STPOCLoadImage.VALIDATE_INPUTS.__func__, FakeLoadImage.VALIDATE_INPUTS.__func__)
+        loader = self.module.STPOCLoadImage
+        # The queue-folder inputs never reach the core checks, and a folder this workspace lacks still validates.
+        self.assertEqual(loader.IS_CHANGED("example.png", queue_folder="Sisters", runs_per_image=2), "core-hash")
+        self.assertIs(loader.VALIDATE_INPUTS("example.png", "Angels/Gone", 2), True)
+        with tempfile.TemporaryDirectory() as root, patch.object(self.module, "input_root", return_value=root):
+            (Path(root) / "Sisters" / "Drakness").mkdir(parents=True)
+            types = loader.INPUT_TYPES()
+        self.assertEqual(types["required"], FakeLoadImage.INPUT_TYPES()["required"])
+        self.assertEqual(types["optional"]["queue_folder"][0], ["(all categories)", "Sisters", "Sisters/Drakness"])
+        self.assertEqual(list(types["optional"]), ["queue_folder", "runs_per_image"])
+
+    def test_queue_folder_listing_walks_categories_with_a_per_folder_cap(self):
+        with tempfile.TemporaryDirectory() as root:
+            base = Path(root)
+            for rel in ([f"Sisters/Drakness/d{i:02}.png" for i in range(12)]
+                        + ["Sisters/Drakness/notes.txt", "Sisters/Drakness/archive/old.png", "Sisters/Draknara/b.JPG",
+                           "Angels/Angelica/a.png", "archive/x.png", "3d/y.png", "loose.png"]):
+                (base / rel).parent.mkdir(parents=True, exist_ok=True)
+                (base / rel).write_bytes(b"")
+            with patch.object(self.module, "input_root", return_value=root):
+                everything, status = self.module.queue_folder_listing("(all categories)")
+                sisters, _ = self.module.queue_folder_listing("Sisters/Drakness")
+                refused = [self.module.queue_folder_listing(f)[1] for f in ("../x", "archive", "Sisters/Drakness/archive", "Nope")]
+        self.assertEqual(status, 200)
+        drakness = [f"Sisters/Drakness/d{i:02}.png" for i in range(10)]
+        self.assertEqual(everything["images"], ["Angels/Angelica/a.png", "Sisters/Draknara/b.JPG", *drakness])
+        self.assertEqual(sisters["images"], drakness)
+        self.assertEqual(refused, [400, 400, 400, 400])
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_queue_folder_script_queues_each_image_and_restores_the_selection(self):
+        result = subprocess.run(["node", str(PACKAGE / "tests" / "folder_queue.test.mjs")],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_prefix_node_exposes_fallback_status_and_logs_warning(self):
         node = self.module.STPOCFilenamePrefix()

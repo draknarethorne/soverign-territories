@@ -5,11 +5,18 @@ import logging
 
 from nodes import LoadImage
 
+from .folders import ALL, CAP, folder_images, queue_folders
 from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, build_prefix, trace_source
 
 
 LOGGER = logging.getLogger(__name__)
 WEB_DIRECTORY = "./web"
+
+
+def input_root():
+    import folder_paths
+
+    return folder_paths.get_input_directory()
 
 
 def read_prompt(image: str):
@@ -32,9 +39,36 @@ class STPOCLoadImage(LoadImage):
     FUNCTION = "load_with_filename"
     DESCRIPTION = ("Core LoadImage behavior. 'filename' is the original the image came from: for a generated image, the photo its "
                    "chain started with (read from the prompt saved in each PNG); otherwise the selection itself, with its folders. "
-                   "'selected' is always the selection.")
+                   "'selected' is always the selection. The 'Queue folder' button queues this workflow once per image in "
+                   f"queue_folder (the first {CAP} by name in each folder), runs_per_image times each.")
 
-    def load_with_filename(self, image: str):
+    @classmethod
+    def INPUT_TYPES(cls):
+        # Optional and after the core widgets, so workflows saved before these existed load unchanged.
+        types = super().INPUT_TYPES()
+        try:
+            folders = queue_folders(input_root())
+        except OSError:
+            folders = [ALL]
+        types.setdefault("optional", {}).update({
+            "queue_folder": (folders, {"default": ALL, "tooltip": (
+                f"For the Queue folder button only: the input folder to walk (subfolders included, first {CAP} images "
+                "per folder). A normal Run uses the image above.")}),
+            "runs_per_image": ("INT", {"default": 1, "min": 1, "max": 64, "tooltip": (
+                "For the Queue folder button only: how many runs to queue for each image.")}),
+        })
+        return types
+
+    @classmethod
+    def IS_CHANGED(cls, image, **_):
+        return super().IS_CHANGED(image)
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, image, queue_folder=ALL, runs_per_image=1):
+        # Taking queue_folder here skips the list check, so a saved folder another workspace lacks never blocks a run.
+        return super().VALIDATE_INPUTS(image)
+
+    def load_with_filename(self, image: str, queue_folder: str = ALL, runs_per_image: int = 1):
         loaded_image, mask = super().load_image(image)
         source = trace_source(image, read_prompt)
         if source != image:
@@ -93,3 +127,29 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "STPOCLoadImage": "ST POC Load Image + Filename",
     "STPOCFilenamePrefix": "ST POC Filename Prefix",
 }
+
+
+def queue_folder_listing(folder: str) -> tuple[dict, int]:
+    """The /sovereign/queue_folder answer: the images the button queues, or an error."""
+    try:
+        return {"folder": folder, "cap": CAP, "images": folder_images(input_root(), folder)}, 200
+    except (ValueError, OSError) as error:
+        return {"error": str(error)}, 400
+
+
+def register_routes():
+    try:
+        from aiohttp import web
+        from server import PromptServer
+    except ImportError:  # outside ComfyUI
+        return
+    if getattr(PromptServer, "instance", None) is None:
+        return
+
+    @PromptServer.instance.routes.get("/sovereign/queue_folder")
+    async def queue_folder(request):
+        body, status = queue_folder_listing(request.query.get("folder", ALL))
+        return web.json_response(body, status=status)
+
+
+register_routes()

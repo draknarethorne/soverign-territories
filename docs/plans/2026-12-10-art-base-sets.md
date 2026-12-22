@@ -1301,6 +1301,14 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
       `SaveVideo`, and the 74 Sovereign Test Female videos are V2 (a test
       covers a real video workflow and a new-style still). Remaining: the
       user renders a video from a new-named still and checks the name.
+    - [ ] BS8c9 Folder queue (user, Dec 21; opt-in, not a new format): the
+      V2 loader's **Queue folder** button queues the open workflow once per
+      image in a chosen input folder (all categories, a category or a
+      character), `runs_per_image` each, first 10 images per folder.
+      Implemented and installed in Sovereign Test only (Dec 21; 119 images
+      there across all categories). Remaining: the user tries it in
+      ComfyUI; on acceptance, sync the node to the other V2 workspaces with
+      `comfy-nodes`. A Studio app for multi-workflow batches stays an idea.
     - [ ] BS8c6 Later, one workspace at a time, then the user's sunset of
       `_static`.
     - [ ] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the
