@@ -2851,7 +2851,7 @@ $repo = 'C:\Soverign-Territories\soverign-territories'
 $root = 'B:\Sovereign Territories Sandbox\Working'
 $runName = 'choose-a-new-run'
 $run = Join-Path $root ('_sandbox-state\' + $runName)
-$logDir = Join-Path $repo 'tmp\session-logs'
+$logDir = Join-Path $repo '_local\evidence\session-logs'
 Set-Location $repo
 git check-ignore --quiet $logDir
 if ($LASTEXITCODE -ne 0) { throw 'Log directory must be git-ignored.' }
@@ -2882,7 +2882,7 @@ do not assume `$run`, `$log` or the working directory survived. Use the
 recorded absolute log path (replace `CHOSEN-LOG.log` below):
 
 ```powershell
-Get-Content -LiteralPath 'C:\Soverign-Territories\soverign-territories\tmp\session-logs\CHOSEN-LOG.log' -Tail 20
+Get-Content -LiteralPath 'C:\Soverign-Territories\soverign-territories\_local\evidence\session-logs\CHOSEN-LOG.log' -Tail 20
 ```
 
 Interpret the stages separately:

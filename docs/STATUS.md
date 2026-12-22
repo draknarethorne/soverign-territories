@@ -1,6 +1,6 @@
 # Project Status
 
-**Updated:** 2026-12-17 · This is the one working document: where the project is, what has
+**Updated:** 2026-12-22 · This is the one working document: where the project is, what has
 been decided, what is open, and what is next. Rules live in the canonical docs listed in
 [README.md](README.md); this file only tracks state and decisions.
 
@@ -23,14 +23,32 @@ Beacon's updated handoff (workspace alignment) and the `tmp` cleanup; the
 [priority-reset spine](plans/2026-11-05-priority-reset.md#dec-22-universes-are-the-library)
 is retired after that.
 
-**Dec 14 Workflow V2 direction:** the generator will later emit both
-static workflows and runtime-choice "V2" workflows from the same art data,
-building on the side-bar
-[comfy-filename-naming prototype](../prototypes/comfy-filename-naming/README.md).
-V2 is held as BS8 until the base-set work is done; Phase 1 carries five
-[groundwork constraints](design/art-base-sets.md#workflow-v2-groundwork-december-14).
-The generic `female` and `male` heroes keep their names (the Evette and
-Kris rename is reversed).
+**Dec 22 workflow state:** filename naming, the ST Folder Queue node and
+selected V2 stage templates are promoted under BS8c; Sovereign Test's V2
+workflow/template deployment is applied and verified. These features handle
+identity-based paths and batching, not runtime prompt composition. The next
+custom-node prompt prototype is held under
+[AT20](plans/2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22);
+the exact boundary between fully server-generated prompts and declared
+ComfyUI-substituted tags remains to be designed.
+
+**Dec 22 workflow order:** the active plan's order is BS1e review using v3f
+against the current pre-BS5a library, BS1d, then one-set-at-a-time BS5a
+migrations. A post-migration v3f rerun is needed only if a migration
+materially changes an audit input or finding. BS0/BS0b remain as described in
+the active plan; they do not move the named sequence.
+
+**Local scratch/evidence:** `tmp\` is disposable scratch. Thirteen prototype
+runs and four workflow/audit evidence folders were moved to ignored
+`_local\evidence\`; their before/after SHA-256 manifests matched. The
+user-approved repository cleanup removed 61 folders and 233 loose files,
+preserving the six live scratch folders recorded under AT18. Workspace backup
+folders were not touched, so AT18 remains open for that gated work.
+`_local\evidence\` is machine-local and is not shared by Git. Older references
+to `tmp\` in historical records do not guarantee that the files remain
+available. See the
+[local-data rule](guidelines/QUALITY-GATES.md#test-scratch) and the
+[workflow handoff](handoffs/2026-12-22-art-workflow-vnext/README.md).
 
 **Dec 13 workflow prototype v3d audit (refreshed for v3e):** a read-only HTML audit
 (`_analysis\audit\index.html` in the scratch chain) now explains every
@@ -61,10 +79,10 @@ independent reviews and the user's decisions are recorded in the
 [active plan](plans/2026-12-10-art-base-sets.md) and its linked design.
 Beacon's second BS1e design review on Dec 15 found no additional Phase 1
 model change and reconciled the old S1-S7/O1-O4 proposals. BS1e remains open
-for the user's v3e audit and Sister-piece variety reviews and the BS1d entry
-checklist; BS1d has not started. The user then reordered the queue: BS5a
-migrations on the current generator come first, starting with Drakn Sisters
-(read-only preview recorded in the plan); the prototype folds in afterwards.
+for the user's v3f audit and Sister-piece variety reviews and the BS1d entry
+checklist; BS1d has not started. The user set the Dec 22 order to BS1e, BS1d,
+then one-set-at-a-time BS5a migrations on the current generator. A later
+prototype phase remains holding work under AT20.
 Dec 15: Drakn Sisters migrated (set file, 2,303 redundant per-hero cards
 removed, face line moved into the female base) and deployed with clean
 post-checks. Angel Primes migrated in the repository (3,371 cards removed,

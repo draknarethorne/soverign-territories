@@ -91,8 +91,10 @@ read a pushed revision.
 
 | Handoff | State |
 | --- | --- |
-| [Beacon: art continuation](2026-12-20-beacon-art-continuation/README.md) | Current Beacon session continuation (December 20): BS5a deployed and aligned; entry gate is the user's Universe copy, then BS0b photos, BS1e v3f, BS1d, Drakn Bound. Not yet acknowledged. |
-| [Harbor: workspace sync and cleanup](2026-12-20-harbor-workspace-sync/README.md) | Beacon to Harbor (communication only): preview/apply commands to align Harbor's five active workspaces to the December 19 state, and the AT18 cleanup inventory. Not yet acknowledged. |
+| [Art and prototype continuation](2026-12-22-art-workflow-vnext/README.md) | Local draft for the next Beacon chat: finish the current BS1e → BS1d → BS5a order, coordinate Harbor's independent generation/deploy check, then start AT20 on a separate branch. Not published or acknowledged. |
+| [Beacon: art continuation](2026-12-20-beacon-art-continuation/README.md) | Superseded as the current resume point on December 22; retained as historical context. The new handoff owns the current order and prototype gate. |
+| [Harbor: regenerate workflows and align workspaces](2026-12-22-harbor-workflow-regeneration/README.md) | Current Harbor execution handoff and the branch's final acceptance: deterministic regeneration, V2 node, preview/apply every active workspace with workspace-local backups, tmp/`_local` inventory. Recipient acknowledgment pending. |
+| [Harbor: workspace sync and cleanup](2026-12-20-harbor-workspace-sync/README.md) | Superseded for execution by the December 22 regeneration handoff; retained as history. |
 | [Base-set deployment baseline](2026-12-15-base-set-baseline/README.md) | Superseded as the resume point by the December 20 Beacon continuation; keeps the BS5a history. |
 | [Base sets: independent review (BS1e)](2026-12-11-base-sets-review/README.md) | Beacon to the user-chosen independent reviewer (Harbor or a fresh Beacon): read-only review of the trait-driven design and standardisation prototype v2, answered in the review brief. Not yet acknowledged. |
 | [Base sets: start BS0 and BS1a](2026-12-10-base-sets/README.md) | Beacon same-machine continuation after the source-driven closeout; the validation pass and BS1a walkthrough were done December 10-11, and the work moved to the BS1e design review. Superseded by the base sets review handoff. |

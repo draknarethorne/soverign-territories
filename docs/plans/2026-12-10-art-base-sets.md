@@ -36,10 +36,11 @@ The work runs in [two phases](../design/art-base-sets.md#two-phases-december-12)
   generation, deploy and publish working, and retires all scaffolding.
 - **Phase 2** (BS7) changes content deliberately: layer ownership, names
   and tags, and named character looks.
-- **Workflow V2** (BS8, after the base-set work) adds runtime-choice
-  workflows generated from the same art data. Phase 1 lays its
-  [groundwork](../design/art-base-sets.md#workflow-v2-groundwork-december-14)
-  but does not build it.
+- **Workflow V2** has a deployed naming and folder-queue foundation (BS8c),
+  with `_templates` and `_static` support. Runtime prompt choices remain
+  future design work under
+  [AT20](2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22);
+  they do not enter the current BS1e, BS1d, BS5a sequence.
 
 Phase 1 is not closed until every family has migrated and no scaffolding
 remains.
@@ -178,7 +179,8 @@ remains.
       Angel Primes inputs. A rerun reports every chosen photo in place.
     - Still open: 15 new default photos are not yet in their home input
       folders (six Sisters, nine Angels). Female needs a new photo. The
-      deploy backup and log are in `tmp\deploy-audit-1218\photos-sovfem-*`.
+      deploy backup and log are in
+      `_local\evidence\deploy-audit-1218\photos-sovfem-*`.
   - After that Universe is on this machine (one Sister's filenames were
     corrected upstream), do the following in order:
     1. Fix the photo map.
@@ -266,8 +268,11 @@ remains.
   `migrate-now`): BS1e and BS1d follow the BS5a migrations, so they are
   outside Queue focus until those finish; the prototype then folds in to
   trim the static catalogue. December 18 (user): the v3e audit predates the
-  BS5a library changes, so a v3f rerun against the settled library replaces
-  its review; the 41-piece variety review is checked against v3f.
+  BS5a library changes, so a v3f rerun was planned against the settled
+  library. December 22 (user) sets the order to BS1e, BS1d, then BS5a: run
+  and review v3f against the current pre-BS5a library; rerun after migrations
+  only if they materially change an audit input or finding. The 41-piece
+  variety review uses v3f.
   December 19 realignment: Drakn Sisters and Angel Primes have migrated,
   drift is settled, and the wardrobe pass is deployed (BS5a). The only human
   set left is Drakn Bound, whose workspace is still planned. Queue order is
@@ -377,7 +382,8 @@ remains.
       pieces each element and each character receives, for the per-piece
       review of the 41 element-gated Sister pieces. That review is now a
       separate item after v3, under the variety-first rule.
-    - **v3a built (December 12, scratch `tmp\prototype-v3a`).** All 16
+    - **v3a built (December 12; retained evidence in
+      `_local\evidence\prototype-v3a`).** All 16
       v3a items are applied. The chain exits 0 (695 s), all proofs hold
       and `--check` reproduces 54,355 selections with no errors.
       - 4,188 prompts are byte-identical; 262 differ, each with a cause
@@ -399,7 +405,8 @@ remains.
 
         v3b applies the tagging, the folder renames and the video
         retirement.
-    - **v3b built (December 12, scratch `tmp\prototype-v3b`).** The chain
+    - **v3b built (December 12; retained evidence in
+      `_local\evidence\prototype-v3b`).** The chain
       exits 0, `--check` reproduces 51,927 selections with no errors, all
       15 proofs hold and 0 differences from production are unexplained.
       - The table-driven scenes (G16) cover 86 files (quiet is 22, not
@@ -432,7 +439,7 @@ remains.
       Prove that no pick duplicates an identity `default*` field or a
       scene-table value; report any overlap instead of copying it.
     - **Verified December 12** in fresh scratch
-      `tmp\prototype-v3c-accepted`: the documented chain passed, explained
+      `_local\evidence\prototype-v3c-accepted`: the documented chain passed, explained
       parity had 0 unexplained changes, `--check` reproduced 51,927
       selections with no errors, and naming and drift checks passed.
       All 92 converted outputs (32 celebration, 50 realm, 10 haunt) retained
@@ -451,7 +458,8 @@ remains.
     HTML audit so the user can review the conversion and inspect files by
     hand. It must show output deltas, fixes, misalignment kept for Phase 2,
     and a reason for every production source file.
-    - **Verified December 13** in fresh scratch `tmp\prototype-v3d`: the
+    - **Verified December 13** in retained evidence
+      `_local\evidence\prototype-v3d`: the
       chain passed (1,161 s), with 0 unexplained parity changes and 51,927
       selections reproduced by `--check`. `v3d_audit.py` wrote
       `_analysis\audit\index.html` and 72 character pages from complete
@@ -482,7 +490,8 @@ remains.
     - Confirm the kit-value and scaffold accounting from v3b still holds.
     - Refresh explained parity and the audit; 0 unexplained deltas and
       `--check` must still pass.
-    - Result (December 14): full chain passed on `tmp\prototype-v3e`
+    - Result (December 14): full chain passed on
+      `_local\evidence\prototype-v3e`
       (`pipeline_model` 1,257 s; `--check` reproduced 51,927 selections),
       0 unexplained rows. `shareWith` replaces `character`; 58 leaked
       scratch paths and 6 rewritten notes are now 0; pose-variant files
@@ -756,7 +765,7 @@ remains.
     converter fold in afterwards (BS1e, BS1d) to trim the static catalogue.
     Order: Drakn Sisters first. BS4a is measured after the first migration
     and taken first only if refresh time blocks this work.
-  - Drakn Sisters read-only preview (December 15, `tmp\bs5a`), set file
+  - Drakn Sisters read-only preview (December 15, `_local\evidence\bs5a`), set file
     with `bases: ["human"]` (each Sister also gets `female`): 411 per-hero
     cards identical to the base expansion, 1,892 differing only in
     `notes` (not read by prompt assembly), one with different components
@@ -789,12 +798,14 @@ remains.
     Qwen/FireRed and 323 MiniMax workflows. Re-runs of prompts and make
     report no changes, and `check.cmd` passed. Not deployed; deployment
     needs its own preview and approval, then user acceptance. Deploy
-    preview (`refresh.cmd drakn-sisters --dry-run`, run
-    `20261215-180437-455520`, 320 s total; prompts 132 s, make 93 s): Drakn
+    workspace preview (`refresh.cmd drakn-sisters --dry-run`, run
+    `20261215-180437-455520`, 320 s total; prompts 132 s, make 93 s). The
+    composite command still ran prompt generation, so this is not a no-write
+    preview: only its later workflow and deployment phases used dry-run. Drakn
     Sisters workspace Qwen 3,685 aligned, 7,847 new, 19 updated; FireRed
     1,646 aligned, 6,699 new. Drakness workspace Qwen 1,031 aligned, 134
     new, 1 updated; FireRed 782 aligned, 57 new. Staged scenes are excluded
-    as before. BS4a: about 5 minutes for one group's no-write preview does
+    as before. BS4a: about 5 minutes for one group's workspace preview does
     not yet block the migrations.
   - Drakn Sisters deploy (user-approved December 15, run
     `20261215-214412-099606`, 464 s): the counts matched the preview, and
@@ -802,7 +813,7 @@ remains.
     awaits the user's ComfyUI check and acceptance.
   - Angel Primes repository apply (December 15, user: "do the
     Angel-Primes ... get ready for me to approve that one deploy"). Script
-    `tmp\bs5a\migrate.py angel-primes --drift --apply`. Added
+    `_local\evidence\bs5a\migrate.py angel-primes --drift --apply`. Added
     `data/art/_sets/angel-primes/angel-primes.json` with 22 heroes keyed
     `female/<name>` and `male/<name>`. Deleted 3,371 per-hero cards:
     3,118 rendered the same prompt as the base; 242 male cards carried
@@ -812,7 +823,7 @@ remains.
     preserve input outfit" policy; and 11 female Background Custom cards
     lacked only the face line now in the base. 2,381 hero-only cards were
     kept. 63 differing cards were kept as Angel overrides for user review
-    (`tmp\bs5a\angel-primes-kept.txt`): 40 older female ordered Prime
+    (`_local\evidence\bs5a\angel-primes-kept.txt`): 40 older female ordered Prime
     and 10 older female Enhance Pose cards, Angelo's 5 newer cards, and
     Angelica's 4 swimsuit and 4 body variants. Prompts (176 s): 9,524
     created, 253 updated with only those two changes. Workflows: 16,965
@@ -866,7 +877,7 @@ remains.
     the generic Female, so the Sisters' and Angels' content was never fully
     analysed. Surface any `_set` content that looks base-worthy or
     removable for discussion as it shows up. Inventory
-    (`tmp\bs5a\groupC-inventory.txt`): the bases cover `0_Edit` to
+    (`_local\evidence\bs5a\groupC-inventory.txt`): the bases cover `0_Edit` to
     `3_Layers`, and every `4_Wardrobe`, `5_Scenes` and `6_Finish` card in
     these sets was a per-hero copy. The copies fall into four groups:
     A, identical in every set; B, identical within one set but different
@@ -933,7 +944,7 @@ remains.
     hero. Design decision 6 keeps rotation picks as curatable character
     overlays, so the themes stay hero files.
   - Drift discussion, one item at a time (user, December 16). Agenda from
-    the `tmp\bs5a\drift_inventory.py` inventory: 1, showcase photo and
+    the `_local\evidence\bs5a\drift_inventory.py` inventory: 1, showcase photo and
     editorial; 2, the other showcase families; 3, wardrobe library try-on
     cards; 4, the Angels' themed wardrobe and male scene themes; 5, the
     anklet pieces; 6, the leftovers below.
@@ -1033,7 +1044,7 @@ remains.
     (`wardrobe/effects/elemental/elemental-aura.json`). Angels: 325
     identical cards deleted, 145 overlays; Sisters: 189 overlays (role
     names, weapons, effects), 0 deleted. Backups in ignored
-    `tmp\bs5a\themes-bak\`. New prompts: Sisters 326, Angels 14,
+    `_local\evidence\bs5a\themes-bak\`. New prompts: Sisters 326, Angels 14,
     generic Female 55, generic Male 57, Sovereign Test 112 (after the
     first failed pass). The male armour catalogue has 26 initial recipes:
     21 from matching theme armour assets and five user-approved pairings
@@ -1100,13 +1111,14 @@ remains.
     60 to weapon, effect or headwear overlays; two Sister Rising overlays
     retain the set's starlight effect. Retired 20 Alpha armour test sources,
     460 prompts and 920 repo workflows; originals are recoverable in the
-    ignored `tmp\celestial-bs5a` backup. The separate covered source-colour
+    ignored `_local\evidence\celestial-bs5a` backup. The separate covered source-colour
     Alpha edits are unchanged. Regeneration created 89 prompts and updated
     10 and created 89 Qwen workflows. The 92 armour workflows route under
     `4_Wardrobe/armor/wardrobe/celestial`; Wardrobe is outside the
     configured FireRed phases. No workspace deployment.
   - December 18 reset (read-only deploy previews, `comfy_workflows.py
-    deploy --group G --dry-run`, logs in ignored `tmp\deploy-audit-1218`):
+    deploy --group G --dry-run`, logs in ignored
+    `_local\evidence\deploy-audit-1218`):
     no art change after the December 16 Angel Primes deploy is in any
     workspace. Pending per workspace, with selected inputs kept:
 
@@ -1226,23 +1238,24 @@ Phase 2 exit criteria:
 - repeated picks have fallen to a level the user accepts;
 - a new scene can be written with look names only.
 
-### BS8 Workflow V2: runtime choices (holding, after the base-set work)
+### BS8 Workflow V2: runtime choices and templates (holding)
 
-Held: nothing here is active, and no exit criterion of this plan depends
-on it. The name "V2" is a working name. Source: the user's December 14
-direction and the side-bar
-[comfy-filename-naming prototype](../../prototypes/comfy-filename-naming/README.md);
-see the
-[design](../design/art-base-sets.md#workflow-v2-groundwork-december-14).
-Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
+The original filename loader and naming-node slice, folder-queue node,
+dual-output workspace path, and selected V2 stage templates now exist under
+BS8c. They do not compose prompt text. BS8a/BS8b and the prompt-realization
+questions are still held; see the canonical
+[Workflow V2 design](../design/art-base-sets.md#prompt-realization-and-runtime-choice-prototype-december-22)
+and [AT20](2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22).
+They do not change the active order: BS1e review, BS1d, then one-set-at-a-time
+migrations under BS5a.
 
-- [ ] **P3 you** BS8a Design Workflow V2 once the base-set work is done:
-  its name; the parallel V2 `ST` templates; the dropdown nodes for the
-  common choices (poses first, then garments, backgrounds, lighting and
-  size); how the node calls the Phase 1 assembler so each choice sets the
-  output subdirectory and filename exactly as its static twin does; the
-  "freeze" option that writes a static workflow from a chosen
-  combination; and the per-set opt-in.
+- [ ] **P3 you** BS8a Complete the runtime prompt design after the current
+  base-set sequence: define the roles of the supported V2 templates and
+  nodes; preserve fully server-generated prompts alongside any explicitly
+  declared ComfyUI-substituted tags; decide runtime choices (poses and other
+  data-backed variants), prompt ordering, static fallback, opt-in and output
+  path/name parity. Keep open questions and acceptance gates in AT20 until
+  the design is reviewed.
 - [ ] **P3 either** BS8b Generator support: emit static or V2 workflows per
   set from the same art data, export each choice list from data rather
   than retyping it in ComfyUI, and reuse the Phase 1 assembler.
@@ -1351,18 +1364,25 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
       the user one at a time, `zz_Candidates` included (outputs can now be
       loaded directly), keeping only the historical items the user still
       needs.
-      Done Dec 23 (code and repo, not yet applied to workspaces): the user
-      pruned the repo mirrors and chose a `_custom\<Kind>` layout with no
-      `zz_` in folder or file names. The mirrors moved to
+      Done Dec 22 (code and repo, commit `2ff1b4b744`): the user pruned the
+      repo mirrors and chose a `_custom\<Kind>` layout with no `zz_` in
+      folder or file names. The mirrors moved to
       `workflows\_custom\<WS>\<Kind>` (Curated, Shots, Snaps) with Save
       prefixes re-pointed; pull reads `_custom` and skips a workspace that
       still has legacy `zz_` folders; `deploy --all --prune-customs` moves
       legacy folders and mirror orphans to `.sovereign\retired\custom-<stamp>`;
       layout in the design's V2 section. Remaining: preview and apply per
-      workspace with the user (Sovereign Test first), then the Harbor
-      handoff: deploy with `--prune-customs` before his first pull.
-    - Afterwards, a new prototype phase adds runtime features to the custom
-      nodes to replace more generated workflows (BS8a/BS8b).
+      workspace with the user. Sovereign Test applied and verified Dec 22:
+      47 customs restored, one legacy `zz_` folder retired, and status
+      reports 2,510 aligned generated workflows, 15 aligned templates and
+      no remaining `zz_` folders. Other workspaces remain. After branch
+      closeout, refresh the Harbor handoff for independent prompt generation
+      and deployment; run deploy with `--prune-customs` before Harbor's first
+      pull.
+    - The next prototype phase may add runtime prompt choices to custom
+      nodes. It starts on a separate branch after this branch's documentation
+      closeout and Harbor's independent generation/deploy check; it does not
+      precede BS1e, BS1d or BS5a. AT20 owns the open design and entry gate.
 - [ ] **P3 either** BS8d Later and optional: add only the source ID to
   assigned-character workspaces, once the identity record exists
   ([AT14](2026-12-10-art-open-topics.md)).

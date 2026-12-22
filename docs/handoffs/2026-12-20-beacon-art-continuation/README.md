@@ -14,6 +14,12 @@ points to them; it does not restate them. The earlier
 [base-set baseline handoff](../2026-12-15-base-set-baseline/README.md)
 holds the BS5a history.
 
+**Superseded December 22:** use the
+[art and prototype continuation](../2026-12-22-art-workflow-vnext/README.md)
+for the current BS1e → BS1d → BS5a order, the Harbor branch-closeout gate
+and the separate-branch AT20 prototype direction. This document preserves
+the December 20 snapshot only.
+
 ## Work
 
 - **Done and verified (installed structure, not visual acceptance):**
@@ -86,9 +92,10 @@ holds the BS5a history.
 
 - Validation on December 19: generator unittests 204 OK; `bin\check.cmd`
   exit 0. The December 20 docs commit also passed `bin\check.cmd`.
-- Logs (ignored scratch) are in `tmp\deploy-audit-1218\`, which also holds
+- Logs (retained local evidence) are in
+  `_local\evidence\deploy-audit-1218\`, which also holds
   the held `ws_photo_retarget.py` (preview by default). Wardrobe edit logs
-  are in `tmp\wardrobe-audit\`.
+  are in `_local\evidence\wardrobe-audit\`.
 - Deploy backups from December 19 are under
   `B:\Sovereign Territories\_backup\<stamp>\`. That root is being sunset
   (AT18).

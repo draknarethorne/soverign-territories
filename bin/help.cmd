@@ -9,14 +9,15 @@ echo    validate.cmd --full   explicit full offline regressions and isolated mut
 echo    validate.cmd --quick  isolated mutation smoke suite ONLY; all test launchers use ignored repo tmp
 echo    validate.cmd --isolated [--quick]  mutation validation on ONE disposable data/tools copy; private recovery journal, live repository read-only
 echo  HERO is a name such as Draknara; GROUP is a source group such as drakn-sisters. STAGE may be a prompt folder or "studio"/"scene".
-echo  refresh.cmd with no arguments processes every source and deploys eligible workflows to active homes; --dry-run previews the entire pipeline without writes.
+echo  refresh.cmd with no arguments processes every source and deploys eligible workflows to active homes; --dry-run still writes generated prompts before previewing workflow/deploy phases.
 echo  Named recovery measurement, resume and bind write run evidence without --apply; their named apply and recover-apply modes explicitly publish or roll back.
 echo.
 echo  THE USUAL LOOP
 echo    scaffold-alpha-poses.cmd [--group GROUP] [--check ^| --apply]  preview, check or add Alpha pose variants without overwriting existing cards
 echo    refresh.cmd [HERO^|GROUP] [--stage S] [--engine E] [--workspace WS] [--dry-run]
 echo                                  coordinate prompts, workflows, deployment and a post-check; E is all, qwen, firered or minimax
-echo    refresh.cmd --dry-run          preview all sources and eligible active homes; no prompt, workflow, workspace or receipt writes
+echo    refresh.cmd --dry-run          prompt generation writes; workflow and deployment phases preview without workspace changes
+echo    prompts.cmd --dry-run          preview generated art and video prompts without writing
 echo    pull.cmd [-w "WS"]              mirror each workspace's _custom folder to its repository store; --dry-run previews
 echo.
 echo  PHOTO LIBRARY: THE ROUTINE (drop new photos in Various\gallery, then)

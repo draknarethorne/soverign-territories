@@ -33,7 +33,11 @@ def parse_args(argv=None):
     parser.add_argument("--workspace", action="append", help="limit to one or more eligible workspaces")
     parser.add_argument("--stage", help="prompt folder or stage class: studio, scene")
     parser.add_argument("--engine", choices=("all", "qwen", "firered", "minimax"), default="all")
-    parser.add_argument("--dry-run", action="store_true", help="preview every phase without writing")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="prompt generation writes; later workflow and deployment phases preview",
+    )
     parser.add_argument("--root", help="override installs root for isolated tests")
     args = parser.parse_args(argv)
     if args.target and (args.hero or args.group):

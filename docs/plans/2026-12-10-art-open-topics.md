@@ -145,11 +145,59 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   pruning. Gate: after the Universe mirror and the input realignment
   (BS0b), so backups from that pass are covered. Raised by the user on
   December 19; no exit criterion depends on it.
+
+  **Progress (December 22):** The user-approved repository `tmp\` pass is
+  complete. Thirteen prototype runs and four workflow/audit evidence folders
+  were moved to ignored `_local\evidence\`; before/after SHA-256 manifests
+  matched. Removed the 23 specified disposable folders (17 deep Python temp
+  fixtures each held only the same 7-byte `photo.jpg`), eight additional
+  Python temp trees, 16 pre-change backup folders, 12 archive-only folders,
+  two generated/cache folders and 233 loose root files (168 logs, 65 other).
+  Preserved `base_model`, `deploy-preview`, `wfp`, `zz-regen`,
+  `female-compare` and `node-sync-1221`. No workspace backup folders were
+  touched. AT18 remains open for its gated workspace-backup disposition.
 - [ ] **P3 either** AT19 `status` is slow on large workspaces: before V2 it
   ran past 6 minutes, and on December 21 `status -w "Sovereign Test"`
   (about 6,500 workflows) used 15 CPU-minutes without finishing and was
   stopped. Profile it before changing it. The pilot was verified with a
   direct file count instead. No exit criterion depends on it.
+- [ ] **P3 either** AT21 `workflows/workspaces.json` `productionRoot` still
+  names `B:/Sovereign Territories`, which Harbor archived on December 22
+  ([Universes are the library](2026-11-05-priority-reset.md#dec-22-universes-are-the-library)).
+  Deploy and pull write backups there unless `--workspace-backups` is
+  passed, which the
+  [Harbor regeneration handoff](../handoffs/2026-12-22-harbor-workflow-regeneration/README.md)
+  therefore requires. Decide the backup home (workspace-local by default,
+  or a `_local` root) with AT18, then retarget or remove the key and its
+  readers. Raised by Beacon on December 22; no exit criterion depends on it.
+- [ ] **P3 either** AT22 Video-prompt outfit summaries cut at a fixed
+  length, which can end mid-clause. After the December 19 Wardrobe
+  body-showcase pass (`99a92be4c9`), the one-shoulder gown's MiniMax line
+  reads "a sculpted draped bodice plunging diagonally from the," (for
+  example `prompts/angel-primes/female/Angelica/Angelica_Video_Bond.txt`).
+  Cut at a clause boundary (comma) instead, and add a structural prompt test.
+  Raised by Beacon on December 22 while regenerating 395 MiniMax workflows;
+  no exit criterion depends on it.
+
+## Workflow V2 prototype next phase (December 22)
+
+- [ ] **P2 either** AT20 Design the next art-workflow prototype around the
+  supported V2 templates and ComfyUI custom nodes. Preserve the two requested
+  prompt paths: fully server-generated prompts, and prompts with only
+  deliberately declared tags/tokens left for ComfyUI-side substitution.
+  Decide the token/data contract, composition boundary, prompt ordering,
+  runtime choices (including poses), opt-in/fallback behavior and output
+  naming/path parity before implementation. Treat the current filename,
+  naming and folder-queue nodes as separate supported foundations; the queue
+  node batches images and does not compose prompts. Keep the existing art
+  source data authoritative and do not duplicate hand-curated prompt text in
+  templates. **Gate:** current BS1e review, BS1d, and one-set-at-a-time BS5a
+  migrations; then Harbor independently verifies generation and deployment
+  after branch closeout. Start implementation only on a separate branch
+  after the design decisions and focused acceptance fixtures are approved.
+  Evidence and canonical requirements: the
+  [Workflow V2 design](../design/art-base-sets.md#prompt-realization-and-runtime-choice-prototype-december-22)
+  and the [prototype handoff](../handoffs/2026-12-22-art-workflow-vnext/README.md).
 
 ## Not carried
 

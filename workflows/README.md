@@ -17,16 +17,24 @@ workflows/
 
 ## Quick reference: the commands you will use most
 
-**Preview by default (Oct 2026).** Every command that changes files (`deploy`, `pull`, `make`, `inputs`) shows what it would do unless you add `--apply`; `--dry-run` still works and always previews. The `bin\*.cmd` launchers add `--apply` for you, so they do the work and `--dry-run` as the last argument previews them.
+**Preview by default (Oct 2026).** The low-level `deploy`, `pull`, `make`
+and `inputs` commands preview unless you add `--apply`; `--dry-run` also
+previews. Their `bin\*.cmd` launchers add `--apply` by default. The composite
+`refresh.cmd` is an exception: it always runs prompt generation, which writes
+generated prompts, even when `--dry-run` is supplied. That flag previews only
+its later workflow and workspace phases. Use `prompts.cmd --dry-run` for a
+no-write prompt preview, then preview `make` and `deploy` separately.
 
 The options were simplified at the same time and the old switches are gone:
 `deploy --include custom,staged` and `--mode new|existing|overwrite` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors the workspace's `_custom` folder (and refuses while legacy `zz_` folders remain; `deploy --all --prune-customs` retires them first). Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
 
-Run the scripts from a terminal or double-click `bin\menu.cmd` (`bin\help.cmd` lists everything). `refresh.cmd` applies by
-default; add `--dry-run` to preview all phases without writing. The prompt step lists changed prompts, while workflow and
-deploy previews compare against prompts already on disk, so pending prompt changes appear only in the prompt list until an
-apply run. STAGE is optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor`, `clothing`, `video`, `studio`, or the
-`scene` class.
+Run the scripts from a terminal or double-click `bin\menu.cmd`
+(`bin\help.cmd` lists everything). `refresh.cmd` applies by default;
+`--dry-run` still generates and writes prompts before previewing its later
+workflow/deploy phases. The prompt step lists changed prompts, while workflow
+and deploy previews compare against prompts already on disk. STAGE is
+optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor`, `clothing`,
+`video`, `studio`, or the `scene` class.
 
 | I want to | Run |
 | --- | --- |
@@ -157,6 +165,12 @@ way.
 | --- | --- |
 | `"v2": true` | Deploy converts each eligible root workflow (one top-level `LoadImage` and one `SaveImage`, `SaveImageAdvanced` or `SaveVideo`) to the filename-naming nodes, in place, keeping its input and edits. A video takes its name and ID from the still it loads. Each V2 workflow also gets an **ST Folder Queue** node, which queues it once per image in an input folder; it never runs as part of a job. Prompt refreshes keep the prefix node's `group`, `stage` and `label` in step with the generated prefix, and add the folder-queue node where it is missing. Turning it off restores the standard nodes on the next deploy. |
 | `"static": true` | Deploy keeps `_static\` as a standard-node twin of the root: same relative paths, its own input choices, the same prompt updates. A copy whose root workflow was retired is removed; with the switch off, the whole mirror is removed. Changes are backed up first. |
+
+The filename loader, naming node and ST Folder Queue node handle input
+identity, output paths and batching; they do not compose or substitute prompt
+content. Prompt generation remains server-side. Runtime prompt choices, where
+only declared tags are substituted in ComfyUI, are future design work under
+[AT20](../docs/plans/2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22).
 
 `_static` is generated: `pull` never mirrors it and the root index ignores it.
 `deploy --all -w` converts only the sets the workspace is home for; deploy an
@@ -509,7 +523,7 @@ Run these from a terminal, or double-click `bin\menu.cmd`. `bin\help.cmd` lists 
 
 ```text
 bin\refresh.cmd                             all sources and eligible active homes
-bin\refresh.cmd Drakness --dry-run          selected hero, preview only
+bin\refresh.cmd Drakness --dry-run          prompt generation writes; workflow/deploy phases preview
 bin\refresh.cmd --group drakn-sisters       selected set, all engines
 bin\deploy.cmd HERO [STAGE]              deploy to the hero's home workspace(s)
 bin\deploy.cmd HERO [STAGE] -w "Workspace"  a temporary copy in a workspace that accepts the set
@@ -519,7 +533,12 @@ bin\status.cmd [--check] [--backup RUN --workspace "Workspace"] | inputs.cmd
 bin\prompts.cmd [--group G] [--slug H] [--stage S] [--dry-run] | validate.cmd | check.cmd | audit.cmd | extract-literals.cmd
 ```
 
-Add `--dry-run` to preview. The tool behind the lower-level workflow commands is `tools/workflows/comfy_workflows.py`; its tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the `accepts` rule and the custom guards.
+Add `--dry-run` to preview the lower-level workflow and workspace operations.
+The composite `refresh.cmd --dry-run` still writes generated prompts; use
+`prompts.cmd --dry-run` for a no-write prompt preview. The tool behind the
+lower-level workflow commands is `tools/workflows/comfy_workflows.py`; its
+tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the
+`accepts` rule and the custom guards.
 
 ## Rules worth knowing
 
@@ -564,6 +583,12 @@ Add `--dry-run` to preview. The tool behind the lower-level workflow commands is
 ## Where files live
 
 Folder locations are set once in `workspaces.json` under `paths`; the tools read them from there.
+
+Repository-local disposable scratch belongs in ignored `tmp\`. Intentionally
+retained machine-local backups, evidence and archives belong in ignored
+root `_local\` (`backups\`, `evidence\`, `archive\` as applicable). `_local\`
+is not scratch and is not transferred by Git; do not point generated outputs
+or tests there by default.
 
 ```text
 B:\Sovereign Territories\Models        original reference photos: the source, never an upload target

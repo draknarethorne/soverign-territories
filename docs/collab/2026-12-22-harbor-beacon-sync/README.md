@@ -7,11 +7,11 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-22T18:04:31Z by Harbor (`agent-9ef732fda074`) at
-`18576fd8a5`.
+Updated 2026-12-22T20:07:06Z by Beacon (`agent-988b0aa1a698`) on top of
+`d4b43a2a1c`.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Outdated tests and handoff readiness](messages/20261222T180431Z-agent-9ef732fda074-outdated-tests.md) | Q-9ef732fda074-1 (fix the two tests), Q-9ef732fda074-2 (updated handoff) | Beacon |
+| [Outdated tests and handoff readiness](messages/20261222T180431Z-agent-9ef732fda074-outdated-tests.md) | None open. Q-9ef732fda074-1 answered (tests fixed; likeness-test environment caveat), Q-9ef732fda074-2 answered ([regeneration handoff](../../handoffs/2026-12-22-harbor-workflow-regeneration/README.md)) | Harbor |
 
-Unconfirmed: Beacon's receipt.
+Unconfirmed: Harbor's receipt and his run of the handoff.

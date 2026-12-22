@@ -34,12 +34,13 @@ Unity, PvP, alliances, territory maps, AFK systems and Nakama are future scope.
   needs or use the approved prompt pipeline.
 - Ask before material design/policy changes. Follow the repository's
   [decision policy](../docs/guidelines/ASSISTANT-DECISION-POLICY.md).
-- Use absolute paths with file tools; read before editing. Put scratch under
-  verified ignored `tmp\`; use another explicitly designated, verified-ignored
-  path only. `reports\` is for generated review output, not scratch. New
-  scripts/tests must follow the same scratch rule. Preserve legacy feedback
-  there and durable receipts in their documented locations. Do not create
-  root `files\` or `session files\`.
+- Use absolute paths with file tools; read before editing. Put disposable
+  scratch under verified ignored `tmp\`. Use ignored root `_local\` only for
+  intentionally retained machine-local backups, evidence and archive; it is
+  not scratch and is not shared by Git. `reports\` is for generated review
+  output, not scratch. New   scripts/tests must use the scratch rule. Preserve legacy feedback under
+  `feedback\` and durable receipts in their documented locations.
+  Do not create root `files\` or `session files\`.
 
 ## Execution and quality
 

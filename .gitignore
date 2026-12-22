@@ -61,6 +61,9 @@ workflows/**/X_*.json
 # Temporary files
 tmp/
 
+# Retained machine-local evidence and backups
+/_local/
+
 # Private handoff payloads are copied separately; Git shares only reviewed metadata.
 /docs/handoffs/*/payload/
 

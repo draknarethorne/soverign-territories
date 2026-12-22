@@ -123,7 +123,7 @@ def report(cards, manifest, chars, prompts, log, settled, moved_to_test, absorbe
 
 
 def delta_v3a(manifest, chars, ref, tagged, retired_videos):
-    """Selections that changed since the accepted v3a build, by v3b cause (reads tmp/prototype-v3a; read-only)."""
+    """Selections changed since accepted v3a by v3b cause; reads local-only _local/evidence."""
     if not ref.is_dir():
         return {"reference": str(ref), "available": False}
     import json
