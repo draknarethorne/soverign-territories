@@ -902,7 +902,22 @@ owns its requirements.
       archived ones and sends `_V2` templates only to `"v2"` workspaces.
       Remaining: the user positions and sizes the V2 templates in Sovereign
       Test, then `pull --only templates --force -w "Sovereign Test"` and
-      `templates --apply` bring the layout back.
+      `templates --apply` bring the layout back. Dec 22 (user): both ST6
+      MiniMax V2 templates now take their layout (node positions, sizes and
+      canvas view) from Sovereign Test's
+      `Female_MiniMax_Video_Backstage_Photo_Shoot`; in Match, the
+      pixel-scale and size nodes sit where Reel's scale and resolution
+      nodes are. Deployed to Sovereign Test; the user checks them with the
+      video workflows. `ST3_FireRed_Final_V2` likewise takes its layout from
+      `Female_FireRed_Scene_Backstage_Between_Takes` (user, Dec 22). The
+      Qwen V2 templates (ST1 A Pose, ST2 Edit, ST4 Polish) take theirs from
+      `Female_Qwen_Edit_Background`; ST4's `SaveImageAdvanced` takes the
+      `SaveImage` place. As ST2 V2 is the conversion layout master, newly
+      converted workflows follow it; already-converted V2 workflows keep the
+      old placement (3,070 Qwen, 1,766 FireRed, 73 video in Sovereign Test)
+      until a per-engine re-layout is approved. Later Dec 22 (user): Flux
+      Final and Flux Polish archived too (Flux 2 is no longer used); newer
+      models and templates are evaluated on the other machine first.
     - [ ] BS8c6 Later, one workspace at a time, then the user's sunset of
       `_static`.
     - [ ] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the
@@ -925,7 +940,10 @@ owns its requirements.
       workspace with the user. Sovereign Test applied and verified Dec 22:
       47 customs restored, one legacy `zz_` folder retired, and status
       reports 2,510 aligned generated workflows, 15 aligned templates and
-      no remaining `zz_` folders. Other workspaces remain. After branch
+      no remaining `zz_` folders. The other five active workspaces (Drakness,
+      Angel Primes, Sovereign Females, Drakn Sisters, Sovereign Territories)
+      were applied Dec 22 with `--prune-customs`; the follow-up previews show
+      all aligned. After branch
       closeout, refresh the Harbor handoff for independent prompt generation
       and deployment; run deploy with `--prune-customs` before Harbor's first
       pull.

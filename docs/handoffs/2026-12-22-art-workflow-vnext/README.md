@@ -41,6 +41,15 @@ owns AT20; neither is part of this active sequence.
   in the earlier work. Targeted deploy/pull previews were reported clean by
   the user; they were not rerun in this session. No workflow/deploy writer
   process was observed at 2026-12-22T17:45:48Z, and none was launched here.
+- Later the same day (user-approved): `deploy.cmd --all -w WS --prune-customs`
+  was applied to Drakness, Angel Primes, Sovereign Females, Drakn Sisters and
+  Sovereign Territories. Each moved its legacy `zz_` folders to
+  `.sovereign\retired\custom-20261222-*`. Sovereign Territories' differing
+  `ST2_Qwen_Edit` template was then replaced with `--templates --mode
+  overwrite`; the old copy was backed up. Follow-up `--dry-run` previews
+  showed all six active workspaces aligned, with only staged scenes left
+  undeployed. Sovereign Males, Drakn Bound and Elder Dragons are planned, and
+  Sovereign Dawn Series has no install; none of these four was changed.
 - Thirteen prototype runs and four workflow/audit evidence folders are in
   ignored `_local\evidence\`. Their before/after SHA-256 manifests matched.
   `_local\` is ignored and local-only; Git does not transfer it to Harbor.

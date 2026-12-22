@@ -215,15 +215,16 @@ filenames match the normal `ST` template glob.
 | `ST1_Qwen_A_Pose` | A-pose from the source photo | `templates.poses` |
 | `ST2_Qwen_Edit` | every edit after the A-pose: hair, motion, armor, scenes | `templates.default` |
 | `ST3_FireRed_Final` | FireRed final (the FireRed test engine) | `engines.firered.template` |
-| `ST3_Flux_Final` | Flux final (kept for experiments) | none |
 | `ST4_Qwen_Polish` | Qwen polish (int8) | `templates.byStage.polish` |
-| `ST4_Flux_Polish` | Flux polish (kept for experiments) | none |
 | `ST6_MiniMax_Reel` | MiniMax H3 image to video, 9:16 for Facebook reels (640x1152, still cover-cropped, 8 s, turbo) | `engines.minimax.templates.reel` (the default format) |
 | `ST6_MiniMax_Match` | the same, the video keeps the still's shape (944x1104 gives 928x1088) | `engines.minimax.templates.match` |
 
 `ST1_Qwen_B_Pose` (Qwen 2.1 A-pose) and `ST2_MageFlow_Edit` were retired to
-[`_archive/templates`](_archive/templates) on Dec 22, 2026; the next template
-deploy removes their workspace copies after a backup.
+[`_archive/templates`](_archive/templates) on Dec 22, 2026, followed the same
+day by `ST3_Flux_Final` and `ST4_Flux_Polish` (Flux 2 is no longer used)
+and the leftover workspace copies of `ST0_FireRed_Text` (removed from the
+repo earlier; `ST0_Qwen_Text` is the kept text template);
+the next template deploy removes their workspace copies after a backup.
 The source card's `template` selects the prompt text template, not the ComfyUI
 graph. For new Qwen graphs, source text mode takes priority, then
 `templates.byStage` (keyed by workflow stage ID), then the first-shot or
