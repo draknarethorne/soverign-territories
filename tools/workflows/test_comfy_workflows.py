@@ -1322,10 +1322,21 @@ class RoutingTests(unittest.TestCase):
         with World() as w:
             tpl = w.repo / "_templates"
             cw.write_wf(tpl / "ST1_Test.json", MASTER)
-            with mock.patch.object(cw, "template_files", lambda cfg: {"ST1_Test.json": tpl / "ST1_Test.json"}):
-                w.run("deploy", "--templates")
-            self.assertEqual(w.names("Brand"), ["ST1_Test.json"])
-            self.assertEqual(w.names("A-Home"), [])
+            cw.write_wf(tpl / "ST1_Test_V2.json", MASTER)
+            cw.write_wf(w.dir("Brand") / "ST2_Old.json", MASTER)  # an older deploy left this one in the root
+            cw.write_wf(w.dir("Brand") / "ST3_Gone.json", MASTER)
+            repo = {"ST1_Test.json": tpl / "ST1_Test.json", "ST1_Test_V2.json": tpl / "ST1_Test_V2.json"}
+            with mock.patch.object(cw, "template_files", lambda cfg: repo), \
+                    mock.patch.object(cw, "archived_templates", lambda cfg: {"ST3_Gone.json"}):
+                out, _ = w.run("deploy", "--templates")
+                self.assertEqual(w.names("Brand"), ["ST1_Test.json", "ST2_Old.json"])
+                self.assertTrue((w.dir("Brand") / "_templates" / "ST1_Test.json").is_file())
+                self.assertTrue((w.dir("Brand") / "_templates" / "ST2_Old.json").is_file())
+                self.assertIn("1 V2 held back", out)
+                self.assertEqual(w.names("A-Home"), [])
+                out, _ = w.run("deploy", "--templates")
+            self.assertIn("1 aligned", out)
+            self.assertNotIn("move", out)
 
     def test_deploy_carries_the_generated_denoise_and_keeps_the_chosen_input(self):
         def graph(text, denoise, image="template.png"):

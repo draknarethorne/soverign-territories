@@ -352,7 +352,7 @@ def assert_wired(test, workflow):
     nodes = {node["id"]: node for node in workflow["nodes"]}
     loader = next(node for node in nodes.values() if node["type"] == "STPOCLoadImage")
     prefix = next(node for node in nodes.values() if node["type"] == "STPOCFilenamePrefix")
-    saver = next(node for node in nodes.values() if node["type"] in ("SaveImage", "SaveVideo"))
+    saver = next(node for node in nodes.values() if node["type"] in ("SaveImage", "SaveImageAdvanced", "SaveVideo"))
     links = {link[0]: link for link in workflow["links"]}
     for destination, input_name, source, output_slot, kind in (
         (prefix, "filename", loader, 2, "STRING"),
@@ -461,6 +461,46 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(name, "sovereign-females/Angels/Angelica/7_Video/modern/Beach/"
                                "angelica_vale_MiniMax_Video_Modern_Beach_7513772789697085962")
 
+    def test_polish_saver_converts_and_reverts(self):
+        path = ROOT / "workflows" / "sovereign-test" / "Sarazin" / "Sarazin_Qwen_Polish_Detail.json"
+        original = json.loads(path.read_text(encoding="utf-8"))
+        converted, template, _ = convert.convert(original, stem=path.stem)
+        prefix = assert_wired(self, converted)
+        self.assertEqual(template, DEFAULT_TEMPLATE)
+        self.assertEqual(prefix["widgets_values"][4], "sovereign-test")
+        self.assertEqual(prefix["widgets_values"][7], "Sarazin")
+        self.assertEqual(convert.revert(converted)["links"], original["links"])
+
+    def test_v2_templates_are_current_conversions_of_their_masters(self):
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(convert.build_templates(apply=False), [])
+        for name in convert.V2_TEMPLATES:
+            workflow = json.loads((convert.TEMPLATES / f"{name}_V2.json").read_text(encoding="utf-8"))
+            prefix = assert_wired(self, workflow)
+            self.assertEqual(prefix["widgets_values"], ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", ""])
+            master = json.loads((convert.TEMPLATES / f"{name}.json").read_text(encoding="utf-8"))
+            self.assertNotEqual(workflow["id"], master["id"])
+
+    def test_template_rebuild_keeps_hand_arrangement(self):
+        name = convert.V2_TEMPLATES[0]
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
+            folder = Path(scratch)
+            for stem in convert.V2_TEMPLATES:
+                for suffix in ("", "_V2"):
+                    shutil.copy2(convert.TEMPLATES / f"{stem}{suffix}.json", folder / f"{stem}{suffix}.json")
+            v2 = json.loads((folder / f"{name}_V2.json").read_text(encoding="utf-8"))
+            master = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+            ids = {(n["id"], n["type"]) for n in master["nodes"]}
+            loader = next(n for n in v2["nodes"] if (n["id"], n["type"]) in ids)
+            loader["pos"], loader["size"] = [-1234, 567], [321, 654]
+            (folder / f"{name}_V2.json").write_text(convert.template_text(v2), encoding="utf-8")
+            next(n for n in master["nodes"] if n["id"] == loader["id"])["title"] = "Master change"
+            (folder / f"{name}.json").write_text(json.dumps(master), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(convert.build_templates(apply=True, folder=folder), [f"{name}_V2.json"])
+            rebuilt = json.loads((folder / f"{name}_V2.json").read_text(encoding="utf-8"))
+            node = next(n for n in rebuilt["nodes"] if n["id"] == loader["id"])
+            self.assertEqual((node["title"], node["pos"], node["size"]), ("Master change", [-1234, 567], [321, 654]))
     def test_ineligible_graphs_are_skipped(self):
         workflow = self.static()
         workflow["nodes"].append(dict(next(n for n in workflow["nodes"] if n["type"] == "LoadImage"), id=9999))

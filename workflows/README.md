@@ -154,7 +154,7 @@ way.
 
 | Switch | Effect |
 | --- | --- |
-| `"v2": true` | Deploy converts each eligible root workflow (one top-level `LoadImage` and one `SaveImage` or `SaveVideo`) to the filename-naming nodes, in place, keeping its input and edits. A video takes its name and ID from the still it loads. Each V2 workflow also gets an **ST Folder Queue** node, which queues it once per image in an input folder; it never runs as part of a job. Prompt refreshes keep the prefix node's `group`, `stage` and `label` in step with the generated prefix, and add the folder-queue node where it is missing. Turning it off restores the standard nodes on the next deploy. |
+| `"v2": true` | Deploy converts each eligible root workflow (one top-level `LoadImage` and one `SaveImage`, `SaveImageAdvanced` or `SaveVideo`) to the filename-naming nodes, in place, keeping its input and edits. A video takes its name and ID from the still it loads. Each V2 workflow also gets an **ST Folder Queue** node, which queues it once per image in an input folder; it never runs as part of a job. Prompt refreshes keep the prefix node's `group`, `stage` and `label` in step with the generated prefix, and add the folder-queue node where it is missing. Turning it off restores the standard nodes on the next deploy. |
 | `"static": true` | Deploy keeps `_static\` as a standard-node twin of the root: same relative paths, its own input choices, the same prompt updates. A copy whose root workflow was retired is removed; with the switch off, the whole mirror is removed. Changes are backed up first. |
 
 `_static` is generated: `pull` never mirrors it and the root index ignores it.
@@ -177,27 +177,38 @@ reference and its design history. `inputs reset`, `inputs photos` and
 
 ### Stage templates
 
-The filename-naming template,
-[ST2_Qwen_Edit_V2.json](_templates/ST2_Qwen_Edit_V2.json), is available for manual
-image-edit workflows and sets where V2 conversions place their nodes. It
-needs the filename-naming node (see above); the generator does not select it.
-Explicit stage-template deployment can include it because its
-filename matches the normal `ST` template glob.
+The filename-naming templates are available for manual work and need the
+filename-naming node (see above); the generator does not select them.
+[ST2_Qwen_Edit_V2.json](_templates/ST2_Qwen_Edit_V2.json) is hand-arranged and
+sets where V2 conversions place their nodes. The other `_V2` templates (ST1 A
+Pose, ST3 FireRed, ST4 Qwen Polish, ST6 Match and Reel) are built from their
+standard masters; rebuild them after changing a master (a test fails until
+you do):
+
+```text
+python tools\workflows\v2_workflows.py templates           # preview
+python tools\workflows\v2_workflows.py templates --apply   # write
+```
+
+Fill in the prefix node's `group`, `stage` and `label` when you use one.
+Explicit stage-template deployment can include them because their
+filenames match the normal `ST` template glob.
 
 | Template | Stage | Used by `make --create` |
 | --- | --- | --- |
 | `ST0_Qwen_Text` | text to image, no reference image (4:5 portrait) | `templates.text` when the source declares `"workflowMode": "text-to-image"` |
 | `ST1_Qwen_A_Pose` | A-pose from the source photo | `templates.poses` |
-| `ST1_Qwen_B_Pose` | A-pose, Qwen 2.1 variant | none |
 | `ST2_Qwen_Edit` | every edit after the A-pose: hair, motion, armor, scenes | `templates.default` |
-| `ST2_MageFlow_Edit` | edit with Mage-Flow Turbo | none |
 | `ST3_FireRed_Final` | FireRed final (the FireRed test engine) | `engines.firered.template` |
-| `ST3_Flux_Final` | Flux final | none |
+| `ST3_Flux_Final` | Flux final (kept for experiments) | none |
 | `ST4_Qwen_Polish` | Qwen polish (int8) | `templates.byStage.polish` |
-| `ST4_Flux_Polish` | Flux polish | none |
+| `ST4_Flux_Polish` | Flux polish (kept for experiments) | none |
 | `ST6_MiniMax_Reel` | MiniMax H3 image to video, 9:16 for Facebook reels (640x1152, still cover-cropped, 8 s, turbo) | `engines.minimax.templates.reel` (the default format) |
 | `ST6_MiniMax_Match` | the same, the video keeps the still's shape (944x1104 gives 928x1088) | `engines.minimax.templates.match` |
 
+`ST1_Qwen_B_Pose` (Qwen 2.1 A-pose) and `ST2_MageFlow_Edit` were retired to
+[`_archive/templates`](_archive/templates) on Dec 22, 2026; the next template
+deploy removes their workspace copies after a backup.
 The source card's `template` selects the prompt text template, not the ComfyUI
 graph. For new Qwen graphs, source text mode takes priority, then
 `templates.byStage` (keyed by workflow stage ID), then the first-shot or
@@ -526,8 +537,12 @@ Add `--dry-run` to preview. The tool behind the lower-level workflow commands is
   itself authorize writes to the Production photo library.
 - **Input images:** new workflows read the A-pose the hero's other workflows already use (`inputs`). Pin one in
   `workspaces.json` under `inputs` once you choose a golden pose.
-- **Stage templates:** `deploy --templates` puts the `ST?_` templates in the workspace flagged `"templates": true` (Sovereign Territories). They are the only templates: `make --create` clones
+- **Stage templates:** `deploy --templates` puts the `ST?_` templates in the workspace's `_templates` folder (by default the
+  workspace flagged `"templates": true`, Sovereign Territories; `-w` picks another). It also moves copies an older deploy left
+  in the root into `_templates`, removes (after a backup) any template retired to `workflows/_archive/templates`, and sends the
+  `_V2` templates only to `"v2": true` workspaces. They are the only templates: `make --create` clones
   them (`templates` and `engines` in `workspaces.json`), so tune one there, `pull --only templates` it back, and every new workflow follows.
+  A hand-arranged `_V2` template keeps its node positions, sizes and group boxes when `v2_workflows.py templates` rebuilds it.
 - **`X_*` files are never mirrored** (`exclude` in `workspaces.json`, plus `.gitignore`).
 - `pull -w <Workspace>` mirrors all custom `zz_` paths, Drakness included;
   no workspace has a special pull opt-out or hero-name rule.

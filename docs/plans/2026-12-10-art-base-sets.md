@@ -1319,13 +1319,27 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
       in use a V2 form and archive the ones not in use or planned for any
       experiment, decided with the user one at a time. Dec 22 inventory
       (top-level loaders/savers): ST1 A Pose, ST2 Qwen Edit, ST3 FireRed,
-      ST6 Reel and Match convert now (1/1); ST3 Flux Final and ST4 Flux
-      Polish have two loaders; ST1 B Pose, ST2 MageFlow and ST4 Qwen Polish
-      have no top-level standard saver; ST0 Qwen Text has no loader (name
-      from the card only). Per the workflows README table, B Pose, MageFlow,
-      Flux Final and Flux Polish have no generator use. Polish naming
-      (including the two-loader Polish Detail workflows) comes out of this
-      pass, as does retiring `ST2_Qwen_Edit_V2` once deploy covers it.
+      ST6 Reel and Match convert (1/1); ST4 Qwen Polish saves with
+      `SaveImageAdvanced`; ST3 Flux Final and ST4 Flux Polish have two
+      loaders; ST1 B Pose and ST2 MageFlow have no top-level standard saver;
+      ST0 Qwen Text has no loader. Per the workflows README table, B Pose,
+      MageFlow, Flux Final and Flux Polish have no generator use.
+      Done Dec 22: the converter accepts `SaveImageAdvanced`, so the 36
+      generated Qwen Polish Detail workflows (one loader; the earlier
+      "two loaders" note was wrong) convert on their next V2 deploy;
+      `v2_workflows.py templates` builds `<name>_V2.json` for ST1 A Pose,
+      ST3 FireRed, ST4 Qwen Polish and ST6 Match and Reel (ST2_Qwen_Edit_V2
+      stays the hand-arranged layout master), and a test keeps them current
+      with their masters; a rebuild keeps a V2 template's hand arrangement.
+      User decisions (Dec 22): B Pose and MageFlow archived to
+      `workflows/_archive/templates`; Flux Final and Flux Polish kept for
+      experiments without V2 forms; ST0 Qwen Text kept for banners and
+      text-based art with no V2 form. Template deploy now uses each
+      workspace's `_templates` folder, moves root copies there, removes
+      archived ones and sends `_V2` templates only to `"v2"` workspaces.
+      Remaining: the user positions and sizes the V2 templates in Sovereign
+      Test, then `pull --only templates --force -w "Sovereign Test"` and
+      `templates --apply` bring the layout back.
     - [ ] BS8c6 Later, one workspace at a time, then the user's sunset of
       `_static`.
     - [ ] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the

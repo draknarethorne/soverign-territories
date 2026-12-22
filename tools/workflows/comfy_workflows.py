@@ -625,6 +625,27 @@ def template_files(cfg):
     return {p.name: p for p in sorted((WF / "_templates").glob("*.json")) if is_template(cfg, p.name)}
 
 
+TEMPLATE_DIR = "_templates"
+
+
+def is_v2_template(name):
+    """A filename-naming stage template; it needs the node, so only "v2" workspaces receive it."""
+    return pathlib.Path(name).stem.endswith("_V2")
+
+
+def archived_templates(cfg):
+    """Names of stage templates retired to workflows/_archive/templates; deploy removes their workspace copies."""
+    return {p.name for p in (WF / "_archive" / "templates").glob("*.json") if is_template(cfg, p.name)}
+
+
+def workspace_templates(cfg, ws, root=None):
+    """({name: path} in the workspace's _templates folder, {name: path} for older copies elsewhere in it, e.g. the root)."""
+    d = install_dir(cfg, ws, root)
+    home = {p.name: p for p in sorted((d / TEMPLATE_DIR).glob("*.json")) if is_template(cfg, p.name)}
+    strays = {n: p for n, p in install_files(cfg, ws, root).items() if is_template(cfg, n)}
+    return home, strays
+
+
 def same_bytes(a, b):
     return pathlib.Path(a).read_bytes().rstrip() == pathlib.Path(b).read_bytes().rstrip()
 
@@ -1587,10 +1608,12 @@ def cmd_status(args):
             print("    inputs-changed (photo settings or workspace-local choices): "
                   + ", ".join(f"{c['hero']} {c['role']} ({c['state']})" for c in flagged))
         if args.templates:
-            tpl, itpl = template_files(cfg), {n: p for n, p in inst.items() if is_template(cfg, n)}
+            home, strays = workspace_templates(cfg, ws, args.root)
+            tpl, itpl = template_files(cfg), {**strays, **home}
             st = collections.Counter("missing" if n not in itpl else ("aligned" if same_bytes(p, itpl[n]) else "differs") for n, p in tpl.items())
             extra = [n for n in itpl if n not in tpl]
-            print(f"    stage templates: {st['aligned']} aligned, {st['differs']} differ, {st['missing']} missing, {len(extra)} only in workspace")
+            print(f"    stage templates: {st['aligned']} aligned, {st['differs']} differ, {st['missing']} missing, {len(extra)} only in workspace"
+                  + (f", {len(strays)} outside {TEMPLATE_DIR} (deploy --templates moves them)" if strays else ""))
     if args.lint:
         lint_lines = lint(cfg, repo)
         for line in lint_lines:
@@ -2003,25 +2026,57 @@ def cmd_deploy(args):
             inst.update({want.name: p for p, want in moves})  # a preview shows the deploy as if the moves were made
         if args.templates or (whole and cfg["workspaces"][ws].get("templates")):
             tt = collections.Counter()
-            for name, p in template_files(cfg).items():
-                if name not in inst:
-                    print(f"  template {ws}/{name} (new)")
+            home, strays = workspace_templates(cfg, ws, args.root)
+            retired = archived_templates(cfg)
+            for found in (home, strays):
+                for name in sorted(n for n in found if n in retired):
+                    p = found.pop(name)
+                    print(f"  remove   {ws}/{p.relative_to(dest).as_posix()}  (archived in workflows/_archive/templates; backed up first)")
                     if not args.dry_run:
-                        shutil.copy2(p, dest / name)
+                        backup_before_change(p)
+                        p.unlink()
+                    tt["retired"] += 1
+            for name, p in strays.items():  # older deploys put templates in the root; they live in _templates now
+                target = dest / TEMPLATE_DIR / name
+                if name not in home:
+                    print(f"  move     {ws}/{p.relative_to(dest).as_posix()} -> {ws}/{TEMPLATE_DIR}/{name}")
+                    if not args.dry_run:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.move(str(p), str(target))
+                    home[name] = target if not args.dry_run else p
+                    tt["moved"] += 1
+                elif same_bytes(p, home[name]):
+                    print(f"  remove   {ws}/{p.relative_to(dest).as_posix()}  (same as {TEMPLATE_DIR}/{name}; backed up first)")
+                    if not args.dry_run:
+                        backup_before_change(p)
+                        p.unlink()
+                    tt["removed"] += 1
+                else:
+                    print(f"  KEEP     {ws}/{p.relative_to(dest).as_posix()} differs from {TEMPLATE_DIR}/{name}; merge or remove it by hand")
+                    tt["kept"] += 1
+            for name, p in template_files(cfg).items():
+                if is_v2_template(name) and not v2:
+                    tt["V2 held back (workspace not v2)"] += 1
+                    continue
+                if name not in home:
+                    print(f"  template {ws}/{TEMPLATE_DIR}/{name} (new)")
+                    if not args.dry_run:
+                        (dest / TEMPLATE_DIR).mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(p, dest / TEMPLATE_DIR / name)
                     tt["new"] += 1
-                elif same_bytes(p, inst[name]):
+                elif same_bytes(p, home[name]):
                     tt["aligned"] += 1
                 elif args.overwrite:
-                    print(f"  template {ws}/{name} (replace)")
+                    print(f"  template {ws}/{TEMPLATE_DIR}/{name} (replace)")
                     if not args.dry_run:
-                        backup_before_change(inst[name])
-                        shutil.copy2(p, inst[name])
+                        backup_before_change(home[name])
+                        shutil.copy2(p, dest / TEMPLATE_DIR / name)
                     tt["updated"] += 1
                 else:
-                    print(f"  SKIP     {ws}/{name} differs from the repo template; use --overwrite")
+                    print(f"  SKIP     {ws}/{TEMPLATE_DIR}/{name} differs from the repo template; use --overwrite")
                     tt["skipped"] += 1
             print(f"{ws} templates: " + ", ".join(f"{v} {k}" for k, v in tt.items()) + (" (dry run)" if args.dry_run else ""))
-            changes += tt["new"] + tt["updated"]
+            changes += tt["new"] + tt["updated"] + tt["moved"] + tt["removed"]
             if args.templates:
                 continue
         root_paths, seeds = {}, {}
@@ -2135,9 +2190,8 @@ def cmd_pull(args):
         workflow_root = install_dir(cfg, ws, args.root)
         if args.templates:
             done = 0
-            for name, source in install_files(cfg, ws, args.root).items():
-                if not is_template(cfg, name):
-                    continue
+            home, strays = workspace_templates(cfg, ws, args.root)
+            for name, source in {**strays, **home}.items():
                 target = WF / "_templates" / name
                 if target.exists() and (same_workflow(target, source) or not args.force):
                     print(f"  KEEP template {ws}/{name} (use --force with --only templates to replace)")

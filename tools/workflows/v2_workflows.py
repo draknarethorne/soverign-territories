@@ -5,8 +5,9 @@ The command line is for one-off folders:
 
 copy    SRC DEST          write converted copies of SRC's workflows under DEST, same relative paths
 inplace ROOT --backup-dir convert ROOT's workflows in place after backing each one up
+templates                 (re)build workflows/_templates/<name>_V2.json from each standard template in V2_TEMPLATES
 
-Only graphs with exactly one top-level LoadImage and one SaveImage or SaveVideo are converted.
+Only graphs with exactly one top-level LoadImage and one SaveImage, SaveImageAdvanced or SaveVideo are converted.
 The saver's prefix becomes a template; everything else in the graph is unchanged.
 """
 
@@ -19,6 +20,7 @@ import pathlib
 import re
 import shutil
 import sys
+import uuid
 
 LOADER = "STPOCLoadImage"
 PREFIX = "STPOCFilenamePrefix"
@@ -29,7 +31,11 @@ QUEUE_WIDGETS = (("queue_folder", "COMBO", "(all categories)"), ("max_images_per
 TEMPLATE_FILE = re.compile(r"^ST\d+_.*\.json$", re.IGNORECASE)
 LAYOUT_TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json"
 WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character")
-SAVERS = ("SaveImage", "SaveVideo")
+SAVERS = ("SaveImage", "SaveImageAdvanced", "SaveVideo")  # SaveImageAdvanced: the Qwen polish template's saver
+TEMPLATES = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates"
+# The stage templates the generator uses that have a source image; each gets a <name>_V2.json twin for manual V2 work.
+# ST2_Qwen_Edit_V2 is the hand-arranged layout master, so it is not regenerated.
+V2_TEMPLATES = ("ST1_Qwen_A_Pose", "ST3_FireRed_Final", "ST4_Qwen_Polish", "ST6_MiniMax_Match", "ST6_MiniMax_Reel")
 DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"  # same as filename_node/naming.py
 GENERIC_HEROES = {"female", "male"}
 
@@ -110,7 +116,7 @@ def top(workflow, kind):
 
 
 def savers(workflow):
-    """Top-level nodes that name the output: SaveImage for stills, SaveVideo for animations."""
+    """Top-level nodes that name the output: SaveImage or SaveImageAdvanced for stills, SaveVideo for animations."""
     return [node for node in workflow.get("nodes", []) if node.get("type") in SAVERS]
 
 
@@ -285,6 +291,65 @@ def convert(workflow, hero=None, stem="", layout=None):
     return result, template, warnings
 
 
+def make_template(standard, layout=None):
+    """The V2 twin of a standard stage template: converted, with the prefix node set like ST2_Qwen_Edit_V2
+    (the default template, group/stage/label left for the user to fill in)."""
+    converted, _, _ = convert(standard, hero="", layout=layout)
+    values = ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", ""]
+    node = top(converted, PREFIX)[0]
+    node["widgets_values"], node["widgets_values_named"] = values, dict(zip(WIDGETS, values))
+    if converted.get("id"):  # a stable id of its own, so ComfyUI never treats the twins as the same workflow
+        converted["id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, f"sovereign-v2-template/{converted['id']}"))
+    return converted
+
+
+def template_text(workflow):
+    return json.dumps(workflow, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
+def keep_layout(built, existing):
+    """Carry the user's arrangement (node pos/size by id and type, group boxes by title, canvas view) from an
+    existing V2 template onto a rebuilt one, so a rebuild from the master never undoes hand positioning."""
+    old = {(n.get("id"), n.get("type")): n for n in existing.get("nodes") or []}
+    for node in built.get("nodes") or []:
+        prior = old.get((node.get("id"), node.get("type")))
+        if prior:
+            for key in ("pos", "size"):
+                if key in prior:
+                    node[key] = prior[key]
+    boxes = {g.get("title"): g.get("bounding") for g in existing.get("groups") or [] if g.get("bounding")}
+    for group in built.get("groups") or []:
+        if group.get("title") in boxes:
+            group["bounding"] = boxes[group["title"]]
+    ds = (existing.get("extra") or {}).get("ds")
+    if ds is not None:
+        built.setdefault("extra", {})["ds"] = ds
+    return built
+
+
+def build_templates(apply, folder=TEMPLATES):
+    """Write each V2 template whose content differs from its standard master's conversion (keeping any hand
+    arrangement already in the V2 file); returns the names that differ."""
+    layout = placement(json.loads(LAYOUT_TEMPLATE.read_text(encoding="utf-8"))) if LAYOUT_TEMPLATE.is_file() else None
+    changed = []
+    for name in V2_TEMPLATES:
+        target = folder / f"{name}_V2.json"
+        built = make_template(json.loads((folder / f"{name}.json").read_text(encoding="utf-8")), layout)
+        if target.is_file():
+            built = keep_layout(built, json.loads(target.read_text(encoding="utf-8")))
+        text = template_text(built)
+        state = "current" if target.is_file() and target.read_text(encoding="utf-8") == text else (
+            "update" if target.is_file() else "new")
+        print(f"  {state:8} {target.name}")
+        if state != "current":
+            changed.append(target.name)
+            if apply:
+                target.write_text(text, encoding="utf-8")
+    mode = "applied" if apply else "preview; add --apply to write"
+    print(f"{len(changed)} V2 template(s) to write ({mode})")
+    return changed
+
+
 def workflows(root, match):
     for path in sorted(root.rglob("*.json")):
         rel = path.relative_to(root)
@@ -366,7 +431,12 @@ def main(argv=None):
         p.add_argument("--match", help="relative-path glob, for example '0_Edit/*'")
         p.add_argument("--apply", action="store_true")
         p.add_argument("--verbose", action="store_true", help="list skipped files and reasons")
-    run(parser.parse_args(argv))
+    sub.add_parser("templates").add_argument("--apply", action="store_true")
+    args = parser.parse_args(argv)
+    if args.command == "templates":
+        build_templates(args.apply)
+        return
+    run(args)
 
 
 if __name__ == "__main__":
