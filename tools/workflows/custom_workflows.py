@@ -1,14 +1,49 @@
-"""Workspace-owned zz_ workflow mirrors; names and hero routing are irrelevant."""
+"""Workspace-owned custom workflow mirrors; names and hero routing are irrelevant.
+
+A workspace keeps its customs in <workflows>/_custom/<Kind>/... (Curated, Shots, ...), mirrored to
+workflows/_custom/<Workspace>/<Kind>/... in the repo. Older zz_ folders are legacy: never deployed or pulled,
+only kept apart from generated workflows until deploy --prune-customs retires them."""
 import collections
 import copy
 import json
 import os
 import pathlib
+import shutil
 import stat
+
+ROOT = "_custom"
+
+
+def is_legacy(relative):
+    return any(part.casefold().startswith("zz_") for part in pathlib.Path(relative).parts[:-1])
 
 
 def is_custom(relative):
-    return any(part.casefold().startswith("zz_") for part in pathlib.Path(relative).parts[:-1])
+    parts = pathlib.Path(relative).parts
+    return (len(parts) > 1 and parts[0].casefold() == ROOT) or is_legacy(relative)
+
+
+def root_of(workflow_root):
+    return pathlib.Path(workflow_root) / ROOT
+
+
+def legacy_folders(workflow_root):
+    """Outermost zz_ folders of a workspace (outside its _ and . folders), deepest search stopping at each one."""
+    workflow_root, found = pathlib.Path(workflow_root), []
+    if not workflow_root.is_dir():
+        return found
+    def refuse(error):
+        raise error
+
+    for folder, dirs, _ in os.walk(workflow_root, onerror=refuse):
+        keep = []
+        for d in sorted(dirs):
+            if d.casefold().startswith("zz_"):
+                found.append(pathlib.Path(folder) / d)
+            elif not d.startswith((".", "_")):
+                keep.append(d)
+        dirs[:] = keep
+    return found
 
 
 def checked_path(path):
@@ -22,7 +57,7 @@ def checked_path(path):
 
 
 def files(root):
-    """All physical custom JSONs, keyed by their unchanged workspace-relative path."""
+    """All physical custom JSONs below a custom root (a workspace's _custom or a repo mirror), keyed by relative path."""
     root = checked_path(root)
     found, names = {}, {}
     if not root.exists():
@@ -37,7 +72,7 @@ def files(root):
             checked_path(pathlib.Path(folder) / directory)
         for name in sorted(names_here):
             rel = relative / name
-            if not name.lower().endswith(".json") or not is_custom(rel):
+            if not name.lower().endswith(".json"):
                 continue
             path = checked_path(root / rel)
             key = rel.as_posix()
@@ -65,7 +100,7 @@ def normalized(data, workspace, relative):
         filename = values[0].replace("\\", "/").rsplit("/", 1)[-1]
         if not filename:
             raise ValueError(f"{workspace}/{relative}: empty Save filename")
-        prefix = f"_custom/{workspace}/{pathlib.PurePosixPath(relative).parent}/{filename}"
+        prefix = "/".join(p for p in ("_custom", workspace, pathlib.PurePosixPath(relative).parent.as_posix(), filename) if p != ".")
         values[0] = prefix
         named = node.get("widgets_values_named")
         if isinstance(named, dict) and "filename_prefix" in named:
@@ -79,7 +114,7 @@ def same_graph(path, data):
 
 def pull(workspace, workflow_root, store, selected, dry_run, backup, write):
     """Preflight a whole selected mirror before writes; deletion affects only its repo copy."""
-    current, saved = files(workflow_root), files(store)
+    current, saved = files(root_of(workflow_root)), files(store)
     updates, removals = [], []
     counts = collections.Counter()
     for rel, source in current.items():
@@ -118,7 +153,7 @@ def pull(workspace, workflow_root, store, selected, dry_run, backup, write):
                 write(source, data)
         counts["captured"] += 1
     if removals and not dry_run:
-        latest = files(workflow_root)
+        latest = files(root_of(workflow_root))
         if set(latest) != set(current):
             raise ValueError(f"{workspace}: custom file list changed during pull; rerun before pruning")
     for rel, target, before in removals:
@@ -134,20 +169,49 @@ def pull(workspace, workflow_root, store, selected, dry_run, backup, write):
 
 def deploy(workspace, workflow_root, store, selected, dry_run, write):
     """Restore missing customs only; workspace edits always win until explicitly pulled."""
-    current = files(workflow_root)
+    current = files(root_of(workflow_root))
     counts = collections.Counter()
     for rel, source in files(store).items():
         if not selected(rel):
             continue
-        target = checked_path(workflow_root / rel)
+        target = checked_path(root_of(workflow_root) / rel)
         if rel not in current and any(other.casefold() == rel.casefold() for other in current):
             raise ValueError(f"{workspace}/{rel}: workspace path differs only by letter case")
         data = json.loads(source.read_text(encoding="utf-8"))
         if target.exists():
             counts["aligned" if same_graph(target, data) else "custom edits kept (pull to save)"] += 1
             continue
-        print(f"  custom   {workspace}/{rel} (restore missing)")
+        print(f"  custom   {workspace}/{ROOT}/{rel} (restore missing)")
         if not dry_run:
             write(target, data)
         counts["custom restored"] += 1
+    return counts
+
+
+def retire(workspace, workflow_root, store, selected, dry_run, retired):
+    """Move legacy zz_ folders and customs the repo mirror no longer has to `retired` (never deleted).
+    Legacy folders go only on an unfiltered run; orphans follow the filter."""
+    workflow_root, counts, moves = pathlib.Path(workflow_root), collections.Counter(), []
+    if selected(""):
+        for folder in legacy_folders(workflow_root):
+            moves.append((folder, "legacy zz_ folder", "zz_ folders retired"))
+    saved = files(store)
+    for rel, path in files(root_of(workflow_root)).items():
+        if rel not in saved and selected(rel):
+            moves.append((path, "not in the repo mirror", "customs retired"))
+    for source, why, kind in moves:
+        rel = source.relative_to(workflow_root)
+        print(f"  retire   {workspace}/{rel.as_posix()}  ({why}) -> {retired}")
+        if not dry_run:
+            target = checked_path(retired / rel)
+            if target.exists():
+                raise ValueError(f"retire target already exists: {target}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(checked_path(source)), str(target))
+        counts[kind] += 1
+    custom = root_of(workflow_root)
+    if not dry_run and moves and custom.is_dir():
+        for folder in sorted((d for d in custom.rglob("*") if d.is_dir()), key=lambda d: len(d.parts), reverse=True):
+            if not any(folder.iterdir()):
+                folder.rmdir()
     return counts

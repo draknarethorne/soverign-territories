@@ -70,7 +70,7 @@ def main():
             continue
         need = set()
         workflows = [p for _, p in cw.workspace_workflows(cfg, ws)] + \
-            [*cw.custom_workflows.files(cw.install_dir(cfg, ws)).values()]
+            [*cw.custom_workflows.files(cw.custom_workflows.root_of(cw.install_dir(cfg, ws))).values()]
         for p in workflows:
             try:
                 need |= referenced(cw.read_wf(p))

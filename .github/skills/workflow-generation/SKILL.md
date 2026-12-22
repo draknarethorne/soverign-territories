@@ -17,7 +17,7 @@ repository/workspace writes before using a generator or deployment.
 1. Follow the source chain: gameplay/art identity and assembly data ->
    generated prompts -> stage templates -> repo workflows -> chosen workspace.
    The supported ST templates are masters; curated workflows, workspace
-   `zz_` work, `prompts/_reference` hand-frozen prompts and `prompts/_edit`
+   `_custom\<Kind>` work, `prompts/_reference` hand-frozen prompts and `prompts/_edit`
    manual migration sources are not disposable generated files. Do not
    hand-edit generated prompt output.
 2. Check the actual launcher, arguments and destination before calling it.

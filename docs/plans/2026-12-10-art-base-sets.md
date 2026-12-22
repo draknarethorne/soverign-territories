@@ -1351,6 +1351,16 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
       the user one at a time, `zz_Candidates` included (outputs can now be
       loaded directly), keeping only the historical items the user still
       needs.
+      Done Dec 23 (code and repo, not yet applied to workspaces): the user
+      pruned the repo mirrors and chose a `_custom\<Kind>` layout with no
+      `zz_` in folder or file names. The mirrors moved to
+      `workflows\_custom\<WS>\<Kind>` (Curated, Shots, Snaps) with Save
+      prefixes re-pointed; pull reads `_custom` and skips a workspace that
+      still has legacy `zz_` folders; `deploy --all --prune-customs` moves
+      legacy folders and mirror orphans to `.sovereign\retired\custom-<stamp>`;
+      layout in the design's V2 section. Remaining: preview and apply per
+      workspace with the user (Sovereign Test first), then the Harbor
+      handoff: deploy with `--prune-customs` before his first pull.
     - Afterwards, a new prototype phase adds runtime features to the custom
       nodes to replace more generated workflows (BS8a/BS8b).
 - [ ] **P3 either** BS8d Later and optional: add only the source ID to

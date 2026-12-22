@@ -17,7 +17,7 @@ echo    scaffold-alpha-poses.cmd [--group GROUP] [--check ^| --apply]  preview, 
 echo    refresh.cmd [HERO^|GROUP] [--stage S] [--engine E] [--workspace WS] [--dry-run]
 echo                                  coordinate prompts, workflows, deployment and a post-check; E is all, qwen, firered or minimax
 echo    refresh.cmd --dry-run          preview all sources and eligible active homes; no prompt, workflow, workspace or receipt writes
-echo    pull.cmd [-w "WS"]              mirror every custom zz_ folder to its workspace's repository store; --dry-run previews
+echo    pull.cmd [-w "WS"]              mirror each workspace's _custom folder to its repository store; --dry-run previews
 echo.
 echo  PHOTO LIBRARY: THE ROUTINE (drop new photos in Various\gallery, then)
 echo    library.cmd [--photo-id ID ...] [--profile lean^|full^|fast] [--apply]  selected normal pipeline includes frozen audit/family metadata and Gallery/Overview/Review publication; preview is default
@@ -199,8 +199,9 @@ echo  DEPLOY AND PULL, FINER CONTROL
 echo    deploy.cmd HERO [STAGE] [options]   repo to the hero's home workspace(s); applies unless --dry-run. Within its filters it also moves
 echo                                    misplaced workflows to their standard folder and backs up, then removes, stale generated names
 echo    deploy.cmd [options]            options pass through: --group G ^(a whole set^), -w "WS" ^(a temporary copy in a workspace that accepts the set^), --include custom^|staged, --templates, --mode new^|existing, --match TEXT, --workspace-backups, --dry-run
+echo    deploy.cmd --all -w "WS" --prune-customs [--dry-run]   also move legacy zz_ folders and _custom files the repo mirror no longer has to WS\.sovereign\retired; run before the first pull
 echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
-echo    pull.cmd [-w "WS"] [--match TEXT] [--dry-run]   mirror custom zz_ paths, retain filenames; verified backup before Save-folder changes
+echo    pull.cmd [-w "WS"] [--match TEXT] [--dry-run]   mirror the workspace's _custom folder, retain filenames; skips a workspace with legacy zz_ folders
 echo    pull.cmd --only templates [--force] [-w "WS"] [--dry-run]   pull ST templates separately; never pull generated edits
 echo    inputs.cmd [set HERO --photo F ... ^| reset --hero H ^| photos]  set writes a hero's default images into workspaces.json; reset points the workflows back at them; photos re-points a chosen photo that was renamed
 echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\gallery\full,head,chest ^(Review copies: PERSON\944x1104\review\full only; the Nov-2 944x1104\full,head,chest and former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
@@ -230,5 +231,5 @@ echo    validate.cmd [--quick^|--full]   schema and link checks + tool tests; --
 echo    test.cmd                        workflow, rendering, gallery, retained-preparation and prompt tests
 echo    check.cmd                       every commit hook (or the same checks directly when pre-commit is not installed)
 echo.
-echo  See workflows\README.md for the model: one home workspace per set, temporary copies where a workspace accepts them, zz_ items mastered in the workspace.
+echo  See workflows\README.md for the model: one home workspace per set, temporary copies where a workspace accepts them, _custom items mastered in the workspace.
 echo.

@@ -3,13 +3,13 @@
 Workflows are generated from the prompts and stored by **set**, mirroring `prompts/`. ComfyUI workspaces are **deploy
 targets tied to sets of cards**: each set has a *home* workspace, and which workspace serves which set is configuration
 (`workspaces.json`), not folder structure. Generated repo files are masters;
-custom `zz_` workflows are edited in their owning workspace and mirrored back.
+custom workflows are edited in their owning workspace's `_custom` folder and mirrored back.
 
 ```text
 workflows/
   <set>/<Hero>/<Hero>_<Engine>_<Stage>_<Name>.json   generated: Qwen, FireRed and MiniMax video (tracked in git); set = prompt group
   _templates/                                    the official ST0-ST6 stage templates; new workflows are cloned from them
-  _custom/<Workspace>/<zz-relative-path>          custom workflows; never regenerated; includes nested zz_ folders
+  _custom/<Workspace>/<Kind>/...                 custom workflows (Kind: Curated, Shots, Snaps, ...); never regenerated
   _custom/_archive/legacy-stores/                 preserved unmatched versions from retired custom stores
   workspaces.json                                workspaces, homes (which workspace is home for which set), engines, defaults and excludes
   _archive/                                      old layouts and hand-made copies (ignored)
@@ -20,7 +20,7 @@ workflows/
 **Preview by default (Oct 2026).** Every command that changes files (`deploy`, `pull`, `make`, `inputs`) shows what it would do unless you add `--apply`; `--dry-run` still works and always previews. The `bin\*.cmd` launchers add `--apply` for you, so they do the work and `--dry-run` as the last argument previews them.
 
 The options were simplified at the same time and the old switches are gone:
-`deploy --include custom,staged` and `--mode new|existing|overwrite` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors every `zz_` folder. Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
+`deploy --include custom,staged` and `--mode new|existing|overwrite` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors the workspace's `_custom` folder (and refuses while legacy `zz_` folders remain; `deploy --all --prune-customs` retires them first). Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
 
 Run the scripts from a terminal or double-click `bin\menu.cmd` (`bin\help.cmd` lists everything). `refresh.cmd` applies by
 default; add `--dry-run` to preview all phases without writing. The prompt step lists changed prompts, while workflow and
@@ -39,7 +39,7 @@ apply run. STAGE is optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor
 | Deploy a set to its home workspace | `python tools\workflows\comfy_workflows.py deploy --group sovereign-dawn` (goes to Sovereign Dawn Series; nothing else needed) |
 | Deploy a sister to Drakn Sisters and to Drakness | `python tools\workflows\comfy_workflows.py deploy --hero Drakness` (every home workspace gets everything; add `--mode new` to protect work in progress) |
 | Put a temporary copy of a set in another workspace (reels, feeds, a scene next to the art) | `bin\deploy.cmd Drakness -w "Sovereign Territories" --dry-run`, or `bin\deploy.cmd --group drakn-sisters -w "Sovereign Territories" --dry-run` |
-| Keep a workflow for hand-editing | Save it in any workspace `zz_` folder in ComfyUI; any filename is valid |
+| Keep a workflow for hand-editing | Save it under the workspace's `_custom\<Kind>\` (for example `_custom\Curated\`) in ComfyUI; any filename is valid |
 | Keep custom workflows from one workspace (or all active installs without `-w`) | `bin\pull.cmd -w "Drakness" --dry-run`, then without `--dry-run` |
 | Add the staged scenes (held back by default) | `python tools\workflows\comfy_workflows.py deploy --group drakn-sisters --stage scene --include staged` |
 | Put the ST templates in the templates workspace | `bin\deploy.cmd --templates` |
@@ -53,7 +53,7 @@ apply run. STAGE is optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor
 **Deploy reconciles (December 2026).** Within its filters, every deploy also
 moves misplaced workflows to their standard folder and backs up, then removes,
 generated-named workflows that no source defines any more (a renamed or
-removed card). Workspace-root files and custom `zz_`
+removed card). Workspace-root files and custom `_custom` (or legacy `zz_`)
 workflows are never removed. `deploy --all` with no other filter does the
 whole job per workspace: every set it is home for, its stage templates,
 missing custom workflows, and copies of sets it is not home for (clone
@@ -77,7 +77,7 @@ Thirteen hand-frozen Female prompts that earlier renders were made from are
 kept unchanged under `prompts/_reference/sovereign-females/Female/` as
 references to the seeds and images they produced. Generation does not read,
 reserve or clean them. The older Prime workflow built from one of them is the
-curated `zz_Curated_Female_Qwen_Alpha_1_Prime_XPose.json`. A generated Prime is a
+curated `Curated_Female_Qwen_Alpha_1_Prime_XPose.json`. A generated Prime is a
 first-shot workflow, not an automatically selected final; choose a result
 explicitly before using it as a downstream input.
 
@@ -106,7 +106,7 @@ There is no catch-all workspace and no fallback: a set with no home stops the co
 
 | Workspace | Home of | Also accepts, on request |
 | --- | --- | --- |
-| `Drakn Sisters` | the ten sisters (`drakn-sisters`): the whole image pipeline, Alpha to Video; final art is made here; `zz_Shots`, `zz_Curated`, `zz_Test` are mastered here | |
+| `Drakn Sisters` | the ten sisters (`drakn-sisters`): the whole image pipeline, Alpha to Video; final art is made here; `_custom\Shots`, `_custom\Curated` and test items are mastered here | |
 | `Drakness` | Drakness, as a second copy beside Drakn Sisters, kept in sync on purpose (see below) | |
 | `Sovereign Dawn Series` | the Sovereign Dawn cards (`sovereign-dawn`: units, pets, buildings, equipment, tactics, workers) | the Drakn sets |
 | `Sovereign Territories` | the art and brand set (`sovereign-territories`: title, logo, icons, key art, plates) and the `ST?_` stage templates | **any set**: promotional videos for reels and feeds, a scene kept next to the art, media for posts |
@@ -117,7 +117,7 @@ There is no catch-all workspace and no fallback: a set with no home stops the co
 
 Sovereign Test is active. Use `-w "Sovereign Test" --group sovereign-females`
 to verify Female there without changing its home workspace. Avoid `--all`:
-it can remove accepted non-home copies. Preserve `zz_` work.
+it can remove accepted non-home copies. Preserve `_custom` work.
 Until Nizaras is approved,
 use `--group sovereign-test --hero Sarazin` for a targeted deployment:
 an unfiltered refresh or deployment can include Nizaras because the set is
@@ -132,16 +132,17 @@ stages of that class (the class of each stage folder is defined in `data/art/_sc
   copy on request: `deploy --group G -w "Workspace"` (or `bin\deploy.cmd HERO -w "Workspace"`). A workspace that is neither home for nor accepts a set is refused, so a set can never land in the wrong place.
   The copy is temporary: when you are done, `deploy --all -w "Workspace"` removes it. Nothing is ever published automatically.
 - **Duplicates in Drakness and Drakn Sisters are intentional.** While we work on one sister, a deploy puts her in both workspaces (the `Drakness` rule has a `heroes` filter), so we can
-  work through issues with `zz_Shots`, `zz_Curated` or test items in her own workspace without polluting Drakn Sisters. Any other sister can get a temporary workspace the same way
+  work through issues with `_custom\Shots`, `_custom\Curated` or test items in her own workspace without polluting Drakn Sisters. Any other sister can get a temporary workspace the same way
   (add a `homes` rule with `heroes`, create the install, set it `active`) and be discarded afterwards. Deploy never treats these as duplicates to remove.
 - **Only active workspaces with an install are written to.** A workspace whose status is `planned`, or whose install folder does not exist, is skipped with a message by deploy, pull
   and the input reset. Create the install, then set its `status` to `active`.
-- **Customs are mastered in the workspace.** Anything inside any `zz_`
-  folder (including nested/lowercase folders) is never replaced, moved or
-  removed by `deploy`, even with `--mode overwrite`, or the input reset.
-  Pull mirrors it without filename changes; no hero or name prefix is required.
+- **Customs are mastered in the workspace.** Anything inside `_custom`
+  (and, until retired, any legacy `zz_` folder) is never replaced, moved or
+  removed by `deploy`, even with `--mode overwrite`, or the input reset;
+  only `--prune-customs` retires legacy folders and orphans by moving them.
+  Pull mirrors `_custom` without filename changes; no hero or name prefix is required.
 - **`deploy --all -w WORKSPACE`** removes the generated workflows that workspace is not home for (a clone's leftovers, or copies you published and are finished with), but only when their home workspace holds an
-  identical copy and the repo has the master; moved workflows go to the configured backup storage root and the empty folders are pruned afterwards (never a top-level `zz_` folder, never a folder with any file in it).
+  identical copy and the repo has the master; moved workflows go to the configured backup storage root and the empty folders are pruned afterwards (never a `_` or legacy `zz_` folder, never a folder with any file in it).
   Preview first. `status` shows `published` (a temporary copy of a set whose home is elsewhere) and `unrouted` (the workspace is neither home for it nor accepts it) next to the usual counts.
 
 All workspaces that share an output project folder (see Where files live) write there, and the `SaveImage` prefix (`<set>/<Hero>/<phase>/...`) sorts renders into hero folders whichever workspace ran them.
@@ -160,7 +161,7 @@ way.
 `_static` is generated: `pull` never mirrors it and the root index ignores it.
 `deploy --all -w` converts only the sets the workspace is home for; deploy an
 accepted set with `--group` as well (Sovereign Test: `--group
-sovereign-females`). Keep hand-made work in `zz_` folders as usual. Install or
+sovereign-females`). Keep hand-made work in `_custom` as usual. Install or
 update the node before applying a deploy to a `v2` workspace (deploy stops
 otherwise):
 
@@ -266,8 +267,8 @@ unchanged until deliberately replaced.
 The card folders, the prompts and the ComfyUI output all use these phase folders (`art_layout.phase_path` maps a stage and family to its phase, `parse_dirs` goes back). The SaveImage prefix keeps the prompt's existing folder and workflow name; when a folder contains multiple workflows, one base keeps the folder (the workflow with no words after the siblings' shared start, or else the one named after the folder) and every other workflow gets a flat subsection of all its remaining words (`Variant-3G`, `Ball-Gown`), so each render folder holds one workflow. Numeric `nQ...` aliases are normalized by pattern rather than per-alias lookup. The subsection affects only the output path, not prompt or workflow filenames or workspace placement; new directory components and suffix aliases do not require a generator lookup-table update.
 ComfyUI shows these as folders.
 Deploy moves misplaced generated files into them and removes folders it
-empties. Custom `zz_` paths stay exactly where the operator saved them;
-restore uses that same workspace-relative path. Staged scenes
+empties. Custom `_custom` paths stay exactly where the operator saved them;
+restore uses that same `_custom`-relative path. Staged scenes
 (`Scene_Staged_*`) are built and kept in the repo but only added to a
 workspace with `deploy --include staged`.
 
@@ -337,7 +338,7 @@ python tools/workflows/comfy_workflows.py inputs reset --hero Drakness --apply  
 ```
 
 During a session you can point a workflow at any other image. To keep a
-workflow-specific choice, save the workflow under `zz_Shots/`.
+workflow-specific choice, save the workflow under `_custom\Shots\`.
 
 **Choosing the original photo.** Update the photo library's `photos` entry
 with `inputs set`; later-stage selections are not stored as role mappings:
@@ -384,7 +385,7 @@ python tools/workflows/comfy_workflows.py inputs reset --hero Draknara --dry-run
 ```
 
 `inputs set` changes only the photo (plus an optional alternate `--flow`);
-with `--dry-run` it prints and writes nothing. Workflows in `zz_Shots/` are
+with `--dry-run` it prints and writes nothing. Workflows in `_custom` are
 never reset.
 
 `bin\sync-inputs.cmd` (preview; `--apply` copies) puts every real image referenced by a deployed workflow into that workspace's input folder when it is missing. It changes no workflow or setting, so an operator-selected image stays selected. Synthetic placeholder names are reported as "not chosen yet", not as missing images.
@@ -392,7 +393,7 @@ Run it after `make --create` and `deploy` when ComfyUI says an image is missing;
 
 ### Seeds
 
-Every generated workflow draws a new seed on each run (`control_after_generate` = randomize), in the Qwen, FireRed, Flux and MiniMax templates alike. `make` sets randomize on every generated workflow it builds or refreshes, and `deploy` does the same on the workspace copies (the seed value, prompt and input stay). Custom workflows in any `zz_` folder keep their seeds and settings, including folders with retired lifecycle names. `tools/workflows/test_comfy_workflows.py` fails if a template ships with a fixed seed.
+Every generated workflow draws a new seed on each run (`control_after_generate` = randomize), in the Qwen, FireRed, Flux and MiniMax templates alike. `make` sets randomize on every generated workflow it builds or refreshes, and `deploy` does the same on the workspace copies (the seed value, prompt and input stay). Custom workflows in `_custom` keep their seeds and settings. `tools/workflows/test_comfy_workflows.py` fails if a template ships with a fixed seed.
 
 ### Image size (templates)
 
@@ -407,28 +408,37 @@ template's default (`data/art/_templates/**/*.txt`); a card's optional `"denoise
 `denoise.default` (0.9). Prime cards override to `~1.0` (a full generation from the original photo); everything after Prime defaults to 0.9 unless its template says
 otherwise. To change a whole stage, edit the template's one line; to change one workflow family, set the card's `denoise`. Then regenerate the prompts and run `make`
 and `deploy` (for example `bin\refresh.cmd` then `bin\deploy.cmd`): both set the generated value on existing workflows and workspace copies, leaving their prompt
-inputs, seeds and chosen images alone. A value tuned in ComfyUI on a generated workflow is overwritten on the next refresh; keep hand-tuned work in a `zz_` custom
+inputs, seeds and chosen images alone. A value tuned in ComfyUI on a generated workflow is overwritten on the next refresh; keep hand-tuned work in a `_custom`
 workflow, which deployment never touches. Since Dec 2026 this replaces the create-only default, the `golden` rule and the `{{DENOISE_HINT}}` table.
 The tuning rules are in [docs/art/comfyui-art-pipeline.md](../docs/art/comfyui-art-pipeline.md#denoise-is-the-key-lever).
 
-### Custom workflows (every zz_ folder)
+### Custom workflows (_custom)
 
-Save hand-tuned workflows under any workspace folder whose name starts with
-`zz_`, case-insensitively. Nested paths such as `Hero/Studio/zz_shots/test.json`
-work too; the filename does not need a hero, tag or generated-name pattern.
-Root-level loose workflows are personal scratch, not pull candidates.
-`zz_Shots`, `zz_Curated`, `zz_Test`, `zz_Snaps`, `zz_Candidates` and `zz_Final`
-are all the same custom class now; the retired finals lifecycle stays retired.
+Save hand-tuned workflows under the workspace's `_custom\<Kind>\` folder,
+where Kind groups them (`Curated`, `Shots`, `Snaps` or any other name), and
+nest freely below it. The filename does not need a hero, tag or
+generated-name pattern; curated files keep a `Curated_` prefix so their
+basenames never clash with generated workflows. Root-level loose workflows
+are personal scratch, not pull candidates.
+
+Older `zz_` folders are legacy. They are never treated as generated, deployed
+or pulled; `status` lists them as `legacy-zz`, `pull` skips a workspace that
+still has one, and `deploy --all -w "Workspace" --prune-customs` moves them,
+plus any `_custom` file the repo mirror no longer has, to
+`.sovereign\retired\custom-<stamp>\` in that workspace (moved, never
+deleted). The repo mirror is the master: prune it in Git, deploy with
+`--prune-customs`, then pull. On another machine, deploy before the first
+pull, otherwise there is nothing in `_custom` to mirror.
 
 `bin\pull.cmd` mirrors all installed active workspaces; add `-w "Workspace"`
-or `--match TEXT` to narrow by workspace-relative path. Preview with
+or `--match TEXT` to narrow by `_custom`-relative path. Preview with
 `--dry-run` first. Each copy goes to
-`workflows/_custom/<Workspace>/<unchanged workspace-relative path>`. Different
+`workflows/_custom/<Workspace>/<unchanged _custom-relative path>`. Different
 workspaces may keep different graphs under the same name without conflicts.
 No hero mappings or filename prefixes are added.
 
 Pull changes only Save output directories to
-`_custom/<Workspace>/<workspace-relative parent>/<existing filename part>`,
+`_custom/<Workspace>/<_custom-relative parent>/<existing filename part>`,
 including supported Save nodes inside subgraphs. It keeps filenames, input
 images, seeds and all other graph settings. Before changing a workspace copy,
 it makes a verified workspace-local backup with a receipt; it never falls
@@ -441,16 +451,16 @@ mirror. `status` reports `custom`, `custom-new`, `custom-changed` and
 `custom-repo-only` for the whole workspace, alongside generated counts.
 
 `deploy --all -w "Workspace"` restores missing custom files to the same
-workspace-relative path. Differing workspace copies always win, even with
+`_custom`-relative path. Differing workspace copies always win, even with
 generated overwrite mode; pull them to save their edits. Custom files never
 route to a different home/accepting workspace. For customs without generated
-updates, use `deploy --include custom -w "Workspace" --match zz_`.
+updates, use `deploy --include custom -w "Workspace"`.
 
 The old `_curated`, `_test` and `_shots` repository stores are retired after
 the selected migration verifies coverage. Unmatched old versions are retained
 byte-for-byte in `_custom/_archive/legacy-stores/`, not deployed automatically.
 Generated workflows are never pulled back as masters; turn a hand edit into
-a custom workflow by saving it in a `zz_` folder, or fix its source/template.
+a custom workflow by saving it under `_custom`, or fix its source/template.
 
 ### Video (MiniMax)
 
@@ -486,8 +496,8 @@ python tools/workflows/comfy_workflows.py deploy --all -w "Sovereign Territories
 ## The loop
 
 1. `bin\refresh.cmd [HERO|GROUP] [--stage S] [--engine E]` regenerates changed prompts, creates or refreshes repo workflows and deploys them to selected active homes. With no target it refreshes every source and active home (about 9 minutes when little changed). It re-checks only the workspace/engine scopes its deploy changed. When you know what you edited, a target, `--stage` or `--engine` narrows every phase and is much faster, for example `bin\refresh.cmd Drakness --stage alpha` (about 1.5 minutes).
-2. Run and refine there. Change the input image, seed or prompts as needed. Save a render-specific tuning under `zz_Shots/` or a hand-written one under `zz_Curated/`; both are guarded.
-3. `bin\pull.cmd -w "Workspace"` mirrors all its custom `zz_` paths without renaming them. Fix the art JSON, regenerate and redeploy: generated workflows follow
+2. Run and refine there. Change the input image, seed or prompts as needed. Save a render-specific tuning under `_custom\Shots\` or a hand-written one under `_custom\Curated\`; both are guarded.
+3. `bin\pull.cmd -w "Workspace"` mirrors its `_custom` folder without renaming anything. Fix the art JSON, regenerate and redeploy: generated workflows follow
    the new prompts, and the hand-made ones stay as they are.
 4. Need the set somewhere else for a while (reels, feeds, a scene next to the art)? `publish HERO "Workspace"` puts a copy there if that workspace accepts it; `deploy.cmd --all -w "Workspace"` removes it when you are done.
 
@@ -504,18 +514,18 @@ bin\refresh.cmd --group drakn-sisters       selected set, all engines
 bin\deploy.cmd HERO [STAGE]              deploy to the hero's home workspace(s)
 bin\deploy.cmd HERO [STAGE] -w "Workspace"  a temporary copy in a workspace that accepts the set
 bin\deploy.cmd --all -w "Workspace"       home sets, templates, missing customs; generated leftovers removed
-bin\pull.cmd [-w "Workspace"]            mirror custom zz_ paths; --dry-run previews
+bin\pull.cmd [-w "Workspace"]            mirror the _custom folder; --dry-run previews
 bin\status.cmd [--check] [--backup RUN --workspace "Workspace"] | inputs.cmd
 bin\prompts.cmd [--group G] [--slug H] [--stage S] [--dry-run] | validate.cmd | check.cmd | audit.cmd | extract-literals.cmd
 ```
 
-Add `--dry-run` to preview. The tool behind the lower-level workflow commands is `tools/workflows/comfy_workflows.py`; its tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the `accepts` rule and the `zz_` guards.
+Add `--dry-run` to preview. The tool behind the lower-level workflow commands is `tools/workflows/comfy_workflows.py`; its tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the `accepts` rule and the custom guards.
 
 ## Rules worth knowing
 
 - **Deploy needs a filter** (hero, group, stage or match), or `--all`. A set with no home workspace stops the command, and a workspace given with `-w` must be home for the set or accept it.
 - **Deploy keeps your tuning.** An existing workflow only gets its positive prompt, negative prompt and filename prefix
-  updated; input image, seed and toggles stay. `--overwrite` replaces the whole file. Hand-made `zz_` items are never touched either way.
+  updated; input image, seed and toggles stay. `--overwrite` replaces the whole file. Hand-made `_custom` items are never touched either way.
 - **Workspace backups:** deploy updates and removals use
   `storageRoots.backup` beneath the configured Production photo-library root
   (currently `_backup`), with receipts, unless deploy explicitly selects
@@ -544,7 +554,7 @@ Add `--dry-run` to preview. The tool behind the lower-level workflow commands is
   them (`templates` and `engines` in `workspaces.json`), so tune one there, `pull --only templates` it back, and every new workflow follows.
   A hand-arranged `_V2` template keeps its node positions, sizes and group boxes when `v2_workflows.py templates` rebuilds it.
 - **`X_*` files are never mirrored** (`exclude` in `workspaces.json`, plus `.gitignore`).
-- `pull -w <Workspace>` mirrors all custom `zz_` paths, Drakness included;
+- `pull -w <Workspace>` mirrors its `_custom` folder, Drakness included;
   no workspace has a special pull opt-out or hero-name rule.
 - **A new install is a clone, so clean it:** cloning a workspace copies everything it holds. Add its `homes` rule, set it `active`, then `deploy --all -w "<Workspace>"` (preview with `--dry-run` first).
 - **Studio backdrop is light grey (Oct 26, 2026).** Generated prompts take it from `backgrounds/studio/grey-even`. Hand-made items

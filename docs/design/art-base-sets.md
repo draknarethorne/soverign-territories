@@ -1702,8 +1702,8 @@ standard-node "back door" until the user retires it.
   also keeps a standard-node copy of every generated root workflow under
   `_static\`, at the same relative path. The leading underscore keeps it out
   of the by-name workspace index, so V2 and static twins never collide,
-  and `pull` (which takes only `zz_` folders) never copies it into the
-  repository. It is not a `zz_` folder because deploy must manage it: it is
+  and `pull` (which takes only `_custom`) never copies it into the
+  repository. It is kept apart from `_custom` because deploy must manage it: it is
   created, patched, moved and removed (with backups) as the root changes.
   When the back door is first created, each copy is taken from the root
   workflow before conversion, so input selections carry over.
@@ -1723,6 +1723,17 @@ standard-node "back door" until the user retires it.
   experiment) is retired in every workspace with its `workflows\_custom`
   mirror; the other `zz_` folders are reviewed with the user one at a time
   (plan BS8c7).
+- **Workspace layout (December 2026).** Generated workflows sit at the
+  workspace root by set; deploy keeps the stage templates in `_templates\`
+  and the standard twins in `_static\`. Hand-made workflows live in
+  `_custom\<Kind>\` (`Curated`, `Shots`, `Snaps`, or any kind the operator
+  chooses), mirrored to `workflows\_custom\<Workspace>\<Kind>\`; the repo
+  mirror is the master the operator prunes. Old `zz_` folders are legacy:
+  never treated as generated, never deployed or pulled, and pull refuses a
+  workspace that still has one. `deploy --all --prune-customs` moves them,
+  and any `_custom` file the mirror no longer has, to
+  `.sovereign\retired\custom-<stamp>\` (moved, never deleted), so the order
+  on each machine is deploy with `--prune-customs`, then pull.
 
 A first draft of that identity record (`st_identity`) and the order of
 work after Phase 1 went to Harbor on December 14 as a working alignment

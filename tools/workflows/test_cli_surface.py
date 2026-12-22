@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for the command-line surface of comfy_workflows.py: every command that changes files previews unless --apply, the readable options (--include, --mode, --only, inputs actions) map onto what the commands read, the old switches are gone
-and all zz_ stores share one custom lifecycle. Run: python tools/workflows/test_cli_surface.py"""
+and all customs share one _custom lifecycle. Run: python tools/workflows/test_cli_surface.py"""
 import contextlib
 import io
 import os
@@ -116,7 +116,7 @@ class PreviewByDefaultTests(unittest.TestCase):
     def test_pull_and_deploy_preview_unless_apply(self):
         with World() as w:
             w.master("Alice_Qwen_Alpha_1_Prime.json", PRIME)
-            w.put("A-Home", "zz_Shots/Alice_Qwen_Alpha_2_Bare_Skin.json", {"nodes": [], "id": "shot"})
+            w.put("A-Home", "_custom/Shots/Alice_Qwen_Alpha_2_Bare_Skin.json", {"nodes": [], "id": "shot"})
             out, _ = w.run("pull", "-w", "A-Home", "--preview")
             self.assertFalse((w.repo / "_custom").exists(), "a preview writes nothing")
             self.assertFalse(cw.workspace_backup_root(w.cfg, "A-Home").exists())
@@ -179,17 +179,17 @@ class SimplerOptionsTests(unittest.TestCase):
         cw.normalise(a)
         self.assertFalse(a.templates)
 
-    def test_all_zz_folders_are_custom_even_with_old_lifecycle_names(self):
+    def test_legacy_zz_folders_are_never_generated_and_block_pull_until_retired(self):
         with World() as w:
             w.master("Alice_Qwen_Alpha_1_Prime.json", PRIME)
             w.put("A-Home", "zz_Shots/Alice/1_Alpha/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "shot"})
             w.put("A-Home", "zz_Candidates/set-a/Alice/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "candidate"})
-            w.put("A-Home", "zz_Final/set-a/Alice/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "final"})
+            w.put("A-Home", "_custom/Final/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "final"})
             self.assertEqual(cw.install_files(w.cfg, "A-Home"), {})
-            out, _ = w.run("pull", "-w", "A-Home", "--dry-run")
-            self.assertIn("zz_Shots/Alice/1_Alpha/Alice_Qwen_Alpha_1_Prime.json", out)
-            self.assertIn("zz_Candidates", out)
-            self.assertIn("zz_Final", out)
+            out, _ = w.run("pull", "-w", "A-Home", "--apply")
+            self.assertIn("SKIP, 2 legacy zz_ folder(s)", out)
+            self.assertIn("--prune-customs", out)
+            self.assertFalse((w.repo / "_custom").exists())
 
     def test_pull_force_cannot_replace_generated_repository_files(self):
         with World() as w:
