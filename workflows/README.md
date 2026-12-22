@@ -26,7 +26,7 @@ its later workflow and workspace phases. Use `prompts.cmd --dry-run` for a
 no-write prompt preview, then preview `make` and `deploy` separately.
 
 The options were simplified at the same time and the old switches are gone:
-`deploy --include custom,staged` and `--mode new|existing|overwrite` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors the workspace's `_custom` folder (and refuses while legacy `zz_` folders remain; `deploy --all --prune-customs` retires them first). Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
+`deploy --include custom,staged` and `--mode new|existing|overwrite|rebuild` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors the workspace's `_custom` folder (and refuses while legacy `zz_` folders remain; `deploy --all --prune-customs` retires them first). Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
 
 Run the scripts from a terminal or double-click `bin\menu.cmd`
 (`bin\help.cmd` lists everything). `refresh.cmd` applies by default;
@@ -194,16 +194,28 @@ reference and its design history. `inputs reset`, `inputs photos` and
 
 The filename-naming templates are available for manual work and need the
 filename-naming node (see above); the generator does not select them.
-[ST2_Qwen_Edit_V2.json](_templates/ST2_Qwen_Edit_V2.json) is hand-arranged and
-sets where V2 conversions place their nodes. The other `_V2` templates (ST1 A
-Pose, ST3 FireRed, ST4 Qwen Polish, ST6 Match and Reel) are built from their
-standard masters; rebuild them after changing a master (a test fails until
-you do):
+[ST2_Qwen_Edit_V2.json](_templates/ST2_Qwen_Edit_V2.json) is hand-arranged.
+The other `_V2` templates (ST1 A Pose, ST3 FireRed, ST4 Qwen Polish, ST6
+Match and Reel) are built from their standard masters but keep their own
+hand arrangement. Each `_V2` template is the layout for its engine: the
+templates command copies its node positions, sizes, group boxes and canvas
+view onto its standard master, and a V2 conversion of a workflow built from
+that master takes the whole arrangement (a workflow matching no master falls
+back to ST2's placement of the added nodes). Rebuild them after changing a
+master or rearranging a `_V2` template (a test fails until you do):
 
 ```text
 python tools\workflows\v2_workflows.py templates           # preview
 python tools\workflows\v2_workflows.py templates --apply   # write
 ```
+
+A new layout reaches existing workflows only through a rebuild:
+`make --rebuild` rebuilds every generated repo workflow from its master
+(keeping each input image and workflow id), and `deploy --mode rebuild`
+replaces the workspace copies and stage templates, keeping only the
+workspace's input image. Hand-made `_custom` workflows are never changed.
+Every stage template has its own workflow `id`, so ComfyUI never treats two
+templates as one workflow.
 
 Fill in the prefix node's `group`, `stage` and `label` when you use one.
 Explicit stage-template deployment can include them because their
@@ -545,7 +557,8 @@ tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the
 
 - **Deploy needs a filter** (hero, group, stage or match), or `--all`. A set with no home workspace stops the command, and a workspace given with `-w` must be home for the set or accept it.
 - **Deploy keeps your tuning.** An existing workflow only gets its positive prompt, negative prompt and filename prefix
-  updated; input image, seed and toggles stay. `--overwrite` replaces the whole file. Hand-made `_custom` items are never touched either way.
+  updated; input image, seed and toggles stay. `--mode overwrite` replaces the whole file; `--mode rebuild` replaces it too
+  (with the stage templates) but keeps the workspace's input image. Hand-made `_custom` items are never touched either way.
 - **Workspace backups:** deploy updates and removals use
   `storageRoots.backup` beneath the configured Production photo-library root
   (currently `_backup`), with receipts, unless deploy explicitly selects

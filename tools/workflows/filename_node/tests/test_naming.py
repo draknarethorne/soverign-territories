@@ -1,5 +1,6 @@
 """Run from the repository root; ComfyUI and model dependencies are not required."""
 
+import collections
 from contextlib import redirect_stdout
 import importlib.util
 import io
@@ -481,6 +482,11 @@ class ConvertTests(unittest.TestCase):
             master = json.loads((convert.TEMPLATES / f"{name}.json").read_text(encoding="utf-8"))
             self.assertNotEqual(workflow["id"], master["id"])
 
+    def test_every_stage_template_has_its_own_workflow_id(self):
+        ids = collections.Counter(json.loads(path.read_text(encoding="utf-8")).get("id")
+                                  for path in convert.TEMPLATES.glob("ST*.json"))
+        self.assertEqual([i for i, n in ids.items() if n > 1], [], "ComfyUI treats workflows with one id as one workflow")
+
     def test_template_rebuild_keeps_hand_arrangement(self):
         name = convert.V2_TEMPLATES[0]
         with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
@@ -497,10 +503,24 @@ class ConvertTests(unittest.TestCase):
             next(n for n in master["nodes"] if n["id"] == loader["id"])["title"] = "Master change"
             (folder / f"{name}.json").write_text(json.dumps(master), encoding="utf-8")
             with redirect_stdout(io.StringIO()):
-                self.assertEqual(convert.build_templates(apply=True, folder=folder), [f"{name}_V2.json"])
+                self.assertEqual(convert.build_templates(apply=True, folder=folder), [f"{name}.json", f"{name}_V2.json"])
             rebuilt = json.loads((folder / f"{name}_V2.json").read_text(encoding="utf-8"))
             node = next(n for n in rebuilt["nodes"] if n["id"] == loader["id"])
             self.assertEqual((node["title"], node["pos"], node["size"]), ("Master change", [-1234, 567], [321, 654]))
+            synced = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+            node = next(n for n in synced["nodes"] if n["id"] == loader["id"])
+            self.assertEqual((node["pos"], node["size"]), ([-1234, 567], [321, 654]), "the master takes its twin's layout")
+
+    def test_a_generated_workflow_takes_its_own_engines_arranged_layout(self):
+        twin = json.loads((convert.TEMPLATES / "ST3_FireRed_Final_V2.json").read_text(encoding="utf-8"))
+        workflow = json.loads((convert.TEMPLATES / "ST3_FireRed_Final.json").read_text(encoding="utf-8"))
+        for node in workflow["nodes"]:
+            node["pos"] = [0, 0]
+        converted, _, _ = convert.convert(workflow, hero="", arranged=convert.arrangements())
+        want = {node["type"]: node["pos"] for node in twin["nodes"]}
+        self.assertEqual({node["type"]: node["pos"] for node in converted["nodes"]}, want)
+        self.assertEqual(converted["extra"]["ds"], twin["extra"]["ds"])
+
     def test_ineligible_graphs_are_skipped(self):
         workflow = self.static()
         workflow["nodes"].append(dict(next(n for n in workflow["nodes"] if n["type"] == "LoadImage"), id=9999))
