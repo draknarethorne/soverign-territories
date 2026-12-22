@@ -1278,10 +1278,15 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
     - [ ] BS8c5 Sovereign Test pilot: preview, apply, verify, retire
       `zz_V2`; then the user tests in ComfyUI. Applied Dec 21
       (`deploy --all`): 2,130 converted, 379 new, 113 removed, 2,510
-      `_static` twins; a direct count shows 2,509 V2 root workflows. Still
-      standard: the 1,978 kept `Female/*` copies held by Sovereign Females
-      and 14 stage templates or workflows that cannot convert. `zz_V2`
+      `_static` twins for Sarazin and Nizaras (`--all` deploys home sets
+      only; it left the 1,978 accepted `Female/*` copies standard). `zz_V2`
       (4,146 files) was moved to `.sovereign\retired\zz_V2-20261221`.
+      Female (accepted set) then deployed with `--group sovereign-females
+      --include staged`: 1,978 converted, 428 new, 2,406 more `_static`
+      twins; `zz_Workflows` (218 files) moved to
+      `.sovereign\retired\zz_Workflows-20261221`. The workspace now has
+      4,840 V2 workflows; still standard are the 74 Female `7_Video`
+      workflows (BS8c8), 3 Polish Detail workflows and the stage templates.
       Remaining: the user's ComfyUI test. Default (user, Dec 21): the
       Custom text starts as "Category and character folders"
       (`{group}/{category}/{character}/{stage}/{name}_{label}_{id}`); the
@@ -1296,8 +1301,11 @@ Phase 1 only carries the groundwork constraints (BS1e, BS1d entry).
     - [ ] BS8c6 Later, one workspace at a time, then the user's sunset of
       `_static`.
     - [ ] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the
-      original experiment) in every workspace, its `workflows\_custom`
-      mirror and related backups. Then review every other `zz_` folder with
+      original experiment) in each workspace as part of its V2 conversion:
+      Sovereign Test now, Sovereign Females (with its `workflows\_custom`
+      mirror) and Sovereign Males at their turn, plus related backups.
+      Retired folders move to the install's `.sovereign\retired\`. Then
+      review every other `zz_` folder with
       the user one at a time, `zz_Candidates` included (outputs can now be
       loaded directly), keeping only the historical items the user still
       needs.
