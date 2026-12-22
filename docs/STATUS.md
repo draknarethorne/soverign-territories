@@ -12,8 +12,16 @@ Beacon. The [likeness delivery plan](plans/_archive/completed/2026-12-02-likenes
 is closed for fresh rebase and archived; remaining work is in the
 [likeness open topics](plans/2026-12-11-likeness-open-topics.md). Daily
 intake (IU19) belongs on a later branch;
-performance and GUI follow-ups remain held. No Production cutover or
-workspace deployment is implied.
+performance and GUI follow-ups remain held.
+
+**Dec 22 Universes are the library:** workspaces reference Universe
+libraries directly; nothing is copied to the old Production root, now
+renamed `B:\Sovereign Territories Archive` and unused (IU23 superseded).
+Daily intake will clone the current Universe and run intake into the clone
+from `B:\Sovereign Territories Intake`. Branch final acceptance is running
+Beacon's updated handoff (workspace alignment) and the `tmp` cleanup; the
+[priority-reset spine](plans/2026-11-05-priority-reset.md#dec-22-universes-are-the-library)
+is retired after that.
 
 **Dec 14 Workflow V2 direction:** the generator will later emit both
 static workflows and runtime-choice "V2" workflows from the same art data,

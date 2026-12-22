@@ -10,6 +10,12 @@ instructions; do not reintroduce the retired concepts listed there.
 
 **Library queue:** paused after fresh-rebase closeout. No successor task is selected.
 
+**Retirement trigger (Dec 22):** archive this spine after the branch's final
+acceptance: Harbor runs Beacon's updated handoff, the workspaces are
+aligned, and `tmp` is cleaned up following Beacon's local-storage example.
+At that point RA2j moves to IU19, PR4 moves to the art open topics, RA2o
+closes, and the planning agreement names the library stream's next owner.
+
 **Dec 2 precedence for this entire spine:** The
 [processing contract](../art/likeness-processing-contract.md#latest-precedence-and-ownership)
 owns selected likeness rules, the [design](../design/likeness-processing.md)
@@ -1393,7 +1399,12 @@ unresolved human identity acceptance remains open.
   policy, permission and recovery guards (cast C3). From the archived layout
   and review-actions plans: whole-identity promote and demote (layout LY18)
   and the identity-transfer part of the action categories (actions A1).
-- [ ] **P1 either** IU23 Deciding and enabling the from-scratch library
+- **[superseded 2026-12-22 by user decision: Universe libraries are referenced
+  directly; nothing is copied to the old Production root, renamed locally to
+  `B:\Sovereign Territories Archive` and no longer used. Remaining items moved
+  to [IU19](2026-12-11-likeness-open-topics.md#intake) and
+  [LT11](2026-12-11-likeness-open-topics.md#gallery-and-review); see
+  [Dec 22](#dec-22-universes-are-the-library).]** **P1 either** IU23 Deciding and enabling the from-scratch library
   rebuild at its new root: confirm the root and categories, guard a run at
   an empty new root or promote a Universe, using L3's measured time.
   **Holding Dec 21:** outside the accepted fresh-rebase scope. Production
@@ -4189,5 +4200,30 @@ Source: Harbor conversation, Dec 21. The question, then the form answers.
 So what does that means to the docs/plans and what can we _archive and what needs to be pulled to open-topics or another docs/plans and more importantly is all our documentation updated in terms of our likeness processing now and where we are at and that daily intake is yet to come
 
 archive_delivery=archive_now, spine_tasks=close, c7_acceptance=close, update_docs=true
+````
+<!-- markdownlint-enable MD013 -->
+
+## Dec 22 Universes are the library
+
+The user decided that Universe libraries are referenced directly in their
+Universe location; nothing is copied to the old Production root, which is
+renamed locally to `B:\Sovereign Territories Archive` and no longer used.
+Beacon's workspaces already use the Universe directory names. IU23 is
+superseded: its remaining items moved to IU19 and LT11, and the Dec 21
+"official library rebuild" wording in this plan is historical. Daily intake
+(IU19) will clone the current Universe and run intake into the clone from
+`B:\Sovereign Territories Intake`; the details are settled when IU19 is
+selected. Final acceptance of this branch means running Beacon's updated
+handoff so all workspaces are aligned and cleaning up `tmp` per his
+local-storage example; this spine is then retired (see the retirement
+trigger at the top).
+
+### Dec 22 Universe library decision: original user words
+
+Source: Harbor conversation, Dec 22.
+
+<!-- markdownlint-disable MD013 -->
+````text
+For IU23 - I've actually made a decision that we'll be referencing the universe libraries directly and not copying them to the older production location - I've actually renamed that locally to B:\Sovereign Territories Archive and we will no longer use that.  Beacon has got things setup to use the directory names in the universe location and I think that's going to be our best approach moving forward anyway - not copying and duplicating something.  So when we get to the daily intake - it'll operate within the universes and we'll sort out just how it works - and I feel like what we'll need to do is clone a universe and then run intake into that clone using the same "B:\Sovereign Territories Intake" location where I'll drop in a daily intake and it'll essentially look like a full rebase - but will start with the current universe and then run the intake into it.  Beacon is about ready to get the updated hand-off and final acceptance for this branch will mean you can run what he explains in the updated hand-off and our workspaces will all get aligned and we'll also take time to cleanup tmp and follow his example that coming of where to keep things locally.  That's all coming.  At that point - I would like to retire the priority-reset spine.
 ````
 <!-- markdownlint-enable MD013 -->

@@ -4,8 +4,9 @@
 scenarios and the selected trusted-protection trigger. This is the target that guides
 the work. **Dec 21:** the trusted fresh-build path is implemented and was
 approved on `sovfem-1209-l3-20261219-01`; daily intake (IU19), the
-untrusted-photo flow (LT1), clone-based rebase and the first official
-library root (IU23) are not yet done. The
+untrusted-photo flow (LT1) and clone-based rebase are not yet done.
+**Dec 22:** Universes are the library, referenced directly by workspaces;
+nothing is copied to the old Production root (IU23 superseded). The
 [current state](likeness-processing.md#where-likeness-work-stands-dec-21)
 describes what runs today and is
 updated as each increment lands. The
@@ -33,16 +34,14 @@ infrastructure, not additional matching engines.
 
 | Scenario | Starting state | Result and lifecycle |
 | --- | --- | --- |
-| Fresh library build | No clone; build a new Universe from selected trusted named folders | The current fresh Universe build is intended to become the first official Production library from the new process after acceptance. The legacy/current Production library is not its source or a compatibility requirement. Fresh-build `x_` handling forms new cast identities; implemented in L3 and accepted Dec 21 (see [cast identities](likeness-processing.md#cast-identities)). |
+| Fresh library build | No clone; build a new Universe from selected trusted named folders | The accepted fresh Universe is the library in place (Dec 22); it is not copied to a Production root. The legacy Production library is not its source or a compatibility requirement. Fresh-build `x_` handling forms new cast identities; implemented in L3 and accepted Dec 21 (see [cast identities](likeness-processing.md#cast-identities)). |
 | Existing-library rebase | Copy a verified existing library, including its current Sisters/Angels identities and state, to a separate candidate root; add only selected new inputs | Processing leaves the source library unchanged. After acceptance, the candidate may replace the source, remain an independent library, or be discarded as a test. How incoming `x_` markers apply to already-existing cast identities: a marker on an already-cast character stops the run, and slot changes go through `likeness transfer`; clone-based rebase itself is not implemented. Acceptance, promotion, retention and discard are distinct lifecycle actions, not part of rebase processing. |
-| Daily `Various` intake | Existing target library plus selected arrivals | Update the target incrementally; this is not a whole-library rebase or a clone. |
+| Daily intake | Clone of the current Universe plus the day's photos from `B:\Sovereign Territories Intake` | **Dec 22 direction:** intake runs into a clone, so it looks like a full rebase that starts from the current Universe. Whether existing members are rescored, and how an accepted clone replaces the referenced Universe, are open under [IU19](../plans/2026-12-11-likeness-open-topics.md#intake). |
 
-The user intends to abandon/discard the legacy/current Production library once
-the new-process library is accepted. This direction does not authorize a
-physical change to that library. The exact root and how the first accepted
-Universe becomes the official library remain open under IU23. A general
-clone-to-candidate rebase and its explicit outcome actions are future
-capabilities, not current implementation.
+The user has abandoned the legacy Production library: it is renamed
+`B:\Sovereign Territories Archive` and no longer used (Dec 22). Universes
+are referenced directly. A general clone-to-candidate rebase and its explicit
+outcome actions are future capabilities, not current implementation.
 
 ```text
 intake inputs --+

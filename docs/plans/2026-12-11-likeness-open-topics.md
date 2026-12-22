@@ -111,6 +111,17 @@ to close these items.
   build, placement, moves, affected refresh, audit, publication and
   receipts. Preserve [current processing safeguards](../art/likeness-processing-contract.md#latest-precedence-and-ownership).
   No new loose-photo policy, intake apply or Production change is implied.
+  **Dec 22 direction (user):** daily intake runs within the Universes.
+  Clone the current Universe, then run intake into the clone from
+  `B:\Sovereign Territories Intake`, where the user drops the day's photos;
+  it looks like a full rebase that starts from the current Universe. Details
+  are to be worked out when selected. Open questions: whether intake into the
+  clone rescores existing members (the contract's Dec 2 rule says daily
+  intake does not sweep them), how an accepted clone replaces the Universe
+  that workspaces reference, and backup/restore for a live Universe.
+  **Moved Dec 22 from superseded IU23:** revisit and version the fixed
+  `females-v1` centering reference (Dec 9); retire `Various` naming in
+  favour of `Intake` and decide its lowest-category role (Dec 11).
 - [ ] **P3 either** LT8 Before a run with competing same-ID incoming files,
   choose the file with the newest modification time, per the user's earlier
   decision. Parked Dec 16 from the archived cast-seeded rebase plan (C10).
@@ -156,7 +167,8 @@ These are not rebase closeout or daily-intake entry gates.
   and C20): reconcile `--fresh-source-release`, `--trusted-named-intake`,
   `--reconsider-holds` and `--release-named-category` with the fresh-build,
   clone-rebase and daily-intake scenarios, and remove proven-unused policy
-  keys. Paused Dec 10 for the scenario review; settle it with IU19 or IU23.
+  keys. Paused Dec 10 for the scenario review; settle it with IU19 (IU23
+  was superseded Dec 22).
 
 ## Gallery and Review
 
@@ -173,7 +185,9 @@ These are not rebase closeout or daily-intake entry gates.
 - [ ] **P3 either** LT11 Rename steps, receipt keys and GUI wording inherited
   from the old engine so names fit the current rules, in one pass that still
   reads old receipts. C4 already renamed its keys. Raised Dec 10;
-  transferred Dec 21 from the archived delivery plan.
+  transferred Dec 21 from the archived delivery plan. **Dec 22:** include
+  retiring "sandbox" wording for Universes, which are now the library
+  (moved from superseded IU23).
 
 ## Tooling
 

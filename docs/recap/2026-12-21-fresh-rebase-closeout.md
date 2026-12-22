@@ -21,6 +21,8 @@ library queue is paused; daily intake is the next likeness branch.
   [spine](../plans/2026-11-05-priority-reset.md#dec-21-harbor-fresh-rebase-closeout).
   This approval does not authorize a Production cutover, workspace
   deployment, FULL recovery work or source pruning.
+  **Dec 22 update:** IU23 is superseded; Universes are the library and are
+  referenced directly ([decision](../plans/2026-11-05-priority-reset.md#dec-22-universes-are-the-library)).
 
 ## Evidence
 

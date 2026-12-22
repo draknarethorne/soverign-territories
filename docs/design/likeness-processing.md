@@ -18,11 +18,11 @@ that evidence.
 | Area | State |
 | --- | --- |
 | Fresh trusted rebase (Most Wanted, Sisters, Angels, Females) | Approved Dec 21. Durable photo protection, one score of record, A15/B2 rivals, nonmoving audit, cast `x_`/`z_` markers and below-minimum Potentials are in the accepted run. The [completed delivery plan](../plans/_archive/completed/2026-12-02-likeness-delivery.md) holds the milestone history and step-back log. |
-| Daily intake of new arrivals into a finished library | **Not yet done.** It still uses a separate scoring path (C13) and is held for a later branch as [IU19](../plans/2026-12-11-likeness-open-topics.md#intake). |
+| Daily intake of new arrivals into a finished library | **Not yet done.** It still uses a separate scoring path (C13) and is held for a later branch as [IU19](../plans/2026-12-11-likeness-open-topics.md#intake). Dec 22 direction: clone the current Universe and run intake into the clone. |
 | Untrusted (loose) photos | Held as [LT1](../plans/2026-12-11-likeness-open-topics.md#untrusted-photos); no new matching or grouping rule is selected. |
 | Performance and storage | Storage reduced and measured; no general speedup established. Held as [T29/T30](../plans/2026-12-11-likeness-open-topics.md#rebase-performance-and-storage). |
 | Gallery/Review cleanup and identity-transfer apply | Held as [LT9](../plans/2026-12-11-likeness-open-topics.md#gallery-and-review). The transfer CLI is fixture-tested only. |
-| First official library at a new root | Held as IU23 in the [library spine](../plans/2026-11-05-priority-reset.md#dec-21-harbor-fresh-rebase-closeout). Production stays read-only. |
+| Universe libraries in place of Production | **Decided Dec 22:** Universes are referenced directly by workspaces; nothing is copied to the old Production root (now `B:\Sovereign Territories Archive`, unused). IU23 is superseded; see the [spine](../plans/2026-11-05-priority-reset.md#dec-22-universes-are-the-library). |
 
 ## Current sources and retired concepts
 
