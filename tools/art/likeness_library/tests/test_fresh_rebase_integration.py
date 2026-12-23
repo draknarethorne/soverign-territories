@@ -2556,10 +2556,10 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
             path.unlink()
         root = self.fixture.root
         fixture_repo = root / "fixture-repo"
-        kit = fixture_repo / "data" / "art" / "_kits" / "draknoxa.json"
-        kit.parent.mkdir(parents=True)
-        kit_bytes = b'{"hero": "Draknoxa", "slug": "draknoxa"}'
-        kit.write_bytes(kit_bytes)
+        hero = fixture_repo / "data" / "art" / "_sets" / "drakn-sisters" / "draknoxa" / "_hero.json"
+        hero.parent.mkdir(parents=True)
+        hero_bytes = b'{"identity": "data/art/heroes/drakn-sisters/draknoxa.json", "castCategory": "Sisters"}'
+        hero.write_bytes(hero_bytes)
         source_paths = [
             self.fixture.photo(f"Various/Zara Lane/gallery/facebook_1_{photo_id}.jpg", content)
             for photo_id, content in ((501, b"zara one"), (502, b"zara two"), (503, b"zara three"))
@@ -2598,11 +2598,11 @@ class FreshRebaseIntegrationTests(unittest.TestCase):
                 contextlib.redirect_stdout(io.StringIO()):
             with contextlib.redirect_stderr(io.StringIO()) as errors:
                 self.assertEqual(normal_rebase.main(common + options), 0, errors.getvalue())
-            for path, original in ((marker, b""), (kit, kit_bytes)):
+            for path, original in ((marker, b""), (hero, hero_bytes)):
                 with self.subTest(changed=path.name), contextlib.redirect_stderr(io.StringIO()) as errors:
                     path.write_bytes(original + b"\n")
                     self.assertEqual(normal_rebase.main(common + options + ["--apply"]), 1, errors.getvalue())
-                    self.assertIn("character markers or art kits changed", errors.getvalue())
+                    self.assertIn("character markers or cast hero files changed", errors.getvalue())
                     self.assertFalse(target.exists())
                     self.assertEqual(catalogue.read_bytes(), before_catalogue)
                     path.write_bytes(original)

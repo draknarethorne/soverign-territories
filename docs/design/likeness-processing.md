@@ -201,8 +201,10 @@ marker hash and run ID.
 `x_<character>.txt`; Universe import keeps it, with the folder's `z_` file,
 beside the images as `Various\<Name>`. The rebase preview
 ([`cast_markers.validate`](../../tools/art/likeness_library/cast_markers.py))
-resolves the character against the art kits (`data/art/_kits/drakn*.json`
-are Sisters, `data/art/_kits/angel-primes/*.json` are Angels) and stops
+resolves the character against the cast heroes: each
+`data/art/_sets/<group>/[<division>/]<slug>/_hero.json` that carries
+`castCategory` (`Sisters` or `Angels`). The slug is the hero folder name and
+the cast folder is the capitalized slug. The preview stops
 before anything moves when:
 
 - a marker sits in a folder with no incoming photos;
@@ -211,7 +213,9 @@ before anything moves when:
 - two folders mark the same character;
 - the character is already cast in the catalogue or on disk.
 
-Marker and kit hashes join the replay binding. The apply moves the marker,
+Marker and `_hero.json` hashes join the replay binding (`castSource`,
+`castSourceSHA256`; receipts before December 23 recorded `kit` and
+`kitSHA256`). The apply moves the marker,
 keeps the source `z_` bytes (or creates one from the folder name) and
 journals both in the same publication.
 

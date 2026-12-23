@@ -121,7 +121,7 @@ echo                                    --check rehashes source bytes and report
 echo                                    --reconsider-holds re-evaluates prior Review holds in Sandbox; repeat on preview/apply, accepted matches, history and safeguards remain
 echo                                    --fresh-source-release selects red/orange/unscored initial Gallery members before core formation and reconsiders holds; repeat on preview/apply; Sandbox only
 echo                                    --trusted-named-intake with --fresh-source-release: experimental Sandbox-only named-source plan; exact preview binding required for apply
-echo                                    top-level x_<character>.txt markers resolve against cast kits and bind new identities to character-named cast folders
+echo                                    top-level x_<character>.txt markers resolve against cast _hero.json files and bind new identities to character-named cast folders
 echo                                    apply transactionally publishes x_ and the exact z_ history (or creates a person-name z_ when absent) and consumes source markers
 echo                                    markers targeting an existing character slot stop preview
 echo                                    no --cast-slot override: existing slots require a verified person-name match; use likeness transfer before rebasing a differently named holder

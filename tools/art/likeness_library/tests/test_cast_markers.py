@@ -13,18 +13,22 @@ class CastMarkerTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.pool = self.root / "Various"
         self.pool.mkdir()
-        self.kits = self.root / "kits"
-        (self.kits / "angel-primes").mkdir(parents=True)
-        self._kit(self.kits / "draknoxa.json", "Draknoxa", "draknoxa")
-        self._kit(self.kits / "angel-primes" / "haniya.json", "Haniya", "haniya")
+        self.sets = self.root / "sets"
+        self._hero(self.sets / "drakn-sisters" / "draknoxa", "Sisters")
+        self._hero(self.sets / "angel-primes" / "female" / "haniya", "Angels")
+        self._hero(self.sets / "sovereign-females" / "female" / "mirela", None)
         self.catalog = {"people": {}}
 
     def tearDown(self):
         self.temp.cleanup()
 
     @staticmethod
-    def _kit(path, hero, slug):
-        path.write_text(json.dumps({"hero": hero, "slug": slug}), encoding="utf-8")
+    def _hero(folder, category):
+        folder.mkdir(parents=True)
+        data = {"identity": f"data/art/heroes/{folder.name}.json"}
+        if category:
+            data["castCategory"] = category
+        (folder / "_hero.json").write_text(json.dumps(data), encoding="utf-8")
 
     def _seed(self, name, marker=None, person_marker=None):
         folder = self.pool / name
@@ -42,7 +46,7 @@ class CastMarkerTests(unittest.TestCase):
             self._seed("Zara Lane", "x_draknoxa.txt", "z_zara.txt"),
             self._seed("Kylie Voss", "x_haniya.txt"),
         ]
-        result = cast_markers.validate(self.root, seeds, self.catalog, kits_root=self.kits)
+        result = cast_markers.validate(self.root, seeds, self.catalog, sets_root=self.sets)
         self.assertEqual(
             [(row["sourceFolder"], row["category"], row["character"]) for row in result],
             [("Various/Kylie Voss", "Angels", "Haniya"),
@@ -54,42 +58,58 @@ class CastMarkerTests(unittest.TestCase):
         self.assertEqual(result[1]["personMarkerDestination"], "Sisters/Draknoxa/gallery/z_zara.txt")
         self.assertEqual(len(result[1]["personMarkerSHA256"]), 64)
 
+    def test_cast_heroes_come_from_hero_files_with_cast_category(self):
+        heroes = cast_markers.cast_heroes(self.sets)
+        self.assertEqual(sorted(heroes), ["draknoxa", "haniya"])
+        self.assertEqual(heroes["haniya"]["castSource"], "angel-primes/female/haniya/_hero.json")
+        seed = self._seed("Zara Lane", "x_draknoxa.txt")
+        binding = cast_markers.validate(self.root, [seed], self.catalog, sets_root=self.sets)[0]
+        source = self.sets / binding["castSource"]
+        self.assertEqual(binding["castSourceSHA256"], metadata.content_sha256(source))
+
+        not_cast = self._seed("Mira Vale", "x_mirela.txt")
+        with self.assertRaisesRegex(ValueError, "unknown character marker"):
+            cast_markers.validate(self.root, [seed, not_cast], self.catalog, sets_root=self.sets)
+        self._hero(self.sets / "angel-primes" / "male" / "draknoxa", "Angels")
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            cast_markers.cast_heroes(self.sets)
+
     def test_unknown_character_and_multiple_markers_stop(self):
         seed = self._seed("Unknown Person", "x_not-in-kits.txt")
         with self.assertRaisesRegex(ValueError, "unknown character marker"):
-            cast_markers.validate(self.root, [seed], self.catalog, kits_root=self.kits)
+            cast_markers.validate(self.root, [seed], self.catalog, sets_root=self.sets)
 
         (seed[1] / "x_draknoxa.txt").write_bytes(b"")
         with self.assertRaisesRegex(ValueError, "more than one"):
-            cast_markers.validate(self.root, [seed], self.catalog, kits_root=self.kits)
+            cast_markers.validate(self.root, [seed], self.catalog, sets_root=self.sets)
 
     def test_duplicate_character_and_existing_slot_stop(self):
         first = self._seed("Zara Lane", "x_draknoxa.txt")
         second = self._seed("Other Person", "x_DRAKNOXA.txt")
         with self.assertRaisesRegex(ValueError, "marked by both"):
-            cast_markers.validate(self.root, [first, second], self.catalog, kits_root=self.kits)
+            cast_markers.validate(self.root, [first, second], self.catalog, sets_root=self.sets)
 
         (second[1] / "x_DRAKNOXA.txt").unlink()
         self.catalog["people"]["person_1"] = {"folder": "Sisters/Draknoxa"}
         with self.assertRaisesRegex(ValueError, "already cast"):
-            cast_markers.validate(self.root, [first], self.catalog, kits_root=self.kits)
+            cast_markers.validate(self.root, [first], self.catalog, sets_root=self.sets)
 
     def test_marker_without_photos_stops(self):
         folder = self.pool / "No Photos"
         folder.mkdir()
         (folder / "x_draknoxa.txt").write_bytes(b"")
         with self.assertRaisesRegex(ValueError, "no incoming photos"):
-            cast_markers.validate(self.root, [], self.catalog, kits_root=self.kits)
+            cast_markers.validate(self.root, [], self.catalog, sets_root=self.sets)
 
     def test_multiple_person_markers_stop_and_missing_marker_uses_person_name(self):
         seed = self._seed("Zara Lane", "x_draknoxa.txt", "z_zara.txt")
         (seed[1] / "z_old_name.txt").write_bytes(b"")
         with self.assertRaisesRegex(ValueError, "more than one z_ person marker"):
-            cast_markers.validate(self.root, [seed], self.catalog, kits_root=self.kits)
+            cast_markers.validate(self.root, [seed], self.catalog, sets_root=self.sets)
 
         (seed[1] / "z_old_name.txt").unlink()
         (seed[1] / "z_zara.txt").unlink()
-        binding = cast_markers.validate(self.root, [seed], self.catalog, kits_root=self.kits)[0]
+        binding = cast_markers.validate(self.root, [seed], self.catalog, sets_root=self.sets)[0]
         self.assertIsNone(binding["personMarker"])
         self.assertIsNone(binding["personMarkerSHA256"])
         self.assertEqual(binding["personMarkerDestination"], "Sisters/Draknoxa/gallery/z_zara_lane.txt")
@@ -97,7 +117,7 @@ class CastMarkerTests(unittest.TestCase):
     def test_cast_marker_staging_preserves_identity_file_bytes_and_records_removals(self):
         seed = self._seed("Zara Lane", "x_draknoxa.txt", "z_mia.txt")
         (seed[1] / "z_mia.txt").write_bytes(b"name: Mia Wolfe\n2026-12-01 renamed from Mia\n")
-        binding = cast_markers.validate(self.root, [seed], self.catalog, kits_root=self.kits)[0]
+        binding = cast_markers.validate(self.root, [seed], self.catalog, sets_root=self.sets)[0]
         stage = self.root / "run" / "publication"
         stage.mkdir(parents=True)
 
@@ -117,7 +137,7 @@ class CastMarkerTests(unittest.TestCase):
     def test_cast_marker_transaction_installs_files_and_consumes_sources(self):
         seed = self._seed("Zara Lane", "x_draknoxa.txt", "z_mia.txt")
         (seed[1] / "z_mia.txt").write_bytes(b"name: Mia Wolfe\n2026-12-01 renamed from Mia\n")
-        binding = cast_markers.validate(self.root, [seed], self.catalog, kits_root=self.kits)[0]
+        binding = cast_markers.validate(self.root, [seed], self.catalog, sets_root=self.sets)[0]
         stage = self.root / "run" / "publication"
         stage.mkdir(parents=True)
         removed, staged = normal_products._stage_cast_markers(self.root, stage, [binding])
@@ -145,7 +165,7 @@ class CastMarkerTests(unittest.TestCase):
     def test_catalogue_person_keeps_z_name_and_records_cast_assignment(self):
         seed = self._seed("Zara Lane", "x_draknoxa.txt", "z_mia.txt")
         (seed[1] / "z_mia.txt").write_bytes(b"name: Mia Wolfe\n2026-12-01 history\n")
-        binding = cast_markers.validate(self.root, [seed], self.catalog, kits_root=self.kits)[0]
+        binding = cast_markers.validate(self.root, [seed], self.catalog, sets_root=self.sets)[0]
         stage = self.root / "run" / "publication"
         stage.mkdir(parents=True)
         normal_products._stage_cast_markers(self.root, stage, [binding])

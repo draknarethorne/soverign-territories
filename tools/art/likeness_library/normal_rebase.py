@@ -2569,7 +2569,7 @@ def _plan_once(
     if cast_marker_bindings and not trusted_named_intake:
         raise ValueError("x_ character markers require --fresh-source-release --trusted-named-intake")
     if reuse_plan is not None and reuse_plan.get("castMarkerBindings", []) != cast_marker_bindings:
-        raise ValueError("cast character markers or art kits changed since preview")
+        raise ValueError("cast character markers or cast hero files changed since preview")
     release_named_categories = sorted(set(release_named_categories))
     if reuse_plan is not None and not release_named_categories:
         release_named_categories = list(reuse_plan.get("releaseNamedCategories", []))
@@ -5018,9 +5018,12 @@ def main(argv=None):
                     if (not source.is_file()
                             or metadata.content_sha256(source) != marker["personMarkerSHA256"]):
                         raise ValueError(f"cast person marker changed before publication: {person_marker}")
-                kit = ROOT / pathlib.PurePosixPath(marker["kit"])
-                if not kit.is_file() or metadata.content_sha256(kit) != marker["kitSHA256"]:
-                    raise ValueError(f"cast character kit changed before publication: {marker['kit']}")
+                if "castSource" not in marker:
+                    raise ValueError("cast binding predates the _hero.json cast source; regenerate the preview")
+                cast_source = ROOT / pathlib.PurePosixPath(marker["castSource"])
+                if (not cast_source.is_file()
+                        or metadata.content_sha256(cast_source) != marker["castSourceSHA256"]):
+                    raise ValueError(f"cast hero file changed before publication: {marker['castSource']}")
             if metadata.load_catalog(metadata.path_for_root(root)) != catalog:
                 raise ValueError("catalogue changed before publication")
             for source, modified_ns in report.get("collisionModifiedNs", {}).items():

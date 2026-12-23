@@ -1,4 +1,4 @@
-"""Validate trusted named-source x_ character markers against the art kits."""
+"""Validate trusted named-source x_ character markers against the cast heroes' _hero.json files."""
 import hashlib
 import json
 import pathlib
@@ -15,33 +15,39 @@ def _key(value):
     return re.sub(r"[^a-z0-9]", "", value.casefold())
 
 
-def character_kits(kits_root=None):
-    """Map normalized kit slugs to their character, cast category and source file."""
-    root = pathlib.Path(kits_root) if kits_root is not None else ROOT / "data" / "art" / "_kits"
-    sources = [
-        *((path, "Sisters") for path in sorted(root.glob("drakn*.json"))),
-        *((path, "Angels") for path in sorted((root / "angel-primes").glob("*.json"))),
-    ]
-    kits = {}
-    for path, category in sources:
+HERO_FILE = "_hero.json"
+
+
+def cast_heroes(sets_root=None):
+    """Map normalized slugs of cast heroes (a _hero.json with castCategory) to character, category and source.
+
+    The slug is the hero folder name and the character (slot folder) name is the capitalized slug.
+    """
+    root = pathlib.Path(sets_root) if sets_root is not None else ROOT / "data" / "art" / "_sets"
+    heroes = {}
+    for path in sorted({*root.glob(f"*/*/{HERO_FILE}"), *root.glob(f"*/*/*/{HERO_FILE}")}):
         try:
-            kit_bytes = path.read_bytes()
-            data = json.loads(kit_bytes.decode("utf-8"))
+            source_bytes = path.read_bytes()
+            data = json.loads(source_bytes.decode("utf-8"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise ValueError(f"cannot read cast character kit {path}: {exc}") from exc
-        character, slug = data.get("hero"), data.get("slug")
-        if not isinstance(character, str) or not character.strip() or not isinstance(slug, str) or not slug.strip():
-            raise ValueError(f"cast character kit requires non-empty hero and slug: {path}")
+            raise ValueError(f"cannot read cast hero file {path}: {exc}") from exc
+        category = data.get("castCategory") if isinstance(data, dict) else None
+        if category is None:
+            continue
+        if category not in CAST_CATEGORIES:
+            raise ValueError(f"castCategory must be one of {', '.join(CAST_CATEGORIES)}: {path}")
+        slug = path.parent.name
         key = _key(slug)
-        if not key or key in kits:
-            raise ValueError(f"duplicate or invalid cast character kit slug: {path}")
-        kits[key] = {
-            "character": character,
+        if not key or key in heroes:
+            raise ValueError(f"duplicate or invalid cast hero slug {slug!r}: {path}")
+        heroes[key] = {
+            "character": slug[:1].upper() + slug[1:],
             "category": category,
-            "kit": path.resolve().relative_to(ROOT).as_posix() if kits_root is None else path.name,
-            "kitSHA256": hashlib.sha256(kit_bytes).hexdigest(),
+            "slug": slug,
+            "castSource": path.resolve().relative_to(root.resolve() if sets_root is not None else ROOT).as_posix(),
+            "castSourceSHA256": hashlib.sha256(source_bytes).hexdigest(),
         }
-    return kits
+    return heroes
 
 
 def _marker_files(folder):
@@ -70,7 +76,7 @@ def _person_slug(name):
     return re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or "unknown"
 
 
-def validate(root, seeds, catalog, *, kits_root=None):
+def validate(root, seeds, catalog, *, sets_root=None):
     """Validate marker uniqueness and existing-slot conflicts; return source-bound assignments."""
     root = pathlib.Path(root).resolve()
     pool = root / "Various"
@@ -94,7 +100,7 @@ def validate(root, seeds, catalog, *, kits_root=None):
 
     if not any(markers for _folder, _name, markers, _person_markers in marked):
         return []
-    kits = character_kits(kits_root)
+    heroes = cast_heroes(sets_root)
     existing = set()
     for person in catalog.get("people", {}).values():
         if person.get("mergedInto"):
@@ -126,26 +132,26 @@ def validate(root, seeds, catalog, *, kits_root=None):
         if not match:
             raise ValueError(f"{name}: invalid character marker filename {marker.name!r}")
         marker_key = _key(match.group(1))
-        kit = kits.get(marker_key)
-        if kit is None:
+        hero = heroes.get(marker_key)
+        if hero is None:
             raise ValueError(f"{name}: unknown character marker {marker.name}")
         if marker_key in assigned:
             raise ValueError(
-                f"{kit['character']}: marked by both {assigned[marker_key]} and Various/{name}"
+                f"{hero['character']}: marked by both {assigned[marker_key]} and Various/{name}"
             )
         if marker_key in existing:
-            raise ValueError(f"{name}: {kit['category']}/{kit['character']} is already cast")
+            raise ValueError(f"{name}: {hero['category']}/{hero['character']} is already cast")
         source = (pathlib.PurePosixPath("Various") / folder.name / marker.name).as_posix()
         person_marker = person_markers[0] if person_markers else None
-        cast_folder = f"{kit['category']}/{kit['character']}"
+        cast_folder = f"{hero['category']}/{hero['character']}"
         person_marker_name = person_marker.name if person_marker else f"z_{_person_slug(name)}.txt"
         assignments.append({
             "sourceFolder": f"Various/{name}",
             "personName": name,
             "sourceMarker": source,
             "markerSHA256": metadata.content_sha256(marker),
-            "character": kit["character"],
-            "category": kit["category"],
+            "character": hero["character"],
+            "category": hero["category"],
             "castFolder": cast_folder,
             "markerDestination": f"{cast_folder}/{marker.name}",
             "personMarker": (
@@ -154,8 +160,8 @@ def validate(root, seeds, catalog, *, kits_root=None):
             ),
             "personMarkerSHA256": metadata.content_sha256(person_marker) if person_marker else None,
             "personMarkerDestination": f"{cast_folder}/gallery/{person_marker_name}",
-            "kit": kit["kit"],
-            "kitSHA256": kit["kitSHA256"],
+            "castSource": hero["castSource"],
+            "castSourceSHA256": hero["castSourceSHA256"],
         })
         assigned[marker_key] = f"Various/{name}"
     return sorted(assignments, key=lambda row: (row["sourceFolder"].casefold(), row["sourceFolder"]))

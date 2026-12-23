@@ -27,12 +27,12 @@ class IdentityTransferTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         base = pathlib.Path(self.temp.name)
         self.root = base / "library"
-        self.kits = base / "kits"
-        (self.kits / "angel-primes").mkdir(parents=True)
-        (self.kits / "drakness.json").write_text(json.dumps({"hero": "Drakness", "slug": "drakness"}), encoding="utf-8")
-        (self.kits / "draknava.json").write_text(json.dumps({"hero": "Draknava", "slug": "draknava"}), encoding="utf-8")
-        (self.kits / "angel-primes" / "seraphine.json").write_text(
-            json.dumps({"hero": "Seraphine", "slug": "seraphine"}), encoding="utf-8")
+        self.sets = base / "sets"
+        for folder, category in (("drakn-sisters/drakness", "Sisters"), ("drakn-sisters/draknava", "Sisters"),
+                                 ("angel-primes/female/seraphine", "Angels")):
+            (self.sets / folder).mkdir(parents=True)
+            (self.sets / folder / "_hero.json").write_text(
+                json.dumps({"identity": "x", "castCategory": category}), encoding="utf-8")
         self.catalog = {"schemaVersion": 1, "actions": [], "people": {}, "photos": {}}
         self.alice = self.person("Models/Alice Smith", "Alice Smith", photos=6, history=b"name: Alice Smith\r\n")
         self.holder = self.person(SERAPHINE, "Seraphine", photos=3, name="Bella Jones", marker="x_seraphine.txt")
@@ -69,7 +69,7 @@ class IdentityTransferTests(unittest.TestCase):
 
     def plan(self, **kwargs):
         with mock.patch.object(identity_transfer, "_workflow_mode", return_value=kwargs.pop("mode", "report")):
-            return identity_transfer.plan(self.root, self.catalog, {}, RULES, kits_root=self.kits, **kwargs)
+            return identity_transfer.plan(self.root, self.catalog, {}, RULES, sets_root=self.sets, **kwargs)
 
     def save(self, updated):
         self.saved = copy.deepcopy(updated)
@@ -154,7 +154,7 @@ class IdentityTransferTests(unittest.TestCase):
         self.assertTrue((self.root / DRAKNESS / "gallery" / "z_bella_jones.txt").is_file())
 
     def test_refusals(self):
-        with self.assertRaisesRegex(ValueError, "no Angels character kit"):
+        with self.assertRaisesRegex(ValueError, "no Angels cast hero"):
             self.plan(promote="Alice Smith", to="Angels/Nobody")
         with self.assertRaisesRegex(ValueError, "only Models, Prospects or Potentials"):
             self.plan(promote=SERAPHINE, to=DRAKNESS)
@@ -258,7 +258,7 @@ class IdentityTransferTests(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
         planned = identity_transfer.plan(self.root, self.catalog, cfg, RULES, promote="Alice Smith", to=SERAPHINE,
-                                         kits_root=self.kits)
+                                         sets_root=self.sets)
         batch, _backup, updated = identity_transfer.apply(
             planned, self.catalog, cfg, backup_fn=lambda *_args: "backup", save_fn=self.save)
         rows = json.loads(selection.read_text(encoding="utf-8"))["selections"]
@@ -276,7 +276,7 @@ class IdentityTransferTests(unittest.TestCase):
         calls = []
         with mock.patch.object(identity_transfer, "_workflow_mode", return_value="shared"):
             planned = identity_transfer.plan(self.root, self.catalog, cfg, RULES, promote="Alice Smith",
-                                             to=SERAPHINE, kits_root=self.kits)
+                                             to=SERAPHINE, sets_root=self.sets)
         repoint = lambda _cfg, renames, dry_run: calls.append(  # noqa: E731
             {hero: (old, path.relative_to(self.root).as_posix()) for hero, (old, path) in renames.items()})
         batch, _backup, updated = identity_transfer.apply(

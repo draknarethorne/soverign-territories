@@ -34,36 +34,27 @@ def _active(catalog):
     return {pid: person for pid, person in catalog["people"].items() if not person.get("mergedInto")}
 
 
-def _kit(kits, spec):
+def _cast_hero(heroes, spec):
     category, _, character = str(spec).replace("\\", "/").partition("/")
     if category not in CAST or not character or "/" in character:
         raise ValueError(f"{spec}: a character slot is Angels/<Character> or Sisters/<Character>")
-    for slug, kit in kits.items():
-        if kit["category"] == category and kit["character"].casefold() == character.casefold():
-            return slug, kit
-    raise ValueError(f"{spec}: no {category} character kit is named {character}")
+    for hero in heroes.values():
+        if hero["category"] == category and hero["character"].casefold() == character.casefold():
+            return hero
+    raise ValueError(f"{spec}: no {category} cast hero is named {character}")
 
 
-def _kit_slug(kit, kits_root):
-    base = pathlib.Path(kits_root) if kits_root is not None else actions.ROOT
-    if kits_root is not None:
-        path = base / ("angel-primes" if kit["category"] == "Angels" else "") / kit["kit"]
-    else:
-        path = base / kit["kit"]
-    return json.loads(path.read_text(encoding="utf-8"))["slug"]
-
-
-def _slot(root, catalog, kits, spec, kits_root):
-    slug, kit = _kit(kits, spec)
-    folder = f"{kit['category']}/{kit['character']}"
+def _slot(root, catalog, heroes, spec):
+    hero = _cast_hero(heroes, spec)
+    folder = f"{hero['category']}/{hero['character']}"
     holders = [pid for pid, person in _active(catalog).items() if person["folder"].casefold() == folder.casefold()]
     if len(holders) > 1:
         raise ValueError(f"{folder}: more than one catalogue identity holds this slot")
-    path = pathlib.Path(root) / kit["category"] / kit["character"]
+    path = pathlib.Path(root) / hero["category"] / hero["character"]
     if not holders and path.exists():
         raise ValueError(f"{folder}: slot folder exists without a catalogue identity; register or clear it first")
     if holders and catalog["people"][holders[0]]["folder"] != folder:
-        raise ValueError(f"{folder}: slot folder spelling differs from the character kit")
+        raise ValueError(f"{folder}: slot folder spelling differs from the cast hero")
     marker = None
     if holders:
         markers = cast_markers._marker_files(path)
@@ -72,9 +63,9 @@ def _slot(root, catalog, kits, spec, kits_root):
         if markers:
             marker = (markers[0].name, markers[0].read_bytes())
     if marker is None:
-        marker = (f"x_{_kit_slug(kit, kits_root)}.txt", b"")
+        marker = (f"x_{hero['slug']}.txt", b"")
     return {
-        "folder": folder, "category": kit["category"], "character": kit["character"],
+        "folder": folder, "category": hero["category"], "character": hero["character"],
         "holder": holders[0] if holders else None, "marker": marker,
     }
 
@@ -333,10 +324,10 @@ def _finish_local(root, cfg, relative, records, base):
     return (json.dumps(data, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
-def plan(root, catalog, cfg, rules, *, promote=None, to=None, demote=None, swap=None, kits_root=None, today=None):
+def plan(root, catalog, cfg, rules, *, promote=None, to=None, demote=None, swap=None, sets_root=None, today=None):
     """Build a preview: moves with exact edits, catalogue updates and workflow selection changes."""
     root = pathlib.Path(root).resolve()
-    kits = cast_markers.character_kits(kits_root)
+    heroes = cast_markers.cast_heroes(sets_root)
     day = (today or datetime.date.today()).isoformat()
     moves, notes, updates = [], [], {}
     slot_changes = {}
@@ -355,7 +346,7 @@ def plan(root, catalog, cfg, rules, *, promote=None, to=None, demote=None, swap=
     if promote is not None:
         if not to:
             raise ValueError("--promote requires --to Angels/<Character> or Sisters/<Character>")
-        slot = _slot(root, catalog, kits, to, kits_root)
+        slot = _slot(root, catalog, heroes, to)
         pid = _person(catalog, promote)
         source = catalog["people"][pid]["folder"]
         if slot["holder"]:
@@ -370,7 +361,7 @@ def plan(root, catalog, cfg, rules, *, promote=None, to=None, demote=None, swap=
         })
         slot_changes[slot["folder"]] = (pid, source)
     elif demote is not None:
-        slot = _slot(root, catalog, kits, demote, kits_root)
+        slot = _slot(root, catalog, heroes, demote)
         if not slot["holder"]:
             raise ValueError(f"{slot['folder']}: slot is empty")
         holder, name, destination, line = demotion(slot)
@@ -378,7 +369,7 @@ def plan(root, catalog, cfg, rules, *, promote=None, to=None, demote=None, swap=
                       "historyName": name, "historyLine": line, "keepMarker": None, "role": "demoted"})
         slot_changes[slot["folder"]] = (None, None)
     elif swap is not None:
-        first, second = (_slot(root, catalog, kits, spec, kits_root) for spec in swap)
+        first, second = (_slot(root, catalog, heroes, spec) for spec in swap)
         if first["folder"] == second["folder"]:
             raise ValueError("swap requires two different character slots")
         if not first["holder"] or not second["holder"]:
@@ -856,7 +847,7 @@ def undo(reverse, catalog, cfg, *, backup_fn=None, save_fn=None, repoint_fn=None
     return backup, updated
 
 
-def run(args, cfg, root, *, kits_root=None):
+def run(args, cfg, root, *, sets_root=None):
     """CLI entry: preview by default, --apply to execute, --undo BATCH to reverse."""
     from . import policy as likeness_policy
 
@@ -874,7 +865,7 @@ def run(args, cfg, root, *, kits_root=None):
         return 0
     rules = likeness_policy.load_policy(args.policy)["categoryAssignmentRules"]
     planned = plan(root, catalog, cfg, rules, promote=args.promote, to=args.to, demote=args.demote,
-                   swap=args.swap, kits_root=kits_root)
+                   swap=args.swap, sets_root=sets_root)
     for line in describe(planned):
         print(line)
     if not args.apply:
