@@ -71,6 +71,11 @@ Already in `_archive` before Dec 22: the Flux 2 and Flux Kontext templates and
 
 ## 4. Test plan for the next Harbor handoff
 
+The ordered tasks, the user's December 22 decisions (candidates, sampling,
+deployment scope) and Harbor's findings are in the
+[candidate templates plan](../plans/2026-12-22-art-candidate-templates.md)
+(NT1–NT6). The steps below are the measurement method it follows.
+
 Harbor is faster than the other machine, so candidate tests run here.
 
 1. Wait until Beacon's latest STx templates and filename-naming nodes are
