@@ -388,6 +388,15 @@ record:
     Give `cast_markers` a per-hero hero and slug source (the set file's
     heroes or the identity), coordinated with Harbor in the collaboration
     thread.
+  - December 23: Beacon asked Harbor
+    ([Q-988b0aa1a698-13](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T174236Z-agent-988b0aa1a698-cast-marker-slug-source.md))
+    to move `cast_markers` and `identity_transfer` to the set files'
+    `heroes` maps. All 32 kit slugs match a set-file key, and the
+    capitalized slug equals the kit's `hero`. `normal_rebase` re-hashes the
+    kit recorded in each receipt, so the kits stay until Harbor's change is
+    pushed. The per-hero scene picks now live in BS1g's
+    `_scene_picks.json`; any kit value still unique is checked before
+    deletion.
 - BS3d transferred December 22 to the
   [art open topics](2026-12-10-art-open-topics.md#base-set-transfers-december-22).
 
@@ -1017,6 +1026,13 @@ owns its requirements.
       pull. Dec 22: the Harbor handoff
       ([workflow regeneration](../handoffs/2026-12-22-harbor-workflow-regeneration/README.md))
       now carries the flash commands; Harbor's independent run remains.
+      Dec 23: Harbor's run is done. His
+      [report](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T082056Z-agent-9ef732fda074-regeneration-report.md)
+      reproduced Beacon's output byte for byte and deployed all 9
+      workspaces. On Beacon's machine, Sovereign Males (401 workflows) and
+      Drakn Bound (3,840) were then deployed with the flash form, and their
+      previews show them aligned. Remaining: the user's ComfyUI load check,
+      which is part of BS0.
     - The next prototype phase may add runtime prompt choices to custom
       nodes. It starts on a separate branch after Phase 1 closes, including
       Harbor's independent generation/deploy check; the
