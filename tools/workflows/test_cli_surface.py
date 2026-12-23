@@ -183,7 +183,7 @@ class SimplerOptionsTests(unittest.TestCase):
         cw.normalise(a)
         self.assertFalse(a.templates)
 
-    def test_legacy_zz_folders_are_never_generated_and_block_pull_until_retired(self):
+    def test_zz_folders_are_never_generated_or_pulled(self):
         with World() as w:
             w.master("Alice_Qwen_Alpha_1_Prime.json", PRIME)
             w.put("A-Home", "zz_Shots/Alice/1_Alpha/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "shot"})
@@ -191,9 +191,9 @@ class SimplerOptionsTests(unittest.TestCase):
             w.put("A-Home", "_custom/Final/Alice_Qwen_Alpha_1_Prime.json", {"nodes": [], "id": "final"})
             self.assertEqual(cw.install_files(w.cfg, "A-Home"), {})
             out, _ = w.run("pull", "-w", "A-Home", "--apply")
-            self.assertIn("SKIP, 2 legacy zz_ folder(s)", out)
-            self.assertIn("--prune-customs", out)
-            self.assertFalse((w.repo / "_custom").exists())
+            self.assertIn("A-Home custom: 1 captured", out)
+            pulled = {p.relative_to(w.repo / "_custom").as_posix() for p in (w.repo / "_custom").rglob("*.json")}
+            self.assertEqual(pulled, {"A-Home/Final/Alice_Qwen_Alpha_1_Prime.json"})
 
     def test_pull_force_cannot_replace_generated_repository_files(self):
         with World() as w:

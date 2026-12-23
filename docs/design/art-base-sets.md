@@ -1744,7 +1744,10 @@ standard-node "back door" until the user retires it.
   workspace that still has one. `deploy --all --prune-customs` moves them,
   and any `_custom` file the mirror no longer has, to
   `.sovereign\retired\custom-<stamp>\` (moved, never deleted), so the order
-  on each machine is deploy with `--prune-customs`, then pull.
+  on each machine is deploy with `--prune-customs`, then pull. December 23:
+  with no `zz_` folders left, the user retired that migration; `zz_`
+  folders are now simply left alone, and `--prune-customs` retires only
+  `_custom` orphans.
 
 A first draft of that identity record (`st_identity`) and the order of
 work after Phase 1 went to Harbor on December 14 as a working alignment

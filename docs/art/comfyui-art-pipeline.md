@@ -166,7 +166,7 @@ The bulk `denoise` launcher was retired in Dec 2026; the current behavior is in
 [`workflows/README.md`](../../workflows/README.md#denoise-defaults).
 
 `make` and `deploy` set the generated value on existing generated workflows and their workspace copies, so a value tuned by hand in ComfyUI lasts only until
-the next refresh; keep it in a `zz_` custom workflow, or move it into the template line or the card's `denoise` and regenerate.
+the next refresh; keep it in a `_custom` workflow, or move it into the template line or the card's `denoise` and regenerate.
 
 The exposure details in this paragraph were a point-in-time observation. Current denoise controls,
 engine support, and templates built by `make` are documented in
