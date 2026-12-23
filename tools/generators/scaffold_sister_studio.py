@@ -56,7 +56,7 @@ class Writer:
         self.dry_run = dry_run
         # A source's path names its prompt (source_naming.py). Hand-made cards use their own file names, so also skip a card
         # whose prompt name an existing (or already planned) source takes.
-        self.prompts = {source_naming.parse(p).prompt.casefold() for p in base.rglob("*.json")} if base.exists() else set()
+        self.prompts = {source_naming.parse(p).prompt.casefold() for p in base.rglob("*.json") if not base_sets.is_set_file(p)} if base.exists() else set()
         # A hero of a set file already gets every base recipe at generation; scaffolding a copy would duplicate it.
         self.prompts.update(source_naming.parse(p).prompt.casefold()
                             for p in base_sets.paths(ROOT) if pathlib.Path(base).resolve() in p.resolve().parents)

@@ -1602,14 +1602,16 @@ is authored (new pose, upgraded weapon piece, crown/mantle, grander effects, a c
 1. Define the card in the codex. Validate: `python tools/validators/validate_data.py`.
 2. Create its art identity (`data/art/heroes|dragons/…`) with `cardId`, then set the card's `art.artIdentity` to that path
    (the link must point **both** ways or the validator fails).
-3. Add assembly cards under `data/art/_sets/<group>/<slug>/…` (pose, head, armor, signature scene) pointing `heroArt` at
-   the identity.
+3. Join the hero to its set with `data/art/_sets/<group>/<slug>/_hero.json`
+   (`{"identity": "<identity path>"}`; add `"castCategory": "Sisters"` or `"Angels"` for a likeness-cast member).
+   The base sets then supply its cards; add only character-local cards under `data/art/_sets/<group>/<slug>/…`.
 4. `python tools/generators/gen_prompt.py` → prompts; render in ComfyUI; record outputs in the card's `*Asset` fields.
 
 ### What the validator enforces (`tools/validators/validate_data.py`, a pre-commit/CI gate)
 
 Schemas, per file class: gameplay cards → `codex-schema.json`; and in `data/art/_schema/`: `hero-identity`,
-`dragon-identity`, `art-piece` (required fields vary by `kind`), `art-card` (the `_sets/` recipes). Plus the rules JSON
+`dragon-identity`, `art-piece` (required fields vary by `kind`), `art-card` (the `_sets/` recipes), `set-hero`
+(each `_hero.json`). Plus the rules JSON
 Schema can't express: the card↔art link is bidirectional; every path a card references exists (the generator treats a
 non-existent `.json` path as *literal prompt text*, so a typo would otherwise silently leak a file path into a prompt);
 no two sources name the same prompt (and cards carry no `output`); `cardId`/`collectionNumber` are unique. `test_validate_data.py` mutation-tests all

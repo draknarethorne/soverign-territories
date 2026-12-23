@@ -199,12 +199,15 @@ The user chose a two-step prototype: a read-only parity check, then a new
 fixture-tested in `tools/generators/test_base_sets.py`):
 
 - A set file `data/art/_sets/<group>/<group>.json` composes its set:
-  `{"kind": "set", "bases": ["human"], "heroes":
-  {"[<division>/]<hero-folder>": "<hero identity path>"}}`. The map is
+  `{"kind": "set", "bases": ["human"]}`. Each hero joins through
+  `<group>/[<division>/]<hero-folder>/_hero.json` holding
+  `{"identity": "<hero identity path>"}` (December 23; until then a
+  `heroes` map in the set file, which is now an error). The link is
   explicit because folder and identity names can differ (Drakness uses
   `drakness-thorne.json`). Only the file named after its group folder, with
-  `"kind": "set"`, is a set file; source scans, prompt generation and the
-  validator skip it as a card. A set without a set file expands nothing.
+  `"kind": "set"`, is a set file; it and `_hero.json` are skipped as cards
+  by source scans, prompt generation and the validator. A set without a
+  set file expands nothing.
 - Each hero also gets the base for its sex (identity `physique.bust` means
   `female`, `chest` means `male`), after the listed bases unless the list
   already names it. `{sex}` in a listed base name is the hero's sex, so a
@@ -280,7 +283,7 @@ fixture-tested in `tools/generators/test_base_sets.py`):
   applies the card's fields. `components` merge in the recipe's order,
   because order shapes the prompt: a replaced slot keeps its place, a new
   slot follows and a `null` slot is removed. `extends` must name a base
-  recipe, and the card must belong to a hero listed in a set file.
+  recipe, and the card must belong to a hero with a `_hero.json`.
   Sarazin carries one test of each in `0_Edit/background/` (Basic replaces;
   Custom extends with denoise `~0.85`, `preserve-face-shape` likeness and
   no hair policy). Regeneration changed only those two prompts and the one
@@ -360,7 +363,7 @@ migrate; the user chose to delete it then.
 | Binding | Today | Selected direction |
 |---|---|---|
 | Set to workspace | `workflows/workspaces.json` `homes` (`groups`, `workspace`, optional `heroes`; Drakness is a hero-limited second home of Drakn Sisters) | Stays in `homes` |
-| Hero membership | Implicit: the folders under `_sets/<group>/` | The set file's `heroes` map |
+| Hero membership | Implicit: the folders under `_sets/<group>/` | Each hero folder's `_hero.json` (December 23; first the set file's `heroes` map) |
 | Hero to identity | `heroArt` repeated in about 10,900 cards; identity names vary (`drakness-thorne.json`, `female/angelica.json`, `female.json`) | Derived from the set file; cards stop carrying it as sets migrate |
 | Divisions | `data/art/_settings/groups.json` (Angel Primes only) | Move into the set file as each set migrates |
 | Hero to group (workflows) | `comfy_workflows.hero_homes()` scans generated `prompts/` folders | Read set files (plan task) |
@@ -1406,6 +1409,7 @@ BS1e and BS1d.
 | v3a follow-ups (December 12, user) | Men get `combat-boots` where a female default (bare feet, anklets) no longer applies; 247 prompts change for this reason. The 73 untagged female-looking outfit items are tagged `female` in v3b (a data change previewed, and checked with `bin\check.cmd` at migration). Sovereign Test traits: Sarazin Fire/Paladin, Nizaras Water/Necromancer. The Angel wing (`white-angel-wings`) and drift-by-element fallbacks stand as proposals. The `sovereign-*` sets are workspaces, not cast sets, so a missing trait there does not fail `--check`. The Drakn Bound piece folders are renamed to their slugs through the rename map; a reused folder name stays a warning. The 3 base videos (domain, elegant-casting, battle) retire, because every owner of those scenes has its own video |
 | v3b follow-ups (December 12, user) | A new Angel without signature pieces gets the blessing, domain and garden table scenes through shared fallbacks; existing Angels' prompts stay identical. The 24 untagged items (15 robes, 5 unisex garments, 4 keep-current-outfit) stay sex-neutral. Celebration, realm and haunt become table recipes in Phase 1 by the G16 mechanism. The Angel wings default extends to showcase, glamour and themes in Phase 1 only where prompts stay identical. Female-looking pieces reaching men (1,844 warnings, 308 heels selections) wait for a Phase 2 tagging pass, and the warnings stay visible. `scenePicks` in `_hero.json` is approved as the single home for a character's own scene picks, with no second copy in identities or scene files; Phase 2 looks must absorb these picks, not duplicate them |
 | BS1g homes (December 23, user) | Supersedes the `_hero.json` home above: a character's scene picks live in `_scene_picks.json` beside her table scenes (`<hero>/5_Scenes/character/`), where a reader looks for scenes. Element materials are a standalone, reusable `_settings/materials.json`. A character whose lookup key no table row covers fails validation and blocks prompt generation instead of warning. The `tableRecipe` key is approved; extending the table concept to other areas, and how table scenes relate to concrete base-set scenes, are open for discussion |
+| `_hero.json` started (December 23, user) | Set membership moves from the set files' `heroes` maps into each hero folder's `_hero.json` (`identity`, schema `set-hero.schema.json`), the v3 shape. `castCategory` (`Sisters` or `Angels`) marks the likeness cast, replacing the `_kits` cast lists; the folder name is the slug. Prompts and workflows were unchanged. `shareWith` stays v3 work |
 
 ### v3c prototype result (December 12)
 

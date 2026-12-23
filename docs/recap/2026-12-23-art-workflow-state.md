@@ -29,7 +29,7 @@ Phase 1 still has unmet exit criteria, so it should not be closed yet:
 | Remaining | Owner | Gate |
 | --- | --- | --- |
 | Retire all 32 `_kits` files, the 7 scaffold modules, the 4 `scaffold-*` launchers with their help and menu entries, `check_kits`, the audit skip lists and the scaffold imports in tests (BS2c, BS3c) | Beacon | Harbor's cast-marker change ([Q-988b0aa1a698-13](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T174236Z-agent-988b0aa1a698-cast-marker-slug-source.md)); unique kit content (Drakness's "Spell Calling" effects text, signature picks) kept as recipes or recorded for Phase 1a |
-| Move the likeness cast markers from `_kits` to the set files' `heroes`, binding receipts to the set file hash (Beacon's recommendation) | Harbor | Confirm and implement Q-988b0aa1a698-13; published kit receipts stay as history, unpublished kit-bound reports are regenerated |
+| Move the likeness cast markers from `_kits` to the per-hero `_hero.json` files with `castCategory` (added December 23), binding receipts to that file's hash (Beacon's recommendation) | Harbor | Confirm and implement Q-988b0aa1a698-13; published kit receipts stay as history, unpublished kit-bound reports are regenerated |
 | ComfyUI review of the workspaces, including Drakn Sisters and Angel Primes acceptance and the Drakn Bound comparison (BS0) | User | Validation now under way |
 | Folder Queue try (BS8c9) | User | Part of the same review |
 | The 15 missing default photos and Female's new photo (BS0b) | User | Supported `inputs` commands |
@@ -47,7 +47,7 @@ the user to decide, not decisions:
 | --- | --- | --- |
 | The `static` switch and `_static` mirror code in deploy and pull | No workspace sets `static` | Kept on purpose in BS8c6 "for a workspace that needs it" |
 | The legacy `zz_` migration in `deploy --prune-customs` and pull's `zz_` skip | No workspace has `zz_` folders | Harmless while other machines might still have them |
-| `--workspace-backups` and the `SOVEREIGN_TERRITORIES_PRODUCTION_ROOT` override | `paths.currentLibrary` now names the library | The backup home is still open in AT21 with AT18 |
+| `--workspace-backups` and the `SOVEREIGN_TERRITORIES_PRODUCTION_ROOT` override | `paths.currentLibrary` now names the library | AT21: the November 24 decision was per-workspace backups (this flag); Beacon recommends making it the default, awaiting the user |
 | `migrate.py` (set migration) | Its known Phase 1 sets are done | Needed for Sovereign Dawn, Elder Dragons and the brand set in Phase 1a |
 
 The non-V2 stage templates stay: the V2 forms are built from them.

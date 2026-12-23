@@ -38,6 +38,12 @@ class BaseSetsTest(unittest.TestCase):
         path.write_text(json.dumps(data), encoding="utf-8")
 
     def write_set(self, data):
+        """The set file, with any "heroes" written as each hero's _hero.json (replacing earlier ones)."""
+        data = dict(data)
+        for old in (self.root / f"data/art/_sets/{GROUP}").glob(f"**/{base_sets.HERO_FILE}"):
+            old.unlink()
+        for key, identity in data.pop("heroes", {}).items():
+            self.write(f"data/art/_sets/{GROUP}/{key}/{base_sets.HERO_FILE}", {"identity": identity})
         self.write(f"data/art/_sets/{GROUP}/{GROUP}.json", data)
 
     def card(self, hero, words):
@@ -90,8 +96,23 @@ class BaseSetsTest(unittest.TestCase):
 
     def test_only_the_group_named_file_is_a_set_file(self):
         self.assertTrue(base_sets.is_set_file(f"data/art/_sets/{GROUP}/{GROUP}.json"))
+        self.assertTrue(base_sets.is_set_file(f"data/art/_sets/{GROUP}/she/_hero.json"))
         self.assertFalse(base_sets.is_set_file(f"data/art/_sets/{GROUP}/she/she.json"))
         self.assertFalse(base_sets.is_set_file(f"data/art/_sets/{GROUP}/other.json"))
+
+    def test_heroes_come_from_hero_files_not_the_set_file(self):
+        self.write(f"data/art/_sets/{GROUP}/she/{base_sets.HERO_FILE}",
+                   {"identity": "data/art/heroes/test/she.json", "castCategory": "Sisters"})
+        self.assertEqual(base_sets.config(self.root)[GROUP]["heroes"],
+                         {"he": "data/art/heroes/test/he.json", "she": "data/art/heroes/test/she.json"})
+        self.write(f"data/art/_sets/{GROUP}/{GROUP}.json", {"kind": "set", "bases": ["human"], "heroes": {}})
+        with self.assertRaisesRegex(ValueError, "_hero.json"):
+            base_sets.config(self.root)
+
+    def test_hero_file_needs_identity(self):
+        self.write(f"data/art/_sets/{GROUP}/she/{base_sets.HERO_FILE}", {"castCategory": "Sisters"})
+        with self.assertRaisesRegex(ValueError, "identity"):
+            base_sets.config(self.root)
 
     def test_extends_merges_components_in_base_order(self):
         self.write("data/art/_base_sets/female/0_Edit/edit-ordered.json",

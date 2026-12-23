@@ -3,17 +3,5 @@
   "bases": [
     "human",
     "{sex}"
-  ],
-  "heroes": {
-    "corin-tidewalker": "data/art/heroes/drakn-bound/corin-tidewalker.json",
-    "dorian-stormstrike": "data/art/heroes/drakn-bound/dorian-stormstrike.json",
-    "draknare-thorne": "data/art/heroes/drakn-bound/draknare-thorne.json",
-    "hauk-hammerfell": "data/art/heroes/drakn-bound/hauk-hammerfell.json",
-    "ignis-emberstride": "data/art/heroes/drakn-bound/ignis-emberstride.json",
-    "lyran-frostfall": "data/art/heroes/drakn-bound/lyran-frostfall.json",
-    "malakor-venomcaller": "data/art/heroes/drakn-bound/malakor-venomcaller.json",
-    "nizaras-featherstone": "data/art/heroes/drakn-bound/nizaras-featherstone.json",
-    "torvald-stonebreaker": "data/art/heroes/drakn-bound/torvald-stonebreaker.json",
-    "zephyr-galeheart": "data/art/heroes/drakn-bound/zephyr-galeheart.json"
-  }
+  ]
 }

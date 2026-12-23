@@ -143,6 +143,7 @@ REGISTRY = [
     ("art pieces", art_piece_files, ART_SCHEMAS / "art-piece.schema.json"),
     ("art themes", lambda: rglob("data/art/themes/**/theme.json"), ART_SCHEMAS / "theme.schema.json"),
     ("art assembly cards", lambda: rglob("data/art/_sets/**/*.json"), ART_SCHEMAS / "art-card.schema.json"),
+    ("art set heroes", lambda: sorted(ROOT.glob(f"data/art/_sets/**/{base_sets.HERO_FILE}")), ART_SCHEMAS / "set-hero.schema.json"),
     ("likeness library metadata", lambda: [ROOT / "data/art/likeness-library.json"], ART_SCHEMAS / "likeness-library.schema.json"),
     ("likeness engine policy", lambda: [ROOT / "data/art/likeness-engine-policy.json"], ART_SCHEMAS / "likeness-engine-policy.schema.json"),
 ]
@@ -779,6 +780,7 @@ def check_base_sets(report):
         where = rel(base_sets.set_file(ROOT, group))
         divisions = art_layout.divisions(group)
         for hero_dir, hero_art in entry.get("heroes", {}).items():
+            where = f"data/art/_sets/{group}/{hero_dir}/{base_sets.HERO_FILE}"
             if not (ROOT / hero_art).is_file():
                 report.error(where, f"{group}: hero {hero_dir} names {hero_art}, which does not exist")
                 continue
@@ -789,6 +791,16 @@ def check_base_sets(report):
             for base in base_sets.bases_for(ROOT, entry, hero_art):
                 if not (ROOT / "data/art/_base_sets" / base).is_dir():
                     report.error(where, f"{group}: base set {base} does not exist")
+    known = {f"data/art/_sets/{group}/{hero_dir}/{base_sets.HERO_FILE}" for group, entry in sets.items() for hero_dir in entry["heroes"]}
+    cast = {}
+    for f in sorted(ROOT.glob(f"data/art/_sets/**/{base_sets.HERO_FILE}")):
+        if rel(f) not in known:
+            report.error(rel(f), "not a hero folder of a set with a set file (data/art/_sets/<group>/[<division>/]<hero>/)")
+        elif load(f).get("castCategory"):
+            slug = f.parent.name
+            if slug in cast:
+                report.error(rel(f), f"cast slug {slug} is also {cast[slug]}; the likeness markers need one hero per slug")
+            cast[slug] = rel(f)
     for f in rglob("data/art/_base_sets/*/**/*.json"):
         d = load(f)
         for key in ("artId", "heroArt"):

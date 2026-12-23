@@ -16,15 +16,16 @@ changes noted.
 | `data/art/_base_sets/<base>/` | Shared recipes, folder `_defaults.json`, the pose catalogue `poses.json` | Character pieces or names |
 | `data/art/_sets/<group>/<group>.json` | The set file: `kind`, `bases`, `requiredTraits`, `setDefaults`, `subject` | Hero lists, sharing, recipe lists |
 | `data/art/_sets/<group>/<phase>/...` | Set-specific recipes and folder `_defaults.json` | Character pieces |
-| `data/art/_sets/<group>/<hero>/_hero.json` | Set membership (`identity`), plus optional `shareWith` | Recipe lists, copies of identity or profile facts, scene picks |
+| `data/art/_sets/<group>/[<division>/]<hero>/_hero.json` | Set membership (`identity`); `castCategory` (`Sisters` or `Angels`) for the likeness cast; later the optional `shareWith` | Recipe lists, copies of identity or profile facts, scene picks |
 | `data/art/_sets/<group>/<hero>/<phase>/<folder>/_scene_picks.json` | The character's own picks for the table scenes of that folder (today `5_Scenes/character/`) | Cards, identity facts |
 | `data/art/_settings/materials.json` | Each element's material phrase (`byElement`), reusable by any generator | Scene rows |
 | `data/art/_sets/<group>/<hero>/<phase>/...` | Character-local recipes: standalone, replace or `extends` | Shared recipes meant for others |
 | `data/art/heroes/<group>/.../<hero>.json` and `<hero>/` | The hand-curated identity (traits in `profile`, six `art.default*` fields) and the character's own reusable pieces | Workflows |
 
 Adding a character: its identity plus a one-line `_hero.json`
-(`{"identity": "data/art/heroes/<group>/<hero>.json"}`). Adding a shared
-recipe or pose edits no character file.
+(`{"identity": "data/art/heroes/<group>/<hero>.json"}`, schema
+`data/art/_schema/set-hero.schema.json`). The folder name is the hero's key
+and slug. Adding a shared recipe or pose edits no character file.
 
 ## Selection
 

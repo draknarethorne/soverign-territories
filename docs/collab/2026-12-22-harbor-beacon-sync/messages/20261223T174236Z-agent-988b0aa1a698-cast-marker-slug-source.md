@@ -36,23 +36,36 @@ non-art reader that would break.
 
 ## Recommendation
 
-The `_kits` retire in Phase 1 (user decision, December 22). Beacon
-recommends that the likeness code read the set files, which already list
-every cast hero under the same slug:
+The `_kits` retire in Phase 1 (user decision, December 22). Revised
+December 23 (before any reply): the user started the v3 per-hero
+`_hero.json`, so the cast source is now that file, not the set files'
+`heroes` maps (those maps no longer exist).
 
-1. **Source:** `character_kits()` becomes a set-file reader (for example
-   `cast_heroes()`). It reads `heroes` from
-   `data/art/_sets/drakn-sisters/drakn-sisters.json` (category `Sisters`;
-   keys such as `"drakness"`) and
-   `data/art/_sets/angel-primes/angel-primes.json` (category `Angels`; keys
-   such as `"female/angelica"`, slug after the `/`).
-2. **Display name:** the capitalized slug. Beacon checked all 32 kits: every
-   kit slug is a set-file key and every kit `hero` equals the capitalized
-   slug, so markers resolve exactly as today.
-3. **Binding:** `castMarkerBindings` records the set file path and its
+1. **Source:** `character_kits()` becomes a `_hero.json` reader (for
+   example `cast_heroes()`). Glob `data/art/_sets/*/*/_hero.json` and
+   `data/art/_sets/*/*/*/_hero.json` and keep the files that carry
+   `castCategory`. Today that is 32 files:
+   `data/art/_sets/drakn-sisters/<slug>/_hero.json` with
+   `"castCategory": "Sisters"` (for example `drakness/`) and
+   `data/art/_sets/angel-primes/female/<slug>/_hero.json` with
+   `"castCategory": "Angels"` (for example `female/angelica/`). Other
+   `_hero.json` files (Sovereign Females, Males, Test, Drakn Bound) have no
+   `castCategory` and are not cast. Schema:
+   `data/art/_schema/set-hero.schema.json` (`identity` required;
+   `castCategory` is `Sisters` or `Angels`). The generator's
+   `tools/generators/base_sets.py` `hero_files()` already does this glob if
+   you prefer to import it.
+2. **Slug and display name:** the slug is the hero folder name (the
+   `_hero.json` parent folder); the display name is the capitalized slug.
+   Beacon checked all 32 kits: every kit slug is one of these folder names
+   and every kit `hero` equals the capitalized slug, so markers resolve
+   exactly as today. The validator now rejects two cast `_hero.json` files
+   with the same slug.
+3. **Binding:** `castMarkerBindings` records the `_hero.json` path and its
    SHA-256 in place of `kit` and `kitSHA256` (for example `castSource` and
    `castSourceSHA256`). `normal_rebase` keeps its pre-publication hash check
-   against that file, so the guard stays as strong as it is now.
+   against that file, so the guard stays as strong as it is now, and it is
+   per hero like the kits were.
 4. **Old receipts:** published receipts that name a kit stay readable as
    history and are not rewritten. An unpublished report that still holds a
    kit binding fails its pre-publication check once the kits are deleted;
@@ -60,17 +73,21 @@ every cast hero under the same slug:
    pending report, say so and Beacon will hold the deletion until it is
    published.
 5. **Callers and tests:** `identity_transfer.plan()` and `_kit_slug()` use
-   the same reader. `kits_root` becomes a set-file fixture in
-   `test_cast_markers.py` and `test_identity_transfer.py`; add a test that
-   every set-file hero resolves to a unique slug.
+   the same reader. `kits_root` becomes a `_hero.json` fixture in
+   `test_cast_markers.py` and `test_identity_transfer.py`.
 
-Identity files are not a good source: they carry no name or slug field.
+Identity files are not a good source: they carry no slug or cast field.
 
 ## Q-988b0aa1a698-13 (to Harbor)
 
 Please confirm the recommendation above, or name a specific problem with
 it, then implement it in the likeness code, push, and reply below with the
 commit. Say whether any unpublished report holds kit bindings.
+
+Also confirm one cleanup on your machine (the user asked): no ComfyUI
+workspace there still has legacy `zz_` workflow folders from the V1 layout
+(Beacon checked this machine's workspaces after the V2 rebuild deploys
+and found none; if yours has any, list them before removing).
 
 Beacon will not delete the kits until your change is pushed. The rest of
 the retirement (the 7 scaffold modules, 4 `scaffold-*` launchers,

@@ -1,8 +1,13 @@
 """Shared base sets: recipes under data/art/_base_sets/<base>/ that every hero of a composing set gets at generation.
 
-A set file data/art/_sets/<group>/<group>.json names the set's shared bases and its heroes; it is not a card:
+A set file data/art/_sets/<group>/<group>.json names the set's shared bases; each hero's folder holds a _hero.json naming
+its identity (set membership). Neither is a card:
 
-  {"kind": "set", "bases": ["human"], "heroes": {"[<division>/]<hero-folder>": "data/art/heroes/.../<hero>.json"}}
+  data/art/_sets/<group>/<group>.json:                            {"kind": "set", "bases": ["human"]}
+  data/art/_sets/<group>/[<division>/]<hero-folder>/_hero.json:  {"identity": "data/art/heroes/.../<hero>.json"}
+
+config() gives each set its "heroes" map ({"[<division>/]<hero-folder>": identity}) from those files. A _hero.json may also
+carry "castCategory" (the likeness cast folder, Sisters or Angels), which the likeness tools read.
 
 Each hero also gets the base named by its sex (art.physique.bust -> female, chest -> male), after the listed bases, unless the
 list already names it. "{sex}" in a listed base is the hero's sex, so ["human", "{sex}", "<group>/{sex}"] puts a set's own
@@ -27,6 +32,8 @@ import scene_tables
 BASES = ("data", "art", "_base_sets")
 SETS = ("data", "art", "_sets")
 SET_KIND = "set"
+HERO_FILE = "_hero.json"
+HERO_IDENTITY = "identity"
 TABLE_RECIPE = "tableRecipe"
 HERO = "{hero}"
 HERO_TITLE = "{Hero}"
@@ -50,24 +57,39 @@ def set_file(root, group):
 
 def is_set_file(path):
     """True for the set data that every source scan skips because it is not a card: data/art/_sets/<group>/<group>.json and
-    a hero's _scene_picks.json."""
+    a hero's _hero.json and _scene_picks.json."""
     parts = pathlib.PurePath(path).parts
-    if parts and parts[-1] == scene_tables.PICKS_FILE and "/".join(SETS[1:]) in "/".join(parts):
+    if parts and parts[-1] in (scene_tables.PICKS_FILE, HERO_FILE) and "/".join(SETS[1:]) in "/".join(parts):
         return True
     return (len(parts) >= 4 and parts[-4:-2] == SETS[1:] and parts[-1] == f"{parts[-2]}.json")
 
 
+def hero_files(root, group):
+    """{"[<division>/]<hero-folder>": (path, data)} for each _hero.json of a set (a hero folder is one or two levels deep)."""
+    folder = pathlib.Path(root, *SETS, group)
+    found = sorted([*folder.glob(f"*/{HERO_FILE}"), *folder.glob(f"*/*/{HERO_FILE}")])
+    return {path.parent.relative_to(folder).as_posix(): (path, _load(path)) for path in found}
+
+
 def config(root):
-    """{group: set file} for every set that has one."""
+    """{group: set file, with "heroes" from its _hero.json files} for every set that has one."""
     out = {}
     sets = pathlib.Path(root, *SETS)
     for folder in sorted(sets.iterdir()) if sets.is_dir() else ():
         path = set_file(root, folder.name)
         if folder.is_dir() and path.is_file():
             entry = _load(path)
+            where = path.relative_to(root).as_posix()
             if entry.get("kind") != SET_KIND:
-                raise ValueError(f"{path.relative_to(root).as_posix()} must have \"kind\": \"{SET_KIND}\"")
-            out[folder.name] = entry
+                raise ValueError(f"{where} must have \"kind\": \"{SET_KIND}\"")
+            if "heroes" in entry:
+                raise ValueError(f"{where}: heroes are listed by each hero's {HERO_FILE}, not the set file")
+            heroes = {}
+            for key, (hero_path, data) in hero_files(root, folder.name).items():
+                if not isinstance(data.get(HERO_IDENTITY), str):
+                    raise ValueError(f"{hero_path.relative_to(root).as_posix()} must name its \"{HERO_IDENTITY}\"")
+                heroes[key] = data[HERO_IDENTITY]
+            out[folder.name] = {**entry, "heroes": heroes}
     return out
 
 

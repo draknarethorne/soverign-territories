@@ -173,6 +173,12 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   `_backup`. Still to decide with AT18: whether workflow backups belong in
   a photo library at all (workspace-local by default, or a `_local` root).
   Raised by Beacon on December 22; no exit criterion depends on it.
+  December 23: the user recalled deciding this. The November 24 session
+  chose per-workspace backups without heavy duplication ("Each workspace
+  probably should have it's own backup"), which `--workspace-backups`
+  implements (`<install>/.sovereign/workflow-backups/<run>/`, pruned by
+  `bin\prune-backups.cmd`). Beacon recommends making that the default for
+  deploy and pull and closing AT21; awaiting the user's confirmation.
 - [ ] **P3 either** AT22 Video-prompt outfit summaries cut at a fixed
   length, which can end mid-clause. After the December 19 Wardrobe
   body-showcase pass (`99a92be4c9`), the one-shoulder gown's MiniMax line

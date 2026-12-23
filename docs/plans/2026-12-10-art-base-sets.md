@@ -397,6 +397,12 @@ record:
     pushed. The per-hero scene picks now live in BS1g's
     `_scene_picks.json`; any kit value still unique is checked before
     deletion.
+  - December 23 (user): set membership moved into per-hero `_hero.json`
+    files (46, with `castCategory` for the 32 Sisters and Angels); the set
+    files hold no `heroes` map. Prompts (all 6 groups) and workflows were
+    unchanged. The Harbor recommendation now names `_hero.json` as the cast
+    source. The prototypes and the untracked BS5a `migrate.py` still write
+    set-file `heroes` and must move to `_hero.json` when next used.
 - BS3d transferred December 22 to the
   [art open topics](2026-12-10-art-open-topics.md#base-set-transfers-december-22).
 
