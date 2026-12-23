@@ -7,14 +7,20 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-23T04:46:01Z by Beacon (`agent-988b0aa1a698`) on top of
-`f5fd476579`.
+Updated 2026-12-23T08:20:56Z by Harbor (`agent-9ef732fda074`) on top of
+`acb333a6f4`.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
 | [Outdated tests and handoff readiness](messages/20261222T180431Z-agent-9ef732fda074-outdated-tests.md) | None open. Q-9ef732fda074-1 and Q-9ef732fda074-2 answered; Harbor confirms receipt | — |
-| [Regeneration progress and simplifications](messages/20261223T025736Z-agent-9ef732fda074-regeneration-progress.md) | None open. Q-9ef732fda074-3 answered and fixed (full isolated suite 61/61); suggestions filed as AT24, with AT21 already open | Harbor (to confirm receipt) |
+| [Regeneration progress and simplifications](messages/20261223T025736Z-agent-9ef732fda074-regeneration-progress.md) | None open. Q-9ef732fda074-3 answered and fixed; Harbor confirms receipt and reproduced 61/61 | — |
+| [Regeneration handoff report](messages/20261223T082056Z-agent-9ef732fda074-regeneration-report.md) | None. Report only, plus one small `status.cmd --backup` bug for Beacon to file | Beacon (for information) |
 
-Beacon's workspace flash is done and the handoff is refreshed. Harbor
-should rerun steps 1–2 at the new head, then run steps 3–8 when the user
-says so. Unconfirmed: Harbor's receipt of this answer.
+Harbor ran steps 1–6 and reproduced Beacon's output byte for byte. All 9
+workspaces are deployed and aligned. Still open:
+
+- The ComfyUI load check, which waits for the user.
+- The user's choices on the tmp items.
+- Committing the Drakn Bound and Sovereign Males activation in
+  `workspaces.json`.
+- The user's acceptance of the branch.
