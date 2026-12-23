@@ -10,7 +10,7 @@ only since the December 22
 holding [Phase 1a and Phase 2 plan](2026-12-22-art-base-sets-phase-1a.md) becomes the
 stream's active plan.
 
-**Queue focus:** BS2c, BS1g, BS3c, BS5a, BS8c, BS0b, BS0
+**Queue focus:** BS2c, BS3c, BS5a, BS8c, BS0b, BS0
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -286,7 +286,7 @@ record:
   and answer its questions before BS2 or any migration. Rule 2 (eligibility)
   would also settle BS1b. Answered December 10; see the
   [review decisions](../design/art-base-sets.md#review-decisions-qa-december-10).
-- [ ] **P1 either** BS1g Table-driven character scenes, split from BS1d on
+- [x] **P1 either** BS1g Table-driven character scenes, split from BS1d on
   December 22 so the scaffolders can retire in Phase 1 (design
   [G16](../design/art-base-sets.md#generator-changes-required-before-migration-december-12)):
   base or set scene recipes look up their rule-driven fields in
@@ -297,6 +297,27 @@ record:
   scaffold-made scene files regenerate byte-identically and are then
   deleted; the one Angel without a quiet scene goes to the user. Any schema
   key needs the user's approval first.
+  - December 23 (Beacon; user-approved the same day): implemented in
+    `tools/generators/scene_tables.py`, hooked into `base_sets.expand`.
+    Eight table recipes under
+    `_base_sets/angel-primes/{female,male}/5_Scenes/character/` (duty,
+    quiet, domain) and `_base_sets/drakn-sisters/female/5_Scenes/character/`
+    (domain, craft). The actual count was 86 files (66 Angel, 20 Sister) and
+    every Angel already has a quiet scene, so no Angel needs a decision. The
+    116 per-hero differences are the scaffold's own picks (86 backgrounds,
+    26 armor boots, 4 robes). User decisions: the `tableRecipe` key is
+    approved; picks live in a `_scene_picks.json` beside each hero's
+    character scenes (32 files); element materials (the scaffold's
+    `ELEMENT_MAT`) are a standalone `_settings/materials.json`; a hero no
+    row covers is a `validate_data` error and blocks prompt generation. See
+    the [BS1g homes decision](../design/art-base-sets.md#independent-review-decisions-december-11).
+    Evidence: all 86 expanded cards equal the deleted files (fields and
+    ordered components); prompts 0 created, 0 updated (19,267 Angel, 901
+    Sister scene); scene `make --create --rebuild --engine both` previews 0
+    changes; `validate_data` OK with no warnings; `test_base_sets` 22/22,
+    `test_gen_prompt_extends` 185/185, `bin\check.cmd` passed. Follow-up
+    discussion is AT25 in the
+    [art open topics](2026-12-10-art-open-topics.md#base-set-follow-ups-december-23).
 - BS1d transferred December 22 to the
   [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md#bs1d-generator-and-trait-validation)
   (all generator changes except BS1g).

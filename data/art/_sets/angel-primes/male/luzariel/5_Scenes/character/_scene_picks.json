@@ -1,0 +1,11 @@
+{
+  "domain": {
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/umbral-shade-realm.json"
+  },
+  "exile": {
+    "background": "data/art/backgrounds/fantasy/ruins/moonlit-abbey-ruin.json"
+  },
+  "ruin": {
+    "background": "data/art/backgrounds/fantasy/ruins/moonlit-abbey-ruin.json"
+  }
+}

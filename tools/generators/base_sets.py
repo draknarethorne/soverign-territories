@@ -22,9 +22,12 @@ import json
 import os
 import pathlib
 
+import scene_tables
+
 BASES = ("data", "art", "_base_sets")
 SETS = ("data", "art", "_sets")
 SET_KIND = "set"
+TABLE_RECIPE = "tableRecipe"
 HERO = "{hero}"
 HERO_TITLE = "{Hero}"
 HERO_DIR = "{HERO_DIR}"
@@ -33,6 +36,8 @@ SEXES = {"bust": "female", "chest": "male"}
 
 _CACHE = {}
 _ROOTS = {}
+_WARNINGS = {}
+_ERRORS = {}
 
 
 def _load(path):
@@ -44,8 +49,11 @@ def set_file(root, group):
 
 
 def is_set_file(path):
-    """True for data/art/_sets/<group>/<group>.json, the set file that every source scan skips."""
+    """True for the set data that every source scan skips because it is not a card: data/art/_sets/<group>/<group>.json and
+    a hero's _scene_picks.json."""
     parts = pathlib.PurePath(path).parts
+    if parts and parts[-1] == scene_tables.PICKS_FILE and "/".join(SETS[1:]) in "/".join(parts):
+        return True
     return (len(parts) >= 4 and parts[-4:-2] == SETS[1:] and parts[-1] == f"{parts[-2]}.json")
 
 
@@ -113,9 +121,16 @@ def recipe_card(root, path, folder, hero_art):
     """A base recipe as one hero's card, without artId or heroArt. A component that lists pieces takes the first the hero
     has (own piece first, shared fallback last); none existing is an error unless the list ends in null, which drops the slot."""
     card = _substitute(_load(path), folder, hero_dir(hero_art, folder))
+    if TABLE_RECIPE in card:
+        raise ValueError(f"{pathlib.Path(path).as_posix()}: a table recipe cannot be extended; "
+                         f"put the hero's picks in {scene_tables.PICKS_FILE} beside her scenes instead")
     if card.get("extends"):
         parent = _base_recipe(root, card["extends"], pathlib.Path(path).as_posix())
         card = _merge(recipe_card(root, parent, folder, hero_art), card)
+    return _choose_pieces(root, card, path, folder)
+
+
+def _choose_pieces(root, card, path, folder):
     for slot, pieces in list(card.get("components", {}).items()):
         if isinstance(pieces, list):
             found = next((p for p in pieces if p is not None and pathlib.Path(root, p).is_file()), None)
@@ -145,24 +160,50 @@ def bases_for(root, entry, hero_art):
 
 
 def expand(root):
-    """{repository-relative source path: card} for every base recipe a hero gets without a source file of its own."""
+    """{repository-relative source path: card} for every base recipe a hero gets without a source file of its own.
+    A recipe with a "tableRecipe" becomes the scene its table row picks (see scene_tables): warnings() lists what it left out
+    and errors() each hero that no table row covers, who gets no card (generation refuses to run while any remain)."""
     root = pathlib.Path(root)
     out = {}
+    warned = _WARNINGS[str(_resolved(root))] = []
+    failed = _ERRORS[str(_resolved(root))] = []
     for group, entry in sorted(config(root).items()):
-        for hero_dir, hero_art in sorted(entry.get("heroes", {}).items()):
-            folder = hero_dir.rsplit("/", 1)[-1]
+        for hero_key, hero_art in sorted(entry.get("heroes", {}).items()):
+            folder = hero_key.rsplit("/", 1)[-1]
+            hero_root = pathlib.Path(root, *SETS, group, hero_key)
+            sidecars = {p.parent: (p, _load(p)) for p in sorted(hero_root.rglob(scene_tables.PICKS_FILE))}
+            used = set()
             chosen = {}
             for base in bases_for(root, entry, hero_art):
                 chosen.update(recipes(root, base))
             for rel, path in sorted(chosen.items()):
                 stem = f"{folder}-{rel.stem}"
-                target = "/".join([*SETS, group, hero_dir, *rel.parent.parts, stem + ".json"])
+                card = None
+                recipe = _load(path)
+                if TABLE_RECIPE in recipe:
+                    where = pathlib.Path(path).relative_to(root).as_posix()
+                    sidecar, picks = sidecars.get(hero_root / rel.parent, (None, {}))
+                    try:
+                        output, card, notes = scene_tables.build(
+                            root, _substitute(recipe, folder, hero_dir(hero_art, folder)), hero_art, picks, where)
+                    except scene_tables.NoRow as error:
+                        failed.append(str(error))
+                        continue
+                    used.add((sidecar, output.removeprefix("scene-")))
+                    stem = f"{folder}-{output}"
+                target = "/".join([*SETS, group, hero_key, *rel.parent.parts, stem + ".json"])
                 if (root / target).exists():
                     continue
-                card = recipe_card(root, path, folder, hero_art)
+                if card is not None:
+                    warned.extend(notes)
+                card = _choose_pieces(root, card, path, folder) if card else recipe_card(root, path, folder, hero_art)
                 card["artId"] = stem
                 card["heroArt"] = hero_art
                 out[target] = card
+            for sidecar, picks in sidecars.values():
+                for output in picks:
+                    if not output.startswith("_") and (sidecar, output) not in used:
+                        warned.append(f"{sidecar.relative_to(root).as_posix()}: {output} is not a table scene {folder} gets here")
     return out
 
 
@@ -196,6 +237,21 @@ def cards(root):
 def clear():
     _CACHE.clear()
     _ROOTS.clear()
+    _WARNINGS.clear()
+    _ERRORS.clear()
+    scene_tables.clear()
+
+
+def warnings(root):
+    """What table recipes left out for the expanded cards of root (a missing pick, a pick no table scene uses)."""
+    cards(root)
+    return list(_WARNINGS.get(str(_resolved(root)), []))
+
+
+def errors(root):
+    """Each hero of root whose lookup key no table row covers, so she would lose that scene."""
+    cards(root)
+    return list(_ERRORS.get(str(_resolved(root)), []))
 
 
 def paths(root):

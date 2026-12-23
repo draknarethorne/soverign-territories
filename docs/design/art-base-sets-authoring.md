@@ -16,7 +16,9 @@ changes noted.
 | `data/art/_base_sets/<base>/` | Shared recipes, folder `_defaults.json`, the pose catalogue `poses.json` | Character pieces or names |
 | `data/art/_sets/<group>/<group>.json` | The set file: `kind`, `bases`, `requiredTraits`, `setDefaults`, `subject` | Hero lists, sharing, recipe lists |
 | `data/art/_sets/<group>/<phase>/...` | Set-specific recipes and folder `_defaults.json` | Character pieces |
-| `data/art/_sets/<group>/<hero>/_hero.json` | Set membership (`identity`), plus optional `scenePicks` and `shareWith` | Recipe lists, copies of identity or profile facts |
+| `data/art/_sets/<group>/<hero>/_hero.json` | Set membership (`identity`), plus optional `shareWith` | Recipe lists, copies of identity or profile facts, scene picks |
+| `data/art/_sets/<group>/<hero>/<phase>/<folder>/_scene_picks.json` | The character's own picks for the table scenes of that folder (today `5_Scenes/character/`) | Cards, identity facts |
+| `data/art/_settings/materials.json` | Each element's material phrase (`byElement`), reusable by any generator | Scene rows |
 | `data/art/_sets/<group>/<hero>/<phase>/...` | Character-local recipes: standalone, replace or `extends` | Shared recipes meant for others |
 | `data/art/heroes/<group>/.../<hero>.json` and `<hero>/` | The hand-curated identity (traits in `profile`, six `art.default*` fields) and the character's own reusable pieces | Workflows |
 
@@ -54,8 +56,8 @@ false` on a recipe stops folder defaults reaching it.
 | `items`, `itemRecipe`, `itemSlot`, `itemAudience` | Defaults | Item expansion: a glob of pieces, the per-item recipe name, the slot it fills and whether item `sex` tags filter the audience. Exclusions sit under `items`, never as a top-level subscription list |
 | `fill` | Shared recipe | Fields each character should supply; missing keeps the default and notes "should curate" |
 | `fallbackOutput` | Recipe with a fallback list | The honest output name when the shared fallback resolves (for example `stiletto-pumps`, not `signature`) |
-| `tableRecipe` | Set or base scene recipe | G16 lookup: table, section, key (`element`, `class` or `profile.alignmentRank`) |
-| `scenePicks` | `_hero.json` | The character's own picks for table scenes; their only home |
+| `tableRecipe` | Set or base scene recipe | G16 lookup: `section` of `_settings/scene-recipes.json`, `key` (`element`, `class` or `alignmentRank`, read from the identity `profile`, else its card) and `output` (`scene-{row.id}`). Its strings take `{row.<field>}`, `{key}`, `{element}` and the row's `{mat}`; a component map chooses by the row field in `by` (`*` fallback, `null` drops); `{pick}` or an uncovered value takes the character's pick. A character whose key no row covers is a validation error and blocks prompt generation, so a scene never disappears quietly. Implemented in `tools/generators/scene_tables.py` (BS1g, approved December 23) |
+| Scene picks | `_scene_picks.json` beside the character's table scenes | The character's own picks for table scenes; their only home: `{"<output id>": {"<slot>": piece}}`, keyed by the output name after `scene-`; a `null` pick drops the slot, a new slot follows. A pick no table scene uses warns. Not a card: every source scan skips it (BS1g, December 23) |
 | `setDefaults` | Set file | Per-slot templated defaults for listed folders, with `fallback` and `fallbackByElement` (Angel wings and drift) |
 | `kind`, `stage`, `denoise`, `figureProfile`, `keyDetails`, `poseSource`, `overrides`, `workflowMode`, `finish`, `notes`, `heroArt`, `artId`, `customAnchors`, `component` (one whole reusable piece, such as a motion) | Recipe, defaults | Existing [art-card schema](../../data/art/_schema/art-card.schema.json) fields; replace |
 | Any other string key (`name`, `edit_name`, `aesthetic`, `size` ...) | Recipe, defaults, pose `fields` | Template token; replace |

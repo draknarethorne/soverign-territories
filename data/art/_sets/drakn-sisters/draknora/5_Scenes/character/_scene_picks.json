@@ -1,0 +1,8 @@
+{
+  "craft": {
+    "background": "data/art/backgrounds/fantasy/haunts/magician/gaming-room-green-baize.json"
+  },
+  "domain": {
+    "background": "data/art/heroes/drakn-sisters/draknora/backgrounds/fantasy/dawn/erupting-caldera-lava-lake.json"
+  }
+}

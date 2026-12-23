@@ -1,0 +1,8 @@
+{
+  "craft": {
+    "background": "data/art/backgrounds/fantasy/haunts/druid/sacred-grove-ancient-yew.json"
+  },
+  "domain": {
+    "background": "data/art/heroes/drakn-sisters/drakniya/backgrounds/fantasy/dawn/primeval-forest-awakening.json"
+  }
+}

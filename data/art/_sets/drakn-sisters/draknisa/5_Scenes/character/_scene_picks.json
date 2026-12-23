@@ -1,0 +1,8 @@
+{
+  "craft": {
+    "background": "data/art/backgrounds/fantasy/haunts/enchanter/silk-draped-boudoir.json"
+  },
+  "domain": {
+    "background": "data/art/heroes/drakn-sisters/draknisa/backgrounds/fantasy/dawn/sunrise-coral-reef-surface.json"
+  }
+}
