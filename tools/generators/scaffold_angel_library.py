@@ -35,20 +35,8 @@ BRIEF = "data/art/wardrobe/swimwear/trunks/swim-brief.json"
 EYES = "data/art/wardrobe/effects/eyes/"
 HAIR_LIB = "data/art/races/human/cosmetics/hair"
 
-# What each element's magic is made of, for effect lines; the realm itself comes from the angel's kit.
-ELEMENT_MAT = {
-    "Light": "golden light and drifting motes",
-    "Water": "flowing water and drifting spray",
-    "Grass": "living vines, leaves and petals",
-    "Wind": "racing wind, feathers and leaves",
-    "Earth": "stone shards, dust and glowing crystals",
-    "Lightning": "crackling arcs of lightning and sparks",
-    "Ice": "swirling frost, snowflakes and ice crystals",
-    "Fire": "dancing flame, embers and sparks",
-    "Poison": "curling green venom mist and falling drops",
-    "Darkness": "drifting shadow, smoke and pale starlight",
-    "Neutral": "soft white light, drifting pale feathers and motes",
-}
+# What each element's magic is made of, for effect lines (data/art/_settings/materials.json); the realm itself comes from the angel's kit.
+ELEMENT_MAT = json.loads((ART / "_settings/materials.json").read_text(encoding="utf-8"))["byElement"]
 EXPRESSIONS = [
     "a serene, knowing smile, eyes calm and bright.",
     "a playful, knowing smile, eyes bright with mischief.",

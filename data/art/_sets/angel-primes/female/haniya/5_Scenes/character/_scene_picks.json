@@ -1,0 +1,12 @@
+{
+  "domain": {
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/verdant-bloom-realm.json"
+  },
+  "vigil": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
+    "background": "data/art/backgrounds/fantasy/castle/gatehouse-portcullis-dusk.json"
+  },
+  "cloister": {
+    "background": "data/art/backgrounds/fantasy/interiors/conservatory-glasshouse-garden.json"
+  }
+}

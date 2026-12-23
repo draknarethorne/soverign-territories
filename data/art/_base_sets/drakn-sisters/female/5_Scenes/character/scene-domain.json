@@ -1,0 +1,81 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "name": "Domain",
+  "tableRecipe": {
+    "section": "domain",
+    "key": "element",
+    "output": "scene-domain"
+  },
+  "components": {
+    "pose": "{row.pose}",
+    "wearing": {
+      "by": "wearing",
+      "armor": [
+        "{HERO_DIR}/clothing/battle-gear.json",
+        "{HERO_DIR}/clothing/signature-robe.json",
+        "{HERO_DIR}/clothing/elegant-casting-gown.json"
+      ],
+      "gown": [
+        "{HERO_DIR}/clothing/elegant-casting-gown.json",
+        "{HERO_DIR}/clothing/signature-robe.json",
+        "{HERO_DIR}/clothing/battle-gear.json"
+      ],
+      "robe": [
+        "{HERO_DIR}/clothing/signature-robe.json",
+        "{HERO_DIR}/clothing/elegant-casting-gown.json",
+        "{HERO_DIR}/clothing/battle-gear.json"
+      ],
+      "regalia": [
+        "{HERO_DIR}/clothing/dawn-regalia.json",
+        "{HERO_DIR}/clothing/signature-robe.json",
+        "{HERO_DIR}/clothing/elegant-casting-gown.json",
+        "{HERO_DIR}/clothing/battle-gear.json"
+      ]
+    },
+    "headwear": {
+      "by": "wearing",
+      "armor": [
+        "{HERO_DIR}/headwear/scene-battle-headwear.json",
+        null
+      ],
+      "*": [
+        "{HERO_DIR}/headwear/scene-robe-headwear.json",
+        null
+      ]
+    },
+    "jewelry": {
+      "by": "wearing",
+      "armor": [
+        "{HERO_DIR}/jewelry/scene-battle-jewelry.json",
+        null
+      ],
+      "*": [
+        "{HERO_DIR}/jewelry/scene-robe-jewelry.json",
+        null
+      ]
+    },
+    "legs_feet": {
+      "by": "wearing",
+      "armor": [
+        "{HERO_DIR}/footwear/scene-battle-legs-feet.json",
+        null
+      ],
+      "*": [
+        "{HERO_DIR}/footwear/scene-robe-legs-feet.json",
+        null
+      ]
+    },
+    "holding": {
+      "by": "holding",
+      "weapon": "{pick}",
+      "none": null,
+      "*": "{row.holding}"
+    },
+    "effects": "{row.effects}",
+    "eye_effect": "data/art/wardrobe/effects/eyes/{row.eyes}.json",
+    "background": "{pick}"
+  },
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "notes": "DOMAIN: her {key} element at work in her homeland; from data/art/_settings/scene-recipes.json."
+}

@@ -1,0 +1,14 @@
+{
+  "domain": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/lace-up-boots.json",
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/rising-flames.json"
+  },
+  "reckoning": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/lace-up-boots.json",
+    "background": "data/art/backgrounds/fantasy/battlefield/dawn-field-of-banners.json"
+  },
+  "watch-fire": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/lace-up-boots.json",
+    "background": "data/art/backgrounds/fantasy/camp/campfire-clearing-stars.json"
+  }
+}

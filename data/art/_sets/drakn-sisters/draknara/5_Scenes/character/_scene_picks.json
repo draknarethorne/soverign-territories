@@ -1,0 +1,8 @@
+{
+  "craft": {
+    "background": "data/art/backgrounds/fantasy/haunts/shaman/spirit-cairn-mountain-pass.json"
+  },
+  "domain": {
+    "background": "data/art/heroes/drakn-sisters/draknara/backgrounds/fantasy/dawn/red-rock-canyon-eruption.json"
+  }
+}

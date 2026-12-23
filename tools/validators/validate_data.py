@@ -27,6 +27,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "
 import art_layout  # noqa: E402
 import base_sets  # noqa: E402
 import gen_prompt  # noqa: E402
+import scene_tables  # noqa: E402
 import source_naming  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -162,9 +163,13 @@ PENDING = [
 class Report:
     def __init__(self):
         self.errors = []
+        self.warnings = []
 
     def error(self, where, msg):
         self.errors.append(f"{where}: {msg}")
+
+    def warn(self, msg):
+        self.warnings.append(msg)
 
 
 def check_schemas_valid(report):
@@ -725,6 +730,9 @@ def check_scene_recipes(report):
     missing = elements - {x["element"] for x in r.get("domain", [])}
     if missing:
         report.error(where, f"domain has no recipe for {', '.join(sorted(missing))}")
+    missing = elements - set(scene_tables.materials(ROOT))
+    if missing:
+        report.error(scene_tables.MATERIALS, f"byElement names no {{mat}} phrase for {', '.join(sorted(missing))}")
     missing = elements - set(r.get("celebration", {}))
     if missing:
         report.error(where, f"celebration maps no theme pack for {', '.join(sorted(missing))}")
@@ -786,6 +794,28 @@ def check_base_sets(report):
         for key in ("artId", "heroArt"):
             if key in d:
                 report.error(rel(f), f"a base recipe has no {key}; expansion sets it for each hero")
+        spec = d.get(base_sets.TABLE_RECIPE)
+        if spec is not None:
+            table = load(ROOT / scene_tables.TABLE)
+            if not isinstance(table.get(spec.get("section")), list) or not spec.get("key"):
+                report.error(rel(f), f"tableRecipe needs a \"key\" and a \"section\" that is a list in {scene_tables.TABLE}")
+    for group, entry in sets.items():
+        if "scenePicks" in entry:
+            report.error(rel(base_sets.set_file(ROOT, group)), f"scenePicks belong in each hero's {scene_tables.PICKS_FILE} beside her table scenes")
+    for f in sorted(ROOT.glob(f"data/art/_sets/**/{scene_tables.PICKS_FILE}")):
+        for output, slots in load(f).items():
+            if output.startswith("_"):
+                continue
+            if not isinstance(slots, dict):
+                report.error(rel(f), f"{output} must map slots to pieces")
+                continue
+            for slot, piece in slots.items():
+                if isinstance(piece, str) and piece.endswith(".json") and not (ROOT / piece).is_file():
+                    report.error(rel(f), f"{output} {slot}: {piece} does not exist")
+    for note in base_sets.errors(ROOT):
+        report.error("data/art/_base_sets", note)
+    for note in base_sets.warnings(ROOT):
+        report.warn(note)
 
 
 def check_elements(report):
@@ -826,6 +856,10 @@ def main():
     check_scene_recipes(report)
     check_animation_cards(report, art_sources)
     coverage(report, counts, cards, identity_of)
+    if report.warnings:
+        print(f"\nWARNINGS: {len(report.warnings)}")
+        for note in report.warnings[:60]:
+            print("  - " + note)
     if report.errors:
         print(f"\nFAILED: {len(report.errors)} problem(s)")
         for e in report.errors[:60]:

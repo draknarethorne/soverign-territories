@@ -1,0 +1,16 @@
+{
+  "_notes": "What each element's magic is made of, as a short plural phrase (use plural verbs). Table scene recipes fill {mat} from it (tools/generators/scene_tables.py) and the Angel scaffold uses it for effect lines; any generator that needs an element's material reads it here. Every element in data/art/elements needs an entry.",
+  "byElement": {
+    "Light": "golden light and drifting motes",
+    "Water": "flowing water and drifting spray",
+    "Grass": "living vines, leaves and petals",
+    "Wind": "racing wind, feathers and leaves",
+    "Earth": "stone shards, dust and glowing crystals",
+    "Lightning": "crackling arcs of lightning and sparks",
+    "Ice": "swirling frost, snowflakes and ice crystals",
+    "Fire": "dancing flame, embers and sparks",
+    "Poison": "curling green venom mist and falling drops",
+    "Darkness": "drifting shadow, smoke and pale starlight",
+    "Neutral": "soft white light, drifting pale feathers and motes"
+  }
+}

@@ -1167,6 +1167,10 @@ def iter_card_paths(group="*", slug="*", stage="*", family=None):
     base = ROOT / "data/art/_sets"
     paths = {p for p in base.glob(f"{group}/**/*.json") if not base_sets.is_set_file(p)}
     paths.update(p for p in base_sets.paths(ROOT) if fnmatch.fnmatchcase(p.relative_to(base).parts[0], group))
+    missing = base_sets.errors(ROOT)
+    if missing:
+        sys.exit("ERROR: a hero would lose a table scene; add a covering row to data/art/_settings/scene-recipes.json:\n  "
+                 + "\n  ".join(missing))
     paths = sorted(paths)
     if slug != "*":  # the slug folder follows the group, or the group's division folder; a division named like the slug (female, male) is not a hero
         def hero_folder(p):

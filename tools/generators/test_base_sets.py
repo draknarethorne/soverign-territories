@@ -171,6 +171,58 @@ class BaseSetsTest(unittest.TestCase):
         self.assertIn(self.card("he", "edit-set-male"), cards)
         self.assertNotIn(self.card("she", "edit-set-male"), cards)
 
+    def table_fixture(self):
+        self.write("data/art/heroes/test/she.json", {"art": {"physique": {"bust": "x"}},
+                                                     "profile": {"alignmentRank": 5, "element": "Fire"}})
+        self.write("data/art/heroes/test/he.json", {"art": {"physique": {"chest": "x"}}, "profile": {"alignmentRank": 11}})
+        self.write("data/art/_settings/materials.json", {"byElement": {"Fire": "dancing flame"}})
+        self.write("data/art/_settings/scene-recipes.json", {"duty": [
+            {"id": "vigil", "name": "Vigil", "ranks": [1, 3], "wearing": "armor"},
+            {"id": "blessing", "name": "Blessing", "ranks": [4, 5], "wearing": "gown", "effects": "{mat} rise"}]})
+        self.write("data/art/_base_sets/human/5_Scenes/character/scene-duty.json", {
+            "stage": "scene", "name": "{row.name}", "notes": "rank {key}, {element}",
+            "tableRecipe": {"section": "duty", "key": "alignmentRank", "output": "scene-{row.id}"},
+            "components": {"wearing": {"by": "wearing", "gown": "{HERO_DIR}/{hero}-gown.json"},
+                           "headwear": {"by": "wearing", "gown": None, "*": "crown.json"},
+                           "effects": "{row.effects}", "background": "{pick}", "realm": "{row.realm}"}})
+
+    def test_table_recipe_becomes_the_scene_its_row_picks(self):
+        self.table_fixture()
+        self.write_set({"kind": "set", "bases": ["human"], "heroes": {"she": "data/art/heroes/test/she.json"}})
+        self.write(f"data/art/_sets/{GROUP}/she/5_Scenes/character/_scene_picks.json",
+                   {"blessing": {"background": "hall.json", "holding": "lute.json"}})
+        cards = base_sets.cards(self.root)
+        card = cards[f"data/art/_sets/{GROUP}/she/5_Scenes/character/she-scene-blessing.json"]
+        self.assertEqual(card, {
+            "stage": "scene", "name": "Blessing", "notes": "rank 5, fire", "artId": "she-scene-blessing",
+            "heroArt": "data/art/heroes/test/she.json",
+            "components": {"wearing": "data/art/heroes/test/she/she-gown.json", "effects": "Dancing flame rise",
+                           "background": "hall.json", "holding": "lute.json"}})
+        self.assertEqual(list(card["components"]), ["wearing", "effects", "background", "holding"])
+        self.assertEqual(base_sets.warnings(self.root), [])
+
+    def test_table_recipe_errors_for_an_uncovered_key_and_warns_for_a_missing_or_unused_pick(self):
+        self.table_fixture()
+        self.write(f"data/art/_sets/{GROUP}/she/5_Scenes/character/_scene_picks.json", {"vigil": {"background": "x.json"}})
+        cards = base_sets.cards(self.root)
+        self.assertIn(f"data/art/_sets/{GROUP}/she/5_Scenes/character/she-scene-blessing.json", cards)
+        self.assertNotIn(f"data/art/_sets/{GROUP}/she/5_Scenes/character/_scene_picks.json", cards)
+        self.assertFalse(any("/he/5_Scenes/" in path for path in cards))
+        self.assertEqual(len(base_sets.errors(self.root)), 1)
+        self.assertIn("alignmentRank 11", base_sets.errors(self.root)[0])
+        notes = "\n".join(base_sets.warnings(self.root))
+        self.assertIn("no scene-blessing pick for background", notes)
+        self.assertIn("vigil is not a table scene she gets here", notes)
+        self.assertTrue(base_sets.is_set_file(f"data/art/_sets/{GROUP}/she/5_Scenes/character/_scene_picks.json"))
+
+    def test_table_recipe_cannot_be_extended(self):
+        self.table_fixture()
+        self.write_set({"kind": "set", "bases": ["human"], "heroes": {"she": "data/art/heroes/test/she.json"}})
+        own = self.card("she", "edit-own")
+        self.write(own, {"extends": "data/art/_base_sets/human/5_Scenes/character/scene-duty.json"})
+        with self.assertRaisesRegex(ValueError, "_scene_picks.json"):
+            base_sets.read(self.root, own)
+
     def test_extends_must_name_a_base_recipe(self):
         own = self.card("she", "edit-bad")
         self.write("data/art/policies/not-a-base.json", {"components": {}})

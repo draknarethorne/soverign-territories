@@ -1,0 +1,12 @@
+{
+  "domain": {
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/tide-reef-realm.json"
+  },
+  "vigil": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/bone-greaves.json",
+    "background": "data/art/backgrounds/fantasy/highlands/windswept-cliffs.json"
+  },
+  "cloister": {
+    "background": "data/art/backgrounds/fantasy/interiors/grand-ballroom-chandeliers.json"
+  }
+}

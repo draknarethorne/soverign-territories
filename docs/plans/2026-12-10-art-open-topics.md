@@ -186,7 +186,13 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   (prompts, both `make` engines, V2 templates; non-zero on drift) to replace
   the handoff's five step-2 commands, usable in CI; (3) one deploy over all
   active workspaces with a summary table instead of one command per
-  workspace. `productionRoot` is AT21; the mutation `--case` selector was
+  workspace. (4) `status.cmd --workspace <ws> --backup RUN` on a run ID that
+  an apply printed but never created (new files only, so no backup) exits 1
+  with a `FileNotFoundError` on a mangled path (`20261223:015210- 203756`);
+  it should report that the run has no backup and keep the ID intact
+  (Harbor,
+  [regeneration report](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T082056Z-agent-9ef732fda074-regeneration-report.md)).
+  `productionRoot` is AT21; the mutation `--case` selector was
   added December 23. Whether generated output stays tracked is the user's
   policy call. No exit criterion depends on it.
 
@@ -222,6 +228,18 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   the rest in set and character cards. Prompt assembly does not read
   `notes`, so a prompt dry run should report no change. Raised by the user
   on December 22; no exit criterion depends on it.
+
+## Base-set follow-ups (December 23)
+
+- [ ] **P3 you** AT25 Table recipes beyond character scenes. After BS1g
+  (December 23) the user wants to discuss (1) the generation flow of a
+  table scene compared with concrete scenes declared in a base set, so that
+  converting more folders never quietly removes scenes (today an uncovered
+  row fails validation; every other base recipe reaches every eligible
+  hero), and (2) where else the table concept should extend: celebration,
+  realm and haunt are already planned for G16; other areas are open.
+  Reusable `_settings/materials.json` may serve more generators.
+  **Gate:** the user's discussion.
 
 ## Not carried
 

@@ -1,0 +1,13 @@
+{
+  "domain": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/ankle-boots.json",
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/radiant-sun-realm.json"
+  },
+  "vigil": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/ankle-boots.json",
+    "background": "data/art/backgrounds/fantasy/castle/ancient-stone-hall.json"
+  },
+  "cloister": {
+    "background": "data/art/backgrounds/fantasy/temple/forest-shrine-stone-lanterns.json"
+  }
+}
