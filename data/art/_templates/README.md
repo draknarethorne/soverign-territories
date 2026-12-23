@@ -12,7 +12,7 @@ The text templates the prompt generator (`tools/generators/gen_prompt.py`) fills
 | `brand/` | Logos, title lock-up, key art, element icons | brand art |
 | `_hero-template.txt` | The skeleton a new hero template starts from | by hand |
 
-A template that serves every stage (a general one) belongs at the top of its kind's folder; a special-purpose one belongs in the stage or purpose folder that uses it. File names are unique across `heroes/` (the generator looks up its per-template defaults by file name), and scripts find a template by name with `tools/generators/template_paths.py` (`template_path("bare-human.txt")`), so one can move between folders without touching them.
+A template that serves every stage (a general one) belongs at the top of its kind's folder; a special-purpose one belongs in the stage or purpose folder that uses it. File names are unique across `heroes/` (the generator looks up its per-template defaults by file name).
 
 ## `heroes/` by stage
 
@@ -41,4 +41,4 @@ Wording rule for the positive prompt: say what the picture shows, not what it la
 
 1. Put it in the stage folder of the art that uses it (or the next `heroes/` sub-folder for a new purpose, such as a prototype), with a unique file name.
 2. Add its default Critical-details keys in `gen_prompt.py` (`TEMPLATE_KEY_DEFAULTS`) if it runs at a high denoise.
-3. Point art cards at it through `template_path` (scaffolds) or the path (by hand), regenerate with `bin\prompts.cmd`, and check `git status prompts/`.
+3. Point art cards at it by path, regenerate with `bin\prompts.cmd`, and check `git status prompts/`.

@@ -10,7 +10,7 @@ only since the December 22
 holding [Phase 1a and Phase 2 plan](2026-12-22-art-base-sets-phase-1a.md) becomes the
 stream's active plan.
 
-**Queue focus:** BS2c, BS3c, BS5a, BS8c, BS0b, BS0
+**Queue focus:** BS5a, BS8c, BS0b, BS0
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -348,7 +348,7 @@ record:
 
 - BS2a and BS2b transferred December 22 to the
   [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md).
-- [ ] **P1 either** BS2c Inventory the remaining physical-file consumers:
+- [x] **P1 either** BS2c Inventory the remaining physical-file consumers:
   scaffolds (`scaffold_angel_library`, `scaffold_alpha_poses` and others
   that scan `_sets/<group>`), audits and `check_kits`. Known scaffold debt:
   `scaffold_hero_core.alpha_chain` creates Barefoot/Heels cards with
@@ -378,6 +378,16 @@ record:
     (hero and slug only, used by `identity_transfer.py`); skip lists in
     `library_audit.py` and `extract_literals.py`; and scaffold imports in
     `test_gen_prompt_extends.py` and `test_base_sets.py`.
+  - December 23: done with BS3c. Removed the seven modules, their
+    now-unused `template_paths.py`, the four launchers and their help
+    lines, `check_kits` and its mutation case, and the `_kits` skips.
+    The scaffold-only tests went; the pose-variant prompt tests now load
+    the committed base-set variants (`-a`, `-3qr`, `-3qg`, `-crouch`)
+    instead of building them with `scaffold_alpha_poses`. `library_audit`
+    still counts physical card files only; its base-set view is
+    [AT26](2026-12-10-art-open-topics.md). Evidence:
+    `test_gen_prompt_extends` 182 OK, `test_base_sets` 23 OK,
+    `test_cli_surface` 23 OK, `bin\check.cmd` passed.
 - BS2d transferred December 22 to the
   [art open topics](2026-12-10-art-open-topics.md#base-set-transfers-december-22).
 
@@ -388,7 +398,7 @@ record:
 
 - BS3a and BS3b transferred December 22 to the
   [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md).
-- [ ] **P1 either** BS3c Retire `_kits` with their scaffolds in Phase 1
+- [x] **P1 either** BS3c Retire `_kits` with their scaffolds in Phase 1
   step 1f. The user decided on December 12 to delete all 32 kit files,
   after BS1e v3 shows every kit value is in the identity or the converted
   tree, or is listed as stale. Git history keeps them for Phase 2
@@ -418,6 +428,18 @@ record:
     unchanged. The Harbor recommendation now names `_hero.json` as the cast
     source. The prototypes and the untracked BS5a `migrate.py` still write
     set-file `heroes` and must move to `_hero.json` when next used.
+  - December 23: Harbor's `dde85a640a` answered Q-13: `cast_markers` reads
+    the `_hero.json` files with `castCategory` and records `castSource`
+    and `castSourceSHA256`; `identity_transfer` no longer reads kits. Kit
+    accounting: of 1,437 kit string values, 55 appear nowhere else in
+    `data/art`, all `showcase[].components.effects` texts in the ten Drakn
+    sister kits. They are stale expansions of the shared
+    `wardrobe/effects/elemental/` pieces (spell-calling, elemental-casting,
+    armor-stand, elemental-dance, runway-flair, mirror-spirit), which the
+    live prompts use through `{{ELEMENT_*}}` tokens, including Drakness's
+    Spell Calling. The Angel kits held no unique value. Nothing needed
+    saving; all 32 kit files were deleted (git history keeps them). The
+    prototypes README notes that the v3b and v3e kit checks predate this.
 - BS3d transferred December 22 to the
   [art open topics](2026-12-10-art-open-topics.md#base-set-transfers-december-22).
 

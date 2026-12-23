@@ -3,9 +3,8 @@
 **Status:** the base-set generator, table-driven scenes and Workflow V2 are
 in place and verified. Phase 1 of the
 [base-set plan](../plans/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
-cannot close yet. One code task remains, the retirement of the kits and
-scaffolders, and it waits on Harbor. The user's ComfyUI review and photos
-also remain. Tasks are owned by that plan; this recap is a snapshot.
+cannot close yet: the user's ComfyUI review and photos remain. The last
+code task, retiring the kits and scaffolders, was done December 23. Tasks are owned by that plan; this recap is a snapshot.
 
 ## Where things stand
 
@@ -16,7 +15,8 @@ also remain. Tasks are owned by that plan; this recap is a snapshot.
 | Table-driven scenes | BS1g done. 8 table recipes replace the 86 scaffold-made scene files; picks are in `_scene_picks.json`, materials in `_settings/materials.json`, and an uncovered hero is an error | 86/86 cards equal; 0 prompt and 0 workflow changes; commit `c514e0c165` |
 | Workflow V2 | Every active workspace was rebuilt from the repository (the "flash"): V2 workflows, `_templates`, `_custom\<Kind>`, no `_static`, no `zz_` folders. The V2 templates take the user's layouts; Flux, B Pose and MageFlow are archived; video naming works | BS8c5, BS8c6, BS8c8 and BS8c10 closed; follow-up deploy previews all aligned |
 | New workspaces | Sovereign Males (401 workflows) and Drakn Bound (3,840) deployed on this machine Dec 23 with Folder Queue nodes; previews aligned | `020a6dbe45` receipt |
-| Harbor | Reproduced Beacon's generation and deploy byte for byte and deployed all 9 workspaces; the library root is now `paths.currentLibrary` | [collab thread](../collab/2026-12-22-harbor-beacon-sync/README.md) |
+| Kits and scaffolders | Retired December 23 (BS2c, BS3c): all 32 `_kits`, the 7 scaffold modules and `template_paths.py`, the 4 launchers, `check_kits`. The only kit-unique values were stale showcase effects texts that the shared elemental pieces cover. The pose-variant tests use the base-set variants | `test_gen_prompt_extends`, `test_base_sets`, `test_cli_surface` OK; `bin\check.cmd` passed |
+| Harbor | Reproduced Beacon's generation and deploy byte for byte and deployed all 9 workspaces; the library root is now `paths.currentLibrary`. His cast markers read `_hero.json` (`dde85a640a`), so nothing reads `_kits` | [collab thread](../collab/2026-12-22-harbor-beacon-sync/README.md) |
 
 ## Is it stable enough to close?
 
@@ -28,8 +28,6 @@ Phase 1 still has unmet exit criteria, so it should not be closed yet:
 
 | Remaining | Owner | Gate |
 | --- | --- | --- |
-| Retire all 32 `_kits` files, the 7 scaffold modules, the 4 `scaffold-*` launchers with their help and menu entries, `check_kits`, the audit skip lists and the scaffold imports in tests (BS2c, BS3c) | Beacon | Harbor's cast-marker change ([Q-988b0aa1a698-13](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T174236Z-agent-988b0aa1a698-cast-marker-slug-source.md)); unique kit content (Drakness's "Spell Calling" effects text, signature picks) kept as recipes or recorded for Phase 1a |
-| Move the likeness cast markers from `_kits` to the per-hero `_hero.json` files with `castCategory` (added December 23), binding receipts to that file's hash (Beacon's recommendation) | Harbor | Confirm and implement Q-988b0aa1a698-13; published kit receipts stay as history, unpublished kit-bound reports are regenerated |
 | ComfyUI review of the workspaces, including Drakn Sisters and Angel Primes acceptance and the Drakn Bound comparison (BS0) | User | Validation now under way |
 | Folder Queue try (BS8c9) | User | Part of the same review |
 | The 15 missing default photos and Female's new photo (BS0b) | User | Supported `inputs` commands |
@@ -38,7 +36,7 @@ The table-scene discussion (AT25) is a follow-up, not an exit criterion.
 
 ## Retiring other scaffolding
 
-The kits and scaffolders above are the required retirement. With every
+The kits and scaffolders were the required retirement (done). With every
 active workspace on V2 and no `zz_` folders or `static` workspaces left
 (checked Dec 23), these paths may also be unused. They are candidates for
 the user to decide, not decisions:
@@ -55,11 +53,9 @@ The non-V2 stage templates stay: the V2 forms are built from them.
 ## Order from here
 
 1. The user validates the workspaces (BS0, BS8c9) and reviews Drakn Bound.
-2. Harbor answers Q-988b0aa1a698-13 and pushes the cast-marker change.
-3. Beacon retires the kits and scaffolders (BS2c, BS3c), with any of the
-   candidates above that the user approves, then runs `bin\check.cmd` and
-   the isolated validator suite.
-4. The user places the BS0b photos.
-5. Cleanup (AT18: `tmp\` and the old `B:\Sovereign Territories\_backup`
+2. Done December 23: Harbor's cast-marker change (Q-988b0aa1a698-13) and
+   Beacon's kit and scaffolder retirement (BS2c, BS3c).
+3. The user places the BS0b photos.
+4. Cleanup (AT18: `tmp\` and the old `B:\Sovereign Territories\_backup`
    emptied December 23), the AT25 discussion, then the
    Phase 1 closeout and branch acceptance.

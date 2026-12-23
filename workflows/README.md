@@ -52,7 +52,6 @@ optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor`, `clothing`,
 | Add the staged scenes (held back by default) | `python tools\workflows\comfy_workflows.py deploy --group drakn-sisters --stage scene --include staged` |
 | Put the ST templates in the templates workspace | `bin\deploy.cmd --templates` |
 | Reconcile home sets and templates, restore missing customs, remove finished temporary generated copies | `bin\deploy.cmd --all -w "Angel Primes" --dry-run`, then without `--dry-run` |
-| Write or extend an angel's card set (and her signature items) | `bin\scaffold-angels.cmd [slug]`, `--coverage` for library use |
 | Find or safely move an art piece and every reference to it (including `extends`) | `bin\art-refs.cmd where-used PATH` |
 | Find art wording that leans illustrated (realism audit) | `bin\audit.cmd style` (`--prompts` counts it in the generated prompts) |
 | Turn text pasted into several cards into reusable pieces | `bin\extract-literals.cmd` (preview), add `--apply` |

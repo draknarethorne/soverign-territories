@@ -108,7 +108,7 @@ def art_piece_files():
             continue  # operational identity metadata, validated with its own schema below
         if parts == ("likeness-engine-policy.json",):
             continue  # shared likeness engine policy, validated with its own schema below
-        if parts[0] in ("_schema", "_sets", "_base_sets", "_kits", "_settings", "likeness-centering", "elements"):
+        if parts[0] in ("_schema", "_sets", "_base_sets", "_settings", "likeness-centering", "elements"):
             continue
         if parts[0] == "heroes" and (len(parts) == 3 or (len(parts) == 4 and parts[2] in art_layout.divisions(parts[1]))):
             continue  # identity, not a piece
@@ -441,29 +441,6 @@ def check_variants(report, cards):
             report.error(rel(f), f"art card has finish {fin!r} but its hero's card does not list it under art.variants")
         if suffix_fin and fin != suffix_fin:
             report.error(rel(f), f"artId ends in -{suffix_fin} so it must set \"finish\": \"{suffix_fin}\"")
-
-
-def check_kits(report):
-    """data/art/_kits: every piece or card a sister's studio kit names must exist."""
-    def paths(v):
-        if isinstance(v, str):
-            if v.startswith(("wardrobe/", "heroes/", "backgrounds/", "motion/", "data/art/")):
-                yield v
-        elif isinstance(v, list):
-            for x in v:
-                yield from paths(x)
-        elif isinstance(v, dict):
-            for x in v.values():
-                yield from paths(x)
-    for f in rglob("data/art/_kits/**/*.json"):
-        d, where = load(f), rel(f)
-        for key in (("hero", "slug", "group") if f.parent.name == "_kits" else ()):
-            if key not in d:
-                report.error(where, f"kit is missing '{key}'")
-        for ref in paths({k: v for k, v in d.items() if k != "motions" or v != "all"}):
-            full = ref if ref.startswith("data/art/") else "data/art/" + ref
-            if not (ROOT / (full if full.endswith(".json") else full + ".json")).exists():
-                report.error(where, f"kit names {ref}, which does not exist")
 
 
 def check_pets(report):
@@ -862,7 +839,6 @@ def main():
     check_art_cards(report, art_sources)
     check_alpha_groups(report)
     check_variants(report, cards)
-    check_kits(report)
     check_pets(report)
     check_piece_refs(report)
     check_scene_recipes(report)

@@ -270,18 +270,18 @@ The same trick works for hair (`overrides.palette.hairStyleComponent`), makeup (
 The golden A-pose is the incoming image for scenes. The underlayer pieces are for generating alternatives to it: pick the base that
 blends best (for example the second-skin bodysuit for full-coverage looks, a backless base for bare-back gowns).
 
-## Recipe 3b: build a sister's studio kit
+## Recipe 3b: a sister's studio cards
 
-A kit file lists what to test for one sister, suited to her class and element (A-pose underlayers, outfits, armor, motions and
-showcase shots). The scaffold writes the cards; the workflow tool then sends her studio work to her own workspace:
+A sister's studio cards (A-pose underlayers, outfits, armor, motions and showcase shots) come from the `drakn-sisters` base set
+through her `_hero.json`, plus any cards of her own in her `_sets` folder. Add a card there to test something for her alone; add it
+to the base set when every sister should have it. Then send her studio work to her own workspace:
 
 ```bash
-bin\scaffold-sister.cmd draknara
 bin\refresh.cmd Draknara studio
 ```
 
-Copy `data/art/_kits/draknara.json` for the next sister and change the pieces. A **showcase** card is a studio shot on a coloured
-backdrop (`backgrounds/studio/*`) with an effects line; use it to see magic and flair before building the full scene.
+A **showcase** card is a studio shot on a coloured backdrop (`backgrounds/studio/*`) with an effects line; use it to see magic and
+flair before building the full scene. The effects are shared pieces (`wardrobe/effects/elemental/`) recoloured by her element.
 
 ## Recipe 4: add a hero
 
@@ -290,7 +290,7 @@ backdrop (`backgrounds/studio/*`) with an effects line; use it to see magic and 
    Every female card hero needs `lipColor`, `eyeshadowColor`, `blushColor`, `nailColor`, `lashColor`, `browColor`,
    `magicColor` and `gemColor`.
 3. Set the card's `art.artIdentity` to the identity's path. The link must point both ways or the validator fails.
-4. Add cards under `data/art/_sets/<group>/<slug>/` for the stages you need (pose, head, then scenes).
+4. Add the hero to a set with a one-line `data/art/_sets/<group>/<slug>/_hero.json` (`{"identity": "data/art/heroes/<group>/<slug>.json"}`); the set's base sets supply the shared cards. Add cards of her own beside it only for what the base sets do not cover.
 5. Run the loop above.
 
 Each fact has one home: if the card owns it (name, element, sex, class), do not repeat it in the identity.

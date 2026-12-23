@@ -125,7 +125,6 @@ def run_validation(mutate):
         vd.check_art_cards(report, art_sources)
         vd.check_alpha_groups(report)
         vd.check_variants(report, cards)
-        vd.check_kits(report)
         vd.check_pets(report)
         vd.check_piece_refs(report)
         vd.check_scene_recipes(report)
@@ -268,8 +267,6 @@ CASES = [
      lambda r: edit(r / CARD, lambda d: d["art"].update({"variants": d["art"]["variants"][:1]})), "does not list it"),
     ("variant with a finish missing from finishes.json",
      lambda r: edit(r / CARD, lambda d: d["art"]["variants"][0].update({"finish": "mythic"})), "finishes.json"),
-    ("studio kit naming a piece that does not exist",
-     lambda r: edit(r / "data/art/_kits/draknara.json", lambda d: d["clothing"].append("wardrobe/clothing/dresses/no-such-dress")), "kit names"),
     ("card file filed in the wrong family folder",
      lambda r: (make_dir(r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story", exist_ok=True),
                 move(r / HOLO_SCENE, r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story/drakness-scene-signature-holo.json")), "card file must sit in"),

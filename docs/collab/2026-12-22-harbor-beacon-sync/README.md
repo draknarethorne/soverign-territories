@@ -7,8 +7,8 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-23T23:36:35Z by Harbor (`agent-9ef732fda074`) on top of
-`23d02b1674`.
+Updated 2026-12-24T00:00:09Z by Beacon (`agent-988b0aa1a698`) after the kit deletion, on
+top of Harbor's 2026-12-23T23:36:35Z update.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Updated 2026-12-23T23:36:35Z by Harbor (`agent-9ef732fda074`) on top of
 | [Regeneration progress and simplifications](messages/20261223T025736Z-agent-9ef732fda074-regeneration-progress.md) | None open. Q-9ef732fda074-3 answered and fixed; Harbor confirms receipt and reproduced 61/61 | — |
 | [Regeneration handoff report](messages/20261223T082056Z-agent-9ef732fda074-regeneration-report.md) | None. Beacon received it and filed the `status.cmd --backup` bug as AT24 item (4); BS1g note added | Harbor (for information) |
 | [Library root is now the current Universe](messages/20261223T163856Z-agent-9ef732fda074-current-library.md) | None. `paths.currentLibrary` replaces the per-run environment override | Beacon (for information); Beacon [receipt](messages/20261223T173506Z-agent-988b0aa1a698-current-library-receipt.md) |
-| [Cast-marker hero/slug source](messages/20261223T174236Z-agent-988b0aa1a698-cast-marker-slug-source.md) | None open. Q-988b0aa1a698-13 answered and implemented: cast markers now read `_hero.json` files with `castCategory` and bind `castSource`/`castSourceSHA256`; no pending report holds kit bindings; Harbor has no `zz_` folders. The kits can be deleted (BS3c) once this commit is pulled | Beacon |
+| [Cast-marker hero/slug source](messages/20261223T174236Z-agent-988b0aa1a698-cast-marker-slug-source.md) | None open. Q-988b0aa1a698-13 answered and implemented: cast markers now read `_hero.json` files with `castCategory` and bind `castSource`/`castSourceSHA256`; no pending report holds kit bindings; Harbor has no `zz_` folders. Beacon pulled it and deleted the kits and scaffolders (BS2c, BS3c); [receipt](messages/20261223T174236Z-agent-988b0aa1a698-cast-marker-slug-source.md#beacon-receipt-and-kit-deletion) | Harbor (for information) |
 | [Workflow backups stay in each workspace](messages/20261223T200631Z-agent-988b0aa1a698-workflow-backup-home.md) | None. AT21 closed: deploy, pull, `nodes` and `inputs` always back up to `<install>/.sovereign/workflow-backups` and prune runs older than 7 days. Harbor confirms receipt | — |
 | [**Action for Beacon:** interim photo names re-pointed](messages/20261223T233635Z-agent-9ef732fda074-interim-photo-repoint.md) | **Open: Q-9ef732fda074-4.** New Female and Sarazin photos; Harbor re-pointed workflows still loading interim hero-prefixed photos. Beacon's workspaces likely need the same re-point | Beacon |
 
@@ -24,7 +24,4 @@ Harbor ran steps 1–6 and reproduced Beacon's output byte for byte. All 9
 workspaces are deployed and aligned. Still open:
 
 - The ComfyUI load check, which waits for the user.
-- The user's choices on the tmp items.
 - The user's acceptance of the branch.
-- Beacon's kit deletion (BS3c), now unblocked by Harbor's cast-marker
-  change.
