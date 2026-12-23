@@ -47,7 +47,7 @@ the user to decide, not decisions:
 | --- | --- | --- |
 | The `static` switch and `_static` mirror code in deploy and pull | No workspace sets `static` | Kept on purpose in BS8c6 "for a workspace that needs it" |
 | The legacy `zz_` migration in `deploy --prune-customs` and pull's `zz_` skip | No workspace has `zz_` folders | Harmless while other machines might still have them |
-| `--workspace-backups` and the `SOVEREIGN_TERRITORIES_PRODUCTION_ROOT` override | `paths.currentLibrary` now names the library | AT21: the November 24 decision was per-workspace backups (this flag); Beacon recommends making it the default, awaiting the user |
+| `--workspace-backups` and the `SOVEREIGN_TERRITORIES_PRODUCTION_ROOT` override | `paths.currentLibrary` now names the library | Flag retired as a no-op: workflow backups always go to `<install>\.sovereign\workflow-backups` and auto-prune after 7 days (AT21 closed December 23); the override remains for Harbor's library tools |
 | `migrate.py` (set migration) | Its known Phase 1 sets are done | Needed for Sovereign Dawn, Elder Dragons and the brand set in Phase 1a |
 
 The non-V2 stage templates stay: the V2 forms are built from them.

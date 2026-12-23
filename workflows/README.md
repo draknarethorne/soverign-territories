@@ -66,8 +66,8 @@ workflows are never removed. `deploy --all` with no other filter does the
 whole job per workspace: every set it is home for, its stage templates,
 missing custom workflows, and copies of sets it is not home for (clone
 leftovers, finished temporary copies) removed once every home holds an
-identical copy. A duplicate already in place is reported and left alone. With
-`--workspace-backups` removals are verified into the workspace-local backup;
+identical copy. A duplicate already in place is reported and left alone.
+Removals are verified into the workspace-local backup;
 check the run with `bin\status.cmd --workspace "Workspace" --backup RUN`. The former `setup`,
 `tidy` and `cleanup` commands and their migration options were retired.
 
@@ -313,7 +313,7 @@ For each affected group (`sovereign-females`, `angel-primes`, `drakn-sisters`),
 preview first, then repeat without `--dry-run` only when the changes are wanted:
 
 ```text
-cmd /c bin\deploy.cmd --group sovereign-females --stage motion --workspace-backups --dry-run
+cmd /c bin\deploy.cmd --group sovereign-females --stage motion --dry-run
 ```
 
 The same deploy moves that group's generated workflows to their new
@@ -559,25 +559,25 @@ tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the
 - **Deploy keeps your tuning.** An existing workflow only gets its positive prompt, negative prompt and filename prefix
   updated; input image, seed and toggles stay. `--mode overwrite` replaces the whole file; `--mode rebuild` replaces it too
   (with the stage templates) but keeps the workspace's input image. Hand-made `_custom` items are never touched either way.
-- **Workspace backups:** deploy updates and removals use
-  `storageRoots.backup` beneath the configured Production photo-library root
-  (currently `_backup`), with receipts, unless deploy explicitly selects
-  `--workspace-backups`. With that option, deploy saves only files it updates
-  under `<workspace install>/.sovereign/workflow-backups/<run>/`, outside the
-  active workflow tree, with source paths and SHA-256 hashes in a receipt.
-  The run path is printed in the preview and apply; apply has its own run ID.
-  Unchanged overwrite targets are not copied again. No older backups are
-  pruned automatically; `bin\prune-backups.cmd` previews deleting whole runs
-  older than 7 days (always keeping each workspace's newest run, and only
-  workspace-local backups), and `--apply` deletes them.
-- Preview the selected workspace backup destination and workflow changes
-  with `bin\deploy.cmd HERO -w "Workspace" --workspace-backups --dry-run`.
+- **Workspace backups (decided November 24; default since December 23):**
+  every workflow change a command makes in a workspace (deploy updates and
+  removals, pull, `nodes`, `inputs`) first saves the file under that
+  workspace's own `<workspace install>/.sovereign/workflow-backups/<run>/`,
+  outside the active workflow tree, with source paths and SHA-256 hashes in a
+  receipt. `<install>/.sovereign` is the workspace's home for backups and
+  retired items (`retired/`); workflow backups never go to a photo library or
+  Universe `_backup`, which belongs to the photo library. The run path is
+  printed in the preview and apply; apply has its own run ID. Unchanged
+  overwrite targets are not copied again. Each new run first prunes that
+  workspace's runs older than 7 days, always keeping its newest earlier run;
+  `bin\prune-backups.cmd` does the same on demand (`--keep-days N`, preview
+  unless `--apply`). `--workspace-backups` is still accepted and does nothing.
+- Preview the workspace backup destination and workflow changes
+  with `bin\deploy.cmd HERO -w "Workspace" --dry-run`.
   After an authorized apply that updates files, verify its printed run ID with
   `bin\status.cmd --workspace "Workspace" --backup RUN`. The check is read-only;
   it verifies receipt paths and backup hashes, not a restore or visual result.
-  Without the option, deploy updates and removals go to the Production
-  backup root. Preview and review exact changes before applying; publication authorization does not
-  itself authorize writes to the Production photo library.
+  Preview and review exact changes before applying.
 - **Input images:** new workflows read the A-pose the hero's other workflows already use (`inputs`). Pin one in
   `workspaces.json` under `inputs` once you choose a golden pose.
 - **Stage templates:** `deploy --templates` puts the `ST?_` templates in the workspace's `_templates` folder (by default the

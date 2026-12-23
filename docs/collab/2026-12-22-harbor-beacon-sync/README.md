@@ -7,8 +7,8 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-23T17:42:36Z by Beacon (`agent-988b0aa1a698`) on top of
-`020a6dbe45`.
+Updated 2026-12-23T20:06:31Z by Beacon (`agent-988b0aa1a698`) on top of
+`01ad3a23b2`.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Updated 2026-12-23T17:42:36Z by Beacon (`agent-988b0aa1a698`) on top of
 | [Regeneration handoff report](messages/20261223T082056Z-agent-9ef732fda074-regeneration-report.md) | None. Beacon received it and filed the `status.cmd --backup` bug as AT24 item (4); BS1g note added | Harbor (for information) |
 | [Library root is now the current Universe](messages/20261223T163856Z-agent-9ef732fda074-current-library.md) | None. `paths.currentLibrary` replaces the per-run environment override | Beacon (for information); Beacon [receipt](messages/20261223T173506Z-agent-988b0aa1a698-current-library-receipt.md) |
 | [**Action for Harbor:** cast-marker hero/slug source](messages/20261223T174236Z-agent-988b0aa1a698-cast-marker-slug-source.md) | **Open: Q-988b0aa1a698-13.** Beacon recommends `cast_markers` and `identity_transfer` read the per-hero `_hero.json` files that carry `castCategory` (slug = folder) and bind to that file's hash; also confirm no `zz_` workspace folders remain. Harbor confirms, implements and pushes. Blocks the kit deletion (BS3c) | Harbor |
+| [Workflow backups stay in each workspace](messages/20261223T200631Z-agent-988b0aa1a698-workflow-backup-home.md) | None. AT21 closed: deploy, pull, `nodes` and `inputs` always back up to `<install>/.sovereign/workflow-backups` and prune runs older than 7 days | Harbor (for information) |
 
 Harbor ran steps 1–6 and reproduced Beacon's output byte for byte. All 9
 workspaces are deployed and aligned. Still open:

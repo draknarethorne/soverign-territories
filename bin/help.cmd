@@ -199,7 +199,7 @@ echo.
 echo  DEPLOY AND PULL, FINER CONTROL
 echo    deploy.cmd HERO [STAGE] [options]   repo to the hero's home workspace(s); applies unless --dry-run. Within its filters it also moves
 echo                                    misplaced workflows to their standard folder and backs up, then removes, stale generated names
-echo    deploy.cmd [options]            options pass through: --group G ^(a whole set^), -w "WS" ^(a temporary copy in a workspace that accepts the set^), --include custom^|staged, --templates, --mode new^|existing, --match TEXT, --workspace-backups, --dry-run
+echo    deploy.cmd [options]            options pass through: --group G ^(a whole set^), -w "WS" ^(a temporary copy in a workspace that accepts the set^), --include custom^|staged, --templates, --mode new^|existing, --match TEXT, --dry-run
 echo    deploy.cmd --all -w "WS" --prune-customs [--dry-run]   also move legacy zz_ folders and _custom files the repo mirror no longer has to WS\.sovereign\retired; run before the first pull
 echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
 echo    pull.cmd [-w "WS"] [--match TEXT] [--dry-run]   mirror the workspace's _custom folder, retain filenames; skips a workspace with legacy zz_ folders

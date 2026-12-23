@@ -276,7 +276,7 @@ def main(argv=None):
     changed = set()
     for ws, group, hero in scopes:
         for engine in engine_filters:
-            command = [sys.executable, str(make_script), "deploy", "--workspace-backups",
+            command = [sys.executable, str(make_script), "deploy",
                        "--workspace", ws, "--group", group, "--engine", engine]
             if hero:
                 command.extend(("--hero", hero))

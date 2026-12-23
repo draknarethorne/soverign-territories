@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Prune old workspace-local workflow backups (preview unless --apply).
 
-Deploy with --workspace-backups (as refresh uses) saves each replaced workflow under
-<workspace install>/.sovereign/workflow-backups/<run>/ with its receipt inside the run. This removes whole run folders older
-than --keep-days, always keeping each workspace's newest run and any folder that is not a dated run. Live workflows,
-zz_ customs and the Production backup storage are never touched.
+Deploy, pull, nodes and inputs save each replaced workflow under <workspace install>/.sovereign/workflow-backups/<run>/
+with its receipt inside the run, and each new run already prunes runs older than 7 days. This prunes on demand: it removes
+whole run folders older than --keep-days, always keeping each workspace's newest run and any folder that is not a dated
+run. Live workflows, customs and the photo library's _backup are never touched.
 
   python tools/workflows/prune_backups.py                 # preview, every workspace, keep 7 days
   python tools/workflows/prune_backups.py -w "Angel Primes" --keep-days 14
@@ -14,28 +14,11 @@ import argparse
 import datetime
 import os
 import pathlib
-import re
 import shutil
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import comfy_workflows as cw  # noqa: E402
-
-RUN = re.compile(r"^(\d{8}-\d{6})(?:-\d{6})?$")
-
-
-def run_time(name):
-    found = RUN.match(name)
-    return datetime.datetime.strptime(found.group(1), "%Y%m%d-%H%M%S") if found else None
-
-
-def prune_plan(backup_root, now, keep_days):
-    """(delete, keep): dated run folders older than keep_days except the newest run; everything else is kept."""
-    runs = sorted((p for p in backup_root.iterdir() if p.is_dir() and run_time(p.name)), key=lambda p: p.name)
-    cutoff = now - datetime.timedelta(days=keep_days)
-    delete = [p for p in runs[:-1] if run_time(p.name) < cutoff and not cw.is_reparse_point(p)]
-    return delete, [p for p in runs if p not in delete]
-
 
 def size_of(path):
     return sum(os.path.getsize(os.path.join(folder, f)) for folder, _dirs, files in os.walk(path) for f in files)
@@ -60,7 +43,7 @@ def main(argv=None):
         root = cw.workspace_backup_root(cfg, ws, args.root)
         if not root.is_dir():
             continue
-        delete, keep = prune_plan(root, now, args.keep_days)
+        delete, keep = cw.backup_prune_plan(root, now, args.keep_days)
         freed = sum(size_of(p) for p in delete)
         oldest = keep[0].name if keep else "-"
         print(f"{ws}: {'delete' if args.apply else 'would delete'} {len(delete)} run(s), {freed / 2**20:.0f} MiB; "

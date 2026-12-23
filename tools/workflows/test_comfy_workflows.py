@@ -1277,7 +1277,8 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(copies(old), {ws: [] for ws in homes}, "a rename retires the old name in every home")
             for ws, paths in copies(new).items():
                 self.assertEqual(paths, [cw.workspace_subdir(ws, new) / new], ws)
-            self.assertEqual(len(list(cw.storage_root(w.cfg, "backup").rglob(old))), len(homes))
+            self.assertEqual(len(workspace_backups(w, old, *homes)), len(homes))
+            self.assertFalse(cw.storage_root(w.cfg, "backup").exists(), "workflow backups never go to the photo library")
 
             out, _ = w.run("deploy", "--hero", "Alice", "--preview")
             for action in ("new ", "move ", "remove ", "prompt "):
@@ -1773,7 +1774,7 @@ class HandMadeGuardTests(unittest.TestCase):
             self.assertFalse((w.dir("A-Home") / "scene" / "gone").exists(), "the emptied folders are pruned")
             for kept in (top_level, hand, other_stage):
                 self.assertTrue(kept.exists(), kept)
-            moved = list(cw.storage_root(w.cfg, "backup").rglob("Alice_Qwen_Scene_Old.json"))
+            moved = workspace_backups(w, "Alice_Qwen_Scene_Old.json", "A-Home")
             self.assertEqual([m.read_bytes() for m in moved], [before])
 
     def test_stale_removal_with_workspace_backups_is_verified(self):
@@ -2090,7 +2091,7 @@ class WholeWorkspaceTests(unittest.TestCase):
             self.assertIn("remove   Guest/Bob/Bob_Qwen_Scene_One.json", out)
             self.assertIn("Preview only", out)
             self.assertEqual((w.names("Guest"), w.folders("Guest")), before)
-            self.assertFalse(cw.storage_root(w.cfg, "backup").exists())
+            self.assertEqual(workspace_backups(w, "*", "Guest"), [])
 
     def test_apply_removes_only_what_is_safe(self):
         with World() as w:
@@ -2103,11 +2104,7 @@ class WholeWorkspaceTests(unittest.TestCase):
             self.assertIn("not delivered to", out)
             self.assertIn("no home workspace is configured for it", out)
             self.assertTrue((w.dir("Guest") / "zz_Curated" / "Alice_Qwen_Scene_Four.json").exists())
-            backed = sorted(
-                p.name
-                for p in cw.storage_root(w.cfg, "backup").rglob("*.json")
-                if p.name != "storage-configuration-receipt.json"
-            )
+            backed = sorted(p.name for p in workspace_backups(w, "*.json", "Guest"))
             self.assertEqual(backed, ["Alice_Qwen_Scene_One.json", "Bob_Qwen_Scene_One.json"], "removed files are moved to backup, not deleted")
             folders = w.folders("Guest")
             self.assertNotIn("old", folders)
@@ -2318,7 +2315,7 @@ class PhotoRepointTests(unittest.TestCase):
             self.assertEqual(cw.input_image(cw.read_wf(w.masters[self.PRIME][2])), self.NEW)
             self.assertTrue((w.tmp / "shared-input" / self.NEW).exists(), "the scaled photo is copied to the input folder")
             self.assertTrue(
-                list(cw.storage_root(w.cfg, "backup").rglob(self.PRIME)),
+                workspace_backups(w, self.PRIME),
                 "the changed workspace file is backed up",
             )
             out, _ = w.run("inputs", "photos")
@@ -2470,6 +2467,12 @@ class RepoNamingTests(unittest.TestCase):
         self.assertEqual(wrong[:10], [], f"{len(wrong)} workflows need: git mv OLD NEW")
 
 
+def workspace_backups(w, pattern="*.json", *workspaces):
+    """The files in the workspaces' own backup stores (<install>/.sovereign/workflow-backups), without run receipts."""
+    roots = [w.tmp / "installs" / ws / ".sovereign" / "workflow-backups" for ws in workspaces] or list((w.tmp / "installs").glob("*/.sovereign/workflow-backups"))
+    return [p for root in roots for p in root.rglob(pattern) if p.name != "storage-configuration-receipt.json"]
+
+
 class PruneBackupTests(unittest.TestCase):
     def test_prune_removes_only_old_runs_keeping_the_newest_and_foreign_folders(self):
         with World() as w:
@@ -2493,8 +2496,27 @@ class PruneBackupTests(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in root.iterdir()), sorted([newest.name, "notes"]))
             self.assertEqual(sorted(p.relative_to(w.dir("A-Home")) for p in w.dir("A-Home").rglob("*")), live)
             # with every run old, the newest run still stays
-            delete, keep = prune_backups.prune_plan(root, datetime.datetime(2100, 1, 1), 7)
+            delete, keep = cw.backup_prune_plan(root, datetime.datetime(2100, 1, 1), 7)
             self.assertEqual((delete, [p.name for p in keep]), ([], [newest.name]))
+
+    def test_a_new_backup_run_prunes_old_runs_itself(self):
+        with World() as w:
+            name = "Alice_Qwen_Scene_One.json"
+            w.master(name)
+            w.put("A-Home", "scene/" + name, {"nodes": [], "id": "mine"})
+            w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--mode", "overwrite")
+            root = w.tmp / "installs" / "A-Home" / ".sovereign" / "workflow-backups"
+            first = next(root.iterdir())
+            for old in ("20200101-120000-000001", "20200102-120000-000001"):
+                (root / old).mkdir()
+            (root / "notes").mkdir()
+            next(w.dir("A-Home").rglob(name)).write_text('{"nodes": [], "id": "mine again"}', encoding="utf-8")
+            out, _ = w.run("deploy", "--hero", "Alice", "-w", "A-Home", "--mode", "overwrite")
+            self.assertIn("pruned   2 backup run(s) older than 7 days", out)
+            names = sorted(p.name for p in root.iterdir())
+            self.assertEqual(len(names), 3, "the earlier recent run, the new run and the foreign folder stay")
+            self.assertIn(first.name, names)
+            self.assertIn("notes", names)
 
 
 if __name__ == "__main__":

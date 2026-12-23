@@ -161,7 +161,7 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   (about 6,500 workflows) used 15 CPU-minutes without finishing and was
   stopped. Profile it before changing it. The pilot was verified with a
   direct file count instead. No exit criterion depends on it.
-- [ ] **P3 either** AT21 Workspace backup home. Until December 23,
+- [x] **P3 either** AT21 Workspace backup home. Until December 23,
   `productionRoot` named the archived `B:/Sovereign Territories`
   ([Universes are the library](2026-11-05-priority-reset.md#dec-22-universes-are-the-library)),
   so the
@@ -177,8 +177,13 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   chose per-workspace backups without heavy duplication ("Each workspace
   probably should have it's own backup"), which `--workspace-backups`
   implements (`<install>/.sovereign/workflow-backups/<run>/`, pruned by
-  `bin\prune-backups.cmd`). Beacon recommends making that the default for
-  deploy and pull and closing AT21; awaiting the user's confirmation.
+  `bin\prune-backups.cmd`). **Closed December 23 (user):** "each
+  install\.sovereign is the location for retired things, backups and other
+  things", separate from a Universe's own backups. Deploy, pull, `nodes`
+  and `inputs` now always back up there (`--workspace-backups` is a no-op),
+  and each new run prunes that workspace's runs older than 7 days, keeping
+  its newest earlier run
+  ([workspace backups](../../workflows/README.md#rules-worth-knowing)).
 - [ ] **P3 either** AT22 Video-prompt outfit summaries cut at a fixed
   length, which can end mid-clause. After the December 19 Wardrobe
   body-showcase pass (`99a92be4c9`), the one-shoulder gown's MiniMax line

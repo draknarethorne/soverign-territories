@@ -949,12 +949,6 @@ def workspace_workflows(cfg, ws, root=None):
     yield from static_files(install_dir(cfg, ws, root) / STATIC_DIR).items()
 
 
-def backup_name(cfg, ws, p, root=None):
-    """Backup-relative name of a workspace workflow: its file name, kept apart for a _static copy."""
-    rel = p.relative_to(install_dir(cfg, ws, root))
-    return f"{STATIC_DIR}/{p.name}" if rel.parts[0] == STATIC_DIR else p.name
-
-
 def install_files(cfg, ws, root=None):
     """{name: path} for the workflows saved in a workspace (found by file name, whatever folder they sit in)."""
     out = {}
@@ -1716,12 +1710,37 @@ def replace_with_retry(src, dst, attempts=8, delay=0.05):
             time.sleep(delay * 2 ** attempt)
 
 
-def backup(cfg, stamp, ws, name, src):
-    backup_root = storage_root(cfg, "backup")
-    b = backup_root / stamp / ws / name
-    b.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src, b)
-    record_backup_receipt(cfg, stamp, src, b)
+def backup(cfg, stamp, ws, src, root=None):
+    """Back up a workspace workflow into that workspace's own store (<install>/.sovereign/workflow-backups/<run>/); the library's _backup is not for workflows."""
+    workspace_backup(cfg, stamp, workspace_backup_root(cfg, ws, root), install_dir(cfg, ws, root), src)
+
+
+BACKUP_KEEP_DAYS = 7
+BACKUP_RUN = re.compile(r"^(\d{8}-\d{6})(?:-\d{6})?$")
+
+
+def backup_run_time(name):
+    found = BACKUP_RUN.match(name)
+    return datetime.datetime.strptime(found.group(1), "%Y%m%d-%H%M%S") if found else None
+
+
+def backup_prune_plan(backup_root, now, keep_days):
+    """(delete, keep): dated run folders older than keep_days except the newest run; everything else is kept."""
+    runs = sorted((p for p in backup_root.iterdir() if p.is_dir() and backup_run_time(p.name)), key=lambda p: p.name)
+    cutoff = now - datetime.timedelta(days=keep_days)
+    delete = [p for p in runs[:-1] if backup_run_time(p.name) < cutoff and not is_reparse_point(p)]
+    return delete, [p for p in runs if p not in delete]
+
+
+def start_backup_run(root, stamp):
+    """Prune the workspace's runs older than BACKUP_KEEP_DAYS (keeping its newest), then create this run's folder, so backups never pile up unnoticed."""
+    if root.is_dir():
+        delete, _ = backup_prune_plan(root, datetime.datetime.now(), BACKUP_KEEP_DAYS)
+        for path in delete:
+            shutil.rmtree(path)
+        if delete:
+            print(f"  pruned   {len(delete)} backup run(s) older than {BACKUP_KEEP_DAYS} days from {root}")
+    (root / stamp).mkdir(parents=True, exist_ok=False)
 
 
 def workspace_backup_root(cfg, ws, root=None):
@@ -1750,6 +1769,8 @@ def workspace_backup(cfg, stamp, root, workflow_root, src):
         if is_reparse_point(current):
             raise ValueError(f"workspace source crosses a junction or reparse point: {current}")
     target = root / stamp / relative
+    if not (root / stamp).exists():
+        start_backup_run(root, stamp)
     current = root
     for part in (pathlib.Path(stamp) / relative).parts:
         current /= part
@@ -1938,7 +1959,7 @@ def sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, bac
             continue
         print(f"  static   remove {show(p)}  ({'its root workflow is gone' if static else 'static is off'}; backed up first)")
         if not args.dry_run:
-            backup_before_change(p, by_folder=True)
+            backup_before_change(p)
             p.unlink()
         tally["static removed"] += 1
     for name, target in sorted(wanted.items()):
@@ -1983,7 +2004,7 @@ def sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, bac
             continue
         print(f"  static   update {show(target)}")
         if not args.dry_run:
-            backup_before_change(p, by_folder=True)
+            backup_before_change(p)
             write_wf(p, wf)
         tally["static updated"] += 1
     if not args.dry_run and sd.is_dir():
@@ -2000,10 +2021,7 @@ def cmd_deploy(args):
         sys.exit("Deploy needs a filter (--hero, --group, --stage, --match) or --all, so a whole playground is never pushed by accident.")
     # --all includes missing customs and templates as well as generated home sets.
     whole = args.all and not args.templates and not (args.hero or args.group or args.stage or args.engine or args.match)
-    workspace_backups = getattr(args, "workspace_backups", False)
-    stamp = datetime.datetime.now().strftime(
-        "%Y%m%d-%H%M%S-%f" if workspace_backups else "%Y%m%d-%H%M%S"
-    )
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     targets = pick_targets(cfg, args, "home")
     changes = 0
     if not args.templates:
@@ -2021,27 +2039,23 @@ def cmd_deploy(args):
         if not ready_or_skip(cfg, ws, args.root):
             continue
         dest = install_dir(cfg, ws, args.root)
-        local_backup = workspace_backup_root(cfg, ws, args.root) if workspace_backups else None
+        local_backup = workspace_backup_root(cfg, ws, args.root)
         local_run_started = False
         backed_up = set()
         v2, static = workspace_flag(cfg, ws, "v2"), workspace_flag(cfg, ws, "static")
         if v2 and not args.templates and node_changes(cfg, ws, args.root):
             print(f'  NOTE     the filename node is not current here; run `nodes -w "{ws}" --apply` before applying')
-        if local_backup is not None:
-            print(f"  workspace backups: {local_backup / stamp} (created only for updates)")
+        print(f"  workspace backups: {local_backup / stamp} (created only for updates)")
 
-        def backup_before_change(path, by_folder=False):
+        def backup_before_change(path):
             nonlocal local_run_started
             if path in backed_up:
                 return  # the first copy this run holds the state before any change
             backed_up.add(path)
-            if local_backup is None:
-                backup(cfg, stamp, ws, path.relative_to(dest).as_posix() if by_folder else path.name, path)
-            else:
-                if not local_run_started:
-                    (local_backup / stamp).mkdir(parents=True, exist_ok=False)
-                    local_run_started = True
-                workspace_backup(cfg, stamp, local_backup, dest, path)
+            if not local_run_started:
+                start_backup_run(local_backup, stamp)
+                local_run_started = True
+            workspace_backup(cfg, stamp, local_backup, dest, path)
 
         tally = collections.Counter()
         moves, removals = [], []
@@ -2057,7 +2071,7 @@ def cmd_deploy(args):
             for p, why in removals:
                 print(f"  remove   {ws}/{p.relative_to(dest).as_posix()}  ({why}; backed up first)")
                 if not args.dry_run:
-                    backup_before_change(p, by_folder=True)
+                    backup_before_change(p)
                     p.unlink()
             for why, names in kept.items():
                 print(f"  KEEP {len(names):4}  {why}: " + ", ".join(names[:5]) + (" ..." if len(names) > 5 else ""))
@@ -2139,7 +2153,7 @@ def cmd_deploy(args):
             if name in inst and getattr(args, "new_only", False):
                 tally["kept"] += 1
                 continue
-            if workspace_backups and name in inst and replace and not v2 and p.read_bytes() == inst[name].read_bytes():
+            if name in inst and replace and not v2 and p.read_bytes() == inst[name].read_bytes():
                 tally["aligned"] += 1
                 continue
             if name not in inst:
@@ -2420,7 +2434,7 @@ def reset_inputs(cfg, args, workspaces=None, include_repo=True):
             print(f"    {c['hero']:10} {c['role'] + (' [' + c['flow'] + ']' if c['flow'] else ''):14} {c['state']:8} {c['counts']}   (configured: {c['configured'] or '-'})")
         print("Keep a photo choice with  inputs set HERO --photo IMAGE  (or --force to overwrite it; a changed workflow is backed up first).")
         return
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     idx, repo = input_index(cfg), repo_files(cfg)
     bare_heroes = {hero for hero, stage, family in idx.values() if has_bare_source(stage, family)}
     flows = flow_index(cfg)
@@ -2449,7 +2463,7 @@ def reset_inputs(cfg, args, workspaces=None, include_repo=True):
         if args.dry_run:
             return
         if ws:
-            backup(cfg, stamp, ws, backup_name(cfg, ws, p, args.root), p)
+            backup(cfg, stamp, ws, p, args.root)
         ln["widgets_values"][0] = want
         if isinstance(ln.get("widgets_values_named"), dict) and "image" in ln["widgets_values_named"]:
             ln["widgets_values_named"]["image"] = want
@@ -2790,7 +2804,7 @@ def repoint_photos(cfg, renames, dry_run, root=None):
     """renames: {hero: (old image name, path of the scaled new image)}. Point every generated workflow of that hero that loads the old name at the new one (repo and
     workspaces; a changed workspace file is backed up first), copy the new image into each workspace input folder that needed it, and write the new name into workspaces.json
     "photos". Returns {where: number of workflows changed}."""
-    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     repo, touched, copied = repo_files(cfg), collections.Counter(), set()
 
     def retarget(p, ws):
@@ -2803,7 +2817,7 @@ def repoint_photos(cfg, renames, dry_run, root=None):
                 touched[ws or "repo"] += 1
                 if not dry_run:
                     if ws:
-                        backup(cfg, stamp, ws, backup_name(cfg, ws, p, root), p)
+                        backup(cfg, stamp, ws, p, root)
                     ln["widgets_values"][0] = newp.name
                     if isinstance(ln.get("widgets_values_named"), dict) and "image" in ln["widgets_values_named"]:
                         ln["widgets_values_named"]["image"] = newp.name
@@ -2881,7 +2895,7 @@ def cmd_nodes(args):
             if kind == "update":
                 root = workspace_backup_root(cfg, ws, args.root)
                 if not started:
-                    (root / stamp).mkdir(parents=True, exist_ok=False)
+                    start_backup_run(root, stamp)
                     started = True
                 workspace_backup(cfg, stamp, root, comfy, path)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -2951,8 +2965,7 @@ def main(argv=None):
     s.add_argument("--mode", choices=["new", "existing", "overwrite", "rebuild"],
                    help="default: update prompt values in place, keeping input, seed and toggles; new: only add files the workspace lacks; existing: only refresh files it already has; "
                         "overwrite: replace the whole file; rebuild: replace the whole file (and the stage templates) but keep the workspace's input image")
-    s.add_argument("--workspace-backups", action="store_true",
-                   help="back up deploy updates inside each workspace installation, outside its workflow tree")
+    s.add_argument("--workspace-backups", action="store_true", help=argparse.SUPPRESS)  # the default now; still accepted from older commands
     s.add_argument("--prune-customs", action="store_true",
                    help="with --all or --include custom: move legacy zz_ folders and _custom workflows the repo no longer has to <install>/.sovereign/retired")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
