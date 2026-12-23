@@ -1,8 +1,0 @@
-{
-  "artId": "lyran-frostfall-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/drakn-bound/lyran-frostfall.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Lyran Frostfall head/close-up — first-pass minimal scaffold."
-}

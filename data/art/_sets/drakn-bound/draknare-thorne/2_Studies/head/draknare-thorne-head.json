@@ -1,8 +1,0 @@
-{
-  "artId": "draknare-thorne-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/drakn-bound/draknare-thorne.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Draknare Thorne head/close-up — first-pass minimal scaffold."
-}

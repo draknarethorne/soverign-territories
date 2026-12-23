@@ -6,7 +6,7 @@
   "name": "Glamour",
   "components": {
     "pose": "data/art/motion/scene/stands-angled-about-45-degrees-to.json",
-    "wearing": "data/art/heroes/drakn-bound/ignis/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/ignis-emberstride/clothing/armor-default-wearing.json",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
     "holding": "data/art/heroes/drakn-bound/ignis-emberstride/weapons/ember-blade.json",
     "effects": "A few warm {{MAGIC}} embers drift upward around him - understated.",

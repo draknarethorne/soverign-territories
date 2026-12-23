@@ -1,8 +1,0 @@
-{
-  "artId": "zephyr-galeheart-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/drakn-bound/zephyr-galeheart.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Zephyr Galeheart head/close-up — first-pass minimal scaffold."
-}

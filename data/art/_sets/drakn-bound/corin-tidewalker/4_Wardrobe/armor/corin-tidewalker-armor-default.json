@@ -6,7 +6,7 @@
   "name": "Default",
   "aesthetic": "rugged beast-master aesthetic",
   "components": {
-    "wearing": "data/art/heroes/drakn-bound/corin/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/corin-tidewalker/clothing/armor-default-wearing.json",
     "arms": "bare forearms",
     "jewelry": "none, unadorned",
     "back": "the bare back of the armor in full view",

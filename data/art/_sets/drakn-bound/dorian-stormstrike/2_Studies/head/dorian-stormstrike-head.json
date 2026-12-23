@@ -1,8 +1,0 @@
-{
-  "artId": "dorian-stormstrike-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/drakn-bound/dorian-stormstrike.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Dorian Stormstrike head/close-up — first-pass minimal scaffold."
-}

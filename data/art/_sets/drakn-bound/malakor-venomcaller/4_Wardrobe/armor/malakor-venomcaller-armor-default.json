@@ -6,7 +6,7 @@
   "name": "Default",
   "aesthetic": "deadly assassin aesthetic",
   "components": {
-    "wearing": "data/art/heroes/drakn-bound/malakor/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/malakor-venomcaller/clothing/armor-default-wearing.json",
     "arms": "bare forearms",
     "jewelry": "none, unadorned",
     "back": "the bare back of the armor in full view",

@@ -1,0 +1,32 @@
+=== Malakor Venomcaller · Clothing: Long Coat (group: Clothing) — Edit (img2img) ===
+Incoming image: an A-pose of Malakor Venomcaller (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: black hair, short and slicked back.
+Eyes: acid-green irises with faint toxic-violet striations and a blackened limbal ring.
+Skin: deep olive-toned complexion, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, his bare chest, pectorals and abdominals showing through any opening, as a well-tailored fitted garment on his body would.
+
+Wearing a long Toxic Orchid Magenta coat with a high collar, a double row of brass buttons and wide cuffs, worn open over a fitted dark vest and a shirt unbuttoned to mid-chest with matching trousers.
+Arms: bare arms.
+Jewelry: a simple brass chain with a small pendant.
+Legs & feet: bare feet.
+
+Overall: a clean studio presentation of the long coat.
+
+Eyes: natural studio eyes.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, glowing eyes, blue eyes, brown eyes, grey eyes, amber eyes, text, wording, watermark, logo.

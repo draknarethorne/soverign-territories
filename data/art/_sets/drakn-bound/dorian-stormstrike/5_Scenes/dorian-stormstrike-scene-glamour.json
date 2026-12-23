@@ -6,7 +6,7 @@
   "name": "Glamour",
   "components": {
     "pose": "data/art/motion/scene/stands-angled-about-45-degrees-to.json",
-    "wearing": "data/art/heroes/drakn-bound/dorian/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/dorian-stormstrike/clothing/armor-default-wearing.json",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
     "holding": "data/art/heroes/drakn-bound/dorian-stormstrike/weapons/storm-wrapped-fists.json",
     "effects": "A few small {{MAGIC}} sparks of static dance along his knuckles and the ends of his hair - understated.",

@@ -1,8 +1,0 @@
-{
-  "artId": "ignis-emberstride-head",
-  "kind": "base-set",
-  "stage": "head",
-  "heroArt": "data/art/heroes/drakn-bound/ignis-emberstride.json",
-  "template": "data/art/_templates/heroes/2_Studies/head-human.txt",
-  "notes": "Ignis Emberstride head/close-up — first-pass minimal scaffold."
-}

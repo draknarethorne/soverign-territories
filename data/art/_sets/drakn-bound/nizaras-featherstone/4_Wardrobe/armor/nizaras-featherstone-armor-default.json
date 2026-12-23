@@ -6,7 +6,7 @@
   "name": "Default",
   "aesthetic": "cunning rogue aesthetic",
   "components": {
-    "wearing": "data/art/heroes/drakn-bound/nizaras/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/nizaras-featherstone/clothing/armor-default-wearing.json",
     "arms": "bare forearms",
     "jewelry": "none, unadorned",
     "back": "the bare back of the armor in full view",

@@ -1,0 +1,38 @@
+=== Nizaras Featherstone - 0_Edit - Background Plus ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Keep the original face, facial expression, glance, smile and makeup.
+
+Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Edit the incoming image: Remove logos, icons and overlays. Remove props and accessories, including purses, cups, glasses and items held in the hands. Remove jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed.
+
+Result:
+Hands free of held items; the person is free of purses, accessories and jewelry.
+
+Wearing: Adapt the original outfit into fitted swim trunks. Preserve the incoming outfit's fabric or material as well. Use the incoming outfit visible colors, texture and trim as if tailoring from the original garment.
+
+Critical details - these must be clearly visible:
+Hair: dark umber hair with a faint mossy-green sheen, short and tousled.
+Eyes: verdant green irises with faint golden striations and a mossy-brown limbal ring.
+Skin: light olive complexion, evenly toned.
+Body: lithe, sinewy wood-elven scout build; ultra-lean, flexible and long-limbed; lean chest over a light, agile ribcage; slender, defined shoulders; corded, fibrous forearms with pronounced tendons; compact, flat midriff with distinct oblique fluting; narrow waist and narrow, flexible hips; long, lean runner legs with high, springy calves
+
+----------------------------------------------------------------
+negative prompt:
+
+colored studio backdrop, busy background,
+new or substituted props, cropped body, cropped feet, blurred,
+changed identity, altered facial features,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

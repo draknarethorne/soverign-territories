@@ -6,7 +6,7 @@
   "name": "Default",
   "aesthetic": "radiant paladin aesthetic",
   "components": {
-    "wearing": "data/art/heroes/drakn-bound/hauk/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/hauk-hammerfell/clothing/armor-default-wearing.json",
     "arms": "bare forearms",
     "jewelry": "none, unadorned",
     "back": "the bare back of the armor in full view",

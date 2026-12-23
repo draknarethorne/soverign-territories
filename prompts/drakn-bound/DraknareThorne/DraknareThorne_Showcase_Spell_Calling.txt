@@ -1,0 +1,34 @@
+=== Draknare Thorne · Showcase: Spell Calling (group: Showcase, studio shot with magic and flair, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Draknare Thorne (chosen hair). Apply the outfit, pose, effects and backdrop together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic studio portrait, full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Studio backdrop: a dark seamless studio backdrop lit by a burst of violet shadow light radiating from behind the figure in soft rays, with fine floating motes of light and a bright halo behind the head.
+
+Critical details - these must be clearly visible:
+Hair: rich black hair, short and neatly cropped.
+Eyes: deep violet irises with faint shadow striations and an obsidian limbal ring.
+Skin: pale, cool-toned complexion, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, his bare chest, pectorals and abdominals showing through any opening, as a well-tailored fitted garment on his body would.
+
+Wearing full Obsidian Black-toned plate armor from gorget to sabatons, a domed breastplate with a silver crest, layered pauldrons, couters, vambraces, a fauld and tassets, silver trim and rivets.
+Legs & feet: bare feet.
+
+A candid high-fashion editorial shot, dynamic natural movement, expressive glamour pose, mid-cast. Light breeze. standing tall, weight shifted onto one leg, chin lifted, commanding and composed as he channels a spell. level, chin lifted. focused forward, intense. composed, commanding, lips softly together. one arm raised and channeling energy, the other hand cupped at his side.
+
+Holding an ornate staff in one hand, raised, with a bright violet shadow glow around a skull-shaped silver jewel at the top.
+
+Around him, shadow wisps and ravens rise and circle, violet shadow light streaming from the weapon in his hand, drifting shadow, smoke and pale starlight drifting in the rays.
+
+Eyes: irises softly aglow with violet shadow light, brightest near the pupil and fading to the natural deep violet irises at the rim, iris detail still visible, a gentle violet shadow catchlight.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, brown eyes, hazel eyes, amber eyes, bald, shaved head, thinning hair, ruddy skin, sunburnt skin, overly tanned skin, environment, landscape, room, furniture, text, wording, watermark, logo.

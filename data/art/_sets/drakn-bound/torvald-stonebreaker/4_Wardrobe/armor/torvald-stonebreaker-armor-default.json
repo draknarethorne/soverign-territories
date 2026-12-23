@@ -6,7 +6,7 @@
   "name": "Default",
   "aesthetic": "fierce berserker aesthetic",
   "components": {
-    "wearing": "data/art/heroes/drakn-bound/torvald/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/torvald-stonebreaker/clothing/armor-default-wearing.json",
     "arms": "bare forearms",
     "jewelry": "none, unadorned",
     "back": "the bare back of the armor in full view",

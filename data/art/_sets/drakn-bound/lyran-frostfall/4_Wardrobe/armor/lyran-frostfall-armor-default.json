@@ -6,7 +6,7 @@
   "name": "Default",
   "aesthetic": "disciplined knight aesthetic",
   "components": {
-    "wearing": "data/art/heroes/drakn-bound/lyran/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/lyran-frostfall/clothing/armor-default-wearing.json",
     "arms": "bare forearms",
     "jewelry": "none, unadorned",
     "back": "the bare back of the armor in full view",

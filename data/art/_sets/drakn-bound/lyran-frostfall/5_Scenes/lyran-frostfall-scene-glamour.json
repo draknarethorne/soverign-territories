@@ -6,7 +6,7 @@
   "name": "Glamour",
   "components": {
     "pose": "data/art/motion/scene/stands-tall-in-a-wide-grounded.json",
-    "wearing": "data/art/heroes/drakn-bound/lyran/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/lyran-frostfall/clothing/armor-default-wearing.json",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
     "holding": "data/art/heroes/drakn-bound/lyran-frostfall/weapons/frostbrand.json",
     "effects": "A few fine ice crystals glitter in the air around him, faint {{MAGIC}} frost-light on his armor - understated.",

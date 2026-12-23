@@ -6,7 +6,7 @@
   "name": "Glamour",
   "components": {
     "pose": "data/art/motion/scene/stands-angled-about-45-degrees-to.json",
-    "wearing": "data/art/heroes/drakn-bound/torvald/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/torvald-stonebreaker/clothing/armor-default-wearing.json",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
     "holding": "data/art/heroes/drakn-bound/torvald-stonebreaker/weapons/stone-greataxe.json",
     "effects": "A few fine motes of {{MAGIC}} dust drift around his feet in the warm light - understated.",

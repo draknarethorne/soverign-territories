@@ -24,6 +24,29 @@ output paths and names that match their static twins. The supported
 filename, naming and folder-queue nodes and the V2 templates (BS8c in the
 base-set plan) are the foundation; they do not compose prompts.
 
+## Template generations (December 22, user)
+
+- **V2 is locked.** The V2 templates, their per-engine layouts and the
+  generated V2 workflows deployed in the December 22 flash are the stable
+  baseline. Fixes keep their nodes, names and layout unless a reviewed
+  change says otherwise.
+- **Runtime prompts are V3.** This prototype produces a new template
+  generation rather than changing V2: V3 templates, with their conversion
+  and tooling in their own module (`tools/workflows/v3_workflows.py`,
+  alongside `v2_workflows.py`). V1-only code in `comfy_workflows.py` is
+  sunset as V2 and V3 take over.
+- **New models are tested on Harbor's machine first.** Candidate
+  templates and models (Flux 3, Ideogram, SenseNova and MiniMax image
+  editing) are compared against the current Qwen edits there, including
+  speed, before any is brought into the supported set. Flux 2 is retired
+  (its templates are archived).
+- For new templates, settle the layout before generating at scale, so a
+  later layout change does not need a full rebuild.
+
+User source (verbatim): "I'll want to ensure I test new templates on the
+other machine while we're also working on more dynamic prompts which is
+really I think a V3 exerecise in templates so we lock down what is V2."
+
 ## Tasks
 
 - [ ] **P2 either** AT20 Design the next art-workflow prototype around the

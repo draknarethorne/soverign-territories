@@ -6,7 +6,7 @@
   "name": "Glamour",
   "components": {
     "pose": "data/art/motion/scene/stands-tall-in-a-wide-grounded.json",
-    "wearing": "data/art/heroes/drakn-bound/hauk/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/hauk-hammerfell/clothing/armor-default-wearing.json",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
     "holding": "data/art/heroes/drakn-bound/hauk-hammerfell/weapons/radiant-warhammer.json",
     "effects": "Soft rays of {{MAGIC}} light fall around him, a few golden motes drifting like dust in sunlight - understated.",

@@ -7,7 +7,7 @@
   "pose": "He stands with weight shifted onto one leg, shoulders relaxed, a sharp, watchful gaze toward the camera — a coiled stance ready to move, a faint, knowing smile, utterly at ease in the undergrowth.",
   "effects": "Loose leaves and faint pollen drift and swirl gently around him, stirred by the grove's living magic.",
   "components": {
-    "wearing": "data/art/heroes/drakn-bound/nizaras/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/nizaras-featherstone/clothing/armor-default-wearing.json",
     "jewelry": "none, unadorned",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
     "holding": "data/art/heroes/drakn-bound/nizaras-featherstone/weapons/thorn-daggers.json",

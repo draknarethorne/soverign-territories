@@ -790,6 +790,32 @@ record:
     Dawn, Elder Dragons and the brand set migrate with BS6 in the
     [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md). The `scaffold_angel_library.py`
     debt above retires with the scaffolders (BS3c).
+  - Drakn Bound repository migration (December 22, user: "one sweep to
+    update all _sets to use the _base_sets where we have them
+    established"). Added `data/art/_sets/drakn-bound/drakn-bound.json`
+    with bases `["human", "{sex}"]` (all ten are male, so they take the
+    male base, as decided December 11). Each hero's piece folder was
+    renamed to its slug (`heroes/drakn-bound/corin/` became
+    `corin-tidewalker/`, the v3a follow-up), which also ends the
+    `nizaras` reuse with Sovereign Test; 30 card paths were updated. The
+    comparison (`_local\evidence\bs5a\drakn-bound-report.txt`) found 0
+    identical copies and 20 differences. The 10 head cards carried the
+    copied female framing ("the bust"); they were deleted so the male
+    base's "the shoulders" applies, as with the male Angels. The 10 Alpha
+    Primes became one-field `extends` overlays (`figureProfile:
+    individual`), keeping each hero's own physique over the base's
+    standard figure; their prompts were checked identical before
+    writing. The 30 own-piece armour, glamour and signature cards stay as
+    hero cards. Prompts: 3,570 created, 10 updated (the head framing),
+    40 unchanged. Repo workflows: 4,280 created, 10 updated, 70
+    unchanged. Re-runs report no changes. Not deployed: the Drakn Bound
+    workspace is still planned.
+  - The sweep's remaining sets need bases that do not exist yet, so they
+    stay with BS6 in Phase 1a: Sovereign Dawn (card-driven expansion),
+    Elder Dragons (`dragon` base) and the Sovereign Territories brand set
+    (its own subject). Every human set (Drakn Sisters, Angel Primes,
+    Drakn Bound, Sovereign Females, Sovereign Males and Sovereign Test)
+    now composes from `_base_sets`.
 
 ### BS6 and BS7 (transferred)
 

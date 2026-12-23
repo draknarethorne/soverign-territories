@@ -1,0 +1,38 @@
+=== Nizaras Featherstone · Scene (Outfit + Effects): Eclipse (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Nizaras Featherstone (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Environment: a high-fantasy observatory terrace of white stone under a total solar eclipse, a black sun ringed with shimmering corona light, huge brass astrolabes and starfields appearing in the darkened sky.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
+Critical details - these must be clearly visible:
+Hair: dark umber hair with a faint mossy-green sheen, short and tousled.
+Eyes: verdant green irises with faint golden striations and a mossy-brown limbal ring.
+Skin: light olive complexion, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, his bare chest, pectorals and abdominals showing through any opening, as a well-tailored fitted garment on his body would.
+
+Wearing a fitted black silk tunic open in a deep V to mid-chest, with corona-gold brown trim and obsidian brown clasps, paired with dark wool trousers and a crescent-pinned black cloak.
+
+Jewelry: a simple brown chain with a small pendant.
+Legs & feet: thigh-high black obsidian-sheen stiletto boots with brown crescent buckles and Forest Green corona inlay on the heel.
+
+A candid high-fashion editorial shot, dynamic natural movement, expressive glamour pose, mid-cast. Light breeze. standing tall, weight shifted onto one leg, chin lifted, commanding and composed as he channels a spell. level, chin lifted. focused forward, intense. a soft, wondering smile, eyes lifted and glowing. one arm raised and channeling energy, the other hand cupped at his side.
+
+Holding a pair of curved crescent-moon blades of brown with Forest Green glowing edges, one in each hand.
+
+Ribbons of bright leaf-green spirit-light and drifting fireflies and butterflies rise around him.
+
+Eyes: irises softly aglow with bright leaf-green light, brightest near the pupil and fading to the natural verdant green irises at the rim, iris detail still visible, a gentle bright leaf-green catchlight.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, brown eyes, grey eyes, red eyes, bald, shaved head, thinning hair, pale skin, ruddy skin, overly tanned skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, text, wording, watermark, logo.

@@ -7,7 +7,7 @@
   "pose": "He stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, a fierce grin breaking across his face, eager for the fight.",
   "effects": "Heat haze shimmers faintly in the air around him.",
   "components": {
-    "wearing": "data/art/heroes/drakn-bound/ignis/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/ignis-emberstride/clothing/armor-default-wearing.json",
     "jewelry": "none, unadorned",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
     "holding": "data/art/heroes/drakn-bound/ignis-emberstride/weapons/ember-blade.json",

@@ -6,7 +6,7 @@
   "name": "Default",
   "aesthetic": "battle-ready warrior aesthetic",
   "components": {
-    "wearing": "data/art/heroes/drakn-bound/ignis/clothing/armor-default-wearing.json",
+    "wearing": "data/art/heroes/drakn-bound/ignis-emberstride/clothing/armor-default-wearing.json",
     "arms": "bare forearms",
     "jewelry": "none, unadorned",
     "back": "the bare back of the armor in full view",
