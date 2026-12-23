@@ -41,7 +41,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | holding | 3 |
 | [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
 | [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 2 |
-| [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 22 |
+| [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 21 |
 | [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 15 |
 | [2026-12-22-art-base-sets-phase-1a.md](plans/2026-12-22-art-base-sets-phase-1a.md) | holding | 29 |
 | [2026-12-22-art-candidate-templates.md](plans/2026-12-22-art-candidate-templates.md) | holding | 6 |

@@ -1,8 +1,8 @@
 """Workspace-owned custom workflow mirrors; names and hero routing are irrelevant.
 
 A workspace keeps its customs in <workflows>/_custom/<Kind>/... (Curated, Shots, ...), mirrored to
-workflows/_custom/<Workspace>/<Kind>/... in the repo. Older zz_ folders are legacy: never deployed or pulled,
-only kept apart from generated workflows until deploy --prune-customs retires them."""
+workflows/_custom/<Workspace>/<Kind>/... in the repo. Any zz_ folder is treated as hand-made: never deployed,
+pulled, moved or removed."""
 import collections
 import copy
 import json
@@ -14,36 +14,17 @@ import stat
 ROOT = "_custom"
 
 
-def is_legacy(relative):
+def in_zz_folder(relative):
     return any(part.casefold().startswith("zz_") for part in pathlib.Path(relative).parts[:-1])
 
 
 def is_custom(relative):
     parts = pathlib.Path(relative).parts
-    return (len(parts) > 1 and parts[0].casefold() == ROOT) or is_legacy(relative)
+    return (len(parts) > 1 and parts[0].casefold() == ROOT) or in_zz_folder(relative)
 
 
 def root_of(workflow_root):
     return pathlib.Path(workflow_root) / ROOT
-
-
-def legacy_folders(workflow_root):
-    """Outermost zz_ folders of a workspace (outside its _ and . folders), deepest search stopping at each one."""
-    workflow_root, found = pathlib.Path(workflow_root), []
-    if not workflow_root.is_dir():
-        return found
-    def refuse(error):
-        raise error
-
-    for folder, dirs, _ in os.walk(workflow_root, onerror=refuse):
-        keep = []
-        for d in sorted(dirs):
-            if d.casefold().startswith("zz_"):
-                found.append(pathlib.Path(folder) / d)
-            elif not d.startswith((".", "_")):
-                keep.append(d)
-        dirs[:] = keep
-    return found
 
 
 def checked_path(path):
@@ -189,12 +170,8 @@ def deploy(workspace, workflow_root, store, selected, dry_run, write):
 
 
 def retire(workspace, workflow_root, store, selected, dry_run, retired):
-    """Move legacy zz_ folders and customs the repo mirror no longer has to `retired` (never deleted).
-    Legacy folders go only on an unfiltered run; orphans follow the filter."""
+    """Move customs the repo mirror no longer has to `retired` (never deleted); the filter applies."""
     workflow_root, counts, moves = pathlib.Path(workflow_root), collections.Counter(), []
-    if selected(""):
-        for folder in legacy_folders(workflow_root):
-            moves.append((folder, "legacy zz_ folder", "zz_ folders retired"))
     saved = files(store)
     for rel, path in files(root_of(workflow_root)).items():
         if rel not in saved and selected(rel):

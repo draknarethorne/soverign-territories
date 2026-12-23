@@ -46,7 +46,7 @@ the user to decide, not decisions:
 | Candidate | Why it may go | Why it may stay |
 | --- | --- | --- |
 | The `static` switch and `_static` mirror code in deploy and pull | No workspace sets `static` | The user keeps `_static` for now (December 23) |
-| The legacy `zz_` migration in `deploy --prune-customs` and pull's `zz_` skip | No workspace has `zz_` folders | Harmless while other machines might still have them |
+| The legacy `zz_` migration in `deploy --prune-customs` and pull's `zz_` skip | No workspace has `zz_` folders | Retired December 23 at the user's request; a `zz_` folder is still never touched |
 | `--workspace-backups` and the `SOVEREIGN_TERRITORIES_PRODUCTION_ROOT` override | `paths.currentLibrary` now names the library | Flag retired as a no-op: workflow backups always go to `<install>\.sovereign\workflow-backups` and auto-prune after 7 days (AT21 closed December 23); the override remains for Harbor's library tools |
 | `migrate.py` (set migration) | Its known Phase 1 sets are done | Needed for Sovereign Dawn, Elder Dragons and the brand set in Phase 1a |
 
@@ -60,7 +60,6 @@ The non-V2 stage templates stay: the V2 forms are built from them.
    candidates above that the user approves, then runs `bin\check.cmd` and
    the isolated validator suite.
 4. The user places the BS0b photos.
-5. Cleanup (AT18: `tmp\` emptied December 23; the old
-   `B:\Sovereign Territories\_backup` stamps await the user), the AT25
-   discussion, then the
+5. Cleanup (AT18: `tmp\` and the old `B:\Sovereign Territories\_backup`
+   emptied December 23), the AT25 discussion, then the
    Phase 1 closeout and branch acceptance.

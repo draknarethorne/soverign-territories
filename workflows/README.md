@@ -26,7 +26,7 @@ its later workflow and workspace phases. Use `prompts.cmd --dry-run` for a
 no-write prompt preview, then preview `make` and `deploy` separately.
 
 The options were simplified at the same time and the old switches are gone:
-`deploy --include custom,staged` and `--mode new|existing|overwrite|rebuild` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors the workspace's `_custom` folder (and refuses while legacy `zz_` folders remain; `deploy --all --prune-customs` retires them first). Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
+`deploy --include custom,staged` and `--mode new|existing|overwrite|rebuild` select extra kinds and generated update behavior. Custom restore never overwrites workspace edits. `pull --only templates` handles ST templates separately; ordinary `pull` mirrors the workspace's `_custom` folder. Hero/stage pull filters, `fork`, shot-only pull and the curated/test/shot store split are retired. `inputs set HERO|reset|photos` replaces `inputs --set|--reset`.
 
 Run the scripts from a terminal or double-click `bin\menu.cmd`
 (`bin\help.cmd` lists everything). `refresh.cmd` applies by default;
@@ -61,7 +61,7 @@ optional: `poses`, `head`, `scene`, `hair`, `motion`, `armor`, `clothing`,
 **Deploy reconciles (December 2026).** Within its filters, every deploy also
 moves misplaced workflows to their standard folder and backs up, then removes,
 generated-named workflows that no source defines any more (a renamed or
-removed card). Workspace-root files and custom `_custom` (or legacy `zz_`)
+removed card). Workspace-root files and custom `_custom` (or any `zz_` folder)
 workflows are never removed. `deploy --all` with no other filter does the
 whole job per workspace: every set it is home for, its stage templates,
 missing custom workflows, and copies of sets it is not home for (clone
@@ -146,12 +146,12 @@ stages of that class (the class of each stage folder is defined in `data/art/_sc
 - **Only active workspaces with an install are written to.** A workspace whose status is `planned`, or whose install folder does not exist, is skipped with a message by deploy, pull
   and the input reset. Create the install, then set its `status` to `active`.
 - **Customs are mastered in the workspace.** Anything inside `_custom`
-  (and, until retired, any legacy `zz_` folder) is never replaced, moved or
+  (and any `zz_` folder) is never replaced, moved or
   removed by `deploy`, even with `--mode overwrite`, or the input reset;
-  only `--prune-customs` retires legacy folders and orphans by moving them.
+  only `--prune-customs` retires `_custom` orphans by moving them.
   Pull mirrors `_custom` without filename changes; no hero or name prefix is required.
 - **`deploy --all -w WORKSPACE`** removes the generated workflows that workspace is not home for (a clone's leftovers, or copies you published and are finished with), but only when their home workspace holds an
-  identical copy and the repo has the master; moved workflows go to the configured backup storage root and the empty folders are pruned afterwards (never a `_` or legacy `zz_` folder, never a folder with any file in it).
+  identical copy and the repo has the master; moved workflows go to the configured backup storage root and the empty folders are pruned afterwards (never a `_` or `zz_` folder, never a folder with any file in it).
   Preview first. `status` shows `published` (a temporary copy of a set whose home is elsewhere) and `unrouted` (the workspace is neither home for it nor accepts it) next to the usual counts.
 
 All workspaces that share an output project folder (see Where files live) write there, and the `SaveImage` prefix (`<set>/<Hero>/<phase>/...`) sorts renders into hero folders whichever workspace ran them.
@@ -448,12 +448,12 @@ generated-name pattern; curated files keep a `Curated_` prefix so their
 basenames never clash with generated workflows. Root-level loose workflows
 are personal scratch, not pull candidates.
 
-Older `zz_` folders are legacy. They are never treated as generated, deployed
-or pulled; `status` lists them as `legacy-zz`, `pull` skips a workspace that
-still has one, and `deploy --all -w "Workspace" --prune-customs` moves them,
-plus any `_custom` file the repo mirror no longer has, to
-`.sovereign\retired\custom-<stamp>\` in that workspace (moved, never
-deleted). The repo mirror is the master: prune it in Git, deploy with
+A `zz_` folder is treated as hand-made scratch: never generated, deployed,
+pulled, moved or removed. The `zz_` migration was retired on December 23,
+once no workspace had one; use `_custom` for anything worth keeping.
+`deploy --all -w "Workspace" --prune-customs` moves any `_custom` file the
+repo mirror no longer has to `.sovereign\retired\custom-<stamp>\` in that
+workspace (moved, never deleted). The repo mirror is the master: prune it in Git, deploy with
 `--prune-customs`, then pull. On another machine, deploy before the first
 pull, otherwise there is nothing in `_custom` to mirror.
 

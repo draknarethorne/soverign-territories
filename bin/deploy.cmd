@@ -7,7 +7,7 @@ if "%~1"=="" (
   echo        deploy --all -w "WS" [--dry-run] whole workspace: home sets, templates, missing customs; preserves local custom edits
   echo Copies workflows from the repo to their home workspace^(s^); an existing workflow only gets its prompt values updated.
   echo Within its filters it also moves misplaced workflows to their standard folder and backs up, then removes,
-  echo   generated-named workflows no source defines any more ^(never root-level or zz_ files^).
+  echo   generated-named workflows no source defines any more ^(never root-level, _custom or zz_ files^).
   echo Options pass through: --group G, -w "WS" ^(a workspace that accepts the set^), --include custom^|staged, --templates,
   echo   --mode new^|existing, --match TEXT, --dry-run ^(preview^). Backups: ^<install^>\.sovereign\workflow-backups, older than 7 days pruned.
   call "%HERE%_end.cmd" 1

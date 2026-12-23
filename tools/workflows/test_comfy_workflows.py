@@ -1825,36 +1825,34 @@ class CustomWorkflowTests(unittest.TestCase):
             out, _ = w.run("status", "-w", "A-Home")
             self.assertIn("1 install-only", out)
             self.assertIn("1 custom-new", out)
-            self.assertIn("legacy-zz (old custom folder; deploy --all --prune-customs", out)
+            self.assertNotIn("zz_Old", out)
 
-    def test_prune_customs_retires_legacy_folders_and_orphans_by_moving_them(self):
+    def test_prune_customs_retires_orphans_by_moving_them_and_leaves_zz_folders(self):
         with World() as w:
-            legacy = w.put("A-Home", "zz_Shots/nested/old.json", {"nodes": [], "id": "old"})
+            hand = w.put("A-Home", "zz_Shots/nested/old.json", {"nodes": [], "id": "old"})
             kept = w.put("A-Home", "_custom/Shots/kept.json", {"nodes": [], "id": "kept"})
             w.put("A-Home", "zz_Shots/nested/kept-too.json")
             cw.write_wf(w.repo / "_custom" / "A-Home" / "Shots" / "kept.json", {"nodes": [], "id": "kept"})
             orphan = w.put("A-Home", "_custom/Gone/orphan.json", {"nodes": [], "id": "orphan"})
-            out, _ = w.run("deploy", "--all", "-w", "A-Home")
-            self.assertIn("1 legacy zz_ folder(s) here (zz_Shots)", out)
-            self.assertTrue(legacy.exists() and orphan.exists(), "retiring needs --prune-customs")
+            w.run("deploy", "--all", "-w", "A-Home")
+            self.assertTrue(orphan.exists(), "retiring needs --prune-customs")
             out, _ = w.run("deploy", "--all", "-w", "A-Home", "--prune-customs", "--dry-run")
-            self.assertIn("retire   A-Home/zz_Shots  (legacy zz_ folder)", out)
             self.assertIn("retire   A-Home/_custom/Gone/orphan.json  (not in the repo mirror)", out)
-            self.assertTrue(legacy.exists() and orphan.exists())
+            self.assertNotIn("zz_Shots", out)
+            self.assertTrue(orphan.exists())
             out, _ = w.run("deploy", "--all", "-w", "A-Home", "--prune-customs")
-            self.assertIn("1 zz_ folders retired, 1 customs retired", out)
-            self.assertFalse((w.dir("A-Home") / "zz_Shots").exists())
+            self.assertIn("1 customs retired", out)
+            self.assertTrue(hand.exists(), "zz_ folders are hand-made and never retired")
             self.assertFalse((w.dir("A-Home") / "_custom" / "Gone").exists(), "emptied custom folders are removed")
             self.assertTrue(kept.exists())
             retired = w.tmp / "installs" / "A-Home" / ".sovereign" / "retired"
-            self.assertEqual(json.loads(next(retired.rglob("old.json")).read_text())["id"], "old")
             self.assertEqual(json.loads(next(retired.rglob("orphan.json")).read_text())["id"], "orphan")
             out, _ = w.run("pull", "-w", "A-Home")
             self.assertIn("A-Home custom: 1 aligned", out)
 
-    def test_filtered_prune_customs_leaves_legacy_folders(self):
+    def test_filtered_prune_customs_follows_the_filter(self):
         with World() as w:
-            legacy = w.put("A-Home", "zz_Shots/old.json")
+            hand = w.put("A-Home", "zz_Shots/old.json")
             orphan = w.put("A-Home", "_custom/Gone/orphan.json")
             other = w.put("A-Home", "_custom/Gone/other.json")
             selected = lambda rel: cw.name_matches("orphan", rel)
@@ -1862,7 +1860,7 @@ class CustomWorkflowTests(unittest.TestCase):
                 counts = cw.custom_workflows.retire("A-Home", w.dir("A-Home"), w.repo / "_custom" / "A-Home",
                                                     selected, False, w.tmp / "retired")
             self.assertEqual(dict(counts), {"customs retired": 1})
-            self.assertTrue(legacy.exists() and other.exists())
+            self.assertTrue(hand.exists() and other.exists())
             self.assertFalse(orphan.exists())
 
     def test_two_workspaces_with_different_shots_of_one_name_do_not_overwrite_each_other(self):

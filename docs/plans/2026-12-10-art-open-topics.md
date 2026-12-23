@@ -131,7 +131,7 @@ keep the off-topic ideas visible without pulling them into Phase 1.
 
 ## Cleanup follow-ups (December 19)
 
-- [ ] **P2 you** AT18 Clean up local backups and scratch after the
+- [x] **P2 you** AT18 Clean up local backups and scratch after the
   refactor settles. Deploy and pull back up every replaced workflow under
   `B:\Sovereign Territories\_backup\<stamp>\<workspace>\`. The December 19
   deploy alone added about 17,000 files (about 699 MB), and an older
@@ -164,10 +164,13 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   empty test roots (`retire-proof`, `storage-reuse` and others) are recreated
   by their tests, and the six preserved folders and the rest were
   unreferenced. `tmp\` is now empty and nothing moved to `_local`. Workflow
-  backups now stay with each install (AT21). Still open: the 57 old workflow
-  backup stamps (Nov 27 to Dec 22, about 5.2 GB) and
-  `library-20261020-222038` (about 5.8 GB) under the archived
-  `B:\Sovereign Territories\_backup`, which need the user's decision.
+  backups now stay with each install (AT21). The user then approved
+  deleting the 57 old workflow backup stamps (Nov 27 to Dec 22, about
+  5.2 GB) and `library-20261020-222038` (about 5.8 GB) under the archived
+  `B:\Sovereign Territories\_backup`; that folder is now empty. The same
+  day the user retired the legacy `zz_` migration code (deploy
+  `--prune-customs` `zz_` moves, pull's `zz_` refusal, the `legacy-zz`
+  status row); `zz_` folders are still never touched.
 - [ ] **P3 either** AT19 `status` is slow on large workspaces: before V2 it
   ran past 6 minutes, and on December 21 `status -w "Sovereign Test"`
   (about 6,500 workflows) used 15 CPU-minutes without finishing and was

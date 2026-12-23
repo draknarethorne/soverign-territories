@@ -23,9 +23,9 @@ are outside this closeout. Generated workflows stay tracked so another
 machine's pull does not delete them.
 
 There are two workflow classes: generated and custom. Templates remain the
-one explicit special case. Any JSON inside any workspace directory beginning
-`zz_` (case-insensitive, including nested directories) is custom regardless
-of its filename or hero. Mirror it at
+one explicit special case. Any JSON inside a workspace's `_custom` folder
+is custom regardless of its filename or hero (this began as any `zz_`
+directory; `zz_` folders are now left alone and never pulled). Mirror it at
 `workflows/_custom/<Workspace>/<unchanged workspace-relative path>`. Root
 scratch and generated workflows are not pulled. The per-workspace boundary
 eliminates same-name conflicts without renames or hero/set mappings.
@@ -42,7 +42,7 @@ The selected migration mirrors all 242 inventoried current customs,
 preserves the 32 unmatched old versions byte-for-byte in
 `_custom/_archive/legacy-stores/`, and removes the three old custom stores
 only after their 102 masters are accounted for. The
-[workflow runbook](../../workflows/README.md#custom-workflows-every-zz_-folder)
+[workflow runbook](../../workflows/README.md#custom-workflows-_custom)
 owns supported commands; the plan records applied evidence separately.
 
 Generated denoise follows the same source-driven rule (selected December

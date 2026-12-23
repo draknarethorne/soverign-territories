@@ -7,7 +7,7 @@ Repo layout follows the prompts:  workflows/<set>/<Hero>/<Hero>_Qwen_<Stage>_<Na
 ComfyUI workspaces are DEPLOY TARGETS configured in workflows/workspaces.json. A workspace is tied to a set of cards (a prompt group):
   home      the workspace(s) a set lives in (the "homes" rules): the default target of every command (Drakn Sisters for the sisters, Sovereign Dawn Series for the
             Sovereign Dawn cards, Sovereign Territories for the brand set, Angel Primes ...). A hero may have several (Drakness is kept beside Drakn Sisters
-            to work through issues with zz_ items without polluting the shared workspace).
+            to work through issues without polluting the shared workspace).
   accepts   a workspace may also take a set on request, for a while: Sovereign Territories accepts any set (promotional videos, reels, a scene kept next to the art),
             Sovereign Dawn Series accepts the Drakn sets. You ask with deploy -w "<Workspace>" --group G; the copy is temporary and `deploy --all -w` removes it when you are done.
             A workspace that neither homes nor accepts a set is refused, so a set can never land in the wrong place.
@@ -15,8 +15,7 @@ Which workspace is home for which set is configured under "homes"; nothing is ha
 somewhere else. Only workspaces whose status is "active" and whose install exists are written to; a planned one is skipped with a message.
 
 Hand-made workflows are mastered in the workspace under _custom/<Kind> (_custom/Curated, _custom/Shots, ...) and mirrored to
-workflows/_custom/<Workspace>/<Kind>; deploy never replaces, moves or removes them. Older zz_ folders are legacy: kept apart from generated
-workflows, never deployed or pulled, and retired to <install>/.sovereign/retired by deploy --prune-customs.
+workflows/_custom/<Workspace>/<Kind>; deploy never replaces, moves or removes them. Any zz_ folder is also treated as hand-made and left alone.
 
 Commands
   list                                 workspaces, homes and repo contents
@@ -31,9 +30,8 @@ Commands
   deploy  --all [-w WORKSPACE]         the whole job per workspace: every home set, stage templates and missing custom workflows,
                                        and copies of sets it is not home for (clone leftovers, finished publishes) removed once every home holds an
                                        identical copy; empty folders (not _ or zz_ ones) go too. A preview unless --apply.
-                                       --prune-customs also retires legacy zz_ folders and _custom workflows the repo no longer has.
-  pull    [-w WORKSPACE] [--match TEXT] mirror the workspace's _custom folder to workflows/_custom/<Workspace>/, keeping paths and names
-                                       (refused while legacy zz_ folders remain).
+                                       --prune-customs also retires _custom workflows the repo no longer has.
+  pull    [-w WORKSPACE] [--match TEXT] mirror the workspace's _custom folder to workflows/_custom/<Workspace>/, keeping paths and names.
   deploy  ... --include KINDS          also restore custom workflows or include staged scenes; custom workspace edits are never overwritten.
   inputs  set|reset|photos             the input image each hero's workflows read
   nodes   [-w WORKSPACE]               install or update the filename-naming custom node (default: workspaces with "v2": true)
@@ -535,7 +533,7 @@ def template_workspaces(cfg):
 
 
 def is_hand_made(cfg, ws, path, root=None):
-    """Custom workflows are identified by their zz_ directory, never their filename."""
+    """Custom workflows are identified by their _custom or zz_ folder, never their filename."""
     path = pathlib.Path(path)
     try:
         rel = path.relative_to(install_dir(cfg, ws, root))
@@ -1563,7 +1561,6 @@ def cmd_status(args):
         workflow_root = install_dir(cfg, ws, args.root)
         have = custom_workflows.files(custom_workflows.root_of(workflow_root))
         saved = custom_workflows.files(custom_store(ws))
-        rows["legacy-zz"].extend(p.relative_to(workflow_root).as_posix() for p in custom_workflows.legacy_folders(workflow_root))
         custom_basenames = collections.defaultdict(list)
         for rel, path in have.items():
             state = "custom-new" if rel not in saved else "custom" if same_workflow(saved[rel], path) else "custom-changed"
@@ -1589,7 +1586,7 @@ def cmd_status(args):
             if name.casefold() in custom_basenames:
                 rows["same-basename-different-role"].append(name)
         kinds = ("aligned", "stale", "missing", "install-only", "published", "unrouted", "custom",
-                 "custom-new", "custom-changed", "custom-repo-only", "legacy-zz", "staged", "unreadable",
+                 "custom-new", "custom-changed", "custom-repo-only", "staged", "unreadable",
                  "duplicate-generated", "same-basename-different-role")
         counts = ", ".join(f"{len(rows[k])} {k}" for k in kinds
                            if rows[k] or k in ("aligned", "stale", "missing", "install-only"))
@@ -1611,7 +1608,6 @@ def cmd_status(args):
             "custom-new": "pull saves every _custom folder without renaming",
             "custom-changed": "pull saves workspace edits",
             "custom-repo-only": "deploy --include custom restores; pull mirrors the workspace deletion",
-            "legacy-zz": "old custom folder; deploy --all --prune-customs retires it to .sovereign/retired",
         }
         for kind, names in rows.items():
             if kind == "duplicate-generated":
@@ -2146,7 +2142,7 @@ def cmd_deploy(args):
                 tally["staged scenes not deployed (add with --include staged)"] += 1
                 continue
             if name in inst and is_hand_made(cfg, ws, inst[name], args.root):
-                print(f"  KEEP     {ws}/{name} is custom (_custom or legacy zz_ folder); deploy never changes it")
+                print(f"  KEEP     {ws}/{name} is custom (_custom or zz_ folder); deploy never changes it")
                 tally["hand-made kept"] += 1
                 continue
             root_paths[name] = moved_to.get(name) or inst.get(name) or dest / workspace_subdir(ws, name) / name
@@ -2221,17 +2217,13 @@ def cmd_deploy(args):
         if whole or args.custom:
             tally.update(custom_workflows.deploy(
                 ws, dest, custom_store(ws), custom_filter(args), args.dry_run, write_custom))
-            legacy = custom_workflows.legacy_folders(dest)
             if getattr(args, "prune_customs", False):
                 retired = workspace_backup_root(cfg, ws, args.root).parent / "retired" / f"custom-{stamp}"
                 tally.update(custom_workflows.retire(ws, dest, custom_store(ws), custom_filter(args), args.dry_run, retired))
-            elif legacy:
-                print(f"  NOTE     {len(legacy)} legacy zz_ folder(s) here ({', '.join(p.name for p in legacy[:4])}"
-                      + (", ..." if len(legacy) > 4 else "") + "); --prune-customs retires them")
         print(f"{ws}: " + ", ".join(f"{v} {k}" for k, v in tally.items()) + (" (dry run)" if args.dry_run else ""))
         changes += sum(tally[k] for k in ("moved", "removed", "new", "updated", "converted to V2", "restored to standard",
                                           "static new", "static updated", "static moved", "static removed",
-                                          "custom restored", "customs retired", "zz_ folders retired"))
+                                          "custom restored", "customs retired"))
     if not args.dry_run:
         print(f"deploy changes: {changes}")  # refresh reads this to skip post-checks of scopes deploy left untouched
     print("Restart the ComfyUI workspace (or reload the workflow list) to see changes.")
@@ -2279,11 +2271,6 @@ def cmd_pull(args):
             print(f"{ws}: {done} templates pulled" + (" (dry run)" if args.dry_run else ""))
             continue
         backup_root = workspace_backup_root(cfg, ws, args.root)
-        legacy = custom_workflows.legacy_folders(workflow_root)
-        if legacy:
-            print(f"{ws} custom: SKIP, {len(legacy)} legacy zz_ folder(s) ({', '.join(p.name for p in legacy[:4])}); customs now live in "
-                  f"{custom_workflows.ROOT}/<Kind>. Run `deploy --all --prune-customs -w \"{ws}\"` first, so pull cannot mirror an empty {custom_workflows.ROOT}.")
-            continue
         counts = custom_workflows.pull(
             ws, workflow_root, custom_store(ws), custom_filter(args), args.dry_run,
             lambda source: workspace_backup(cfg, stamp, backup_root, workflow_root, source),
@@ -2967,7 +2954,7 @@ def main(argv=None):
                         "overwrite: replace the whole file; rebuild: replace the whole file (and the stage templates) but keep the workspace's input image")
     s.add_argument("--workspace-backups", action="store_true", help=argparse.SUPPRESS)  # the default now; still accepted from older commands
     s.add_argument("--prune-customs", action="store_true",
-                   help="with --all or --include custom: move legacy zz_ folders and _custom workflows the repo no longer has to <install>/.sovereign/retired")
+                   help="with --all or --include custom: move _custom workflows the repo no longer has to <install>/.sovereign/retired")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
     s.set_defaults(custom=False, staged=False, existing=False, new_only=False, overwrite=False, rebuild=False)
     s = sub.add_parser("pull")
