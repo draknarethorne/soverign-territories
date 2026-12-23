@@ -100,7 +100,7 @@
     "Drakniya": "auriela_blake_image_7506737147105404640_944x1104.png",
     "Draknora": "jade_santos_image_7500597765309011836_944x1104.png",
     "Draknoxa": "zara_lane_image_7518041842018935791_944x1104.png",
-    "Female": "various_image_7500732784539999043_944x1104.png",
+    "Female": "victorya_vale_image_7527116104757984298_944x1104.png",
     "Male": "alpha_male_photo_944x1104.png",
     "Angelica": "angelica_vale_shot_20261019152053_944x1104.png",
     "Angelo": "angelo_photo_944x1104.png",
@@ -123,7 +123,8 @@
     "Urael": "urael_photo_944x1104.png",
     "Verael": "verael_photo_944x1104.png",
     "Vexiel": "vexiel_photo_944x1104.png",
-    "Zadriel": "zadriel_photo_944x1104.png"
+    "Zadriel": "zadriel_photo_944x1104.png",
+    "Sarazin": "petra_cole_shot_20261019152423_944x1104.png"
   },
   "templates": {
     "poses": "workflows/_templates/ST1_Qwen_A_Pose.json",

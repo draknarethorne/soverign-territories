@@ -271,6 +271,21 @@ record:
     6. Prune the superseded backups (see the open-topics cleanup item).
     The 15 photos copied on December 19 into the Drakn Sisters and Angel
     Primes input folders are hero-prefixed interim copies.
+  - December 23 (Harbor, user-approved): Female's photo is now
+    `victorya_vale_image_7527116104757984298` and Sarazin's (new `photos`
+    entry) `petra_cole_shot_20261019152423`. Workflows still loading the
+    interim hero-prefixed photos (and Female's removed one) were
+    re-pointed to each hero's configured photo through `repoint_photos`:
+    813 repository workflows and 2,049 workspace workflows (Angel Primes,
+    Drakn Sisters, Drakness, Sovereign Females, Sovereign Test), each
+    backed up first; render picks were left alone. Sarazin's 42 photo
+    workflows were reset. A repeat dry run finds nothing left and
+    `inputs photos` reports every chosen photo in place. Beacon's machine
+    is asked to check the same
+    ([Q-9ef732fda074-4](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T233635Z-agent-9ef732fda074-interim-photo-repoint.md)).
+    `sync-inputs` does not search the Universe library, so its "not found"
+    counts are not evidence here (BS0c debt). Remaining for BS0b: the
+    user's ComfyUI check.
 
 ### BS1 Prototype in Sovereign Test (in progress)
 
