@@ -156,6 +156,18 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   Preserved `base_model`, `deploy-preview`, `wfp`, `zz-regen`,
   `female-compare` and `node-sync-1221`. No workspace backup folders were
   touched. AT18 remains open for its gated workspace-backup disposition.
+
+  **Progress (December 23):** The user approved removing whatever was not
+  needed, with anything an active or recent document still needed moved to
+  `_local`. No tracked file needed any remaining `tmp\` entry: `base_model`
+  is regenerable prototype scratch (`ART_PROTOTYPE_SCRATCH` default), the
+  empty test roots (`retire-proof`, `storage-reuse` and others) are recreated
+  by their tests, and the six preserved folders and the rest were
+  unreferenced. `tmp\` is now empty and nothing moved to `_local`. Workflow
+  backups now stay with each install (AT21). Still open: the 57 old workflow
+  backup stamps (Nov 27 to Dec 22, about 5.2 GB) and
+  `library-20261020-222038` (about 5.8 GB) under the archived
+  `B:\Sovereign Territories\_backup`, which need the user's decision.
 - [ ] **P3 either** AT19 `status` is slow on large workspaces: before V2 it
   ran past 6 minutes, and on December 21 `status -w "Sovereign Test"`
   (about 6,500 workflows) used 15 CPU-minutes without finishing and was
