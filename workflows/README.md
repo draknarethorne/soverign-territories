@@ -120,12 +120,13 @@ There is no catch-all workspace and no fallback: a set with no home stops the co
 | `Sovereign Territories` | the art and brand set (`sovereign-territories`: title, logo, icons, key art, plates) and the `ST?_` stage templates | **any set**: promotional videos for reels and feeds, a scene kept next to the art, media for posts |
 | `Angel Primes` | the angel test bed (`angel-primes`); it never produces final artwork | |
 | `Sovereign Females` | the generic Female set for prospect and potential image preparation | |
-| `Sovereign Test` | the `sovereign-test` set; Sarazin is the first deployed hero | `sovereign-females` for migration checks |
+| `Sovereign Test` | the `sovereign-test` set; Sarazin is the first deployed hero; and a permanent second copy of the generic Female set (`sovereign-females`) for template and naming tests | |
 | `Drakn Bound`, `Elder Dragons` | their own sets; generated in the repo, but `planned` workspaces are skipped by deploy, pull and input reset until the install exists and the status is `active` | |
 
-Sovereign Test is active. Use `-w "Sovereign Test" --group sovereign-females`
-to verify Female there without changing its home workspace. Avoid `--all`:
-it can remove accepted non-home copies. Preserve `_custom` work.
+Sovereign Test is active and is home for both `sovereign-test` and
+`sovereign-females` (user, Dec 22: new templates are tried on the Female
+set there, and the output names follow the chosen hero), so
+`deploy --all -w "Sovereign Test"` maintains both. Preserve `_custom` work.
 Until Nizaras is approved,
 use `--group sovereign-test --hero Sarazin` for a targeted deployment:
 an unfiltered refresh or deployment can include Nizaras because the set is
@@ -174,8 +175,7 @@ only declared tags are substituted in ComfyUI, are future design work in the
 
 `_static` is generated: `pull` never mirrors it and the root index ignores it.
 `deploy --all -w` converts only the sets the workspace is home for; deploy an
-accepted set with `--group` as well (Sovereign Test: `--group
-sovereign-females`). Keep hand-made work in `_custom` as usual. Install or
+accepted set with `--group` as well. Keep hand-made work in `_custom` as usual. Install or
 update the node before applying a deploy to a `v2` workspace (deploy stops
 otherwise):
 

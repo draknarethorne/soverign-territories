@@ -10,6 +10,7 @@ in the temp folder, so if a run is killed half-way the next run restores the fil
 Run: python tools/validators/test_validate_data.py            all cases (about 5 minutes)
      python tools/validators/test_validate_data.py --quick    the baseline plus one case per kind of check (about 1 minute)
      bin\\validate.cmd --isolated --quick    mutate a single disposable copy, safe beside running intake
+     python tools/validators/test_validate_data.py --isolated --case TEXT    the baseline plus the cases whose name contains TEXT
 """
 import argparse
 import json
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import validate_data as vd  # noqa: E402
@@ -306,7 +308,7 @@ QUICK = {"baseline is clean", "animation action pointing at a motion piece that 
          "scene recipes that skip an alignment rank", "celebration naming a theme pack that does not exist", "realm series asking for a role no homeland background has"}
 
 
-def isolated_run(quick=False):
+def isolated_run(quick=False, case=None):
     if ISOLATED_ROOT_ENV in os.environ:
         raise ValueError("Nested isolated validation is not supported")
     with tempfile.TemporaryDirectory(prefix="st-val-") as directory:
@@ -319,6 +321,8 @@ def isolated_run(quick=False):
         command = [sys.executable, str(root / "tools" / "validators" / "test_validate_data.py")]
         if quick:
             command.append("--quick")
+        if case:
+            command += ["--case", case]
         print(f"Isolated mutation validation: {root}; live repository is read-only", flush=True)
         return subprocess.run(command, cwd=root, env=environment, check=False).returncode
 
@@ -326,17 +330,26 @@ def isolated_run(quick=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--case", help="run only the cases whose name contains this text (with the baseline)")
     parser.add_argument("--isolated", action="store_true",
                         help="Copy data/tools once into a disposable workspace; never mutate live files")
     args = parser.parse_args(argv)
     if args.isolated:
-        return isolated_run(args.quick)
+        return isolated_run(args.quick, args.case)
     recover()
-    cases = [c for c in CASES if not args.quick or c[0] in QUICK]
+    cases = [c for c in CASES if (not args.quick or c[0] in QUICK)
+             and (not args.case or c[0] == "baseline is clean" or args.case.lower() in c[0].lower())]
     failures, started = 0, time.time()
     for name, mutate, needle in cases:
-        errors = run_validation(mutate)
-        ok = (not errors) if needle is None else any(needle in e for e in errors)
+        try:
+            errors = run_validation(mutate)
+        except Exception as error:  # one crashing case must not hide the rest
+            frames = [f for f in traceback.extract_tb(error.__traceback__) if f.filename.endswith("validate_data.py")]
+            at = f" in {' > '.join(f'{f.name}:{f.lineno}' for f in frames)}" if frames else ""
+            errors = [f"validator crashed{at}: {type(error).__name__}: {error}"]
+            ok = False
+        else:
+            ok = (not errors) if needle is None else any(needle in e for e in errors)
         print(f"{'PASS' if ok else 'FAIL'}  {name}" + ("" if ok else f"\n      got: {errors[:3]}"), flush=True)
         failures += not ok
     print(f"\n{len(cases) - failures}/{len(cases)} validator tests passed in {int(time.time() - started)} s")

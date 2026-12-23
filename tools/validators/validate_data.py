@@ -55,7 +55,10 @@ def load(path):
             _TEXT[key] = text
     data = json.loads(text)
     if isinstance(data, dict) and data.get("extends") and p.is_absolute() and p.is_relative_to(ROOT / "data/art/_sets"):
-        return base_sets.resolve(ROOT, p, data)
+        try:
+            return base_sets.resolve(ROOT, p, data)
+        except ValueError:
+            return data  # an unresolvable base recipe; check_art_cards reports it, the other checks keep running
     return data
 
 
@@ -292,7 +295,6 @@ def check_art_cards(report, art_sources):
     stages = load(ART_SCHEMAS / "stages.json")
     known_folders = {f for fs in stages["classes"].values() for f in fs}
     for f in rglob("data/art/_sets/**/*.json"):
-        d = load(f)
         where = rel(f)
         group = f.relative_to(ROOT / "data/art/_sets").parts[0]
         set_parts = f.relative_to(ROOT / "data/art/_sets").parts
@@ -300,6 +302,13 @@ def check_art_cards(report, art_sources):
         lead = 3 if division else 2  # folders before the phase folders: <group>/[<division>/]<slug>
         if art_layout.divisions(group) and division is None:
             report.error(where, f"group {group} files its cards below a division folder ({', '.join(art_layout.divisions(group))}), see _settings/groups.json")
+        d = load(f)
+        if d.get("extends"):
+            try:
+                base_sets.resolve(ROOT, f, d)
+            except ValueError as error:  # e.g. a card extending a base recipe outside any set-file hero
+                report.error(where, str(error))
+                continue
         if "output" in d:
             report.error(where, "art cards have no 'output': the folder and file name decide the prompt")
         if d.get("artId") != f.stem:

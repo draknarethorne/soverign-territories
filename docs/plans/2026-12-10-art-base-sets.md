@@ -94,7 +94,7 @@ Decisions (user, December 22):
 | Photos | The 15 missing default photos and Female's new photo (BS0b) | Flat input layout, relative `photos`, male placeholders and top-tier originals (BS0c) |
 | Analysis, bindings, speed | BS2c, BS3c | BS2a, BS2b, BS2e, BS3a, BS3b and BS4a to Phase 1a; BS2d and BS3d to open topics; BS2f to Phase 2 |
 | Arrival and Phase 2 | None | BS6 later (BS6d in Phase 1a); BS7 Phase 2 |
-| Workflow V2 | BS8c: the user's reviews and the deploys (BS8c5 to BS8c10) | BS8a, BS8b and BS8d, with AT20, to the prototype plan |
+| Workflow V2 | BS8c: the folder-queue try (BS8c9) and Harbor's independent run (BS8c7); BS8c5, BS8c6, BS8c8 and BS8c10 closed Dec 22 | BS8a, BS8b and BS8d, with AT20, to the prototype plan |
 
 Phase 1 exit criteria:
 
@@ -864,7 +864,7 @@ owns its requirements.
     - [x] BS8c4 A supported node-sync command (preview, backups, help):
       `bin\comfy-nodes.cmd`. Sovereign Test has `v2` and `static` on; its
       deploy preview (Dec 21) shows 2,130 conversions and 2,510 `_static` twins.
-    - [ ] BS8c5 Sovereign Test pilot: preview, apply, verify, retire
+    - [x] BS8c5 Sovereign Test pilot: preview, apply, verify, retire
       `zz_V2`; then the user tests in ComfyUI. Applied Dec 21
       (`deploy --all`): 2,130 converted, 379 new, 113 removed, 2,510
       `_static` twins for Sarazin and Nizaras (`--all` deploys home sets
@@ -880,8 +880,9 @@ owns its requirements.
       Custom text starts as "Category and character folders"
       (`{group}/{category}/{character}/{stage}/{name}_{label}_{id}`); the
       other three presets stay selectable, and editing Custom never changes
-      them.
-    - [ ] BS8c8 Video naming (user, Dec 21; required before BS8c closes):
+      them. Closed Dec 22: the user tested the Sovereign Test stills,
+      videos and template layouts in ComfyUI; the flash (BS8c6) followed.
+    - [x] BS8c8 Video naming (user, Dec 21; required before BS8c closes):
       V2 video workflows link the same prefix node to `SaveVideo`, named
       from the source still with the same default template; `{stage}` keeps
       videos apart from stills. Test after the image pilot. The user then
@@ -890,6 +891,7 @@ owns its requirements.
       `SaveVideo`, and the 74 Sovereign Test Female videos are V2 (a test
       covers a real video workflow and a new-style still). Remaining: the
       user renders a video from a new-named still and checks the name.
+      Closed Dec 22 (user): "Video check was fine and naming worked".
     - [ ] BS8c9 Folder queue (user, Dec 21-22; opt-in, not a new format):
       a separate **ST Folder Queue** node (user, Dec 22: cleaner than
       batch fields on the image loader) whose **Queue folder** button
@@ -903,8 +905,10 @@ owns its requirements.
       categories). Remaining: the user tries it in ComfyUI; then deploy
       Sovereign Test to add the node to its V2 workflows; on acceptance,
       sync the node to the other V2 workspaces with `comfy-nodes`. A Studio
-      app for multi-workflow batches stays an idea.
-    - [ ] BS8c10 Template V2 audit (user, Dec 22): give every stage template
+      app for multi-workflow batches stays an idea. Dec 22: `comfy-nodes`
+      installed the node in every active workspace and the flash put the
+      folder-queue node in every V2 workflow; the user's ComfyUI try remains.
+    - [x] BS8c10 Template V2 audit (user, Dec 22): give every stage template
       in use a V2 form and archive the ones not in use or planned for any
       experiment, decided with the user one at a time. Dec 22 inventory
       (top-level loaders/savers): ST1 A Pose, ST2 Qwen Edit, ST3 FireRed,
@@ -944,8 +948,25 @@ owns its requirements.
       until a per-engine re-layout is approved. Later Dec 22 (user): Flux
       Final and Flux Polish archived too (Flux 2 is no longer used); newer
       models and templates are evaluated on the other machine first.
-    - [ ] BS8c6 Later, one workspace at a time, then the user's sunset of
-      `_static`.
+      Closed Dec 22 (user): "positions in templates are good". The flash
+      (BS8c6) rebuilt the already-converted workflows with their engine's
+      layout.
+    - [x] BS8c6 Later, one workspace at a time, then the user's sunset of
+      `_static`. Done Dec 22 as one "flash" (user: "we don't preserve any
+      older layouts in ANY workspaces"): every active workspace has `v2`
+      and `templates` on and no `static`, and `deploy --all -w WS --mode
+      rebuild --prune-customs --apply` replaced each generated workflow
+      from the repository, keeping only its Load Image choice. Rebuilt:
+      Sovereign Test 2,510 plus 2,406 Female (4,916 `_static` removed),
+      Sovereign Territories 3, Drakness 2,251, Sovereign Females 2,354,
+      Drakn Sisters 22,352, Angel Primes 29,242; each now has the six V2
+      templates in `_templates`. Plain `deploy --all` previews then showed
+      every workspace aligned. Two workspaces had to be redeployed: a
+      `git commit`/`pull --autostash` during the run briefly reverted the
+      uncommitted `workspaces.json`, so never run Git while a deploy runs.
+      Sovereign Test is now a permanent second home of `sovereign-females`
+      (user, Dec 22) instead of accepting it, so `--all` keeps the Female
+      copies. The `static` switch remains for a workspace that needs it.
     - [ ] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the
       original experiment) in each workspace as part of its V2 conversion:
       Sovereign Test now, Sovereign Females (with its `workflows\_custom`
@@ -972,7 +993,9 @@ owns its requirements.
       all aligned. After branch
       closeout, refresh the Harbor handoff for independent prompt generation
       and deployment; run deploy with `--prune-customs` before Harbor's first
-      pull.
+      pull. Dec 22: the Harbor handoff
+      ([workflow regeneration](../handoffs/2026-12-22-harbor-workflow-regeneration/README.md))
+      now carries the flash commands; Harbor's independent run remains.
     - The next prototype phase may add runtime prompt choices to custom
       nodes. It starts on a separate branch after Phase 1 closes, including
       Harbor's independent generation/deploy check; the

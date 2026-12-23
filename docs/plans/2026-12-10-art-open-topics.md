@@ -178,6 +178,17 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   Cut at a clause boundary (comma) instead, and add a structural prompt test.
   Raised by Beacon on December 22 while regenerating 395 MiniMax workflows;
   no exit criterion depends on it.
+- [ ] **P3 either** AT24 Regeneration and deploy ergonomics (Harbor,
+  December 23,
+  [regeneration progress](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T025736Z-agent-9ef732fda074-regeneration-progress.md)):
+  (1) `bin\prompts.cmd` writes and reports every prompt file; compare bytes
+  first so its counts mean something; (2) one read-only drift check
+  (prompts, both `make` engines, V2 templates; non-zero on drift) to replace
+  the handoff's five step-2 commands, usable in CI; (3) one deploy over all
+  active workspaces with a summary table instead of one command per
+  workspace. `productionRoot` is AT21; the mutation `--case` selector was
+  added December 23. Whether generated output stays tracked is the user's
+  policy call. No exit criterion depends on it.
 
 ## Workflow V2 prototype next phase (December 22)
 

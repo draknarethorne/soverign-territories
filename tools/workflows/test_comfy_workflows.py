@@ -1204,7 +1204,7 @@ class RoutingTests(unittest.TestCase):
         for stage in ("edit", "alpha", "scene"):
             with self.subTest(stage=stage):
                 self.assertEqual(cw.home_workspaces(cfg, "sovereign-females", "Female", stage),
-                                 ["Sovereign Females"])
+                                 ["Sovereign Females", "Sovereign Test"])  # Sovereign Test keeps a permanent second copy
                 self.assertEqual(cw.home_workspaces(cfg, "angel-primes", "Angelica", stage),
                                  ["Angel Primes"])
                 self.assertEqual(cw.home_workspaces(cfg, "sovereign-males", "Male", stage),

@@ -51,10 +51,9 @@
     "Sovereign Test": {
       "output": "Sovereign Test",
       "status": "active",
-      "accepts": ["sovereign-females"],
       "templates": true,
       "v2": true,
-      "role": "HOME: the sovereign-test set (Sarazin and Nizaras) for base-set testing. Sarazin is the first deployment. Also takes the base-set Female (sovereign-females) to verify set migrations here before the Sovereign Females workspace is realigned. Filename-naming (V2) workflows at the root like every active workspace; \"static\": true would add the standard-node _static mirror."
+      "role": "HOME: the sovereign-test set (Sarazin and Nizaras) for base-set testing. Sarazin is the first deployment. Also HOME (second copy) of the base-set Female (sovereign-females), kept permanently so template and naming tests run on the Female set as well as the test heroes. Filename-naming (V2) workflows at the root like every active workspace; \"static\": true would add the standard-node _static mirror."
     },
     "Drakn Sisters": {
       "output": "Sovereign Territories",
@@ -79,6 +78,7 @@
     {"groups": ["sovereign-females"], "workspace": "Sovereign Females"},
     {"groups": ["sovereign-males"], "workspace": "Sovereign Males"},
     {"groups": ["sovereign-test"], "workspace": "Sovereign Test"},
+    {"groups": ["sovereign-females"], "workspace": "Sovereign Test"},
     {"groups": ["drakn-bound"], "workspace": "Drakn Bound"},
     {"groups": ["elder-dragons"], "workspace": "Elder Dragons"},
     {"groups": ["drakn-sisters"], "workspace": "Drakn Sisters"},

@@ -101,6 +101,10 @@ class PreviewByDefaultTests(unittest.TestCase):
             source.parent.mkdir(parents=True)
             source.write_bytes((cw.ROOT / "workflows" / "sovereign-females" / "Female" / name).read_bytes())
             expected = source.read_bytes()
+            node = w.tmp / "installs" / "Sovereign Females" / "ComfyUI" / "custom_nodes" / cw.NODE_PACKAGE
+            for rel in cw.NODE_FILES:  # the workspace is "v2": deploy needs its filename node current
+                (node / rel).parent.mkdir(parents=True, exist_ok=True)
+                (node / rel).write_bytes((cw.NODE_SOURCE / rel).read_bytes())
             env = os.environ.copy()
             env["SOVEREIGN_TERRITORIES_INSTALLS_ROOT"] = str(w.tmp / "installs")
             result = subprocess.run(
