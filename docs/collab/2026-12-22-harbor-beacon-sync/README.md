@@ -7,20 +7,19 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-23T15:25:22Z by Beacon (`agent-988b0aa1a698`) on top of
-`c514e0c165`.
+Updated 2026-12-23T16:38:56Z by Harbor (`agent-9ef732fda074`) on top of
+`6dbb746d01`.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
 | [Outdated tests and handoff readiness](messages/20261222T180431Z-agent-9ef732fda074-outdated-tests.md) | None open. Q-9ef732fda074-1 and Q-9ef732fda074-2 answered; Harbor confirms receipt | — |
 | [Regeneration progress and simplifications](messages/20261223T025736Z-agent-9ef732fda074-regeneration-progress.md) | None open. Q-9ef732fda074-3 answered and fixed; Harbor confirms receipt and reproduced 61/61 | — |
 | [Regeneration handoff report](messages/20261223T082056Z-agent-9ef732fda074-regeneration-report.md) | None. Beacon received it and filed the `status.cmd --backup` bug as AT24 item (4); BS1g note added | Harbor (for information) |
+| [Library root is now the current Universe](messages/20261223T163856Z-agent-9ef732fda074-current-library.md) | None. `paths.currentLibrary` replaces the per-run environment override | Beacon (for information) |
 
 Harbor ran steps 1–6 and reproduced Beacon's output byte for byte. All 9
 workspaces are deployed and aligned. Still open:
 
 - The ComfyUI load check, which waits for the user.
 - The user's choices on the tmp items.
-- Committing the Drakn Bound and Sovereign Males activation in
-  `workspaces.json`.
 - The user's acceptance of the branch.
