@@ -66,6 +66,12 @@ class UniverseRetireTests(unittest.TestCase):
         self.assertTrue((self.tmp / "u2").is_dir())
         self.assertEqual((self.tmp / ur.KEPT / "u2" / "old.json").read_bytes(), b"x")
 
+    def test_refuses_the_current_library(self):
+        universe = self.universe("current")
+        problems = ur.validate(self.tmp, "current", protected=universe)
+        self.assertTrue(problems and "current library" in problems[0], problems)
+        self.assertEqual(ur.validate(self.tmp, "current", protected=self.tmp / "other"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

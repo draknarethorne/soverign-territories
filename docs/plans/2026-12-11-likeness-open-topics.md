@@ -110,6 +110,11 @@ to close these items.
   count, phase timings and long-loop totals for preparation, reference
   build, placement, moves, affected refresh, audit, publication and
   receipts. Preserve [current processing safeguards](../art/likeness-processing-contract.md#latest-precedence-and-ownership).
+  Builds on the [library roots](../design/likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction)
+  (user, Dec 23; configuration and guard implemented Dec 23): Production is
+  the Universes folder, `paths.currentLibrary` names the active Universe, and
+  the Universe guard protects it while allowing new sibling Universes. What
+  remains here is the clone and promote-to-current lifecycle.
   No new loose-photo policy, intake apply or Production change is implied.
   **Dec 22 direction (user):** daily intake runs within the Universes.
   Clone the current Universe, then run intake into the clone from

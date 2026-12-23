@@ -372,6 +372,17 @@ class StorageRootTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unset environment variable"):
             cw.model_cache_root({"paths": {"modelCacheRoot": "%MISSING_MODEL_ROOT%/models"}})
 
+    def test_current_library_names_the_active_library_beneath_production_root(self):
+        universes = pathlib.Path(tempfile.gettempdir()) / "Sovereign Territories Universes"
+        config = {"paths": {"productionRoot": str(universes), "currentLibrary": "lib-01"}}
+        with mock.patch.dict(os.environ, {"SOVEREIGN_TERRITORIES_PRODUCTION_ROOT": ""}):
+            self.assertEqual(cw.production_root(config), universes / "lib-01")
+            for bad in ("", "a/b", "a\\b", "..", "_retired-receipts", ".hidden", "x.universe-source", "C:x"):
+                with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "currentLibrary"):
+                    cw.production_root({"paths": {"productionRoot": str(universes), "currentLibrary": bad}})
+        with mock.patch.dict(os.environ, {"SOVEREIGN_TERRITORIES_PRODUCTION_ROOT": str(universes / "other")}):
+            self.assertEqual(cw.production_root(config), universes / "other")
+
     def test_configuration_receipt_fingerprints_effective_roots(self):
         config = cw.load_cfg()
         with tempfile.TemporaryDirectory() as directory:
@@ -675,9 +686,10 @@ class FlowTests(unittest.TestCase):
 class FirstShotTests(unittest.TestCase):
     """First-shot experiments in 2_Bare still start from the photo like the Prime."""
 
-    def test_generic_male_home_is_planned(self):
-        cfg = cw.load_cfg()
+    def test_generic_male_home_is_not_ready_while_planned(self):
+        cfg = copy.deepcopy(cw.load_cfg())
         self.assertEqual(cw.home_workspaces(cfg, "sovereign-males", "Male"), ["Sovereign Males"])
+        cfg["workspaces"]["Sovereign Males"]["status"] = "planned"
         ready, reason = cw.workspace_ready(cfg, "Sovereign Males")
         self.assertFalse(ready)
         self.assertIn("planned", reason)

@@ -51,13 +51,29 @@ def working_root(universe):
     return nested if nested.is_dir() else universe
 
 
-def validate(universes, name):
-    """Problems that stop retirement of ``name``; empty when it is safe to proceed."""
+def current_library():
+    """The configured current library (``paths.currentLibrary``), or None when it cannot be resolved."""
+    try:
+        from tools.workflows import comfy_workflows as cw
+
+        return pathlib.Path(cw.production_root(cw.load_cfg())).resolve()
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def validate(universes, name, *, protected=None):
+    """Problems that stop retirement of ``name``; empty when it is safe to proceed.
+
+    ``protected`` is the current library; by default it is read from configuration.
+    """
     if not name or name != pathlib.Path(name).name or name.startswith(("_", ".")) or name.endswith(".universe-source"):
         return [f"{name!r} is not a plain Universe name"]
     universe = universes / name
     if not universe.is_dir():
         return [f"{universe} does not exist"]
+    protected = current_library() if protected is None else pathlib.Path(protected).resolve()
+    if protected is not None and universe.resolve() == protected:
+        return [f"{universe} is the current library (paths.currentLibrary); refusing to retire it"]
     problems = []
     if not (working_root(universe) / MANIFEST).is_file():
         problems.append(f"{universe} has no Universe manifest; refusing a folder that is not a Universe")

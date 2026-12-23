@@ -3,7 +3,8 @@
   "installsRoot": "B:/Comfy-Desktop/ComfyUI-Installs",
   "workflowsSubpath": "ComfyUI/user/default/workflows",
   "paths": {
-    "productionRoot": "B:/Sovereign Territories",
+    "productionRoot": "B:/Sovereign Territories Universes",
+    "currentLibrary": "sovfem-1209-l3-20261219-01",
     "sandboxWorkingRoot": "B:/Sovereign Territories Sandbox/Working",
     "modelCacheRoot": "%LOCALAPPDATA%/sovereign-territories",
     "inputsRoot": "B:/Comfy-Desktop/ComfyUI-Inputs",
@@ -47,7 +48,7 @@
       "role": "HOME: the clean test bed, twenty angels (ten female, ten male) on a good-to-evil spectrum, each with a bonded pet. Try new things here first (themes, backgrounds, creatures, clothing, weapons, motions) and pull only what works into the Drakn workspaces. It never produces final artwork. Angelica and Angelo are the older pair."
     },
     "Sovereign Females": {"output": "Sovereign Females", "status": "active", "templates": true, "v2": true, "role": "HOME: the generic Female workflow set for prospect and potential image preparation. Reference jobs remain independently managed."},
-    "Sovereign Males": {"output": "Sovereign Males", "status": "planned", "role": "HOME (planned): the generic Male workflow set; no workspace installation exists yet."},
+    "Sovereign Males": {"output": "Sovereign Males", "status": "active", "templates": true, "v2": true, "role": "HOME: the generic Male workflow set (activated December 23 on the user's request)."},
     "Sovereign Test": {
       "output": "Sovereign Test",
       "status": "active",
@@ -62,7 +63,7 @@
       "v2": true,
       "role": "HOME: the whole image pipeline for all ten sisters, laid out hero first and by pipeline phase (Hero/1_Alpha ... 7_Video, Bench), so each sister's folder reads like the process. Final art is made here; zz_Shots, zz_Curated and zz_Test are mastered here."
     },
-    "Drakn Bound": {"output": "Sovereign Territories", "status": "planned", "role": "HOME (planned): one workspace for all ten bound heroes, studio and scenes, laid out like Drakn Sisters. Skipped by every command until its status is active."},
+    "Drakn Bound": {"output": "Sovereign Territories", "status": "active", "templates": true, "v2": true, "role": "HOME: one workspace for all ten bound heroes, studio and scenes, laid out like Drakn Sisters (activated December 23 on the user's request)."},
     "Elder Dragons": {"output": "Sovereign Territories", "status": "planned", "role": "HOME (planned): one workspace for the ten Elder Dragons (text-to-image plates, heads and lairs). Skipped by every command until its status is active."},
     "Sovereign Dawn Series": {
       "output": "Sovereign Dawn Series",

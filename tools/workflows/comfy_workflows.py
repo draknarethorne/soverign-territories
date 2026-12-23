@@ -233,21 +233,38 @@ def _configured_absolute_path(value, label):
 
 
 def production_root(cfg):
-    """The canonical production photo library root, overridable per machine."""
+    """The active photo library, overridable per machine.
+
+    ``paths.productionRoot`` holds the libraries; ``paths.currentLibrary``, when set,
+    names the active one beneath it (a Universe). The environment override names
+    the whole library path.
+    """
     paths = cfg.get("paths", {})
-    configured = (
-        os.environ.get("SOVEREIGN_TERRITORIES_PRODUCTION_ROOT")
-        or paths.get("productionRoot")
-        or paths.get("workRoot")
-    )
+    override = os.environ.get("SOVEREIGN_TERRITORIES_PRODUCTION_ROOT")
+    configured = override or paths.get("productionRoot") or paths.get("workRoot")
     if not isinstance(configured, str) or not configured.strip():
         raise ValueError("paths.productionRoot must be configured")
     root = _configured_absolute_path(configured, "paths.productionRoot")
-    if "SOVEREIGN_TERRITORIES_PRODUCTION_ROOT" not in os.environ:
-        old = pathlib.Path(str(root).replace("Sovereign", "Soverign"))
-        if not root.exists() and old.exists():
-            return old
+    if override:
+        return root
+    current = paths.get("currentLibrary")
+    if current is not None:
+        root = root / current_library_name(current)
+    old = pathlib.Path(str(root).replace("Sovereign", "Soverign"))
+    if not root.exists() and old.exists():
+        return old
     return root
+
+
+def current_library_name(value):
+    """A plain folder name for ``paths.currentLibrary``; no separators, drive or reserved prefix."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("paths.currentLibrary must be a non-empty folder name")
+    name = value.strip()
+    if (name != pathlib.PureWindowsPath(name).name or name != pathlib.PurePosixPath(name).name
+            or name in (".", "..") or name.startswith(("_", ".")) or ".universe-" in name.casefold()):
+        raise ValueError(f"paths.currentLibrary must be a plain library folder name: {value}")
+    return name
 
 
 def work_root(cfg):

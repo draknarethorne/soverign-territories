@@ -43,6 +43,25 @@ The user has abandoned the legacy Production library: it is renamed
 are referenced directly. A general clone-to-candidate rebase and its explicit
 outcome actions are future capabilities, not current implementation.
 
+**Library roots (user, Dec 23).** The Production root becomes the Universes
+folder, `B:\Sovereign Territories Universes`, and a separate current-library
+setting names the active Universe (today `sovfem-1209-l3-20261219-01`).
+Every processing run writes a new Universe beside it. A rebase is either a
+fresh Universe or a clone of an existing one; daily intake always uses a
+clone. They differ in their inputs: a rebase returns everyone to Various to
+be reprocessed as named folders, and daily intake processes only the
+incoming images against the already-processed library.
+
+Implemented December 23: `paths.productionRoot` names the Universes folder
+and `paths.currentLibrary` names the active Universe beneath it; tools that
+default to the library use `productionRoot/currentLibrary`. The Universe
+guard in `universe_sandbox.py` refuses the current Universe, its staging and
+source siblings, but allows new sibling Universes; `universe_retire.py`
+refuses to retire the current library. Switching libraries is a one-line
+`currentLibrary` edit. `SOVEREIGN_TERRITORIES_PRODUCTION_ROOT` still
+overrides the whole library path for one run but is no longer needed.
+Cloning and promoting a finished Universe to current remain IU19.
+
 ```text
 intake inputs --+
                 +--> shared assessment and matching --> placement/hold

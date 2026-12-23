@@ -188,8 +188,14 @@ def default_paths(cfg):
     }
 
 
-def validate_out_root(out_root, cfg, *, main_sandbox=None):
-    """A Universe root (flat ``Universes\\<name>`` or legacy Sandbox Working) outside Production and the main Sandbox."""
+def validate_out_root(out_root, cfg, *, main_sandbox=None, allow_current=False):
+    """A Universe root (flat ``Universes\\<name>`` or legacy Sandbox Working) outside Production and the main Sandbox.
+
+    Production is the current library, which may itself be a flat Universe; new
+    sibling Universes are allowed, but none may overlap it or its staging and
+    retained-source siblings. ``allow_current`` admits the current library itself
+    for read-only checks.
+    """
     path = pathlib.Path(out_root).expanduser()
     if not path.is_absolute():
         raise UniverseError("--out-root must be absolute")
@@ -203,7 +209,8 @@ def validate_out_root(out_root, cfg, *, main_sandbox=None):
     production = pathlib.Path(cw.production_root(cfg))
     if _overlaps(path.parent, main):
         raise UniverseError(f"universe Sandbox must be outside the main Sandbox: {main}")
-    if _overlaps(path.parent, production):
+    current = allow_current and path.resolve() == production.resolve()
+    if not current and _in_universe_area(production, path):
         raise UniverseError(f"universe Sandbox must be outside Production: {production}")
     if any(parent.name.casefold() == "sovereign territories" for parent in path.parents):
         raise UniverseError("universe Sandbox must not be inside a Production library")
@@ -2337,7 +2344,7 @@ def _print_preview(selection, counts, missing, seconds):
 
 
 def check(args, cfg):
-    out_root = validate_out_root(args.out_root, cfg)
+    out_root = validate_out_root(args.out_root, cfg, allow_current=True)
     if not out_root.is_dir():
         raise UniverseError(f"no universe Working at {out_root}")
     reports = cw.storage_root(cfg, "reports", root=out_root)

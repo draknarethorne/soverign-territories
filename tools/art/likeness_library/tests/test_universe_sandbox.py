@@ -413,6 +413,20 @@ class FileTests(unittest.TestCase):
                 with self.subTest(bad=bad), self.assertRaisesRegex(us.UniverseError, "must be"):
                     us.validate_out_root(universes / bad, {}, main_sandbox=main)
 
+    def test_current_library_universe_is_protected_but_siblings_are_allowed(self):
+        main = self.base / "Sovereign Territories Sandbox"
+        universes = self.base / "Sovereign Territories Universes"
+        current = universes / "current-01"
+        with mock.patch.object(us.cw, "production_root", return_value=current):
+            self.assertEqual(us.validate_out_root(universes / "clone-01", {}, main_sandbox=main),
+                             universes / "clone-01")
+            with self.assertRaisesRegex(us.UniverseError, "outside Production"):
+                us.validate_out_root(current, {}, main_sandbox=main)
+            self.assertEqual(us.validate_out_root(current, {}, main_sandbox=main, allow_current=True), current)
+        with mock.patch.object(us.cw, "production_root", return_value=universes):
+            with self.assertRaisesRegex(us.UniverseError, "outside Production"):
+                us.validate_out_root(universes / "clone-01", {}, main_sandbox=main)
+
     def test_flat_universe_keeps_its_own_source_and_may_copy_from_another_universe(self):
         universes = self.base / "Sovereign Territories Universes"
         source = universes / "older" / "Models" / "A"

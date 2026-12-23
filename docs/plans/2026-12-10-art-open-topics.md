@@ -161,15 +161,18 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   (about 6,500 workflows) used 15 CPU-minutes without finishing and was
   stopped. Profile it before changing it. The pilot was verified with a
   direct file count instead. No exit criterion depends on it.
-- [ ] **P3 either** AT21 `workflows/workspaces.json` `productionRoot` still
-  names `B:/Sovereign Territories`, which Harbor archived on December 22
-  ([Universes are the library](2026-11-05-priority-reset.md#dec-22-universes-are-the-library)).
-  Deploy and pull write backups there unless `--workspace-backups` is
-  passed, which the
+- [ ] **P3 either** AT21 Workspace backup home. Until December 23,
+  `productionRoot` named the archived `B:/Sovereign Territories`
+  ([Universes are the library](2026-11-05-priority-reset.md#dec-22-universes-are-the-library)),
+  so the
   [Harbor regeneration handoff](../handoffs/2026-12-22-harbor-workflow-regeneration/README.md)
-  therefore requires. Decide the backup home (workspace-local by default,
-  or a `_local` root) with AT18, then retarget or remove the key and its
-  readers. Raised by Beacon on December 22; no exit criterion depends on it.
+  required `--workspace-backups`. It now names the Universes folder with
+  `paths.currentLibrary` selecting the active Universe
+  ([library roots](../design/likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction)),
+  so deploy and pull without that flag back up into the current Universe's
+  `_backup`. Still to decide with AT18: whether workflow backups belong in
+  a photo library at all (workspace-local by default, or a `_local` root).
+  Raised by Beacon on December 22; no exit criterion depends on it.
 - [ ] **P3 either** AT22 Video-prompt outfit summaries cut at a fixed
   length, which can end mid-clause. After the December 19 Wardrobe
   body-showcase pass (`99a92be4c9`), the one-shoulder gown's MiniMax line

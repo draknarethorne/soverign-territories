@@ -333,7 +333,10 @@ housekeeping discovery; likeness entry points enforce their own domain boundary.
 Storage roots and the reference ComfyUI workspace are configured in
 `workflows/workspaces.json`, validated against
 `workflows/workspaces.schema.json`; configuration edits validate and publish
-through same-volume owner-locked staging. `paths.productionRoot`,
+through same-volume owner-locked staging. `paths.productionRoot` holds the
+libraries and `paths.currentLibrary` names the active one beneath it (the
+library is `productionRoot/currentLibrary`; Universe tooling protects it).
+`paths.productionRoot` (the whole library path),
 `paths.sandboxWorkingRoot`, and `paths.modelCacheRoot` can be overridden with
 `SOVEREIGN_TERRITORIES_PRODUCTION_ROOT`,
 `SOVEREIGN_TERRITORIES_SANDBOX_WORKING_ROOT`, and
