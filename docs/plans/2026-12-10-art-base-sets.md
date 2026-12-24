@@ -286,6 +286,11 @@ record:
     `sync-inputs` does not search the Universe library, so its "not found"
     counts are not evidence here (BS0c debt). Remaining for BS0b: the
     user's ComfyUI check.
+  - December 23 (Beacon, user-approved): the same re-point on Beacon's
+    machine changed 1,737 workspace workflows (Angel Primes 771, Drakn
+    Sisters 474, Sovereign Females 239, Sovereign Test 228, Drakness 19),
+    each backed up first; no hero has interim names left. Two hand-made
+    `_custom` workflows and one Drakness `0_Test` workflow keep theirs.
 
 ### BS1 Prototype in Sovereign Test (in progress)
 
