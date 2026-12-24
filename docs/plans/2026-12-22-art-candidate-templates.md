@@ -98,6 +98,22 @@ Nothing here changes the supported set until the user adopts a candidate.
   revived or new, to `V2_TEMPLATES` in `v2_workflows.py`, build its `_V2`
   twin, and settle the layout before generating at scale. Keep the raw
   stock template as its reference.
+  *Progress (Dec 24, Harbor):* first masters built, ahead of NT1 at the
+  user's request (the user had run the stock templates by hand):
+  `ST2_Ideogram_Edit`, `ST2_SenseNova_Edit` and `ST2_Qwen21_Edit` (the
+  revival, renamed by user choice) with `_V2` twins. Ideogram and
+  SenseNova are wrapped into one subgraph that exposes the prompt, the
+  AI prompt-rewrite switch (off by default: our prompts are too long for
+  it), seed and model names; SenseNova also exposes negative prompt,
+  self-correction (on) and turbo, and one seed now drives both of its
+  pipelines. Qwen 2.1's prompt inputs come first (the generator patches
+  `widgets_values[0]`/`prompt_1`) and its output size follows the input
+  image. SenseNova's 4 MP resize was aligned to the standard size by the
+  template rule; Ideogram keeps its stock stretch to multiples of 32, so
+  944x1104 comes out slightly resized (check in NT1). Not yet in any
+  workspace; the Qwen 2.1 Turbo switch waits for its download. Loaded in
+  a ComfyUI frontend and converted to API prompts without errors; not yet
+  rendered.
 - [ ] **P2 ai** NT3 Candidate engines in the generator (small change).
   Read the engine list from `workspaces.json` instead of the fixed lists. A
   candidate engine declares its template, reuses the Qwen prompt of the

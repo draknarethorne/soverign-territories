@@ -230,7 +230,14 @@ filenames match the normal `ST` template glob.
 | `ST4_Qwen_Polish` | Qwen polish (int8) | `templates.byStage.polish` |
 | `ST6_MiniMax_Reel` | MiniMax H3 image to video, 9:16 for Facebook reels (640x1152, still cover-cropped, 8 s, turbo) | `engines.minimax.templates.reel` (the default format) |
 | `ST6_MiniMax_Match` | the same, the video keeps the still's shape (944x1104 gives 928x1088) | `engines.minimax.templates.match` |
+| `ST2_Ideogram_Edit` | candidate: Ideogram 4.6 edit, magic-prompt rewrite off | not yet (manual testing) |
+| `ST2_Qwen21_Edit` | candidate: Qwen Image 2.1 edit, output size follows the input | not yet (manual testing) |
+| `ST2_SenseNova_Edit` | candidate: SenseNova U1.6 edit, prompt enhancer off, self-correction on, turbo switch | not yet (manual testing) |
 
+The three candidate masters wrap their model graph in one subgraph that
+exposes the prompt and the main switches; the
+[candidate-templates plan](../docs/plans/2026-12-22-art-candidate-templates.md)
+owns their testing. `ST2_Qwen21_Edit` is the revived `ST1_Qwen_B_Pose`.
 `ST1_Qwen_B_Pose` (Qwen 2.1 A-pose) and `ST2_MageFlow_Edit` were retired to
 [`_archive/templates`](_archive/templates) on Dec 22, 2026, followed the same
 day by `ST3_Flux_Final` and `ST4_Flux_Polish` (Flux 2 is no longer used)

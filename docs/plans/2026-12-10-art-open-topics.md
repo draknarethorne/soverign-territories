@@ -171,6 +171,11 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   day the user retired the legacy `zz_` migration code (deploy
   `--prune-customs` `zz_` moves, pull's `zz_` refusal, the `legacy-zz`
   status row); `zz_` folders are still never touched.
+  Harbor's `tmp\` (December 23, user): the scratch was deleted, about 4 GB,
+  including `prep-profile`. The items that tracked documents cite as
+  `tmp\…` (likeness performance, recovery and run evidence) moved to
+  ignored `_local\evidence\harbor-tmp-20261223\`, keeping their names.
+  Only `harbor-regen` stays, until the branch is accepted.
 - [ ] **P3 either** AT19 `status` is slow on large workspaces: before V2 it
   ran past 6 minutes, and on December 21 `status -w "Sovereign Test"`
   (about 6,500 workflows) used 15 CPU-minutes without finishing and was
