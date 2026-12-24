@@ -44,7 +44,7 @@ filters:  --hero H  --group G  --stage S  --match TEXT   (stage may be a prompt 
 
 The four values that always agree for a prompt Hero_Stage_Name.txt:
   positive prompt, negative prompt, SaveImage prefix <set>/<Hero>/<stage>/[family/][engine/][subsection/]<Hero>_Qwen_<Stage>_<Name>, workflow file <Hero>_Qwen_<Stage>_<Name>.json
-  (engine/ is firered for FireRed; its workflow sits in the same engine folder in a workspace. Qwen and MiniMax add none.)
+  (engine/ is the engine's folder from source_naming.ENGINE_FOLDERS, e.g. firered; its workflow sits in the same engine folder in a workspace. Qwen and MiniMax add none.)
 Every workspace file deploy replaces or removes is first copied to the backup storage root (storageRoots.backup in workspaces.json).
 """
 import argparse
@@ -823,13 +823,32 @@ def hero_dir(hero):
     return f"{division}/{hero}" if division else hero
 
 
+ENGINE_LABELS = sorted(source_naming.ENGINES.items(), key=lambda kv: -len(kv[1]))  # the name word of each engine, longest first
+ENGINE_WORDS = "|".join(label for _engine, label in ENGINE_LABELS)
+
+
 def engine_of(name):
-    return "firered" if "_FireRed_" in name else "minimax" if "_MiniMax_" in name else "qwen"
+    for engine, label in ENGINE_LABELS:
+        if f"_{label}_" in name:
+            return engine
+    return "qwen"
 
 
-def engine_phase_ok(cfg, engine, stage):
-    phases = cfg.get("engines", {}).get(engine, {}).get("phases")
-    return phases is None or stage in phases
+def engine_phase_ok(cfg, engine, stage, hero=None):
+    """True when an engine builds a stage (engines.<engine>.phases) and, if the engine lists heroes, for this hero.
+    Qwen, FireRed and MiniMax build every stage when unconfigured; any other engine is opt-in and builds only once configured."""
+    engines = cfg.get("engines", {})
+    if engine not in engines and engine not in ("qwen", "firered", "minimax"):
+        return False
+    conf = engines.get(engine, {})
+    phases, heroes = conf.get("phases"), conf.get("heroes")
+    return (phases is None or stage in phases) and (hero is None or heroes is None or hero in heroes)
+
+
+def engine_workspace_ok(cfg, engine, ws):
+    """True when an engine's workflows may be deployed to a workspace (engines.<engine>.workspaces, when listed)."""
+    allowed = cfg.get("engines", {}).get(engine, {}).get("workspaces")
+    return allowed is None or ws in allowed
 
 
 def is_staged(name):
@@ -968,7 +987,7 @@ STAGE_WORDS = {"Edit": "edit", "Scene": "scene", "Hair": "hair", "Motion": "moti
 
 def stage_of(name):
     """Prompt folder a workflow file belongs to: Hero_Qwen_Alpha_1_Prime -> alpha, Hero_Qwen_Scene_Glamour -> scene."""
-    m = re.match(r"^[^_]+_(?:Qwen|FireRed|MiniMax)_(.+?)(?:\.json)?$", name)
+    m = re.match(rf"^[^_]+_(?:{ENGINE_WORDS})_(.+?)(?:\.json)?$", name)
     if not m:
         return "other"
     parts = m.group(1).split("_")
@@ -1188,7 +1207,7 @@ def split_prompt(text):
 
 
 ENGINES = source_naming.ENGINES
-
+IMAGE_ENGINES = tuple(e for e in ENGINES if e != "minimax")
 
 _FACE_LOCK = {}
 
@@ -1273,9 +1292,19 @@ def prompt_index(cfg, engine="qwen"):
     return _add_output_subsections(out)
 
 
+def engine_items(cfg, engine):
+    """The prompt items an engine builds: its phases and, when it lists them, its heroes."""
+    return [i for i in prompt_index(cfg, engine) if engine_phase_ok(cfg, engine, i["stage"], i["hero"])]
+
+
+def qwen_twin(name):
+    """The Qwen workflow name for any engine's workflow name: Female_Ideogram_Edit_Cleanup -> Female_Qwen_Edit_Cleanup."""
+    return re.sub(rf"^([^_]+)_(?:{ENGINE_WORDS})_", r"\1_Qwen_", name, count=1)
+
+
 def flow_index(cfg):
     """{workflow name (without .json): flow} for every flow workflow."""
-    return {i["name"]: i["flow"] for engine in ("qwen", "firered") for i in prompt_index(cfg, engine) if i.get("flow")}
+    return {i["name"]: i["flow"] for engine in IMAGE_ENGINES for i in engine_items(cfg, engine) if i.get("flow")}
 
 
 # ---------- input images ----------
@@ -1363,10 +1392,10 @@ def carry_denoise(wf, source):
 
 
 def input_index(cfg):
-    """{workflow name: (hero, stage, family)} for every Qwen and FireRed workflow the prompts define."""
+    """{workflow name: (hero, stage, family)} for every image workflow the prompts define."""
     out = {}
-    for engine in ("qwen", "firered"):
-        for it in prompt_index(cfg, engine):
+    for engine in IMAGE_ENGINES:
+        for it in engine_items(cfg, engine):
             out[it["name"]] = (it["hero"], it["stage"], it["family"])
     return out
 
@@ -1415,6 +1444,8 @@ def selected(cfg, ws, args, repo, home_only=False):
     for name, (group, hero, p) in repo.items():
         if not (is_home(cfg, ws, group, hero, stage_of(name)) if home_only else holds(cfg, ws, group, hero, stage_of(name))):
             continue
+        if not engine_workspace_ok(cfg, engine_of(name), ws):
+            continue
         if args.hero and hero.lower() != args.hero.lower():
             continue
         if args.group and group != args.group:
@@ -1461,7 +1492,7 @@ def lint(cfg, repo):
         stem = name[:-5]
         if prefix.rsplit("/", 1)[-1] != stem:
             out.append(f"{hero}/{name}: prefix ends in '{prefix.rsplit('/', 1)[-1]}', expected '{stem}'")
-        m = re.match(r"^(.+?)_(?:Qwen|FireRed|MiniMax)_(.+)$", stem)
+        m = re.match(rf"^(.+?)_(?:{ENGINE_WORDS})_(.+)$", stem)
         item = idx.get(f"{m.group(1)}_{m.group(2)}") if m else None
         if not item:
             continue
@@ -2299,7 +2330,7 @@ def workflow_template(cfg, item, prompt_text, is_text):
     engine = item["engine"]
     if engine == "minimax":
         return video_template(cfg, prompt_text)
-    if engine == "firered":
+    if cfg.get("engines", {}).get(engine, {}).get("template"):
         return cfg["engines"][engine]["template"]
     templates = cfg["templates"]
     if is_text:
@@ -2340,16 +2371,17 @@ def build_from_master(cfg, it, prompt_text, pos, neg, is_text, dn, args, bare_he
 
 def cmd_make(args):
     cfg = load_cfg()
-    engines = {"firered": ["firered"], "minimax": ["minimax"], "both": ["qwen", "firered"]}.get(args.engine, ["qwen"])
+    engines = ["qwen", "firered"] if args.engine == "both" else [args.engine] if args.engine in ENGINES else ["qwen"]
     items = []
-    seed_items = prompt_index(cfg, "qwen") if engines == ["minimax"] else None
+    # bare_heroes and the default inputs come from the Qwen/FireRed prompts, whichever engine is built
+    seed_items = prompt_index(cfg, "qwen") if not {"qwen", "firered"} & set(engines) else None
     for engine in engines:
         its = seed_items if engine == "qwen" and seed_items is not None else prompt_index(cfg, engine)
         if seed_items is None and engine in ("qwen", "firered"):
             seed_items = its
         for i in its:
             i["engine"] = engine
-        its = [i for i in its if engine_phase_ok(cfg, engine, i["stage"])]
+        its = [i for i in its if engine_phase_ok(cfg, engine, i["stage"], i["hero"])]
         items += its
     bare_heroes = {
         item["hero"] for item in seed_items or []
@@ -2405,6 +2437,9 @@ def cmd_make(args):
                 print(f"  missing  {it['group']}/{it['hero']}/{target.name}")
             continue
         wf = build_from_master(cfg, it, prompt_text, pos, neg, is_text, dn, args, bare_heroes)
+        twin = target.with_name(f"{qwen_twin(it['name'])}.json")
+        if not args.input and it["engine"] in IMAGE_ENGINES and it["engine"] != "qwen" and twin.exists():
+            keep_input(wf, read_wf(twin))  # another image engine starts from the same incoming image as its Qwen twin
         ln = node_of(wf, "LoadImage")
         if not args.dry_run:
             write_wf(target, wf)
@@ -2938,7 +2973,7 @@ def main(argv=None):
             p.add_argument("--hero")
             p.add_argument("--group", help="prompt group, e.g. drakn-sisters, angel-primes")
             p.add_argument("--stage", help="prompt folder, or stage class: studio or scene")
-            p.add_argument("--engine", choices=["qwen", "firered", "minimax", "both"], help="restrict to one engine's workflows (make: which to build; default qwen)")
+            p.add_argument("--engine", choices=[*ENGINES, "both"], help="restrict to one engine's workflows (make: which to build; default qwen; both = qwen and firered)")
             p.add_argument("--match", help="substring of the file name")
 
     s = sub.add_parser("status")

@@ -589,6 +589,17 @@ class EnginePhaseTests(unittest.TestCase):
         self.assertFalse(cw.engine_phase_ok(cfg, "firered", "polish"))
         self.assertTrue(cw.engine_phase_ok(cfg, "minimax", "video"))
 
+    def test_candidate_engines_stay_in_sovereign_test(self):
+        cfg = cw.load_cfg()
+        self.assertFalse(cw.engine_phase_ok({}, "ideogram", "edit"), "an unconfigured candidate engine builds nothing")
+        self.assertFalse(cw.engine_phase_ok(cfg, "sensenova", "edit", "Male"))
+        self.assertTrue(cw.engine_phase_ok(cfg, "sensenova", "edit", "Female"))
+        repo = {"Female_Ideogram_Edit_Cleanup.json": ("sovereign-females", "Female", None),
+                "Female_Qwen_Edit_Cleanup.json": ("sovereign-females", "Female", None)}
+        args = types.SimpleNamespace(hero=None, group=None, stage=None, match=None, engine=None)
+        self.assertEqual(set(cw.selected(cfg, "Sovereign Females", args, repo)), {"Female_Qwen_Edit_Cleanup.json"})
+        self.assertEqual(set(cw.selected(cfg, "Sovereign Test", args, repo)), set(repo))
+
 
 class FlowTests(unittest.TestCase):
     """A flow is a second way to run the Prime: the same prompt, another incoming image, its own workflows beside the normal ones."""
@@ -717,6 +728,13 @@ class FirstShotTests(unittest.TestCase):
             self.assertEqual(fire["prefix"], "sovereign-females/female/0_Edit/cleanup/firered/Female_FireRed_Edit_Cleanup")
             self.assertEqual(cw.workspace_subdir("Sovereign Females", fire["name"] + ".json"),
                              pathlib.Path("female", "0_Edit", "cleanup", "firered"), "FireRed sits in its own folder beside Qwen")
+            ideo = {item["hero"]: item for item in cw.engine_items(cfg, "ideogram")}
+            self.assertEqual(sorted(ideo), ["Female"], "a candidate engine builds only its listed heroes")
+            self.assertEqual(ideo["Female"]["prefix"], "sovereign-females/female/0_Edit/cleanup/ideogram/Female_Ideogram_Edit_Cleanup")
+            self.assertEqual(cw.engine_of("Female_Qwen21_Edit_Cleanup.json"), "qwen21")
+            self.assertEqual(cw.stage_of("Female_SenseNova_Edit_Cleanup.json"), "edit")
+            self.assertEqual(cw.workspace_subdir("Sovereign Females", "Female_Qwen21_Edit_Cleanup.json"),
+                             pathlib.Path("female", "0_Edit", "cleanup", "qwen21"))
         self.assertEqual(cfg["paths"]["outputFolders"]["sovereign-females"], "Sovereign Females")
 
     def test_the_experiment_folders_and_the_family_round_trip(self):
@@ -979,6 +997,40 @@ class FirstShotTests(unittest.TestCase):
             for item in items:
                 created = cw.read_wf(output / item["group"] / item["hero"] / f"{item['name']}.json")
                 self.assertEqual(cw.input_image(created), "Alice_Qwen_Alpha_2_Bare_00001_.png")
+
+    def test_make_starts_another_engine_from_its_qwen_twins_input(self):
+        with tempfile.TemporaryDirectory(dir=cw.ROOT / "tmp") as tmp:
+            root = pathlib.Path(tmp)
+            template = root / "template.json"
+            template.write_text(json.dumps({"nodes": [{"type": "LoadImage", "widgets_values": ["initial.png", "image"]}]}), encoding="utf-8")
+            cfg = {"photos": {}, "inputs": {}, "templates": {"default": str(template)}, "denoise": {},
+                   "engines": {"ideogram": {"template": str(template)}}}
+            prompt = root / "edit.txt"
+            prompt.write_text(PROMPT_TEXT, encoding="utf-8")
+
+            def index(_cfg, engine="qwen"):
+                label = cw.ENGINES[engine]
+                return [{"path": prompt, "group": "set-a", "hero": "Alice", "stage": "edit", "family": ["cleanup"],
+                         "dirs": ["0_Edit", "cleanup"], "stem": "Alice_Edit_Cleanup", "name": f"Alice_{label}_Edit_Cleanup",
+                         "prefix": f"set-a/alice/0_Edit/cleanup/Alice_{label}_Edit_Cleanup", "source": prompt.with_suffix(".json")}]
+
+            output = root / "workflows"
+            twin = output / "set-a" / "Alice" / "Alice_Qwen_Edit_Cleanup.json"
+            twin.parent.mkdir(parents=True)
+            twin.write_text(json.dumps({"nodes": [{"type": "LoadImage", "widgets_values": ["alice_photo.png", "image"]}]}), encoding="utf-8")
+            args = types.SimpleNamespace(engine="ideogram", group=None, hero=None, stage=None,
+                                         match=None, create=True, dry_run=False, verbose=False, input=None)
+            with mock.patch.object(cw, "load_cfg", return_value=cfg), \
+                    mock.patch.object(cw, "prompt_index", side_effect=index), \
+                    mock.patch.object(cw, "WF", output), \
+                    mock.patch.object(cw, "engine_prompt", side_effect=lambda _cfg, _item, text: text), \
+                    mock.patch.object(cw, "patch_wf"), \
+                    mock.patch.object(cw, "align_size"), \
+                    mock.patch.object(cw, "randomize_seed"):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    cw.cmd_make(args)
+            created = cw.read_wf(twin.with_name("Alice_Ideogram_Edit_Cleanup.json"))
+            self.assertEqual(cw.input_image(created), "alice_photo.png")
 
     def test_explicit_collage_default_is_preserved(self):
         collage = "SovereignTerritories_Collage_00001_.png"

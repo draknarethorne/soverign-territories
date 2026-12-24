@@ -47,6 +47,31 @@ User source (verbatim): "I'll want to ensure I test new templates on the
 other machine while we're also working on more dynamic prompts which is
 really I think a V3 exerecise in templates so we lock down what is V2."
 
+## V3 direction (December 24, user)
+
+Inputs to AT20 and BS8a, not yet decisions. The aim is far fewer
+pre-generated workflows and more choice at run time:
+
+- **Runtime injection nodes.** Custom nodes add poses, backgrounds,
+  camera and similar pieces to the prompt inside ComfyUI, chosen in the
+  GUI from lists. That reduces the number of prompts, including the
+  `0_Edit` variants and other "static" areas, and lets the user pick a
+  different background phrase, scene or theme per run.
+- **Data read at run time.** The nodes read the art data JSON directly,
+  possibly from a published, shared directory, and compose what the CLI
+  generator composes today. The art data stays the one source; templates
+  do not copy its text.
+- **One engine for GUI and CLI.** The same data and composition back a
+  CLI that queues runs through the ComfyUI API, should a project GUI ever
+  be needed. ComfyUI's own batching may be enough.
+- **Open problem: a character's whole series in one go.** ComfyUI can
+  batch one workflow but not run many workflows for one character. Options
+  to explore: a ComfyUI app, or one workflow that steps through a series
+  of scenes, wardrobes and so on from the data files.
+- **Prompt tuning continues in parallel.** The user is editing art data
+  while testing prompts with Beacon (for example, adding high heels and
+  adjusting custom edit policies), alongside the new templates.
+
 ## Tasks
 
 - [ ] **P2 either** AT20 Design the next art-workflow prototype around the
@@ -88,3 +113,13 @@ really I think a V3 exerecise in templates so we lock down what is V2."
 | --- | --- | --- |
 | [AT20](2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22) | AT20 | Gate updated to the Phase 1 exit |
 | BS8a, BS8b, BS8d ([base-set plan](2026-12-10-art-base-sets.md#bs8-workflow-v2-naming-folder-queue-and-templates)) | BS8a, BS8b, BS8d | Unchanged |
+
+## User source (verbatim, December 24)
+
+<!-- markdownlint-disable MD013 -->
+
+``````text
+As a side note - I am makeing some updates to data/art files as I am running prompts with Beacon and realizing that some tweaks are needed to add some high heels and I also adjusted some other art files for some of the custom prompts as well.  I'll probably be making a lot of changes to art files as I am not going to focus on being able to get the prompting right in parallel with new templates and also preparing for the V3 approach to bring poses, backgrounds, camera and other aspects into custom nodes that will inject those things into the prompts at runtime within comyfui and a) reduce the number of prompts needed in general and also allow me to choose different background phrases and such which I think can also reduce things in 0_Edit as well as other "static" areas - like being able to select scenes, themes and other things from within the gui - which all of that will support a CLI that can do the same and call the comfyui API (if/when we decide on our own GUI) - but the flexibility that comfyui offers might just be enough since I can now do batches within comfyui for a workflow, the only thing I can't really do is run a bunch of workflows for a single charcter at once - but maybe we learn how do that with a comfyui app or we think of an inventive way to do that in a single workflow by running a series of scenes, wardrobes, etc.. if we have them all as .json files that the gui can read at runtime - it could essentially do what the cli generator is doing to create them from the art scene, but handle it all at runtime if it has access to all the data/art files to read, which in theory could read from a "published and shared" directory.  Just more things to think about and add/update the V3 plans as well as our template plans.  It's really a combination of things in parallel that will lead me to a point where the number of pre-generated workflows will be much less and it's more dynamic.
+``````
+
+<!-- markdownlint-enable MD013 -->

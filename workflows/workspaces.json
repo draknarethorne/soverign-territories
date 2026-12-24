@@ -142,6 +142,9 @@
       "envFirst": ["Signature"],
       "fx": "Magic and spell effects: first render every physical effect realistically, with real-world behaviour and texture - real fire, real smoke, real sparks, dust, spray and mist - then layer the magic on top of it: the same smoke, flames and particles also glow from within with luminous light in the colour of her magic, with bright cores, arcs of energy, glowing runes, strong bloom and a subtle lens flare. A spell forming in her hand is a real, tangible presence (swirling, dense, physical) that is also radiantly lit and vivid, like the visual effects of a big-budget fantasy film. The magic light must visibly illuminate and colour her skin, gown, hair and the surroundings. Keep the person, clothing, skin and environment photographic and lifelike."
     },
-    "minimax": {"templates": {"reel": "workflows/_templates/ST6_MiniMax_Reel.json", "match": "workflows/_templates/ST6_MiniMax_Match.json"}, "format": "reel", "turbo": true}
+    "minimax": {"templates": {"reel": "workflows/_templates/ST6_MiniMax_Reel.json", "match": "workflows/_templates/ST6_MiniMax_Match.json"}, "format": "reel", "turbo": true},
+    "qwen21": {"template": "workflows/_templates/ST2_Qwen21_Edit.json", "phases": ["edit"], "heroes": ["Female"], "workspaces": ["Sovereign Test"], "role": "Candidate model (Qwen Image 2.1): the Female 0_Edit series only, for comparison with Qwen."},
+    "ideogram": {"template": "workflows/_templates/ST2_Ideogram_Edit.json", "phases": ["edit"], "heroes": ["Female"], "workspaces": ["Sovereign Test"], "role": "Candidate model (Ideogram 4.6, positive prompt only): the Female 0_Edit series only, for comparison with Qwen."},
+    "sensenova": {"template": "workflows/_templates/ST2_SenseNova_Edit.json", "phases": ["edit"], "heroes": ["Female"], "workspaces": ["Sovereign Test"], "role": "Candidate model (SenseNova U1.6): the Female 0_Edit series only, for comparison with Qwen."}
   }
 }

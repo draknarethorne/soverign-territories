@@ -22,9 +22,10 @@ import art_layout
 import base_sets
 
 SETS = {"art": ("data", "art", "_sets"), "animation": ("data", "animation", "_sets")}
-ENGINES = {"qwen": "Qwen", "firered": "FireRed", "minimax": "MiniMax"}
+ENGINES = {"qwen": "Qwen", "firered": "FireRed", "minimax": "MiniMax",
+           "qwen21": "Qwen21", "ideogram": "Ideogram", "sensenova": "SenseNova"}
 # An engine that shares its source folders with Qwen keeps its workflows and renders in a folder of its own below them.
-ENGINE_FOLDERS = {"firered": "firered"}
+ENGINE_FOLDERS = {"firered": "firered", "qwen21": "qwen21", "ideogram": "ideogram", "sensenova": "sensenova"}
 SUB_PHASE = re.compile(r"^(\d+[a-z]?)_")
 PHASE = re.compile(r"^\d+_")
 STEM = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -43,7 +44,7 @@ def hero_name(folder):
 
 
 def engine_dirs(engine):
-    """The folders an engine adds below a source's folders: ('firered',) for FireRed, () for Qwen and MiniMax."""
+    """The folders an engine adds below a source's folders: its ENGINE_FOLDERS entry (firered, qwen21, ...), or () for Qwen and MiniMax."""
     folder = ENGINE_FOLDERS.get(engine)
     return (folder,) if folder else ()
 

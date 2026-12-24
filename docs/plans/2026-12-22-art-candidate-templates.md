@@ -123,15 +123,28 @@ Nothing here changes the supported set until the user adopts a candidate.
   routing and sample limits. Coordinate with Beacon before starting.
   **Stop and ask** if the change grows beyond the engine lists and
   routing.
-- [ ] **P2 ai** NT4 Choose the sample: two or three per `0_Edit` group
-  (Background, Cleanup, Deluxe, Enhance, Full, Pose) plus every group's
-  `_Custom` workflow, about 20–25 per candidate. Record it in config, not
-  code.
+  *Done (Dec 24, Harbor):* `qwen21`,
+  `ideogram` and `sensenova` are engines in `source_naming.ENGINES`,
+  configured under `engines` in `workspaces.json` with `phases`
+  (`edit`), `heroes` (`Female`) and `workspaces` (`Sovereign Test`). An
+  unconfigured engine builds nothing; `refresh` and `--engine both` stay
+  Qwen and FireRed. Each engine has its own folder beside Qwen (see the
+  FireRed engine folders, commit `9526f07d45`), and a new candidate
+  workflow starts from its Qwen twin's input image. Focused tests cover the
+  hero, phase and workspace limits and the twin input. Usage is in
+  [workflows/README.md](../../workflows/README.md).
+- [x] **P2 ai** NT4 Choose the sample. *Superseded (Dec 24, user):* the
+  whole Female `0_Edit` series (45 workflows per candidate) instead of a
+  sample, as the place to test how the existing prompts work with each
+  model.
 - [ ] **P2 ai** NT5 Generate, deploy to Sovereign Test and run the
   comparison. For each candidate, run the sample with the same inputs and
   seeds as the Qwen twins, in turbo and full quality where available.
   Record seconds per image, peak VRAM and the identity score from the
   likeness tooling, and lay the images out side by side.
+  *Progress (Dec 24, Harbor):* generated and deployed to Sovereign Test
+  (135 workflows, same inputs as the Qwen twins). The renders and the
+  comparison are the user's next step.
 - [ ] **P1 you** NT6 Judge the results: adopt, keep testing or archive each
   candidate. An adopted model becomes a supported engine through its own
   change. Update the [template analysis](../art/template-analysis-findings.md)
@@ -153,4 +166,10 @@ Answers to Harbor's questions (December 22):
 
 ``````text
 plan_home=new-plan, candidates=Ideogram 4.6 (ready now), Qwen Image 2.1 (7.9 GB download; revive archived ST1_Qwen_B_Pose), Qwen 2.1 Turbo (17.4 GB), SenseNova U1.6 with turbo switch (27 GB), Qwen 2511 action LoRA, I picked the top 5 - we can add the remaining ones as optional, unless you feel like any of them have more of a chance to run efficiently and should be also included.  I do want to limit scope of just how many models I need to download, but also want to make sure I don't skip something that has high potential., template_scope=It is fine if the new STx_xxxx_V2 templates do deploy everywhere as a small number of files, but I only want the ones with the full generated prompts to be in Sovereign Test for the Female and 0_Edit series as appropriate.  If that can work out without a major coding change.  Small coding change sure, but not a major one since that is potential for collisions if it's not just config related., sampling=engine, sample_size=wider, notes=I am fine with the Ideogram License as I won't be making $1M if I make anything at all.  But we can test it regardless and deal with license if somehow I pick it and I become rich and famous.
+``````
+
+December 24 (user):
+
+``````text
+Let's commit these and push - and then let's go ahead with making the qwen21, ideo and nova versions for 0_Edit and let's just make them for the Female and do the entire 0_Edit series for each.  That'll be my place to test how existing prompts work with each in that series that exercises most of the things I would want to test with each.  Once you get that added, we can generate and deploy them to Sovereign Test only.  We can deploy the FireRed everywhere as well.
 ``````

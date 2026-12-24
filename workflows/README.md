@@ -280,7 +280,16 @@ each other (bare, A-pose with an underlayer, outfit, scene) is in [docs/art/tuto
 
 A new workflow is saved in the workspace under its source folders, hero first and then the pipeline phase, never under a render subsection: `<hero>/<phase>/...` in every shared workspace (`draknara/1_Alpha/2_Bare/`, `draknara/4_Wardrobe/armor/wardrobe/`, `draknara/5_Scenes/themes/`), and `<phase>/...` in a single-hero workspace such as `Drakness`. Only the render prefix adds a subsection.
 
-**Engine folders.** Qwen workflows and renders use the source folders directly. Every other image engine listed in `source_naming.ENGINE_FOLDERS` (today only FireRed) adds its own folder after them, in both the workspace and the render prefix: `draknara/5_Scenes/themes/firered/`, with any render subsection below it (`.../themes/firered/Variant-3G/`). A deploy moves an existing workflow into its engine folder and updates its prefix; renders made before the move stay where they are, and lookups by filename still find them. A new image engine gets an `ENGINE_FOLDERS` entry. MiniMax video has no engine folder, because the `7_Video` folders hold nothing else.
+**Engine folders.** Qwen workflows and renders use the source folders directly. Every other image engine listed in `source_naming.ENGINE_FOLDERS` (FireRed and the candidate engines below) adds its own folder after them, in both the workspace and the render prefix: `draknara/5_Scenes/themes/firered/`, with any render subsection below it (`.../themes/firered/Variant-3G/`). A deploy moves an existing workflow into its engine folder and updates its prefix; renders made before the move stay where they are, and lookups by filename still find them. A new image engine gets an `ENGINE_FOLDERS` entry. MiniMax video has no engine folder, because the `7_Video` folders hold nothing else.
+
+**Candidate engines.** `qwen21` (Qwen Image 2.1), `ideogram` (Ideogram 4.6, positive prompt only) and `sensenova` (SenseNova U1.6) are built from their `ST2_*_Edit` masters for the phases and heroes listed under `engines` in `workspaces.json`: today the Female `0_Edit` series only (`Female_Ideogram_Edit_Cleanup` in `female/0_Edit/cleanup/ideogram/`), to compare each model with Qwen on the same prompts. An engine that is not configured builds nothing. A new candidate workflow starts from its Qwen twin's input image. `engines.<engine>.workspaces` limits deploy to Sovereign Test, so a group deploy does not put them in Sovereign Females:
+
+```bat
+bin\make.cmd --engine ideogram --create --apply
+bin\deploy.cmd -w "Sovereign Test" --hero Female --engine ideogram
+```
+
+`refresh` and `--engine both` cover Qwen and FireRed only.
 
 The phases follow the pipeline in order:
 
