@@ -713,6 +713,10 @@ class FirstShotTests(unittest.TestCase):
         with mock.patch.object(cw, "load_cfg", return_value=cfg):
             self.assertEqual(cw.workspace_subdir("Sovereign Females", female["name"]),
                              pathlib.Path("female", "0_Edit", "cleanup"))
+            fire = {item["hero"]: item for item in cw.prompt_index(cfg, "firered")}["Female"]
+            self.assertEqual(fire["prefix"], "sovereign-females/female/0_Edit/cleanup/firered/Female_FireRed_Edit_Cleanup")
+            self.assertEqual(cw.workspace_subdir("Sovereign Females", fire["name"] + ".json"),
+                             pathlib.Path("female", "0_Edit", "cleanup", "firered"), "FireRed sits in its own folder beside Qwen")
         self.assertEqual(cfg["paths"]["outputFolders"]["sovereign-females"], "Sovereign Females")
 
     def test_the_experiment_folders_and_the_family_round_trip(self):

@@ -23,6 +23,8 @@ import base_sets
 
 SETS = {"art": ("data", "art", "_sets"), "animation": ("data", "animation", "_sets")}
 ENGINES = {"qwen": "Qwen", "firered": "FireRed", "minimax": "MiniMax"}
+# An engine that shares its source folders with Qwen keeps its workflows and renders in a folder of its own below them.
+ENGINE_FOLDERS = {"firered": "firered"}
 SUB_PHASE = re.compile(r"^(\d+[a-z]?)_")
 PHASE = re.compile(r"^\d+_")
 STEM = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -38,6 +40,12 @@ def word(text):
 def hero_name(folder):
     """zephyr-galeheart -> ZephyrGaleheart."""
     return art_layout.pascal(folder)
+
+
+def engine_dirs(engine):
+    """The folders an engine adds below a source's folders: ('firered',) for FireRed, () for Qwen and MiniMax."""
+    folder = ENGINE_FOLDERS.get(engine)
+    return (folder,) if folder else ()
 
 
 def flow_suffix(flow):
@@ -157,7 +165,7 @@ def render_prefixes(variants, engine):
         name, flow = variant if isinstance(variant, tuple) else (variant, None)
         wf = name.workflow(engine, flow)
         items.append({"hero": name.hero, "stem": name.prompt + (f"_{flow_suffix(flow)}" if flow else ""),
-                      "dirs": list(name.dirs), "prefix": f"{name.output_dir}/{wf}", "name": wf})
+                      "dirs": list(name.dirs), "prefix": "/".join([name.output_dir, *engine_dirs(engine), wf]), "name": wf})
     return {item["name"]: item["prefix"] for item in add_output_subsections(items)}
 
 

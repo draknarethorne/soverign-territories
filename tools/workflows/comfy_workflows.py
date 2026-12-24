@@ -43,7 +43,8 @@ filters:  --hero H  --group G  --stage S  --match TEXT   (stage may be a prompt 
           deploy needs at least one filter, or --all.
 
 The four values that always agree for a prompt Hero_Stage_Name.txt:
-  positive prompt, negative prompt, SaveImage prefix <set>/<Hero>/<stage>/[family/][subsection/]<Hero>_Qwen_<Stage>_<Name>, workflow file <Hero>_Qwen_<Stage>_<Name>.json
+  positive prompt, negative prompt, SaveImage prefix <set>/<Hero>/<stage>/[family/][engine/][subsection/]<Hero>_Qwen_<Stage>_<Name>, workflow file <Hero>_Qwen_<Stage>_<Name>.json
+  (engine/ is firered for FireRed; its workflow sits in the same engine folder in a workspace. Qwen and MiniMax add none.)
 Every workspace file deploy replaces or removes is first copied to the backup storage root (storageRoots.backup in workspaces.json).
 """
 import argparse
@@ -865,13 +866,14 @@ def source_sub(name):
 
 def workspace_subdir(ws, name):
     """Folder inside a workspace for a generated workflow: its source folders, with the hero first in a workspace that serves several
-    heroes. Never a render subsection. Unknown workflows get an empty path."""
+    heroes, then its engine's own folder (firered). Never a render subsection. Unknown workflows get an empty path."""
     src = source_of(name)
     if not src:
         return pathlib.Path()
+    engine = source_naming.engine_dirs(engine_of(name))
     if ws in hero_groups():
-        return pathlib.Path(*src.dirs)
-    return pathlib.Path(src.install_dir)
+        return pathlib.Path(*src.dirs, *engine)
+    return pathlib.Path(src.install_dir, *engine)
 
 
 def repo_path(cfg, group, hero, name):
@@ -1261,7 +1263,7 @@ def prompt_index(cfg, engine="qwen"):
             continue
         workflow = name.workflow(engine)
         out.append({"path": path, "group": name.group, "hero": name.hero, "stage": stagedir, "family": family, "dirs": dirs,
-                    "stem": name.prompt, "name": workflow, "prefix": f"{name.output_dir}/{workflow}",
+                    "stem": name.prompt, "name": workflow, "prefix": "/".join([name.output_dir, *source_naming.engine_dirs(engine), workflow]),
                     "source": SOURCES / name.source_path})
     # a flow is a second way to run the Prime: the same prompt, another incoming image (workspaces.json flows). Its workflow sits beside the normal one and carries the flow's name
     for flow in cfg.get("flows", {}):
@@ -2187,12 +2189,14 @@ def cmd_deploy(args):
                 stale_seed = randomize_seed(probe)
                 stale_denoise = carry_denoise(probe, read_wf(p))
                 stale_queue = bool(v2) and v2_workflows.ensure_queue(probe)
-                if not (stale_size or stale_seed or stale_denoise or stale_queue):
+                stale_fields = bool(v2) and v2_workflows.sync_fields(probe, h)
+                if not (stale_size or stale_seed or stale_denoise or stale_queue or stale_fields):
                     tally["aligned"] += 1
                     continue
                 what = ("denoise", "denoise set to the generated value") if stale_denoise else \
                     ("size", "total pixels set to the standard size") if stale_size else \
-                    ("seed", "seed set to randomize") if stale_seed else ("queue", "ST Folder Queue node added")
+                    ("seed", "seed set to randomize") if stale_seed else \
+                    ("queue", "ST Folder Queue node added") if stale_queue else ("name", "filename node follows the prefix")
                 print(f"  {what[0]:<8} {ws}/{name}  ({what[1]}; prompt, seed value and input untouched)")
                 if not args.dry_run:
                     backup_before_change(inst[name])

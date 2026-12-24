@@ -176,15 +176,20 @@ def is_v2(workflow):
 
 
 def sync_fields(workflow, hero):
-    """After the SaveImage prefix changed, set the prefix node's group, stage and label to match it; return True if any changed."""
+    """After the SaveImage prefix changed, set the prefix node's group, stage and label to match it; return True if any changed.
+    A node that convert gave a {name} template instead (no group/stage/label) gets that template rebuilt from the prefix, as long
+    as the template still names the same file; a template naming another file is a hand edit and stays."""
     saver, nodes = (savers(workflow) or [None])[0], top(workflow, PREFIX)
-    parts = split_prefix(((saver or {}).get("widgets_values") or [None])[0] or "", hero) if saver and len(nodes) == 1 else None
-    if not parts:
+    prefix = ((saver or {}).get("widgets_values") or [None])[0] if saver and len(nodes) == 1 else None
+    if not isinstance(prefix, str) or not prefix:
         return False
     node = nodes[0]
     values = node.get("widgets_values") or []
     if len(values) != len(WIDGETS):
         return False
+    parts = split_prefix(prefix, hero)
+    if not parts:
+        return _sync_template(node, values, prefix, hero)
     changed = False
     for name, value in zip(("group", "stage", "label"), parts):
         index = WIDGETS.index(name)
@@ -194,6 +199,23 @@ def sync_fields(workflow, hero):
         if isinstance(node.get("widgets_values_named"), dict):
             node["widgets_values_named"][name] = value
     return changed
+
+
+def _sync_template(node, values, prefix, hero):
+    """The {name}-template half of sync_fields."""
+    fields = [values[WIDGETS.index(k)] for k in ("layout", "custom_template", "group", "stage", "label")]
+    if fields[0] != "Custom" or any(fields[2:]) or not isinstance(fields[1], str):
+        return False
+    try:
+        want = name_template(prefix, hero)
+    except Skip:
+        return False
+    if fields[1] == want or fields[1].rsplit("/", 1)[-1] != want.rsplit("/", 1)[-1]:
+        return False
+    values[WIDGETS.index("custom_template")] = want
+    if isinstance(node.get("widgets_values_named"), dict):
+        node["widgets_values_named"]["custom_template"] = want
+    return True
 
 
 def revert(workflow):

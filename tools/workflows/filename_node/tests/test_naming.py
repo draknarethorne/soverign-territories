@@ -434,6 +434,20 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(prefix["widgets_values_named"]["stage"], "1_Alpha/2_Bare")
         self.assertFalse(convert.sync_fields(converted, "Female"))
 
+    def test_sync_fields_rebuilds_a_name_template_for_the_same_file_only(self):
+        old = "angel-primes/female/angelica/1_Alpha/1_Prime/Angelica_FireRed_Alpha_1_Prime"
+        converted, template, _ = convert.convert(self.static(old), hero="Angelica")
+        self.assertEqual(template, "angel-primes/female/{name}/1_Alpha/1_Prime/{name}_FireRed_Alpha_1_Prime_{id}")
+        save = next(node for node in converted["nodes"] if node["type"] == "SaveImage")
+        prefix = next(node for node in converted["nodes"] if node["type"] == "STPOCFilenamePrefix")
+        save["widgets_values"][0] = old.replace("1_Prime/", "1_Prime/firered/")
+        self.assertTrue(convert.sync_fields(converted, "Angelica"))
+        want = "angel-primes/female/{name}/1_Alpha/1_Prime/firered/{name}_FireRed_Alpha_1_Prime_{id}"
+        self.assertEqual((prefix["widgets_values"][1], prefix["widgets_values_named"]["custom_template"]), (want, want))
+        self.assertFalse(convert.sync_fields(converted, "Angelica"))
+        prefix["widgets_values"][1] = "mine/{name}_Hand_Edit_{id}"
+        self.assertFalse(convert.sync_fields(converted, "Angelica"), "a template naming another file is a hand edit")
+
     def test_template_from_hand_made_and_explicit_hero_prefixes(self):
         sarazin, template, _ = convert.convert(self.static("sovereign-test/sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime"),
                                                stem="Sarazin_Qwen_Alpha_1_Prime")

@@ -123,6 +123,13 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(sn.render_prefixes([name], "qwen"),
                          {"ZephyrGaleheart_Qwen_X_Pose": "drakn-bound/zephyr-galeheart/1_Alpha/ZephyrGaleheart_Qwen_X_Pose"})
 
+    def test_firered_renders_in_its_own_folder_and_keeps_the_subsections(self):
+        prime = ANGELICA + "1_Prime/angelica-alpha-prime"
+        base, quarter = (sn.parse(prime + s + ".json") for s in ("", "-3qg"))
+        self.assertEqual(sn.render_prefixes([base, quarter], "firered"), {
+            "Angelica_FireRed_Alpha_1_Prime": "angel-primes/female/angelica/1_Alpha/1_Prime/firered/Angelica_FireRed_Alpha_1_Prime",
+            "Angelica_FireRed_Alpha_1_Prime_3QG": "angel-primes/female/angelica/1_Alpha/1_Prime/firered/3G/Angelica_FireRed_Alpha_1_Prime_3QG"})
+
 
 if __name__ == "__main__":
     unittest.main()

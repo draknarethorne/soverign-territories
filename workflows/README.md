@@ -259,8 +259,8 @@ text-to-image graph). The `6_Finish` source folder contains both `polish` and `f
 Other phases get no FireRed workflow, whether or not one exists. They are
 generated next to the Qwen ones in `workflows/<set>/<Hero>/`
 (tracked in git since December 8, 2026; they were in an ignored `.test/firered` folder before), named `<Hero>_FireRed_<Stage>_<Name>.json`, from the template in `workspaces.json` under `engines`. They carry the
-positive prompt only and read the same input images as their Qwen twins (so a FireRed Bare reads the Qwen Prime, until you pick another image in ComfyUI), and they deploy next to the Qwen ones by the same
-routing. `--engine qwen|firered` limits any command to one engine. FireRed workflows default to **turbo** (`engines.firered.turbo`;
+positive prompt only and read the same input images as their Qwen twins (so a FireRed Bare reads the Qwen Prime, until you pick another image in ComfyUI), and they deploy by the same
+routing, one `firered/` folder below the Qwen ones (see Engine folders). `--engine qwen|firered` limits any command to one engine. FireRed workflows default to **turbo** (`engines.firered.turbo`;
 untick the switch on one workflow for a slow run) and the engine adds a real-then-magic effects instruction to the prompt
 (`engines.firered.fx`, added to every FireRed scene).
 
@@ -278,7 +278,11 @@ each other (bare, A-pose with an underlayer, outfit, scene) is in [docs/art/tuto
 
 ### Folders inside a workspace
 
-A new workflow is saved in the workspace under its source folders, hero first and then the pipeline phase, never under a render subsection: `<hero>/<phase>/...` in every shared workspace (`draknara/1_Alpha/2_Bare/`, `draknara/4_Wardrobe/armor/wardrobe/`, `draknara/5_Scenes/themes/`), and `<phase>/...` in a single-hero workspace such as `Drakness`. Only the render prefix adds a subsection. The phases follow the pipeline in order:
+A new workflow is saved in the workspace under its source folders, hero first and then the pipeline phase, never under a render subsection: `<hero>/<phase>/...` in every shared workspace (`draknara/1_Alpha/2_Bare/`, `draknara/4_Wardrobe/armor/wardrobe/`, `draknara/5_Scenes/themes/`), and `<phase>/...` in a single-hero workspace such as `Drakness`. Only the render prefix adds a subsection.
+
+**Engine folders.** Qwen workflows and renders use the source folders directly. Every other image engine listed in `source_naming.ENGINE_FOLDERS` (today only FireRed) adds its own folder after them, in both the workspace and the render prefix: `draknara/5_Scenes/themes/firered/`, with any render subsection below it (`.../themes/firered/Variant-3G/`). A deploy moves an existing workflow into its engine folder and updates its prefix; renders made before the move stay where they are, and lookups by filename still find them. A new image engine gets an `ENGINE_FOLDERS` entry. MiniMax video has no engine folder, because the `7_Video` folders hold nothing else.
+
+The phases follow the pipeline in order:
 
 | Phase folder | Holds |
 | --- | --- |
