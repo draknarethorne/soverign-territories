@@ -13,7 +13,6 @@ echo  refresh.cmd with no arguments processes every source and deploys eligible 
 echo  Named recovery measurement, resume and bind write run evidence without --apply; their named apply and recover-apply modes explicitly publish or roll back.
 echo.
 echo  THE USUAL LOOP
-echo    scaffold-alpha-poses.cmd [--group GROUP] [--check ^| --apply]  preview, check or add Alpha pose variants without overwriting existing cards
 echo    refresh.cmd [HERO^|GROUP] [--stage S] [--engine E] [--workspace WS] [--dry-run]
 echo                                  coordinate prompts, workflows, deployment and a post-check; E is all, qwen, firered or minimax
 echo    refresh.cmd --dry-run          prompt generation writes; workflow and deployment phases preview without workspace changes
@@ -218,9 +217,6 @@ echo    prune-backups.cmd [-w "WS"] [--keep-days N]  delete workspace-local work
 echo.
 echo  ART DATA
 echo    prompts.cmd [filters] [--dry-run]  regenerate art and video prompts; filters include --group, --slug, --stage, --family, --art-only, --video-only
-echo    scaffold-angels.cmd [SLUG]  write the standard card set for the named angels; --coverage reports library use
-echo    scaffold-sister.cmd SLUG        write a sister's studio kit cards
-echo    scaffold-characters.cmd         write the character scenes (angels: Lineup, duty, quiet, domain, celebration; sisters: domain, craft, celebration) from scene-recipes.json
 echo    art-refs.cmd where-used^|move^|regroup   find or safely move an art piece and every reference to it
 echo    extract-literals.cmd [--apply]  find text pasted into several cards and turn it into pieces (preview unless --apply)
 echo    audit.cmd NAME [options]        one front door for the audits: identity [--check], negation [--review; advisory], library [--scope S], style [--prompts], codex [--check], all (the cheap checks validate runs); changes nothing

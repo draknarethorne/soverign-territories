@@ -251,16 +251,6 @@ class BaseSetsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             base_sets.read(self.root, own)
 
-    def test_scaffold_writer_skips_cards_a_base_set_supplies(self):
-        import scaffold_sister_studio
-        from unittest import mock
-        with mock.patch.object(scaffold_sister_studio, "ROOT", self.root), \
-                mock.patch.object(scaffold_sister_studio.art_layout, "card_dirs", return_value=None):
-            wr = scaffold_sister_studio.Writer(self.root / f"data/art/_sets/{GROUP}/she", GROUP, dry_run=True)
-            wr.write("0_Edit", "she-edit-shared", {})
-            wr.write("0_Edit", "she-edit-unshared", {})
-        self.assertEqual((wr.skipped, wr.made), (1, 1))
-
     def test_validator_glob_match(self):
         path = self.card("she", "edit-shared")
         self.assertTrue(glob_match(path, "data/art/_sets/**/*.json"))

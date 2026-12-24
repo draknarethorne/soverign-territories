@@ -57,7 +57,7 @@ def slugify(text, limit=48):
 def existing_by_text():
     out = {}
     for p in (ROOT / "data/art").rglob("*.json"):
-        if "_sets" in p.parts or "_schema" in p.parts or "_kits" in p.parts or "_settings" in p.parts:
+        if "_sets" in p.parts or "_schema" in p.parts or "_settings" in p.parts:
             continue
         try:
             d = json.loads(p.read_text(encoding="utf-8-sig"))

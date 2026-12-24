@@ -45,6 +45,9 @@ analysis, bindings, refresh speed and the input layout moved to the holding
 [Phase 1a and Phase 2 plan](plans/2026-12-22-art-base-sets-phase-1a.md),
 which becomes active when Phase 1 closes. This supersedes the earlier Dec 22
 order of BS1e, BS1d, then BS5a.
+Dec 23: BS1g, BS2c and BS3c are done (kits and scaffolders retired); the
+focus is BS5a, BS8c, BS0b, BS0 (see the
+[Dec 23 recap](recap/2026-12-23-art-workflow-state.md)).
 
 **Local scratch/evidence:** `tmp\` is disposable scratch. Thirteen prototype
 runs and four workflow/audit evidence folders were moved to ignored

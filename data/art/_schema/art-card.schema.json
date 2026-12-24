@@ -14,7 +14,7 @@
     "denoise": {"type": "string", "pattern": "^~?(0(\\.\\d+)?|1(\\.0+)?)(-(0(\\.\\d+)?|1(\\.0+)?))?$", "description": "Optional override of the template header's 'Denoise ~lo-hi.' stage default; omit to use the template's value."},
     "figureProfile": {"enum": ["standard", "individual"], "description": "standard = the hero's X Pose figure from _settings/phrases.json (cards fed the original photo); individual (default) = her own physique"},
     "notes": {"type": "string"},
-    "poseSource": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "description": "Filename stem of the art assembly used to scaffold this pose variant."},
+    "poseSource": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "description": "Filename stem of the art assembly this pose variant derives from; it groups the variant with its source."},
     "keyDetails": {"type": "array", "items": {"enum": ["hair", "bust", "ownBust", "chest", "eyes", "skin", "legs"]}, "uniqueItems": true, "description": "Details called out up front in a Critical details block (and left out of the later lines); overrides the template default"},
     "finish": {"type": "string", "pattern": "^[a-z]+$", "description": "Marks this card as an art edition of its hero's card (key in finishes.json); the card must list it under art.variants"},
     "component": {"type": "string", "pattern": "^data/art/.+\\.json$", "description": "One whole reusable piece (hair, motion)"},

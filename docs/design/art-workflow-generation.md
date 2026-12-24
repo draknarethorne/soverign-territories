@@ -256,10 +256,10 @@ elder-dragon `X_Pose` cards then moved to `1_Alpha/1_Prime/<hero>-alpha-prime`
 input inference, placeholder and workflow branch are removed. `prime_compare`, `organize_outputs` (with `isolatedOutputGroups`)
 and `rename_inputs` are retired. The reference-render pilot and
 `reference_prompt_bindings` were retired (December 7); execution is owned by
-the separate [execution plan](../plans/2026-12-07-comfyui-execution.md). Scaffolders
-with launchers stay and derive names and collisions from the source path;
-`scaffold_angel_library`, `scaffold_studio_library` and `scaffold_hero_core`
-stay as their shared libraries; the deprecated or one-time `heroines`,
+the separate [execution plan](../plans/2026-12-07-comfyui-execution.md). All scaffolders,
+their shared libraries and launchers were retired with the `_kits` on
+December 23, 2026, once the base sets supplied their cards
+([art base sets](art-base-sets.md)); the deprecated or one-time `heroines`,
 `first_shots`, `card_art`, `hair_motion` and `wardrobe_tests` are retired.
 Sources carry no `output` and animation sources no `source.image`; the
 validator rejects both, and a video prompt always asks for the image to be

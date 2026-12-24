@@ -274,6 +274,14 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   realm and haunt are already planned for G16; other areas are open.
   Reusable `_settings/materials.json` may serve more generators.
   **Gate:** the user's discussion.
+- [ ] **P3 either** AT26 `library_audit.py` counts piece use from physical
+  card files in `_sets` and `heroes` only. Since the base sets, a shared
+  recipe in `_base_sets` is not counted, nor is its reach to every
+  eligible hero, and its files are walked as if they were library pieces.
+  Count use through the expanded cards (`base_sets`) and skip
+  `_base_sets` as a piece folder. Found while retiring the `_kits`
+  (BS3c, December 23). **Gate:** before the audit next informs library
+  growth.
 
 ## Not carried
 

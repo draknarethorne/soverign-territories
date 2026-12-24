@@ -491,6 +491,12 @@ December 22; scaffolding removal and deploys stayed in Phase 1):
   [BS0b](2026-12-10-art-base-sets.md#bs0-carried-from-the-source-driven-plan);
   use the supported `inputs` commands and the
   [original photos runbook](../art/original-photos.md).
+  December 23 (user): add a supported `inputs` option that re-points
+  workflows still loading a hero's superseded photos (the interim
+  `<hero>_(image|shot)_<id>` copies, a removed photo) to the configured
+  photo, preserving render picks, placeholders and hand-made workflows;
+  today it is the one-off driver in
+  [Q-9ef732fda074-4](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T233635Z-agent-9ef732fda074-interim-photo-repoint.md).
 
 ### BS2 Analysis
 

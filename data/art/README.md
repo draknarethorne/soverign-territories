@@ -369,7 +369,7 @@ Items use the palette tokens (`{{METAL}}`, `{{GEM}}`, `{{PRIMARY}}`) instead of 
 
 **Signature items for the angels.** Every angel owns a signature weapon, armor, gown (or attire), circlet and jewelry plus an elemental drift under
 `heroes/angel-primes/<division>/<slug>/<kind>/`, each extending a library piece and adding the angel's element motif and an alignment tone (pristine for the
-lawful ranks, tattered for the fallen). `scaffold_angel_library.py` writes them and the angel's showcases and scenes use them, the same way each Drakn sister
+lawful ranks, tattered for the fallen). The angel's showcases and scenes use them, the same way each Drakn sister
 has her own pieces. To write one by hand, add the file next to the angel and point a card slot at it.
 
 **Theme first, not kind first.** A themed deck is one unit (outfit, jewelry, makeup, hair, background): putting
@@ -534,36 +534,31 @@ What each angel has, and where it lives:
 | Look (physique with her or his own build and bust line, wardrobe colour scheme, hair style, `profile`) | `heroes/angel-primes/<division>/<slug>.json` (eyes, hair colour and skin stay adaptive: the reference photo's own likeness is enhanced) |
 | Wings (`back` slot) and the pet beside the angel (`companion` slot) | `heroes/angel-primes/<division>/<slug>/wings/`, `heroes/angel-primes/<division>/<slug>/companion/` |
 | The pet itself (look, temperament, scene placement; `bondedTo` and `profile.pet` link both ways) | `pets/angel-primes/<pet>.json` |
-| The kit: underlayers, clothing, armor, motions, heels and the signature scene, chosen to fit the angel | `_kits/angel-primes/<slug>.json` |
 
-Each angel's set is written by `python tools/generators/scaffold_angel_set.py --all` (or `--slug seraphine`; re-runnable, existing cards are kept) and follows a standard Drakn sister (Draknava), whose cards it clones, with Drakness's
-library breadth spread across the twenty. `scaffold_angel_set.py` writes the core (the Alpha chain: Prime, Bare Figure; the female angels add Bare Chest, Barefoot and Heels, the males have no Barefoot or Heels step; the head; the
-kit's underlayers, outfits, armor, motions and the signature scene with wings, an element effect, the pet and an element realm), and `scaffold_angel_library.py` adds the rest, **rotated by alignment rank** so ten angels sweep each
-library family instead of repeating one set:
+Each angel's set follows a standard Drakn sister (Draknava) with Drakness's library breadth spread across the twenty. The core is the Alpha chain (Prime, Bare Figure; the female angels add Bare Chest, Barefoot and Heels, the males have no Barefoot or Heels step), the head, the
+underlayers, outfits, armor, motions and the signature scene with wings, an element effect, the pet and an element realm; the rest is **rotated by alignment rank** so ten angels sweep each
+library family instead of repeating one set. The shared cards come from the base sets (`_base_sets/human`, `female` or `male`, and `angel-primes`) through each angel's `_hero.json`; the rotated picks are committed in the angel's own folder (the scaffolds that first wrote them were retired on December 23, 2026):
 
 | Phase | Every angel | Female angels also |
 | --- | --- | --- |
 | 1_Alpha | Prime, Bare Figure | Bare Chest, Barefoot, Heels, 4 covering and 4 celestial experiments (the celestial pieces are shared: `wardrobe/armor/celestial/angelic-*`) |
-| 2_Studies | 6 body views, 8 head views, 6 close-ups and expressions (`scaffold_studio_library.py`), 8 of the 46 hairstyles | hair cards for the theme packs |
+| 2_Studies | 6 body views, 8 head views, 6 close-ups and expressions, 8 of the 46 hairstyles | hair cards for the theme packs |
 | 3_Layers | a rotating mix of underlayers (males: only the male swimwear) | the 5 skin-base variants and bikini, lingerie, one-piece, backless and athletic tests |
 | 4_Wardrobe | the kit's clothing and armor | about 17 more outfits and 12 more armors from the library, a studio card per theme, and the showcases (celestial 4, editorial 7, elemental 4, studio 2, photo 13) |
 | 5_Scenes | the signature scene | glamour, enchanted evening (staged too), elegant casting, robe, battle, bond (in her element's lair), the dawn, and six theme packs each as a complete and a staged scene |
 | 2_Studies/motions, 6_Finish, 7_Video | 10-12 motion studies, the polish and final skeletons, signature video | the dawn and a theme video |
 
 That is about 177 cards for a female angel and about 50 for a male (Phase A: every phase that needs no male wardrobe). Only pieces not tagged male reach a female angel, and only pieces tagged male or unisex reach a male one, so
-the male wardrobe, showcases, theme outfits and scenes wait for a male wardrobe pack (the library has only 24 male-tagged pieces and no male theme outfits). A kit may override any rotated pick (`layers`, `clothing_more`,
-`armor_more`, `themes`, `hair`, `motions_more`). `scaffold_angel_set.py --coverage` reports how much of the library the angels exercise (today every swimwear piece, dress, gown, set, hairstyle, studio and modern background and
-all 26 theme packs; weapons 19 of 33, fantasy backgrounds 57 of 104). Scenes use the sisters' folders (`5_Scenes/signature`, `glamour`, `story`, `themes`) and the angels have no card, so no shiny or holo editions. Then
+the male wardrobe, showcases, theme outfits and scenes wait for a male wardrobe pack (the library has only 24 male-tagged pieces and no male theme outfits). `library_audit.py` reports thin and over-used library folders (`--unused` lists pieces no card uses). Scenes use the sisters' folders (`5_Scenes/signature`, `glamour`, `story`, `themes`) and the angels have no card, so no shiny or holo editions. Then
 `gen_prompt.py --group angel-primes`, `comfy_workflows.py make --create --group angel-primes` and `deploy --group angel-primes`.
-Angel scaffolding is for named angels only; it has no `--alpha` option.
 Generic Female and Male use the regular prompt generator with their own
 groups. The set lists `human`; the matching `female` or `male` base takes
 precedence at the same recipe path. A hero file wins over both. Keep only
 exceptions and unshared cards there, not copies of the expanded sources.
 Female retains six Edit showcases, Prime Custom and non-Prime heels;
 both heroes keep stages 4-6 locally.
-Angelica and Angelo (`angelica`, `angelo`) are the older pair: their wardrobe, layers and scenes stay hand-picked (no kit), but
-`scaffold_angel_set.py --all` (or `--slug angelica`) gives them the same Phase 1 and Phase 2 as every other angel: the Alpha chain (1_Prime, 2_Bare, and for Angelica 4_Outfits/celestial and 3_Footwear with Barefoot and Heels), the head, view and body studies and the hair
+Angelica and Angelo (`angelica`, `angelo`) are the older pair: their wardrobe, layers and scenes stay hand-picked, but
+they have the same Phase 1 and Phase 2 as every other angel: the Alpha chain (1_Prime, 2_Bare, and for Angelica 4_Outfits/celestial and 3_Footwear with Barefoot and Heels), the head, view and body studies and the hair
 studies. Their pastel look is `art.defaultUnderlayer` in the identity, so the Prime A-pose wears it, and the pastel bikini ends in the shared `{{FOOTWEAR}}` slot like every other swimwear piece (barefoot in the A-pose, heels only in the Heels step;
 it used to carry its heels inside the text). The old single `X_Pose` card was retired; the pastel look stays as a layer test (`3_Layers/bikini/angelica-layer-angelic-pastel-bikini`).
 
@@ -777,10 +772,10 @@ Scenes come in three tiers, and a card's tier decides who shares it:
 | **Character** | per hero: *duty* and *quiet* (angels, by alignment rank), *domain* (angels and sisters, by element), *craft* and the *realm series* (sisters, by class and element) | no one: it is what she is doing because of who she is | unique cards for each hero, not only signature cards |
 | **Theme** | one folder per theme pack, plus a *celebration* scene per hero from her element's pack (coronation, masquerade ball, midwinter festival, siege defense, victory feast) | heroes of the same element share a pack, never a scene | holidays, ceremonies, battles and celebrations |
 
-The character tier is **data, not code**: `data/art/_settings/scene-recipes.json` holds a recipe per scene (the pose, the effect, what she wears and holds, which backgrounds, an optional realm). The angels' duty, quiet and domain scenes and the sisters' domain and craft scenes are table recipes: one base recipe per set and sex (`_base_sets/<set>/<sex>/5_Scenes/character/`) becomes each hero's scene at generation from her row, with her own picks (background, armor boots, a robe) in `_scene_picks.json` beside those scenes; a hero no row covers fails `validate_data` and blocks prompt generation (see the [authoring reference](../../docs/design/art-base-sets-authoring.md#recipe-and-defaults-keys)). `bin\scaffold-characters.cmd` still writes the other character cards from the table (re-runnable; existing and base-supplied cards are kept).
+The character tier is **data, not code**: `data/art/_settings/scene-recipes.json` holds a recipe per scene (the pose, the effect, what she wears and holds, which backgrounds, an optional realm). The angels' duty, quiet and domain scenes and the sisters' domain and craft scenes are table recipes: one base recipe per set and sex (`_base_sets/<set>/<sex>/5_Scenes/character/`) becomes each hero's scene at generation from her row, with her own picks (background, armor boots, a robe) in `_scene_picks.json` beside those scenes; a hero no row covers fails `validate_data` and blocks prompt generation (see the [authoring reference](../../docs/design/art-base-sets-authoring.md#recipe-and-defaults-keys)). The other character cards (celebration and the realm series) are committed in each hero's folder.
 *Duty* and *quiet* follow the angel's alignment rank: pristine angels keep **Vigil** and sit in a **Cloister**, the fallen walk out of the **Reckoning** and sit in a **Ruin**, with Blessing and Garden, Judgment and Study, Reckoning and Watch Fire between. The darker bands also use the gothic realm and the gentle ones the pastoral realm.
 *Domain* is the element at work in its realm (eleven recipes), *craft* is what a Shaman, Shadow Knight, Bard, Necromancer, Summoner, Wizard, Enchanter, Cleric, Druid, Magician or Alchemist does, and *celebration* maps an element to a theme pack. To add a scene type, add a recipe; the validator checks every rank, element and class is covered.
-**The realm series** (`5_Scenes/realm/`, the sisters; opt-in for the angels with `scaffold_angel_set.py --realm`) puts a hero in her own country as a place, scene by scene: *Homeland* (establishing), *Wayfarer* (on the road), *Settlement*, *Weather* and *Nightfall*, plus her class's *Haunt*.
+**The realm series** (`5_Scenes/realm/`, the sisters) puts a hero in her own country as a place, scene by scene: *Homeland* (establishing), *Wayfarer* (on the road), *Settlement*, *Weather* and *Nightfall*, plus her class's *Haunt*.
 Each scene asks for a background by **role** from `backgrounds/fantasy/country/<element>/` and sets the realistic `realms/<element>-lands`, so the same places serve the sisters, the males and later common and uncommon cards.
 `{mat}` in a recipe is the element's material phrase from `data/art/_settings/materials.json` (plural, so use plural verbs) and `{{MAGIC}}` her magic colour; the cards write in `5_Scenes/character/`.
 
@@ -1041,15 +1036,14 @@ include a light-grey background, neutral light, full-length framing and
 face likeness. The shared pose shells also serve later phases, which retain
 their legacy view and photography defaults.
 
-Existing A-pose cards remain in place. The additive
-`bin\scaffold-alpha-poses.cmd` previews missing counterparts; `--apply`
-creates them without overwriting existing cards and `--check` reports whether
-the planned cards exist. It covers Angel Primes, Drakn Sisters (including
+Existing A-pose cards remain in place. Their relaxed three-quarter (`-3qr`),
+grounded three-quarter (`-3qg`), crouch (`-crouch`) and, where the source is
+not already an A-pose, A-pose (`-a`) counterparts are base-set recipes that
+name their source in `poseSource`; a new pose variant is added to the base
+set, not per hero. They cover Angel Primes, Drakn Sisters (including
 Drakness), Sovereign Females and Sovereign Males. Bound and dragon phase-root
 poses are outside this humanoid Alpha batch. A gesture-bearing Female silk
-outfit is reported for separate review rather than combined with an
-incompatible standard A-pose; a successful `--check` does not resolve that
-exception.
+outfit has no standard pose variants.
 
 For new variants, retain the identity and phase prefix and add a final pose
 suffix without `pose`: `-a`, `-3qr` (relaxed three-quarter), `-3qg` (grounded
@@ -1112,12 +1106,10 @@ cards are not changed. FireRed Prime also prepends a separate engine-specific
 identity lock; see [Prime inputs](../../docs/art/prime-flows.md).
 
 Every hero's A-pose (Alpha 1 Prime, then the Bare and Barefoot images) is the baseline; a library of studio references is derived from it so a specific close-up or
-angle can later be fed in as an image reference instead of re-describing the face with JSON. Generate a hero's whole
-library with one command, then `gen_prompt.py` to produce prompts:
+angle can later be fed in as an image reference instead of re-describing the face with JSON. The studio cards are
+committed per hero or supplied by a base set; generate a hero's prompts with:
 
 ```bash
-python tools/generators/scaffold_studio_library.py --group angel-primes --slug angelica --hero Angelica \
-    --underlayer data/art/heroes/angel-primes/female/angelica/wearing/angelic-pastel-bikini.json
 python tools/generators/gen_prompt.py --group angel-primes --slug angelica
 ```
 

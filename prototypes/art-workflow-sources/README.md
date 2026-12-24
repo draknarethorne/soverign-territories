@@ -337,3 +337,8 @@ All outputs are in `SCRATCH\out_pipeline`:
   source tree directly instead.
 - The standardisation steps are one-time migration logic, not generator
   behaviour. Keep that separation when the logic moves to tooling.
+- The `_kits` and the scaffolders were retired on December 23, 2026. The
+  kit and scaffold checks (`e2e.py`, `v3b_retire.py`, `v3b_decisions.py`,
+  `v3b_scenes.py`, `v3e.py`) predate that: they now find no kits, and
+  `v3b_scenes.py` fails reading `scaffold_angel_library.py`. Check out a
+  commit before the retirement to rerun them.
