@@ -38,6 +38,7 @@
       "status": "active",
       "templates": true,
       "v2": true,
+      "imageSets": ["Sisters/Drakness"],
       "role": "HOME (second copy): Drakness's own workspace beside Drakn Sisters, for working through issues with zz_Shots, zz_Curated and test items without polluting the shared workspace. Kept in sync on purpose; still holds her original hand-made experiments. The other sisters have no workspace of their own; add one only while you need it."
     },
     "Angel Primes": {
@@ -45,15 +46,19 @@
       "status": "active",
       "templates": true,
       "v2": true,
+      "imageSets": ["Angels"],
       "role": "HOME: the clean test bed, twenty angels (ten female, ten male) on a good-to-evil spectrum, each with a bonded pet. Try new things here first (themes, backgrounds, creatures, clothing, weapons, motions) and pull only what works into the Drakn workspaces. It never produces final artwork. Angelica and Angelo are the older pair."
     },
-    "Sovereign Females": {"output": "Sovereign Females", "status": "active", "templates": true, "v2": true, "role": "HOME: the generic Female workflow set for prospect and potential image preparation. Reference jobs remain independently managed."},
+    "Sovereign Females": {"output": "Sovereign Females", "status": "active", "templates": true, "v2": true, "imageSets": ["Angels", "Sisters", "Models"], "role": "HOME: the generic Female workflow set for prospect and potential image preparation. Reference jobs remain independently managed."},
     "Sovereign Males": {"output": "Sovereign Males", "status": "active", "templates": true, "v2": true, "role": "HOME: the generic Male workflow set (activated December 23 on the user's request)."},
     "Sovereign Test": {
       "output": "Sovereign Test",
       "status": "active",
       "templates": true,
       "v2": true,
+      "imageSets": ["Angels", "Sisters", "Models"],
+      "standardSize": [1248, 1664],
+      "imageLibraries": ["sovfem-1209-s1248-20261224-01", "people-1208-l3-20261219-01"],
       "role": "HOME: the sovereign-test set (Sarazin and Nizaras) for base-set testing. Sarazin is the first deployment. Also HOME (second copy) of the base-set Female (sovereign-females), kept permanently so template and naming tests run on the Female set as well as the test heroes. Filename-naming (V2) workflows at the root like every active workspace; \"static\": true would add the standard-node _static mirror."
     },
     "Drakn Sisters": {
@@ -61,6 +66,7 @@
       "status": "active",
       "templates": true,
       "v2": true,
+      "imageSets": ["Sisters"],
       "role": "HOME: the whole image pipeline for all ten sisters, laid out hero first and by pipeline phase (Hero/1_Alpha ... 7_Video, Bench), so each sister's folder reads like the process. Final art is made here; zz_Shots, zz_Curated and zz_Test are mastered here."
     },
     "Drakn Bound": {"output": "Sovereign Territories", "status": "active", "templates": true, "v2": true, "role": "HOME: one workspace for all ten bound heroes, studio and scenes, laid out like Drakn Sisters (activated December 23 on the user's request)."},
@@ -87,6 +93,38 @@
   ],
   "stageTemplates": "ST?_*.json",
   "standardSize": [944, 1104],
+  "workflowImages": {
+    "libraries": ["sovfem-1209-l3-20261219-01", "people-1208-l3-20261219-01"],
+    "sets": {
+      "Angels/Angelica": ["image_7508203306632658676", "image_7513772789697085962", "image_7513773334796667927", "image_7518040169850732609", "shot_20261019152053"],
+      "Angels/Azaline": ["image_7514005920624775149", "image_7514005968487944619", "image_7514006418998039315", "image_7521604701446328783"],
+      "Angels/Camaris": ["image_7514748071614058617", "image_7514748612102792066", "image_7514748691259624124", "image_7514749649557682009"],
+      "Angels/Gavrielle": ["image_7513253567070738013", "image_7513254229434089023", "image_7513254265614116052", "image_7513254401620072363", "image_7513254431494799415"],
+      "Angels/Haniya": ["image_7513256259595769362", "image_7517985018246037765", "image_7517986354253978076", "image_7517986715512507587"],
+      "Angels/Nyxene": ["image_7517989284471351091", "image_7517990669002776942", "image_7517990757471732433", "image_7517990864680903245", "image_7535112941029071581", "image_7535114267423308695"],
+      "Angels/Ravaelle": ["image_7517955521082222829", "image_7517955542497932362", "image_7517955842605616116", "image_7521325108297140596"],
+      "Angels/Remiah": ["image_7508205778272844316", "image_7517963420939133318", "image_7517963466054899757", "image_7517963668802150307", "image_7517963995284090796"],
+      "Angels/Sammara": ["image_7519494305284523818", "image_7519494689325932349", "image_7519495926649974453", "image_7521233791349844072"],
+      "Angels/Sandalyn": ["image_7518700138471026222", "image_7518700242748770612", "image_7518700659022325291", "image_7518700830472964182", "image_7518701655616030111"],
+      "Angels/Seraphine": ["image_7515815724561845817", "image_7515816274915210100", "image_7518032276731917138", "image_7518033745526218110", "image_7521601409606117072"],
+      "Models/catalina_moreno": ["pic_06e8ddb4", "pic_3a72affd", "pic_a0e2f758"],
+      "Models/ekaterina_oponoba": ["image_7522043389089371188", "image_7522043884919737590", "image_7522044063250741578", "image_7522044100519761599"],
+      "Models/lora_cross": ["image_7518040330731770968", "image_7519426856876252495", "image_7519428292413091229", "shot_20261019151940"],
+      "Models/petra_cole": ["image_7513772617730547310", "image_7513773363789784328", "image_7513773530805044436", "image_7518040212685416625", "image_7518040694681306201"],
+      "Models/valbano_brami": ["image_7521752636221495725", "image_7521752878034112882", "image_7521754141127053737"],
+      "Models/victorya_vale": ["image_7527116038309543142", "image_7527116084999179970", "image_7527116409301299902", "image_7527116745178063779"],
+      "Sisters/Draknara": ["image_7500298824845095228", "image_7500642141558692401", "image_7500642296988890059", "image_7518020272008247913"],
+      "Sisters/Draknava": ["image_7500608347555238074", "image_7500635740277012951", "pic_65958c27", "pic_f64382df"],
+      "Sisters/Drakness": ["image_7500525912460001916", "image_7500527121164427158", "image_7500527121164427162", "image_7500527270807855665", "image_7517990235085842292", "pic_a053fd69"],
+      "Sisters/Drakneta": ["image_7502010003903621556", "image_7502010327919146190", "image_7525199356675828804", "shot_20260918101843"],
+      "Sisters/Draknira": ["image_7500653433765869209", "image_7500653663591510013", "image_7500654063861020604", "image_7521328343196017710"],
+      "Sisters/Draknisa": ["image_7517960084330142541", "image_7517960150225023336", "image_7517960701853941078", "image_7517961697143149826"],
+      "Sisters/Drakniss": ["image_7500300502917452237", "image_7500602358276154864", "image_7500603290699273264", "image_7518008170105583329", "image_7518009057739041534"],
+      "Sisters/Drakniya": ["image_7506737147105404640", "image_7506737717401633165", "image_7521326240350749734", "image_7521326394862443551", "image_7521327029419440057"],
+      "Sisters/Draknora": ["image_7500597765309011836", "image_7500598191615563465", "image_7500598303058926058", "image_7500598496923586557"],
+      "Sisters/Draknoxa": ["image_7508203103702313943", "image_7513772960058689521", "image_7518041842018935791", "image_7519428383292841169", "shot_20261019151757"]
+    }
+  },
   "denoise": {"pick": "high", "default": 0.9},
   "inputs": {"SovereignTerritories": "SovereignTerritories_Collage_00001_.png"},
   "photos": {

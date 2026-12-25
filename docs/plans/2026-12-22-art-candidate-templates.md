@@ -149,6 +149,16 @@ Nothing here changes the supported set until the user adopts a candidate.
   candidate. An adopted model becomes a supported engine through its own
   change. Update the [template analysis](../art/template-analysis-findings.md)
   with the measured results.
+  - Working direction (December 25, user; decided only after testing):
+    Qwen 2.1 is expected to become the standard Qwen engine, renamed
+    to plain `Qwen` with a `_V3` suffix. FireRed, Ideogram and SenseNova
+    would serve special cases. The current Qwen 2511 templates stay as
+    the comparison baseline until then, and are retired only if 2511
+    does not prove better than 2.1. Sizing note: 2511 cannot follow
+    the standard size. Its subgraph's `FluxKontextImageScale` has no
+    settings and snaps to about 1 MP Kontext presets: a 1248×1664
+    input comes out at 880×1184. Its encoder also scales its reference
+    image to about 1 MP internally.
 - [ ] **P1 ai+you** NT7 Re-assess image sizes for likeness and each phase.
   Today one standard size, `standardSize` 944x1104 in `workspaces.json`,
   drives everything up to the final upscale:
@@ -375,6 +385,29 @@ Nothing here changes the supported set until the user adopts a candidate.
   - Fixed on the way: since `317ea3a683` (December 20), a rebase whose
     intake carries person markers stopped in the launcher on a relative
     import in `normal_rebase.py`. Run `-01` preserves that failure.
+  - Workflow image sets (December 25, user request): beside the root photo
+    the workflows load, each identity's input folder holds the 4–6 images
+    the user works with. They are recorded in `workflows/workspaces.json`
+    `workflowImages.sets` as size-free image IDs (seeded from the
+    Sovereign Females input folders: 27 identities, 119 IDs), searched in
+    `workflowImages.libraries` (the Sovereign Females Universe, then
+    People). A workspace picks sets with `imageSets`: Sovereign Test and
+    Sovereign Females get Angels, Sisters and Models; Angel Primes Angels;
+    Drakn Sisters Sisters; Drakness only `Sisters/Drakness`. Sovereign
+    Test has its own `standardSize` (1248×1664) and `imageLibraries`, so
+    deploy and `sync-inputs` use that size without `ST_STANDARD_SIZE`.
+    `sync-inputs` copies the sets and lists root files no workflow loads,
+    files a set no longer lists and folders no set covers (Sovereign
+    Females: `3d/`); only `-w WS --apply --prune` removes them, into the
+    workspace backups. Residual: the global `photos` map still names the
+    944×1104 root photos (and the old Drakniss name), so a new workflow
+    deployed to Sovereign Test loads a 944 name until it is repointed or
+    the global size changes.
+  - [ ] **P2 ai** NT7c Rebuild the People Universe at 1248×1664 (user's
+    choice of when). Until then Catalina Moreno, who comes from People,
+    has no 1248×1664 images in Sovereign Test.
+  - [ ] **P2 you** NT7d After testing, make 1248×1664 the global standard
+    size and remove the 944×1104 inputs (preview of removals first).
   - [ ] **P2 you** NT7a Decide whether to keep the head and chest crops.
     They are not used for workflows; Gallery thumbnails use them, so
     they stay until this is decided.
@@ -437,4 +470,24 @@ December 25 (user):
 
 ``````text
 Let's do the two fixes so that we get things cleaned up - so we can remove those small versions and let's also make the screen be more generic and say something else than the size.  I'd also like some help in looking at the photos that we do have deployed to sovereign females that are 944x1104 and to deploy the new sizes in sovereign test.  We can drop the existing ones directly into the sovereign test as that's not what we want anyway.  Can you with those items. 
+``````
+
+``````text
+I guess that's why I am looking to the newer Qwen21 template as the standard Qwen and the others Firered, Ideogram and SenseNova would be for special cases - at least that is my initial observations - so I can keep the existing Qwen ones as a baseline and just compare - but ultimately, I think we'll sunset those in favor of Qwen21 - which I think we'll just call it Qwen and _V3 for the suffix.  Just to keep the name simpler - but that's what will come after testing.  The only reason I'd stick with existing one is that 2511 is better than 21 - but that's not my initial reaction.
+``````
+
+``````text
+Is is possible to also regenerate all the workflows to include the few edits I did for Sovereign Test or will that then cause issues with the images and other things we just did?  Sorry, I should have asked for that first since those few changes matter for some templates I want to test with.
+``````
+
+``````text
+While we're at it - the 4-5 images I am using are the additional workflow candidates I would like to have always deployed in to the respective angels, sisters, models folders as part of the testing I am doing - this was something I wanted to expand on with the selected workflow images as a set and not just a single one.  We do have the main one that get's copied to the root of inputs for simplicity, but I'd also like to add these additional images for each of the identities into the workspaces - including the Models which should deploy into Sovereign Test and Sovereign Females - basically in Sovereign Test it's all the angels, sisters and models along with selected images for the workflows into the root.  In Sovereign Females, it's the same (at this point) and the other Angel Primes, Drakn Sisters, Drakness should get their respective ones.  I'm also thinking that for selected workflow images.  I'm to a point where the new image size is likely going to prevail, so what does it take to get those things recorded into the workspaces .json so that when the code that deploys the Inputs would always do both the main selected workflow and the additional workflow images I am choosing to work with?
+``````
+
+``````text
+Catalina comes from the People universe - not the sovfem
+``````
+
+``````text
+It's still the older one as we haven't re-generated People with the new sizes - that's still necessary to happen at some point.
 ``````

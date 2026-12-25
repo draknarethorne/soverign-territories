@@ -27,6 +27,7 @@ import comfy_workflows as cw  # noqa: E402
 import gen_prompt as gp  # noqa: E402
 import prune_backups  # noqa: E402
 import sync_inputs  # noqa: E402
+import workflow_images  # noqa: E402
 
 SUBPATH = "ComfyUI/user/default/workflows"
 MASTER = {"nodes": [], "id": "master"}
@@ -1153,6 +1154,86 @@ class FirstShotTests(unittest.TestCase):
         self.assertTrue(sync_inputs.is_placeholder("Alice_Qwen_Alpha_2_Bare_00000.png"))
         self.assertTrue(sync_inputs.is_placeholder("Alice_Qwen_Alpha_2_Bare_00001_.png"))
         self.assertFalse(sync_inputs.is_placeholder("SovereignTerritories_Collage_00001_.png"))
+
+
+class WorkflowImageSetTests(unittest.TestCase):
+    """Identity image sets: size-free IDs resolve per workspace size and library; unwanted items are only listed until pruned."""
+
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp(dir=cw.ROOT / "tmp"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        env = mock.patch.dict(os.environ, {}, clear=False)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop(cw.STANDARD_SIZE_ENV, None)
+        os.environ.pop("SOVEREIGN_TERRITORIES_PRODUCTION_ROOT", None)
+        self.universes = self.tmp / "Universes"
+        self.dest = self.tmp / "inputs" / "Test"
+        self.cfg = {
+            "paths": {"productionRoot": str(self.universes), "currentLibrary": "main"},
+            "standardSize": [944, 1104],
+            "workflowImages": {"libraries": ["main", "people"],
+                               "sets": {"Angels/Angelica": ["image_1", "image_2"], "Models/catalina_moreno": ["pic_9"]}},
+            "workspaces": {"Test": {"imageSets": ["Angels", "Models"], "standardSize": [1248, 1664]},
+                           "Plain": {}},
+        }
+
+    def photo(self, library, person, stem, size):
+        path = self.universes / library / person / size / "gallery" / "full" / f"{stem}_{size}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x")
+        return path
+
+    def test_image_id_drops_person_crop_and_size(self):
+        self.assertEqual(workflow_images.image_id("angelica_vale_image_7508203306632658676_head_944x1104.png"),
+                         "image_7508203306632658676")
+        self.assertEqual(workflow_images.image_id("catalina_moreno_pic_06e8ddb4_1248x1664.png"), "pic_06e8ddb4")
+
+    def test_workspace_size_prefers_env_then_workspace_then_global(self):
+        self.assertEqual(cw.workspace_size(self.cfg, "Test"), (1248, 1664))
+        self.assertEqual(cw.workspace_size(self.cfg, "Plain"), (944, 1104))
+        self.assertIs(cw.workspace_cfg(self.cfg, "Plain"), self.cfg)
+        self.assertEqual(cw.workspace_cfg(self.cfg, "Test")["standardSize"], [1248, 1664])
+        os.environ[cw.STANDARD_SIZE_ENV] = "1024x1024"
+        self.assertEqual(cw.workspace_size(self.cfg, "Test"), (1024, 1024))
+
+    def test_plan_copies_at_workspace_size_and_lists_unwanted_items(self):
+        wanted = self.photo("main", "Angels/Angelica", "angelica_vale_image_1", "1248x1664")
+        self.photo("main", "Angels/Angelica", "angelica_vale_image_2", "944x1104")  # wrong size only
+        self.photo("people", "Models/Catalina Moreno", "catalina_moreno_pic_9", "1248x1664")  # second library
+        (self.dest / "Angels" / "Angelica").mkdir(parents=True)
+        (self.dest / "Angels" / "Angelica" / "old_image_7_944x1104.png").write_bytes(b"x")
+        (self.dest / "Angels" / "Nobody").mkdir()
+        (self.dest / "3d").mkdir()
+        (self.dest / "loaded.png").write_bytes(b"x")
+        (self.dest / "stale.png").write_bytes(b"x")
+        p = workflow_images.plan(self.cfg, "Test", self.dest, {"loaded.png"})
+        self.assertEqual(sorted(s.name for s, _ in p["copy"]), ["angelica_vale_image_1_1248x1664.png", "catalina_moreno_pic_9_1248x1664.png"])
+        self.assertIn((wanted, self.dest / "Angels" / "Angelica" / wanted.name), p["copy"])
+        self.assertEqual(p["missing"], [("Angels/Angelica", "image_2")])
+        self.assertEqual([x.name for x in p["unlisted"]], ["old_image_7_944x1104.png"])
+        self.assertEqual(sorted(x.name for x in p["unassigned"]), ["3d", "Nobody"])
+        self.assertEqual([x.name for x in p["unloaded"]], ["stale.png"])
+
+    def test_workspace_without_sets_keeps_its_subfolders(self):
+        dest = self.tmp / "inputs" / "Plain"
+        (dest / "3d").mkdir(parents=True)
+        p = workflow_images.plan(self.cfg, "Plain", dest, set())
+        self.assertEqual(p["unassigned"], [])
+
+    def test_sync_lists_without_prune_and_backs_up_with_prune(self):
+        self.photo("main", "Angels/Angelica", "angelica_vale_image_1", "1248x1664")
+        (self.dest / "3d").mkdir(parents=True)
+        (self.dest / "stale.png").write_bytes(b"x")
+        backup = self.tmp / "backups"
+        with mock.patch.object(cw, "workspace_backup_root", return_value=backup), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(sync_inputs.sync_sets(self.cfg, "Test", self.dest, set(), True, False, "run1"), 2)
+            self.assertTrue((self.dest / "3d").is_dir() and (self.dest / "stale.png").is_file())
+            self.assertTrue((self.dest / "Angels" / "Angelica" / "angelica_vale_image_1_1248x1664.png").is_file())
+            sync_inputs.sync_sets(self.cfg, "Test", self.dest, set(), True, True, "run1")
+        self.assertFalse((self.dest / "3d").exists() or (self.dest / "stale.png").exists())
+        self.assertTrue((backup / "run1" / "inputs" / "3d").is_dir())
+        self.assertTrue((backup / "run1" / "inputs" / "stale.png").is_file())
 
 
 class WorkflowSubsectionTests(unittest.TestCase):

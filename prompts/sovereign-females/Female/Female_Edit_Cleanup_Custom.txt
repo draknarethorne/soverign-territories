@@ -28,7 +28,7 @@ Skin: Slightly increase the tan of visible skin consistently across the face and
 Soften temporary blemishes and tan lines while keeping natural pores and texture.
 
 Hair: Keep the incoming hairstyle, hair length, texture and color.
-Add fine black eyeliner along the upper lids with a subtle wing.
+Add light line of fine black eyeliner along the upper lids with a subtle wing.
 
 ----------------------------------------------------------------
 negative prompt:

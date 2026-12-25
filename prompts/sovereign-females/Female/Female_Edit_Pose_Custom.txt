@@ -29,7 +29,7 @@ Skin: natural skin tone exactly as in the reference image, evenly toned and tann
 Bust: very enlarged voluptuous breasts, heavy natural volume, hard nipples, aroused, deep cleavage, soft curve, prominent silhouette, full and heavy profile, detailed anatomy.
 Body: lithe, slender, well-proportioned build; slim waist; petite, shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, slender legs with slim, tapering thighs
 
-Hair: Keep the incoming haircut and texture; change the hair to have warm highlights.
+Hair: Keep the incoming haircut, style and texture; add very subtle warm highlights to the hair around the face.
 
 ----------------------------------------------------------------
 negative prompt:

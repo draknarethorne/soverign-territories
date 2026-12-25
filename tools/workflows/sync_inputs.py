@@ -1,23 +1,30 @@
 #!/usr/bin/env python3
-"""Give each ComfyUI workspace its own input folder holding exactly the images its workflows load (preview unless --apply).
+"""Give each ComfyUI workspace its own input folder holding the images its workflows load and its identities' workflow image sets (preview unless --apply).
 
 Inputs are transient copies: the sources stay where they live (Sisters originals, Masters, rendered outputs). For each workspace this
   1. lists every image its workflows load (LoadImage or V2 loader nodes, including inside subgraphs and the _static mirror),
   2. finds each one by name in the source folders, in this order: Sisters (originals; the old name Models is still read), Masters, the old shared input folder, outputs,
-  3. copies what is missing into <inputsRoot>/<Workspace>/ (created on --apply) and lists anything it cannot find.
-Nothing is moved or deleted, so the shared folder stays as a fallback until you retire it.
+     then the workspace's own image libraries at its own standard size,
+  3. copies what is missing into <inputsRoot>/<Workspace>/ (created on --apply) and lists anything it cannot find,
+  4. copies each identity's workflow image set (workspaces.json "workflowImages", selected per workspace by "imageSets") into
+     <inputsRoot>/<Workspace>/<Category>/<Identity>/.
+It lists what is not wanted: root files no workflow loads, files an identity's set no longer lists, and folders no set covers.
+Those are removed only with --apply --prune, moved into the workspace's .sovereign/workflow-backups/<run>/inputs (kept 7 days).
 
   python tools/workflows/sync_inputs.py                  # preview, every workspace
   python tools/workflows/sync_inputs.py -w Drakness      # one workspace
-  python tools/workflows/sync_inputs.py --apply
+  python tools/workflows/sync_inputs.py --apply          # copy
+  python tools/workflows/sync_inputs.py --apply --prune  # copy, then remove what the preview listed
 """
 import argparse
+import datetime
 import pathlib
 import shutil
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import comfy_workflows as cw  # noqa: E402
+import workflow_images  # noqa: E402
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 
@@ -56,15 +63,47 @@ def source_index(cfg):
     return index
 
 
+def sync_sets(cfg, ws, dest, need, apply, prune, stamp):
+    """Copy the workspace's identity image sets and list (or, with prune, back up and remove) what is not wanted."""
+    p = workflow_images.plan(cfg, ws, dest, need)
+    if workflow_images.scopes(cfg, ws):
+        w, h = cw.workspace_size(cfg, ws)
+        print(f"    image sets at {w}x{h}: {p['present']} present, {len(p['copy'])} to copy, {len(p['missing'])} without a {w}x{h} version")
+        for key, i in p["missing"]:
+            print(f"    NO {w}x{h}  {key}: {i}")
+    if apply:
+        for src, target in p["copy"]:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, target)
+    removals = [(what, path) for what in ("unloaded", "unlisted", "unassigned") for path in p[what]]
+    labels = {"unloaded": "no workflow loads it", "unlisted": "not in the identity's set", "unassigned": "no image set covers this folder"}
+    for what, path in removals:
+        print(f"    {'remove' if apply and prune else 'would remove (--prune)'}  {path.relative_to(dest).as_posix()}{'/' if path.is_dir() else ''}  ({labels[what]})")
+    if apply and prune and removals:
+        backup = cw.workspace_backup_root(cfg, ws)
+        if not (backup / stamp).exists():
+            cw.start_backup_run(backup, stamp)
+        for _, path in removals:
+            target = backup / stamp / "inputs" / path.relative_to(dest)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(path), str(target))
+        print(f"    moved {len(removals)} item(s) to {backup / stamp / 'inputs'}")
+    return len(removals)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-w", "--workspace", action="append", help="a workspace (repeatable; default: every installed one)")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--prune", action="store_true", help="with --apply: remove what the preview lists as not wanted (backed up first)")
     args = ap.parse_args()
+    if args.prune and not (args.apply and args.workspace):
+        sys.exit("--prune needs --apply and -w WORKSPACE; run without both first to see what would be removed")
     cfg = cw.load_cfg()
     inputs_root = cw.comfy_input_root(cfg)
     index = source_index(cfg)
-    total_missing = {}
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    total_missing, listed = {}, 0
     for ws in args.workspace or list(cfg["workspaces"]):
         if not cw.install_exists(cfg, ws, None):
             continue
@@ -77,10 +116,14 @@ def main():
             except ValueError:
                 continue
         dest = inputs_root / ws
-        have = {p.name for p in dest.iterdir()} if dest.is_dir() else set()
-        todo = sorted(n for n in need if n not in have and n in index)
-        placeholders = sorted(n for n in need if n not in have and n not in index and is_placeholder(n))
-        missing = sorted(n for n in need if n not in have and n not in index and n not in placeholders)
+        have = {n for n in need if (dest / n).is_file()}
+        base = {n: pathlib.PurePosixPath(n).name for n in need}  # loaders may name a subfolder path (Sisters/Drakness/x.png)
+        own = workflow_images.library_index(cfg, ws) if any(base[n] not in index for n in need - have) else {}
+        sources = {**own, **index}
+        found = {n: sources[base[n]] for n in need if base[n] in sources}
+        todo = sorted(n for n in need if n not in have and n in found)
+        placeholders = sorted(n for n in need if n not in have and n not in found and is_placeholder(n))
+        missing = sorted(n for n in need if n not in have and n not in found and n not in placeholders)
         print(f"{ws}: loads {len(need)} image(s); {len(need & have)} already in its folder, {len(todo)} to copy, {len(missing)} not found, {len(placeholders)} placeholder name(s) (not chosen yet)")
         for n in missing:
             print(f"    NOT FOUND  {n}")
@@ -88,8 +131,11 @@ def main():
         if args.apply and todo:
             dest.mkdir(parents=True, exist_ok=True)
             for n in todo:
-                shutil.copy2(index[n], dest / n)
-    print("copied" if args.apply else "preview only; use --apply")
+                (dest / n).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(found[n], dest / n)
+        listed += sync_sets(cfg, ws, dest, need, args.apply, args.prune, stamp)
+    print(("copied" if args.apply else "preview only; use --apply")
+          + (f"; {listed} item(s) not wanted" + ("" if args.prune else " (kept; --apply --prune removes them)") if listed else ""))
 
 
 if __name__ == "__main__":

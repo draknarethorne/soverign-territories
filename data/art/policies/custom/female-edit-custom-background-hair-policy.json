@@ -5,6 +5,6 @@
   "target": "hair_policy",
   "mode": "replace",
   "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
-  "description": "Keep the incoming haircut and texture; change the hair to have warm highlights.",
+  "description": "Keep the incoming haircut, style and texture; add very subtle warm highlights to the hair around the face.",
   "negatives": ["unnatural hair color"]
 }

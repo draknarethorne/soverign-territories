@@ -7,7 +7,7 @@ prompt:
 
 Keep the original face, facial expression, glance, smile and makeup.
 
-Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects.
+Pose: Keep the same overall pose, body position and angle of the incoming image; adapt any visible hands as needed to remove held objects while keeping hands visible when already present in image.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
@@ -20,7 +20,7 @@ Edit the incoming image: Remove logos, icons and overlays. Remove props and acce
 Result:
 Hands free of held items; the person is free of purses, accessories and jewelry.
 
-Wearing: Adapt the original outfit into a solid color two-piece string bikini. Preserve the incoming outfit's fabric or material as well. Use the incoming outfit visible colors, texture and trim as if tailoring from the original garment.
+Wearing: Adapt the original outfit into a solid color two-piece string bikini with matching open toed high heels shoes with simple straps. Preserve the incoming outfit's fabric or material as well. Use the incoming outfit visible colors, texture and trim as if tailoring from the original garment.
 
 Critical details - these must be clearly visible:
 Hair: medium bronze-brown hair, rich and warm, fine, sun-kissed warm caramel babylights woven softly through the mid-lengths and ends for a natural lived-in shimmer.

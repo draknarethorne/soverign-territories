@@ -124,14 +124,60 @@
       "type": "object",
       "minProperties": 1,
       "additionalProperties": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "standardSize": {
+            "$ref": "#/definitions/size",
+            "description": "This workspace's standard image size (overrides the top-level standardSize; ST_STANDARD_SIZE overrides both)."
+          },
+          "imageLibraries": {
+            "$ref": "#/definitions/libraryNames",
+            "description": "Libraries (Universes) this workspace's image sets and root photos come from, searched in order; default workflowImages.libraries."
+          },
+          "imageSets": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^[^/]+(/[^/]+)?$"},
+            "description": "Image sets this workspace receives: a category (\"Angels\") or one identity (\"Sisters/Drakness\")."
+          }
+        }
       }
+    },
+    "workflowImages": {
+      "type": "object",
+      "description": "Per-identity workflow image sets copied into <inputs>/<Workspace>/<Category>/<Identity>/ by sync-inputs.",
+      "properties": {
+        "libraries": {"$ref": "#/definitions/libraryNames"},
+        "sets": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[^/]+/[^/]+$"},
+          "additionalProperties": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true,
+            "description": "Size-free image IDs, e.g. image_7508203306632658676 or pic_06e8ddb4."
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "homes": {
       "type": "array",
       "items": {
         "type": "object"
       }
+    }
+  },
+  "definitions": {
+    "size": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 64},
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "libraryNames": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[^_.\\\\/:][^\\\\/:]*$"},
+      "minItems": 1
     }
   },
   "additionalProperties": true

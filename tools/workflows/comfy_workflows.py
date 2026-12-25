@@ -116,6 +116,19 @@ def load_cfg():
     return validate_config(cfg)
 
 
+def workspace_size(cfg, ws):
+    """A workspace's standard size: ST_STANDARD_SIZE when set, else the workspace's own standardSize, else the configured one."""
+    override = standard_size_override()
+    own = cfg.get("workspaces", {}).get(ws, {}).get("standardSize")
+    return tuple(override or own or cfg.get("standardSize") or (944, 1104))
+
+
+def workspace_cfg(cfg, ws):
+    """cfg as seen by one workspace: its own standardSize (a trial size such as Sovereign Test on 1248x1664) replaces the global one."""
+    size = list(workspace_size(cfg, ws))
+    return cfg if size == list(cfg.get("standardSize") or (944, 1104)) else {**cfg, "standardSize": size}
+
+
 CONFIG_ROOT_OVERRIDES = (
     "SOVEREIGN_TERRITORIES_PRODUCTION_ROOT",
     "SOVEREIGN_TERRITORIES_SANDBOX_WORKING_ROOT",
@@ -2094,6 +2107,7 @@ def cmd_deploy(args):
         if not ready_or_skip(cfg, ws, args.root):
             continue
         dest = install_dir(cfg, ws, args.root)
+        sized = workspace_cfg(cfg, ws)
         local_backup = workspace_backup_root(cfg, ws, args.root)
         local_run_started = False
         backed_up = set()
@@ -2215,12 +2229,14 @@ def cmd_deploy(args):
                 print(f"  new      {ws}/{name}")
                 if not args.dry_run:
                     wf = as_format(read_wf(p), v2, h)[0]
+                    align_size(wf, sized)
                     write_wf(dest / workspace_subdir(ws, name) / name, wf)
                 tally["new"] += 1
                 continue
             current = read_wf(inst[name])
             if getattr(args, "rebuild", False):
                 wf = keep_input(as_format(read_wf(p), v2, h)[0], current)
+                align_size(wf, sized)
                 if wf == current:
                     tally["aligned"] += 1
                     continue
@@ -2242,7 +2258,7 @@ def cmd_deploy(args):
             state = classify(p, inst[name])
             if state == "aligned" and not replace:
                 probe = read_wf(inst[name])
-                stale_size = align_size(probe, cfg)
+                stale_size = align_size(probe, sized)
                 stale_seed = randomize_seed(probe)
                 stale_denoise = carry_denoise(probe, read_wf(p))
                 stale_queue = bool(v2) and v2_workflows.ensure_queue(probe)
@@ -2268,9 +2284,11 @@ def cmd_deploy(args):
             if not args.dry_run:
                 backup_before_change(inst[name])
                 if replace:
-                    write_wf(inst[name], as_format(read_wf(p), v2, h)[0])
+                    wf = as_format(read_wf(p), v2, h)[0]
+                    align_size(wf, sized)
+                    write_wf(inst[name], wf)
                 else:
-                    write_wf(inst[name], refresh_values(read_wf(inst[name]), read_wf(p), cfg, h))
+                    write_wf(inst[name], refresh_values(read_wf(inst[name]), read_wf(p), sized, h))
             tally["updated"] += 1
         if not args.templates and (static or (dest / STATIC_DIR).is_dir()):
             final = (set(inst) | set(root_paths)) - {p.name for p, _ in removals}

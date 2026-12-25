@@ -5,6 +5,6 @@
   "target": "body",
   "mode": "replace",
   "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
-  "description": "Use a softly athletic silhouette with gently defined shoulders and a balanced waist.",
+  "description": "Use a softly athletic silhouette with gently defined shoulders and a balanced waist, long and slender limbs, model figure.",
   "negatives": ["exaggerated musculature"]
 }
