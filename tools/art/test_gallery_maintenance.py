@@ -301,9 +301,13 @@ class MaintenanceTests(unittest.TestCase):
             marker.write_text(json.dumps({"standardSize": [1248, 1664]}), encoding="utf-8")
             derivatives._SIZE_MARKERS.clear()
             changes, messages = derivatives.maintain(self.photo, self.box, 120, apply=True)
-            # the head-crop minimum scales with the size, so this small source keeps only full and chest
+            # a 375px head crop needs 4.4x at 1664 high: kept only with real detail, and this flat photo has none
             self.assertEqual(len(changes), 2)
-            self.assertTrue(all(row.startswith("INFO:") and "head crop" in row for row in messages), messages)
+            self.assertTrue(messages and all(row.startswith("INFO:") and "would be enlarged" in row for row in messages), messages)
+            textured = self.gallery / "textured_image_456.jpg"
+            Image.effect_noise((400, 600), 80).convert("RGB").save(textured, quality=95)
+            changes, messages = derivatives.maintain(textured, self.box, 120, apply=True)
+            self.assertEqual((len(changes), messages), (3, []))
             self.assertTrue(all(pathlib.Path(path).relative_to(self.folder).parts[0] == "1248x1664" for path in changes))
             target, _record = derivatives.verified(self.photo, "padded", self.box)
             with Image.open(target) as image:

@@ -247,6 +247,40 @@ def is_fresh(src, dest, size):
 
 FACE_SPAN = 2.5  # the crop is this many face heights tall: head, hair and shoulders
 MIN_FACE_PX = 60  # a smaller face (in the original's pixels) would only be blown up into a blur
+# A head crop needs 30% of the standard height in source pixels. Above 944x1104 that bar would drop heads that were
+# fine there, so a crop between the 944x1104 bar and 30% of the larger height is kept only when it has enough real detail
+# to survive the extra enlargement (motion blur and heavy JPEG blocking do not).
+MAX_HEAD_CROP_FLOOR_PX = 1104 * 0.3
+HEAD_DETAIL_HEIGHT = 552  # crops are compared at this height so the measure does not depend on the standard size
+MIN_ENLARGED_HEAD_DETAIL = 30.0  # Laplacian variance; Duvals trial: blurred/blocky heads 6-17, usable ones 44+
+
+
+def min_head_crop_px(size):
+    return min(size[1] * 0.3, MAX_HEAD_CROP_FLOOR_PX)
+
+
+def head_detail(image):
+    """Edge detail of a crop: the Laplacian variance of its grey version at HEAD_DETAIL_HEIGHT."""
+    import numpy as np
+    from PIL import Image
+    width = max(3, round(image.width * HEAD_DETAIL_HEIGHT / image.height))
+    grey = np.asarray(image.convert("L").resize((width, HEAD_DETAIL_HEIGHT), Image.LANCZOS), dtype=np.float64)
+    lap = 4 * grey[1:-1, 1:-1] - grey[:-2, 1:-1] - grey[2:, 1:-1] - grey[1:-1, :-2] - grey[1:-1, 2:]
+    return float(lap.var())
+
+
+def head_crop_problem(image, crop, size):
+    """Why the head crop (left, top, right, bottom) of image is unusable at size, or None when it is usable."""
+    height = crop[3] - crop[1]
+    minimum = min_head_crop_px(size)
+    if height < minimum:
+        return f"head crop is {height}px high, below the {minimum:.1f}px minimum"
+    if height < size[1] * 0.3:
+        detail = head_detail(image.crop(crop))
+        if detail < MIN_ENLARGED_HEAD_DETAIL:
+            return (f"head crop is {height}px high and would be enlarged {size[1] / height:.1f}x, but its detail "
+                    f"{detail:.1f} is below the {MIN_ENLARGED_HEAD_DETAIL:g} needed for that")
+    return None
 
 
 def headshot_box(img_size, box, size):
@@ -277,7 +311,7 @@ def headshot(src, dest, size, box, *, cleanup=True):
         box = [(box[0] * W - x0) / (x1 - x0), (box[1] * H - y0) / (y1 - y0), box[2] * W / (x1 - x0), box[3] * H / (y1 - y0)]
         im = im.crop((x0, y0, x1, y1))
     crop = headshot_box(im.size, box, size)
-    if crop[3] - crop[1] < size[1] * 0.3:
+    if head_crop_problem(im, crop, size):
         return False
     if dest is None:
         return True  # a check only

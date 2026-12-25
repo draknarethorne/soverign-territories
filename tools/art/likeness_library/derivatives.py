@@ -336,14 +336,10 @@ def expected_unavailability(source, framing, box, px, faces, *, review_policy=Tr
                        box[2] * width / (x1 - x0), box[3] * height / (y1 - y0)]
                 image = image.crop((x0, y0, x1, y1))
         crop = originals.headshot_box(image.size, box, SIZE)
+        problem = originals.head_crop_problem(image, crop, SIZE)
     except (OSError, ValueError, ZeroDivisionError):
         return None
-    crop_height = crop[3] - crop[1]
-    minimum = SIZE[1] * 0.3
-    if crop_height < minimum:
-        return (f"head crop is {crop_height}px high, below the {minimum:.1f}px minimum; "
-                "head framing intentionally unavailable")
-    return None
+    return f"{problem}; head framing intentionally unavailable" if problem else None
 
 
 def _has_owned_framing(source, framing, data):

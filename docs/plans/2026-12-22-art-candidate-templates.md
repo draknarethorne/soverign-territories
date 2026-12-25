@@ -311,9 +311,32 @@ Nothing here changes the supported set until the user adopts a candidate.
     or identity folder. `bin\likeness-perf.cmd run --standard-size WxH`
     sets the override for every step. Workflow generation, templates and
     `filename_node` are not changed yet.
-  - Side effect to decide on: the head-crop minimum is 30% of the
-    standard height, so a larger size yields fewer head crops from
-    small sources.
+  - Side effect, resolved: the head-crop minimum was 30% of the
+    standard height, so 1248×1664 dropped 18 of the Duvals' 130 heads
+    (source crops of 375–497 px, which 944×1104 enlarged 2.2–2.9× and
+    1664 would enlarge 3.4–4.4×). The user wants head crops kept at the
+    larger size when they are usable. `originals.head_crop_problem` now
+    decides it: a crop below the 944×1104 bar of 331.2 source pixels is
+    still refused. A crop between that bar and 30% of the larger
+    height is kept only when its detail (Laplacian variance at 552 px
+    high, `originals.head_detail`) is at least 30; otherwise the reason
+    names the enlargement and detail. Every size up to 944×1104 behaves
+    as before. Measured read-only on the Duvals trial's originals: of the
+    18 dropped heads, 11 pass (detail 56–658) and 7 stay refused
+    (7.3–27.5: motion blur or JPEG blocking at 3.4–4.4×). A 1:1 visual
+    check of the 27.5 and 56 cases agreed. A fresh Duvals run with the
+    gate has not been made.
+  - Overnight run (December 24, user request):
+    `sovfem-1209-s1248-20261224-01` builds the Sovereign Females at
+    1248×1664 for the user to compare. Its preview started with the
+    capped-minimum code; apply, receipt check and Gallery check start
+    new processes after the detail gate, which decides head crops when
+    they are written and checked. Compare
+    across all workflows (including the older Qwen ones) against
+    `sovfem-1209-l3-20261219-01`. It uses 3 workers, because a 4-worker
+    start stopped on the memory guard (8.0 GiB free) before creating
+    anything. Console log:
+    `tmp\likeness-perf\overnight\sovfem-1209-s1248-20261224-01.console.log`.
   - Trial: `duvals-1205-s1248-20261224-02` at 1248×1664 with 3 workers
     (memory), so its timing is not comparable with the 4-worker
     944×1104 baseline `duvals-1205-l3-20261219-01`. All six steps passed
@@ -377,4 +400,12 @@ I am fine if we need to go back to the likeness and rebuild of a universe with p
 
 ``````text
 Let's go ahead with making changes to the engine to generate the other sizes and we can run a small universe like duvals or most wanted for some tests.  I am also considering if we should remove the head and chest crops as I am not using them a not sure if those actually work the best or not.  If we use some for thumbnails and such we can keep for now since space isn't a huge issues until we can decide.  It would also be nice if likeness could also determine if the image that's scaled or cropped or padded is a good candidate for using and not just the likeness score - I know that's more complicated, but probably needs to be considered if we go down this path of the engine changes.
+``````
+
+``````text
+If I do keep this size and want to keep head crops we need a solution that does still produce the cropped versions - as long as they are actually usable
+``````
+
+``````text
+also - we might as well run the sovereign females overnight so that one is in place for tomorrow morning when I get up and I can test how those images work on a variety of workflows with all the workflows - even the older qwen so I can judge a compare
 ``````
