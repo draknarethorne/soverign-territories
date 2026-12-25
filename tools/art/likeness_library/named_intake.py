@@ -112,7 +112,7 @@ def new_named_formation(root, catalog, bindings, active, inventory, photos, poli
                     raise ValueError(f"{name}: existing folder lacks identity evidence; resolve its ownership")
                 if entry.name in ("gallery", "review") and not any(entry.iterdir()):
                     continue
-                if entry.name == "944x1104" and _empty_derivative_tree(entry):
+                if re.fullmatch(r"\d+x\d+", entry.name) and _empty_derivative_tree(entry):
                     continue
                 raise ValueError(f"{name}: existing folder lacks identity evidence; resolve its ownership")
         identities, originals, measurements = set(), set(), set()

@@ -86,8 +86,34 @@ CAPTURED_NAME = re.compile(r"_\d{5}")
 
 # ---------- configuration ----------
 
+DEFAULT_STANDARD_SIZE = (944, 1104)
+STANDARD_SIZE_ENV = "ST_STANDARD_SIZE"
+STANDARD_SIZE_MARKER = ".standard-size.json"
+
+
+def parse_standard_size(text):
+    """'WxH' -> (W, H); both sides positive multiples of 16 (latent-friendly for the image models)."""
+    match = re.fullmatch(r"\s*(\d+)\s*[xX]\s*(\d+)\s*", str(text))
+    if not match:
+        raise ValueError(f"standard size must look like 1248x1664, not {text!r}")
+    size = int(match.group(1)), int(match.group(2))
+    if any(side <= 0 or side % 16 for side in size):
+        raise ValueError(f"standard size sides must be positive multiples of 16: {text!r}")
+    return size
+
+
+def standard_size_override():
+    """The ST_STANDARD_SIZE trial size, or None when the configured standardSize applies."""
+    text = os.environ.get(STANDARD_SIZE_ENV, "").strip()
+    return parse_standard_size(text) if text else None
+
+
 def load_cfg():
-    return validate_config(json.loads(CFG_PATH.read_text(encoding="utf-8")))
+    cfg = json.loads(CFG_PATH.read_text(encoding="utf-8"))
+    override = standard_size_override()
+    if override:
+        cfg["standardSize"] = list(override)
+    return validate_config(cfg)
 
 
 CONFIG_ROOT_OVERRIDES = (

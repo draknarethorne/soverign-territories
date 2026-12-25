@@ -85,9 +85,10 @@ echo                                    band, orange/red and A15 change counts; 
 echo    intake-preflight.cmd --source DIR [--source DIR ...] [--json TMP-FILE]
 echo                                    read-only, seconds: same bytes/ID under different people (exit 1, the rebase would stop) and images preparation
 echo                                    refuses (the rebase holds them in place); run before universe-sandbox --mode empty on a staged intake
-echo    likeness-perf.cmd run --name ID --source DIR [--workers 4] [--centering-reference females-v1] [--apply]
+echo    likeness-perf.cmd run --name ID --source DIR [--workers 4] [--centering-reference females-v1] [--standard-size WxH] [--apply]
 echo                                    comparable timing run in a NEW Universe: empty staging, LEAN preview/apply, receipt and Gallery checks; preview by
-echo                                    default; pinned workers stop if memory is short; logs copied without overwrite into runs\console-perf
+echo                                    default; pinned workers stop if memory is short; logs copied without overwrite into runs\console-perf;
+echo                                    --standard-size (e.g. 1248x1664) makes a trial-size Universe (root .standard-size.json) via ST_STANDARD_SIZE
 echo    likeness-perf.cmd steps ID [ID ...]  ^|  likeness-perf.cmd compare BASE_ID NEW_ID
 echo                                    read-only: apply staging/viewer step times; library placement/bytes, report images and retained sets (exit 1 if different)
 echo    universe-retire.cmd --name ID [--name ID ...] [--apply ^| --check]

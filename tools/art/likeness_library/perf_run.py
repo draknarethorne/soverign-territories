@@ -127,10 +127,14 @@ def preserve_logs(logs, destination):
             raise OSError(f"preserved log hash mismatch: {target}")
 
 
-def execute(name, steps, root, record):
+def execute(name, steps, root, record, *, standard_size=None):
     logs = LOG_ROOT / name
     logs.mkdir(parents=True)
     env = dict(os.environ)
+    if standard_size:
+        env[cw.STANDARD_SIZE_ENV] = f"{standard_size[0]}x{standard_size[1]}"
+    else:
+        env.pop(cw.STANDARD_SIZE_ENV, None)
     venv = ROOT / ".venv-processing" / "Scripts"
     if venv.is_dir():
         env["PATH"] = f"{venv}{os.pathsep}{env.get('PATH', '')}"
@@ -223,7 +227,10 @@ def _cmd_run(args):
     steps = plan(args.name, source, root, centering=args.centering_reference, workers=args.workers,
                  profile_apply=args.profile_apply)
     problems, free, required = preconditions(args.name, source, root, args.workers)
+    size = args.standard_size
     print(f"Universe {root}; intake {source}; {args.workers} workers need {required:g} GiB, {_gib(free)} GiB free")
+    print("standard size: " + (f"{size[0]}x{size[1]} ({cw.STANDARD_SIZE_ENV} for every step)" if size
+                               else "configured default"))
     for label, argv in steps:
         print(f"  {label}: {subprocess.list2cmdline(argv)}")
     for problem in problems:
@@ -237,9 +244,10 @@ def _cmd_run(args):
         "kind": "likeness-perf-run", "name": args.name, "source": str(source), "root": str(root),
         "workers": args.workers, "requiredGiB": required, "freeGiBAtStart": free,
         "centeringReference": args.centering_reference, "profileApply": args.profile_apply,
+        "standardSize": list(size) if size else None,
         "started": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), **provenance(),
     }
-    return 1 if execute(args.name, steps, root, record) else 0
+    return 1 if execute(args.name, steps, root, record, standard_size=size) else 0
 
 
 def _cmd_steps(args):
@@ -279,6 +287,8 @@ def main(argv=None):
     run.add_argument("--centering-reference", default="females-v1")
     run.add_argument("--workers", type=int, default=4, help="pinned preparation workers (default 4)")
     run.add_argument("--profile-apply", action="store_true", help="run apply under cProfile (slower; not for timing)")
+    run.add_argument("--standard-size", type=cw.parse_standard_size, metavar="WxH",
+                     help="trial derivative size, e.g. 1248x1664 (default: workspaces.json standardSize)")
     run.add_argument("--apply", action="store_true")
     steps = commands.add_parser("steps", help="read-only staging/viewer step times from apply receipts")
     steps.add_argument("names", nargs="+")

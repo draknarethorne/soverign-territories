@@ -2192,6 +2192,9 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
     parameters["sourceFolder"] = args.source_folder
     parameters["sourceVarious"] = args.source_various
     parameters["disposableNoBackup"] = args.disposable_no_backup
+    standard_size = tuple(cfg.get("standardSize") or cw.DEFAULT_STANDARD_SIZE)
+    if standard_size != cw.DEFAULT_STANDARD_SIZE:
+        parameters["standardSize"] = list(standard_size)
     if args.source_various:
         folder, images, marker_files, skipped = source_various_plan(args.source_various, out_root, cfg)
     elif args.source_folder:
@@ -2215,6 +2218,9 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
     by_folder = collections.Counter(row["destination"].rsplit("/", 1)[0] for row in planned)
     print(f"empty universe Sandbox preview: {out_root}")
     print("  layout: Various/gallery, reports root with universe manifest; no catalogue, cache, preparation or history")
+    if "standardSize" in parameters:
+        print(f"  standard size: {standard_size[0]}x{standard_size[1]} (root {cw.STANDARD_SIZE_MARKER}; "
+              f"every later step needs {cw.STANDARD_SIZE_ENV} set to match)")
     if args.disposable_no_backup:
         print("  reset-only: no retained source copy; external inputs are not changed")
     if folder is not None:
@@ -2241,6 +2247,9 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
     try:
         (staging / "Various" / "gallery").mkdir(parents=True)
         (staging / universe_relative).mkdir(parents=True)
+        if "standardSize" in parameters:
+            (staging / cw.STANDARD_SIZE_MARKER).write_text(
+                json.dumps({"standardSize": list(standard_size)}) + "\n", encoding="utf-8")
         if planned:
             print(f"copying {len(planned)} originals (SHA-256 verified) ...", flush=True)
         for row in planned:

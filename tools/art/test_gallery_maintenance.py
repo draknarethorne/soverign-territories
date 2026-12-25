@@ -291,6 +291,36 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(len(changes), 2)
         self.assertEqual(messages, [])
 
+    def test_derivative_size_must_match_the_library_marker(self):
+        marker = self.root / upkeep.cw.STANDARD_SIZE_MARKER
+        self.addCleanup(derivatives._SIZE_MARKERS.clear)
+        derivatives._SIZE_MARKERS.clear()
+        with mock.patch.object(derivatives, "SIZE", (1248, 1664)):
+            with self.assertRaises(derivatives.SizeMismatch):
+                derivatives.maintain(self.photo, self.box, 120, apply=True)
+            marker.write_text(json.dumps({"standardSize": [1248, 1664]}), encoding="utf-8")
+            derivatives._SIZE_MARKERS.clear()
+            changes, messages = derivatives.maintain(self.photo, self.box, 120, apply=True)
+            # the head-crop minimum scales with the size, so this small source keeps only full and chest
+            self.assertEqual(len(changes), 2)
+            self.assertTrue(all(row.startswith("INFO:") and "head crop" in row for row in messages), messages)
+            self.assertTrue(all(pathlib.Path(path).relative_to(self.folder).parts[0] == "1248x1664" for path in changes))
+            target, _record = derivatives.verified(self.photo, "padded", self.box)
+            with Image.open(target) as image:
+                self.assertEqual(image.size, (1248, 1664))
+        with self.assertRaises(derivatives.SizeMismatch):
+            derivatives.maintain(self.photo, self.box, 120, apply=True)
+        self.assertFalse((self.folder / "944x1104").exists())
+
+    def test_any_standard_size_folder_is_a_derivative_root_not_a_seed(self):
+        from likeness_library import seeded_folders
+        self.assertEqual(upkeep.cw.parse_standard_size("1248x1664"), (1248, 1664))
+        with self.assertRaises(ValueError):
+            upkeep.cw.parse_standard_size("1248x1644")
+        for name in ("944x1104", "1248x1664"):
+            self.assertFalse(seeded_folders.is_seed_name(name), name)
+        self.assertTrue(seeded_folders.is_seed_name("Mauve Duval"))
+
     def test_derivative_pixels_preserve_exif_orientation(self):
         source = self.gallery / "oriented.jpg"
         image = Image.new("RGB", (600, 400), "red")

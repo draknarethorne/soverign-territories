@@ -6,18 +6,20 @@ way in. Artists are a separate domain and are never matched by name here.
 """
 import hashlib
 import pathlib
+import re
 
 from .engine import unassigned_home
 
 PERSON_ROOTS = ("Angels", "Sisters", "Models", "Prospects", "Potentials")
 BUCKETS = ("gallery", "review")
-RESERVED = {"gallery", "review", "duplicates", "various", "944x1104"}
+RESERVED = {"gallery", "review", "duplicates", "various"}
+DERIVATIVE_ROOT = re.compile(r"\d+x\d+")
 
 
 def is_seed_name(name):
     lowered = name.casefold()
     return not (
-        lowered in RESERVED or name.startswith(("_", "."))
+        lowered in RESERVED or DERIVATIVE_ROOT.fullmatch(lowered) or name.startswith(("_", "."))
         or lowered.startswith(("gallery_", "headshot_")) or "/" in name or "\\" in name
     )
 

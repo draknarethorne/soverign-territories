@@ -16,7 +16,7 @@ import originals
 from . import retained_preparation, verification_reads
 from likeness_library.thumbnails import crop_thumbnail
 
-SIZE = (944, 1104)
+SIZE = originals.cw.standard_size_override() or originals.cw.DEFAULT_STANDARD_SIZE
 RECIPE = "standard-padded-head-chest-v1"
 MANIFEST = ".photo-derivatives.json"
 KINDS = {"padded": "full", "head": "head", "chest": "chest"}
@@ -351,12 +351,42 @@ def _has_owned_framing(source, framing, data):
     return (relative.as_posix() in data["entries"] or (pathlib.Path(source).parent.parent / relative).exists())
 
 
+class SizeMismatch(RuntimeError):
+    """A run's derivative size differs from its library's; stops the run rather than becoming a per-photo diagnostic."""
+
+
+_SIZE_MARKERS = {}
+
+
+def library_size(path):
+    """The standard size a library declares in its root marker (nearest ancestor), or the default without one."""
+    for folder in pathlib.Path(path).resolve().parents:
+        if folder not in _SIZE_MARKERS:
+            marker = folder / originals.cw.STANDARD_SIZE_MARKER
+            _SIZE_MARKERS[folder] = (
+                tuple(json.loads(marker.read_text(encoding="utf-8"))["standardSize"]) if marker.is_file() else None)
+        if _SIZE_MARKERS[folder]:
+            return _SIZE_MARKERS[folder]
+    return originals.cw.DEFAULT_STANDARD_SIZE
+
+
+def require_library_size(source):
+    """Refuse to write derivatives whose size differs from the one the library declares (no mixed sizes in one library)."""
+    declared = library_size(source)
+    if tuple(declared) != tuple(SIZE):
+        raise SizeMismatch(
+            f"derivative size {SIZE[0]}x{SIZE[1]} differs from this library's {declared[0]}x{declared[1]} "
+            f"({originals.cw.STANDARD_SIZE_MARKER}; set {originals.cw.STANDARD_SIZE_ENV} to match): {source}")
+
+
 def maintain(source, box, px, *, apply=False, faces=None, facts=None):
     from . import fast_preparation
 
     source = pathlib.Path(source)
     if fast_preparation.deferred(source):
-        return [], [f"INFO: FAST original; image editing and 944x1104 outputs deferred: {source}"]
+        return [], [f"INFO: FAST original; image editing and {SIZE[0]}x{SIZE[1]} outputs deferred: {source}"]
+    if apply:
+        require_library_size(source)
     facts = _facts_for(source, facts)
     folder = source.parent.parent
     data = load(folder)

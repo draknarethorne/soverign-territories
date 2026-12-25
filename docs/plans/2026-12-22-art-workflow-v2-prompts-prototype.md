@@ -71,6 +71,65 @@ pre-generated workflows and more choice at run time:
 - **Prompt tuning continues in parallel.** The user is editing art data
   while testing prompts with Beacon (for example, adding high heels and
   adjusting custom edit policies), alongside the new templates.
+- **Tagged workflows, not one universal workflow.** The user still wants
+  a series of pre-generated workflows. They would carry `{{tags}}` that
+  are filled from the art data at run time. The data can already be
+  traversed: cast categories (Sisters, Angels, Models, People) lead to
+  heroes, and a hero's `_sets` lead to its workflows and the template each
+  one uses. So the nodes could find and render everything at run time.
+  This needs more thought; there are several possible routes.
+
+### Harbor commentary (ideas, not decisions)
+
+One possible shape, for discussion. Each point reuses something that
+exists today.
+
+1. **Tagged skeletons.** The generator keeps writing a series of
+   workflows. Instead of fully resolved text, each prompt keeps the
+   generator's assembly order, with tagged slots such as
+   `{{scene.background}}`, `{{pose}}`, `{{camera}}` and `{{wardrobe}}`.
+   - Generate one skeleton per template, phase and series, not per
+     character and scene, so the file count falls sharply.
+   - Fixed wording stays in place so that the intended order and repeated
+     anchors survive.
+   - Double braces avoid a clash with ComfyUI's `{a|b}` dynamic-prompt
+     syntax.
+2. **One resolver library, two callers.** Split the prompt composition the
+   CLI generator does today into an importable library.
+   - The ComfyUI node and the CLI both call it, so a run-time prompt and a
+     pre-generated V2 prompt for the same choices are the same text.
+   - A parity test can check this before V3 replaces V2.
+   - The node is installed alongside the existing filename node, with the
+     same `nodes -w ... --apply` path.
+3. **Selector nodes.** Lists come from the same traversal the generator
+   uses: cast category, then hero, then `_sets`/`_base_sets`, then
+   scene, wardrobe, pose and background choices.
+   - ComfyUI builds combo lists when node definitions load. Lists that
+     depend on an earlier choice (hero, then that hero's scenes) need a
+     small front-end extension or a refresh.
+   - A missing or unknown tag should stop the run, not render a blank.
+4. **Published data snapshot.** Nodes read a read-only, versioned export
+   of `data/art`, not the working tree, so edits in progress don't leak
+   into renders.
+   - The snapshot's manifest hash and the chosen tags go into the image
+     metadata (the filename node already writes metadata), so any image
+     can be reproduced.
+   - Publishing is a launcher step that runs after `check.cmd`.
+5. **A whole series for one character.** Two levels:
+   - *Same template:* a series node outputs a list of resolved prompts
+     (ComfyUI list outputs). One queued workflow then renders every scene
+     or wardrobe in turn for one hero.
+   - *Mixed templates:* a CLI reads the hero's `_sets`, fills each
+     skeleton and queues it through the ComfyUI `/prompt` API. This is
+     the "run all of a character" gap. A ComfyUI app could later wrap
+     the same call.
+6. **Risks to settle first:**
+   - which tags are slots and which wording stays fixed;
+   - how custom policies and variants (for example `_Custom`
+     backgrounds) map to slots;
+   - data load time and caching inside ComfyUI;
+   - keeping seeds deterministic when a list drives the batch;
+   - not copying curated art text into templates.
 
 ## Tasks
 
@@ -120,6 +179,10 @@ pre-generated workflows and more choice at run time:
 
 ``````text
 As a side note - I am makeing some updates to data/art files as I am running prompts with Beacon and realizing that some tweaks are needed to add some high heels and I also adjusted some other art files for some of the custom prompts as well.  I'll probably be making a lot of changes to art files as I am not going to focus on being able to get the prompting right in parallel with new templates and also preparing for the V3 approach to bring poses, backgrounds, camera and other aspects into custom nodes that will inject those things into the prompts at runtime within comyfui and a) reduce the number of prompts needed in general and also allow me to choose different background phrases and such which I think can also reduce things in 0_Edit as well as other "static" areas - like being able to select scenes, themes and other things from within the gui - which all of that will support a CLI that can do the same and call the comfyui API (if/when we decide on our own GUI) - but the flexibility that comfyui offers might just be enough since I can now do batches within comfyui for a workflow, the only thing I can't really do is run a bunch of workflows for a single charcter at once - but maybe we learn how do that with a comfyui app or we think of an inventive way to do that in a single workflow by running a series of scenes, wardrobes, etc.. if we have them all as .json files that the gui can read at runtime - it could essentially do what the cli generator is doing to create them from the art scene, but handle it all at runtime if it has access to all the data/art files to read, which in theory could read from a "published and shared" directory.  Just more things to think about and add/update the V3 plans as well as our template plans.  It's really a combination of things in parallel that will lead me to a point where the number of pre-generated workflows will be much less and it's more dynamic.
+``````
+
+``````text
+As you add the items about V3 - add your own commentary about ideas or how they might be implemented so that the custom code in comfyi could essentially run - since we can traverse and find the sisters/angels/model/people by category, we can in theory traverse _set directory and find the workflows, which indicate which template to use and how to render it all.  It'll take more thought since I don't want a single one, I would want a series of pre-generated workflows that include the {{tags}} in them so that we could use the data/art and substitute the right things at runtime.  It's all ideas and probably multiple ways, but I need to sort that out.
 ``````
 
 <!-- markdownlint-enable MD013 -->

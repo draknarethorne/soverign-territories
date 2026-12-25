@@ -149,6 +149,195 @@ Nothing here changes the supported set until the user adopts a candidate.
   candidate. An adopted model becomes a supported engine through its own
   change. Update the [template analysis](../art/template-analysis-findings.md)
   with the measured results.
+- [ ] **P1 ai+you** NT7 Re-assess image sizes for likeness and each phase.
+  Today one standard size, `standardSize` 944x1104 in `workspaces.json`,
+  drives everything up to the final upscale:
+  - likeness pads originals to it;
+  - `align_templates.py` sets the resize-to-total-pixels nodes to it;
+  - Qwen's `FluxKontextImageScale` snaps 944x1104 to itself.
+
+  The user found two problems with Qwen 2.1 (December 24). Its template
+  has its own size selection, and with the default setting a 944x1104
+  input comes out at a different size. Its `0_Edit` output at 1248x1644 is
+  much better than at 944x1104.
+
+  Steps:
+  1. Record the actual output size of each engine's template for a
+     944x1104 input.
+  2. Compare same-seed `0_Edit` renders at 944x1104, at 1248x1644 and at
+     one size in between. Record seconds per image, peak VRAM and the
+     identity score.
+  3. Propose the best size for each step: the likeness originals, `0_Edit`,
+     the later phases and video input.
+
+  **Stop and ask** before changing `standardSize` or the likeness size.
+  Either change affects the derivative folders, input names, the video
+  templates and the likeness design. The size decision itself belongs in
+  the [likeness](../design/likeness-processing-future-state.md) and art
+  design documents.
+
+  **Sizing guidance (Harbor, December 24; input to the decision):**
+
+  - *Three sizes, three jobs.* Settle each one separately:
+    - **Source**, from likeness: big enough to carry identity detail.
+    - **Working**, the generation size: sets the detail inside a scene.
+    - **Master and delivery**: what the app ships for each device.
+
+    One 944×1104 size now does all three jobs.
+  - *Display targets.* Approximate panel resolutions:
+
+    | Device and orientation | Card layout | Card size |
+    | --- | --- | --- |
+    | Phone, portrait | Card fills the screen width | About 1080–1290 px wide; at 3:4 that is 1440–1720 px tall, leaving about 40% of a 19.5:9 screen below |
+    | Phone, landscape | Card on the left, sized by the screen height | About 1080–1290 px tall, roughly 810–970 px wide at 3:4 |
+    | Tablet, portrait (iPad class) | Card fills the screen width | About 1640–2048 px wide |
+    | Tablet, landscape | Card on one side | About 1640–2048 px tall |
+
+    Filling a whole phone screen in portrait (about 0.46 aspect) would
+    mean cropping or extending the art. Treat that as a layout choice
+    with a background, not a separate art aspect.
+  - *Delivery.* The largest real need is about 2048 px on the long side
+    (a tablet in portrait). Ship tiers made from the master, not the
+    master itself:
+    - about 2048 px for tablets;
+    - about 1536 px for phones;
+    - about 512 px for lists and avatars.
+
+    Compress them (ASTC in Unity). Larger images cost download size and
+    texture memory on mobile without visible gain.
+  - *Generation.* Your finding agrees with how these models work. An
+    upscaler sharpens what is already there, but it can't recover
+    identity detail the generation never drew. In a full-body,
+    crouching or wide scene the face covers a small share of the frame:
+    - at 1 MP it may be only about 100 px wide;
+    - at 2 MP it is about 40% wider.
+
+    So the working size should be set by how many pixels the face gets
+    in the widest shot, not by the display size. Above an engine's
+    trained resolution, models start duplicating limbs and making
+    anatomy errors, so find each engine's ceiling by test, not by
+    assumption. About 2 MP is the likely sweet spot to confirm.
+  - *Aspect.* 1248×1644 is about 0.76, close to 3:4, not the current
+    0.855. 1644 is not a multiple of 16; 1248×1664 is the exact 3:4 size
+    on that grid. Settle the card art window's aspect first. Then
+    generate slightly beyond it, so the final crop keeps the safe zone
+    from the mobile spec (face and upper body in the top 60%).
+  - *Source.* The likeness source should be at least the working size,
+    so generation never starts from an enlarged copy. Originals are
+    kept, so a new standard means regenerating the derived copies, not
+    the photos. That is a whole-library rebuild step, gated by the
+    likeness design.
+  - *Candidate standard to test:*
+
+    | Role | Size |
+    | --- | --- |
+    | Source and working | 1248×1664 (3:4, 2.08 MP) |
+    | Master | 2× upscale to 2496×3328 |
+    | Delivery tiers | 2048, 1536 and 512 px on the long side |
+
+    Alternative: keep 0.855 at about 1248×1456. Compare both against
+    944×1104 with the steps above.
+
+  **User direction (December 24).** 944×1104 came from early, fragmented
+  analysis: originals were cropped and padded to the size Qwen produced.
+  The user accepts the following, if they are the right call:
+  - rebuilding likeness and the Universes at a new size;
+  - enlarging originals in likeness.
+
+  The size should follow what has been learned since.
+
+  **Harbor recommendation and order of work:**
+
+  1. **Card art aspect (the user decides first).** Recommend 3:4:
+     - it is close to the 1248×1644 that looked best;
+     - it suits both phone layouts (in portrait, about 40% of the screen
+       stays free below the card);
+     - it is a common native shape for these models.
+
+     The card frame then crops slightly inside it.
+  2. **Engine size test (no Universe needed).** Pad and resize a few
+     current Female and Sister inputs into ignored `tmp` at:
+     - 944×1104;
+     - 1248×1456;
+     - 1248×1664;
+     - one larger probe, such as 1440×1920 (2.76 MP), to find each
+       engine's ceiling.
+
+     Run the same-seed `0_Edit` and one wide or crouching scene on Qwen
+     2511, Qwen 2.1 and FireRed. Score the outputs with the likeness
+     tooling and judge them by eye. Record each engine's real output size
+     and whether its template needs a fixed size, not a snap.
+  3. **Survey the originals (read-only).** Find how many originals are
+     already at least the chosen working height, and how many would need
+     enlarging. For those, test the enlarging method on identity score:
+     - a plain resize, which is safe but soft;
+     - an AI upscaler, which is sharper but can invent facial detail and
+       lower the identity score.
+
+     Prefer the safe method unless the score holds.
+  4. **Decide and write it down.** Record the standards (source,
+     working, master and delivery tiers) in:
+     - [likeness-processing-future-state.md](../design/likeness-processing-future-state.md);
+     - the mobile spec in
+       [comfyui-art-pipeline.md](../art/comfyui-art-pipeline.md);
+     - the hero codex "Master Canvas" lines.
+
+     Retire the conflicting 2:3 and 4:5 notes.
+  5. **Code change (its own task).** Code currently assumes 944×1104 in
+     several places. Make the derived size come only from
+     `standardSize`:
+     - the `944x1104` folder and file-name suffix;
+     - `derivative_*` defaults;
+     - `align_templates.py`;
+     - the video template sizes;
+     - `filename_node` naming;
+     - test fixtures.
+
+     Keep reading old-size names until the rebuild is accepted.
+  6. **Rebuild.** Build a fresh Sandbox Universe at the new size through
+     the likeness rebuild. Then regenerate the inputs, re-deploy and
+     compare with the 944×1104 baseline. Production follows the existing
+     whole-library rebuild plan.
+
+  **Likeness size trial (December 24, Harbor).** The user asked to make
+  the engine produce other sizes and test them on a small Universe.
+  - Implemented (likeness side of step 5): `ST_STANDARD_SIZE=WxH`
+    overrides `standardSize` for one run (sides must be multiples of
+    16); `derivatives.SIZE` follows it. A Universe built with a
+    non-default size gets a root `.standard-size.json` marker, and the
+    derivative writer refuses to write a size that differs from its
+    library's marker (no marker means 944×1104), so sizes never mix.
+    Any `<W>x<H>` folder is treated as a derivative folder, never a seed
+    or identity folder. `bin\likeness-perf.cmd run --standard-size WxH`
+    sets the override for every step. Workflow generation, templates and
+    `filename_node` are not changed yet.
+  - Side effect to decide on: the head-crop minimum is 30% of the
+    standard height, so a larger size yields fewer head crops from
+    small sources.
+  - Trial: `duvals-1205-s1248-20261224-02` at 1248×1664 with 3 workers
+    (memory), so its timing is not comparable with the 4-worker
+    944×1104 baseline `duvals-1205-l3-20261219-01`. All six steps passed
+    (Universe build and check, preview, apply, receipt check, Gallery
+    check). Results against the baseline:
+    - the same 134 originals in the same folders (Nyxene 30, Drakness
+      103, Review 1); equal retained sets;
+    - every derivative is 1248×1664, in `1248x1664` folders with
+      `_1248x1664` names;
+    - full 134/134 and chest 133/133, but head 112 against 130;
+    - sum of apply steps 224 s against 108 s (product staging 86 s
+      against 62 s; fewer workers and 1.99× the pixels).
+  - Fixed on the way: since `317ea3a683` (December 20), a rebase whose
+    intake carries person markers stopped in the launcher on a relative
+    import in `normal_rebase.py`. Run `-01` preserves that failure.
+  - [ ] **P2 you** NT7a Decide whether to keep the head and chest crops.
+    They are not used for workflows; Gallery thumbnails use them, so
+    they stay until this is decided.
+  - [ ] **P2 ai** NT7b Judge each derived image's fitness, not just its
+    likeness score. First slice: a deterministic, read-only fit report
+    per derivative (upscale factor, padding share of the canvas, face
+    pixels at the target size, sharpness, clipping), which also serves
+    step 3's survey of originals. GUI flags come after the report
+    proves useful.
 
 ## Source (verbatim)
 
@@ -172,4 +361,20 @@ December 24 (user):
 
 ``````text
 Let's commit these and push - and then let's go ahead with making the qwen21, ideo and nova versions for 0_Edit and let's just make them for the Female and do the entire 0_Edit series for each.  That'll be my place to test how existing prompts work with each in that series that exercises most of the things I would want to test with each.  Once you get that added, we can generate and deploy them to Sovereign Test only.  We can deploy the FireRed everywhere as well.
+``````
+
+``````text
+There is also one additional thing to add to the templates is that I noticed that the newer Qwen template allows for image size selection and that the default when it takes a 944x1104 produces a different size than 944x1104 - and I also did testing to produce 1248x1644 within that Qwen21 and the output for the 0_Edit is much higher quality than 944x1104 ... so we need to step back and re-assess what the right size is for both likeness to produce as the initial images and what size is truly best for the various phases to produce along the way.
+``````
+
+``````text
+I would like to know what is the right size to be using with the intention that I am creating cards that will be displayed most on mobile devices or tables in our game.  Both in landscape mode (where we'll have them be on one side of the screen and stats and other items on the other side)  in portrait mode it'll just be the card on top and whatever space is below we use or maybe it fills the entire screen.  That's some of the understanding of best practices I need included in the decision so we don't oversize our images too early - but I also found that having lower quality images was producing lesser quality scenes as well.  So the more detail early on, it carries into a complex scene - lower quality of the entire head to toe was not rending as good when upclose images were taken compared to larger early images for scenes that might capture someone crouched or not standing.  So ultimately I need to figure out what standard or standards to be using.
+``````
+
+``````text
+I am fine if we need to go back to the likeness and rebuild of a universe with proper size.  The early analysis was fragmented and we landed on the 944x1104 based on some factors and how Qwen was sizing them to that size from our originals - so we just cropped and padded to get there - but if we need to scale up originals that's also fine in the likeness - whatever really makes the most sense on what the proper size should be based on what we've learned now.  So you can put in recommendations into the .md file and we can think about where to start and if that means back at regenerating the universes with a new size, that's fine.
+``````
+
+``````text
+Let's go ahead with making changes to the engine to generate the other sizes and we can run a small universe like duvals or most wanted for some tests.  I am also considering if we should remove the head and chest crops as I am not using them a not sure if those actually work the best or not.  If we use some for thumbnails and such we can keep for now since space isn't a huge issues until we can decide.  It would also be nice if likeness could also determine if the image that's scaled or cropped or padded is a good candidate for using and not just the likeness score - I know that's more complicated, but probably needs to be considered if we go down this path of the engine changes.
 ``````

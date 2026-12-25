@@ -996,7 +996,6 @@ def _cast_slot_choices(choices):
 
 def _trusted_named_person_marker_bindings(root, seeds, bindings, cast_marker_bindings=()):
     """Bind incoming z_ person markers to their trusted named destinations."""
-    from . import cast_markers
 
     root = pathlib.Path(root).resolve()
     cast_sources = {row.get("personMarker") for row in cast_marker_bindings}

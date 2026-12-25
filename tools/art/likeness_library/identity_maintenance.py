@@ -1,6 +1,7 @@
 """Frozen established-identity proposals and recoverable folder-file relocation."""
 import copy
 import pathlib
+import re
 from types import SimpleNamespace
 
 from . import metadata, rejections
@@ -153,7 +154,7 @@ def relocated_path(action, relative):
     suffix = pathlib.PurePosixPath(relative).relative_to(action["sourceFolder"])
     if action["type"] == "identity-merge" and suffix.parts[0] not in (
         "gallery", "review", "944x1104", "gallery_944x1104", "gallery_911x1104", "headshots",
-    ):
+    ) and not re.fullmatch(r"\d+x\d+", suffix.parts[0]):
         suffix = pathlib.PurePosixPath("_identity-history", action["personId"]) / suffix
     return (pathlib.PurePosixPath(action["destinationFolder"]) / suffix).as_posix()
 
