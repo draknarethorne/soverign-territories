@@ -2549,6 +2549,79 @@ class PhotoRepointTests(unittest.TestCase):
             w.__exit__()
 
 
+class SizeSwitchTests(unittest.TestCase):
+    """Switching a workspace's standard size, and back, is configuration only: deploy points the loaders (generated and _custom, never zz_) at the image
+    in that size when the image exists, and leaves them alone when it does not."""
+
+    OLD, NEW = "alice_image_1_944x1104.png", "alice_image_1_1248x1664.png"
+    PRIME = "Alice_Qwen_Alpha_1_Prime.json"
+
+    def test_only_a_trailing_size_suffix_changes(self):
+        self.assertEqual(cw.sized_name(self.OLD, (1248, 1664)), self.NEW)
+        self.assertEqual(cw.sized_name("Sisters/x_head_944x1104.png", [1248, 1664]), "Sisters/x_head_1248x1664.png")
+        for name in ("my_own_choice.png", "x_944x1104.jpg", "x_944x1104_edit.png", None):
+            self.assertEqual(cw.sized_name(name, (1248, 1664)), name)
+
+    def test_a_loader_waits_for_its_image_in_the_new_size(self):
+        cfg = {"standardSize": [1248, 1664]}
+        wf = image_wf(self.OLD)
+        self.assertIsNone(cw.align_input(wf, cfg, lambda name: False))
+        self.assertEqual(cw.input_image(wf), self.OLD)
+        self.assertEqual(cw.align_input(wf, cfg, {self.NEW}.__contains__), (self.OLD, self.NEW))
+        self.assertEqual(cw.input_image(wf), self.NEW)
+        self.assertIsNone(cw.align_input(wf, cfg), "already in the standard size")
+
+    def test_deploy_switches_a_workspace_size_and_back(self):
+        graph = {"id": "g", "definitions": {"subgraphs": [{"id": "sg", "nodes": [
+            {"type": "ImageScaleToTotalPixels", "inputs": [], "widgets_values": ["lanczos", 1.0, 1]}]}]}, "nodes": [
+            {"type": "LoadImage", "widgets_values": [self.OLD, "image"]},
+            {"type": "sg", "widgets_values": ["hello", "bad"]},
+            {"type": "SaveImage", "widgets_values": [""]}]}
+        with World() as w:
+            w.master(self.PRIME, graph)
+            inputs = cw.input_dir(w.cfg, "A-Home")
+            inputs.mkdir(parents=True, exist_ok=True)
+            (inputs / self.OLD).write_bytes(b"png")
+            w.run("deploy", "--all", "-w", "A-Home")
+            prime = next(w.dir("A-Home").rglob(self.PRIME))
+            deployed = cw.read_wf(prime)
+            mirror_root = w.repo / "_custom" / "A-Home" / "Shots"
+            custom = w.put("A-Home", "_custom/Shots/shot.json", image_wf(self.OLD))
+            mirror = mirror_root / "shot.json"
+            cw.write_wf(mirror, image_wf(self.OLD))
+            edited = w.put("A-Home", "_custom/Shots/edited.json", {**image_wf(self.OLD), "note": "mine"})
+            edited_mirror = mirror_root / "edited.json"
+            cw.write_wf(edited_mirror, image_wf(self.OLD))
+            hand = w.put("A-Home", "zz_Old/hand.json", image_wf(self.OLD))
+            loader = lambda path: cw.input_image(cw.read_wf(path))
+
+            w.cfg["workspaces"]["A-Home"]["standardSize"] = [1248, 1664]
+            w.run("deploy", "--all", "-w", "A-Home")
+            self.assertEqual(loader(prime), self.OLD, "the 1248 image is not there yet")
+            self.assertEqual(loader(custom), self.OLD)
+
+            (inputs / self.NEW).write_bytes(b"png")
+            out, _ = w.run("deploy", "--all", "-w", "A-Home", "--dry-run")
+            self.assertIn(f"{self.OLD} -> {self.NEW}", out)
+            self.assertEqual(loader(prime), self.OLD, "a dry run changes nothing")
+            out, _ = w.run("deploy", "--all", "-w", "A-Home")
+            for path in (prime, custom, mirror, edited):
+                self.assertEqual(loader(path), self.NEW, path)
+            self.assertEqual(next(cw.size_nodes(cw.read_wf(prime)))["widgets_values"][1],
+                             cw.standard_megapixels({"standardSize": [1248, 1664]}))
+            self.assertEqual(loader(edited_mirror), self.OLD, "a mirror that already differed waits for a pull")
+            self.assertIn("repository mirror differs, pull to save", out)
+            self.assertEqual(loader(hand), self.OLD, "zz_ folders are hand-made and never touched")
+            self.assertEqual(loader(w.masters[self.PRIME][2]), self.OLD, "the repo stays at the global size")
+
+            del w.cfg["workspaces"]["A-Home"]["standardSize"]
+            w.run("deploy", "--all", "-w", "A-Home")
+            for path in (prime, custom, mirror, edited):
+                self.assertEqual(loader(path), self.OLD, path)
+            self.assertEqual(cw.read_wf(prime), deployed, "the round trip restores the generated workflow")
+            self.assertEqual(cw.read_wf(custom), image_wf(self.OLD), "and the custom one")
+
+
 class TemplateRangeTests(unittest.TestCase):
     """The stage templates carry the denoise ranges (the high end is used) and the edit stages state the likeness (Critical details)."""
 

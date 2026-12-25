@@ -35,6 +35,9 @@ import temporary_storage  # noqa: E402
 from intake_library import models, pipeline, reconstruction  # noqa: E402
 from likeness_library import gallery_chrome, metadata, report_assets, sandbox, seeded_folders  # noqa: E402
 
+SIZE = cw.standard_size_override() or cw.DEFAULT_STANDARD_SIZE  # the same standard size as likeness derivatives
+SIZE_NAME = f"{SIZE[0]}x{SIZE[1]}"
+
 CATEGORIES = ("Angels", "Sisters", "Models", "Prospects", "Potentials", "Artists", "Various")
 SCHEMA = ROOT / "data/art/_schema/image-preparation-pilot.schema.json"
 STEPS = pipeline.PREPARED_STEPS
@@ -101,7 +104,7 @@ RECIPE = {
         "enhancementSelection": "comparison-only; retain cleanup until quality safeguards calibrated",
         "scope": "shared preparation, no assignment; Artists scoped by original artist folder, Various origin unknown",
     },
-    "padding": {"size": [944, 1104], "color": list(originals.STUDIO_GREY), "crop": False},
+    "padding": {"size": list(SIZE), "color": list(originals.STUDIO_GREY), "crop": False},
     "overlayPolicy": "retain exact original and masks; reconstructed prepared source eligible for matching "
                      "and generation, not an automatic protected-core replacement",
     "recommendationPolicy": "sequence final shared by Gallery, likeness and ComfyUI; never a diagnostic mask "
@@ -520,7 +523,7 @@ def recommendation(row):
         if selected == "composition":
             return {"use": "composition", "reason": (
                 "Framed cleanup: the cleaned image cropped to the person found by Mask R-CNN (whole body, hands "
-                "and dress) with a small margin, widened toward 944x1104. Pure crop of the cleaned image. "
+                "and dress) with a small margin, widened toward " + SIZE_NAME + ". Pure crop of the cleaned image. "
                 "Compare with the retained original.")}
         if selected == "eraser":
             return {"use": "eraser", "reason": (
@@ -555,9 +558,9 @@ def recommendation(row):
 
 
 def save_padded(stage, image, path, *, aliases=None):
-    with (ImageOps.contain(image, (944, 1104), Image.Resampling.LANCZOS) as fitted,
-          Image.new("RGB", (944, 1104), originals.STUDIO_GREY) as padded):
-        padded.paste(fitted, ((944 - fitted.width) // 2, (1104 - fitted.height) // 2))
+    with (ImageOps.contain(image, SIZE, Image.Resampling.LANCZOS) as fitted,
+          Image.new("RGB", SIZE, originals.STUDIO_GREY) as padded):
+        padded.paste(fitted, ((SIZE[0] - fitted.width) // 2, (SIZE[1] - fitted.height) // 2))
         return save_image(stage / path, padded, "PNG", aliases=aliases)
 
 
@@ -585,7 +588,7 @@ def report(data, *, detail=False):
         padding = ""
         if detail:
             padded_panels = "".join(
-                f'<figure><figcaption>{name} padded 944x1104 (no crop)</figcaption>'
+                f'<figure><figcaption>{name} padded {SIZE_NAME} (no crop)</figcaption>'
                 f'<a href="{quote(prefix + variant["padded"])}"><img loading="lazy" '
                 f'src="{quote(prefix + variant["padded"])}" alt="{name} padded"></a></figure>'
                 for name, variant in row["variants"].items() if "padded" in variant)
@@ -593,7 +596,7 @@ def report(data, *, detail=False):
             if recommended:
                 target = quote(prefix + recommended["path"])
                 padded_panels += (
-                    '<figure><figcaption>Recommended original (retained source) padded 944x1104</figcaption>'
+                    f'<figure><figcaption>Recommended original (retained source) padded {SIZE_NAME}</figcaption>'
                     f'<a href="{target}"><img loading="lazy" src="{target}" '
                     'alt="Recommended original padded"></a></figure>')
             if padded_panels:
@@ -621,7 +624,7 @@ def report(data, *, detail=False):
                          + summary_view("2. Not recommended - processing skipped" if held else
                                         "2. Recommended after crop / eraser", processing["cleanup"])
                          + summary_view("3. No source recommended for generation" if held else
-                                        "3. Final recommended source for 944x1104", processing["final"]))
+                                        f"3. Final recommended source for {SIZE_NAME}", processing["final"]))
             rows = []
             for s in processing["steps"]:
                 candidate = s["candidate"]
@@ -755,7 +758,7 @@ def report(data, *, detail=False):
         'needs visual review for hair and feet. Review actual pixels, not merely the selected label.</li>'
         '<li><strong>UI-crop-proposal:</strong> the existing screenshot crop rectangle; comparison '
         'only, never recommended because it may cut hair/body. It removes pixels, not overlaid graphics.</li>'
-        '<li><strong>Padded 944x1104:</strong> only the recommendation and denoise/tone alternatives are '
+        f'<li><strong>Padded {SIZE_NAME}:</strong> only the recommendation and denoise/tone alternatives are '
         'fitted without cropping onto a light-grey canvas. Masks and interim candidates remain native-sized; '
         'padding does not clean or repair the photo.</li></ul>'
         '<p>Recommendations are provisional, not measured quality rankings. Clutter detection is heuristic: '
@@ -1213,7 +1216,7 @@ def checkpoint_render_worker(root, recovery, source, index, expected, binding, b
     if selected == "original":
         selected_image = decode_file(worker_dir / row["retained"])
         try:
-            path = f"recommended/{row['sourceSha256'][:24]}-944x1104.png"
+            path = f"recommended/{row['sourceSha256'][:24]}-{SIZE_NAME}.png"
             padded_hash = save_padded(worker_dir, selected_image, path, aliases=aliases)
             row["recommendedPadded"] = {
                 "path": aliases[padded_hash].relative_to(worker_dir).as_posix() if aliases is not None else path,
@@ -1224,7 +1227,7 @@ def checkpoint_render_worker(root, recovery, source, index, expected, binding, b
             selected_image.close()
     elif selected in row["variants"]:
         variant = row["variants"][selected]
-        path = f"candidates/{row['sourceSha256'][:24]}/{selected}-944x1104.png"
+        path = f"candidates/{row['sourceSha256'][:24]}/{selected}-{SIZE_NAME}.png"
         with Image.open(worker_dir / variant["path"]) as opened:
             padded_hash = save_padded(worker_dir, opened, path, aliases=aliases)
             variant["padded"] = (
@@ -1233,7 +1236,7 @@ def checkpoint_render_worker(root, recovery, source, index, expected, binding, b
     for name in (("denoise", "tone") if storage_mode == "full" else ()):
         variant = row["variants"].get(name)
         if variant and "padded" not in variant:
-            path = f"candidates/{row['sourceSha256'][:24]}/{name}-944x1104.png"
+            path = f"candidates/{row['sourceSha256'][:24]}/{name}-{SIZE_NAME}.png"
             with Image.open(worker_dir / variant["path"]) as opened:
                 variant["padded"] = path
                 variant["paddedSha256"] = save_padded(worker_dir, opened, path)

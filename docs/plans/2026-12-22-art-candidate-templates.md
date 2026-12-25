@@ -400,14 +400,37 @@ Nothing here changes the supported set until the user adopts a candidate.
     files a set no longer lists and folders no set covers (Sovereign
     Females: `3d/`); only `-w WS --apply --prune` removes them, into the
     workspace backups. Residual: the global `photos` map still names the
-    944×1104 root photos (and the old Drakniss name), so a new workflow
-    deployed to Sovereign Test loads a 944 name until it is repointed or
-    the global size changes.
+    944×1104 root photos (and the old Drakniss name); deploy points a
+    workspace's loaders at its own size when the image is there (NT7e).
   - [ ] **P2 ai** NT7c Rebuild the People Universe at 1248×1664 (user's
     choice of when). Until then Catalina Moreno, who comes from People,
     has no 1248×1664 images in Sovereign Test.
   - [ ] **P2 you** NT7d After testing, make 1248×1664 the global standard
     size and remove the 944×1104 inputs (preview of removals first).
+  - [x] **P1 ai** NT7e Make the size switch configuration-only and
+    reversible (December 25, user request). Derivative names end in
+    `_<W>x<H>.png`, so "standard-size alignment" also points each loader
+    at the same image in the target size: make aligns the repository to
+    the global size; deploy aligns each workspace (generated, static and
+    `_custom` workflows, never `zz_` folders) to its own size, only when
+    that file is in its input folder or libraries, and reports the rest.
+    No hard-coded 944×1104 defaults outside `DEFAULT_STANDARD_SIZE` and
+    the configuration. Exit: a fixture workspace deploys 944 → 1248 →
+    944 back to identical loaders and resize values; reverting Sovereign
+    Test is deleting its `standardSize` and deploying.
+    - Done (December 25): `align_size` also calls `align_input`
+      (`comfy_workflows.py`); `make` aligns new, rebuilt and twin
+      workflows to the global size; deploy aligns the new, replaced,
+      probed, static and `_custom` copies with an availability check (the
+      repository `_custom` mirror follows only a file it already matched;
+      otherwise "pull to save"). `image_preparation.py` uses the same
+      size as derivatives. `SizeSwitchTests` covers the 944 → 1248 → 944
+      round trip; 152 workflow and 174 preparation tests pass. Previews:
+      `make` 0 changes (62,105 unchanged); Sovereign Test 5,046 aligned;
+      Sovereign Females only 34 pending prompt refreshes, no size changes.
+      `ST_STANDARD_SIZE` is documented in `bin\help.cmd` as trial-only.
+      The old Qwen `FluxKontextImageScale` still snaps to about 1 MP
+      (NT6 Qwen `_V3` replaces it).
   - [ ] **P2 you** NT7a Decide whether to keep the head and chest crops.
     They are not used for workflows; Gallery thumbnails use them, so
     they stay until this is decided.

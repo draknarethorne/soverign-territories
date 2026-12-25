@@ -120,13 +120,13 @@ def workspace_size(cfg, ws):
     """A workspace's standard size: ST_STANDARD_SIZE when set, else the workspace's own standardSize, else the configured one."""
     override = standard_size_override()
     own = cfg.get("workspaces", {}).get(ws, {}).get("standardSize")
-    return tuple(override or own or cfg.get("standardSize") or (944, 1104))
+    return tuple(override or own or cfg.get("standardSize") or DEFAULT_STANDARD_SIZE)
 
 
 def workspace_cfg(cfg, ws):
     """cfg as seen by one workspace: its own standardSize (a trial size such as Sovereign Test on 1248x1664) replaces the global one."""
     size = list(workspace_size(cfg, ws))
-    return cfg if size == list(cfg.get("standardSize") or (944, 1104)) else {**cfg, "standardSize": size}
+    return cfg if size == list(cfg.get("standardSize") or DEFAULT_STANDARD_SIZE) else {**cfg, "standardSize": size}
 
 
 CONFIG_ROOT_OVERRIDES = (
@@ -649,18 +649,16 @@ def v2_arrangements():
 
 def keep_input(wf, current):
     """wf with current's input image (a rebuild replaces everything else); returns wf."""
-    loader, image = v2_workflows.loader_node(wf), input_image(current)
-    if loader and image:
-        loader["widgets_values"][0] = image
-        if isinstance(loader.get("widgets_values_named"), dict) and "image" in loader["widgets_values_named"]:
-            loader["widgets_values_named"]["image"] = image
+    image = input_image(current)
+    if image:
+        set_input(wf, image)
     return wf
 
 
-def refresh_values(wf, source, cfg, hero):
+def refresh_values(wf, source, cfg, hero, available=None):
     """Deploy's in-place update of an existing workflow: prompts, prefix, size, seed and denoise; the V2 prefix fields follow the prefix."""
     patch_wf(wf, *get_values(source))
-    align_size(wf, cfg)
+    align_size(wf, cfg, available)
     randomize_seed(wf)
     carry_denoise(wf, source)
     v2_workflows.sync_fields(wf, hero)
@@ -1200,7 +1198,7 @@ def set_video(wf, prompt_text, engine_cfg):
 def standard_megapixels(cfg):
     """The 'megapixels' value that makes the edit templates' resize-to-total-pixels nodes keep the standard size (944x1104 = 0.993896). ComfyUI counts a megapixel as 1024 x 1024 pixels,
     so 1.0 is 1,048,576 pixels: at 1.0 a 944x1104 image came out 947x1107 (not a multiple of 16)."""
-    w, h = cfg.get("standardSize") or (944, 1104)
+    w, h = cfg.get("standardSize") or DEFAULT_STANDARD_SIZE
     return round(w * h / (1024 * 1024), 6)
 
 
@@ -1215,9 +1213,10 @@ def size_nodes(wf):
             yield node
 
 
-def align_size(wf, cfg):
-    """Point every such node at the standard size's megapixels (and a resolution step of 16 where the node has one). Returns True if anything changed."""
-    mp, changed = standard_megapixels(cfg), False
+def align_size(wf, cfg, available=None):
+    """Point every such node at the standard size's megapixels (and a resolution step of 16 where the node has one), and the loader at its image in the
+    standard size (see align_input). Returns True if anything changed."""
+    mp, changed = standard_megapixels(cfg), bool(align_input(wf, cfg, available))
     for node in size_nodes(wf):
         wv, named = node["widgets_values"], node.get("widgets_values_named")
         pairs = [(1, "resize_type.megapixels", mp)] if node["type"] == "ResizeImageMaskNode" else [(1, "megapixels", mp), (2, "resolution_steps", max(wv[2], 16))]
@@ -1234,6 +1233,49 @@ def align_size(wf, cfg):
 def input_image(wf):
     n = v2_workflows.loader_node(wf)
     return n["widgets_values"][0] if n else None
+
+
+SIZED_NAME = re.compile(r"_(\d+)x(\d+)(\.png)$", re.I)
+
+
+def sized_name(name, size):
+    """A standard-size image name in another size ('x_image_1_944x1104.png' -> 'x_image_1_1248x1664.png'); any other name comes back unchanged."""
+    w, h = size
+    return SIZED_NAME.sub(lambda m: f"_{w}x{h}{m[3]}", name) if isinstance(name, str) else name
+
+
+def set_input(wf, image):
+    loader = v2_workflows.loader_node(wf)
+    if loader:
+        loader["widgets_values"][0] = image
+        if isinstance(loader.get("widgets_values_named"), dict) and "image" in loader["widgets_values_named"]:
+            loader["widgets_values_named"]["image"] = image
+
+
+def align_input(wf, cfg, available=None):
+    """Point the loader at its image in cfg's standard size, so switching a size (and back) is only configuration. available(name), when given, must accept the new
+    name, otherwise the loader is left alone (the image does not exist in that size yet). Returns (old, new) when it changed, else None."""
+    old = input_image(wf) if isinstance(wf, dict) else None
+    new = sized_name(old, cfg.get("standardSize") or DEFAULT_STANDARD_SIZE)
+    if new == old or (available is not None and not available(new)):
+        return None
+    set_input(wf, new)
+    return old, new
+
+
+def input_availability(cfg, ws):
+    """available(name) for align_input in one workspace: the image is in its input folder, or in its libraries at its standard size (sync-inputs copies it from there)."""
+    folder, library = input_dir(cfg, ws), None
+
+    def available(name):
+        nonlocal library
+        if (folder / name).is_file():
+            return True
+        if library is None:
+            import workflow_images  # it imports this module
+            library = set(workflow_images.library_index(cfg, ws))
+        return pathlib.PurePosixPath(name).name in library
+    return available
 
 
 # ---------- prompts ----------
@@ -2001,7 +2043,7 @@ def static_files(sd):
     return out
 
 
-def sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, backup_before_change):
+def sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, backup_before_change, available=None):
     """Keep <workspace>/_static as a standard-node twin of the deployed root: same relative paths, kept inputs and edits, repo values.
     Within the deploy filters it creates, moves and refreshes copies and removes those whose root workflow is gone (or every copy when
     "static" is off). Seeds (pre-conversion root workflows) start a missing copy; otherwise the root file or the repo file does."""
@@ -2042,7 +2084,8 @@ def sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, bac
                 else:
                     root = root_paths[name]
                     base = seeds.get(name) or (standard_form(read_wf(root)) if root.is_file() else None)
-                    wf = refresh_values(base, source, cfg, h) if base is not None else standard_form(source)
+                    wf = refresh_values(base, source, cfg, h, available) if base is not None else standard_form(source)
+                align_input(wf, cfg, available)
                 write_wf(target, wf)
             tally["static new"] += 1
             continue
@@ -2066,7 +2109,8 @@ def sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, bac
         elif args.overwrite:
             wf = standard_form(source)
         else:
-            wf = refresh_values(standard_form(json.loads(json.dumps(current))), source, cfg, h)
+            wf = refresh_values(standard_form(json.loads(json.dumps(current))), source, cfg, h, available)
+        align_input(wf, cfg, available)
         if wf == current:
             tally["static aligned"] += 1
             continue
@@ -2108,6 +2152,7 @@ def cmd_deploy(args):
             continue
         dest = install_dir(cfg, ws, args.root)
         sized = workspace_cfg(cfg, ws)
+        available = input_availability(cfg, ws)
         local_backup = workspace_backup_root(cfg, ws, args.root)
         local_run_started = False
         backed_up = set()
@@ -2229,14 +2274,14 @@ def cmd_deploy(args):
                 print(f"  new      {ws}/{name}")
                 if not args.dry_run:
                     wf = as_format(read_wf(p), v2, h)[0]
-                    align_size(wf, sized)
+                    align_size(wf, sized, available)
                     write_wf(dest / workspace_subdir(ws, name) / name, wf)
                 tally["new"] += 1
                 continue
             current = read_wf(inst[name])
             if getattr(args, "rebuild", False):
                 wf = keep_input(as_format(read_wf(p), v2, h)[0], current)
-                align_size(wf, sized)
+                align_size(wf, sized, available)
                 if wf == current:
                     tally["aligned"] += 1
                     continue
@@ -2258,7 +2303,7 @@ def cmd_deploy(args):
             state = classify(p, inst[name])
             if state == "aligned" and not replace:
                 probe = read_wf(inst[name])
-                stale_size = align_size(probe, sized)
+                stale_size = align_size(probe, sized, available)
                 stale_seed = randomize_seed(probe)
                 stale_denoise = carry_denoise(probe, read_wf(p))
                 stale_queue = bool(v2) and v2_workflows.ensure_queue(probe)
@@ -2267,10 +2312,11 @@ def cmd_deploy(args):
                     tally["aligned"] += 1
                     continue
                 what = ("denoise", "denoise set to the generated value") if stale_denoise else \
-                    ("size", "total pixels set to the standard size") if stale_size else \
+                    ("size", "total pixels and input image set to the standard size") if stale_size else \
                     ("seed", "seed set to randomize") if stale_seed else \
                     ("queue", "ST Folder Queue node added") if stale_queue else ("name", "filename node follows the prefix")
-                print(f"  {what[0]:<8} {ws}/{name}  ({what[1]}; prompt, seed value and input untouched)")
+                print(f"  {what[0]:<8} {ws}/{name}  ({what[1]}; prompt and seed value untouched"
+                      f"{'' if stale_size else ', input untouched'})")
                 if not args.dry_run:
                     backup_before_change(inst[name])
                     write_wf(inst[name], probe)
@@ -2285,24 +2331,25 @@ def cmd_deploy(args):
                 backup_before_change(inst[name])
                 if replace:
                     wf = as_format(read_wf(p), v2, h)[0]
-                    align_size(wf, sized)
+                    align_size(wf, sized, available)
                     write_wf(inst[name], wf)
                 else:
-                    write_wf(inst[name], refresh_values(read_wf(inst[name]), read_wf(p), sized, h))
+                    write_wf(inst[name], refresh_values(read_wf(inst[name]), read_wf(p), sized, h, available))
             tally["updated"] += 1
         if not args.templates and (static or (dest / STATIC_DIR).is_dir()):
             final = (set(inst) | set(root_paths)) - {p.name for p, _ in removals}
-            tally.update(sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, backup_before_change))
+            tally.update(sync_static(sized, ws, dest, args, repo, root_paths, seeds, final, static, backup_before_change, available))
         if whole or args.custom:
             tally.update(custom_workflows.deploy(
                 ws, dest, custom_store(ws), custom_filter(args), args.dry_run, write_custom))
+            tally.update(align_customs(sized, ws, dest, available, args.dry_run, backup_before_change))
             if getattr(args, "prune_customs", False):
                 retired = workspace_backup_root(cfg, ws, args.root).parent / "retired" / f"custom-{stamp}"
                 tally.update(custom_workflows.retire(ws, dest, custom_store(ws), custom_filter(args), args.dry_run, retired))
         print(f"{ws}: " + ", ".join(f"{v} {k}" for k, v in tally.items()) + (" (dry run)" if args.dry_run else ""))
         changes += sum(tally[k] for k in ("moved", "removed", "new", "updated", "converted to V2", "restored to standard",
                                           "static new", "static updated", "static moved", "static removed",
-                                          "custom restored", "customs retired"))
+                                          "custom restored", "customs retired", "custom inputs set to the standard size"))
     if not args.dry_run:
         print(f"deploy changes: {changes}")  # refresh reads this to skip post-checks of scopes deploy left untouched
     print("Restart the ComfyUI workspace (or reload the workflow list) to see changes.")
@@ -2320,6 +2367,32 @@ def write_custom(path, data):
         staged = stage / path.name
         write_wf(staged, data)
         replace_with_retry(staged, path)
+
+
+def align_customs(cfg, ws, dest, available, dry_run, backup_before_change):
+    """Point a workspace's _custom workflows (never zz_ folders) at their input image in its standard size, when that image is available.
+    The repository mirror follows a file only when it held the same graph before; otherwise the workspace edit waits for a pull, as always."""
+    counts, saved = collections.Counter(), custom_workflows.files(custom_store(ws))
+    for rel, path in custom_workflows.files(custom_workflows.root_of(dest)).items():
+        if custom_workflows.in_zz_folder(rel):
+            continue
+        try:
+            wf = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        mirror = saved.get(rel)
+        in_step = mirror is not None and custom_workflows.same_graph(mirror, wf)
+        change = align_input(wf, cfg, available)
+        if not change:
+            continue
+        print(f"  input    {ws}/{custom_workflows.ROOT}/{rel}  ({change[0]} -> {change[1]}{'' if in_step else '; repository mirror differs, pull to save'})")
+        counts["custom inputs set to the standard size"] += 1
+        if not dry_run:
+            backup_before_change(path)
+            write_custom(path, wf)
+            if in_step:
+                write_custom(mirror, wf)
+    return counts
 
 
 def custom_filter(args):
@@ -2410,6 +2483,8 @@ def build_from_master(cfg, it, prompt_text, pos, neg, is_text, dn, args, bare_he
         ln["widgets_values"][0] = want
         if isinstance(ln.get("widgets_values_named"), dict) and "image" in ln["widgets_values_named"]:
             ln["widgets_values_named"]["image"] = want
+        if not (args.input or video or is_text):
+            align_input(wf, cfg)  # the photos map may still name another size
     return wf
 
 
@@ -2453,6 +2528,8 @@ def cmd_make(args):
             wf["id"] = current.get("id") or wf["id"]
             if not args.input:
                 keep_input(wf, current)
+                if not is_text:
+                    align_input(wf, cfg)
             if wf == current:
                 tally["unchanged"] += 1
                 continue
@@ -2484,6 +2561,7 @@ def cmd_make(args):
         twin = target.with_name(f"{qwen_twin(it['name'])}.json")
         if not args.input and it["engine"] in IMAGE_ENGINES and it["engine"] != "qwen" and twin.exists():
             keep_input(wf, read_wf(twin))  # another image engine starts from the same incoming image as its Qwen twin
+            align_input(wf, cfg)
         ln = node_of(wf, "LoadImage")
         if not args.dry_run:
             write_wf(target, wf)
@@ -2749,12 +2827,12 @@ def photo_folders(cfg, base=None):
 DERIVATIVE_KINDS = {"full": "gallery", "head": "headshot", "chest": "chest"}
 
 
-def derivative_root(folder, size=(944, 1104)):
+def derivative_root(folder, size=DEFAULT_STANDARD_SIZE):
     """<person>/<W>x<H>: every scaled copy of a person's photos, kept apart from the gallery and review originals."""
     return pathlib.Path(folder) / f"{size[0]}x{size[1]}"
 
 
-def derivative_dir(folder, kind, size=(944, 1104), review=False):
+def derivative_dir(folder, kind, size=DEFAULT_STANDARD_SIZE, review=False):
     """<person>/<W>x<H>/gallery/<kind> for copies of Gallery photos, <person>/<W>x<H>/review/<kind> for copies of Review photos
     (layout A, Dec 8, 2026); kind is full, head or chest. The file names do not depend on the folder."""
     if kind not in DERIVATIVE_KINDS:
@@ -2762,7 +2840,7 @@ def derivative_dir(folder, kind, size=(944, 1104), review=False):
     return derivative_root(folder, size) / ("review" if review else "gallery") / kind
 
 
-def legacy_derivative_dirs(folder, size=(944, 1104)):
+def legacy_derivative_dirs(folder, size=DEFAULT_STANDARD_SIZE):
     """[(old folder, new folder)] that originals.cmd moves into layout A, newest layout first:
     the Nov-2 <W>x<H>/<kind> folders of Gallery copies, then the former <prefix>_<W>x<H> and review_<prefix>_<W>x<H> folders beside gallery.
     (The Nov-2 <W>x<H>/review/<kind> folders are already in place.)"""
@@ -2773,20 +2851,20 @@ def legacy_derivative_dirs(folder, size=(944, 1104)):
                for review in (False, True) for kind, old in DERIVATIVE_KINDS.items()])
 
 
-def gallery_derivative_dirs(folder, kind, size=(944, 1104)):
+def gallery_derivative_dirs(folder, kind, size=DEFAULT_STANDARD_SIZE):
     """Where a Gallery photo's <kind> copies may be: the layout A folder first, then the folders originals.cmd has not yet moved."""
     current = derivative_dir(folder, kind, size)
     return [current] + [old for old, new in legacy_derivative_dirs(folder, size) if new == current]
 
 
-def gallery_derivative(folder, kind, name, size=(944, 1104)):
+def gallery_derivative(folder, kind, name, size=DEFAULT_STANDARD_SIZE):
     """The Gallery photo copy called name: in layout A, or where originals.cmd has not yet moved it (the layout A path when it is nowhere)."""
     dirs = gallery_derivative_dirs(folder, kind, size)
     return next((d / name for d in dirs if (d / name).is_file()), dirs[0] / name)
 
 
 def _derivative_library(cfg, base, kind):
-    size = cfg.get("standardSize") or (944, 1104)
+    size = cfg.get("standardSize") or DEFAULT_STANDARD_SIZE
     out = []
     for root in photo_roots(cfg, base):
         for d in ([root] if (root / "gallery").is_dir() else sorted(p for p in root.iterdir() if p.is_dir() and not is_derivative_root(p))):
