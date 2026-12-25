@@ -55,7 +55,6 @@ from likeness_library.engine import SETTINGS  # noqa: E402
 from likeness_library.overview_photos import MAX_PHOTOS, arrange_workflow_photo, top_gallery_photos  # noqa: E402
 from likeness_library import fast_preparation, verification_reads  # noqa: E402
 
-THUMB = (176, 220)  # match the review gallery's 4:5 portrait framing
 SECTIONS = [
     (category, "Artists' people" if category == "Artists" else category)
     for category in CATEGORY_ORDER
@@ -88,10 +87,6 @@ def copies(folder, stem, size):
         return next((d / name for d in cw.gallery_derivative_dirs(folder, kind, size) if (d / name).exists()), None)
 
     return find("head", f"{stem}_head_{w}x{h}.png"), find("full", f"{stem}_{w}x{h}.png")
-
-
-def thumb_bytes(path, box=None, framing="chest", kind="JPEG"):
-    return thumbnail(path, framing, box, THUMB)[0]
 
 
 def inspect(path, box):

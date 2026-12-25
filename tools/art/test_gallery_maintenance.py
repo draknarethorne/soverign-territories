@@ -457,7 +457,7 @@ class MaintenanceTests(unittest.TestCase):
         for framing in ("chest", "head"):
             data, key, diagnostic = derivatives.thumbnail(source, framing, self.box, px=120, faces=1)
             self.assertTrue(diagnostic.startswith("INFO: " + derivatives.REVIEW_REASON), diagnostic)
-            self.assertIn("full 944x1104 version", diagnostic)
+            self.assertIn("full standard-size version", diagnostic)
             with Image.open(io.BytesIO(data)) as image:
                 self.assertEqual(image.size, (320, 400))
                 red, green, blue = image.convert("RGB").getpixel((160, 200))

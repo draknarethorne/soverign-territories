@@ -337,6 +337,29 @@ Nothing here changes the supported set until the user adopts a candidate.
     start stopped on the memory guard (8.0 GiB free) before creating
     anything. Console log:
     `tmp\likeness-perf\overnight\sovfem-1209-s1248-20261224-01.console.log`.
+    Result: every step exited 0 (preview 4,299 s, apply 5,175 s,
+    receipt check 184 s, Gallery check 405 s). 3,610 originals; full
+    3,527, chest 3,527, head 3,364 (3,396 in the 944×1104 Universe).
+  - Sovereign Test on 1248×1664 (December 25, user request): its 389
+    workflows that loaded the 944×1104 photos now load the 1248×1664
+    versions from that Universe (Victorya Vale 344, Petra Cole 42, and
+    Drakniss 3, whose photo is now named `maisie_savannah_…`). The 944
+    inputs were removed from that workspace's input folder. A deploy with
+    `ST_STANDARD_SIZE=1248x1664` set the total-pixel resize nodes of its
+    1,786 FireRed, SenseNova and similar workflows to 1.98 MP; changed
+    files were backed up first. Every image in the Sovereign Females
+    input folders (`Angels`, `Models`, `Sisters`) was matched by image ID
+    to its 1248×1664 full image and copied into the same folders under
+    Sovereign Test (117 of 120). The three `catalina_moreno` images have
+    no 1248×1664 version: she is in neither Universe. The global `photos` map and the other
+    workspaces are unchanged. Caveats: the old Qwen templates'
+    `FluxKontextImageScale` still snaps to about 1 MP, and a later
+    Sovereign Test deploy without the override sets the resize nodes back
+    to the 944×1104 size.
+  - GUI wording (December 25): the Gallery and Review messages say
+    "standard-size" instead of naming 944x1104, and the unused 176×220
+    `people_gallery` thumbnail helper was removed (Gallery and Review
+    thumbnails are 320×400 from `derivatives.thumbnail`).
   - Trial: `duvals-1205-s1248-20261224-02` at 1248×1664 with 3 workers
     (memory), so its timing is not comparable with the 4-worker
     944×1104 baseline `duvals-1205-l3-20261219-01`. All six steps passed
@@ -408,4 +431,10 @@ If I do keep this size and want to keep head crops we need a solution that does 
 
 ``````text
 also - we might as well run the sovereign females overnight so that one is in place for tomorrow morning when I get up and I can test how those images work on a variety of workflows with all the workflows - even the older qwen so I can judge a compare
+``````
+
+December 25 (user):
+
+``````text
+Let's do the two fixes so that we get things cleaned up - so we can remove those small versions and let's also make the screen be more generic and say something else than the size.  I'd also like some help in looking at the photos that we do have deployed to sovereign females that are 944x1104 and to deploy the new sizes in sovereign test.  We can drop the existing ones directly into the sovereign test as that's not what we want anyway.  Can you with those items. 
 ``````

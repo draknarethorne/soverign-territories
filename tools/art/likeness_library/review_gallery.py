@@ -1924,7 +1924,7 @@ def write_thumbnails(items, out, work=None):
             public.update(
                 href=href, thumbnail=href, thumbnailHead=href, thumbnailFace="",
                 derivativeDiagnostics=[],
-                framingUnavailable=["FAST original: editing and 944x1104 outputs deferred; no head/chest/face framing."],
+                framingUnavailable=["FAST original: editing and standard-size outputs deferred; no head/chest/face framing."],
                 thumbnailProvenance={},
                 alignmentEvidence=alignment_evidence(photo, work, out),
             )

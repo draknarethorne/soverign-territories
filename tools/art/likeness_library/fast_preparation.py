@@ -78,7 +78,7 @@ def publish(mirror, output, inputs, storage_mode):
                 "reason": "Original source domain preserved; FAST does not reassign artist scope.",
             },
             "diagnostics": [
-                "FAST: image editing, composition, cleanup and 944x1104 outputs deferred.",
+                "FAST: image editing, composition, cleanup and standard-size outputs deferred.",
                 "Decoding only at intake; face quality and likeness are assessed by the matching stage.",
             ],
         }
@@ -97,7 +97,7 @@ def publish(mirror, output, inputs, storage_mode):
         image_href = quote("../" + retained)
         detail_path.write_text(
             HEADER + '<h1>FAST original-byte intake</h1>'
-            '<p>Image editing and 944x1104 generation deferred; not a clean-image certification.</p>'
+            '<p>Image editing and standard-size generation deferred; not a clean-image certification.</p>'
             '<p>' + html.escape(relative) + '</p><p>' + html.escape("; ".join(row["diagnostics"])) + '</p>'
             + _image_link(image_href, source.name, readable=row["outcome"] != "unprocessable")
             + '</body></html>', encoding="utf-8",
@@ -111,7 +111,7 @@ def publish(mirror, output, inputs, storage_mode):
     }
     (stage / "index.html").write_text(
         HEADER + '<h1>FAST intake: originals only</h1>'
-        '<p>Editing and 944x1104 generation are deferred. Matching has not been run.</p><ul>'
+        '<p>Editing and standard-size generation are deferred. Matching has not been run.</p><ul>'
         + "".join('<li><a href="' + quote(row["detail"]) + '">' + html.escape(row["source"])
                   + '</a> - ' + html.escape(row["outcome"]) + '<br>'
                   + _image_link(quote(row["retained"]), pathlib.PurePosixPath(row["source"]).name,

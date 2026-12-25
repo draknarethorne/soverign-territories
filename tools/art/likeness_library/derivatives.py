@@ -380,7 +380,7 @@ def maintain(source, box, px, *, apply=False, faces=None, facts=None):
 
     source = pathlib.Path(source)
     if fast_preparation.deferred(source):
-        return [], [f"INFO: FAST original; image editing and {SIZE[0]}x{SIZE[1]} outputs deferred: {source}"]
+        return [], [f"INFO: FAST original; image editing and standard-size outputs deferred: {source}"]
     if apply:
         require_library_size(source)
     facts = _facts_for(source, facts)
@@ -481,7 +481,7 @@ def _review_full_fallback(source, framing):
 
 def thumbnail(source, framing, box=None, size=(320, 400), *, px=None, faces=None):
     """Return a verified-source preview, or a visibly diagnostic placeholder.
-    A Review photo's head/chest preview is made from its verified full 944x1104 version (they are made on acceptance)."""
+    A Review photo's head/chest preview is made from its verified full standard-size version (they are made on acceptance)."""
     import io
     from PIL import ImageDraw
     diagnostic = None
@@ -496,7 +496,7 @@ def thumbnail(source, framing, box=None, size=(320, 400), *, px=None, faces=None
                 image = ImageOps.exif_transpose(original).convert("RGB")
                 image.thumbnail(size, Image.Resampling.LANCZOS)
             key = hashlib.sha256(("fast-original-preview-v1" + digest(source) + str(size)).encode()).hexdigest()[:12]
-            diagnostic = "INFO: FAST original preview; head/chest framing and 944x1104 outputs deferred"
+            diagnostic = "INFO: FAST original preview; head/chest framing and standard-size outputs deferred"
         elif _review_full_fallback(source, framing):
             fallback = True
             target, record = verified(source, "padded")
@@ -505,7 +505,7 @@ def thumbnail(source, framing, box=None, size=(320, 400), *, px=None, faces=None
             with Image.open(target) as image:
                 image = ImageOps.pad(image.convert("RGB"), size, Image.Resampling.LANCZOS,
                                      color=originals.STUDIO_GREY)
-            diagnostic = f"INFO: {REVIEW_REASON}; preview shows the full 944x1104 version"
+            diagnostic = f"INFO: {REVIEW_REASON}; preview shows the full standard-size version"
         else:
             target, key = thumbnail_key(source, framing, box)
             with Image.open(target) as image:

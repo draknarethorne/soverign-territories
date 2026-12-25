@@ -396,7 +396,6 @@ function mockSession() {
         with (
             mock.patch.object(gallery.likeness, "library_people", return_value=people),
             mock.patch.object(gallery.likeness, "status_of", side_effect=lambda key: key.split("/", 1)[0]),
-            mock.patch.object(gallery, "thumb_bytes", return_value=b"thumbnail"),
         ):
             rows = gallery.collect(
                 {}, None, self.root, types.SimpleNamespace(by_key={}),
@@ -477,7 +476,6 @@ function mockSession() {
         cfg = {"photos": {"Example": chosen.stem + "_944x1104.png"}}
         with (
             mock.patch.object(gallery.likeness, "library_people", return_value=[(key, folder)]),
-            mock.patch.object(gallery, "thumb_bytes", return_value=b"thumbnail"),
             mock.patch.object(gallery, "inspect", return_value=(True, False)),
         ):
             rows = gallery.collect(cfg, st, self.root, space, ["Angels"], catalog={
@@ -552,7 +550,6 @@ function mockSession() {
         space = gallery.likeness.Space(photos, st, mean=[0., 0.])
         with (
             mock.patch.object(gallery.likeness, "library_people", return_value=[(key, folder)]),
-            mock.patch.object(gallery, "thumb_bytes", return_value=b"thumbnail"),
             mock.patch.object(gallery, "inspect", return_value=(True, False)),
         ):
             rows = gallery.collect(cfg, st, self.root, space, ["Angels"], catalog={
@@ -920,7 +917,6 @@ function mockSession() {
         with (
             mock.patch.object(gallery.likeness, "library_people", return_value=[("Prospects/Dara Ives", folder)]),
             mock.patch.object(gallery.likeness, "status_of", return_value="Prospects"),
-            mock.patch.object(gallery, "thumb_bytes", return_value=b"thumbnail"),
         ):
             rows = gallery.collect({}, {}, self.root, space, ["Prospects"])
 
