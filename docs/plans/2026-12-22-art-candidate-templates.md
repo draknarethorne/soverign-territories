@@ -402,9 +402,15 @@ Nothing here changes the supported set until the user adopts a candidate.
     workspace backups. Residual: the global `photos` map still names the
     944×1104 root photos (and the old Drakniss name); deploy points a
     workspace's loaders at its own size when the image is there (NT7e).
-  - [ ] **P2 ai** NT7c Rebuild the People Universe at 1248×1664 (user's
+  - [x] **P2 ai** NT7c Rebuild the People Universe at 1248×1664 (user's
     choice of when). Until then Catalina Moreno, who comes from People,
     has no 1248×1664 images in Sovereign Test.
+    - Done (December 27): `people-1208-s1248-20261227-01`, 4 workers
+      (`likeness-perf.cmd run ... --standard-size 1248x1664 --apply`).
+      All six steps exited 0 (preview 926 s, apply 963 s). Against
+      `people-1208-l3-20261219-01`: the same 991 originals in the same
+      folders; full 879/879, chest 872/872, head 800 against 804 (the
+      larger head minimum).
   - [ ] **P2 you** NT7d After testing, make 1248×1664 the global standard
     size and remove the 944×1104 inputs (preview of removals first).
   - [x] **P1 ai** NT7e Make the size switch configuration-only and
@@ -495,6 +501,40 @@ Nothing here changes the supported set until the user adopts a candidate.
     rebuild` to both workspaces (inputs kept, backups under each
     `.sovereign\workflow-backups\20261227-01*`); templates went to all
     workspaces. Other groups keep their layout until their next rebuild.
+  - [ ] **P1 you** NT8c Confirm in ComfyUI (after a refresh) that a
+    Qwen 2.1 folder queue compares each run against its own image.
+- [ ] **P2 ai+you** NT9 Remaining follow-ups (December 27, user request
+  to list them as open tasks).
+  - [x] **P1 ai** NT9a After NT7c, add the 1248×1664 People Universe to
+    Sovereign Test's `imageLibraries`, then deploy and `sync-inputs`, so
+    Catalina Moreno gets her 1248×1664 images.
+    - Done (December 27): `sync-inputs --apply` copied her 3 set images
+      (116 present, none missing at 1248×1664; nothing pruned). Deploy
+      preview: 5,046 aligned, nothing to change. The live
+      `ST2_Qwen_Edit_V2` template differs only in its subgraph
+      definitions (ComfyUI re-save slot numbering); its nodes match.
+  - [ ] **P2 ai** NT9b Beacon confirms the regenerate and redeploy at
+    `bfd2e257d4` (collaboration question Q-9ef732fda074-5). The user
+    copies the 1248×1664 Sovereign Females Universe to Beacon by hand.
+    Then this branch closes and a new one starts for the template
+    timings and comparison (NT5).
+  - [ ] **P2 you** NT9c Rename Qwen 2.1 to plain `Qwen` with a `_V3`
+    suffix when NT6 adopts it (the AI makes the change).
+  - [ ] **P2 ai** NT9d Rebuild the other groups' layouts when the user
+    chooses (`make --rebuild`, then deploy). It touches about 39,500
+    Qwen, 21,700 FireRed and 960 MiniMax workflows; the changes are
+    layout only.
+  - [ ] **P2 ai** NT9e Deploy the 15 pending Sovereign Males prompt
+    refreshes.
+  - [ ] **P2 you** NT9f Decide whether Sovereign Females also gets the
+    candidate engine workflows (today only Sovereign Test has them).
+  - [ ] **P3 you** NT9g Decide whether to prune Sovereign Females `3d/`
+    (`sync-inputs -w "Sovereign Females" --apply --prune` moves it into
+    the workspace backups).
+  - [ ] **P3 ai** NT9h With NT7d, point the global `photos` map at the
+    1248×1664 root photos and the current Drakniss photo name.
+  - [ ] **P3 you** NT9i Confirm deleting the scratch folder
+    `tmp\harbor-test-1248`.
 
 ## Source (verbatim)
 
@@ -604,4 +644,8 @@ a) The denoise did fix the initial issue with the background, but I need to test
 
 ``````text
 Actually - if those workflows are already existing in Sovereign Test and Sovereign Females, then I'd want to regen, but I guess I want to make sure that those two workspaces are up to date fully
+``````
+
+``````text
+Let's rebuild the a) people universe - also add the remaining items to the open tasks for the work we're doing
 ``````
