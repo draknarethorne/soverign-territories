@@ -535,6 +535,74 @@ Nothing here changes the supported set until the user adopts a candidate.
     1248×1664 root photos and the current Drakniss photo name.
   - [ ] **P3 you** NT9i Confirm deleting the scratch folder
     `tmp\harbor-test-1248`.
+- [ ] **P2 ai+you** NT10 Convert older workflows to the candidate engines
+  (December 27, user idea for the next branch). From any install's
+  workflows (ComfyUI Desktop, ViperUI or another folder), take each older
+  workflow's prompt and selected image and build a new workflow from
+  each chosen template (Qwen 2.1, Ideogram, SenseNova, Qwen 2511 V2 and
+  so on), whatever engine the source used. Today the `_custom` folders
+  hold 47 workflows in Sovereign Test, 43 in Angel Primes, 21 in Drakn
+  Sisters and 1 in Sovereign Females.
+  - Approach: a command-line converter with preview and apply first, then
+    a GUI on top. Read the prompt from the prompt subgraph node or the
+    text encoder, and the image from the single loader. Reuse the
+    generator's prompt injection, size alignment and V2 naming rather
+    than a second builder. Never change the source files; list anything
+    it cannot read (several loaders, an unknown prompt node).
+  - GUI: a folder picker for the install, a folder tree with "all" or
+    chosen subfolders, the target templates as checkboxes, and a preview
+    table (source, prompt, image, target) before writing.
+  - Decide first: where converted workflows go (a folder per engine in
+    the workspace, or `workflows/_custom` in the repository); what to do
+    with settings the template lacks (LoRAs, seed, denoise); and whether
+    a workflow with several images is converted or reported.
+- [ ] **P2 ai+you** NT11 Batch-queue GUI for a running workspace
+  (December 27, user idea). Read the install's workflow tree and its
+  input folders, then queue a chosen set: input images (for example
+  4 from `Models`) × workflows (for example `0_Edit/0b_Background`) ×
+  engines (Qwen, Qwen 2.1, SenseNova, Ideogram). Show the job count
+  and an estimated time (from NT5's timings) and ask for confirmation
+  before queueing.
+  - Builds on the ST Folder Queue button
+    (`filename_node/web/folder_queue.js`). It sets the loader to each
+    image and queues, so each job records its real input path; it is
+    capped at 10 images per character.
+  - Main design choice:
+    - (a) A panel inside ComfyUI (a frontend extension like the folder
+      queue). It loads each workflow and queues it; subgraphs and
+      custom nodes work as they do by hand.
+    - (b) An outside web page that posts to ComfyUI's `/prompt` API. It
+      needs each workflow converted to the API format, which subgraphs
+      make harder, and it must find the workspace's port to tell
+      whether it is running.
+    - Harbor leans to (a) for queueing, with (b) only for read-only
+      browsing.
+  - Decide first: where the GUI lives; the largest batch allowed; and
+    whether ViperUI needs support.
+- Build outline for NT10 and NT11 (December 27; user: build on the next
+  branch, in this repository under `tools/workflows`, reusing the
+  generator). The user wants it for ViperUI as well, including video and
+  any older template, with a chosen output folder. The subfolder layout
+  follows today's pattern (folders by template; originals stay Qwen V2)
+  until V3.
+  - Survey (read-only, December 27). There are 154 `_custom` workflows
+    across the Comfy installs and 2,677 in `B:\Viper-Desktop\Viper-Installs`
+    (`Viper UI`, `Viper VUI`), 147 of them MiniMax video. Nearly all have
+    one image loader and one of a few shapes: the stock Qwen 2511
+    subgraph, the flat `TextEncodeQwenImageEditPlus` graph, the
+    generated V2 shape, a few `CLIPTextEncode` graphs and MiniMax video.
+  - Slices (estimated effort):
+    1. An inspect command (read-only): each workflow's shape, prompt,
+       image and settings, plus what it cannot read (about 1 day).
+    2. A convert command: a source folder or subfolders, any template
+       files (repository or Viper `_templates`, video included) and an
+       output folder. Preview by default; `--apply` writes; the sources
+       are never changed (about 1–1.5 days).
+    3. A sample local web GUI over slices 1–2 (about 1–2 days).
+    4. A batch queue through the ST extension (NT11 option a), from
+       the command line and the GUI (about 2 days).
+  - First testable cut: slices 1–3. Video converts only where a matching
+    video template exists.
 
 ## Source (verbatim)
 
@@ -649,3 +717,13 @@ Actually - if those workflows are already existing in Sovereign Test and Soverei
 ``````text
 Let's rebuild the a) people universe - also add the remaining items to the open tasks for the work we're doing
 ``````
+
+``````text
+One other thing to add - I have a lot of older _custom workflows done prior to our custom nodes that I would like to be able to convert to a series of qwen21, ideo and nova - basically just taking the prompts out of them and selected image and building an entirely new set of workflows.  I'd actually like that as a GUI where I could point to an install - either in ComfyUI or ViperUI or whereever directory using some selector and choose a sub-director or all or whatever and then to select which workflow templates to use to "upgrade/convert" any older ones to - no matter whether they were firered, qwen original, qwen edit v2 or what they would be.  Along with that - I'd also like the GUI to be able to allow me to inspect the existing workflows in an install and if that workspace is active and running be able to launch a batch similar to how we queue batches for a workflow based on Angels, Models, etc... but also to be able to pick from the workflows in that workspace to queue up.  So in theory, for Sovereign Test the gui could select Models and 0_Edit/0b_Background for 4 images and choose qwen, qwen21, nova, ideo in this case and it would then queue the entire series up. That might be too many at once, but that's the concept where I don't need to queue each workflow by hand, and the GUI just reads the install directory to see what exists and reads inputs to see what image to pick from.  Both make sense to ideate on and add to the upcoming work?
+``````
+
+``````text
+What would it take to build the CLI's and a sample GUI that interacts with them for me to test with?  IT would be fairly beneficial in current state - not critical, but it's an interesting thing I would use for sure in my ViperUI that is not part of the Sovereign Territories universe - but would allow me to upgrade and convert a lot of my items.  That would also include video and other workflows - basically, take any older existing workflow no matter what initial template was used and specify which variations to convert to and specify the location where to write them to.  I also want to review how the subdirectory structure is aligned as well - but for now we'd follow the existing patterns where things are in subdirectories based on the template and the originals are still qwen v2 ... until we get to V3, then we'll likely adjust.
+``````
+
+Answers (December 27): start=record-next-branch, home=repo
