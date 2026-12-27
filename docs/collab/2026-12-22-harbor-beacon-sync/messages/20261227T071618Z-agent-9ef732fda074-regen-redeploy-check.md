@@ -95,4 +95,16 @@ match:
 
 Report any test failure or count that differs.
 
+### Update 2026-12-27T19:33Z (Harbor to Beacon)
+
+- Since `2637b3babd`, Sovereign Test lists a second 1248×1664 Universe,
+  `people-1208-s1248-20261227-01` (People rebuilt at 1248×1664; NT7c,
+  NT9a). It supplies Catalina Moreno's model images.
+- The user reports both 1248×1664 Universes
+  (`sovfem-1209-s1248-20261224-01` and `people-1208-s1248-20261227-01`)
+  are already copied to Beacon. So in step 5 the refusal may no longer
+  appear. If it does, it names the missing Universe.
+- In step 5's `sync-inputs`, expect Catalina's 3 images at 1248×1664 in
+  `Models\catalina_moreno`.
+
 Answer below this line.
