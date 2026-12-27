@@ -116,6 +116,11 @@ def load_cfg():
     return validate_config(cfg)
 
 
+def likeness_size():
+    """The size new Universes and their derivatives are built at: ST_STANDARD_SIZE for a trial, else the global standardSize."""
+    return standard_size_override() or tuple(json.loads(CFG_PATH.read_text(encoding="utf-8")).get("standardSize") or DEFAULT_STANDARD_SIZE)
+
+
 def workspace_size(cfg, ws):
     """A workspace's standard size: ST_STANDARD_SIZE when set, else the workspace's own standardSize, else the configured one."""
     override = standard_size_override()
@@ -1447,12 +1452,42 @@ def denoise_index(node):
     return hits[0] if len(hits) == 1 else None
 
 
+SAMPLERS = ("KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced")
+
+
+def starts_from_blank(wf):
+    """True when every sampler in the workflow's subgraphs starts from a generated latent rather than a VAE-encoded image
+    (Qwen Image 2.1 sees the photo only as a reference). Partial denoise on such a latent leaves noise on a blank canvas."""
+    found = False
+    for sg in wf.get("definitions", {}).get("subgraphs", []):
+        nodes = {n["id"]: n for n in sg.get("nodes", [])}
+        links = {l["id"]: l for l in sg.get("links", []) if isinstance(l, dict)}
+
+        def encoded(node, depth=0):
+            if node["type"] == "VAEEncode":
+                return True
+            return depth < 8 and any(
+                encoded(nodes[links[i["link"]]["origin_id"]], depth + 1)
+                for i in node.get("inputs", [])
+                if i.get("type") == "LATENT" and i.get("link") in links and links[i["link"]]["origin_id"] in nodes)
+
+        for n in sg.get("nodes", []):
+            if n["type"] in SAMPLERS:
+                found = True
+                if encoded(n):
+                    return False
+    return found
+
+
 def set_denoise(wf, value):
-    """Set the denoise widget the template exposes on the outer subgraph node; return True if it changed."""
+    """Set the denoise widget the template exposes on the outer subgraph node; return True if it changed. A sampler that starts
+    from a blank latent always takes 1, whatever the prompt header asks for."""
     n = prompt_node(wf)
     idx = denoise_index(n) if n else None
     if idx is None:
         return False
+    if starts_from_blank(wf):
+        value = 1
     named = n["widgets_values_named"]
     if named["denoise"] == value and n["widgets_values"][idx] == value:
         return False
@@ -2147,6 +2182,9 @@ def cmd_deploy(args):
             if refused:
                 sys.exit(f"{ws} is neither home for nor accepts: {', '.join(refused)}. Narrow the filter with --group/--hero, or list the set under \"accepts\" "
                          f"for that workspace in workflows/workspaces.json if it really should go there.")
+    if not args.templates:
+        import workflow_images  # it imports this module
+        workflow_images.require_matching_sizes(cfg, [ws for ws in targets if workspace_ready(cfg, ws, args.root)[0]])
     for ws in targets:
         if not ready_or_skip(cfg, ws, args.root):
             continue

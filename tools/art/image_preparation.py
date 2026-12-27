@@ -35,7 +35,7 @@ import temporary_storage  # noqa: E402
 from intake_library import models, pipeline, reconstruction  # noqa: E402
 from likeness_library import gallery_chrome, metadata, report_assets, sandbox, seeded_folders  # noqa: E402
 
-SIZE = cw.standard_size_override() or cw.DEFAULT_STANDARD_SIZE  # the same standard size as likeness derivatives
+SIZE = cw.likeness_size()  # the same standard size as likeness derivatives
 SIZE_NAME = f"{SIZE[0]}x{SIZE[1]}"
 
 CATEGORIES = ("Angels", "Sisters", "Models", "Prospects", "Potentials", "Artists", "Various")

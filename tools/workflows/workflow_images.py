@@ -11,8 +11,10 @@ A workspace opts in with "imageSets": ["Angels", "Sisters/Drakness", ...] (a cat
 "standardSize" and "imageLibraries". Each ID resolves to <library>/<Category>/<Person>/<W>x<H>/gallery/full/<stem>_<W>x<H>.png;
 the input copy goes to <inputs>/<Workspace>/<set key>/ under that file name.
 """
+import json
 import pathlib
 import re
+import sys
 
 import comfy_workflows as cw
 
@@ -42,6 +44,28 @@ def libraries(cfg, ws):
         return [current]
     base = current.parent if cfg.get("paths", {}).get("currentLibrary") else current
     return [base / cw.current_library_name(n) for n in names]
+
+
+def library_size(root):
+    """The size a Universe was built at: its root marker, or the default for a Universe without one (so DEFAULT_STANDARD_SIZE must never change)."""
+    marker = pathlib.Path(root) / cw.STANDARD_SIZE_MARKER
+    return tuple(json.loads(marker.read_text(encoding="utf-8"))["standardSize"]) if marker.is_file() else cw.DEFAULT_STANDARD_SIZE
+
+
+def size_mismatches(cfg, ws):
+    """[(Universe, its size)] for every existing library of the workspace built at a size other than the workspace's own."""
+    size = cw.workspace_size(cfg, ws)
+    return [(library, library_size(library)) for library in libraries(cfg, ws)
+            if library.is_dir() and library_size(library) != size]
+
+
+def require_matching_sizes(cfg, workspaces):
+    """Refuse (SystemExit naming each Universe) when a workspace draws images from a Universe of another size."""
+    problems = [f"  {ws} is {'x'.join(map(str, cw.workspace_size(cfg, ws)))} but Universe {library.name} is {w}x{h}"
+                for ws in workspaces for library, (w, h) in size_mismatches(cfg, ws)]
+    if problems:
+        sys.exit("A workspace must use Universes built at its own standard size:\n" + "\n".join(problems) +
+                 "\nPoint its imageLibraries (or workflowImages.libraries) at Universes of that size in workflows/workspaces.json.")
 
 
 def scopes(cfg, ws):

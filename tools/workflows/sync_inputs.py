@@ -104,9 +104,9 @@ def main():
     index = source_index(cfg)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     total_missing, listed = {}, 0
-    for ws in args.workspace or list(cfg["workspaces"]):
-        if not cw.install_exists(cfg, ws, None):
-            continue
+    workspaces = [ws for ws in args.workspace or list(cfg["workspaces"]) if cw.install_exists(cfg, ws, None)]
+    workflow_images.require_matching_sizes(cfg, workspaces)
+    for ws in workspaces:
         need = set()
         workflows = [p for _, p in cw.workspace_workflows(cfg, ws)] + \
             [*cw.custom_workflows.files(cw.custom_workflows.root_of(cw.install_dir(cfg, ws))).values()]

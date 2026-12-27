@@ -958,6 +958,13 @@ class FirstShotTests(unittest.TestCase):
             self.assertFalse(cw.set_denoise(wf, 0.7))
         self.assertEqual(node["widgets_values"][1], "neg")
 
+    def test_blank_latent_templates_always_take_full_denoise(self):
+        # Qwen Image 2.1 samples from an empty latent; 0.9 there leaves noise on a blank canvas (odd backgrounds).
+        for name, expected in (("ST2_Qwen21_Edit.json", 1), ("ST2_Qwen21_Edit_V2.json", 1), ("ST2_Qwen_Edit.json", 0.9)):
+            wf = cw.read_wf(cw.ROOT / "workflows" / "_templates" / name)
+            cw.set_denoise(wf, 0.9)
+            self.assertEqual(cw.get_denoise(wf), expected, name)
+
     def test_make_uses_one_bare_placeholder_for_new_downstream_workflows(self):
         cfg = {"photos": {"Alice": "alice_photo.png"}, "inputs": {},
                "templates": {"default": ""}, "denoise": {}}
@@ -1234,6 +1241,30 @@ class WorkflowImageSetTests(unittest.TestCase):
         self.assertFalse((self.dest / "3d").exists() or (self.dest / "stale.png").exists())
         self.assertTrue((backup / "run1" / "inputs" / "3d").is_dir())
         self.assertTrue((backup / "run1" / "inputs" / "stale.png").is_file())
+
+    def test_workspace_refuses_universes_of_another_size(self):
+        self.cfg["workflowImages"]["libraries"] = ["main", "people", "absent"]
+        for name in ("main", "people"):
+            (self.universes / name).mkdir(parents=True)
+        (self.universes / "main" / cw.STANDARD_SIZE_MARKER).write_text('{"standardSize": [1248, 1664]}', encoding="utf-8")
+        self.assertEqual([(u.name, s) for u, s in workflow_images.size_mismatches(self.cfg, "Test")], [("people", (944, 1104))])
+        self.assertEqual([u.name for u, _ in workflow_images.size_mismatches(self.cfg, "Plain")], ["main"])
+        with self.assertRaises(SystemExit) as refused:
+            workflow_images.require_matching_sizes(self.cfg, ["Test"])
+        self.assertIn("Test is 1248x1664 but Universe people is 944x1104", str(refused.exception.code))
+        (self.universes / "people" / cw.STANDARD_SIZE_MARKER).write_text('{"standardSize": [1248, 1664]}', encoding="utf-8")
+        workflow_images.require_matching_sizes(self.cfg, ["Test"])
+
+    def test_likeness_size_follows_global_config_then_trial_override(self):
+        config = self.tmp / "workspaces.json"
+        config.write_text('{"standardSize": [1248, 1664]}', encoding="utf-8")
+        with mock.patch.object(cw, "CFG_PATH", config):
+            self.assertEqual(cw.likeness_size(), (1248, 1664))
+            os.environ[cw.STANDARD_SIZE_ENV] = "944x1104"
+            self.assertEqual(cw.likeness_size(), (944, 1104))
+            del os.environ[cw.STANDARD_SIZE_ENV]
+            config.write_text("{}", encoding="utf-8")
+            self.assertEqual(cw.likeness_size(), cw.DEFAULT_STANDARD_SIZE)
 
 
 class WorkflowSubsectionTests(unittest.TestCase):

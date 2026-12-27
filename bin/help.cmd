@@ -204,6 +204,8 @@ echo    deploy.cmd --all -w "WS" --prune-customs [--dry-run]   also move _custom
 echo    image size:                     workspaces.json standardSize ^(global, or per workspace^) sets each workspace's size; deploy points its resize nodes and
 echo                                    loaders ^(generated and _custom, never zz_^) at that size when the image exists there; revert = remove the setting, deploy,
 echo                                    sync-inputs.cmd. ST_STANDARD_SIZE is only for one-off trial Universes and runs, never workspaces.
+echo                                    A workspace may only use Universes of its own size ^(root .standard-size.json, none = 944x1104^): deploy and
+echo                                    sync-inputs refuse a mismatch and name the Universe. New Universes and derivatives follow the global standardSize.
 echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
 echo    pull.cmd [-w "WS"] [--match TEXT] [--dry-run]   mirror the workspace's _custom folder, retain filenames; zz_ folders are left alone
 echo    pull.cmd --only templates [--force] [-w "WS"] [--dry-run]   pull ST templates separately; never pull generated edits

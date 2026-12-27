@@ -58,7 +58,7 @@
       "v2": true,
       "imageSets": ["Angels", "Sisters", "Models"],
       "standardSize": [1248, 1664],
-      "imageLibraries": ["sovfem-1209-s1248-20261224-01", "people-1208-l3-20261219-01"],
+      "imageLibraries": ["sovfem-1209-s1248-20261224-01"],
       "role": "HOME: the sovereign-test set (Sarazin and Nizaras) for base-set testing. Sarazin is the first deployment. Also HOME (second copy) of the base-set Female (sovereign-females), kept permanently so template and naming tests run on the Female set as well as the test heroes. Filename-naming (V2) workflows at the root like every active workspace; \"static\": true would add the standard-node _static mirror."
     },
     "Drakn Sisters": {

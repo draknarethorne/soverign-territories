@@ -431,6 +431,19 @@ Nothing here changes the supported set until the user adopts a candidate.
       `ST_STANDARD_SIZE` is documented in `bin\help.cmd` as trial-only.
       The old Qwen `FluxKontextImageScale` still snaps to about 1 MP
       (NT6 Qwen `_V3` replaces it).
+  - [x] **P1 ai** NT7f Tie each workspace to Universes of its own size
+    (December 25, user request). A workspace's size is its own
+    `standardSize` or the global one; a Universe's size is its root
+    `.standard-size.json` (none means 944×1104) and new Universes take
+    the global `standardSize` (or `ST_STANDARD_SIZE` for a trial). Exit:
+    deploy and `sync-inputs` refuse a workspace whose existing libraries
+    were built at another size and name the Universe; derivatives and
+    image preparation follow the global size.
+    - Done (December 25): `workflow_images.require_matching_sizes` runs
+      before any deploy or `sync-inputs` write; `cw.likeness_size()`
+      drives `derivatives.SIZE` and `image_preparation.SIZE`. Sovereign
+      Test no longer lists the 944×1104 People Universe (it was refused);
+      add the 1248×1664 People Universe after NT7c.
   - [ ] **P2 you** NT7a Decide whether to keep the head and chest crops.
     They are not used for workflows; Gallery thumbnails use them, so
     they stay until this is decided.
@@ -440,6 +453,48 @@ Nothing here changes the supported set until the user adopts a candidate.
     pixels at the target size, sharpness, clipping), which also serves
     step 3's survey of originals. GUI flags come after the report
     proves useful.
+- [x] **P1 ai** NT8 Fix Qwen 2.1 invented backgrounds and align the
+  candidate layouts (December 26, user report: Background failed while
+  Background_Pose worked).
+  - Cause: Qwen 2.1, Ideogram, SenseNova and MiniMax sample from a
+    generated latent; the photo is only a reference. Prompt headers gave
+    17 Qwen21 workflows denoise 0.9/0.95, which leaves noise on a blank
+    canvas. `set_denoise` now forces 1 when no sampler starts from a
+    `VAEEncode` (`starts_from_blank`); Qwen 2511 and FireRed keep the
+    header value. Regression test added; 155 workflow tests pass.
+  - Layout: the Qwen21, Ideogram and SenseNova `_V2` twins follow the
+    `ST2_Qwen_Edit_V2` grid (loader, subgraph, save; queue, prefix,
+    preview; notes left, Image Compare right). `v2_workflows.py
+    templates --apply` carried it to the masters; `make --rebuild`
+    rebuilt the 135 repository workflows. Deployed with `--mode rebuild`
+    to Sovereign Test (135, inputs kept, workspace prompt edits backed
+    up) and the six templates to Sovereign Test and Sovereign Females.
+  - [ ] **P2 ai** NT8a Partial denoise on Qwen 2.1 (user wants it at
+    times). It needs an image-to-image start: a template option that
+    feeds `VAEEncode(image_1)` to the sampler instead of the empty
+    latent, then lets the header denoise apply. Design and test before
+    use; until then Qwen 2.1 always runs at 1. The user is still
+    testing denoise values (0.90/0.95 worked on photo-start templates).
+- [x] **P1 ai** NT8b Qwen 2.1 Image Compare shows the queued image
+  (December 27, user report: in folder-queue mode Qwen21 compared
+  against the first selected image; Ideogram was correct).
+  - Cause: the compare widget shows a linked node's own preview first.
+    Qwen21's `image_a` came straight from the loader, whose preview the
+    folder queue restores after queueing. Ideogram and SenseNova take it
+    from their subgraph, which has no preview, so the per-run saved
+    image shows.
+  - Fix: both Qwen21 templates route `image_a` through a collapsed
+    `RepeatImageBatch` (amount 1, an exact pass-through).
+    `test_templates.py` now fails if any template's `ImageCompare`
+    reads a loader directly.
+  - The user's hand layout edits to nine V2 templates were pulled with
+    `pull.cmd --only templates --force` and carried to the masters.
+    The user chose to regenerate only Sovereign Test and Sovereign
+    Females fully: `make --rebuild` for the `sovereign-test` and
+    `sovereign-females` groups (all engines), then `deploy --mode
+    rebuild` to both workspaces (inputs kept, backups under each
+    `.sovereign\workflow-backups\20261227-01*`); templates went to all
+    workspaces. Other groups keep their layout until their next rebuild.
 
 ## Source (verbatim)
 
@@ -513,4 +568,40 @@ Catalina comes from the People universe - not the sovfem
 
 ``````text
 It's still the older one as we haven't re-generated People with the new sizes - that's still necessary to happen at some point.
+``````
+
+``````text
+Is this a rock-solid approach we're taking or are we fragmenting the code - just want to make sure that we have a solid plan to transition to the new sizes while retaining the ability to revert things back to smaller sizes.  Basically the entire process needs to be able to support with sizing based on configuration and how things are working.  
+``````
+
+``````text
+Deploy the 34 prompts to females and test.  Also rebuild the People universe.  We can tackle other decisions after.
+``````
+
+``````text
+I was also thinking that each workspace could have it's own size setting - so that the standard size would be used if it wasn't set to 944x1104 at a specific workspace.  Each universe is also built with a specific size, and that can be global setting since universe isn't tied to a workspace, - but a workspace needs to be tied to a universe that matches it's sizes.
+``````
+
+``````text
+The Qwen21 template seems to be producing an image with a odd nature background when I use it - I tried to modify the prompts and delete images into the subgraph, but something is causing it to be odd compared to how the standard template we were using was working that we started with.
+``````
+
+``````text
+Background_Pose works - but the regular background one doesn't seem to work
+``````
+
+``````text
+I've never see that with denoise like that before - making up a background that didn't exist - that's a bit concerning as sometimes I do want denoise to be set, but this is odd and will need more effort - I also need to re-position things in the templates so that the generated ones save the positions so that fields are more aligned to how they are placed in the existing qwen v2 templates - if you can try to do that as well for all V3 templates
+``````
+
+``````text
+The compare images doesn't seem to be right for the qwen compared to the ideo workflows when in batch/queue mode.  Qwen 21 seems to show the initial image selected and doesn't represent the batch one that was in the run.  Ideo seems to work right as each one is processed in those batches.  Not sure about nova.
+``````
+
+``````text
+a) The denoise did fix the initial issue with the background, but I need to test more with denoise settings as it seems odd since I had used denoise .90 and .95 in other places and it did not invent odd backgrounds.  b) The reorg of the nodes in the workflows was better, but not exactly right ... so I did adjust a few of the templates directly.
+``````
+
+``````text
+Actually - if those workflows are already existing in Sovereign Test and Sovereign Females, then I'd want to regen, but I guess I want to make sure that those two workspaces are up to date fully
 ``````

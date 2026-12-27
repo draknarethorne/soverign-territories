@@ -2219,8 +2219,8 @@ def _build_empty(args, cfg, out_root, staging, pristine_root, parameters, *, app
     print(f"empty universe Sandbox preview: {out_root}")
     print("  layout: Various/gallery, reports root with universe manifest; no catalogue, cache, preparation or history")
     if "standardSize" in parameters:
-        print(f"  standard size: {standard_size[0]}x{standard_size[1]} (root {cw.STANDARD_SIZE_MARKER}; "
-              f"every later step needs {cw.STANDARD_SIZE_ENV} set to match)")
+        print(f"  standard size: {standard_size[0]}x{standard_size[1]} (root {cw.STANDARD_SIZE_MARKER}; every later step "
+              f"needs the global standardSize, or {cw.STANDARD_SIZE_ENV} for a trial, to match)")
     if args.disposable_no_backup:
         print("  reset-only: no retained source copy; external inputs are not changed")
     if folder is not None:

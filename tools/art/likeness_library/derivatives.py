@@ -16,7 +16,7 @@ import originals
 from . import retained_preparation, verification_reads
 from likeness_library.thumbnails import crop_thumbnail
 
-SIZE = originals.cw.standard_size_override() or originals.cw.DEFAULT_STANDARD_SIZE
+SIZE = originals.cw.likeness_size()
 RECIPE = "standard-padded-head-chest-v1"
 MANIFEST = ".photo-derivatives.json"
 KINDS = {"padded": "full", "head": "head", "chest": "chest"}
@@ -372,7 +372,7 @@ def require_library_size(source):
     if tuple(declared) != tuple(SIZE):
         raise SizeMismatch(
             f"derivative size {SIZE[0]}x{SIZE[1]} differs from this library's {declared[0]}x{declared[1]} "
-            f"({originals.cw.STANDARD_SIZE_MARKER}; set {originals.cw.STANDARD_SIZE_ENV} to match): {source}")
+            f"({originals.cw.STANDARD_SIZE_MARKER}; set the global standardSize, or {originals.cw.STANDARD_SIZE_ENV} for a trial, to match): {source}")
 
 
 def maintain(source, box, px, *, apply=False, faces=None, facts=None):
