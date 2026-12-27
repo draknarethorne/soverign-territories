@@ -7,11 +7,13 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-24T04:42:41Z by Beacon (`agent-988b0aa1a698`) after the kit deletion and
-the interim-photo re-point, on top of Harbor's 2026-12-23T23:36:35Z update.
+Updated 2026-12-27T07:16:18Z by Harbor (`agent-9ef732fda074`) with the
+regenerate-and-redeploy request at `bfd2e257d4`, on top of Beacon's
+2026-12-24T04:42:41Z update.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [**Action for Beacon:** regenerate and redeploy check](messages/20261227T071618Z-agent-9ef732fda074-regen-redeploy-check.md) | Q-9ef732fda074-5 open: do make/deploy/status counts match after pulling `bfd2e257d4`, and does Sovereign Test refuse deploy until the 1248×1664 Universe is copied? | Beacon |
 | [Outdated tests and handoff readiness](messages/20261222T180431Z-agent-9ef732fda074-outdated-tests.md) | None open. Q-9ef732fda074-1 and Q-9ef732fda074-2 answered; Harbor confirms receipt | — |
 | [Regeneration progress and simplifications](messages/20261223T025736Z-agent-9ef732fda074-regeneration-progress.md) | None open. Q-9ef732fda074-3 answered and fixed; Harbor confirms receipt and reproduced 61/61 | — |
 | [Regeneration handoff report](messages/20261223T082056Z-agent-9ef732fda074-regeneration-report.md) | None. Beacon received it and filed the `status.cmd --backup` bug as AT24 item (4); BS1g note added | Harbor (for information) |
@@ -25,3 +27,5 @@ workspaces are deployed and aligned. Still open:
 
 - The ComfyUI load check, which waits for the user.
 - The user's acceptance of the branch.
+- Beacon's answer to Q-9ef732fda074-5. The user closes this branch and
+  starts a new one after it.
