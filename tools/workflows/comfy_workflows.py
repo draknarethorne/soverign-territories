@@ -72,6 +72,7 @@ import art_layout  # noqa: E402  (phase_path: the pipeline folders of a workflow
 import base_sets  # noqa: E402  (shared base recipes expanded per hero)
 import source_naming  # noqa: E402  (the one naming rule: names, prefixes, subsections)
 sys.path.insert(0, str(ROOT / "tools" / "art"))
+import machine_tuning  # noqa: E402  (this machine's git-ignored settings, including its image size)
 import temporary_storage  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import custom_workflows  # noqa: E402
@@ -116,14 +117,20 @@ def load_cfg():
     return validate_config(cfg)
 
 
+def machine_workflows():
+    """This machine's git-ignored workflow settings (standardSize, imageLibraries); {} when it has none."""
+    return machine_tuning.workflows()
+
+
 def likeness_size():
-    """The size new Universes and their derivatives are built at: ST_STANDARD_SIZE for a trial, else the global standardSize."""
-    return standard_size_override() or tuple(json.loads(CFG_PATH.read_text(encoding="utf-8")).get("standardSize") or DEFAULT_STANDARD_SIZE)
+    """The size new Universes and their derivatives are built at: ST_STANDARD_SIZE for a trial, else this machine's size, else the global standardSize."""
+    return (standard_size_override() or machine_workflows().get("standardSize")
+            or tuple(json.loads(CFG_PATH.read_text(encoding="utf-8")).get("standardSize") or DEFAULT_STANDARD_SIZE))
 
 
 def workspace_size(cfg, ws):
-    """A workspace's standard size: ST_STANDARD_SIZE when set, else the workspace's own standardSize, else the configured one."""
-    override = standard_size_override()
+    """A workspace's standard size: ST_STANDARD_SIZE when set, else this machine's size, else the workspace's own standardSize, else the configured one."""
+    override = standard_size_override() or machine_workflows().get("standardSize")
     own = cfg.get("workspaces", {}).get(ws, {}).get("standardSize")
     return tuple(override or own or cfg.get("standardSize") or DEFAULT_STANDARD_SIZE)
 

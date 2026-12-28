@@ -1,4 +1,4 @@
-"""Per-machine parallelism settings.
+"""Per-machine settings: parallelism and the workflow image size.
 
 Resolution order for image-preparation workers (every parallel pool in the
 pipeline goes through image preparation):
@@ -13,6 +13,13 @@ pipeline goes through image preparation):
 Native threads per worker follow ``preparation.threadsPerWorker`` in the local
 file, otherwise ``logical cores // workers``. The local file is never synced,
 so one machine's measured choice cannot change another machine.
+
+The optional ``workflows`` section of the same local file sets this machine's
+image size: ``standardSize`` ([W, H]) replaces the tracked workspace sizes when
+deploying, syncing inputs and building Universes here (``make`` and the tracked
+repository workflows keep the shared size), and ``imageLibraries`` names the
+Universes (under ``paths.productionRoot``) every workspace here draws its
+photos from, in search order. ``ST_STANDARD_SIZE`` still wins for a trial.
 """
 import argparse
 import datetime
@@ -20,12 +27,15 @@ import json
 import os
 import pathlib
 import platform
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BASELINE = ROOT / "data" / "config" / "machine-tuning.json"
 LOCAL = ROOT / "data" / "config" / "machine-tuning.local.json"
 LOCAL_KEYS = {"workers", "threadsPerWorker", "workerMemoryGiB"}
+LOCAL_SECTIONS = {"machine", "logicalCores", "recordedAt", "evidence", "preparation", "workflows"}
+WORKFLOW_KEYS = {"standardSize", "imageLibraries", "evidence", "recordedAt"}
 
 
 def _read(path):
@@ -52,14 +62,26 @@ def baseline(path=None):
     return prep
 
 
-def local(path=None, maximum=None):
-    path = LOCAL if path is None else path
+def _local_file(path):
     data = _read(path)
     if data is None:
+        return None
+    if not isinstance(data, dict) or not ({"preparation", "workflows"} & set(data)):
+        raise ValueError(f"machine-local tuning has no preparation or workflows section: {path}")
+    unknown = set(data) - LOCAL_SECTIONS
+    if unknown:
+        raise ValueError(f"machine-local tuning has unknown keys {sorted(unknown)}: {path}")
+    return data
+
+
+def local(path=None, maximum=None):
+    path = LOCAL if path is None else path
+    data = _local_file(path)
+    if data is None or "preparation" not in data:
         return {}
-    prep = data.get("preparation") if isinstance(data, dict) else None
+    prep = data["preparation"]
     if not isinstance(prep, dict):
-        raise ValueError(f"machine-local tuning has no preparation section: {path}")
+        raise ValueError(f"machine-local tuning preparation must be an object: {path}")
     unknown = set(prep) - LOCAL_KEYS
     if unknown:
         raise ValueError(f"machine-local tuning has unknown preparation keys {sorted(unknown)}: {path}")
@@ -72,6 +94,60 @@ def local(path=None, maximum=None):
     if maximum is not None and prep.get("workers", 1) > maximum:
         raise ValueError(f"machine-local preparation.workers exceeds the baseline maximum {maximum}: {path}")
     return prep
+
+
+def parse_size(value):
+    """[W, H] or 'WxH' -> (W, H); both sides positive multiples of 16."""
+    if isinstance(value, str):
+        match = re.fullmatch(r"\s*(\d+)\s*[xX]\s*(\d+)\s*", value)
+        value = [int(match.group(1)), int(match.group(2))] if match else None
+    if (not isinstance(value, (list, tuple)) or len(value) != 2
+            or any(isinstance(v, bool) or not isinstance(v, int) or v <= 0 or v % 16 for v in value)):
+        raise ValueError(f"standard size must be two positive multiples of 16 such as 944x1104, not {value!r}")
+    return tuple(value)
+
+
+def _library_name(name):
+    if (not isinstance(name, str) or not name.strip() or name != pathlib.PurePath(name).name
+            or name.startswith(("_", "."))):
+        raise ValueError(f"image library must be a plain Universe folder name, not {name!r}")
+    return name
+
+
+def workflows(path=None):
+    """This machine's workflow settings: {"standardSize": (W, H), "imageLibraries": [...]}, each only when set."""
+    path = LOCAL if path is None else path
+    data = _local_file(path)
+    section = (data or {}).get("workflows", {})
+    if not isinstance(section, dict):
+        raise ValueError(f"machine-local workflows must be an object: {path}")
+    unknown = set(section) - WORKFLOW_KEYS
+    if unknown:
+        raise ValueError(f"machine-local workflows has unknown keys {sorted(unknown)}: {path}")
+    out = {}
+    if "standardSize" in section:
+        try:
+            out["standardSize"] = parse_size(section["standardSize"])
+        except ValueError as exc:
+            raise ValueError(f"machine-local workflows.{exc}: {path}") from exc
+    if "imageLibraries" in section:
+        names = section["imageLibraries"]
+        if not isinstance(names, list) or not names:
+            raise ValueError(f"machine-local workflows.imageLibraries must be a non-empty list: {path}")
+        try:
+            out["imageLibraries"] = [_library_name(n) for n in names]
+        except ValueError as exc:
+            raise ValueError(f"machine-local workflows.{exc}: {path}") from exc
+    return out
+
+
+def _write_local(data):
+    if any(key in data for key in ("preparation", "workflows")):
+        LOCAL.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {LOCAL}")
+    elif LOCAL.is_file():
+        LOCAL.unlink()
+        print(f"removed {LOCAL}")
 
 
 def available_memory_gib():
@@ -158,7 +234,8 @@ def describe(base_path=None, local_path=None):
         "availableMemoryGiB": None if free is None else round(free, 1),
         "baseline": {"path": str(base_path), "preparation": prep},
         "local": {"path": str(local_path), "exists": pathlib.Path(local_path).is_file(),
-                  "preparation": local(local_path, prep["maxWorkers"])},
+                  "preparation": local(local_path, prep["maxWorkers"]),
+                  "workflows": {k: list(v) for k, v in workflows(local_path).items()}},
         "capacityWorkers": capacity_workers(prep, None, free),
         "preparationWorkers": workers,
         "preparationWorkersSource": source,
@@ -176,17 +253,52 @@ def _main(argv=None):
     set_parser.add_argument("--worker-memory-gib", type=float, help="measured preflight memory per worker")
     set_parser.add_argument("--evidence", required=True, help="measurement run/plan that justifies the choice")
     set_parser.add_argument("--apply", action="store_true", help="write the git-ignored local file")
-    clear_parser = sub.add_parser("clear", help="preview or remove the local file (back to capacity defaults)")
+    clear_parser = sub.add_parser("clear", help="preview or remove the local parallelism settings (back to capacity defaults)")
     clear_parser.add_argument("--apply", action="store_true")
+    size_parser = sub.add_parser("size", help="preview or write this machine's workflow image size and image libraries")
+    size_parser.add_argument("--standard-size", help="WxH, for example 944x1104")
+    size_parser.add_argument("--image-library", action="append", default=[],
+                             help="a Universe under paths.productionRoot; repeat in search order")
+    size_parser.add_argument("--evidence", help="why this machine uses its own size")
+    size_parser.add_argument("--clear", action="store_true", help="remove the workflows section (back to the tracked sizes)")
+    size_parser.add_argument("--apply", action="store_true", help="write the git-ignored local file")
     args = parser.parse_args(argv)
     try:
         if args.command == "show":
             print(json.dumps(describe(), indent=1))
             return 0
+        current = _local_file(LOCAL) or {}
         if args.command == "clear":
-            print(f"would remove {LOCAL}" if not args.apply else f"removed {LOCAL}")
-            if args.apply and LOCAL.is_file():
-                LOCAL.unlink()
+            if not args.apply:
+                print(f"would remove the preparation settings from {LOCAL}")
+                return 0
+            for key in ("preparation", "evidence", "recordedAt", "logicalCores"):
+                current.pop(key, None)
+            _write_local(current)
+            return 0
+        if args.command == "size":
+            if args.clear:
+                section = None
+            else:
+                if not args.standard_size and not args.image_library:
+                    parser.error("size needs --standard-size and/or --image-library, or --clear")
+                section = dict(current.get("workflows") or {})
+                if args.standard_size:
+                    section["standardSize"] = list(parse_size(args.standard_size))
+                if args.image_library:
+                    section["imageLibraries"] = [_library_name(n) for n in args.image_library]
+                if args.evidence:
+                    section["evidence"] = args.evidence
+                section["recordedAt"] = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+            print(json.dumps({"workflows": section}, indent=1))
+            if not args.apply:
+                print(f"preview only; add --apply to write {LOCAL}")
+                return 0
+            if section is None:
+                current.pop("workflows", None)
+            else:
+                current["workflows"] = section
+            _write_local(current)
             return 0
         maximum = max_workers()
         if not 1 <= args.preparation_workers <= maximum:
@@ -209,8 +321,9 @@ def _main(argv=None):
         if not args.apply:
             print(f"preview only; add --apply to write {LOCAL}")
             return 0
-        LOCAL.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
-        print(f"wrote {LOCAL}")
+        if "workflows" in current:
+            data["workflows"] = current["workflows"]
+        _write_local(data)
         return 0
     except ValueError as exc:
         print(f"machine tuning stopped: {exc}", file=sys.stderr)

@@ -423,7 +423,12 @@ input root before use. Registration alone does not publish revised workflows.
 
 **Standard size (Oct 2026, provisional).** `standardSize` in `workspaces.json` is `[944, 1104]`: every original is scaled to fit and padded (not cropped) to that size
 before a folder-defined first shot. Later-stage images are selected manually and may be prepared separately; there are no per-stage image defaults. 944x1104 is one of the Kontext scaler's buckets, so the Qwen
-templates pass it through unchanged; FireRed resizes to 1 MP (947x1107) and the VAE trims it back. The reset sequence for a hero:
+templates pass it through unchanged; FireRed resizes to 1 MP (947x1107) and the VAE trims it back.
+A workspace may set its own `standardSize` (Sovereign Test uses 1248x1664 with its own `imageLibraries`). A machine that should stay at
+another size, for example a lighter ComfyUI machine at 944x1104, records it in the git-ignored `data\config\machine-tuning.local.json`
+with `bin\machine-tuning.cmd size --standard-size 944x1104 --image-library <Universe> ... --apply`. On that machine deploy, `sync-inputs`,
+status and new Universes use that size and those Universes for every workspace; `make` and the tracked repository workflows keep the shared size.
+The reset sequence for a hero:
 
 ```bash
 python tools/workflows/comfy_workflows.py inputs set Draknara --photo Draknara_Photo_944x1104.png --apply
