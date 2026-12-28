@@ -282,6 +282,15 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   `_base_sets` as a piece folder. Found while retiring the `_kits`
   (BS3c, December 23). **Gate:** before the audit next informs library
   growth.
+- [ ] **P3 either** AT27 CI and tool versions. `.github/workflows/quality.yml`
+  uses `actions/checkout@v4`, `actions/setup-python@v5` and
+  `actions/setup-node@v4` with `node-version: '20'`. GitHub's runners now
+  run these on Node.js 24 with a deprecation warning, and Node 20 is past
+  end-of-life. Move to current majors (checkout v5+, setup-python v6+,
+  setup-node v5+ with Node 24), check that no removed input (such as
+  `pip-install`) is used, run `pre-commit autoupdate` for the hooks, and
+  match the local Node version on both machines. Found on PR #3
+  (December 28). **Gate:** the next branch; one passing CI run.
 
 ## Not carried
 
