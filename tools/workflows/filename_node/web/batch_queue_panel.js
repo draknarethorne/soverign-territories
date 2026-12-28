@@ -1,8 +1,8 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { findLoader } from "./folder_queue.js";
-import { duration, enginesUnder, estimateBatch, jobCount, mergeImages, runBatch, selectWorkflows, workflowFolders }
-  from "./batch_queue.js";
+import { duration, enginesUnder, estimateBatch, jobCount, mergeImages, preselectedUnder, runBatch, selectWorkflows,
+  workflowFolders } from "./batch_queue.js";
 import { button, element, ensureStyle, field } from "./st_ui.js";
 
 const TAB = "ST Batch";
@@ -20,6 +20,8 @@ const post = (url, body) => json(url, { method: "POST", headers: { "Content-Type
 
 const listWorkflows = () => json("/userdata?dir=workflows&recurse=true&split=false&full_info=false");
 const readWorkflow = (path) => json(`/userdata/${encodeURIComponent(`workflows/${path}`)}`);
+// The workspace's engine choices written by deploy, or null (every engine offered and ticked, as before).
+const engineChoices = () => json(`/userdata/${encodeURIComponent("st-engine-choices.json")}`).catch(() => null);
 const imageFolders = async () => (await json("/object_info/STFolderQueue")).STFolderQueue.input.required.queue_folder[0];
 const folderImages = async (folder, cap) =>
   (await json(`/sovereign/queue_folder?folder=${encodeURIComponent(folder)}&cap=${encodeURIComponent(cap)}`)).images;
@@ -126,12 +128,16 @@ function render(root) {
   );
 
   let paths = [];
+  let choices = null;
+  const shown = new Map();  // engine -> ticked, kept while the folder choice changes
   const chosenFolders = () => [...folder.selectedOptions].map((o) => o.value);
   const chosenEngines = () => [...engines.querySelectorAll("input:checked")].map((c) => c.value);
   const showEngines = () => {
-    const previous = new Set(chosenEngines());
-    engines.replaceChildren(...enginesUnder(paths, chosenFolders()).map((engine) => {
-      const box = element("input", { type: "checkbox", value: engine, checked: !previous.size || previous.has(engine) });
+    for (const c of engines.querySelectorAll("input")) shown.set(c.value, c.checked);
+    const preselected = new Set(preselectedUnder(paths, chosenFolders(), choices));
+    engines.replaceChildren(...enginesUnder(paths, chosenFolders(), choices).map((engine) => {
+      const box = element("input", { type: "checkbox", value: engine,
+        checked: shown.has(engine) ? shown.get(engine) : preselected.has(engine) });
       return element("label", {}, [box, ` ${engine}`]);
     }));
   };
@@ -142,7 +148,7 @@ function render(root) {
     if (!chosen.length) throw new Error("Choose at least one input image folder.");
     const folders = chosenFolders();
     if (!folders.length) throw new Error("Choose at least one workflow folder.");
-    const workflows = selectWorkflows(paths, folders, chosenEngines());
+    const workflows = selectWorkflows(paths, folders, chosenEngines(), choices);
     if (!workflows.length) throw new Error("No workflows in those folders for the chosen engines.");
     const n = Math.max(1, Math.floor(Number(runs.value) || 1));
     const all = mergeImages(await Promise.all(chosen.map((f) => folderImages(f, Math.floor(Number(cap.value) || 10)))));
@@ -179,8 +185,11 @@ function render(root) {
   };
   state.changed();
 
-  Promise.all([listWorkflows(), imageFolders()]).then(([workflowPaths, folders]) => {
+  Promise.all([listWorkflows(), imageFolders(), engineChoices()]).then(([workflowPaths, folders, engineChoice]) => {
     paths = workflowPaths;
+    choices = engineChoice;
+    engines.title = choices ? "Offered and pre-ticked per stage by workspaces.json engineChoices (published by deploy)."
+      : "No engine choices published yet (deploy writes them); every engine is offered.";
     images.replaceChildren(...folders.map((f) => element("option", { value: f, textContent: f })));
     folder.replaceChildren(...workflowFolders(paths).map((f) => element("option", { value: f, textContent: f })));
     showEngines();

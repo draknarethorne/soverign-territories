@@ -152,6 +152,28 @@
             "type": "array",
             "items": {"type": "string", "pattern": "^[^/]+(/[^/]+)?$"},
             "description": "Image sets this workspace receives: a category (\"Angels\") or one identity (\"Sisters/Drakness\")."
+          },
+          "engineChoices": {
+            "type": "object",
+            "description": "Which engines are pre-generated (deployed), offered and pre-selected in the ST tabs; byStage overrides per stage. Unset: everything, as before.",
+            "properties": {
+              "pregenerate": {"$ref": "#/definitions/engineList"},
+              "offer": {"$ref": "#/definitions/engineList"},
+              "preselect": {"$ref": "#/definitions/engineList"},
+              "byStage": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "pregenerate": {"$ref": "#/definitions/engineList"},
+                    "offer": {"$ref": "#/definitions/engineList"},
+                    "preselect": {"$ref": "#/definitions/engineList"}
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
           }
         }
       }
@@ -182,6 +204,12 @@
     }
   },
   "definitions": {
+    "engineList": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z0-9]+$"},
+      "uniqueItems": true,
+      "description": "Engine keys (qwen, firered, minimax, qwen21, ideogram, sensenova); checked against the known engines when the file loads."
+    },
     "size": {
       "type": "array",
       "items": {"type": "integer", "minimum": 64},

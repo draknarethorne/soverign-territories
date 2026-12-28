@@ -107,8 +107,9 @@ class PreviewByDefaultTests(unittest.TestCase):
                 (node / rel).write_bytes((cw.NODE_SOURCE / rel).read_bytes())
             env = os.environ.copy()
             env["SOVEREIGN_TERRITORIES_INSTALLS_ROOT"] = str(w.tmp / "installs")
+            # -w keeps it in the temporary install: other homes (Viper UI, Viper VUI) have their own installsRoot
             result = subprocess.run(
-                ["cmd", "/c", "bin\\deploy.cmd", "--group", "sovereign-females", "--stage", "motion",
+                ["cmd", "/c", "bin\\deploy.cmd", "-w", "Sovereign Females", "--group", "sovereign-females", "--stage", "motion",
                  "--match", "Hand_On_Hip_Power", "--mode", "new"],
                 cwd=cw.ROOT, env=env, capture_output=True, text=True,
             )

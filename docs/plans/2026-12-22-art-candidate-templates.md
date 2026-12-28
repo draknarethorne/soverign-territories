@@ -784,6 +784,20 @@ Nothing here changes the supported set until the user adopts a candidate.
        needed, for whether engine variants are pre-generated, and which
        engines are offered or pre-selected (for example FireRed only in
        some stages).
+       - Built (December 28): `workspaces.<ws>.engineChoices` with
+         `pregenerate`, `offer`, `preselect` and per-stage `byStage`
+         overrides (stage value wins; unset keeps everything, as
+         before). Validation: known engines and stages, `qwen` always
+         pre-generated, preselect within offer, offer within
+         pregenerate (offering more needs slice 3). Deploy skips
+         engines a stage does not pre-generate and writes the resolved
+         choices to each install's `ComfyUI/user/default/
+         st-engine-choices.json`; ST Batch offers and pre-ticks engines
+         per workflow stage from it, and `batch_queue.py` defaults to
+         the pre-selected engines and refuses ones not offered (JS and
+         Python parity tested). No workspace sets values yet; the user
+         chooses them. Installs need a deploy, `comfy-nodes --apply`
+         and a restart.
     3. Queue-time composition in ST Batch: workflows or prompt sources
        × images × engines, falling back as in the rule above.
     4. An **ST Queue** for a single workflow the user is editing (a tab

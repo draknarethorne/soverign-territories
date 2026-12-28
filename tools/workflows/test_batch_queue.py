@@ -28,6 +28,11 @@ PATHS = [
     "Female/notes.txt",
 ]
 PLAN = {"workflows": ["a/b.json"], "images": ["Models/x/1.png", "Models/x/2.png"], "runs": 2}
+# Edit offers Qwen and Qwen 2.1 and ticks only Qwen 2.1; every other stage offers all and ticks Qwen.
+CHOICES = bq.cw.engine_choices_doc({"workspaces": {"W": {"engineChoices": {
+    "preselect": ["qwen"], "byStage": {"edit": {"offer": ["qwen", "qwen21"], "preselect": ["qwen21"]}}}}}}, "W")
+STAGE_NAMES = ["Female_Qwen_Alpha_1_Prime.json", "Female_Qwen21_Edit_Background.json", "Female_FireRed_Scene_Glamour.json",
+               "Female_Qwen_X_Head_Front.json", "Female_Qwen_X_Back.json", "Female_SenseNova_Polish.json", "notes.json"]
 
 
 class SelectionTests(unittest.TestCase):
@@ -43,18 +48,45 @@ class SelectionTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
     def test_python_and_the_panel_choose_the_same_workflows(self):
         cases = [["Female/0_Edit", ["qwen21"]], ["Female/0_Edit/background", ["qwen", "ideogram"]], ["Female", ["qwen"]],
-                 [["Female/0_Edit/pose", "Female/0_Edit", "Female/1_Alpha"], ["qwen", "qwen21"]]]
+                 [["Female/0_Edit/pose", "Female/0_Edit", "Female/1_Alpha"], ["qwen", "qwen21"]],
+                 ["Female", ["qwen", "qwen21", "ideogram"]]]
         script = (f"import * as b from {json.dumps((HERE / 'filename_node/web/batch_queue.js').as_uri())};"
-                  f"const p={json.dumps(PATHS)};"
+                  f"const p={json.dumps(PATHS)};const c={json.dumps(CHOICES)};"
                   f"console.log(JSON.stringify({{folders:b.workflowFolders(p),"
                   f"chosen:{json.dumps(cases)}.map(([f,e])=>b.selectWorkflows(p,f,e)),"
-                  f"engines:b.workflowFolders(p).map((f)=>b.enginesUnder(p,f))}}))")
+                  f"engines:b.workflowFolders(p).map((f)=>b.enginesUnder(p,f)),"
+                  f"offered:{json.dumps(cases)}.map(([f,e])=>b.selectWorkflows(p,f,e,c)),"
+                  f"offeredEngines:b.workflowFolders(p).map((f)=>b.enginesUnder(p,f,c)),"
+                  f"ticked:b.workflowFolders(p).map((f)=>b.preselectedUnder(p,f,c)),"
+                  f"stages:{json.dumps(STAGE_NAMES)}.map((n)=>b.stageOf(n,c))}}))")
         result = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
         folders = bq.workflow_folders(PATHS)
         self.assertEqual(json.loads(result.stdout), {
             "folders": folders,
             "chosen": [bq.select_workflows(PATHS, f, e) for f, e in cases],
-            "engines": [bq.engines_under(PATHS, f) for f in folders]})
+            "engines": [bq.engines_under(PATHS, f) for f in folders],
+            "offered": [bq.select_workflows(PATHS, f, e, CHOICES) for f, e in cases],
+            "offeredEngines": [bq.engines_under(PATHS, f, CHOICES) for f in folders],
+            "ticked": [bq.preselected_under(PATHS, f, CHOICES) for f in folders],
+            "stages": [bq.stage_of(n, CHOICES) for n in STAGE_NAMES]})
+
+    def test_the_stage_mirror_matches_the_generator(self):
+        self.assertEqual([bq.stage_of(n, CHOICES) for n in STAGE_NAMES], [bq.cw.stage_of(n) for n in STAGE_NAMES])
+
+    def test_engine_choices_decide_what_is_offered_and_ticked(self):
+        self.assertEqual(bq.engines_under(PATHS, "Female/0_Edit/background", CHOICES), ["qwen", "qwen21"])
+        self.assertEqual(bq.preselected_under(PATHS, "Female/0_Edit/background", CHOICES), ["qwen21"])
+        self.assertEqual(bq.preselected_under(PATHS, "Female", CHOICES), ["qwen", "qwen21"])
+        with tempfile.TemporaryDirectory() as root:
+            (pathlib.Path(root) / "Models/x").mkdir(parents=True)
+            (pathlib.Path(root) / "Models/x/a.png").write_bytes(b"")
+            plan = bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit/background", None, choices=CHOICES)
+            self.assertEqual((plan["engines"], len(plan["workflows"])), (["qwen21"], 2))
+            with self.assertRaisesRegex(ValueError, "No ideogram workflows offered"):
+                bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit/background", ["ideogram"], choices=CHOICES)
+            none = dict(CHOICES, stages={"edit": {"offer": ["qwen", "qwen21"], "preselect": []}})
+            with self.assertRaisesRegex(ValueError, "No engine is pre-selected"):
+                bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit", None, choices=none)
 
     def test_plan_counts_every_workflow_for_every_image(self):
         with tempfile.TemporaryDirectory() as root:

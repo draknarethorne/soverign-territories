@@ -27,20 +27,49 @@ export function workflowFolders(paths) {
   return [...folders].sort();
 }
 
-// The workflows under the chosen folder(s) (subfolders included) whose engine is chosen, once each, in path order.
+// The workflows under the chosen folder(s) (subfolders included) whose engine is chosen and, with the workspace's
+// engine choices, offered for the workflow's stage; once each, in path order.
 // Folders may overlap ("Female/0_Edit" and "Female/0_Edit/background"); a workflow under both is listed once.
-export function selectWorkflows(paths, folders, engines) {
+export function selectWorkflows(paths, folders, engines, choices = null) {
   const prefixes = [folders].flat().map((f) => `${f}/`);
   return [...new Set(paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x))
-    && engines.includes(engineOf(p))))].sort();
+    && engines.includes(engineOf(p)) && offered(p, choices)))].sort();
 }
 
-// The engines present under the folder(s), the original Qwen first.
-export function enginesUnder(paths, folders) {
+// The engines present (and offered) under the folder(s), the original Qwen first.
+export function enginesUnder(paths, folders, choices = null) {
   const prefixes = [folders].flat().map((f) => `${f}/`);
-  const found = new Set(paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x))).map(engineOf));
+  const found = new Set(paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x)) && offered(p, choices))
+    .map(engineOf));
   return [ORIGINAL, ...ENGINE_FOLDERS].filter((e) => found.has(e));
 }
+
+// The engines ticked to start with: those pre-selected for the stage of at least one workflow under the folder(s).
+export function preselectedUnder(paths, folders, choices = null) {
+  const prefixes = [folders].flat().map((f) => `${f}/`);
+  const found = new Set(paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x)) && offered(p, choices)
+    && (!choices || choicesFor(p, choices).preselect.includes(engineOf(p)))).map(engineOf));
+  return [ORIGINAL, ...ENGINE_FOLDERS].filter((e) => found.has(e));
+}
+
+// The stage of a workflow from its file name, as comfy_workflows.stage_of: Hero_Qwen_Alpha_1_Prime -> alpha.
+// The engine and stage words come from the workspace's engine choices (st-engine-choices.json, written by deploy).
+export function stageOf(path, choices) {
+  const name = path.split("/").at(-1);
+  const m = name.match(new RegExp(`^[^_]+_(?:${choices.engineWords.join("|")})_(.+?)(?:\\.json)?$`));
+  if (!m) return "other";
+  const parts = m[1].split("_");
+  if (parts[0] === "X") return parts.length > 1 && parts[1] === "Head" ? "head" : "poses";
+  return choices.stageWords[parts[0]] ?? parts[0].toLowerCase();
+}
+
+// {offer, preselect} for a workflow: its stage's entry, else the workspace default.
+export function choicesFor(path, choices) {
+  return choices.stages[stageOf(path, choices)] ?? choices.default;
+}
+
+// Without engine choices (a workspace not yet deployed with them) every engine is offered, as before.
+const offered = (path, choices) => !choices || choicesFor(path, choices).offer.includes(engineOf(path));
 
 // Unique images from the chosen input folders, in the order chosen.
 export function mergeImages(lists) {

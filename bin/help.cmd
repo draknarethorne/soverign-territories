@@ -230,6 +230,7 @@ echo                                    "v2" workspaces get V2 workflows at the 
 echo    batch-queue.cmd -w "WS" --list ^| --images Models Angels --workflows Female/0_Edit/background [more folders] [--engines qwen21] [--cap N] [--runs N] [--apply]
 echo                      queue every chosen workflow x image in the running workspace; preview unless --apply, which
 echo                      the open browser's ST Batch panel confirms and queues ^(same as its sidebar tab^); --url for another port
+echo                      engines default to those workspaces.json engineChoices pre-selects; unoffered ones are refused
 echo                      the ST Jobs sidebar tab shows the queue by engine, stage, person and batch, with a finish estimate
 echo    prune-backups.cmd [-w "WS"] [--keep-days N]  delete workspace-local workflow backup runs older than N days (default 7), keeping each newest run (preview; --apply deletes)
 echo.

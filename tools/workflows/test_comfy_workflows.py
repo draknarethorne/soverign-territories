@@ -604,6 +604,44 @@ class EnginePhaseTests(unittest.TestCase):
         self.assertEqual(set(cw.selected(cfg, "Sovereign Females", args, repo)), {"Female_Qwen_Edit_Cleanup.json"})
         self.assertEqual(set(cw.selected(cfg, "Sovereign Test", args, repo)), set(repo))
 
+    def test_engine_choices_inherit_by_stage_and_gate_deploy(self):
+        cfg = copy.deepcopy(cw.load_cfg())
+        self.assertEqual(cw.engine_choices(cfg, "Sovereign Test", "edit")["preselect"], list(cw.ENGINES), "unset: everything, as before")
+        cfg["workspaces"]["Sovereign Test"]["engineChoices"] = {
+            "pregenerate": ["qwen", "firered", "minimax"], "preselect": ["qwen"],
+            "byStage": {"edit": {"pregenerate": ["qwen", "ideogram"], "offer": ["qwen", "ideogram"]}}}
+        cw.validate_engine_choices(cfg)
+        self.assertEqual(cw.engine_choices(cfg, "Sovereign Test", "edit"),
+                         {"pregenerate": ["qwen", "ideogram"], "offer": ["qwen", "ideogram"], "preselect": ["qwen"]})
+        self.assertEqual(cw.engine_choices(cfg, "Sovereign Test", "scene")["offer"], ["qwen", "firered", "minimax"])
+        repo = {name: ("sovereign-females", "Female", None) for name in (
+            "Female_Ideogram_Edit_Cleanup.json", "Female_Qwen21_Edit_Cleanup.json", "Female_Qwen_Edit_Cleanup.json")}
+        args = types.SimpleNamespace(hero=None, group=None, stage=None, match=None, engine=None)
+        self.assertEqual(set(cw.selected(cfg, "Sovereign Test", args, repo)),
+                         {"Female_Ideogram_Edit_Cleanup.json", "Female_Qwen_Edit_Cleanup.json"})
+        doc = cw.engine_choices_doc(cfg, "Sovereign Test")
+        self.assertEqual((doc["default"]["offer"], list(doc["stages"])), (["qwen", "firered", "minimax"], ["edit"]))
+        for change, message in [({"pregenerate": ["firered"]}, "must include qwen"),
+                                ({"offer": ["qwen", "qwen21"]}, "slice 3"),
+                                ({"preselect": ["firered"]}, "does not offer"),
+                                ({"offer": ["qwen", "nope"], "pregenerate": ["qwen", "nope"]}, "unknown engine"),
+                                ({"byStage": {"nowhere": {}}}, "unknown stage")]:
+            bad = copy.deepcopy(cfg)
+            bad["workspaces"]["Sovereign Test"]["engineChoices"].update(change)
+            with self.assertRaisesRegex(ValueError, message):
+                cw.validate_config(bad)
+
+    def test_deploy_publishes_engine_choices_once(self):
+        cfg = {"workspaces": {"W": {"engineChoices": {"preselect": ["qwen"]}}}, "installsRoot": "unused"}
+        with tempfile.TemporaryDirectory() as directory:
+            with mock.patch.object(cw, "comfy_dir", return_value=pathlib.Path(directory) / "ComfyUI"):
+                self.assertTrue(cw.publish_engine_choices(cfg, "W", dry_run=True))
+                self.assertFalse((pathlib.Path(directory) / "ComfyUI/user/default" / cw.ENGINE_CHOICES_FILE).exists())
+                self.assertTrue(cw.publish_engine_choices(cfg, "W"))
+                self.assertFalse(cw.publish_engine_choices(cfg, "W"))
+                written = json.loads((pathlib.Path(directory) / "ComfyUI/user/default" / cw.ENGINE_CHOICES_FILE).read_text())
+                self.assertEqual(written["default"]["preselect"], ["qwen"])
+
 
 class FlowTests(unittest.TestCase):
     """A flow is a second way to run the Prime: the same prompt, another incoming image, its own workflows beside the normal ones."""
