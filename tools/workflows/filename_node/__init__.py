@@ -5,6 +5,7 @@ import logging
 
 from nodes import LoadImage
 
+from .batch import EVENT, BatchBoard, batch_request
 from .folders import ALL, CAP, MAX_CAP, folder_images, person_category, queue_folders
 from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, build_prefix, trace_source
 
@@ -171,6 +172,30 @@ def register_routes():
     async def queue_folder(request):
         body, status = queue_folder_listing(request.query.get("folder", ALL), request.query.get("cap", CAP))
         return web.json_response(body, status=status)
+
+    board = BatchBoard()
+
+    async def batch(request):
+        server = PromptServer.instance
+        parts = [p for p in request.match_info.get("rest", "").split("/") if p]
+        body = None
+        if request.method == "POST" and request.can_read_body:
+            try:
+                body = await request.json()
+            except ValueError:
+                return web.json_response({"error": "The body must be JSON."}, status=400)
+        try:
+            root = str(input_root())
+        except (ImportError, OSError):
+            root = ""
+        answer, status, announce = batch_request(board, request.method, parts, body, root, len(server.sockets))
+        if announce:
+            await server.send_json(EVENT, {"id": announce, "jobs": answer["jobs"]})
+        return web.json_response(answer, status=status)
+
+    for method in ("GET", "POST"):
+        PromptServer.instance.routes.route(method, "/sovereign/batch")(batch)
+        PromptServer.instance.routes.route(method, "/sovereign/batch/{rest:.*}")(batch)
 
 
 register_routes()

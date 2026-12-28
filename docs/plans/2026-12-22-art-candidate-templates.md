@@ -617,6 +617,42 @@ Nothing here changes the supported set until the user adopts a candidate.
     images; (2) all Models images through every workflow under
     `0_Edit` and its subfolders. Each case is one selection and one
     confirmation, not one tab per workflow.
+  - First cut, option (a), implemented and installed (December 27; user:
+    start now). The **ST Batch** sidebar tab
+    (`filename_node/web/batch_queue_panel.js`, logic in
+    `web/batch_queue.js`) offers input-image folders (several at once),
+    the per-character cap, runs per image, a workflow folder (its
+    subfolders included) and engine checkboxes. Preview shows the
+    workflows and the job count; Queue all asks once, then loads each
+    workflow into one reused "ST Batch" tab, sets its image and queues.
+    Leaving that tab, a refused job or Cancel stops before the next job;
+    a workflow without exactly one image loader is skipped and listed.
+    Tests: `tests/batch_queue.test.mjs` (run by `test_naming.py`).
+    Installed in all 8 V2 workspaces with `bin\comfy-nodes.cmd --apply`.
+    Live check (Sovereign Test, read-only): the tab appears, and Preview
+    for use case (1) with images from Models, Angels and Sisters gives
+    8 workflows × 119 images = 952 jobs; nothing was queued.
+  - Command-line entry implemented and installed (December 27):
+    `bin\batch-queue.cmd -w "WS" --images Models Angels Sisters
+    --workflows Female/0_Edit/background --engines qwen21` (`--list`
+    shows the folders; `--cap`, `--runs`, `--url`). It previews from the
+    workspace's saved workflows and inputs, using the same selection as
+    the panel. `--apply` checks that the ComfyUI at `--url` uses that
+    workspace's input folder, posts the plan to the node's
+    `/sovereign/batch` route (`filename_node/batch.py`), and the open
+    browser's ST Batch panel confirms and queues it as above, then
+    reports queued, skipped and stopped back to the command line. With
+    no open browser it is refused; if no browser claims it within 60 s,
+    it is withdrawn. Tests: `tools/workflows/test_batch_queue.py`
+    (selection, Python/JS parity through Node, the batch board and the
+    command line against a stub server; in `bin\test.cmd`). Live preview
+    (Sovereign Test, read-only): use case (1) gives 952 jobs, as the
+    panel does; use case (2), Models × `Female/0_Edit`, gives
+    180 workflows × 23 images = 4,140 jobs. `--apply` has not been run
+    against a live workspace; the routes need a ComfyUI restart.
+  - Remaining: a real queue run accepted by the user (panel and
+    command line); a time estimate (NT5 timings); the largest batch
+    allowed; ViperUI support.
 - Build outline for NT10 and NT11 (December 27; user: build on the next
   branch, in this repository under `tools/workflows`, reusing the
   generator). The user wants it for ViperUI as well, including video and

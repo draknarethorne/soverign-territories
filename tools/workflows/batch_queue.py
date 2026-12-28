@@ -1,0 +1,216 @@
+"""Batch-queue many workflows x many input images in a running ComfyUI workspace (NT11), from the command line.
+
+Preview (default) reads the workspace's saved workflows and input folders and prints the jobs. --apply sends that exact
+plan to the running ComfyUI; the ST Batch panel in an open browser on that workspace asks once, queues every workflow x
+image through its "ST Batch" tab (so subgraphs and custom nodes work as by hand) and reports back here.
+
+    batch_queue.py -w "Sovereign Test" --list
+    batch_queue.py -w "Sovereign Test" --images Models Angels Sisters --workflows Female/0_Edit/background --engines qwen21
+    batch_queue.py -w "Sovereign Test" --images Models --workflows Female/0_Edit --apply
+"""
+
+import argparse
+import json
+import os
+import pathlib
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "filename_node"))
+sys.path.insert(0, str(HERE.parent / "generators"))
+import comfy_workflows as cw  # noqa: E402
+from folders import CAP, MAX_CAP, folder_images, queue_folders  # noqa: E402
+from batch import MAX_RUNS  # noqa: E402
+from source_naming import ENGINE_FOLDERS as GENERATED_ENGINES  # noqa: E402
+
+# Mirrors filename_node/web/batch_queue.js; test_batch_queue.py checks both give the same answers.
+ORIGINAL = "qwen"
+ENGINE_FOLDERS = tuple(GENERATED_ENGINES.values())
+HIDDEN = re.compile(r"^(_templates|_archive|zz_|\.)", re.IGNORECASE)
+DEFAULT_URL = "http://127.0.0.1:8188"
+
+
+def visible(path: str) -> bool:
+    return path.endswith(".json") and not any(HIDDEN.match(part) for part in path.split("/"))
+
+
+def engine_of(path: str) -> str:
+    folders = path.split("/")[:-1]
+    folder = folders[-1].lower() if folders else ""
+    return folder if folder in ENGINE_FOLDERS else ORIGINAL
+
+
+def workflow_folders(paths) -> list[str]:
+    folders = set()
+    for path in filter(visible, paths):
+        parts = path.split("/")[:-1]
+        if parts and parts[-1].lower() in ENGINE_FOLDERS:
+            parts.pop()
+        folders.update("/".join(parts[:i]) for i in range(1, len(parts) + 1))
+    return sorted(folders)
+
+
+def select_workflows(paths, folder: str, engines) -> list[str]:
+    prefix = f"{folder}/"
+    return sorted(p for p in paths if visible(p) and p.startswith(prefix) and engine_of(p) in engines)
+
+
+def engines_under(paths, folder: str) -> list[str]:
+    found = {engine_of(p) for p in paths if visible(p) and p.startswith(f"{folder}/")}
+    return [e for e in (ORIGINAL, *ENGINE_FOLDERS) if e in found]
+
+
+def saved_workflows(root: pathlib.Path) -> list[str]:
+    """Workflow paths relative to the workspace's workflows folder, as ComfyUI's /userdata lists them."""
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*.json") if p.is_file())
+
+
+def make_plan(paths, input_root, image_folders, folder, engines, cap=CAP, runs=1) -> dict:
+    """The jobs to queue; ValueError when the choice selects nothing."""
+    if folder not in workflow_folders(paths):
+        raise ValueError(f"No workflow folder {folder!r}; see --list.")
+    available = engines_under(paths, folder)
+    engines = list(engines or available)
+    unknown = [e for e in engines if e not in available]
+    if unknown:
+        raise ValueError(f"No {', '.join(unknown)} workflows under {folder}; it has {', '.join(available)}.")
+    if not 1 <= cap <= MAX_CAP or not 1 <= runs <= MAX_RUNS:
+        raise ValueError(f"--cap must be 1 to {MAX_CAP} and --runs 1 to {MAX_RUNS}.")
+    workflows = select_workflows(paths, folder, engines)
+    images = list(dict.fromkeys(i for f in image_folders for i in folder_images(input_root, f, cap)))
+    if not images:
+        raise ValueError(f"No images in {', '.join(image_folders)}.")
+    return {"workflows": workflows, "images": images, "runs": runs, "engines": engines,
+            "jobs": len(workflows) * len(images) * runs, "source": f"command line: {' '.join(image_folders)} x {folder}"}
+
+
+def describe(plan, image_folders) -> str:
+    return "\n".join([
+        f"{len(plan['workflows'])} workflow(s) x {len(plan['images'])} image(s) x {plan['runs']} run(s) = {plan['jobs']} job(s)",
+        f"Images from: {', '.join(image_folders)}   Engines: {', '.join(plan['engines'])}",
+        "Workflows:", *(f"  {w}" for w in plan["workflows"])])
+
+
+def call(url: str, method: str = "GET", body=None, timeout: float = 15):
+    data = None if body is None else json.dumps(body).encode()
+    request = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, json.loads(response.read() or b"{}")
+    except urllib.error.HTTPError as error:
+        with error:
+            try:
+                return error.code, json.loads(error.read() or b"{}")
+            except ValueError:
+                return error.code, {"error": error.reason}
+
+
+def same_folder(a: str, b) -> bool:
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def send(url: str, plan: dict, input_root, ws: str, claim_timeout: float, wait_timeout: float,
+         sleep=time.sleep, out=print) -> int:
+    """Hands the plan to the running workspace and waits for the browser's result; the exit code."""
+    base = f"{url.rstrip('/')}/sovereign/batch"
+    try:
+        status, info = call(base)
+    except (urllib.error.URLError, OSError) as error:
+        out(f"No ComfyUI answers at {url} ({getattr(error, 'reason', error)}): start {ws} first.")
+        return 2
+    if status == 404:
+        out(f"The ComfyUI at {url} has an older ST node: run comfy-nodes --apply, restart it and hard-refresh the browser.")
+        return 2
+    if status != 200:
+        out(f"The ComfyUI at {url} refused the batch check: {info.get('error', status)}")
+        return 2
+    if not same_folder(info.get("input", ""), input_root):
+        out(f"The ComfyUI at {url} uses {info.get('input') or 'another input folder'}, not {ws} ({input_root}); "
+            "pass --url for that workspace.")
+        return 2
+    body = {k: plan[k] for k in ("workflows", "images", "runs", "source")}
+    status, batch = call(base, "POST", body)
+    if status != 200:
+        out(f"Not sent: {batch.get('error', status)}")
+        return 2
+    batch_id = batch["id"]
+    out(f"Sent batch {batch_id} ({batch['jobs']} job(s)) to {batch['browsers']} open browser tab(s); confirm it there.")
+    waited, state, last = 0.0, "pending", None
+    while True:
+        status, info = call(f"{base}/{batch_id}")
+        state = info.get("state", "unknown") if status == 200 else "unknown"
+        if state != last:
+            if state == "claimed":
+                out("Claimed by a browser; queueing in its ST Batch tab (stay on that tab).")
+            last = state
+        if state == "done":
+            result = info["result"]
+            out(f"Queued {result['queued']} of {batch['jobs']} job(s).")
+            for skipped in result["skipped"]:
+                out(f"  skipped {skipped}")
+            if result["stopped"]:
+                out(f"Stopped: {result['stopped']}")
+            return 0 if not result["stopped"] and not result["skipped"] else 1
+        if state not in ("pending", "claimed"):
+            out(f"Batch {batch_id} is {state}; check ComfyUI.")
+            return 1
+        if state == "pending" and waited >= claim_timeout:
+            call(f"{base}/{batch_id}/cancel", "POST", {})
+            out(f"No browser claimed it within {claim_timeout:g}s, so it was withdrawn. Open {ws} in the browser "
+                "(hard-refresh after a node update) and retry.")
+            return 1
+        if waited >= wait_timeout:
+            out(f"Still {state} after {wait_timeout:g}s; the browser carries on, check its ST Batch tab.")
+            return 1
+        sleep(1)
+        waited += 1
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("-w", "--workspace", required=True, help='e.g. "Sovereign Test"')
+    parser.add_argument("--list", action="store_true", help="list the input image folders and workflow folders, then stop")
+    parser.add_argument("--images", nargs="+", metavar="FOLDER", help="input folders: Models Angels Sisters, or Models/catalina_moreno")
+    parser.add_argument("--workflows", metavar="FOLDER", help="workflow folder, subfolders included: Female/0_Edit/background")
+    parser.add_argument("--engines", nargs="+", metavar="ENGINE", help=f"default: all under the folder ({ORIGINAL}, {', '.join(ENGINE_FOLDERS)})")
+    parser.add_argument("--cap", type=int, default=CAP, help=f"at most images per character (default {CAP})")
+    parser.add_argument("--runs", type=int, default=1, help="runs per image (default 1)")
+    parser.add_argument("--apply", action="store_true", help="send to the running workspace's ST Batch panel (default: preview)")
+    parser.add_argument("--url", default=DEFAULT_URL, help=f"the workspace's ComfyUI (default {DEFAULT_URL})")
+    parser.add_argument("--claim-timeout", type=float, default=60, help="seconds to wait for a browser to take it")
+    parser.add_argument("--wait-timeout", type=float, default=3600, help="seconds to wait for the result")
+    args = parser.parse_args(argv)
+
+    cfg = cw.load_cfg()
+    if args.workspace not in cfg["workspaces"]:
+        parser.error(f"unknown workspace {args.workspace!r}")
+    root, inputs = cw.install_dir(cfg, args.workspace), cw.input_dir(cfg, args.workspace)
+    if not root.is_dir():
+        parser.error(f"no workflows folder {root}")
+    paths = saved_workflows(root)
+    if args.list:
+        print("Input image folders:")
+        print("\n".join(f"  {f}" for f in queue_folders(inputs)[1:]))
+        print("Workflow folders (engines):")
+        print("\n".join(f"  {f}  ({', '.join(engines_under(paths, f))})" for f in workflow_folders(paths)))
+        return 0
+    if not args.images or not args.workflows:
+        parser.error("--images and --workflows are required (or --list)")
+    try:
+        plan = make_plan(paths, inputs, args.images, args.workflows.strip("/"), args.engines, args.cap, args.runs)
+    except ValueError as error:
+        print(f"Nothing to queue: {error}")
+        return 2
+    print(describe(plan, args.images))
+    if not args.apply:
+        print("Preview only: add --apply to send it to the running workspace.")
+        return 0
+    return send(args.url, plan, inputs, args.workspace, args.claim_timeout, args.wait_timeout)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

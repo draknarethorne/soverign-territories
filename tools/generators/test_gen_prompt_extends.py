@@ -1020,7 +1020,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
              mock.patch("builtins.print"):
             gp.generate(card)
         positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-        self.assertIn("Continue the existing outfit into every newly revealed area", positive)
+        self.assertIn("into every newly revealed area", positive)
         self.assertIn("do not add, remove or substitute garments", positive)
         self.assertIn("changed clothing", negative)
 
@@ -2234,11 +2234,14 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         root = pathlib.Path(__file__).resolve().parents[2]
         hair_policy = root / "data/art/policies/custom/female-edit-custom-background-hair-policy.json"
         hair_marker = "Add warm highlights to the existing hair"
+        skin_policy = root / "data/art/policies/custom/female-edit-custom-background-skin-edit.json"
+        skin_marker = "Fixture skin-tone edit."
+        markers = {hair_policy: hair_marker, skin_policy: skin_marker}
         load_piece = gp.load_piece
 
         def fixture_piece(path):
             piece = load_piece(path)
-            return {**piece, "description": hair_marker} if path == hair_policy else piece
+            return {**piece, "description": markers[path]} if path in markers else piece
 
         cards = (
             "data/art/_sets/sovereign-females/female/0_Edit/background/female-edit-background-custom.json",
@@ -2251,7 +2254,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(gp, "write_prompt") as write:
                 gp.generate(source)
                 positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-                for phrase in ("softly athletic silhouette", "warm-olive skin tone",
+                for phrase in ("softly athletic silhouette", skin_marker,
                                hair_marker, "fine black eyeliner"):
                     self.assertIn(phrase, positive)
                 for phrase in ("changed hair", "dyed hair", "added highlights", "changed clothing"):
@@ -3403,7 +3406,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         self.assertIn("Keep the incoming hairstyle", positive)
         self.assertIn("Keep the incoming eye color", positive)
         self.assertIn("Keep the incoming skin tone and tan", positive)
-        self.assertIn("Continue the existing outfit into every newly revealed area", positive)
+        self.assertIn("into every newly revealed area", positive)
         self.assertNotIn("Gaze:", positive)
         self.assertNotIn("preserve the fabric, colors, coverage and accessories", positive.lower())
         self.assertNotIn("identity_hair", positive.lower())

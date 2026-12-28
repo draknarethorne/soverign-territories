@@ -292,9 +292,9 @@ class NodeIntegrationTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
     def test_queue_folder_script_queues_each_image_and_restores_the_selection(self):
-        result = subprocess.run(["node", str(PACKAGE / "tests" / "folder_queue.test.mjs")],
-                                capture_output=True, text=True, timeout=60)
-        self.assertEqual(result.returncode, 0, result.stderr)
+        for script in ("folder_queue.test.mjs", "batch_queue.test.mjs"):
+            result = subprocess.run(["node", str(PACKAGE / "tests" / script)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, f"{script}: {result.stderr}")
 
     def test_prefix_node_exposes_fallback_status_and_logs_warning(self):
         node = self.module.STPOCFilenamePrefix()
