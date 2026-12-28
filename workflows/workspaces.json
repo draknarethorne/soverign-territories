@@ -58,6 +58,7 @@
       "v2": true,
       "imageSets": ["Angels", "Sisters", "Models"],
       "standardSize": [1248, 1664],
+      "engineChoices": {"byStage": {"edit": {"preselect": ["qwen21"]}}},
       "imageLibraries": ["sovfem-1209-s1248-20261224-01", "people-1208-s1248-20261227-01"],
       "role": "HOME: the sovereign-test set (Sarazin and Nizaras) for base-set testing. Sarazin is the first deployment. Also HOME (second copy) of the base-set Female (sovereign-females), kept permanently so template and naming tests run on the Female set as well as the test heroes. Filename-naming (V2) workflows at the root like every active workspace; \"static\": true would add the standard-node _static mirror."
     },
@@ -214,5 +215,6 @@
     "qwen21": {"template": "workflows/_templates/ST2_Qwen21_Edit.json", "phases": ["edit"], "heroes": ["Female"], "workspaces": ["Sovereign Test"], "role": "Candidate model (Qwen Image 2.1): the Female 0_Edit series only, for comparison with Qwen."},
     "ideogram": {"template": "workflows/_templates/ST2_Ideogram_Edit.json", "phases": ["edit"], "heroes": ["Female"], "workspaces": ["Sovereign Test"], "role": "Candidate model (Ideogram 4.6, positive prompt only): the Female 0_Edit series only, for comparison with Qwen."},
     "sensenova": {"template": "workflows/_templates/ST2_SenseNova_Edit.json", "phases": ["edit"], "heroes": ["Female"], "workspaces": ["Sovereign Test"], "role": "Candidate model (SenseNova U1.6): the Female 0_Edit series only, for comparison with Qwen."}
-  }
+  },
+  "engineChoices": {"preselect": ["qwen"]}
 }

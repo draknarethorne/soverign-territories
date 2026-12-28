@@ -85,8 +85,10 @@ class SelectionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "No ideogram workflows offered"):
                 bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit/background", ["ideogram"], choices=CHOICES)
             none = dict(CHOICES, stages={"edit": {"offer": ["qwen", "qwen21"], "preselect": []}})
+            self.assertEqual(bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit", None, choices=none)["engines"], ["qwen"],
+                             "nothing pre-selected there: Qwen")
             with self.assertRaisesRegex(ValueError, "No engine is pre-selected"):
-                bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit", None, choices=none)
+                bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit/pose", None, choices=none)
 
     def test_plan_counts_every_workflow_for_every_image(self):
         with tempfile.TemporaryDirectory() as root:

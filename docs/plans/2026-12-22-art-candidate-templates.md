@@ -795,9 +795,17 @@ Nothing here changes the supported set until the user adopts a candidate.
          st-engine-choices.json`; ST Batch offers and pre-ticks engines
          per workflow stage from it, and `batch_queue.py` defaults to
          the pre-selected engines and refuses ones not offered (JS and
-         Python parity tested). No workspace sets values yet; the user
-         chooses them. Installs need a deploy, `comfy-nodes --apply`
-         and a restart.
+         Python parity tested). Installs need a deploy, `comfy-nodes
+         --apply` and a restart.
+       - Values (December 28, user: offer everything, pre-tick Qwen;
+         "Where we have something setup to offer multiple engines -
+         pre-select them in those places if we can ... qwen21 provides
+         a solid baseline as a default"): a top-level `engineChoices`
+         layer (applies to every workspace, overridden by a
+         workspace's own) pre-selects `qwen`; Sovereign Test's `edit`
+         stage, the only place Qwen 2.1 exists, pre-selects `qwen21`.
+         When no pre-selected engine has workflows under the chosen
+         folders, Qwen is ticked (JS and Python, tested).
     3. Queue-time composition in ST Batch: workflows or prompt sources
        × images × engines, falling back as in the rule above.
     4. An **ST Queue** for a single workflow the user is editing (a tab

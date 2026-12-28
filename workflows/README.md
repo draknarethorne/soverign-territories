@@ -291,7 +291,8 @@ bin\deploy.cmd -w "Sovereign Test" --hero Female --engine ideogram
 
 `refresh` and `--engine both` cover Qwen and FireRed only.
 
-**Engine choices per workspace.** `workspaces.<ws>.engineChoices` says which engines a workspace pre-generates (deploys), and which the ST Batch tab and `bin\batch-queue.cmd` offer and tick by default; `byStage` overrides any of the three for one stage. Unset, everything is pre-generated, offered and ticked. `qwen` is always pre-generated, and an engine is offered only where it is pre-generated (until queue-time composition exists). Deploy writes the resolved choices to the install's `ComfyUI/user/default/st-engine-choices.json`, which the tab reads; edit `workspaces.json`, not that file:
+**Engine choices per workspace.** `engineChoices` says which engines a workspace pre-generates (deploys), and which the ST Batch tab and `bin\batch-queue.cmd` offer and tick by default; `byStage` overrides any of the three for one stage. It can be set at the top level (every workspace) and under `workspaces.<ws>`; each key takes the strongest setting: the workspace's stage, the workspace, the top-level stage, then the top level. Unset, everything is pre-generated, offered and ticked. `qwen` is always pre-generated, and an engine is offered only where it is pre-generated (until queue-time composition exists). When no pre-selected engine has workflows under the chosen folders, Qwen is ticked.
+Current values: Qwen is pre-selected everywhere, and Qwen 2.1 for Sovereign Test's `edit` stage (the only place it exists); every engine stays offered. Deploy writes the resolved choices to the install's `ComfyUI/user/default/st-engine-choices.json`, which the tab reads; edit `workspaces.json`, not that file:
 
 ```json
 "engineChoices": {"preselect": ["qwen"], "byStage": {"scene": {"offer": ["qwen", "firered"]}}}

@@ -71,10 +71,13 @@ def engines_under(paths, folders, choices=None) -> list[str]:
 
 
 def preselected_under(paths, folders, choices=None) -> list[str]:
-    """The engines used when none are named: those pre-selected for the stage of at least one workflow under the folders."""
+    """The engines used when none are named: those pre-selected for the stage of at least one workflow under the folders;
+    when none of them has workflows there, the original Qwen (always pre-generated) if it has."""
     prefixes = _prefixes(folders)
-    found = {engine_of(p) for p in paths if visible(p) and p.startswith(prefixes) and offered(p, choices)
-             and (choices is None or engine_of(p) in choices_for(p, choices)["preselect"])}
+    under = [p for p in paths if visible(p) and p.startswith(prefixes) and offered(p, choices)]
+    found = {engine_of(p) for p in under if choices is None or engine_of(p) in choices_for(p, choices)["preselect"]}
+    if not found and any(engine_of(p) == ORIGINAL for p in under):
+        found.add(ORIGINAL)
     return [e for e in (ORIGINAL, *ENGINE_FOLDERS) if e in found]
 
 

@@ -44,11 +44,14 @@ export function enginesUnder(paths, folders, choices = null) {
   return [ORIGINAL, ...ENGINE_FOLDERS].filter((e) => found.has(e));
 }
 
-// The engines ticked to start with: those pre-selected for the stage of at least one workflow under the folder(s).
+// The engines ticked to start with: those pre-selected for the stage of at least one workflow under the folder(s);
+// when none of them has workflows there, the original Qwen (always pre-generated) if it has.
 export function preselectedUnder(paths, folders, choices = null) {
   const prefixes = [folders].flat().map((f) => `${f}/`);
-  const found = new Set(paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x)) && offered(p, choices)
-    && (!choices || choicesFor(p, choices).preselect.includes(engineOf(p)))).map(engineOf));
+  const under = paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x)) && offered(p, choices));
+  const found = new Set(under.filter((p) => !choices || choicesFor(p, choices).preselect.includes(engineOf(p)))
+    .map(engineOf));
+  if (!found.size && under.some((p) => engineOf(p) === ORIGINAL)) found.add(ORIGINAL);
   return [ORIGINAL, ...ENGINE_FOLDERS].filter((e) => found.has(e));
 }
 

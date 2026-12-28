@@ -606,21 +606,27 @@ class EnginePhaseTests(unittest.TestCase):
 
     def test_engine_choices_inherit_by_stage_and_gate_deploy(self):
         cfg = copy.deepcopy(cw.load_cfg())
+        cfg.pop("engineChoices", None)
+        for info in cfg["workspaces"].values():
+            info.pop("engineChoices", None)
         self.assertEqual(cw.engine_choices(cfg, "Sovereign Test", "edit")["preselect"], list(cw.ENGINES), "unset: everything, as before")
+        cfg["engineChoices"] = {"preselect": ["qwen"], "byStage": {"scene": {"offer": ["qwen", "firered"]}}}
+        self.assertEqual(cw.engine_choices(cfg, "Viper UI", "scene"),
+                         {"pregenerate": list(cw.ENGINES), "offer": ["qwen", "firered"], "preselect": ["qwen"]}, "the top level applies everywhere")
         cfg["workspaces"]["Sovereign Test"]["engineChoices"] = {
             "pregenerate": ["qwen", "firered", "minimax"], "preselect": ["qwen"],
             "byStage": {"edit": {"pregenerate": ["qwen", "ideogram"], "offer": ["qwen", "ideogram"]}}}
         cw.validate_engine_choices(cfg)
         self.assertEqual(cw.engine_choices(cfg, "Sovereign Test", "edit"),
                          {"pregenerate": ["qwen", "ideogram"], "offer": ["qwen", "ideogram"], "preselect": ["qwen"]})
-        self.assertEqual(cw.engine_choices(cfg, "Sovereign Test", "scene")["offer"], ["qwen", "firered", "minimax"])
+        self.assertEqual(cw.engine_choices(cfg, "Sovereign Test", "scene")["offer"], ["qwen", "firered"])
         repo = {name: ("sovereign-females", "Female", None) for name in (
             "Female_Ideogram_Edit_Cleanup.json", "Female_Qwen21_Edit_Cleanup.json", "Female_Qwen_Edit_Cleanup.json")}
         args = types.SimpleNamespace(hero=None, group=None, stage=None, match=None, engine=None)
         self.assertEqual(set(cw.selected(cfg, "Sovereign Test", args, repo)),
                          {"Female_Ideogram_Edit_Cleanup.json", "Female_Qwen_Edit_Cleanup.json"})
         doc = cw.engine_choices_doc(cfg, "Sovereign Test")
-        self.assertEqual((doc["default"]["offer"], list(doc["stages"])), (["qwen", "firered", "minimax"], ["edit"]))
+        self.assertEqual((doc["default"]["offer"], list(doc["stages"])), (["qwen", "firered", "minimax"], ["edit", "scene"]))
         for change, message in [({"pregenerate": ["firered"]}, "must include qwen"),
                                 ({"offer": ["qwen", "qwen21"]}, "slice 3"),
                                 ({"preselect": ["firered"]}, "does not offer"),
