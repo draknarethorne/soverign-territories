@@ -754,6 +754,21 @@ Nothing here changes the supported set until the user adopts a candidate.
        today every active workspace's `_custom` is pulled. Viper is
        always push-only (December 28, user): anything to be pulled is
        reworked in a general ComfyUI install instead.
+       - Built and applied December 28: `pushOnly`, per-workspace
+         `installsRoot`/`inputsRoot` (install, backups, inputs and
+         `sync-inputs` follow them; overlap-checked), pull skips
+         push-only workspaces and refuses them by name,
+         `--prune-customs` never retires their `_custom`; tested in
+         `test_comfy_workflows`. `Viper UI` and `Viper VUI` are active,
+         `templates`/`v2`, and accept `sovereign-females` by `-w` only.
+         Applied with the user's full-replacement approval: 14 node files
+         each; templates (VUI 19 new; Viper UI 15 replaced, 4 aligned);
+         Female `--mode overwrite` (Viper UI 2,086 replaced and converted
+         to V2, 853 moved, 5 retired, 268 new; Viper VUI 2,354 new;
+         backups under each install's `.sovereign`); input sync copied
+         the one available image (no prune). Remaining: restart both
+         Viper ComfyUI instances; decide `homes` and `imageSets` for
+         Viper; the tabs' own-install paths are covered by slices 3-4.
     2. A `workspaces.json` setting per workspace, and per stage where
        needed, for whether engine variants are pre-generated, and which
        engines are offered or pre-selected (for example FireRed only in

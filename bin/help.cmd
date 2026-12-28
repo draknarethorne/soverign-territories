@@ -213,6 +213,8 @@ echo                                    A machine's own size ^(machine-tuning.cm
 echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
 echo    pull.cmd [-w "WS"] [--match TEXT] [--dry-run]   mirror the workspace's _custom folder, retain filenames; zz_ folders are left alone
 echo    pull.cmd --only templates [--force] [-w "WS"] [--dry-run]   pull ST templates separately; never pull generated edits
+echo                                    "pushOnly" workspaces ^(the private Viper installs^) are skipped and refused by name: push-only, never pulled
+echo                                    a workspace's own "installsRoot"/"inputsRoot" ^(workspaces.json^) place its install and inputs outside the shared roots
 echo    inputs.cmd [set HERO --photo F ... ^| reset --hero H ^| photos]  set writes a hero's default images into workspaces.json; reset points the workflows back at them; photos re-points a chosen photo that was renamed
 echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\gallery\full,head,chest ^(Review copies: PERSON\944x1104\review\full only; the Nov-2 944x1104\full,head,chest and former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
 echo    likeness.cmd diagnostics --out DIR [--policy FILE]  active standalone report utility: one-pass calibration + active-person folder checks; CSV/Markdown; no identity or photo changes

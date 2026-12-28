@@ -100,7 +100,6 @@ def main():
     if args.prune and not (args.apply and args.workspace):
         sys.exit("--prune needs --apply and -w WORKSPACE; run without both first to see what would be removed")
     cfg = cw.load_cfg()
-    inputs_root = cw.comfy_input_root(cfg)
     index = source_index(cfg)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     total_missing, listed = {}, 0
@@ -115,7 +114,7 @@ def main():
                 need |= referenced(cw.read_wf(p))
             except ValueError:
                 continue
-        dest = inputs_root / ws
+        dest = cw.workspace_inputs_root(cfg, ws) / ws
         have = {n for n in need if (dest / n).is_file()}
         base = {n: pathlib.PurePosixPath(n).name for n in need}  # loaders may name a subfolder path (Sisters/Drakness/x.png)
         own = workflow_images.library_index(cfg, ws) if any(base[n] not in index for n in need - have) else {}

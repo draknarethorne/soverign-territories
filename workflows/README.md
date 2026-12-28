@@ -612,7 +612,16 @@ tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the
   A hand-arranged `_V2` template keeps its node positions, sizes and group boxes when `v2_workflows.py templates` rebuilds it.
 - **`X_*` files are never mirrored** (`exclude` in `workspaces.json`, plus `.gitignore`).
 - `pull -w <Workspace>` mirrors its `_custom` folder, Drakness included;
-  no workspace has a special pull opt-out or hero-name rule.
+  no workspace has a hero-name pull rule. A `"pushOnly": true` workspace
+  is the one exception: it receives nodes, templates and accepted sets, but
+  `pull` skips it and refuses it by name (templates and `_custom` alike),
+  and `--prune-customs` never retires its `_custom` files.
+- **Installs outside the shared roots (Dec 2026).** A workspace may set its own
+  absolute `installsRoot` and `inputsRoot`; every command then finds its install,
+  backups and input folder there. The two private ViperUI installs (`Viper UI`,
+  `Viper VUI` under `B:/Viper-Desktop`) use both plus `pushOnly`, and accept
+  `sovereign-females` by `-w` only. Never copy their prompts or `_` folders into
+  the repository; rework anything worth keeping in another install and pull from there.
 - **A new install is a clone, so clean it:** cloning a workspace copies everything it holds. Add its `homes` rule, set it `active`, then `deploy --all -w "<Workspace>"` (preview with `--dry-run` first).
 - **Studio backdrop is light grey (Oct 26, 2026).** Generated prompts take it from `backgrounds/studio/grey-even`. Hand-made items
   (`zz_Shots`, curated, captured shots, `prompts/_edit`) are never regenerated; the one-time cream-to-grey swap in them is done

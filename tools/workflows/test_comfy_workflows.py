@@ -2065,7 +2065,45 @@ class CustomWorkflowTests(unittest.TestCase):
             self.assertEqual(json.loads(other.read_text())["id"], "seed-2")
             self.assertNotIn("CONFLICT", out)
 
-    def test_nested_custom_preserves_names_inputs_seeds_and_all_save_filename_parts(self):
+    def test_push_only_workspace_with_its_own_roots_receives_but_is_never_pulled(self):
+        with World() as w:
+            own = w.tmp / "private-installs"
+            w.cfg["workspaces"]["Private"] = {"status": "active", "role": "x", "pushOnly": True, "accepts": ["*"],
+                                              "installsRoot": str(own), "inputsRoot": str(w.tmp / "private-inputs")}
+            (w.tmp / "private-inputs" / "Private").mkdir(parents=True)
+            cw.validate_config(w.cfg)
+            self.assertEqual(cw.install_dir(w.cfg, "Private"), own / "Private" / SUBPATH)
+            self.assertEqual(cw.input_dir(w.cfg, "Private"), w.tmp / "private-inputs" / "Private")
+            self.assertIn(w.tmp / "private-inputs" / "Private", cw.input_dirs(w.cfg))
+            self.assertEqual(cw.install_dir(w.cfg, "A-Home"), w.dir("A-Home"), "shared installs are unchanged")
+            private = own / "Private" / SUBPATH
+            custom = private / "_custom" / "Shots" / "secret.json"
+            cw.write_wf(custom, {"nodes": [], "id": "private"})
+            cw.write_wf(private / "_templates" / "ST1_Private.json", MASTER)
+            w.master("Alice_Qwen_Alpha_1.json")
+            out, code = w.run("deploy", "-w", "Private", "--hero", "Alice")
+            self.assertIsNone(code, out)
+            self.assertIn("Alice_Qwen_Alpha_1.json", [p.name for p in private.rglob("*.json")], "push-only still receives deploys")
+            out, code = w.run("deploy", "--all", "-w", "Private", "--prune-customs")
+            self.assertIn("never retired", out)
+            self.assertTrue(custom.exists())
+            out, code = w.run("pull")
+            self.assertIsNone(code, out)
+            self.assertIn("Private: push-only, never pulled", out)
+            for argv in (("pull", "-w", "Private"), ("pull", "-w", "A-Home", "-w", "Private"),
+                         ("pull", "-w", "Private", "--only", "templates", "--force")):
+                out, code = w.run(*argv)
+                self.assertIn("push-only", str(code), argv)
+            self.assertFalse((w.repo / "_custom" / "Private").exists())
+            self.assertFalse((w.repo / "_templates" / "ST1_Private.json").exists())
+
+    def test_a_workspace_root_cannot_be_both_installs_and_inputs(self):
+        with World() as w:
+            shared = str(w.tmp / "private")
+            w.cfg["workspaces"]["A-Home"].update({"installsRoot": shared})
+            w.cfg["workspaces"]["B-Home"].update({"inputsRoot": shared})
+            with self.assertRaisesRegex(ValueError, "both a workspace installsRoot and inputsRoot"):
+                cw.validate_config(w.cfg)
         with World() as w:
             data = {"nodes": [
                 {"type": "SaveImage", "widgets_values": ["old/keep_%date%", 13],

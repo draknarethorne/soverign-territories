@@ -126,6 +126,20 @@
       "additionalProperties": {
         "type": "object",
         "properties": {
+          "pushOnly": {
+            "type": "boolean",
+            "description": "Receives deploys, nodes and templates but is never pulled into the repository (private installs such as ViperUI)."
+          },
+          "installsRoot": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Folder holding this workspace's install when it lives outside the shared installsRoot."
+          },
+          "inputsRoot": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Folder holding this workspace's input folder when it lives outside the shared inputsRoot."
+          },
           "standardSize": {
             "$ref": "#/definitions/size",
             "description": "This workspace's standard image size (overrides the top-level standardSize; ST_STANDARD_SIZE overrides both)."

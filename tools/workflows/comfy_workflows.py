@@ -252,6 +252,16 @@ def validate_config(cfg):
         "sharedInput": shared_input_root(cfg).resolve(strict=False),
         "sharedOutput": shared_output_root(cfg).resolve(strict=False),
     }
+    own_roots = {}
+    for ws in cfg["workspaces"]:
+        for key in ("installsRoot", "inputsRoot"):
+            path = _own_root(cfg, ws, key)
+            if path is not None:
+                own_roots.setdefault(path.resolve(strict=False), set()).add(key)
+    for path, keys in own_roots.items():
+        if len(keys) > 1:
+            raise ValueError(f"{path} is used as both a workspace installsRoot and inputsRoot")
+        external_roots[f"workspace {next(iter(keys))} {path}"] = path
     protected_roots = {"productionRoot": production, "sandboxWorkingRoot": sandbox}
     for label, root in external_roots.items():
         for protected_label, protected in protected_roots.items():
@@ -529,35 +539,50 @@ def storage_output_path(cfg, name, output, root=None):
     return candidate.resolve()
 
 
+def _own_root(cfg, ws, key):
+    """A workspace's own installsRoot or inputsRoot (an install kept outside the shared roots, such as ViperUI), else None."""
+    value = cfg["workspaces"].get(ws, {}).get(key)
+    return _configured_absolute_path(value, f"workspaces.{ws}.{key}") if value is not None else None
+
+
+def workspace_installs_root(cfg, ws, root=None):
+    """The folder holding this workspace's install: a --root override (tests), else its own installsRoot, else the shared one."""
+    if root is not None:
+        return _configured_absolute_path(os.fspath(root), "install root override")
+    return _own_root(cfg, ws, "installsRoot") or installs_root(cfg)
+
+
+def workspace_inputs_root(cfg, ws):
+    return _own_root(cfg, ws, "inputsRoot") or comfy_input_root(cfg)
+
+
+def is_push_only(cfg, ws):
+    """A "pushOnly" workspace receives deploys, nodes and templates but is never pulled into the repository."""
+    return bool(cfg["workspaces"].get(ws, {}).get("pushOnly", False))
+
+
 def input_dir(cfg, ws):
     """A workspace's own input folder when it exists, else the old shared one."""
-    own = comfy_input_root(cfg) / ws
+    own = workspace_inputs_root(cfg, ws) / ws
     return own if own.is_dir() else shared_input_root(cfg)
 
 
 def input_dirs(cfg):
-    """Every input folder in use: the shared one and each per-workspace one."""
+    """Every input folder in use: the shared one, each per-workspace one and those of workspaces with their own inputsRoot."""
     out = [shared_input_root(cfg)]
     root = comfy_input_root(cfg)
     if root.is_dir():
         out += sorted(p for p in root.iterdir() if p.is_dir())
+    out += [workspace_inputs_root(cfg, ws) / ws for ws in cfg["workspaces"] if _own_root(cfg, ws, "inputsRoot")]
     return [p for p in out if p.is_dir()]
 
 
 def install_dir(cfg, ws, root=None):
-    install_root = (
-        _configured_absolute_path(os.fspath(root), "install root override")
-        if root is not None else installs_root(cfg)
-    )
-    return install_root / ws / cfg["workflowsSubpath"]
+    return workspace_installs_root(cfg, ws, root) / ws / cfg["workflowsSubpath"]
 
 
 def install_exists(cfg, ws, root=None):
-    install_root = (
-        _configured_absolute_path(os.fspath(root), "install root override")
-        if root is not None else installs_root(cfg)
-    )
-    return (install_root / ws / "ComfyUI").is_dir()
+    return (workspace_installs_root(cfg, ws, root) / ws / "ComfyUI").is_dir()
 
 
 def workspace_ready(cfg, ws, root=None):
@@ -568,7 +593,7 @@ def workspace_ready(cfg, ws, root=None):
     if info.get("status") != "active":
         return False, f"status is '{info.get('status')}', not active (set it to active in workflows/workspaces.json when the install is ready)"
     if not install_exists(cfg, ws, root):
-        return False, f"workspace not created yet under {root or cfg['installsRoot']}"
+        return False, f"workspace not created yet under {workspace_installs_root(cfg, ws, root)}"
     return True, ""
 
 
@@ -611,11 +636,7 @@ def workspace_flag(cfg, ws, key):
 
 
 def comfy_dir(cfg, ws, root=None):
-    install_root = (
-        _configured_absolute_path(os.fspath(root), "install root override")
-        if root is not None else installs_root(cfg)
-    )
-    return install_root / ws / "ComfyUI"
+    return workspace_installs_root(cfg, ws, root) / ws / "ComfyUI"
 
 
 def node_changes(cfg, ws, root=None):
@@ -1899,10 +1920,7 @@ def start_backup_run(root, stamp):
 def workspace_backup_root(cfg, ws, root=None):
     if pathlib.PurePath(ws).name != ws or ws in (".", ".."):
         raise ValueError(f"workspace name must be a single folder name: {ws}")
-    installs = (
-        _configured_absolute_path(os.fspath(root), "install root override")
-        if root is not None else installs_root(cfg)
-    )
+    installs = workspace_installs_root(cfg, ws, root)
     if is_reparse_point(installs):
         raise ValueError(f"install root cannot be a junction or reparse point: {installs}")
     result = _resolve_storage_root(installs / ws, "backup", ".sovereign/workflow-backups")
@@ -2290,7 +2308,7 @@ def cmd_deploy(args):
                         shutil.copy2(p, dest / TEMPLATE_DIR / name)
                     tt["updated"] += 1
                 else:
-                    print(f"  SKIP     {ws}/{TEMPLATE_DIR}/{name} differs from the repo template; use --overwrite")
+                    print(f"  SKIP     {ws}/{TEMPLATE_DIR}/{name} differs from the repo template; use --mode overwrite")
                     tt["skipped"] += 1
             print(f"{ws} templates: " + ", ".join(f"{v} {k}" for k, v in tt.items()) + (" (dry run)" if args.dry_run else ""))
             changes += tt["new"] + tt["updated"] + tt["moved"] + tt["removed"]
@@ -2369,7 +2387,7 @@ def cmd_deploy(args):
                 tally["updated"] += 1
                 continue
             if state == "unreadable" and not replace:
-                print(f"  SKIP     {ws}/{name} is not a Qwen workflow in one of the two places; use --overwrite")
+                print(f"  SKIP     {ws}/{name} is not a Qwen workflow in one of the two places; use --mode overwrite")
                 tally["skipped"] += 1
                 continue
             print(f"  {'replace ' if replace else 'prompt  '} {ws}/{name}" + ("" if replace else f"  (keeps input {input_image(read_wf(inst[name]))})"))
@@ -2389,7 +2407,9 @@ def cmd_deploy(args):
             tally.update(custom_workflows.deploy(
                 ws, dest, custom_store(ws), custom_filter(args), args.dry_run, write_custom))
             tally.update(align_customs(sized, ws, dest, available, args.dry_run, backup_before_change))
-            if getattr(args, "prune_customs", False):
+            if getattr(args, "prune_customs", False) and is_push_only(cfg, ws):
+                print(f"  {ws}: push-only; its _custom workflows are never retired (the repository holds none of them)")
+            elif getattr(args, "prune_customs", False):
                 retired = workspace_backup_root(cfg, ws, args.root).parent / "retired" / f"custom-{stamp}"
                 tally.update(custom_workflows.retire(ws, dest, custom_store(ws), custom_filter(args), args.dry_run, retired))
         print(f"{ws}: " + ", ".join(f"{v} {k}" for k, v in tally.items()) + (" (dry run)" if args.dry_run else ""))
@@ -2450,7 +2470,14 @@ def cmd_pull(args):
     if args.force and not args.templates:
         sys.exit("pull never overwrites generated workflows; save your workflow under _custom/<Kind>, then pull.")
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    for ws in pick_targets(cfg, args, "all"):
+    targets = pick_targets(cfg, args, "all")
+    if args.workspace and any(is_push_only(cfg, ws) for ws in targets):
+        sys.exit(f"{', '.join(ws for ws in targets if is_push_only(cfg, ws))}: push-only; nothing is ever pulled from it "
+                 "into the repository. Rework the workflow in another install and pull from there.")
+    for ws in targets:
+        if is_push_only(cfg, ws):
+            print(f"{ws}: push-only, never pulled")
+            continue
         if not ready_or_skip(cfg, ws, args.root):
             continue
         workflow_root = install_dir(cfg, ws, args.root)

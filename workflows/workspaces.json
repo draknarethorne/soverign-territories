@@ -76,6 +76,26 @@
       "status": "active",
       "accepts": ["drakn-sisters", "drakn-bound", "elder-dragons"],
       "role": "HOME of the Sovereign Dawn card set (units, pets, buildings, equipment, tactics, workers). Drakn Sisters, Drakn Bound and Elder Dragons can also be put here on request (deploy -w), as a temporary copy that deploy --all -w removes."
+    },
+    "Viper UI": {
+      "status": "active",
+      "templates": true,
+      "v2": true,
+      "pushOnly": true,
+      "installsRoot": "B:/Viper-Desktop/Viper-Installs",
+      "inputsRoot": "B:/Viper-Desktop/Viper-Inputs",
+      "accepts": ["sovereign-females"],
+      "role": "PRIVATE experimental install outside the shared roots: receives ST nodes, templates and the Female set (deploy -w) but is push-only, so nothing is ever pulled from it into the repository. Its own _ folders stay private."
+    },
+    "Viper VUI": {
+      "status": "active",
+      "templates": true,
+      "v2": true,
+      "pushOnly": true,
+      "installsRoot": "B:/Viper-Desktop/Viper-Installs",
+      "inputsRoot": "B:/Viper-Desktop/Viper-Inputs",
+      "accepts": ["sovereign-females"],
+      "role": "PRIVATE second Viper install, push-only like Viper UI."
     }
   },
   "homes": [
