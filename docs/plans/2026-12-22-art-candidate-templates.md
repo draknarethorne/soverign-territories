@@ -789,6 +789,18 @@ Nothing here changes the supported set until the user adopts a candidate.
     4. An **ST Queue** for a single workflow the user is editing (a tab
        or a custom node): choose engines and images and queue it, with
        the same composition. ST Batch remains for whole stages.
+       - Design (December 28, user approved): a **tab**, not a node, so
+         it captures the graph once and submits each job itself
+         (immune to the active-tab problem of NT8e). Workflow source:
+         the **current open workflow**, or **pick a folder, then one or
+         more of its workflows**. Then inputs (multi-select, as in ST
+         Batch), engines (checkboxes; slice 2 settings decide what is
+         offered) and a preview before queueing. ST Batch stays
+         folders-only and is not extended. Engines use the slice 3
+         rule; a hand-edited workflow whose prompt cannot be located
+         reliably is reported, not guessed. Build order: slice 2,
+         slice 3, then this (user chose the plan order over an early
+         inputs-only version).
   - Gate: prove queue-time composition on Sovereign Test (outputs
     matching the pre-generated workflows of the same engine) before
     deciding to stop pre-generating non-Qwen variants. Qwen stays the
@@ -1037,4 +1049,10 @@ General ComfyUI install contents (December 28, answer to the setup question; pla
 
 ```text
 To make it most simple and we'll push Models, Angels, Sisters inputs and setup Female workflows ... just so there is something there.  Unless there is a more appropriate set of workflows you can think of.  It needs to have some end-to-end in order for me to get the raw templates for new items and try to make some _custom prompts to test those engines/models with.
+```
+
+ST Queue for one or more chosen workflows (December 28; design approved, plan build order):
+
+```text
+Did we build the ability for a single workflow to be opened up and to run a queue of inputs and engines for that single workflow?  Similar to the current queue node in the workflow, but supports different engines?  Not sure if that can be a custom node or if we need another ST Queue tab to support that instead of a batch.  Basically it's like the Batch, but instead of choosing a workflow folder we'd use the current open workflow?  I wasn't sure how it would need to be written up to work across engines and if we needed to, we could figure out how to have me first select a workflow folder and then show the workflows in that folder and I pick one or more - that would also be fine.  That way the ST Batch can focus on just folders and the ST Queue supports the additional workflow selection.  Trying to keep things simple as much as I can and not dilute the ST Batch.  What do you think of that - while also checking on all the other things we are doing.
 ```
