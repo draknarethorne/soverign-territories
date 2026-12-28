@@ -650,9 +650,33 @@ Nothing here changes the supported set until the user adopts a candidate.
     panel does; use case (2), Models × `Female/0_Edit`, gives
     180 workflows × 23 images = 4,140 jobs. `--apply` has not been run
     against a live workspace; the routes need a ComfyUI restart.
+  - Queue statistics and panel upgrades implemented and installed
+    (December 28; user: build all, engine-aware). A new **ST Jobs**
+    sidebar tab (`web/jobs_panel.js`, summary in `filename_node/jobs.py`
+    behind the `/sovereign/jobs` route) shows running and waiting jobs,
+    what is waiting by engine, stage and person, batches (split where
+    queueing paused for more than 2 minutes), the last finished and
+    next jobs, and recent timings by engine and by stage and engine. It
+    estimates the time left and finish time only from the same stage
+    and engine, then the same engine (3+ jobs each); other engines are
+    counted as untimed, never borrowed. A ComfyUI started before the
+    route was installed gets a light summary from ComfyUI's own
+    `/api/jobs` (`web/jobs_view.js`: counts, batches, recent jobs and
+    timings, without the waiting breakdown or estimate). ST Batch now
+    multi-selects workflow folders (as does `--workflows`), uses real
+    buttons (shared `web/st_ui.js`) and adds a per-engine time estimate
+    to Preview. Tests: `JobsTests` in `test_batch_queue.py`,
+    `tests/jobs_view.test.mjs` and `tests/batch_queue.test.mjs`.
+    Installed in all 8 V2 workspaces. Performance (Sovereign Test,
+    Angelica Qwen 2.1 queue, December 28): 33–37 s per job from 08:45
+    to 11:30, GPU-bound (RTX 5080 at 100%, 13.8 of 16.3 GB); closing
+    VS Code made no measurable difference; later deluxe "Seated" jobs
+    took 47–56 s. Live light summary read-only: 1,160 waiting in
+    3 batches, in 127 ms.
   - Remaining: a real queue run accepted by the user (panel and
-    command line); a time estimate (NT5 timings); the largest batch
-    allowed; ViperUI support.
+    command line); the full ST Jobs route, ST Batch estimates and
+    `--apply` after a ComfyUI restart once the current queue is empty;
+    the largest batch allowed; ViperUI support.
 - Build outline for NT10 and NT11 (December 27; user: build on the next
   branch, in this repository under `tools/workflows`, reusing the
   generator). The user wants it for ViperUI as well, including video and

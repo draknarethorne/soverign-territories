@@ -1,7 +1,9 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { findLoader } from "./folder_queue.js";
-import { enginesUnder, jobCount, mergeImages, runBatch, selectWorkflows, workflowFolders } from "./batch_queue.js";
+import { duration, enginesUnder, estimateBatch, jobCount, mergeImages, runBatch, selectWorkflows, workflowFolders }
+  from "./batch_queue.js";
+import { button, element, ensureStyle, field } from "./st_ui.js";
 
 const TAB = "ST Batch";
 const EVENT = "sovereign-batch";
@@ -21,15 +23,20 @@ const readWorkflow = (path) => json(`/userdata/${encodeURIComponent(`workflows/$
 const imageFolders = async () => (await json("/object_info/STFolderQueue")).STFolderQueue.input.required.queue_folder[0];
 const folderImages = async (folder, cap) =>
   (await json(`/sovereign/queue_folder?folder=${encodeURIComponent(folder)}&cap=${encodeURIComponent(cap)}`)).images;
+// The ST Jobs summary (recent timings, what is already waiting), or null on a ComfyUI not yet restarted for it.
+const jobSummary = () => json("/sovereign/jobs?recent=0&upcoming=0").catch(() => null);
 
-function element(tag, props = {}, children = []) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
+// "≈ 3h 10m (qwen21 2h 40m, sensenova 30m); after the 1,200 already waiting, done ≈ 23:05"
+function estimateText(p, summary) {
+  if (!summary) return "Time estimate: restart ComfyUI (when its queue is empty) to enable ST Jobs timings.";
+  const e = estimateBatch(p.workflows, p.images, p.runs, summary.timings.engine);
+  const parts = Object.entries(e.perEngine).map(([engine, r]) =>
+    `${engine} ${r.jobs} job(s) ${r.seconds ? duration(r.seconds) : "no timing yet"}`);
+  const finish = new Date(summary.estimate.finish + e.seconds * 1000);
+  return `Time ≈ ${duration(e.seconds)}${e.unknown ? ` + ${e.unknown} job(s) of untimed engines` : ""}\n  ${parts.join("\n  ")}\n`
+    + `Already waiting: ${summary.waiting} job(s) ≈ ${duration(summary.estimate.seconds)}; `
+    + `all done ≈ ${finish.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}`;
 }
-
-const field = (label, input) => element("label", { style: "display:block;margin:6px 0" },
-  [element("div", { textContent: label, style: "opacity:.8;font-size:12px" }), input]);
 
 // Shows progress in the panel when it is open, else nowhere (the final line also goes to a toast).
 const show = (text) => state.show?.(text);
@@ -93,6 +100,7 @@ async function fromCommandLine({ id, jobs }) {
 }
 
 function render(root) {
+  ensureStyle();
   root.replaceChildren();
   const box = element("div", { style: "padding:8px;display:flex;flex-direction:column;gap:4px;font-size:13px" });
   root.append(box);
@@ -100,28 +108,29 @@ function render(root) {
   const images = element("select", { multiple: true, size: 8, style: inputStyle });
   const cap = element("input", { type: "number", min: 1, max: 500, value: 10, style: inputStyle });
   const runs = element("input", { type: "number", min: 1, max: 64, value: 1, style: inputStyle });
-  const folder = element("select", { style: inputStyle });
+  const folder = element("select", { multiple: true, size: 10, style: inputStyle });
   const engines = element("div", { style: "display:flex;flex-wrap:wrap;gap:8px" });
   const summary = element("div", { style: "white-space:pre-wrap;margin-top:6px" });
-  const preview = element("button", { textContent: "Preview", className: "p-button p-button-sm" });
-  const queue = element("button", { textContent: "Queue all", className: "p-button p-button-sm" });
-  const cancel = element("button", { textContent: "Cancel", className: "p-button p-button-sm", disabled: true });
+  const preview = button("Preview");
+  const queue = button("Queue all", "primary");
+  const cancel = button("Cancel", "danger");
   box.append(
     element("div", { textContent: "Queue every chosen workflow for every chosen image.", style: "font-weight:600" }),
     field("Input images (Ctrl+click for several)", images),
     field("At most images per character", cap),
     field("Runs per image", runs),
-    field("Workflow folder (subfolders included)", folder),
+    field("Workflow folders, subfolders included (Ctrl+click for several)", folder),
     field("Engines", engines),
     element("div", { style: "display:flex;gap:6px;margin-top:6px" }, [preview, queue, cancel]),
     summary,
   );
 
   let paths = [];
+  const chosenFolders = () => [...folder.selectedOptions].map((o) => o.value);
   const chosenEngines = () => [...engines.querySelectorAll("input:checked")].map((c) => c.value);
   const showEngines = () => {
     const previous = new Set(chosenEngines());
-    engines.replaceChildren(...enginesUnder(paths, folder.value).map((engine) => {
+    engines.replaceChildren(...enginesUnder(paths, chosenFolders()).map((engine) => {
       const box = element("input", { type: "checkbox", value: engine, checked: !previous.size || previous.has(engine) });
       return element("label", {}, [box, ` ${engine}`]);
     }));
@@ -131,17 +140,23 @@ function render(root) {
   async function plan() {
     const chosen = [...images.selectedOptions].map((o) => o.value);
     if (!chosen.length) throw new Error("Choose at least one input image folder.");
-    const workflows = selectWorkflows(paths, folder.value, chosenEngines());
-    if (!workflows.length) throw new Error("No workflows in that folder for the chosen engines.");
+    const folders = chosenFolders();
+    if (!folders.length) throw new Error("Choose at least one workflow folder.");
+    const workflows = selectWorkflows(paths, folders, chosenEngines());
+    if (!workflows.length) throw new Error("No workflows in those folders for the chosen engines.");
     const n = Math.max(1, Math.floor(Number(runs.value) || 1));
     const all = mergeImages(await Promise.all(chosen.map((f) => folderImages(f, Math.floor(Number(cap.value) || 10)))));
-    return { chosen, workflows, images: all, runs: n, jobs: jobCount(workflows, all, n) };
+    return { chosen, folders, workflows, images: all, runs: n, jobs: jobCount(workflows, all, n) };
   }
-  const describe = (p) => `${p.workflows.length} workflow(s) × ${p.images.length} image(s) × ${p.runs} run(s) = ${p.jobs} job(s)\n`
-    + `Images from: ${p.chosen.join(", ")}\nWorkflows:\n${p.workflows.map((w) => `  ${w}`).join("\n")}`;
+  const describe = (p, jobs) => `${p.workflows.length} workflow(s) × ${p.images.length} image(s) × ${p.runs} run(s) = ${p.jobs} job(s)\n`
+    + `${estimateText(p, jobs)}\nImages from: ${p.chosen.join(", ")}\nWorkflow folders: ${p.folders.join(", ")}\n`
+    + `Workflows:\n${p.workflows.map((w) => `  ${w}`).join("\n")}`;
 
   preview.onclick = async () => {
-    try { summary.textContent = describe(await plan()); } catch (e) { summary.textContent = String(e.message ?? e); }
+    try {
+      const [p, jobs] = await Promise.all([plan(), jobSummary()]);
+      summary.textContent = describe(p, jobs);
+    } catch (e) { summary.textContent = String(e.message ?? e); }
   };
 
   queue.onclick = async () => {

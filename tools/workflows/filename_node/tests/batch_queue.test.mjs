@@ -1,6 +1,7 @@
 // Run: node tools/workflows/filename_node/tests/batch_queue.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
-import { enginesUnder, engineOf, mergeImages, runBatch, selectWorkflows, workflowFolders } from "../web/batch_queue.js";
+import { duration, enginesUnder, engineOf, estimateBatch, mergeImages, runBatch, selectWorkflows, workflowFolders }
+  from "../web/batch_queue.js";
 
 const paths = [
   "Female/0_Edit/background/Female_Qwen_Edit_Background.json",
@@ -27,6 +28,17 @@ assert.deepEqual(enginesUnder(paths, "Female/0_Edit/background"), ["qwen", "qwen
 assert.deepEqual(selectWorkflows(paths, "Female/0_Edit/background", ["qwen21"]), [paths[1], paths[2]]);
 assert.deepEqual(selectWorkflows(paths, "Female/0_Edit", ["qwen21"]), [paths[1], paths[2], paths[4]]);
 assert.deepEqual(selectWorkflows(paths, "Female/0_Edit/back", ["qwen21"]), []);
+// Several folders, overlapping or not: each workflow once, and the engines of all of them.
+assert.deepEqual(selectWorkflows(paths, ["Female/0_Edit/hair", "Female/0_Edit", "Female/1_Alpha"], ["qwen21", "qwen"]),
+  [paths[0], paths[1], paths[2], paths[4], paths[5]]);
+assert.deepEqual(enginesUnder(paths, ["Female/0_Edit/hair", "Female/1_Alpha"]), ["qwen", "qwen21"]);
+
+// Batch time from per-engine timings; an engine with no timing yet is counted, not guessed.
+const estimate = estimateBatch([paths[0], paths[1], paths[3]], ["a", "b"], 2,
+  [{ engine: "qwen", mean: 30 }, { engine: "qwen21", mean: 40 }]);
+assert.deepEqual(estimate, { seconds: 280, unknown: 4,
+  perEngine: { qwen: { jobs: 4, seconds: 120 }, qwen21: { jobs: 4, seconds: 160 }, ideogram: { jobs: 4, seconds: 0 } } });
+assert.deepEqual([duration(45), duration(750), duration(14700), duration(null)], ["45s", "12m 30s", "4h 05m", "?"]);
 assert.deepEqual(mergeImages([["Models/a.png", "Models/b.png"], ["Models/a.png", "Angels/c.png"]]),
   ["Models/a.png", "Models/b.png", "Angels/c.png"]);
 

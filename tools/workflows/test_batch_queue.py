@@ -14,6 +14,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import batch_queue as bq  # noqa: E402
 from batch import BatchBoard, batch_request  # noqa: E402  (filename_node, put on the path by batch_queue)
+import jobs  # noqa: E402
 
 PATHS = [
     "Female/0_Edit/background/Female_Qwen_Edit_Background.json",
@@ -41,7 +42,8 @@ class SelectionTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
     def test_python_and_the_panel_choose_the_same_workflows(self):
-        cases = [["Female/0_Edit", ["qwen21"]], ["Female/0_Edit/background", ["qwen", "ideogram"]], ["Female", ["qwen"]]]
+        cases = [["Female/0_Edit", ["qwen21"]], ["Female/0_Edit/background", ["qwen", "ideogram"]], ["Female", ["qwen"]],
+                 [["Female/0_Edit/pose", "Female/0_Edit", "Female/1_Alpha"], ["qwen", "qwen21"]]]
         script = (f"import * as b from {json.dumps((HERE / 'filename_node/web/batch_queue.js').as_uri())};"
                   f"const p={json.dumps(PATHS)};"
                   f"console.log(JSON.stringify({{folders:b.workflowFolders(p),"
@@ -69,6 +71,9 @@ class SelectionTests(unittest.TestCase):
                 bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit/background", ["sensenova"])
             with self.assertRaisesRegex(ValueError, "No workflow folder"):
                 bq.make_plan(PATHS, root, ["Models"], "Female/9_Missing", None)
+            both = bq.make_plan(PATHS, root, ["Models"], ["Female/0_Edit/pose", "Female/1_Alpha", "Female/0_Edit/pose"], None)
+            self.assertEqual((both["folders"], both["engines"], len(both["workflows"])),
+                             (["Female/0_Edit/pose", "Female/1_Alpha"], ["qwen", "qwen21"], 2))
 
 
 class BoardTests(unittest.TestCase):
@@ -99,6 +104,67 @@ class BoardTests(unittest.TestCase):
         body, status, announce = batch_request(board, "POST", [], PLAN, "B:/in", 2)
         self.assertEqual((status, announce, body["browsers"]), (200, body["id"], 2))
         self.assertEqual(batch_request(board, "GET", ["nope"], None, "", 1)[1], 404)
+
+
+def prompt(image, stage="", model=""):
+    nodes = {"1": {"class_type": "STPOCLoadImage", "inputs": {"image": image}}}
+    if stage:
+        nodes["2"] = {"class_type": "STPOCFilenamePrefix", "inputs": {"stage": stage, "label": "L"}}
+    if model:
+        nodes["3"] = {"class_type": "UNETLoader", "inputs": {"unet_name": model}}
+    return nodes
+
+
+def queued(number, stage, created=0, image="Angels/Angelica/a.png"):
+    return jobs.queued_job([number, f"id{number}", prompt(image, stage), {"create_time": created}, []])
+
+
+def finished(stage, seconds, end, state="execution_success"):
+    status = {"status_str": "success", "messages": [["execution_start", {"timestamp": end - seconds * 1000}],
+                                                    [state, {"timestamp": end}]]}
+    return jobs.finished_job({"prompt": [0, "x", prompt("Models/petra/p.png", stage)], "status": status})
+
+
+class JobsTests(unittest.TestCase):
+    def test_jobs_are_described_by_person_stage_engine_and_variant(self):
+        self.assertEqual(jobs.describe(prompt("Angels/Angelica/a.png", "0_Edit/deluxe/qwen21/Resting-Propped")),
+                         {"person": "Angels/Angelica", "stage": "0_Edit/deluxe", "engine": "qwen21",
+                          "variant": "Resting-Propped", "label": "L"})
+        # Without an engine folder in the stage, the model file tells Qwen 2.1 from the original Qwen.
+        self.assertEqual(jobs.describe(prompt("a.png", "0_Edit/background/Basic", "qwen_image_2.1_int8.safetensors"))["engine"], "qwen21")
+        original = jobs.describe(prompt("Models/x/a.png", "0_Edit/background/Basic", "qwen_image_edit_2509.safetensors"))
+        self.assertEqual((original["engine"], original["stage"], original["variant"]), ("qwen", "0_Edit/background", "Basic"))
+        self.assertEqual(jobs.describe({})["engine"], jobs.UNKNOWN)
+
+    def test_engine_folders_match_the_generator(self):
+        self.assertEqual(set(jobs.ENGINE_FOLDERS), set(bq.ENGINE_FOLDERS))
+
+    def test_estimates_use_each_jobs_own_stage_and_engine_timing(self):
+        day = 1_000_000_000
+        done = ([finished("0_Edit/background/qwen21", 40, day + i * 1000) for i in range(3)]
+                + [finished("0_Edit/pose/qwen21", 60, day + 10_000 + i) for i in range(3)]
+                + [finished("0_Edit/background", 20, day + 20_000 + i) for i in range(3)]
+                + [finished("0_Edit/pose/qwen21", 5, day + 30_000, "execution_error")])
+        waiting = [queued(5, "0_Edit/pose/qwen21", 1000), queued(4, "0_Edit/deluxe/qwen21", 1000),
+                   queued(9, "0_Edit/background/sensenova", 500_000, "Sisters/Draknoxa/z.png")]
+        s = jobs.summarize([], waiting, done, now_ms=day + 40_000, since_ms=day)
+        # pose/qwen21 60 s; deluxe/qwen21 has no stage timing, so qwen21's mean 50 s; sensenova was never timed.
+        self.assertEqual(s["estimate"]["seconds"], 110)
+        self.assertEqual(s["estimate"]["unknown"], 1)
+        self.assertEqual(s["waitingBy"]["engine"], [{"engine": "qwen21", "jobs": 2, "seconds": 110, "unknown": 0},
+                                                    {"engine": "sensenova", "jobs": 1, "seconds": 0, "unknown": 1}])
+        self.assertEqual(s["today"], {"done": 9, "failed": 1, "interrupted": 0})
+        self.assertEqual([n["stage"] for n in s["next"]], ["0_Edit/deluxe", "0_Edit/pose", "0_Edit/background"])
+        # Jobs queued minutes apart are separate batches.
+        self.assertEqual([(b["jobs"], b["people"]) for b in s["batches"]],
+                         [(2, [["Angels/Angelica", 2]]), (1, [["Sisters/Draknoxa", 1]])])
+        self.assertEqual(s["recent"][0]["state"], "error")
+
+    def test_the_running_job_counts_only_its_remaining_time(self):
+        day = 1_000_000_000
+        done = [finished("0_Edit/background/qwen21", 40, day + i) for i in range(3)]
+        s = jobs.summarize([queued(1, "0_Edit/background/qwen21")], [], done, now_ms=day + 2 + 15_000, since_ms=day)
+        self.assertEqual((s["running"][0]["elapsed"], s["running"][0]["expected"], s["estimate"]["seconds"]), (15, 40.0, 25))
 
 
 class FakeComfy:

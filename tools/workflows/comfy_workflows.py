@@ -591,8 +591,9 @@ def is_hand_made(cfg, ws, path, root=None):
 STATIC_DIR = "_static"  # generated standard-node mirror of the root in "static" workspaces; deploy-managed, never pulled
 NODE_PACKAGE = "st_filename_naming_poc"  # installed folder name; saved workflows reference its STPOC* node types
 NODE_SOURCE = pathlib.Path(__file__).resolve().parent / "filename_node"
-NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "web/presets.js", "web/preset_sync.js",
-              "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/batch_queue_panel.js")
+NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "web/presets.js", "web/preset_sync.js",
+              "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/batch_queue_panel.js",
+              "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js")
 
 
 def workspace_flag(cfg, ws, key):

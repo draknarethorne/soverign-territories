@@ -6,7 +6,7 @@ image through its "ST Batch" tab (so subgraphs and custom nodes work as by hand)
 
     batch_queue.py -w "Sovereign Test" --list
     batch_queue.py -w "Sovereign Test" --images Models Angels Sisters --workflows Female/0_Edit/background --engines qwen21
-    batch_queue.py -w "Sovereign Test" --images Models --workflows Female/0_Edit --apply
+    batch_queue.py -w "Sovereign Test" --images Models --workflows Female/0_Edit Female/1_Alpha --apply
 """
 
 import argparse
@@ -54,13 +54,19 @@ def workflow_folders(paths) -> list[str]:
     return sorted(folders)
 
 
-def select_workflows(paths, folder: str, engines) -> list[str]:
-    prefix = f"{folder}/"
-    return sorted(p for p in paths if visible(p) and p.startswith(prefix) and engine_of(p) in engines)
+def _prefixes(folders) -> tuple[str, ...]:
+    return tuple(f"{f}/" for f in ([folders] if isinstance(folders, str) else folders))
 
 
-def engines_under(paths, folder: str) -> list[str]:
-    found = {engine_of(p) for p in paths if visible(p) and p.startswith(f"{folder}/")}
+def select_workflows(paths, folders, engines) -> list[str]:
+    """Workflows under any of the folders (overlapping folders list a workflow once) whose engine is chosen."""
+    prefixes = _prefixes(folders)
+    return sorted({p for p in paths if visible(p) and p.startswith(prefixes) and engine_of(p) in engines})
+
+
+def engines_under(paths, folders) -> list[str]:
+    prefixes = _prefixes(folders)
+    found = {engine_of(p) for p in paths if visible(p) and p.startswith(prefixes)}
     return [e for e in (ORIGINAL, *ENGINE_FOLDERS) if e in found]
 
 
@@ -69,29 +75,32 @@ def saved_workflows(root: pathlib.Path) -> list[str]:
     return sorted(p.relative_to(root).as_posix() for p in root.rglob("*.json") if p.is_file())
 
 
-def make_plan(paths, input_root, image_folders, folder, engines, cap=CAP, runs=1) -> dict:
+def make_plan(paths, input_root, image_folders, folders, engines, cap=CAP, runs=1) -> dict:
     """The jobs to queue; ValueError when the choice selects nothing."""
-    if folder not in workflow_folders(paths):
-        raise ValueError(f"No workflow folder {folder!r}; see --list.")
-    available = engines_under(paths, folder)
+    folders = [folders] if isinstance(folders, str) else list(dict.fromkeys(folders))
+    missing = [f for f in folders if f not in workflow_folders(paths)]
+    if missing:
+        raise ValueError(f"No workflow folder {', '.join(map(repr, missing))}; see --list.")
+    available = engines_under(paths, folders)
     engines = list(engines or available)
     unknown = [e for e in engines if e not in available]
     if unknown:
-        raise ValueError(f"No {', '.join(unknown)} workflows under {folder}; it has {', '.join(available)}.")
+        raise ValueError(f"No {', '.join(unknown)} workflows under {', '.join(folders)}; they have {', '.join(available)}.")
     if not 1 <= cap <= MAX_CAP or not 1 <= runs <= MAX_RUNS:
         raise ValueError(f"--cap must be 1 to {MAX_CAP} and --runs 1 to {MAX_RUNS}.")
-    workflows = select_workflows(paths, folder, engines)
+    workflows = select_workflows(paths, folders, engines)
     images = list(dict.fromkeys(i for f in image_folders for i in folder_images(input_root, f, cap)))
     if not images:
         raise ValueError(f"No images in {', '.join(image_folders)}.")
     return {"workflows": workflows, "images": images, "runs": runs, "engines": engines,
-            "jobs": len(workflows) * len(images) * runs, "source": f"command line: {' '.join(image_folders)} x {folder}"}
+            "jobs": len(workflows) * len(images) * runs, "folders": folders, "source": f"command line: {' '.join(image_folders)} x {' '.join(folders)}"}
 
 
 def describe(plan, image_folders) -> str:
     return "\n".join([
         f"{len(plan['workflows'])} workflow(s) x {len(plan['images'])} image(s) x {plan['runs']} run(s) = {plan['jobs']} job(s)",
         f"Images from: {', '.join(image_folders)}   Engines: {', '.join(plan['engines'])}",
+        f"Workflow folders: {', '.join(plan['folders'])}",
         "Workflows:", *(f"  {w}" for w in plan["workflows"])])
 
 
@@ -175,7 +184,8 @@ def main(argv=None) -> int:
     parser.add_argument("-w", "--workspace", required=True, help='e.g. "Sovereign Test"')
     parser.add_argument("--list", action="store_true", help="list the input image folders and workflow folders, then stop")
     parser.add_argument("--images", nargs="+", metavar="FOLDER", help="input folders: Models Angels Sisters, or Models/catalina_moreno")
-    parser.add_argument("--workflows", metavar="FOLDER", help="workflow folder, subfolders included: Female/0_Edit/background")
+    parser.add_argument("--workflows", nargs="+", metavar="FOLDER",
+                        help="workflow folder(s), subfolders included: Female/0_Edit/background Female/0_Edit/pose")
     parser.add_argument("--engines", nargs="+", metavar="ENGINE", help=f"default: all under the folder ({ORIGINAL}, {', '.join(ENGINE_FOLDERS)})")
     parser.add_argument("--cap", type=int, default=CAP, help=f"at most images per character (default {CAP})")
     parser.add_argument("--runs", type=int, default=1, help="runs per image (default 1)")
@@ -201,7 +211,7 @@ def main(argv=None) -> int:
     if not args.images or not args.workflows:
         parser.error("--images and --workflows are required (or --list)")
     try:
-        plan = make_plan(paths, inputs, args.images, args.workflows.strip("/"), args.engines, args.cap, args.runs)
+        plan = make_plan(paths, inputs, args.images, [f.strip("/") for f in args.workflows], args.engines, args.cap, args.runs)
     except ValueError as error:
         print(f"Nothing to queue: {error}")
         return 2

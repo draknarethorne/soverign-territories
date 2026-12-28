@@ -2,16 +2,19 @@
 
 import json
 import logging
+import time
 
 from nodes import LoadImage
 
 from .batch import EVENT, BatchBoard, batch_request
 from .folders import ALL, CAP, MAX_CAP, folder_images, person_category, queue_folders
+from .jobs import finished_job, queued_job, summarize
 from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, build_prefix, trace_source
 
 
 LOGGER = logging.getLogger(__name__)
 WEB_DIRECTORY = "./web"
+HISTORY_ITEMS = 3000  # finished jobs the ST Jobs summary looks back over
 
 
 def input_root():
@@ -196,6 +199,21 @@ def register_routes():
     for method in ("GET", "POST"):
         PromptServer.instance.routes.route(method, "/sovereign/batch")(batch)
         PromptServer.instance.routes.route(method, "/sovereign/batch/{rest:.*}")(batch)
+
+    @PromptServer.instance.routes.get("/sovereign/jobs")
+    async def jobs(request):
+        prompt_queue = PromptServer.instance.prompt_queue
+        running, waiting = prompt_queue.get_current_queue_volatile()
+        finished = prompt_queue.get_history(max_items=HISTORY_ITEMS, map_function=finished_job)
+        now = time.time()
+        midnight = time.mktime(time.localtime(now)[:3] + (0, 0, 0, 0, 0, -1))
+        try:
+            recent, upcoming = (min(int(request.query.get(k, 8)), 50) for k in ("recent", "upcoming"))
+        except ValueError:
+            return web.json_response({"error": "recent and upcoming must be numbers."}, status=400)
+        return web.json_response(summarize([queued_job(i) for i in running], [queued_job(i) for i in waiting],
+                                           list(finished.values()), round(now * 1000), round(midnight * 1000),
+                                           recent, upcoming))
 
 
 register_routes()

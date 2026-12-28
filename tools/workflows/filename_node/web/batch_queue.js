@@ -27,16 +27,18 @@ export function workflowFolders(paths) {
   return [...folders].sort();
 }
 
-// The workflows under a folder (subfolders included) whose engine is chosen, in path order.
-export function selectWorkflows(paths, folder, engines) {
-  const prefix = `${folder}/`;
-  return paths.filter((p) => visible(p) && p.startsWith(prefix) && engines.includes(engineOf(p)))
-    .sort();
+// The workflows under the chosen folder(s) (subfolders included) whose engine is chosen, once each, in path order.
+// Folders may overlap ("Female/0_Edit" and "Female/0_Edit/background"); a workflow under both is listed once.
+export function selectWorkflows(paths, folders, engines) {
+  const prefixes = [folders].flat().map((f) => `${f}/`);
+  return [...new Set(paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x))
+    && engines.includes(engineOf(p))))].sort();
 }
 
-// The engines present under a folder, the original Qwen first.
-export function enginesUnder(paths, folder) {
-  const found = new Set(paths.filter((p) => visible(p) && p.startsWith(`${folder}/`)).map(engineOf));
+// The engines present under the folder(s), the original Qwen first.
+export function enginesUnder(paths, folders) {
+  const prefixes = [folders].flat().map((f) => `${f}/`);
+  const found = new Set(paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x))).map(engineOf));
   return [ORIGINAL, ...ENGINE_FOLDERS].filter((e) => found.has(e));
 }
 
@@ -47,6 +49,38 @@ export function mergeImages(lists) {
 
 export function jobCount(workflows, images, runs) {
   return workflows.length * images.length * runs;
+}
+
+// Expected seconds for a batch from recent per-engine timings ([{engine, mean}], the ST Jobs summary); jobs of an
+// engine with no timing yet are counted as unknown rather than guessed.
+export function estimateBatch(workflows, images, runs, engineTimings) {
+  const mean = new Map((engineTimings ?? []).map((t) => [t.engine, t.mean]));
+  const perEngine = {};
+  let seconds = 0;
+  let unknown = 0;
+  for (const path of workflows) {
+    const engine = engineOf(path);
+    const jobs = images.length * runs;
+    const row = (perEngine[engine] ??= { jobs: 0, seconds: 0 });
+    row.jobs += jobs;
+    if (mean.has(engine)) {
+      row.seconds += jobs * mean.get(engine);
+      seconds += jobs * mean.get(engine);
+    } else {
+      unknown += jobs;
+    }
+  }
+  return { seconds: Math.round(seconds), unknown, perEngine };
+}
+
+// 4h 05m, 12m 30s or 45s.
+export function duration(seconds) {
+  if (seconds == null || !Number.isFinite(seconds)) return "?";
+  const s = Math.max(0, Math.round(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h) return `${h}h ${String(m).padStart(2, "0")}m`;
+  return m ? `${m}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`;
 }
 
 // Queues every workflow × image pair, one workflow at a time so each is loaded once.
