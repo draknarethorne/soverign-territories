@@ -821,6 +821,23 @@ Nothing here changes the supported set until the user adopts a candidate.
     - [ ] User: restart the ComfyUI install (and both Viper installs) to
       load the ST nodes, tabs and folders; confirm the folders in its
       Desktop settings.
+  - Female `NOT FOUND` inputs (December 28, user decision: report fix
+    plus reset). 70 Female video workflows load the Scene still they
+    animate (`Female_Qwen_Scene_..._00001_.png`), which exists only
+    after that Scene is rendered, and the Prime Custom video loads the
+    explicit `CHOOSE_PRIME_CUSTOM_IMAGE.png`; `sync_inputs` now lists
+    both as placeholders (not chosen or rendered yet), tested. 40
+    Female Alpha 2 Bare and Footwear Prime workflows still loaded a
+    stale `Female_Qwen_Alpha_1_Prime_00020_.png` that exists nowhere;
+    they were reset to the standard `Female_Qwen_Alpha_2_Bare_00001_.png`
+    placeholder in the repository (40) and every Female home (40–42
+    each, generated files only, installed copies backed up). Every
+    Female home now reports 0 not found.
+    - [ ] Parking (not an NT12 exit criterion): older workspaces
+      (Drakness, Angel Primes, Drakn Sisters, Drakn Bound, Sovereign
+      Females, Sovereign Males, Sovereign Territories) still load real
+      chosen images that no longer exist anywhere searched (about 66
+      names); decide per workspace whether to re-choose, reset or retire.
 
 ## Source (verbatim)
 

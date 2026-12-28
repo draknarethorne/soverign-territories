@@ -19,6 +19,7 @@ Those are removed only with --apply --prune, moved into the workspace's .soverei
 import argparse
 import datetime
 import pathlib
+import re
 import shutil
 import sys
 
@@ -27,10 +28,14 @@ import comfy_workflows as cw  # noqa: E402
 import workflow_images  # noqa: E402
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
+# A video's source still that its Scene workflow has not rendered yet, and an explicit "choose an image" name.
+NOT_YET_RENDERED = re.compile(r"_Qwen_Scene_\w+_00001_\.png$")
 
 
 def is_placeholder(name):
-    return name.endswith("_00000.png") or bool(cw.PLACEHOLDER_WORKFLOW_INPUT.search(name))
+    base = pathlib.PurePosixPath(name).name
+    return base.endswith("_00000.png") or base.startswith("CHOOSE_") or bool(cw.PLACEHOLDER_WORKFLOW_INPUT.search(base)) \
+        or bool(NOT_YET_RENDERED.search(base))
 
 
 def referenced(wf):
@@ -123,7 +128,7 @@ def main():
         todo = sorted(n for n in need if n not in have and n in found)
         placeholders = sorted(n for n in need if n not in have and n not in found and is_placeholder(n))
         missing = sorted(n for n in need if n not in have and n not in found and n not in placeholders)
-        print(f"{ws}: loads {len(need)} image(s); {len(need & have)} already in its folder, {len(todo)} to copy, {len(missing)} not found, {len(placeholders)} placeholder name(s) (not chosen yet)")
+        print(f"{ws}: loads {len(need)} image(s); {len(need & have)} already in its folder, {len(todo)} to copy, {len(missing)} not found, {len(placeholders)} placeholder name(s) (not chosen or rendered yet)")
         for n in missing:
             print(f"    NOT FOUND  {n}")
             total_missing[n] = total_missing.get(n, 0) + 1

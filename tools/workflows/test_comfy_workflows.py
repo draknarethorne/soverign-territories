@@ -1164,6 +1164,10 @@ class FirstShotTests(unittest.TestCase):
         self.assertTrue(sync_inputs.is_placeholder("Alice_Qwen_Alpha_2_Bare_00000.png"))
         self.assertTrue(sync_inputs.is_placeholder("Alice_Qwen_Alpha_2_Bare_00001_.png"))
         self.assertFalse(sync_inputs.is_placeholder("SovereignTerritories_Collage_00001_.png"))
+        self.assertTrue(sync_inputs.is_placeholder("CHOOSE_PRIME_CUSTOM_IMAGE.png"))
+        self.assertTrue(sync_inputs.is_placeholder("Female_Qwen_Scene_Modern_Beach_00001_.png"))
+        self.assertFalse(sync_inputs.is_placeholder("Female_Qwen_Scene_Modern_Beach_00002_.png"))
+        self.assertFalse(sync_inputs.is_placeholder("Female_Qwen_Alpha_1_Prime_00020_.png"))
 
 
 class WorkflowImageSetTests(unittest.TestCase):
