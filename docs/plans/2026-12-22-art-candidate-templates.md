@@ -617,6 +617,24 @@ Nothing here changes the supported set until the user adopts a candidate.
     images; (2) all Models images through every workflow under
     `0_Edit` and its subfolders. Each case is one selection and one
     confirmation, not one tab per workflow.
+  - First cut, option (a), implemented and installed (December 27; user:
+    start now). The **ST Batch** sidebar tab
+    (`filename_node/web/batch_queue_panel.js`, logic in
+    `web/batch_queue.js`) offers input-image folders (several at once),
+    the per-character cap, runs per image, a workflow folder (its
+    subfolders included) and engine checkboxes. Preview shows the
+    workflows and the job count; Queue all asks once, then loads each
+    workflow into one reused "ST Batch" tab, sets its image and queues.
+    Leaving that tab, a refused job or Cancel stops before the next job;
+    a workflow without exactly one image loader is skipped and listed.
+    Tests: `tests/batch_queue.test.mjs` (run by `test_naming.py`).
+    Installed in all 8 V2 workspaces with `bin\comfy-nodes.cmd --apply`.
+    Live check (Sovereign Test, read-only): the tab appears, and Preview
+    for use case (1) with images from Models, Angels and Sisters gives
+    8 workflows × 119 images = 952 jobs; nothing was queued.
+  - Remaining: a real queue run accepted by the user; a time estimate
+    (NT5 timings); the largest batch allowed; ViperUI support; a
+    command-line entry (NT10 slice 4).
 - Build outline for NT10 and NT11 (December 27; user: build on the next
   branch, in this repository under `tools/workflows`, reusing the
   generator). The user wants it for ViperUI as well, including video and
