@@ -1914,6 +1914,18 @@ class HandMadeGuardTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "reparse point"):
                     cw.workspace_backup_root(w.cfg, "A-Home")
 
+    @unittest.skipUnless(os.name == "nt", "MAX_PATH applies to Windows")
+    def test_workspace_backup_writes_a_copy_past_windows_max_path(self):
+        with World() as w:
+            name = "Alice_Qwen_Scene_One.json"
+            pad = 245 - len(str(w.dir("A-Home") / "scene" / name)) - 1
+            target = w.put("A-Home", f"scene/{'x' * pad}/{name}")
+            root = cw.workspace_backup_root(w.cfg, "A-Home")
+            cw.workspace_backup(w.cfg, "20261228-155026-779810", root, w.dir("A-Home"), target)
+            saved = root / "20261228-155026-779810" / target.relative_to(w.dir("A-Home"))
+            self.assertGreater(len(str(saved)), 260)
+            self.assertEqual(cw.extended_path(saved).read_bytes(), target.read_bytes())
+
     def test_deploy_keeps_generated_name_inside_zz_folder_and_prunes_left_behind_folders(self):
         with World() as w:
             w.master("Alice_Qwen_Scene_One.json")

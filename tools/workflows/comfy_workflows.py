@@ -2015,6 +2015,17 @@ def workspace_backup_root(cfg, ws, root=None):
     return result
 
 
+def extended_path(path):
+    """Use an extended Windows path so a deep backup copy can exceed MAX_PATH (260) without the LongPathsEnabled policy."""
+    path = pathlib.Path(path).resolve()
+    value = str(path)
+    if os.name != "nt" or value.startswith("\\\\?\\"):
+        return path
+    if value.startswith("\\\\"):
+        return pathlib.Path("\\\\?\\UNC\\" + value[2:])
+    return pathlib.Path("\\\\?\\" + value)
+
+
 def workspace_backup(cfg, stamp, root, workflow_root, src):
     relative = src.relative_to(workflow_root)
     current = workflow_root
@@ -2030,17 +2041,18 @@ def workspace_backup(cfg, stamp, root, workflow_root, src):
         current /= part
         if is_reparse_point(current):
             raise ValueError(f"workspace backup cannot cross a junction or reparse point: {current}")
-    target.parent.mkdir(parents=True, exist_ok=True)
+    written = extended_path(target)
+    written.parent.mkdir(parents=True, exist_ok=True)
     with src.open("rb") as source:
-        with target.open("xb") as destination:
+        with written.open("xb") as destination:
             try:
                 shutil.copyfileobj(source, destination)
             except OSError:
                 destination.close()
-                target.unlink()
+                written.unlink()
                 raise
-    shutil.copystat(src, target)
-    with src.open("rb") as source, target.open("rb") as saved:
+    shutil.copystat(src, written)
+    with src.open("rb") as source, written.open("rb") as saved:
         digest = hashlib.file_digest(source, "sha256").hexdigest()
         if hashlib.file_digest(saved, "sha256").hexdigest() != digest:
             raise ValueError(f"workspace backup differs from source: {src}")
