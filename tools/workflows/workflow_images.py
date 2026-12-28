@@ -8,7 +8,8 @@ workspaces.json records them by size-free image ID so a change of standard size 
   }
 
 A workspace opts in with "imageSets": ["Angels", "Sisters/Drakness", ...] (a category or one identity) and may use its own
-"standardSize" and "imageLibraries". Each ID resolves to <library>/<Category>/<Person>/<W>x<H>/gallery/full/<stem>_<W>x<H>.png;
+"standardSize" and "imageLibraries"; a machine's git-ignored machine-tuning.local.json "workflows" section replaces both on that
+machine (see tools/art/machine_tuning.py). Each ID resolves to <library>/<Category>/<Person>/<W>x<H>/gallery/full/<stem>_<W>x<H>.png;
 the input copy goes to <inputs>/<Workspace>/<set key>/ under that file name.
 """
 import json
@@ -37,8 +38,9 @@ def config(cfg):
 
 
 def libraries(cfg, ws):
-    """Library roots a workspace's sets come from, in search order."""
-    names = cfg["workspaces"].get(ws, {}).get("imageLibraries") or config(cfg).get("libraries")
+    """Library roots a workspace's sets come from, in search order: this machine's imageLibraries, else the workspace's, else the shared list."""
+    names = (cw.machine_workflows().get("imageLibraries") or cfg["workspaces"].get(ws, {}).get("imageLibraries")
+             or config(cfg).get("libraries"))
     current = cw.production_root(cfg)
     if not names:
         return [current]
@@ -65,7 +67,8 @@ def require_matching_sizes(cfg, workspaces):
                 for ws in workspaces for library, (w, h) in size_mismatches(cfg, ws)]
     if problems:
         sys.exit("A workspace must use Universes built at its own standard size:\n" + "\n".join(problems) +
-                 "\nPoint its imageLibraries (or workflowImages.libraries) at Universes of that size in workflows/workspaces.json.")
+                 "\nPoint its imageLibraries (or workflowImages.libraries) at Universes of that size in workflows/workspaces.json,"
+                 " or set this machine's size and libraries with bin\\machine-tuning.cmd size.")
 
 
 def scopes(cfg, ws):
@@ -116,13 +119,15 @@ def plan(cfg, ws, dest, loaded):
     Returns {"copy": [(source, target)], "present": n, "missing": [(key, id)], "unlisted": [paths], "unassigned": [folders], "unloaded": [root files]}.
     Nothing is removed here; callers delete only on request."""
     sets = wanted_sets(cfg, ws)
+    suffix = "_{}x{}.png".format(*cw.workspace_size(cfg, ws))
     out = {"copy": [], "present": 0, "missing": [], "unlisted": [], "unassigned": [], "unloaded": []}
     for key, ids in sets.items():
         target = dest.joinpath(*key.split("/"))
-        keep = set()
+        keep, absent = set(), set()
         for i, src in resolve(cfg, ws, key, ids).items():
             if src is None:
                 out["missing"].append((key, i))
+                absent.add(i)
                 continue
             keep.add(src.name)
             if (target / src.name).is_file():
@@ -130,7 +135,9 @@ def plan(cfg, ws, dest, loaded):
             else:
                 out["copy"].append((src, target / src.name))
         if target.is_dir():
-            out["unlisted"] += [p for p in sorted(target.iterdir()) if p.name not in keep]
+            # A set image missing from every library keeps its input copy at this size: it may be the only one left.
+            out["unlisted"] += [p for p in sorted(target.iterdir()) if p.name not in keep
+                                and not (p.name.endswith(suffix) and image_id(p.name) in absent)]
     if dest.is_dir():
         managed = bool(scopes(cfg, ws))  # a workspace without image sets keeps its subfolders untouched
         keys = {tuple(k.split("/")) for k in sets}

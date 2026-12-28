@@ -60,6 +60,9 @@ def setUpModule():
     unittest.addModuleCleanup(environment.stop)
     for name in cw.CONFIG_ROOT_OVERRIDES:
         os.environ.pop(name, None)
+    machine = mock.patch.object(cw.machine_tuning, "LOCAL", cw.ROOT / "tmp" / "no-machine-tuning.local.json")
+    machine.start()
+    unittest.addModuleCleanup(machine.stop)
 
 
 class CustomPolicyWorkflowTests(unittest.TestCase):
@@ -1204,12 +1207,31 @@ class WorkflowImageSetTests(unittest.TestCase):
         os.environ[cw.STANDARD_SIZE_ENV] = "1024x1024"
         self.assertEqual(cw.workspace_size(self.cfg, "Test"), (1024, 1024))
 
+    def test_machine_size_and_libraries_replace_the_tracked_ones_on_this_machine_only(self):
+        local = self.tmp / "machine-tuning.local.json"
+        local.write_text(json.dumps({"workflows": {"standardSize": [944, 1104], "imageLibraries": ["people"]}}), encoding="utf-8")
+        self.cfg["workspaces"]["Test"]["imageLibraries"] = ["main"]
+        with mock.patch.object(cw.machine_tuning, "LOCAL", local):
+            self.assertEqual(cw.workspace_size(self.cfg, "Test"), (944, 1104))
+            self.assertIs(cw.workspace_cfg(self.cfg, "Test"), self.cfg)
+            self.assertEqual([u.name for u in workflow_images.libraries(self.cfg, "Test")], ["people"])
+            wanted = self.photo("people", "Models/Catalina Moreno", "catalina_moreno_pic_9", "944x1104")
+            self.assertEqual(workflow_images.resolve(self.cfg, "Test", "Models/catalina_moreno", ["pic_9"]), {"pic_9": wanted})
+            os.environ[cw.STANDARD_SIZE_ENV] = "1024x1024"
+            self.assertEqual(cw.workspace_size(self.cfg, "Test"), (1024, 1024))
+        self.assertEqual(cw.workspace_size(self.cfg, "Test"), (1024, 1024))
+        del os.environ[cw.STANDARD_SIZE_ENV]
+        self.assertEqual(cw.workspace_size(self.cfg, "Test"), (1248, 1664))
+        self.assertEqual([u.name for u in workflow_images.libraries(self.cfg, "Test")], ["main"])
+
     def test_plan_copies_at_workspace_size_and_lists_unwanted_items(self):
         wanted = self.photo("main", "Angels/Angelica", "angelica_vale_image_1", "1248x1664")
         self.photo("main", "Angels/Angelica", "angelica_vale_image_2", "944x1104")  # wrong size only
         self.photo("people", "Models/Catalina Moreno", "catalina_moreno_pic_9", "1248x1664")  # second library
         (self.dest / "Angels" / "Angelica").mkdir(parents=True)
         (self.dest / "Angels" / "Angelica" / "old_image_7_944x1104.png").write_bytes(b"x")
+        (self.dest / "Angels" / "Angelica" / "angelica_vale_image_2_1248x1664.png").write_bytes(b"x")  # missing upstream: kept
+        (self.dest / "Angels" / "Angelica" / "angelica_vale_image_2_944x1104.png").write_bytes(b"x")  # other size: unlisted
         (self.dest / "Angels" / "Nobody").mkdir()
         (self.dest / "3d").mkdir()
         (self.dest / "loaded.png").write_bytes(b"x")
@@ -1218,7 +1240,7 @@ class WorkflowImageSetTests(unittest.TestCase):
         self.assertEqual(sorted(s.name for s, _ in p["copy"]), ["angelica_vale_image_1_1248x1664.png", "catalina_moreno_pic_9_1248x1664.png"])
         self.assertIn((wanted, self.dest / "Angels" / "Angelica" / wanted.name), p["copy"])
         self.assertEqual(p["missing"], [("Angels/Angelica", "image_2")])
-        self.assertEqual([x.name for x in p["unlisted"]], ["old_image_7_944x1104.png"])
+        self.assertEqual([x.name for x in p["unlisted"]], ["angelica_vale_image_2_944x1104.png", "old_image_7_944x1104.png"])
         self.assertEqual(sorted(x.name for x in p["unassigned"]), ["3d", "Nobody"])
         self.assertEqual([x.name for x in p["unloaded"]], ["stale.png"])
 

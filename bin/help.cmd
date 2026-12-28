@@ -104,6 +104,9 @@ echo                                    reset-only; normal single-face Gallery r
 echo    machine-tuning.cmd show ^| set --preparation-workers N [--threads-per-worker N] [--worker-memory-gib G] --evidence TEXT [--apply] ^| clear [--apply]
 echo                                    this machine's parallel workers: command line, ST_INTAKE_WORKERS, git-ignored data\config\machine-tuning.local.json,
 echo                                    else capacity from the shared baseline data\config\machine-tuning.json; never changes another machine
+echo    machine-tuning.cmd size --standard-size WxH [--image-library UNIVERSE ...] [--evidence TEXT] [--apply] ^| size --clear [--apply]
+echo                                    this machine's workflow image size and photo Universes ^(same git-ignored file^): deploy, sync-inputs, status and new
+echo                                    Universes here use it instead of the tracked workspace sizes; make and repo workflows keep the shared size
 echo    normal-rebase.cmd --root ABS_SANDBOX_WORKING --profile lean --run-id ID [--dry-run ^| --apply ^| --check]
 echo                                    SIMPLE whole-library composition, distinct from incremental library.cmd; preview can prepare/measure all selected inputs, without publishing assignments
 echo                                    preview/apply stop on pending named folders unless the explicit Sandbox trusted-intake mode is selected
@@ -206,6 +209,7 @@ echo                                    loaders ^(generated and _custom, never z
 echo                                    sync-inputs.cmd. ST_STANDARD_SIZE is only for one-off trial Universes and runs, never workspaces.
 echo                                    A workspace may only use Universes of its own size ^(root .standard-size.json, none = 944x1104^): deploy and
 echo                                    sync-inputs refuse a mismatch and name the Universe. New Universes and derivatives follow the global standardSize.
+echo                                    A machine's own size ^(machine-tuning.cmd size^) replaces every workspace size and image library on that machine only.
 echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
 echo    pull.cmd [-w "WS"] [--match TEXT] [--dry-run]   mirror the workspace's _custom folder, retain filenames; zz_ folders are left alone
 echo    pull.cmd --only templates [--force] [-w "WS"] [--dry-run]   pull ST templates separately; never pull generated edits

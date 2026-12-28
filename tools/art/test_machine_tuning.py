@@ -71,6 +71,29 @@ class MachineTuningTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 mt._main(["set", "--preparation-workers", "9", "--evidence", "x"])
 
+    def test_size_section_merges_with_parallelism_and_clears_separately(self):
+        with mock.patch.object(mt, "BASELINE", self.baseline), mock.patch.object(mt, "LOCAL", self.local):
+            size = ["size", "--standard-size", "944x1104", "--image-library", "sovfem", "--image-library", "people"]
+            self.assertEqual(mt._main(size), 0)
+            self.assertFalse(self.local.exists())
+            self.assertEqual(mt._main(size + ["--evidence", "lighter GPU", "--apply"]), 0)
+            self.assertEqual(mt.workflows(self.local), {"standardSize": (944, 1104), "imageLibraries": ["sovfem", "people"]})
+            self.assertEqual(mt.local(self.local), {})
+            self.assertEqual(mt._main(["set", "--preparation-workers", "6", "--evidence", "trial", "--apply"]), 0)
+            self.assertEqual(mt.local(self.local), {"workers": 6})
+            self.assertEqual(mt.workflows(self.local)["standardSize"], (944, 1104))
+            self.assertEqual(mt._main(["clear", "--apply"]), 0)
+            self.assertEqual(mt.local(self.local), {})
+            self.assertEqual(mt.workflows(self.local)["imageLibraries"], ["sovfem", "people"])
+            self.assertEqual(mt._main(["size", "--clear", "--apply"]), 0)
+            self.assertFalse(self.local.exists())
+        for bad in ({"workflows": {"standardSize": [944, 1100]}}, {"workflows": {"imageLibraries": ["../x"]}},
+                    {"workflows": {"imageLibraries": []}}, {"workflows": {"size": 1}}):
+            with self.subTest(bad=bad):
+                self.local.write_text(json.dumps(bad), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    mt.workflows(self.local)
+
     def test_tracked_baseline_is_valid_and_local_file_is_ignored(self):
         mt.baseline()
         self.assertIn("data/config/machine-tuning.local.json",
