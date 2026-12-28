@@ -2102,6 +2102,15 @@ class CustomWorkflowTests(unittest.TestCase):
             self.assertFalse((w.repo / "_custom" / "Private").exists())
             self.assertFalse((w.repo / "_templates" / "ST1_Private.json").exists())
 
+    def test_status_names_a_missing_workspace_under_its_own_installs_root(self):
+        with World() as w:
+            own = w.tmp / "private-installs"
+            w.cfg["workspaces"]["Private"] = {"status": "active", "role": "x", "pushOnly": True, "accepts": ["*"],
+                                              "installsRoot": str(own), "inputsRoot": str(w.tmp / "private-inputs")}
+            cw.validate_config(w.cfg)
+            out, _ = w.run("status", "-w", "Private")
+            self.assertIn(f"Private: workspace not found under {own}", out)
+
     def test_raw_originals_are_never_changed_or_pulled(self):
         with World() as w:
             raw = w.put("A-Home", "_raw/Market_Original.json", {"nodes": [], "id": "untouched"})

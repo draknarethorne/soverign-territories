@@ -1713,7 +1713,7 @@ def cmd_status(args):
     groups = hero_groups()
     for ws in pick_targets(cfg, args, "all"):
         if not install_exists(cfg, ws, args.root):
-            print(f"{ws}: workspace not found under {args.root or cfg['installsRoot']}")
+            print(f"{ws}: workspace not found under {workspace_installs_root(cfg, ws, args.root)}")
             check_failed = check_failed or args.check
             continue
         info = cfg["workspaces"][ws]
