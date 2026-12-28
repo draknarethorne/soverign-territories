@@ -542,11 +542,17 @@ Nothing here changes the supported set until the user adopts a candidate.
       preview: 5,046 aligned, nothing to change. The live
       `ST2_Qwen_Edit_V2` template differs only in its subgraph
       definitions (ComfyUI re-save slot numbering); its nodes match.
-  - [ ] **P2 ai** NT9b Beacon confirms the regenerate and redeploy at
+  - [x] **P2 ai** NT9b Beacon confirms the regenerate and redeploy at
     `bfd2e257d4` (collaboration question Q-9ef732fda074-5). The user
     copies the 1248×1664 Sovereign Females Universe to Beacon by hand.
-    Then this branch closes and a new one starts for the template
-    timings and comparison (NT5).
+    - Done (December 28, Beacon's answer merged in `6c60c0dd92`): 0
+      rebuilt, no size refusal (both Universes already copied), 0 stale
+      after deploying. Beacon runs Sovereign Test at 944×1104 through a
+      per-machine size setting.
+    - Branch close (December 28, user): this branch now closes only
+      after NT10's in-place upgrade, NT11 and NT12 bring every
+      workspace, the two Viper installs included, onto the same nodes,
+      tabs and ST templates.
   - [ ] **P2 you** NT9c Rename Qwen 2.1 to plain `Qwen` with a `_V3`
     suffix when NT6 adopts it (the AI makes the change).
   - [ ] **P2 ai** NT9d Rebuild the other groups' layouts when the user
@@ -585,6 +591,20 @@ Nothing here changes the supported set until the user adopts a candidate.
     the workspace, or `workflows/_custom` in the repository); what to do
     with settings the template lacks (LoRAs, seed, denoise); and whether
     a workflow with several images is converted or reported.
+  - **Upgrade to the standard template** (December 28, user; required
+    before this branch closes). An upgrade tool or tab (for example
+    "ST Upgrade") converts older workflows in an install to the current
+    standard Qwen V2 template, keeping each one's prompt, image and
+    output naming. The same tool applies the V3 templates later.
+    - Decided (December 28, user: option C): upgrade in place by
+      default, saving the original first to the install's
+      `.sovereign\workflow-backups\<run>\` (as deploy does). A choice in
+      the UI overrides this and writes a separate copy instead. The same
+      choice can save a copy built from another engine's template, for
+      a prompt the user wants to tweak for that engine (an exception to
+      NT12's queue-time composition; a saved engine copy is used
+      directly, per NT12's rule). Preview first; unreadable workflows
+      are listed and left unchanged.
 - [ ] **P2 ai+you** NT11 Batch-queue GUI for a running workspace
   (December 27, user idea). Read the install's workflow tree and its
   input folders, then queue a chosen set: input images (for example
@@ -676,7 +696,11 @@ Nothing here changes the supported set until the user adopts a candidate.
   - Remaining: a real queue run accepted by the user (panel and
     command line); the full ST Jobs route, ST Batch estimates and
     `--apply` after a ComfyUI restart once the current queue is empty;
-    the largest batch allowed; ViperUI support.
+    a confirmation for large batches; ViperUI support (now part of
+    NT12).
+  - Decided (December 28, user): no hard ceiling on batch size. Queue
+    all asks a second, explicit confirmation when a batch has more than
+    500 jobs or more than 8 hours estimated. Not built yet.
 - Build outline for NT10 and NT11 (December 27; user: build on the next
   branch, in this repository under `tools/workflows`, reusing the
   generator). The user wants it for ViperUI as well, including video and
@@ -701,6 +725,49 @@ Nothing here changes the supported set until the user adopts a candidate.
        the command line and the GUI (about 2 days).
   - First testable cut: slices 1–3. Video converts only where a matching
     video template exists.
+- [ ] **P2 ai+you** NT12 Choose the engine when queueing, in any install
+  (December 28, user direction; not built). Target: a prompt plus an
+  image plus an engine template makes a job at queue time, so
+  per-engine workflow copies need not be generated in advance.
+  - ViperUI's role. `B:\Viper-Desktop\Viper-Installs` holds the user's
+    private, multi-purpose installs: older workflows copied from ST
+    workspaces and hand-curated variants. Tools may process them
+    locally, but never bulk-read their prompts or copy prompts or
+    workflows into the repository; reports give counts, paths and
+    structure only. Goal: the ST and Viper installs share the same
+    custom nodes, tabs and ST templates.
+  - Rule: if a pre-generated workflow exists for the chosen engine, use
+    it directly; otherwise build the job from the prompt source and that
+    engine's template in the install's `_templates`, using the
+    generator's rules (prompt, image, output naming), with a parity
+    test against the generator. A source whose prompt or image cannot
+    be found reliably is reported, not guessed.
+  - Slices:
+    1. The tabs work from the install they run in (its own workflows,
+       inputs, outputs and `_templates`), not ST-only paths. Add the
+       two Viper installs to `workspaces.json` as **push-only**
+       workspaces: deploy, `comfy-nodes` and template pushes keep their
+       ST templates, custom nodes and Female workflows in sync (as in
+       Sovereign Test), but `pull` never copies any of their `_` folders
+       (`_custom`, `_templates` or others) into the repository. This
+       needs a new pull opt-out setting, refused by pull and tested;
+       today every active workspace's `_custom` is pulled. Viper is
+       always push-only (December 28, user): anything to be pulled is
+       reworked in a general ComfyUI install instead.
+    2. A `workspaces.json` setting per workspace, and per stage where
+       needed, for whether engine variants are pre-generated, and which
+       engines are offered or pre-selected (for example FireRed only in
+       some stages).
+    3. Queue-time composition in ST Batch: workflows or prompt sources
+       × images × engines, falling back as in the rule above.
+    4. An **ST Queue** for a single workflow the user is editing (a tab
+       or a custom node): choose engines and images and queue it, with
+       the same composition. ST Batch remains for whole stages.
+  - Gate: prove queue-time composition on Sovereign Test (outputs
+    matching the pre-generated workflows of the same engine) before
+    deciding to stop pre-generating non-Qwen variants. Qwen stays the
+    stored default for now. NT10 conversion then narrows to saving
+    files on request, for hand editing or installs without the nodes.
 
 ## Source (verbatim)
 
@@ -753,7 +820,7 @@ also - we might as well run the sovereign females overnight so that one is in pl
 December 25 (user):
 
 ``````text
-Let's do the two fixes so that we get things cleaned up - so we can remove those small versions and let's also make the screen be more generic and say something else than the size.  I'd also like some help in looking at the photos that we do have deployed to sovereign females that are 944x1104 and to deploy the new sizes in sovereign test.  We can drop the existing ones directly into the sovereign test as that's not what we want anyway.  Can you with those items. 
+Let's do the two fixes so that we get things cleaned up - so we can remove those small versions and let's also make the screen be more generic and say something else than the size.  I'd also like some help in looking at the photos that we do have deployed to sovereign females that are 944x1104 and to deploy the new sizes in sovereign test.  We can drop the existing ones directly into the sovereign test as that's not what we want anyway.  Can you with those items.
 ``````
 
 ``````text
@@ -777,7 +844,7 @@ It's still the older one as we haven't re-generated People with the new sizes - 
 ``````
 
 ``````text
-Is this a rock-solid approach we're taking or are we fragmenting the code - just want to make sure that we have a solid plan to transition to the new sizes while retaining the ability to revert things back to smaller sizes.  Basically the entire process needs to be able to support with sizing based on configuration and how things are working.  
+Is this a rock-solid approach we're taking or are we fragmenting the code - just want to make sure that we have a solid plan to transition to the new sizes while retaining the ability to revert things back to smaller sizes.  Basically the entire process needs to be able to support with sizing based on configuration and how things are working.
 ``````
 
 ``````text
@@ -848,4 +915,32 @@ Answers (December 27): outputs=all, queue=clear
 
 ``````text
 Ultimately what I wanted to do was queue up all the qwen 21 for all models, angels and sisters for the entire 0_Edit/0_Background - the other option was to queue Models for the entire 0_Edit and all phases below.  That's why I want the CLI and GUI or app in ComfyUI to make that happen.
+``````
+
+``````text
+yes - ViperUI is my experimental workspaces where I have copied older workflows from somewhere in ST workspaces and also a bunch of hand-curated versions that are not safe to put into gitlab - hence it's own independent directory, so it's a hybrid workspace and the new tabs should be more general and support that install of where inputs, outputs and workflows are defined.  I don't have all the latest ST templates there and most of my hand-curated are some variation of older versions and my goal for viper ui is that any of my hand-curated prompts could be injected into a Qwen, Qwen 21, FireRed, Ideo or any other ST engines templates we have setup without having to have copies of those for each locally.  I'm not sure if that's how the ST batch is working already and whether or not that can actually start to save on the number of pre-generated workflows if we stick with the Qwen as default (for now) and support all other engines more dynamically in ComfyUI.  More thoughts, but want to be clear on what the final outcome might look like.  If the short term does require all pre-generated versions - that's where the conversion aspect came from.  Right now ViperUI workspace install for workflows is a hodge-podge of things and my goal is to get all the ST workspaces and Viper workspaces in sync and using these custom nodes, tabs and standard ST templates.  ViperUI is a multi-purpose workspace and yes, some NSFW items I write there - so be careful not to read all the prompts or put any of them into our repo.  Just making sure we're clear on what the Viper installs are for.
+``````
+
+Answers (December 28): record=yes with a twist, threshold=more than 500 jobs or more than 8 hours estimated
+
+``````text
+Yes, record it with a slight twist - if there are pre-generated versions of the workflows, we'd use them directly ... but if they don't exist then we follow them.  We'll need a workspaces.json config that can indicate if we do or don't pre-generate the workflows in stages.  We do need to prove first that we can support the dynamic generation and then we can consider whether or not we do pre-generate all engines or it's much more dynamic.  What that may also mean is we need another ST Queue - either as a tab or the custom node which could support the same engine selection if I have any workflow I am hand-editing.  Basically the ST Batch is good for entire stages, but if we go with dynamic and if we only have the prompts in a single workflow - I'd still like to specify which engines to run it for.
+``````
+
+``````text
+We're actually working a bit deeper on how things will work - but if we can stop the pre-generation of all the engine variations and it's easy for me to specify which engines to use for a single workflow or in the batches (like we're doing) then I do believe we can stop all the pre-generation of workflows and maybe have more config locally in the workspaces that can even "pre-select" the type of engine that is preferred - like where we offer FireRed in some cases but not all.
+``````
+
+``````text
+I guess what I am saying is that the two Viper workspaces can be supported for pushes of templates, copies of Female (like in Sovereign Test), but never pull any _ directory back into git ... but supporting it to keep the templates and Female workflows in sync is necessary.
+``````
+
+``````text
+We'll need to make all these changes in order to get things in sync for all workspaces, including ViperUI before we can close this work.  I also do want the support to be able to convert workflows (in place) to the standard Qwen V2 template.  So that could be a VT Upgrade or some kind of tab or app so as we get to V3 templates, I can apply that update and I guess it can convert in place and/or maybe a separate version created (maybe we can discuss how that works).  b) I can live with the ViperUI being push-only and never pull anything -- if for some reason I want something to be pulled back, I'll work on it in the general ComfUI install ... so Viper will always be push only.  So we do need that for sure, I do not want some of that content ever being in our repo.
+``````
+
+Answer (December 28): upgrade mode=C (in place with a backup by default; separate copy on request)
+
+``````text
+We can make the choice in the UI to override the inplace updates.  That could even allow me to generate a different engine for a workflow IF there was a need for me to tweak that prompt specifically for that engine.
 ``````
