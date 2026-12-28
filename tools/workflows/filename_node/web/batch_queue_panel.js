@@ -4,14 +4,17 @@ import { findLoader } from "./folder_queue.js";
 import { enginesUnder, jobCount, mergeImages, runBatch, selectWorkflows, workflowFolders } from "./batch_queue.js";
 
 const TAB = "ST Batch";
-const state = { running: false, cancel: false };
+const EVENT = "sovereign-batch";
+const state = { running: false, cancel: false, show: null };
 
-async function json(url) {
-  const response = await api.fetchApi(url);
+async function json(url, options) {
+  const response = await api.fetchApi(url, options);
   const body = await response.json();
   if (!response.ok) throw new Error(body.error ?? response.statusText);
   return body;
 }
+const post = (url, body) => json(url, { method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body ?? {}) });
 
 const listWorkflows = () => json("/userdata?dir=workflows&recurse=true&split=false&full_info=false");
 const readWorkflow = (path) => json(`/userdata/${encodeURIComponent(`workflows/${path}`)}`);
@@ -27,6 +30,67 @@ function element(tag, props = {}, children = []) {
 
 const field = (label, input) => element("label", { style: "display:block;margin:6px 0" },
   [element("div", { textContent: label, style: "opacity:.8;font-size:12px" }), input]);
+
+// Shows progress in the panel when it is open, else nowhere (the final line also goes to a toast).
+const show = (text) => state.show?.(text);
+
+// Loads each workflow into the reused "ST Batch" tab, sets its image and queues; returns runBatch's result.
+async function execute(p) {
+  state.running = true;
+  state.cancel = false;
+  state.changed?.();
+  const workflowStore = app.extensionManager.workflow;
+  let tab = workflowStore.openWorkflows.find((w) => w.filename === TAB);
+  let loader;
+  try {
+    return await runBatch(p.workflows, p.images, p.runs, {
+      load: async (path) => {
+        await app.loadGraphData(await readWorkflow(path), true, true, tab ?? TAB);
+        tab ??= workflowStore.activeWorkflow;
+        const found = findLoader(app.rootGraph.nodes);
+        loader = found.loader;
+        return loader ? true : found.error;
+      },
+      queue: async (image, count) => {
+        loader.widgets.find((w) => w.name === "image").value = image;
+        return await app.queuePrompt(0, count);
+      },
+      isActive: () => workflowStore.activeWorkflow === tab && app.rootGraph.getNodeById(loader.id) === loader,
+      cancelled: () => state.cancel,
+      progress: (done, total, path) => show(`Queued ${done} of ${total}\n${path}`),
+    });
+  } finally {
+    state.running = false;
+    state.changed?.();
+  }
+}
+
+const outcome = (result, jobs) => `Queued ${result.queued} of ${jobs} job(s).`
+  + (result.stopped ? `\nStopped: ${result.stopped}` : "")
+  + (result.skipped.length ? `\nSkipped:\n${result.skipped.map((s) => `  ${s}`).join("\n")}` : "");
+
+// A batch sent by tools/workflows/batch_queue.py: the first browser to claim it asks here, queues it and reports back.
+async function fromCommandLine({ id, jobs }) {
+  if (state.running) return;
+  let p;
+  try { p = await post(`/sovereign/batch/${id}/claim`); } catch { return; }  // another browser took it
+  let result = { queued: 0, skipped: [], stopped: "" };
+  try {
+    if (!window.confirm(`The command line asks to queue ${jobs} job(s):\n${p.workflows.length} workflow(s) × `
+        + `${p.images.length} image(s) × ${p.runs} run(s).\nThe workflows load one by one in the "${TAB}" tab; `
+        + "stay on it until queueing finishes.")) {
+      result.stopped = "Declined in the browser.";
+    } else {
+      result = await execute(p);
+    }
+  } catch (e) {
+    result.stopped = String(e.message ?? e);
+  }
+  const text = outcome(result, jobs);
+  show(text);
+  app.extensionManager.toast?.add({ severity: result.stopped ? "warn" : "info", summary: TAB, detail: text, life: 10000 });
+  await post(`/sovereign/batch/${id}/result`, result).catch(() => {});
+}
 
 function render(root) {
   root.replaceChildren();
@@ -86,42 +150,19 @@ function render(root) {
     try { p = await plan(); } catch (e) { summary.textContent = String(e.message ?? e); return; }
     if (!window.confirm(`Queue ${p.jobs} job(s)?\n${p.workflows.length} workflow(s) × ${p.images.length} image(s) × `
         + `${p.runs} run(s).\nThe workflows load one by one in the "${TAB}" tab; stay on it until queueing finishes.`)) return;
-    state.running = true;
-    state.cancel = false;
-    queue.disabled = preview.disabled = true;
-    cancel.disabled = false;
-    const workflowStore = app.extensionManager.workflow;
-    let tab = workflowStore.openWorkflows.find((w) => w.filename === TAB);
-    let loader;
     try {
-      const result = await runBatch(p.workflows, p.images, p.runs, {
-        load: async (path) => {
-          await app.loadGraphData(await readWorkflow(path), true, true, tab ?? TAB);
-          tab ??= workflowStore.activeWorkflow;
-          const found = findLoader(app.rootGraph.nodes);
-          loader = found.loader;
-          return loader ? true : found.error;
-        },
-        queue: async (image, count) => {
-          loader.widgets.find((w) => w.name === "image").value = image;
-          return await app.queuePrompt(0, count);
-        },
-        isActive: () => workflowStore.activeWorkflow === tab && app.rootGraph.getNodeById(loader.id) === loader,
-        cancelled: () => state.cancel,
-        progress: (done, total, path) => { summary.textContent = `Queued ${done} of ${total}\n${path}`; },
-      });
-      summary.textContent = `Queued ${result.queued} of ${p.jobs} job(s).`
-        + (result.stopped ? `\nStopped: ${result.stopped}` : "")
-        + (result.skipped.length ? `\nSkipped:\n${result.skipped.map((s) => `  ${s}`).join("\n")}` : "");
+      summary.textContent = outcome(await execute(p), p.jobs);
     } catch (e) {
       summary.textContent = `Stopped: ${e.message ?? e}`;
-    } finally {
-      state.running = false;
-      queue.disabled = preview.disabled = false;
-      cancel.disabled = true;
     }
   };
   cancel.onclick = () => { state.cancel = true; };
+  state.show = (text) => { summary.textContent = text; };
+  state.changed = () => {
+    queue.disabled = preview.disabled = state.running;
+    cancel.disabled = !state.running;
+  };
+  state.changed();
 
   Promise.all([listWorkflows(), imageFolders()]).then(([workflowPaths, folders]) => {
     paths = workflowPaths;
@@ -134,6 +175,7 @@ function render(root) {
 app.registerExtension({
   name: "Sovereign.BatchQueue",
   setup() {
+    api.addEventListener(EVENT, ({ detail }) => { fromCommandLine(detail); });
     app.extensionManager.registerSidebarTab({
       id: "sovereign-batch-queue",
       icon: "pi pi-list-check",

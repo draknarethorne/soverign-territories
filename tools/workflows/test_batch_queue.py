@@ -1,0 +1,188 @@
+"""Tests for the command-line batch queue and the batch board it shares with the ST Batch panel. Run from the repo root."""
+
+import http.server
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import batch_queue as bq  # noqa: E402
+from batch import BatchBoard, batch_request  # noqa: E402  (filename_node, put on the path by batch_queue)
+
+PATHS = [
+    "Female/0_Edit/background/Female_Qwen_Edit_Background.json",
+    "Female/0_Edit/background/qwen21/Female_Qwen21_Edit_Background.json",
+    "Female/0_Edit/background/qwen21/Female_Qwen21_Edit_Background_Pose.json",
+    "Female/0_Edit/background/ideogram/Female_Ideogram_Edit_Background.json",
+    "Female/0_Edit/pose/qwen21/Female_Qwen21_Edit_Pose.json",
+    "Female/1_Alpha/Female_Qwen_Alpha.json",
+    "_templates/ST2_Qwen21_Edit.json",
+    "Female/0_Edit/zz_old/Old.json",
+    "Female/notes.txt",
+]
+PLAN = {"workflows": ["a/b.json"], "images": ["Models/x/1.png", "Models/x/2.png"], "runs": 2}
+
+
+class SelectionTests(unittest.TestCase):
+    def test_choices_follow_the_folder_and_engines(self):
+        self.assertEqual(bq.select_workflows(PATHS, "Female/0_Edit", ["qwen21"]), [
+            "Female/0_Edit/background/qwen21/Female_Qwen21_Edit_Background.json",
+            "Female/0_Edit/background/qwen21/Female_Qwen21_Edit_Background_Pose.json",
+            "Female/0_Edit/pose/qwen21/Female_Qwen21_Edit_Pose.json"])
+        self.assertEqual(bq.engines_under(PATHS, "Female/0_Edit/background"), ["qwen", "qwen21", "ideogram"])
+        self.assertNotIn("_templates", bq.workflow_folders(PATHS))
+        self.assertNotIn("Female/0_Edit/background/qwen21", bq.workflow_folders(PATHS))
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
+    def test_python_and_the_panel_choose_the_same_workflows(self):
+        cases = [["Female/0_Edit", ["qwen21"]], ["Female/0_Edit/background", ["qwen", "ideogram"]], ["Female", ["qwen"]]]
+        script = (f"import * as b from {json.dumps((HERE / 'filename_node/web/batch_queue.js').as_uri())};"
+                  f"const p={json.dumps(PATHS)};"
+                  f"console.log(JSON.stringify({{folders:b.workflowFolders(p),"
+                  f"chosen:{json.dumps(cases)}.map(([f,e])=>b.selectWorkflows(p,f,e)),"
+                  f"engines:b.workflowFolders(p).map((f)=>b.enginesUnder(p,f))}}))")
+        result = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
+        folders = bq.workflow_folders(PATHS)
+        self.assertEqual(json.loads(result.stdout), {
+            "folders": folders,
+            "chosen": [bq.select_workflows(PATHS, f, e) for f, e in cases],
+            "engines": [bq.engines_under(PATHS, f) for f in folders]})
+
+    def test_plan_counts_every_workflow_for_every_image(self):
+        with tempfile.TemporaryDirectory() as root:
+            for rel in ("Models/catalina/a.png", "Models/catalina/b.png", "Angels/Azaline/c.png", "Angels/Azaline/d.png"):
+                (pathlib.Path(root) / rel).parent.mkdir(parents=True, exist_ok=True)
+                (pathlib.Path(root) / rel).write_bytes(b"")
+            plan = bq.make_plan(PATHS, root, ["Models", "Angels", "Models/catalina"], "Female/0_Edit/background",
+                                ["qwen21"], cap=1, runs=2)
+            self.assertEqual(plan["images"], ["Models/catalina/a.png", "Angels/Azaline/c.png"])
+            self.assertEqual((len(plan["workflows"]), plan["jobs"]), (2, 8))
+            self.assertEqual(bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit/background", None)["engines"],
+                             ["qwen", "qwen21", "ideogram"])
+            with self.assertRaisesRegex(ValueError, "No sensenova workflows"):
+                bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit/background", ["sensenova"])
+            with self.assertRaisesRegex(ValueError, "No workflow folder"):
+                bq.make_plan(PATHS, root, ["Models"], "Female/9_Missing", None)
+
+
+class BoardTests(unittest.TestCase):
+    def test_one_browser_claims_a_batch_and_reports_back(self):
+        board = BatchBoard()
+        batch = board.submit(PLAN)
+        self.assertEqual((batch["state"], batch["jobs"]), ("pending", 4))
+        self.assertFalse(board.finish(batch["id"], {"queued": 4}))
+        self.assertEqual(board.claim(batch["id"])["images"], PLAN["images"])
+        self.assertIsNone(board.claim(batch["id"]))
+        self.assertFalse(board.cancel(batch["id"]))
+        self.assertTrue(board.finish(batch["id"], {"queued": 2, "skipped": ["x: no loader"], "stopped": "Cancelled."}))
+        self.assertEqual(board.status(batch["id"])["result"], {"queued": 2, "skipped": ["x: no loader"], "stopped": "Cancelled."})
+
+    def test_unclaimed_batches_can_be_withdrawn_and_bad_plans_are_refused(self):
+        board = BatchBoard()
+        batch_id = board.submit(PLAN)["id"]
+        self.assertTrue(board.cancel(batch_id))
+        self.assertIsNone(board.claim(batch_id))
+        for bad in ({**PLAN, "runs": 0}, {**PLAN, "images": []}, {**PLAN, "workflows": ["../x.json"]}, [1]):
+            body, status, announce = batch_request(board, "POST", [], bad, "in", 1)
+            self.assertEqual((status, announce), (400, None), bad)
+
+    def test_requests_need_an_open_browser_to_announce_to(self):
+        board = BatchBoard()
+        self.assertEqual(batch_request(board, "GET", [], None, "B:/in", 0)[:2], ({"input": "B:/in", "browsers": 0}, 200))
+        self.assertEqual(batch_request(board, "POST", [], PLAN, "B:/in", 0)[1], 409)
+        body, status, announce = batch_request(board, "POST", [], PLAN, "B:/in", 2)
+        self.assertEqual((status, announce, body["browsers"]), (200, body["id"], 2))
+        self.assertEqual(batch_request(board, "GET", ["nope"], None, "", 1)[1], 404)
+
+
+class FakeComfy:
+    """A local server answering /sovereign/batch like the ST node; `browser` decides what an open tab does."""
+
+    def __init__(self, input_root, browsers=1, browser=None, node=True):
+        self.board, self.input_root, self.browsers = BatchBoard(), str(input_root), browsers
+        self.posts = 0
+        fake = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *_):
+                pass
+
+            def answer(self, method):
+                if not node or not self.path.startswith("/sovereign/batch"):
+                    body, status, announce = {"error": "Not Found"}, 404, None
+                else:
+                    length = int(self.headers.get("Content-Length") or 0)
+                    data = json.loads(self.rfile.read(length)) if length else None
+                    parts = [p for p in self.path[len("/sovereign/batch"):].split("/") if p]
+                    fake.posts += method == "POST" and not parts
+                    body, status, announce = batch_request(fake.board, method, parts, data, fake.input_root, fake.browsers)
+                raw = json.dumps(body).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+                if announce and browser:
+                    browser(fake.board, announce)
+
+            def do_GET(self):
+                self.answer("GET")
+
+            def do_POST(self):
+                self.answer("POST")
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def queues_everything(board, batch_id):
+    plan = board.claim(batch_id)
+    board.finish(batch_id, {"queued": plan["jobs"], "skipped": [], "stopped": ""})
+
+
+class SendTests(unittest.TestCase):
+    def setUp(self):
+        self.inputs = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.inputs)
+        self.plan = {**PLAN, "source": "test", "jobs": 4}
+        self.lines = []
+
+    def send(self, comfy, inputs=None, claim_timeout=60):
+        self.addCleanup(comfy.close)
+        return bq.send(comfy.url, self.plan, inputs or self.inputs, "Sovereign Test", claim_timeout, 60,
+                       sleep=lambda _: None, out=self.lines.append)
+
+    def test_a_claimed_batch_reports_the_browsers_result(self):
+        self.assertEqual(self.send(FakeComfy(self.inputs, browser=queues_everything)), 0)
+        self.assertIn("Queued 4 of 4 job(s).", self.lines)
+
+    def test_an_unclaimed_batch_is_withdrawn(self):
+        comfy = FakeComfy(self.inputs)
+        self.assertEqual(self.send(comfy, claim_timeout=3), 1)
+        self.assertIn("withdrawn", self.lines[-1])
+        self.assertEqual(comfy.board.status(self.lines[0].split()[2])["state"], "cancelled")
+
+    def test_another_workspace_or_an_old_node_gets_nothing(self):
+        comfy = FakeComfy(self.inputs, browser=queues_everything)
+        self.assertEqual(self.send(comfy, inputs=tempfile.gettempdir()), 2)
+        self.assertIn("not Sovereign Test", self.lines[-1])
+        self.assertEqual(comfy.posts, 0)
+        self.assertEqual(self.send(FakeComfy(self.inputs, node=False)), 2)
+        self.assertIn("older ST node", self.lines[-1])
+        self.assertEqual(self.send(FakeComfy(self.inputs, browsers=0)), 2)
+        self.assertIn("No browser has this workspace open", self.lines[-1])
+
+
+if __name__ == "__main__":
+    unittest.main()

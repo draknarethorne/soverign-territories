@@ -221,6 +221,9 @@ echo                      also copies each identity's workflow image set (worksp
 echo                      lists unloaded root files, unlisted and unassigned folders; -w WS --apply --prune moves them to the workspace backups
 echo    comfy-nodes.cmd [-w "WS"] [--apply]  install or update the filename-naming custom node ^(default: workspaces with "v2": true^); preview unless --apply; restart ComfyUI after
 echo                                    "v2" workspaces get V2 workflows at the root; "static" adds the standard-node _static mirror ^(never pulled^)  ^(workflows\README.md^)
+echo    batch-queue.cmd -w "WS" --list ^| --images Models Angels --workflows Female/0_Edit/background [--engines qwen21] [--cap N] [--runs N] [--apply]
+echo                      queue every chosen workflow x image in the running workspace; preview unless --apply, which
+echo                      the open browser's ST Batch panel confirms and queues ^(same as its sidebar tab^); --url for another port
 echo    prune-backups.cmd [-w "WS"] [--keep-days N]  delete workspace-local workflow backup runs older than N days (default 7), keeping each newest run (preview; --apply deletes)
 echo.
 echo  ART DATA
