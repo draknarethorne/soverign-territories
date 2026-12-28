@@ -605,11 +605,15 @@ Nothing here changes the supported set until the user adopts a candidate.
       NT12's queue-time composition; a saved engine copy is used
       directly, per NT12's rule). Preview first; unreadable workflows
       are listed and left unchanged.
-    - `_raw` folders are never upgraded or rewritten (December 28,
-      user): in Viper they hold renamed but unmodified marketplace
-      downloads, kept as originals to start from; some may later become
-      official ST templates. Other `_` folders (hand-curated snapshots
-      of Female workflows) are upgrade candidates.
+    - `_raw` folders are never upgraded, rewritten or pulled, in any
+      install the ST tools touch (December 28, user; ST workspaces,
+      ViperUI and the general ComfyUI install). They hold renamed but
+      unmodified downloads (marketplace templates and workflows), kept
+      as originals to start from; some may later become official ST
+      templates. Deploy and pull already skip them (regression test
+      `test_raw_originals_are_never_changed_or_pulled`); the upgrade
+      must too. Other `_` folders (hand-curated snapshots of Female
+      workflows) are upgrade candidates.
 - [ ] **P2 ai+you** NT11 Batch-queue GUI for a running workspace
   (December 27, user idea). Read the install's workflow tree and its
   input folders, then queue a chosen set: input images (for example
@@ -799,6 +803,20 @@ Nothing here changes the supported set until the user adopts a candidate.
     workflows where needed, and parameter-driven composition otherwise.
     V3 template work is the next stream; this is its starting brief,
     not an NT12 exit criterion.
+  - General `ComfyUI` install (December 28, user):
+    `B:\Comfy-Desktop\ComfyUI-Installs\ComfyUI`, a SFW place outside
+    Sovereign Test for trying new templates, under the normal push/pull
+    rules (pullable, unlike Viper). User decision: make it a
+    `sovereign-females` home with the Angels, Sisters and Models image
+    sets, so it has an end-to-end set to try raw templates and `_custom`
+    prompts against new engines; plain `pull` may mirror its `_custom`.
+    Registered and applied December 28: 14 node files, 19 templates,
+    2,354 Female workflows (all new; its 29 `_raw` and 1 `_custom` files
+    untouched), 119 image-set files plus 1 workflow image into
+    `ComfyUI-Inputs\ComfyUI`; a second preview reports everything aligned.
+    - [ ] User: in Comfy Desktop switch this install from the shared
+      input/output folders to `ComfyUI-Inputs\ComfyUI` (and an output
+      folder of choice), then restart it to load the ST nodes and tabs.
 
 ## Source (verbatim)
 
@@ -986,4 +1004,16 @@ V3 direction (December 28):
 
 ```text
 This is a good piece of work to make sure that what we have built isn't totally tied to ST workspaces and the filenames and all the custom pieces are flexible.  Exactly the right thing to wrap up ahead of working on the V3 templates and all the additional flexibility we'll want to provide with poses, background, and other injectable pieces from within ComfyUI - seeing these tabs gives me great hope that we can do all that and reduce all the duplication we have with poses and make things like backgrounds and other aspect more dynamic across all workflows.  That said - sometimes I will need pre-generated and more curated ones, but other times we're more flexible and the client GUI or CLI can control those parameters and the pieces work properly.  So far, this is turning out to be very optimistic for me!
+```
+
+_raw everywhere and the general ComfyUI install (December 28):
+
+```text
+The _raw rule should also apply to any ComfyUI installs that support the ST work.  Even the general ComfyUI install needs to be setup so we can decide what small things to put there as well - since that's a place outside of Sovereign Test where I might try new templates if I don't want them in ViperUI ... basically ComfyUI install is a SFW environment where the same push/pull rules apply - but I need to sort out what general things I can or should push to ComfyUI - right now it's nothing as I haven't used that as much - but plan to as we get all these advancements.
+```
+
+General ComfyUI install contents (December 28, answer to the setup question; plain pull allowed: yes):
+
+```text
+To make it most simple and we'll push Models, Angels, Sisters inputs and setup Female workflows ... just so there is something there.  Unless there is a more appropriate set of workflows you can think of.  It needs to have some end-to-end in order for me to get the raw templates for new items and try to make some _custom prompts to test those engines/models with.
 ```

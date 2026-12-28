@@ -96,6 +96,13 @@
       "inputsRoot": "B:/Viper-Desktop/Viper-Inputs",
       "imageSets": ["Angels", "Sisters", "Models"],
       "role": "HOME (private copy): the second Viper install, set up and push-only like Viper UI."
+    },
+    "ComfyUI": {
+      "status": "active",
+      "templates": true,
+      "v2": true,
+      "imageSets": ["Angels", "Sisters", "Models"],
+      "role": "HOME (SFW copy): the general ComfyUI install outside Sovereign Test, for trying new engines and templates end to end. Receives ST nodes, templates, the Female set and the same image sets as Sovereign Females. Normal push/pull rules: pull mirrors its _custom into the repository; _raw holds renamed but unmodified downloads that no tool changes or pulls."
     }
   },
   "homes": [
@@ -108,6 +115,7 @@
     {"groups": ["sovereign-females"], "workspace": "Sovereign Test"},
     {"groups": ["sovereign-females"], "workspace": "Viper UI"},
     {"groups": ["sovereign-females"], "workspace": "Viper VUI"},
+    {"groups": ["sovereign-females"], "workspace": "ComfyUI"},
     {"groups": ["drakn-bound"], "workspace": "Drakn Bound"},
     {"groups": ["elder-dragons"], "workspace": "Elder Dragons"},
     {"groups": ["drakn-sisters"], "workspace": "Drakn Sisters"},

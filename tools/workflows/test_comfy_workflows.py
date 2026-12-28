@@ -1406,7 +1406,8 @@ class RoutingTests(unittest.TestCase):
         for stage in ("edit", "alpha", "scene"):
             with self.subTest(stage=stage):
                 self.assertEqual(cw.home_workspaces(cfg, "sovereign-females", "Female", stage),
-                                 ["Sovereign Females", "Sovereign Test"])  # Sovereign Test keeps a permanent second copy
+                                 # Sovereign Test keeps a permanent second copy; Viper and the general ComfyUI install are full copies too
+                                 ["Sovereign Females", "Sovereign Test", "Viper UI", "Viper VUI", "ComfyUI"])
                 self.assertEqual(cw.home_workspaces(cfg, "angel-primes", "Angelica", stage),
                                  ["Angel Primes"])
                 self.assertEqual(cw.home_workspaces(cfg, "sovereign-males", "Male", stage),
@@ -2096,6 +2097,19 @@ class CustomWorkflowTests(unittest.TestCase):
                 self.assertIn("push-only", str(code), argv)
             self.assertFalse((w.repo / "_custom" / "Private").exists())
             self.assertFalse((w.repo / "_templates" / "ST1_Private.json").exists())
+
+    def test_raw_originals_are_never_changed_or_pulled(self):
+        with World() as w:
+            raw = w.put("A-Home", "_raw/Market_Original.json", {"nodes": [], "id": "untouched"})
+            before = raw.read_bytes()
+            w.master("Alice_Qwen_Alpha_1.json")
+            for argv in (("deploy", "--hero", "Alice", "--mode", "overwrite"),
+                         ("deploy", "--all", "-w", "A-Home", "--prune-customs"),
+                         ("pull",), ("pull", "--only", "templates", "--force")):
+                out, code = w.run(*argv)
+                self.assertNotIn("_raw", out, argv)
+            self.assertEqual(raw.read_bytes(), before)
+            self.assertEqual([p for p in w.repo.rglob("*") if "_raw" in p.parts or p.name == raw.name], [])
 
     def test_a_workspace_root_cannot_be_both_installs_and_inputs(self):
         with World() as w:

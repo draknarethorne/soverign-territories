@@ -622,9 +622,20 @@ tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the
   `Viper VUI` under `B:/Viper-Desktop`) use both plus `pushOnly`. They are homes
   of `sovereign-females` with the same image sets as Sovereign Females, so every
   Female deploy keeps them current. Their own `_` folders hold the user's
-  hand-curated snapshots; `_raw` holds renamed but unmodified marketplace
-  downloads, kept as originals that no tool changes. Never copy their prompts or `_` folders into
+  hand-curated snapshots. Never copy their prompts or `_` folders into
   the repository; rework anything worth keeping in another install and pull from there.
+- **`_raw` holds originals, in every install (Dec 2026).** Any install the ST
+  tools touch (ST workspaces, ViperUI, the general `ComfyUI` install) may keep
+  renamed but unmodified downloads (marketplace templates and workflows) in
+  `_raw` as references to start from. Deploy, pull and the coming upgrade
+  never change, move or pull them (tested).
+- **The general `ComfyUI` install (Dec 2026)** is the safe-for-work place outside
+  Sovereign Test for trying new engines and templates end to end. It is a
+  `sovereign-females` home with the same image sets, so it gets nodes, templates,
+  the Female set and inputs like the other homes. It is not push-only: `pull`
+  mirrors its `_custom` into `workflows/_custom/ComfyUI`. Its Comfy Desktop
+  settings must use `ComfyUI-Inputs\ComfyUI` as the input folder (not the shared
+  one) for the synced images to load.
 - **A new install is a clone, so clean it:** cloning a workspace copies everything it holds. Add its `homes` rule, set it `active`, then `deploy --all -w "<Workspace>"` (preview with `--dry-run` first).
 - **Studio backdrop is light grey (Oct 26, 2026).** Generated prompts take it from `backgrounds/studio/grey-even`. Hand-made items
   (`zz_Shots`, curated, captured shots, `prompts/_edit`) are never regenerated; the one-time cream-to-grey swap in them is done
