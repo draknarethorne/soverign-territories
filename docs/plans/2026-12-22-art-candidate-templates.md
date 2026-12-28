@@ -605,6 +605,11 @@ Nothing here changes the supported set until the user adopts a candidate.
       NT12's queue-time composition; a saved engine copy is used
       directly, per NT12's rule). Preview first; unreadable workflows
       are listed and left unchanged.
+    - `_raw` folders are never upgraded or rewritten (December 28,
+      user): in Viper they hold renamed but unmodified marketplace
+      downloads, kept as originals to start from; some may later become
+      official ST templates. Other `_` folders (hand-curated snapshots
+      of Female workflows) are upgrade candidates.
 - [ ] **P2 ai+you** NT11 Batch-queue GUI for a running workspace
   (December 27, user idea). Read the install's workflow tree and its
   input folders, then queue a chosen set: input images (for example
@@ -760,15 +765,17 @@ Nothing here changes the supported set until the user adopts a candidate.
          push-only workspaces and refuses them by name,
          `--prune-customs` never retires their `_custom`; tested in
          `test_comfy_workflows`. `Viper UI` and `Viper VUI` are active,
-         `templates`/`v2`, and accept `sovereign-females` by `-w` only.
+         `templates`/`v2`, homes of `sovereign-females` with the Sovereign
+         Females image sets (December 28, user: "we don't want it to
+         fall behind"; plain Female deploys include them).
          Applied with the user's full-replacement approval: 14 node files
          each; templates (VUI 19 new; Viper UI 15 replaced, 4 aligned);
          Female `--mode overwrite` (Viper UI 2,086 replaced and converted
          to V2, 853 moved, 5 retired, 268 new; Viper VUI 2,354 new;
          backups under each install's `.sovereign`); input sync copied
-         the one available image (no prune). Remaining: restart both
-         Viper ComfyUI instances; decide `homes` and `imageSets` for
-         Viper; the tabs' own-install paths are covered by slices 3-4.
+         the one available image and 119 image-set files each (no
+         prune). Remaining: restart both Viper ComfyUI instances; the
+         tabs' own-install paths are covered by slices 3-4.
     2. A `workspaces.json` setting per workspace, and per stage where
        needed, for whether engine variants are pre-generated, and which
        engines are offered or pre-selected (for example FireRed only in
@@ -783,6 +790,15 @@ Nothing here changes the supported set until the user adopts a candidate.
     deciding to stop pre-generating non-Qwen variants. Qwen stays the
     stored default for now. NT10 conversion then narrows to saving
     files on request, for hand editing or installs without the nodes.
+  - Direction for V3 (December 28, user): keep the nodes, tabs and
+    naming independent of ST workspaces and filenames, so the V3
+    templates can take injectable pieces (poses, backgrounds and other
+    aspects) chosen in ComfyUI or by the client GUI/CLI. Aim: remove
+    the per-pose duplication and make backgrounds dynamic across all
+    workflows. Both modes stay supported: pre-generated, curated
+    workflows where needed, and parameter-driven composition otherwise.
+    V3 template work is the next stream; this is its starting brief,
+    not an NT12 exit criterion.
 
 ## Source (verbatim)
 
@@ -959,3 +975,15 @@ Answer (December 28): upgrade mode=C (in place with a backup by default; separat
 ``````text
 We can make the choice in the UI to override the inplace updates.  That could even allow me to generate a different engine for a workflow IF there was a need for me to tweak that prompt specifically for that engine.
 ``````
+
+Viper homes, inputs and _raw (December 28):
+
+```text
+Yes - let's get ViperUI updated since we don't want it to fall behind when we are making changes to Female workflows.  Yes, it should also get the same inputs and setup - it's basically a place where I will take the Female workflows, test them as deployed and maybe copy some into my own _ folders for hand curation and testing.  But at that time it's a snapshot of whatever is in female and hence the need to be able to upgrade any of the _ workflows.  In viper, I also have workflows that are in _raw that are the downloaded templates from ComfyUI market and those should stay as they are so I have a reference of an original to start with.  I did rename them when putting them there - but didn't change them.  That's the pattern I will be using when I pull new models, templates and workflows ... which eventually may become official ST_ templates if the models work well.
+```
+
+V3 direction (December 28):
+
+```text
+This is a good piece of work to make sure that what we have built isn't totally tied to ST workspaces and the filenames and all the custom pieces are flexible.  Exactly the right thing to wrap up ahead of working on the V3 templates and all the additional flexibility we'll want to provide with poses, background, and other injectable pieces from within ComfyUI - seeing these tabs gives me great hope that we can do all that and reduce all the duplication we have with poses and make things like backgrounds and other aspect more dynamic across all workflows.  That said - sometimes I will need pre-generated and more curated ones, but other times we're more flexible and the client GUI or CLI can control those parameters and the pieces work properly.  So far, this is turning out to be very optimistic for me!
+```

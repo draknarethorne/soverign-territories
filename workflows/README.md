@@ -619,8 +619,11 @@ tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the
 - **Installs outside the shared roots (Dec 2026).** A workspace may set its own
   absolute `installsRoot` and `inputsRoot`; every command then finds its install,
   backups and input folder there. The two private ViperUI installs (`Viper UI`,
-  `Viper VUI` under `B:/Viper-Desktop`) use both plus `pushOnly`, and accept
-  `sovereign-females` by `-w` only. Never copy their prompts or `_` folders into
+  `Viper VUI` under `B:/Viper-Desktop`) use both plus `pushOnly`. They are homes
+  of `sovereign-females` with the same image sets as Sovereign Females, so every
+  Female deploy keeps them current. Their own `_` folders hold the user's
+  hand-curated snapshots; `_raw` holds renamed but unmodified marketplace
+  downloads, kept as originals that no tool changes. Never copy their prompts or `_` folders into
   the repository; rework anything worth keeping in another install and pull from there.
 - **A new install is a clone, so clean it:** cloning a workspace copies everything it holds. Add its `homes` rule, set it `active`, then `deploy --all -w "<Workspace>"` (preview with `--dry-run` first).
 - **Studio backdrop is light grey (Oct 26, 2026).** Generated prompts take it from `backgrounds/studio/grey-even`. Hand-made items

@@ -84,8 +84,8 @@
       "pushOnly": true,
       "installsRoot": "B:/Viper-Desktop/Viper-Installs",
       "inputsRoot": "B:/Viper-Desktop/Viper-Inputs",
-      "accepts": ["sovereign-females"],
-      "role": "PRIVATE experimental install outside the shared roots: receives ST nodes, templates and the Female set (deploy -w) but is push-only, so nothing is ever pulled from it into the repository. Its own _ folders stay private."
+      "imageSets": ["Angels", "Sisters", "Models"],
+      "role": "HOME (private copy): the user's experimental install outside the shared roots. Receives ST nodes, templates, the Female set and the same image sets as Sovereign Females on every deploy, so it never falls behind; push-only, so nothing is ever pulled from it into the repository. Its own _ folders stay private: hand-curated snapshots of Female workflows (upgradable by NT10), and _raw holds renamed but unmodified marketplace downloads that no tool changes."
     },
     "Viper VUI": {
       "status": "active",
@@ -94,8 +94,8 @@
       "pushOnly": true,
       "installsRoot": "B:/Viper-Desktop/Viper-Installs",
       "inputsRoot": "B:/Viper-Desktop/Viper-Inputs",
-      "accepts": ["sovereign-females"],
-      "role": "PRIVATE second Viper install, push-only like Viper UI."
+      "imageSets": ["Angels", "Sisters", "Models"],
+      "role": "HOME (private copy): the second Viper install, set up and push-only like Viper UI."
     }
   },
   "homes": [
@@ -106,6 +106,8 @@
     {"groups": ["sovereign-males"], "workspace": "Sovereign Males"},
     {"groups": ["sovereign-test"], "workspace": "Sovereign Test"},
     {"groups": ["sovereign-females"], "workspace": "Sovereign Test"},
+    {"groups": ["sovereign-females"], "workspace": "Viper UI"},
+    {"groups": ["sovereign-females"], "workspace": "Viper VUI"},
     {"groups": ["drakn-bound"], "workspace": "Drakn Bound"},
     {"groups": ["elder-dragons"], "workspace": "Elder Dragons"},
     {"groups": ["drakn-sisters"], "workspace": "Drakn Sisters"},
