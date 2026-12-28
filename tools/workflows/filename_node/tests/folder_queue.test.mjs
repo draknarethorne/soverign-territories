@@ -46,6 +46,22 @@ assert.equal(queued, 1);
 assert.match(notice, /Stopped after 1 of 2/);
 assert.equal(l.widgets[0].value, "mine.png");
 
+// Switching to another workflow tab stops the batch before ComfyUI can queue that tab instead.
+l = loader();
+seen = [];
+let active = true;
+queued = await queueFolder(control(1), l, {
+  listImages: async () => images,
+  queue: async () => (seen.push(l.widgets[0].value), (active = false), true),
+  confirm: () => true,
+  notify: (text) => (notice = text),
+  isActive: () => active,
+});
+assert.equal(queued, 1);
+assert.deepEqual(seen, ["Sisters/Drakness/a.png"]);
+assert.match(notice, /Stopped after 1 of 2 image\(s\): another workflow tab became active/);
+assert.equal(l.widgets[0].value, "mine.png");
+
 // An empty folder only says so.
 queued = await queueFolder(control(), loader(), { listImages: async () => [], queue: async () => assert.fail(),
   confirm: () => assert.fail(), notify: (text) => (notice = text) });

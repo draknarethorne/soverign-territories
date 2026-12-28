@@ -3,6 +3,15 @@ import { api } from "../../scripts/api.js";
 import { BUTTON, findLoader, queueFolder } from "./folder_queue.js";
 
 const NODE = "STFolderQueue";
+// One folder queue at a time across all tabs: two loops would queue each other's workflow.
+let running = false;
+
+// The tab the batch started on is still showing: same workflow, and its graph still holds this loader.
+function staysActive(loader) {
+  const workflow = () => app.extensionManager?.workflow?.activeWorkflow;
+  const started = workflow();
+  return () => workflow() === started && (app.rootGraph ?? app.graph)?.getNodeById?.(loader.id) === loader;
+}
 
 async function listImages(folder, cap) {
   const query = `folder=${encodeURIComponent(folder)}&cap=${encodeURIComponent(cap)}`;
@@ -21,9 +30,11 @@ app.registerExtension({
     const created = nodeType.prototype.onNodeCreated;
     nodeType.prototype.onNodeCreated = function (...args) {
       const result = created?.apply(this, args);
-      let running = false;
       const button = this.addWidget("button", BUTTON, null, async () => {
-        if (running) return;
+        if (running) {
+          window.alert("Queue folder: another folder is still being queued; wait for it to finish.");
+          return;
+        }
         const { loader, error } = findLoader(this.graph?._nodes ?? app.graph._nodes);
         if (!loader) {
           window.alert(`Queue folder: ${error}`);
@@ -36,6 +47,7 @@ app.registerExtension({
             queue: (runs) => app.queuePrompt(0, runs),
             confirm: (text) => window.confirm(text),
             notify: (text) => window.alert(text),
+            isActive: staysActive(loader),
           });
         } catch (failure) {
           window.alert(`Queue folder: ${failure?.message ?? failure}`);

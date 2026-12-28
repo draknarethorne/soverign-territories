@@ -305,6 +305,20 @@ class NodeIntegrationTests(unittest.TestCase):
         self.assertIn("No reliable person name", status)
         self.assertIn("No reliable image ID", status)
 
+    def test_root_photo_takes_the_category_of_its_person_folder_in_the_inputs(self):
+        node = self.module.STPOCFilenamePrefix()
+        photo = "victorya_vale_image_7527116104757984298_1248x1664.png"
+        fields = ("Unknown", "", "sovereign-females", "0_Edit/background", "Qwen21_Edit_Background")
+        with tempfile.TemporaryDirectory() as root, patch.object(self.module, "input_root", return_value=root):
+            (Path(root) / "Models" / "Victorya_Vale").mkdir(parents=True)
+            prefix, *_, category = node.make_prefix(photo, "Custom", DEFAULT_TEMPLATE, *fields)
+            self.assertEqual(category, "Models")
+            self.assertTrue(prefix.startswith("sovereign-females/Models/victorya_vale/0_Edit/background/"), prefix)
+            (Path(root) / "Angels" / "victorya_vale").mkdir(parents=True)
+            with self.assertLogs(self.module.LOGGER, level="WARNING"):
+                ambiguous, *_ = node.make_prefix(photo, "Custom", DEFAULT_TEMPLATE, *fields)
+            self.assertTrue(ambiguous.startswith("sovereign-females/Unsorted/"), ambiguous)
+
     def test_loader_does_not_swallow_core_loading_errors(self):
         with patch.object(FakeLoadImage, "load_image", side_effect=OSError("unreadable image")):
             with self.assertRaisesRegex(OSError, "unreadable image"):

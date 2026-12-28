@@ -16,7 +16,9 @@ export function findLoader(nodes) {
 
 // Sets the loader's image to each file in turn and queues it, so every job records the real input path.
 // queue(runs) must resolve true once ComfyUI accepts the job; the first refusal stops the batch.
-export async function queueFolder(control, loader, { listImages, queue, confirm, notify }) {
+// ComfyUI queues whichever workflow tab is active, so isActive() must stay true for every image: once the
+// user switches tabs the batch stops, rather than queue the other tab with its own selected image.
+export async function queueFolder(control, loader, { listImages, queue, confirm, notify, isActive = () => true }) {
   const find = (node, name) => node?.widgets?.find((w) => w.name === name);
   const image = find(loader, "image");
   const folder = find(control, "queue_folder");
@@ -36,6 +38,11 @@ export async function queueFolder(control, loader, { listImages, queue, confirm,
   let done = 0;
   try {
     for (const path of images) {
+      if (!isActive()) {
+        notify(`Stopped after ${done} of ${images.length} image(s): another workflow tab became active. `
+          + "Stay on this tab until the folder is queued.");
+        break;
+      }
       image.value = path;
       if (!(await queue(runs))) {
         notify(`Stopped after ${done} of ${images.length} image(s): ComfyUI did not accept ${path}.`);

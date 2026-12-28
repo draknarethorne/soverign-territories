@@ -503,6 +503,35 @@ Nothing here changes the supported set until the user adopts a candidate.
     workspaces. Other groups keep their layout until their next rebuild.
   - [ ] **P1 you** NT8c Confirm in ComfyUI (after a refresh) that a
     Qwen 2.1 folder queue compares each run against its own image.
+  - [ ] **P1 ai** NT8d Outputs from a root photo no longer go to
+    `Unsorted` (December 27, user report). Sovereign Test held 440
+    outputs under `sovereign-females\Unsorted\victorya_vale\...`: the
+    workflows load the root photo
+    `victorya_vale_image_7527116104757984298_1248x1664.png`, which has
+    no `<Category>/<Folder>` in its path.
+    - Fix (fixture-tested, not yet installed): the filename node now
+      looks in the inputs for the one category holding the person's
+      folder (`Models/victorya_vale`). It stays `Unsorted`, with the
+      existing warning, when there is none or there are several. Petra
+      also resolves to `Models`, so the Sarazin hero files under
+      `Models/Sarazin`.
+    - Installed (December 27) with `comfy-nodes --apply` in all eight
+      V2 workspaces. The user chose a fresh start: all 630 Sovereign
+      Test `0_Edit\background\qwen21` outputs from the broken batches
+      (471 `Unsorted` Victorya, 159 Angels) were deleted and the queue
+      cleared. Remaining: the user restarts ComfyUI, hard-refreshes and
+      requeues; confirm new root-photo outputs land under `Models`.
+  - [ ] **P1 ai** NT8e The folder queue no longer queues the wrong tab
+    (December 27). Batches were started in several Qwen 2.1 background
+    tabs within seconds of each other. ComfyUI queues whichever tab is
+    active, so the remaining images of each batch were queued as the
+    next tab with its default image (Victorya).     Of 1,191 jobs, 932 were
+        Victorya; the user approved removing the 461 still
+    pending, leaving the 102 correct Angels jobs.
+    - Fix (fixture-tested; installed with NT8d): a batch stops with a
+      notice once another tab becomes active, and only one folder queue
+      runs at a time. Batches still need their tab kept open; NT11
+      removes that limit.
 - [ ] **P2 ai+you** NT9 Remaining follow-ups (December 27, user request
   to list them as open tasks).
   - [x] **P1 ai** NT9a After NT7c, add the 1248×1664 People Universe to
@@ -577,8 +606,17 @@ Nothing here changes the supported set until the user adopts a candidate.
       whether it is running.
     - Harbor leans to (a) for queueing, with (b) only for read-only
       browsing.
+    - Evidence from NT8e: queueing through the browser depends on the
+      active tab. Either option should build each job with its image
+      already set and submit it directly, independent of which tab is
+      showing.
   - Decide first: where the GUI lives; the largest batch allowed; and
     whether ViperUI needs support.
+  - Target use cases (December 27, user): (1) every Qwen 2.1 workflow
+    under `0_Edit/0b_Background` for all Models, Angels and Sisters
+    images; (2) all Models images through every workflow under
+    `0_Edit` and its subfolders. Each case is one selection and one
+    confirmation, not one tab per workflow.
 - Build outline for NT10 and NT11 (December 27; user: build on the next
   branch, in this repository under `tools/workflows`, reusing the
   generator). The user wants it for ViperUI as well, including video and
@@ -727,3 +765,27 @@ What would it take to build the CLI's and a sample GUI that interacts with them 
 ``````
 
 Answers (December 27): start=record-next-branch, home=repo
+
+``````text
+I have a bunch of workflows showing up under B:\Comfy-Desktop\ComfyUI-Outputs\Sovereign Test\sovereign-females\Unsorted\victorya_vale\0_Edit\background\qwen21\Custom and that's intresting as nobody should show unsorted - so some issure
+``````
+
+``````text
+Seems like the enhanced one is always Victoria Vayle
+``````
+
+``````text
+This is why I think I need my own GUI or an App or something in comfyui to make sure I can generate large batches across multiple workflows for models, angels and sisters and queue them up properly.   Maybe I made a mistake or the queueing we have isint quite rithe.
+``````
+
+Answer (December 27): remove the queued Victorya jobs.
+
+``````text
+We need the fix and to clean-up all th evictorya photos that are extra.  I probably need to start the entire 0_Edit/0_Background all over and clean everything up to start fresh
+``````
+
+Answers (December 27): outputs=all, queue=clear
+
+``````text
+Ultimately what I wanted to do was queue up all the qwen 21 for all models, angels and sisters for the entire 0_Edit/0_Background - the other option was to queue Models for the entire 0_Edit and all phases below.  That's why I want the CLI and GUI or app in ComfyUI to make that happen.
+``````

@@ -165,9 +165,12 @@ def build_prefix(
     stage: str = "",
     label: str = "",
     character: str = "",
+    find_category=None,
 ) -> tuple[str, Identity]:
     """The SaveImage prefix: the template filled from the input (name, id, source_stem, character, category)
-    and from the workflow's own fields (group, stage and label, filled in per workflow and editable)."""
+    and from the workflow's own fields (group, stage and label, filled in per workflow and editable).
+
+    find_category(character, name) supplies the category for an image outside any category folder (a root photo)."""
     if layout == CUSTOM:
         template = custom_template
     elif layout in LAYOUTS:
@@ -176,6 +179,8 @@ def build_prefix(
         raise ValueError(f"Unknown prefix layout: {layout!r}.")
 
     identity = parse_identity(filename, fallback_name, fallback_id, character)
+    if not identity.category and find_category:
+        identity = replace(identity, category=find_category(identity.character, identity.name) or "")
     values = {
         "name": identity.name, "id": identity.image_id, "source_stem": identity.source_stem,
         "character": identity.character, "category": identity.category or "Unsorted",

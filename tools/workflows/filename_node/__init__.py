@@ -5,7 +5,7 @@ import logging
 
 from nodes import LoadImage
 
-from .folders import ALL, CAP, MAX_CAP, folder_images, queue_folders
+from .folders import ALL, CAP, MAX_CAP, folder_images, person_category, queue_folders
 from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, build_prefix, trace_source
 
 
@@ -17,6 +17,14 @@ def input_root():
     import folder_paths
 
     return folder_paths.get_input_directory()
+
+
+def input_category(*names: str) -> str:
+    """The input folder's category for a person whose image is outside one (a root photo), or ""."""
+    try:
+        return person_category(input_root(), *names)
+    except (ImportError, OSError):
+        return ""
 
 
 def read_prompt(image: str):
@@ -89,7 +97,8 @@ class STPOCFilenamePrefix:
     RETURN_NAMES = ("filename_prefix", "person_name", "image_id", "status", "character", "category")
     FUNCTION = "make_prefix"
     DESCRIPTION = ("Build a safe SaveImage prefix. From the input: {name} {id} {source_stem}, {category} and {character} "
-                   "(the <Category>/<Folder>/ the image sits in; the character field wins when filled). From this workflow: "
+                   "(the <Category>/<Folder>/ the image sits in, or for a root photo the one category holding its person's "
+                   "folder; the character field wins when filled). From this workflow: "
                    "{group} {stage} {label}, filled in when the workflow is made and editable here.")
 
     @classmethod
@@ -119,7 +128,7 @@ class STPOCFilenamePrefix:
     def make_prefix(self, filename: str, layout: str, custom_template: str, fallback_name: str, fallback_id: str,
                     group: str = "", stage: str = "", label: str = "", character: str = ""):
         prefix, identity = build_prefix(filename, layout, custom_template, fallback_name, fallback_id,
-                                        group, stage, label, character)
+                                        group, stage, label, character, find_category=input_category)
         for warning in identity.warnings:
             LOGGER.warning("Sovereign filename POC: %s", warning)
         status = "\n".join(identity.warnings) if identity.warnings else "Name and image ID recognized."

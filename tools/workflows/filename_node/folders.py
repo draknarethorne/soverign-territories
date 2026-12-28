@@ -55,6 +55,17 @@ def resolve(root, folder: str) -> list[Path]:
     return [target]
 
 
+def person_category(root, *names: str) -> str:
+    """The one category holding a <Category>/<name> folder for the first name that has one (e.g. a root photo's
+    person in Models/victorya_vale), else "" when no category or several do."""
+    roots = _roots(Path(root))
+    for name in (n.casefold() for n in names if n):
+        found = [c.name for c in roots if any(p.name.casefold() == name for p in _subfolders(c))]
+        if found:
+            return found[0] if len(found) == 1 else ""
+    return ""
+
+
 def _character(rel: Path) -> tuple[str, ...]:
     """The cap group of an image: its Category/Character folder, or the category for an image loose in one."""
     return tuple(p.casefold() for p in rel.parts[:2 if len(rel.parts) > 2 else 1])
