@@ -814,9 +814,13 @@ Nothing here changes the supported set until the user adopts a candidate.
     2,354 Female workflows (all new; its 29 `_raw` and 1 `_custom` files
     untouched), 119 image-set files plus 1 workflow image into
     `ComfyUI-Inputs\ComfyUI`; a second preview reports everything aligned.
-    - [ ] User: in Comfy Desktop switch this install from the shared
-      input/output folders to `ComfyUI-Inputs\ComfyUI` (and an output
-      folder of choice), then restart it to load the ST nodes and tabs.
+    Its Comfy Desktop entry was switched from the shared folders to
+    `ComfyUI-Inputs\ComfyUI` and `ComfyUI-Outputs\ComfyUI` (the original
+    `installations.json` is backed up under the install's
+    `.sovereign\desktop-config-backups`).
+    - [ ] User: restart the ComfyUI install (and both Viper installs) to
+      load the ST nodes, tabs and folders; confirm the folders in its
+      Desktop settings.
 
 ## Source (verbatim)
 

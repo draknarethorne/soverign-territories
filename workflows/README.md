@@ -634,8 +634,8 @@ tests (`python tools/workflows/test_comfy_workflows.py`) pin the homes, the
   `sovereign-females` home with the same image sets, so it gets nodes, templates,
   the Female set and inputs like the other homes. It is not push-only: `pull`
   mirrors its `_custom` into `workflows/_custom/ComfyUI`. Its Comfy Desktop
-  settings must use `ComfyUI-Inputs\ComfyUI` as the input folder (not the shared
-  one) for the synced images to load.
+  settings use `ComfyUI-Inputs\ComfyUI` and `ComfyUI-Outputs\ComfyUI` (not the
+  shared folders) so the synced images load.
 - **A new install is a clone, so clean it:** cloning a workspace copies everything it holds. Add its `homes` rule, set it `active`, then `deploy --all -w "<Workspace>"` (preview with `--dry-run` first).
 - **Studio backdrop is light grey (Oct 26, 2026).** Generated prompts take it from `backgrounds/studio/grey-even`. Hand-made items
   (`zz_Shots`, curated, captured shots, `prompts/_edit`) are never regenerated; the one-time cream-to-grey swap in them is done
