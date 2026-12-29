@@ -110,6 +110,104 @@ class SelectionTests(unittest.TestCase):
                              (["Female/0_Edit/pose", "Female/1_Alpha"], ["qwen", "qwen21"], 2))
 
 
+# Composition (NT12 slice 3): FireRed and SenseNova composable; Qwen 2.1 too, but it has pre-generated copies here.
+COMPOSE = {**CHOICES, "compose": {"firered": {"label": "FireRed", "template": "ST3_FireRed_Final"},
+                                  "qwen21": {"label": "Qwen21", "template": "ST2_Qwen21_Edit"},
+                                  "sensenova": {"label": "SenseNova", "template": "ST2_SenseNova_Edit"}},
+           "stages": {"edit": {"offer": ["qwen", "qwen21", "sensenova"], "preselect": ["qwen21"]}}}
+
+
+class ComposeTests(unittest.TestCase):
+    def test_composable_engines_join_the_choice_where_they_have_no_copy(self):
+        self.assertEqual(bq.select_workflows(PATHS, "Female/0_Edit/background", ["sensenova"], COMPOSE),
+                         ["Female/0_Edit/background/sensenova/Female_SenseNova_Edit_Background.json"])
+        self.assertEqual(bq.select_workflows(PATHS, "Female/1_Alpha", ["firered"], COMPOSE),
+                         ["Female/1_Alpha/firered/Female_FireRed_Alpha.json"])
+        self.assertEqual(bq.engines_under(PATHS, "Female/0_Edit/background", COMPOSE), ["qwen", "qwen21", "sensenova"],
+                         "FireRed is not offered for edit; Qwen 2.1's installed copies are used, not composed twice")
+        with tempfile.TemporaryDirectory() as root:
+            (pathlib.Path(root) / "Models/x").mkdir(parents=True)
+            (pathlib.Path(root) / "Models/x/a.png").write_bytes(b"")
+            plan = bq.make_plan(PATHS, root, ["Models"], "Female/0_Edit/background", ["qwen21", "sensenova"], choices=COMPOSE)
+            self.assertEqual(plan["composed"], ["Female/0_Edit/background/sensenova/Female_SenseNova_Edit_Background.json"])
+            self.assertIn("  * Female/0_Edit/background/sensenova/", bq.describe(plan, ["Models"]))
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
+    def test_python_and_the_panel_compose_the_same_choice(self):
+        folders = bq.workflow_folders(PATHS)
+        script = (f"import * as b from {json.dumps((HERE / 'filename_node/web/batch_queue.js').as_uri())};"
+                  f"const p={json.dumps(PATHS)};const c={json.dumps(COMPOSE)};const f={json.dumps(folders)};"
+                  "const all=b.candidates(p,c);"
+                  "console.log(JSON.stringify({all,engines:f.map((x)=>b.enginesUnder(p,x,c)),"
+                  "ticked:f.map((x)=>b.preselectedUnder(p,x,c)),"
+                  "chosen:f.map((x)=>b.selectWorkflows(p,x,['qwen','firered','qwen21','sensenova'],c)),"
+                  "from:all.map((x)=>b.composedFrom(x,p,c))}))")
+        result = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
+        got = json.loads(result.stdout)
+        self.assertEqual(got["all"], bq.candidates(PATHS, COMPOSE))
+        self.assertEqual(got["engines"], [bq.engines_under(PATHS, f, COMPOSE) for f in folders])
+        self.assertEqual(got["ticked"], [bq.preselected_under(PATHS, f, COMPOSE) for f in folders])
+        self.assertEqual(got["chosen"], [bq.select_workflows(PATHS, f, ["qwen", "firered", "qwen21", "sensenova"], COMPOSE)
+                                         for f in folders])
+        self.assertEqual([bool(x) for x in got["from"]], [bq.composed(p, PATHS) for p in got["all"]])
+        self.assertEqual(got["from"][got["all"].index("Female/1_Alpha/firered/Female_FireRed_Alpha.json")],
+                         {"engine": "firered", "source": "Female/1_Alpha/Female_Qwen_Alpha.json"})
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
+    def test_a_composed_job_is_the_generated_engine_workflow(self):
+        """compose.js on a deployed Qwen workflow gives what deploy installs for the engine's generated copy (id aside), in a
+        single-hero and a multi-hero workspace layout. Sample: every Qwen 2.1/Ideogram/SenseNova copy and a spread of FireRed
+        (Primes, Signature scenes and every 400th)."""
+        cw = bq.cw
+        cfg = cw.load_cfg()
+        rules, files = cw.compose_rules(cfg, "Sovereign Test"), cw.repo_files(cfg)
+        pairs = []
+        for name in sorted(files):
+            engine = cw.engine_of(name)
+            twin = name.replace(f"_{cw.ENGINES.get(engine, '-')}_", "_Qwen_", 1)
+            if engine in rules and twin in files:
+                pairs.append((engine, name, twin))
+        firered = [p for p in pairs if p[0] == "firered"]
+        sample = ([p for p in pairs if p[0] != "firered"] + [p for p in firered if "_Alpha_1_Prime" in p[1]][:6]
+                  + [p for p in firered if "_Scene_Signature" in p[1]][:6] + firered[::400])
+        self.assertGreater(len(sample), 60)
+        cases = []
+        for engine, name, twin in sample:
+            hero, src = files[twin][1], cw.source_of(twin)
+            expected = cw.as_format(cw.read_wf(files[name][2]), True, hero)[0]
+            cw.align_size(expected, cfg)
+            template = cw.read_wf(cw.WF / "_templates" / f"{rules[engine]['template']}_V2.json")
+            for folder in ("/".join(src.dirs), pathlib.PurePath(src.install_dir).as_posix()):
+                cases.append({"engine": engine, "path": f"{folder}/{twin}", "expected": expected, "template": template,
+                              "source": cw.as_format(cw.read_wf(files[twin][2]), True, hero)[0]})
+        with tempfile.TemporaryDirectory() as tmp:
+            data = pathlib.Path(tmp) / "cases.json"
+            data.write_text(json.dumps({"rules": rules, "mp": cw.standard_megapixels(cfg), "cases": cases}), encoding="utf-8")
+            script = (f"import {{readFileSync}} from 'node:fs';"
+                      f"import {{composeWorkflow}} from {json.dumps((HERE / 'filename_node/web/compose.js').as_uri())};"
+                      f"const d=JSON.parse(readFileSync({json.dumps(str(data))},'utf8'));"
+                      "console.log(JSON.stringify(d.cases.map((c)=>{try{const w=composeWorkflow(c.source,c.template,c.path,"
+                      "c.engine,d.rules[c.engine],d.mp);w.id=c.expected.id;return w;}catch(e){return String(e.message);}})))")
+            result = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True,
+                                    encoding="utf-8", check=True)
+        for case, got in zip(cases, json.loads(result.stdout), strict=True):
+            with self.subTest(case["path"], engine=case["engine"]):
+                self.assertIsInstance(got, dict, got)
+                want = case["expected"]
+                if got != want:
+                    # Known divergence: the generator gives an engine's copy of a folder's base scene (Scene_Signature in
+                    # signature/) a subsection of its own name, because its folder is the engine's; composed renders stay
+                    # one folder up. Nothing else may differ.
+                    have, prefix = cw.get_values(got)[2], cw.get_values(want)[2]
+                    self.assertNotEqual(have, prefix, "same output prefix, so the workflows must match")
+                    *dirs, sub, file = prefix.split("/")
+                    self.assertEqual(have, "/".join([*dirs, file]))
+                    v2_workflows = sys.modules["v2_workflows"]
+                    cw.set_prefix(got, prefix)
+                    v2_workflows.sync_fields(got, file.split("_")[0])
+                    self.assertEqual(got, want)
+
+
 class BoardTests(unittest.TestCase):
     def test_one_browser_claims_a_batch_and_reports_back(self):
         board = BatchBoard()

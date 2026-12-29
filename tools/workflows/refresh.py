@@ -32,7 +32,8 @@ def parse_args(argv=None):
     parser.add_argument("--group")
     parser.add_argument("--workspace", action="append", help="limit to one or more eligible workspaces")
     parser.add_argument("--stage", help="prompt folder or stage class: studio, scene")
-    parser.add_argument("--engine", choices=("all", "qwen", "firered", "minimax"), default="all")
+    parser.add_argument("--engine", choices=("all", *cw.ENGINES), default="all",
+                        help="all = Qwen, FireRed, MiniMax and every opt-in image engine configured in workspaces.json engines")
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -67,9 +68,22 @@ def parse_args(argv=None):
         args.group = group
     if args.engine == "minimax" and args.stage and args.stage not in ("scene", "video"):
         parser.error("MiniMax refresh requires --stage scene or video when a stage is specified")
-    if args.engine in ("qwen", "firered") and args.stage == "video":
-        parser.error("Qwen and FireRed do not generate video workflows")
+    if args.engine in cw.IMAGE_ENGINES and args.stage == "video":
+        parser.error("image engines do not generate video workflows")
     return args
+
+
+def opt_in_engines(cfg):
+    """Configured image engines beyond Qwen and FireRed (engines.<engine> in workspaces.json); make builds only what they opt into."""
+    return tuple(e for e in cw.IMAGE_ENGINES if e not in ("qwen", "firered") and e in cfg.get("engines", {}))
+
+
+def engine_groups(cfg, engines):
+    """(engine, source group) pairs that have generated repository workflows, so opt-in engines deploy only where they exist."""
+    if not engines:
+        return set()
+    return {(cw.engine_of(name), group) for name, (group, *_rest) in cw.repo_files(cfg).items()
+            if cw.engine_of(name) in engines}
 
 
 def target_workspaces(cfg, args):
@@ -239,7 +253,7 @@ def main(argv=None):
     prompt_script = ROOT / "tools" / "generators" / "generate_prompts.py"
     for group, hero in scopes:
         command = [sys.executable, str(prompt_script), *prompt_args(args, group, hero)]
-        if args.engine in ("qwen", "firered"):
+        if args.engine in cw.IMAGE_ENGINES:
             command.append("--art-only")
         elif args.engine == "minimax":
             command.append("--video-only")
@@ -248,9 +262,10 @@ def main(argv=None):
             print("refresh stopped after prompt failure; no workflow or workspace phase was run.")
             return 1
 
+    extra = () if args.stage == "video" else opt_in_engines(cfg)
     if args.engine == "all":
         workflow_engines = ("minimax",) if args.stage == "video" else (
-            ("both",) if args.stage and args.stage not in ("scene",) else ("both", "minimax")
+            ("both", *extra) if args.stage and args.stage not in ("scene",) else ("both", *extra, "minimax")
         )
     else:
         workflow_engines = (args.engine,)
@@ -268,14 +283,21 @@ def main(argv=None):
 
     if args.engine == "all":
         engine_filters = ("minimax",) if args.stage == "video" else (
-            ("qwen", "firered") if args.stage and args.stage not in ("scene",) else ("qwen", "firered", "minimax")
+            ("qwen", "firered", *extra) if args.stage and args.stage not in ("scene",) else ("qwen", "firered", *extra, "minimax")
         )
     else:
         engine_filters = (args.engine,)
+    present = engine_groups(cfg, {e for e in engine_filters if e in extra})
+
+    def deploys(group, engine):
+        return engine not in extra or (engine, group) in present
+
     scopes = deploy_scopes(cfg, args, by_workspace)
     changed = set()
     for ws, group, hero in scopes:
         for engine in engine_filters:
+            if not deploys(group, engine):
+                continue
             command = [sys.executable, str(make_script), "deploy",
                        "--workspace", ws, "--group", group, "--engine", engine]
             if hero:
@@ -295,6 +317,8 @@ def main(argv=None):
     if not args.dry_run:
         for ws, group, hero in scopes:
             for engine in engine_filters:
+                if not deploys(group, engine):
+                    continue
                 if (ws, group, hero, engine) not in changed:
                     print(f"check {ws}/{hero or group} {engine}: skipped (deploy changed nothing)")
                     continue

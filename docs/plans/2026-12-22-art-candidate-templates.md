@@ -808,6 +808,31 @@ Nothing here changes the supported set until the user adopts a candidate.
          folders, Qwen is ticked (JS and Python, tested).
     3. Queue-time composition in ST Batch: workflows or prompt sources
        × images × engines, falling back as in the rule above.
+       - Built December 28 (user: "Go ahead with slice 3"): composition
+         from the workspace's **Qwen workflows** (prompt sources need
+         no workflow and are left for slice 4/V3). An image engine
+         with one stage template that is allowed in the workspace is
+         composable: FireRed everywhere; Qwen 2.1, Ideogram and
+         SenseNova in Sovereign Test. Deploy publishes the rules and
+         the workspace's megapixels in `st-engine-choices.json`;
+         `engineChoices.offer` may now name a composable engine it
+         does not pre-generate. ST Batch and `batch_queue.py` list an
+         offered engine's missing copy where it would be installed
+         (marked `*`); `filename_node/web/compose.js` builds it at
+         queue time from the Qwen workflow and the install's
+         `_templates` V2 template, as `build_from_master` and the V2
+         conversion do; an installed copy always wins; a hand-edited
+         prefix is refused, not guessed. Tests: JS/Python selection
+         parity, Node edge cases (`compose.test.mjs`) and a parity
+         check of composed jobs against 200+ generated engine
+         workflows in single- and multi-hero layouts (all Qwen 2.1,
+         Ideogram and SenseNova; a FireRed spread). Known difference,
+         accepted: where a Qwen scene is its folder's base render, the
+         generator gives the engine copy a subsection and composition
+         does not (renders land one folder up).
+       - Open for the gate below: the live Sovereign Test proof
+         (composed and pre-generated jobs queued side by side) waits
+         for its running queue to finish.
     4. An **ST Queue** for a single workflow the user is editing (a tab
        or a custom node): choose engines and images and queue it, with
        the same composition. ST Batch remains for whole stages.
@@ -823,6 +848,27 @@ Nothing here changes the supported set until the user adopts a candidate.
          reliably is reported, not guessed. Build order: slice 2,
          slice 3, then this (user chose the plan order over an early
          inputs-only version).
+       - Built December 28 (autonomous run the user authorized: "move
+         onto next slice when done"): the **ST Queue** sidebar tab
+         (`web/single_queue_panel.js`; logic `web/single_queue.js`,
+         Node-tested by `single_queue.test.mjs`). Picks are grouped by
+         Qwen workflow, engines by checkbox. The open workflow is
+         queued as it is, unsaved edits included; a Qwen one with
+         unsaved edits has its composable engines composed from the
+         open graph rather than the installed copies. ST Batch's
+         reading and queueing moved to `web/queue_common.js`, shared
+         by both tabs with one queueing lock. No command-line driver
+         (ST Batch keeps `batch-queue.cmd`). Not yet verified in a
+         browser: needs a ComfyUI restart, which waits for an idle
+         install.
+       - Found by the composition parity test after the December 28
+         data regeneration: `refresh` made and deployed Qwen, FireRed
+         and MiniMax only, so the 123 Female Qwen 2.1/Ideogram/SenseNova
+         copies kept the old Bust wording. Fixed: `refresh` with no
+         `--engine` now includes every configured candidate engine
+         (only for groups holding its workflows) and accepts one by
+         name; the copies were remade and deployed. Hand-curated
+         `_custom` workflows were left as they are.
   - Gate: prove queue-time composition on Sovereign Test (outputs
     matching the pre-generated workflows of the same engine) before
     deciding to stop pre-generating non-Qwen variants. Qwen stays the

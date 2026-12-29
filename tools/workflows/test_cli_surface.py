@@ -290,6 +290,26 @@ class CoordinatedWorkflowTests(unittest.TestCase):
         self.assertEqual(checked, ["A-Home/set-a"])
         self.assertIn("check B-Home/set-b qwen: skipped (deploy changed nothing)", out.getvalue())
 
+    def test_refresh_all_also_makes_and_deploys_configured_opt_in_engines_where_they_exist(self):
+        out = io.StringIO()
+        with mock.patch.object(refresh_workflows.cw, "load_cfg", return_value={"engines": {"ideogram": {}}}), \
+                mock.patch.object(refresh_workflows, "target_workspaces",
+                                  return_value=({"A-Home": {"set-a"}, "B-Home": {"set-b"}}, ["set-a", "set-b"])), \
+                mock.patch.object(refresh_workflows, "deploy_scopes",
+                                  return_value=[("A-Home", "set-a", None), ("B-Home", "set-b", None)]), \
+                mock.patch.object(refresh_workflows.cw, "repo_files", return_value={
+                    "Eve_Ideogram_Alpha.json": ("set-a", "Eve", None), "Bob_Qwen_Alpha.json": ("set-b", "Bob", None)}), \
+                mock.patch.object(refresh_workflows, "preflight_duplicates"), \
+                mock.patch.object(refresh_workflows.subprocess, "run", return_value=types.SimpleNamespace(returncode=0)), \
+                contextlib.redirect_stdout(out):
+            self.assertEqual(refresh_workflows.main([]), 0)
+        text = out.getvalue()
+        self.assertEqual(re.findall(r"^phase make (\S+) ", text, re.M), ["both", "ideogram", "minimax"])
+        deployed = re.findall(r"^phase deploy (\S+ \S+):", text, re.M)
+        self.assertIn("A-Home/set-a ideogram", deployed)
+        self.assertNotIn("B-Home/set-b ideogram", deployed)
+        self.assertIn("B-Home/set-b qwen", deployed)
+
     def test_combined_prompt_command_runs_both_generators_in_preview_mode(self):
         with mock.patch.object(generate_prompts.gen_prompt, "iter_card_paths",
                           return_value=[generate_prompts.ROOT / "art-card"]) as art_paths, \

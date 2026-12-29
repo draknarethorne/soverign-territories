@@ -1,0 +1,247 @@
+// Queue-time composition (NT12 slice 3): an engine's job built from a workspace's Qwen workflow and that engine's stage
+// template, so per-engine copies need not be generated in advance. Mirrors the generator in
+// tools/workflows/comfy_workflows.py (build_from_master, engine_prompt, patch_wf, set_turbo, set_denoise, align_size,
+// randomize_seed) and the V2 prefix fields of v2_workflows.convert; test_batch_queue.py checks it reproduces the
+// generated workflows. Pure (no ComfyUI imports) so it can be tested with plain Node.
+
+const PREFIX = "STPOCFilenamePrefix";
+const LOADERS = ["LoadImage", "STPOCLoadImage"];
+const SAVERS = ["SaveImage", "SaveImageAdvanced", "SaveVideo"];  // first found names the output, as save_node
+const PREFIX_WIDGETS = ["layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character"];
+const SAMPLERS = ["KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced"];
+const isDict = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+// A Qwen workflow path's copy for another engine: D/Hero_Qwen_X.json -> D/firered/Hero_FireRed_X.json; null when the
+// name is not a generated Qwen name.
+export function enginePath(path, engine, label) {
+  const parts = path.split("/");
+  const name = parts.pop();
+  if (!/^[^_]+_Qwen_.+\.json$/.test(name)) return null;
+  return [...parts, engine, name.replace(/^([^_]+)_Qwen_/, `$1_${label}_`)].join("/");
+}
+
+// The Qwen workflow an engine path is composed from: D/firered/Hero_FireRed_X.json -> D/Hero_Qwen_X.json.
+export function qwenPath(path, engine, label) {
+  const parts = path.split("/");
+  const name = parts.pop();
+  if (parts.at(-1)?.toLowerCase() !== engine || !name.startsWith(`${name.split("_")[0]}_${label}_`)) return null;
+  parts.pop();
+  return [...parts, name.replace(new RegExp(`^([^_]+)_${label}_`), "$1_Qwen_")].join("/");
+}
+
+// The stage template a composed job starts from, in the source workflow's form (the _V2 twin for a V2 workflow).
+export function templatePath(source, info) {
+  return `_templates/${info.template}${isV2(source) ? "_V2" : ""}.json`;
+}
+
+const top = (wf, types) => (wf.nodes ?? []).filter((n) => types.includes(n.type));
+const isV2 = (wf) => top(wf, [PREFIX]).length > 0;
+const subgraphNodes = (wf) => (wf.definitions?.subgraphs ?? []).flatMap((sg) => sg.nodes ?? []);
+
+function promptNode(wf) {
+  const ids = new Set((wf.definitions?.subgraphs ?? []).map((s) => s.id));
+  return (wf.nodes ?? []).find((n) => ids.has(n.type) && Array.isArray(n.widgets_values)
+    && n.widgets_values.length >= 2 && typeof n.widgets_values[0] === "string") ?? null;
+}
+
+const saverOf = (wf) => SAVERS.map((t) => top(wf, [t])[0]).find(Boolean) ?? null;
+const loaderOf = (wf) => (wf.nodes ?? []).find((n) => LOADERS.includes(n.type)) ?? null;
+
+// The prefix an engine's workflow writes to: its engine folder after the source folders (before a render subsection),
+// its name word in the file name. sourceDir: the Qwen workflow's folder in the workspace, which ends with the source folders.
+export function enginePrefix(prefix, sourceDir, qwenName, engineName, engine) {
+  const dirs = prefix.split("/");
+  const file = dirs.pop();
+  const own = sourceDir.split("/").filter(Boolean).map((p) => p.toLowerCase());
+  if (file !== qwenName) throw new Error(`its output name ${file} is not its workflow name ${qwenName}`);
+  const endsWith = (list) => own.length > 0 && list.length >= own.length
+    && own.every((part, i) => list[list.length - own.length + i].toLowerCase() === part);
+  if (endsWith(dirs)) return [...dirs, engine, engineName].join("/");
+  if (endsWith(dirs.slice(0, -1))) return [...dirs.slice(0, -1), engine, dirs.at(-1), engineName].join("/");
+  throw new Error(`its output folder ${dirs.join("/")} does not follow its workflow folder ${sourceDir}`);
+}
+
+// engine_prompt: FireRed's identity lock in front of a Prime; a scene's Environment moved up (envFirst) and the
+// magic-effects paragraph appended (fx).
+export function enginePrompt(info, pos, qwenName, sourceDir) {
+  if (info.primeFace && `/${sourceDir}/`.includes("/1_Alpha/1_Prime/")) return `${info.primeFace}\n\n${pos}`;
+  const scene = qwenName.match(/_Scene_(.+)$/);
+  if (!scene || !(info.envFirst || info.fx)) return pos;
+  if ((info.envFirst ?? []).includes(scene[1])) {
+    const env = pos.match(/^Environment: (.*)\n\n?/m);
+    if (env) {
+      const rest = pos.slice(0, env.index) + pos.slice(env.index + env[0].length);
+      const anchor = rest.match(/^Maintain strict fidelity.*\n\n/m);
+      if (anchor) {
+        const end = anchor.index + anchor[0].length;
+        pos = `${rest.slice(0, end)}Background: replace the plain studio backdrop of the incoming image completely with this `
+          + `environment: ${env[1]}\n\n${rest.slice(end)}`;
+      }
+    }
+  }
+  return info.fx ? `${pos}\n\n${info.fx}` : pos;
+}
+
+function setNamed(node, key, value, always = false) {
+  if (isDict(node.widgets_values_named) && (always || key in node.widgets_values_named)) node.widgets_values_named[key] = value;
+}
+
+function patchPrompt(wf, pos, neg, prefix) {
+  const n = promptNode(wf);
+  const s = saverOf(wf);
+  if (!n || !s) throw new Error("the engine template has no prompt subgraph or save node");
+  const named = n.widgets_values_named;
+  const hasNeg = !isDict(named) || "prompt_1" in named;  // FireRed and Ideogram take only a positive prompt
+  n.widgets_values[0] = pos;
+  if (hasNeg) n.widgets_values[1] = neg;
+  setNamed(n, "prompt", pos, true);
+  if (hasNeg) setNamed(n, "prompt_1", neg, true);
+  s.widgets_values[0] = prefix;
+  setNamed(s, "filename_prefix", prefix);
+}
+
+function setTurbo(wf, on) {
+  const n = promptNode(wf);
+  if (n && typeof n.widgets_values[1] === "boolean") {
+    n.widgets_values[1] = on;
+    setNamed(n, "value", on, isDict(n.widgets_values_named));
+  }
+  for (const node of subgraphNodes(wf)) if (node.type === "PrimitiveBoolean") node.widgets_values[0] = on;
+}
+
+function denoiseIndex(node) {
+  const named = node.widgets_values_named;
+  const values = node.widgets_values;
+  if (!isDict(named) || !("denoise" in named) || !Array.isArray(values)) return null;
+  const keys = Object.keys(named);
+  if (keys.length === values.length && keys.every((k, i) => values[i] === named[k])) return keys.indexOf("denoise");
+  const hits = values.flatMap((v, i) => (typeof v === "number" && v === named.denoise ? [i] : []));
+  return hits.length === 1 ? hits[0] : null;
+}
+
+function startsFromBlank(wf) {
+  let found = false;
+  for (const sg of wf.definitions?.subgraphs ?? []) {
+    const nodes = new Map((sg.nodes ?? []).map((n) => [n.id, n]));
+    const links = new Map((sg.links ?? []).filter(isDict).map((l) => [l.id, l]));
+    const encoded = (node, depth = 0) => node.type === "VAEEncode" || (depth < 8 && (node.inputs ?? []).some((i) =>
+      i.type === "LATENT" && links.has(i.link) && nodes.has(links.get(i.link).origin_id)
+      && encoded(nodes.get(links.get(i.link).origin_id), depth + 1)));
+    for (const n of sg.nodes ?? []) {
+      if (!SAMPLERS.includes(n.type)) continue;
+      found = true;
+      if (encoded(n)) return false;
+    }
+  }
+  return found;
+}
+
+function carryDenoise(wf, source) {
+  const value = promptNode(source)?.widgets_values_named?.denoise;
+  const n = promptNode(wf);
+  const idx = value === undefined || value === null || !n ? null : denoiseIndex(n);
+  if (idx === null) return;
+  const v = startsFromBlank(wf) ? 1 : value;
+  n.widgets_values_named.denoise = v;
+  n.widgets_values[idx] = v;
+}
+
+// align_size's node half: the resize-to-total-pixels nodes keep the workspace's standard size.
+function alignSize(wf, megapixels) {
+  for (const node of subgraphNodes(wf)) {
+    const linked = new Set((node.inputs ?? []).filter((i) => i.link !== null && i.link !== undefined).map((i) => i.name));
+    const wv = node.widgets_values;
+    let pairs;
+    if (node.type === "ImageScaleToTotalPixels" && !linked.has("megapixels")) {
+      pairs = [[1, "megapixels", megapixels], [2, "resolution_steps", Math.max(wv[2], 16)]];
+    } else if (node.type === "ResizeImageMaskNode" && wv?.[0] === "scale total pixels" && !linked.has("resize_type.megapixels")) {
+      pairs = [[1, "resize_type.megapixels", megapixels]];
+    } else continue;
+    for (const [idx, key, val] of pairs) {
+      wv[idx] = val;
+      setNamed(node, key, val);
+    }
+  }
+}
+
+function randomizeSeed(wf) {
+  for (const node of subgraphNodes(wf)) {
+    if (!["KSampler", "KSamplerAdvanced", "RandomNoise"].includes(node.type)) continue;
+    const wv = node.widgets_values;
+    const named = node.widgets_values_named;
+    if (Array.isArray(wv) && wv.length > 1 && ["fixed", "increment", "decrement"].includes(wv[1])) wv[1] = "randomize";
+    if (isDict(named) && ["fixed", "increment", "decrement"].includes(named.control_after_generate)) {
+      named.control_after_generate = "randomize";
+    }
+  }
+}
+
+// v2_workflows.name_template: a static prefix as a {name}/{id} template.
+export function nameTemplate(prefix, hero) {
+  const folders = prefix.split("/");
+  let filename = folders.pop();
+  const key = hero ? hero.toLowerCase() : null;
+  const replaced = folders.map((part) => (key && part.toLowerCase() === key ? "{name}" : part));
+  if (!replaced.includes("{name}")) replaced.unshift("{name}");
+  const cut = filename.indexOf("_");
+  const [head, rest] = cut < 0 ? [filename, ""] : [filename.slice(0, cut), filename.slice(cut + 1)];
+  filename = `{name}_${key && head.toLowerCase() === key && rest ? rest : filename}`;
+  return [...replaced, `${filename}_{id}`].join("/");
+}
+
+// v2_workflows.convert/sync_fields: group, stage and label from a generated prefix, or, where the prefix has another
+// shape, the {name} template rebuilt from it; the rest kept from the source.
+function setPrefixFields(wf, source, sourcePrefix, prefix, hero) {
+  const node = top(wf, [PREFIX])[0];
+  const from = top(source, [PREFIX])[0];
+  if (!node || !from) throw new Error("the workflow and the engine template are not both V2");
+  const values = [...from.widgets_values];
+  if (values.length !== PREFIX_WIDGETS.length) throw new Error("its filename prefix node has unexpected fields");
+  const folders = prefix.split("/");
+  const [head, ...rest] = folders.pop().split("_");
+  if (folders.length >= 3 && folders[1].toLowerCase() === hero.toLowerCase() && head.toLowerCase() === hero.toLowerCase()
+      && rest.length) {
+    values[4] = folders[0];
+    values[5] = folders.slice(2).join("/");
+    values[6] = rest.join("_");
+  } else if (values[0] === "Custom" && !values[4] && !values[5] && !values[6]
+      && values[1] === nameTemplate(sourcePrefix, hero)) {
+    values[1] = nameTemplate(prefix, hero);
+  } else {
+    throw new Error("its filename prefix node was edited by hand, so its engine copy's naming is unknown");
+  }
+  node.widgets_values = values;
+  node.widgets_values_named = Object.fromEntries(PREFIX_WIDGETS.map((k, i) => [k, values[i]]));
+}
+
+// The engine's job for the Qwen workflow at sourcePath: a copy of the template with the workflow's prompts (adapted
+// as the generator does for the engine), output name, denoise and image, the workspace's size and a random seed.
+// Throws an Error naming what could not be found, rather than guess.
+export function composeWorkflow(source, template, sourcePath, engine, info, megapixels) {
+  const parts = sourcePath.split("/");
+  const qwenName = parts.pop().replace(/\.json$/, "");
+  const sourceDir = parts.join("/");
+  const engineName = qwenName.replace(/^([^_]+)_Qwen_/, `$1_${info.label}_`);
+  const hero = qwenName.split("_")[0];
+  const prompt = promptNode(source);
+  const saver = saverOf(source);
+  const loader = loaderOf(source);
+  if (!prompt || !saver || !loader || typeof prompt.widgets_values[1] !== "string") {
+    throw new Error("it has no Qwen prompt subgraph, save node and image loader to take values from");
+  }
+  if (isV2(source) !== isV2(template)) throw new Error("the workflow and the engine template are not the same form");
+  const prefix = enginePrefix(saver.widgets_values[0], sourceDir, qwenName, engineName, engine);
+  const wf = structuredClone(template);
+  patchPrompt(wf, enginePrompt(info, prompt.widgets_values[0], qwenName, sourceDir), prompt.widgets_values[1], prefix);
+  if (typeof info.turbo === "boolean") setTurbo(wf, info.turbo);
+  carryDenoise(wf, source);
+  alignSize(wf, megapixels);
+  randomizeSeed(wf);
+  wf.id = globalThis.crypto.randomUUID();
+  const target = loaderOf(wf);
+  if (!target) throw new Error("the engine template has no image loader");
+  target.widgets_values[0] = loader.widgets_values[0];
+  setNamed(target, "image", loader.widgets_values[0]);
+  if (isV2(wf)) setPrefixFields(wf, source, saver.widgets_values[0], prefix, hero);
+  return wf;
+}

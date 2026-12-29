@@ -2236,7 +2236,9 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         hair_marker = "Add warm highlights to the existing hair"
         skin_policy = root / "data/art/policies/custom/female-edit-custom-background-skin-edit.json"
         skin_marker = "Fixture skin-tone edit."
-        markers = {hair_policy: hair_marker, skin_policy: skin_marker}
+        body_policy = root / "data/art/policies/custom/female-edit-custom-background-body.json"
+        body_marker = "Fixture body replacement."
+        markers = {hair_policy: hair_marker, skin_policy: skin_marker, body_policy: body_marker}
         load_piece = gp.load_piece
 
         def fixture_piece(path):
@@ -2254,7 +2256,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                  mock.patch.object(gp, "write_prompt") as write:
                 gp.generate(source)
                 positive, negative = write.call_args.args[1].split("negative prompt:", 1)
-                for phrase in ("softly athletic silhouette", skin_marker,
+                for phrase in (body_marker, skin_marker,
                                hair_marker, "fine black eyeliner"):
                     self.assertIn(phrase, positive)
                 for phrase in ("changed hair", "dyed hair", "added highlights", "changed clothing"):

@@ -289,15 +289,21 @@ bin\make.cmd --engine ideogram --create --apply
 bin\deploy.cmd -w "Sovereign Test" --hero Female --engine ideogram
 ```
 
-`refresh` and `--engine both` cover Qwen and FireRed only.
+`refresh` with no `--engine` also makes, deploys and checks every configured candidate engine, but only for groups that have its workflows; `--engine qwen21` (etc.) narrows it to one. `make --engine both` covers Qwen and FireRed only.
 
-**Engine choices per workspace.** `engineChoices` says which engines a workspace pre-generates (deploys), and which the ST Batch tab and `bin\batch-queue.cmd` offer and tick by default; `byStage` overrides any of the three for one stage. It can be set at the top level (every workspace) and under `workspaces.<ws>`; each key takes the strongest setting: the workspace's stage, the workspace, the top-level stage, then the top level. Unset, everything is pre-generated, offered and ticked. `qwen` is always pre-generated, and an engine is offered only where it is pre-generated (until queue-time composition exists). When no pre-selected engine has workflows under the chosen folders, Qwen is ticked.
-Current values: Qwen is pre-selected everywhere, and Qwen 2.1 for Sovereign Test's `edit` stage (the only place it exists); every engine stays offered. Deploy writes the resolved choices to the install's `ComfyUI/user/default/st-engine-choices.json`, which the tab reads; edit `workspaces.json`, not that file:
+**Engine choices per workspace.** `engineChoices` says which engines a workspace pre-generates (deploys), and which the ST Batch tab and `bin\batch-queue.cmd` offer and tick by default; `byStage` overrides any of the three for one stage. It can be set at the top level (every workspace) and under `workspaces.<ws>`; each key takes the strongest setting: the workspace's stage, the workspace, the top-level stage, then the top level. Unset, everything is pre-generated, offered and ticked. `qwen` is always pre-generated. An engine may be offered without being pre-generated where it can be composed at queue time; otherwise only where it is pre-generated. When no pre-selected engine has workflows under the chosen folders, Qwen is ticked.
+Current values: Qwen is pre-selected everywhere, and Qwen 2.1 for Sovereign Test's `edit` stage (the only place it exists); every engine stays offered. Deploy writes the resolved choices (with the composition rules below) to the install's `ComfyUI/user/default/st-engine-choices.json`, which the tabs read; edit `workspaces.json`, not that file:
 
 ```json
 "engineChoices": {"preselect": ["qwen"], "byStage": {"scene": {"offer": ["qwen", "firered"]}}}
 ```
 
+**Queue-time composition.** An image engine with one stage template (`engines.<engine>.template`) that is allowed in the workspace (`engines.<engine>.workspaces`) is composable: FireRed everywhere; Qwen 2.1, Ideogram and SenseNova in Sovereign Test. Where an offered composable engine has no installed copy of a Qwen workflow, ST Batch and `bin\batch-queue.cmd` list the copy at the place it would be installed (`<folder>/<engine>/<Hero>_<Engine>_<rest>.json`, marked `*` in the preview).
+At queue time the tab builds it from the Qwen workflow and the install's `_templates` copy of the engine template, as the generator does: the same prompts (FireRed's Prime identity lock, Signature environment and effects paragraph included), output name in the engine folder, denoise, input image, the workspace's size and a random seed. It refuses, rather than guess, when the Qwen workflow's save prefix or V2 prefix node was changed by hand. An installed (pre-generated) copy always wins.
+`tools/workflows/test_batch_queue.py` checks composed jobs against the generated engine workflows. One known difference: where a Qwen scene is its folder's base render (no subsection), the generated engine copy adds one and the composed copy does not.
+
+**ST Batch and ST Queue tabs.** Both sidebar tabs queue workflow × input image × run jobs through a reused workflow tab of their own name (stay on it while they queue; only one of them queues at a time) and use the engine choices and composition above. ST Batch takes whole workflow folders, subfolders included; it is also what `bin\batch-queue.cmd` drives.
+ST Queue takes either the workflow open now or workflows picked from one folder; an engine's copy and its Qwen workflow are one pick, and the engine boxes choose the copies. The open workflow is queued as it is, unsaved edits included. When it is a Qwen workflow with unsaved edits, the composable engines are composed from the open graph (an installed copy would lack the edits); a workflow never saved is queued alone. The preview names how each job is built. Logic: `filename_node/web/single_queue.js` (tested by `single_queue.test.mjs`); the shared queueing is in `web/queue_common.js`.
 The phases follow the pipeline in order:
 
 | Phase folder | Holds |

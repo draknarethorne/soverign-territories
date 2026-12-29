@@ -1,86 +1,29 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
-import { findLoader } from "./folder_queue.js";
-import { duration, enginesUnder, estimateBatch, jobCount, mergeImages, preselectedUnder, runBatch, selectWorkflows,
-  workflowFolders } from "./batch_queue.js";
+import { composedFrom, enginesUnder, jobCount, mergeImages, preselectedUnder, selectWorkflows, workflowFolders }
+  from "./batch_queue.js";
+import { busy, engineChoices, estimateText, folderImages, imageFolders, jobSummary, listWorkflows, outcome, post,
+  queueInTab, readJob } from "./queue_common.js";
 import { button, element, ensureStyle, field } from "./st_ui.js";
 
 const TAB = "ST Batch";
 const EVENT = "sovereign-batch";
-const state = { running: false, cancel: false, show: null };
-
-async function json(url, options) {
-  const response = await api.fetchApi(url, options);
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error ?? response.statusText);
-  return body;
-}
-const post = (url, body) => json(url, { method: "POST", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(body ?? {}) });
-
-const listWorkflows = () => json("/userdata?dir=workflows&recurse=true&split=false&full_info=false");
-const readWorkflow = (path) => json(`/userdata/${encodeURIComponent(`workflows/${path}`)}`);
-// The workspace's engine choices written by deploy, or null (every engine offered and ticked, as before).
-const engineChoices = () => json(`/userdata/${encodeURIComponent("st-engine-choices.json")}`).catch(() => null);
-const imageFolders = async () => (await json("/object_info/STFolderQueue")).STFolderQueue.input.required.queue_folder[0];
-const folderImages = async (folder, cap) =>
-  (await json(`/sovereign/queue_folder?folder=${encodeURIComponent(folder)}&cap=${encodeURIComponent(cap)}`)).images;
-// The ST Jobs summary (recent timings, what is already waiting), or null on a ComfyUI not yet restarted for it.
-const jobSummary = () => json("/sovereign/jobs?recent=0&upcoming=0").catch(() => null);
-
-// "≈ 3h 10m (qwen21 2h 40m, sensenova 30m); after the 1,200 already waiting, done ≈ 23:05"
-function estimateText(p, summary) {
-  if (!summary) return "Time estimate: restart ComfyUI (when its queue is empty) to enable ST Jobs timings.";
-  const e = estimateBatch(p.workflows, p.images, p.runs, summary.timings.engine);
-  const parts = Object.entries(e.perEngine).map(([engine, r]) =>
-    `${engine} ${r.jobs} job(s) ${r.seconds ? duration(r.seconds) : "no timing yet"}`);
-  const finish = new Date(summary.estimate.finish + e.seconds * 1000);
-  return `Time ≈ ${duration(e.seconds)}${e.unknown ? ` + ${e.unknown} job(s) of untimed engines` : ""}\n  ${parts.join("\n  ")}\n`
-    + `Already waiting: ${summary.waiting} job(s) ≈ ${duration(summary.estimate.seconds)}; `
-    + `all done ≈ ${finish.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}`;
-}
+const state = { show: null, changed: null };
 
 // Shows progress in the panel when it is open, else nowhere (the final line also goes to a toast).
 const show = (text) => state.show?.(text);
 
 // Loads each workflow into the reused "ST Batch" tab, sets its image and queues; returns runBatch's result.
+// A workflow the workspace has no pre-generated copy of is composed from its Qwen workflow and the engine's template.
 async function execute(p) {
-  state.running = true;
-  state.cancel = false;
-  state.changed?.();
-  const workflowStore = app.extensionManager.workflow;
-  let tab = workflowStore.openWorkflows.find((w) => w.filename === TAB);
-  let loader;
-  try {
-    return await runBatch(p.workflows, p.images, p.runs, {
-      load: async (path) => {
-        await app.loadGraphData(await readWorkflow(path), true, true, tab ?? TAB);
-        tab ??= workflowStore.activeWorkflow;
-        const found = findLoader(app.rootGraph.nodes);
-        loader = found.loader;
-        return loader ? true : found.error;
-      },
-      queue: async (image, count) => {
-        loader.widgets.find((w) => w.name === "image").value = image;
-        return await app.queuePrompt(0, count);
-      },
-      isActive: () => workflowStore.activeWorkflow === tab && app.rootGraph.getNodeById(loader.id) === loader,
-      cancelled: () => state.cancel,
-      progress: (done, total, path) => show(`Queued ${done} of ${total}\n${path}`),
-    });
-  } finally {
-    state.running = false;
-    state.changed?.();
-  }
+  const [paths, choices] = await Promise.all([listWorkflows(), engineChoices()]);
+  return await queueInTab(TAB, p.workflows, p.images, p.runs, (path) => readJob(path, paths, choices),
+    (done, total, path) => show(`Queued ${done} of ${total}\n${path}`));
 }
-
-const outcome = (result, jobs) => `Queued ${result.queued} of ${jobs} job(s).`
-  + (result.stopped ? `\nStopped: ${result.stopped}` : "")
-  + (result.skipped.length ? `\nSkipped:\n${result.skipped.map((s) => `  ${s}`).join("\n")}` : "");
 
 // A batch sent by tools/workflows/batch_queue.py: the first browser to claim it asks here, queues it and reports back.
 async function fromCommandLine({ id, jobs }) {
-  if (state.running) return;
+  if (busy.running) return;
   let p;
   try { p = await post(`/sovereign/batch/${id}/claim`); } catch { return; }  // another browser took it
   let result = { queued: 0, skipped: [], stopped: "" };
@@ -156,7 +99,8 @@ function render(root) {
   }
   const describe = (p, jobs) => `${p.workflows.length} workflow(s) × ${p.images.length} image(s) × ${p.runs} run(s) = ${p.jobs} job(s)\n`
     + `${estimateText(p, jobs)}\nImages from: ${p.chosen.join(", ")}\nWorkflow folders: ${p.folders.join(", ")}\n`
-    + `Workflows:\n${p.workflows.map((w) => `  ${w}`).join("\n")}`;
+    + `Workflows (* composed at queue time from the Qwen workflow):\n`
+    + `${p.workflows.map((w) => `  ${composedFrom(w, paths, choices) ? "* " : ""}${w}`).join("\n")}`;
 
   preview.onclick = async () => {
     try {
@@ -166,7 +110,7 @@ function render(root) {
   };
 
   queue.onclick = async () => {
-    if (state.running) return;
+    if (busy.running) return;
     let p;
     try { p = await plan(); } catch (e) { summary.textContent = String(e.message ?? e); return; }
     if (!window.confirm(`Queue ${p.jobs} job(s)?\n${p.workflows.length} workflow(s) × ${p.images.length} image(s) × `
@@ -177,12 +121,14 @@ function render(root) {
       summary.textContent = `Stopped: ${e.message ?? e}`;
     }
   };
-  cancel.onclick = () => { state.cancel = true; };
+  cancel.onclick = () => { busy.cancel = true; };
   state.show = (text) => { summary.textContent = text; };
+  busy.listeners.delete(state.changed);
   state.changed = () => {
-    queue.disabled = preview.disabled = state.running;
-    cancel.disabled = !state.running;
+    queue.disabled = preview.disabled = busy.running;
+    cancel.disabled = !busy.running;
   };
+  busy.listeners.add(state.changed);
   state.changed();
 
   Promise.all([listWorkflows(), imageFolders(), engineChoices()]).then(([workflowPaths, folders, engineChoice]) => {

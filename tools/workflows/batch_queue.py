@@ -58,23 +58,51 @@ def _prefixes(folders) -> tuple[str, ...]:
     return tuple(f"{f}/" for f in ([folders] if isinstance(folders, str) else folders))
 
 
-def select_workflows(paths, folders, engines, choices=None) -> list[str]:
-    """Workflows under any of the folders (overlapping folders list a workflow once) whose engine is chosen and offered for its stage."""
+def engine_path(path: str, engine: str, label: str):
+    """A Qwen workflow's copy for another engine (D/Hero_Qwen_X.json -> D/firered/Hero_FireRed_X.json), as compose.js enginePath."""
+    *parts, name = path.split("/")
+    if not re.match(r"^[^_]+_Qwen_.+\.json$", name):
+        return None
+    return "/".join([*parts, engine, re.sub(r"^([^_]+)_Qwen_", rf"\g<1>_{label}_", name)])
+
+
+def candidates(paths, choices=None) -> list[str]:
+    """The installed workflows plus where a composable engine (choices['compose']) would have its copy of a Qwen workflow that has none."""
+    real = [p for p in paths if visible(p)]
+    have, out = set(real), list(real)
+    for engine, rule in ((choices or {}).get("compose") or {}).items():
+        for path in real:
+            copy = engine_path(path, engine, rule["label"]) if engine_of(path) == ORIGINAL else None
+            if copy and copy not in have:
+                have.add(copy)
+                out.append(copy)
+    return out
+
+
+def composed(path: str, paths) -> bool:
+    return path not in paths
+
+
+def _under(paths, folders, choices):
     prefixes = _prefixes(folders)
-    return sorted({p for p in paths if visible(p) and p.startswith(prefixes) and engine_of(p) in engines and offered(p, choices)})
+    return [p for p in candidates(paths, choices) if p.startswith(prefixes) and offered(p, choices)]
+
+
+def select_workflows(paths, folders, engines, choices=None) -> list[str]:
+    """Workflows under any of the folders (overlapping folders list a workflow once) whose engine is chosen and offered for its stage;
+    composed ones included."""
+    return sorted({p for p in _under(paths, folders, choices) if engine_of(p) in engines})
 
 
 def engines_under(paths, folders, choices=None) -> list[str]:
-    prefixes = _prefixes(folders)
-    found = {engine_of(p) for p in paths if visible(p) and p.startswith(prefixes) and offered(p, choices)}
+    found = {engine_of(p) for p in _under(paths, folders, choices)}
     return [e for e in (ORIGINAL, *ENGINE_FOLDERS) if e in found]
 
 
 def preselected_under(paths, folders, choices=None) -> list[str]:
     """The engines used when none are named: those pre-selected for the stage of at least one workflow under the folders;
     when none of them has workflows there, the original Qwen (always pre-generated) if it has."""
-    prefixes = _prefixes(folders)
-    under = [p for p in paths if visible(p) and p.startswith(prefixes) and offered(p, choices)]
+    under = _under(paths, folders, choices)
     found = {engine_of(p) for p in under if choices is None or engine_of(p) in choices_for(p, choices)["preselect"]}
     if not found and any(engine_of(p) == ORIGINAL for p in under):
         found.add(ORIGINAL)
@@ -126,6 +154,7 @@ def make_plan(paths, input_root, image_folders, folders, engines, cap=CAP, runs=
     if not images:
         raise ValueError(f"No images in {', '.join(image_folders)}.")
     return {"workflows": workflows, "images": images, "runs": runs, "engines": engines,
+            "composed": [w for w in workflows if composed(w, paths)],
             "jobs": len(workflows) * len(images) * runs, "folders": folders, "source": f"command line: {' '.join(image_folders)} x {' '.join(folders)}"}
 
 
@@ -134,7 +163,8 @@ def describe(plan, image_folders) -> str:
         f"{len(plan['workflows'])} workflow(s) x {len(plan['images'])} image(s) x {plan['runs']} run(s) = {plan['jobs']} job(s)",
         f"Images from: {', '.join(image_folders)}   Engines: {', '.join(plan['engines'])}",
         f"Workflow folders: {', '.join(plan['folders'])}",
-        "Workflows:", *(f"  {w}" for w in plan["workflows"])])
+        "Workflows (* composed at queue time from the Qwen workflow):",
+        *(f"  {'* ' if w in plan.get('composed', ()) else ''}{w}" for w in plan["workflows"])])
 
 
 def call(url: str, method: str = "GET", body=None, timeout: float = 15):

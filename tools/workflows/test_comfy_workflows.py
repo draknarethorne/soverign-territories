@@ -627,8 +627,15 @@ class EnginePhaseTests(unittest.TestCase):
                          {"Female_Ideogram_Edit_Cleanup.json", "Female_Qwen_Edit_Cleanup.json"})
         doc = cw.engine_choices_doc(cfg, "Sovereign Test")
         self.assertEqual((doc["default"]["offer"], list(doc["stages"])), (["qwen", "firered", "minimax"], ["edit", "scene"]))
+        self.assertEqual(sorted(doc["compose"]), ["firered", "ideogram", "qwen21", "sensenova"])
+        self.assertTrue(doc["compose"]["firered"]["primeFace"] and doc["compose"]["firered"]["turbo"])
+        self.assertEqual(doc["megapixels"], cw.standard_megapixels(cw.workspace_cfg(cfg, "Sovereign Test")))
+        self.assertEqual(list(cw.engine_choices_doc(cfg, "Viper UI")["compose"]), ["firered"], "candidates stay in Sovereign Test")
+        composed = copy.deepcopy(cfg)
+        composed["workspaces"]["Sovereign Test"]["engineChoices"]["offer"] = ["qwen", "qwen21"]
+        cw.validate_engine_choices(composed)  # offered without pre-generating: composed at queue time
         for change, message in [({"pregenerate": ["firered"]}, "must include qwen"),
-                                ({"offer": ["qwen", "qwen21"]}, "slice 3"),
+                                ({"offer": ["qwen", "minimax"], "pregenerate": ["qwen"]}, "cannot compose it"),
                                 ({"preselect": ["firered"]}, "does not offer"),
                                 ({"offer": ["qwen", "nope"], "pregenerate": ["qwen", "nope"]}, "unknown engine"),
                                 ({"byStage": {"nowhere": {}}}, "unknown stage")]:

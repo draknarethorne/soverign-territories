@@ -1,5 +1,6 @@
 // The ST Batch panel's logic: choose workflows and input images, then queue every pair in one pass.
 // Pure (no ComfyUI imports) so it can be tested with plain Node.
+import { enginePath, qwenPath } from "./compose.js";
 
 export const ORIGINAL = "qwen";
 // Engine folders the generator writes (tools/generators/source_naming.py ENGINE_FOLDERS); Qwen and MiniMax add none.
@@ -27,31 +28,59 @@ export function workflowFolders(paths) {
   return [...folders].sort();
 }
 
-// The workflows under the chosen folder(s) (subfolders included) whose engine is chosen and, with the workspace's
-// engine choices, offered for the workflow's stage; once each, in path order.
-// Folders may overlap ("Female/0_Edit" and "Female/0_Edit/background"); a workflow under both is listed once.
-export function selectWorkflows(paths, folders, engines, choices = null) {
-  const prefixes = [folders].flat().map((f) => `${f}/`);
-  return [...new Set(paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x))
-    && engines.includes(engineOf(p)) && offered(p, choices)))].sort();
+// The workflow paths to choose from: the installed ones, plus where an engine the workspace can compose
+// (choices.compose, NT12 slice 3) would have its copy of a Qwen workflow that it has no pre-generated copy of.
+export function candidates(paths, choices = null) {
+  const real = paths.filter(visible);
+  const have = new Set(real);
+  const out = [...real];
+  for (const [engine, rule] of Object.entries(choices?.compose ?? {})) {
+    for (const path of real) {
+      if (engineOf(path) !== ORIGINAL) continue;
+      const copy = enginePath(path, engine, rule.label);
+      if (copy && !have.has(copy)) {
+        have.add(copy);
+        out.push(copy);
+      }
+    }
+  }
+  return out;
 }
 
-// The engines present (and offered) under the folder(s), the original Qwen first.
-export function enginesUnder(paths, folders, choices = null) {
+// For a candidate with no installed workflow: {engine, source} to compose it from; null for an installed workflow.
+export function composedFrom(path, paths, choices = null) {
+  if (paths.includes(path)) return null;
+  const engine = engineOf(path);
+  const rule = choices?.compose?.[engine];
+  const source = rule ? qwenPath(path, engine, rule.label) : null;
+  return source && paths.includes(source) ? { engine, source } : null;
+}
+
+const under = (paths, folders, choices) => {
   const prefixes = [folders].flat().map((f) => `${f}/`);
-  const found = new Set(paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x)) && offered(p, choices))
-    .map(engineOf));
+  return candidates(paths, choices).filter((p) => prefixes.some((x) => p.startsWith(x)) && offered(p, choices));
+};
+
+// The workflows under the chosen folder(s) (subfolders included) whose engine is chosen and, with the workspace's
+// engine choices, offered for the workflow's stage; once each, in path order. Composed ones included.
+// Folders may overlap ("Female/0_Edit" and "Female/0_Edit/background"); a workflow under both is listed once.
+export function selectWorkflows(paths, folders, engines, choices = null) {
+  return [...new Set(under(paths, folders, choices).filter((p) => engines.includes(engineOf(p))))].sort();
+}
+
+// The engines present or composable (and offered) under the folder(s), the original Qwen first.
+export function enginesUnder(paths, folders, choices = null) {
+  const found = new Set(under(paths, folders, choices).map(engineOf));
   return [ORIGINAL, ...ENGINE_FOLDERS].filter((e) => found.has(e));
 }
 
 // The engines ticked to start with: those pre-selected for the stage of at least one workflow under the folder(s);
 // when none of them has workflows there, the original Qwen (always pre-generated) if it has.
 export function preselectedUnder(paths, folders, choices = null) {
-  const prefixes = [folders].flat().map((f) => `${f}/`);
-  const under = paths.filter((p) => visible(p) && prefixes.some((x) => p.startsWith(x)) && offered(p, choices));
-  const found = new Set(under.filter((p) => !choices || choicesFor(p, choices).preselect.includes(engineOf(p)))
+  const under_ = under(paths, folders, choices);
+  const found = new Set(under_.filter((p) => !choices || choicesFor(p, choices).preselect.includes(engineOf(p)))
     .map(engineOf));
-  if (!found.size && under.some((p) => engineOf(p) === ORIGINAL)) found.add(ORIGINAL);
+  if (!found.size && under_.some((p) => engineOf(p) === ORIGINAL)) found.add(ORIGINAL);
   return [ORIGINAL, ...ENGINE_FOLDERS].filter((e) => found.has(e));
 }
 
@@ -72,7 +101,7 @@ export function choicesFor(path, choices) {
 }
 
 // Without engine choices (a workspace not yet deployed with them) every engine is offered, as before.
-const offered = (path, choices) => !choices || choicesFor(path, choices).offer.includes(engineOf(path));
+export const offered = (path, choices) => !choices || choicesFor(path, choices).offer.includes(engineOf(path));
 
 // Unique images from the chosen input folders, in the order chosen.
 export function mergeImages(lists) {
@@ -118,8 +147,8 @@ export function duration(seconds) {
 // Queues every workflow × image pair, one workflow at a time so each is loaded once.
 // load(path) shows the workflow in the batch tab and resolves its single image loader, or an error message.
 // queue(image, runs) sets the image and queues; it resolves true once ComfyUI accepts the job.
-// isActive() must stay true (the batch tab is still showing); cancelled() stops between jobs.
-export async function runBatch(workflows, images, runs, { load, queue, isActive, cancelled, progress }) {
+// isActive() must stay true (the batch tab is still showing); cancelled() stops between jobs; tab names it in messages.
+export async function runBatch(workflows, images, runs, { load, queue, isActive, cancelled, progress, tab = "ST Batch" }) {
   const result = { queued: 0, skipped: [], stopped: "" };
   const total = jobCount(workflows, images, runs);
   for (const path of workflows) {
@@ -134,7 +163,7 @@ export async function runBatch(workflows, images, runs, { load, queue, isActive,
         return result;
       }
       if (!isActive()) {
-        result.stopped = "Another workflow tab became active; stay on the ST Batch tab while it queues.";
+        result.stopped = `Another workflow tab became active; stay on the ${tab} tab while it queues.`;
         return result;
       }
       if (!(await queue(image, runs))) {

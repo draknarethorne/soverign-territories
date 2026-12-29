@@ -1,0 +1,62 @@
+// Run: node tools/workflows/filename_node/tests/compose.test.mjs (also run by test_naming.py when Node is available).
+// test_batch_queue.py checks composeWorkflow against the generated engine workflows; these are the edge cases.
+import assert from "node:assert/strict";
+import { composeWorkflow, enginePath, enginePrefix, enginePrompt, nameTemplate, qwenPath, templatePath }
+  from "../web/compose.js";
+
+// Paths: the engine copy beside the Qwen workflow, and back; only generated Qwen names compose.
+const qwen = "Female/0_Edit/background/Female_Qwen_Edit_Background.json";
+const fire = "Female/0_Edit/background/firered/Female_FireRed_Edit_Background.json";
+assert.equal(enginePath(qwen, "firered", "FireRed"), fire);
+assert.equal(qwenPath(fire, "firered", "FireRed"), qwen);
+assert.equal(enginePath("Female/0_Edit/My_Test.json", "firered", "FireRed"), null);
+assert.equal(qwenPath("Female/0_Edit/background/Female_FireRed_Edit_Background.json", "firered", "FireRed"), null);
+assert.equal(templatePath({ nodes: [{ type: "STPOCFilenamePrefix" }] }, { template: "ST3_FireRed_Final" }),
+  "_templates/ST3_FireRed_Final_V2.json");
+assert.equal(templatePath({ nodes: [] }, { template: "ST3_FireRed_Final" }), "_templates/ST3_FireRed_Final.json");
+
+// Output folder: the engine folder after the workflow's folders, before a render subsection; anything else is refused.
+assert.equal(enginePrefix("g/female/0_Edit/background/Female_Qwen_Edit_Background", "Female/0_Edit/background",
+  "Female_Qwen_Edit_Background", "Female_FireRed_Edit_Background", "firered"),
+"g/female/0_Edit/background/firered/Female_FireRed_Edit_Background");
+assert.equal(enginePrefix("g/female/5_Scenes/glamour/Pool/Female_Qwen_Scene_Pool", "5_Scenes/glamour",
+  "Female_Qwen_Scene_Pool", "Female_FireRed_Scene_Pool", "firered"),
+"g/female/5_Scenes/glamour/firered/Pool/Female_FireRed_Scene_Pool");
+assert.throws(() => enginePrefix("g/female/other/Female_Qwen_X", "Female/moved", "Female_Qwen_X", "Female_FireRed_X",
+  "firered"), /does not follow its workflow folder/);
+assert.throws(() => enginePrefix("g/female/x/Renamed", "x", "Female_Qwen_X", "Female_FireRed_X", "firered"),
+  /is not its workflow name/);
+
+// FireRed prompts: identity lock before a Prime; Signature's environment moved up, effects appended to scenes.
+const fr = { primeFace: "LOCK", envFirst: ["Signature"], fx: "FX" };
+assert.equal(enginePrompt(fr, "P", "Female_Qwen_Alpha_1_Prime", "Female/1_Alpha/1_Prime"), "LOCK\n\nP");
+assert.equal(enginePrompt(fr, "P", "Female_Qwen_Scene_Pool", "5_Scenes/glamour"), "P\n\nFX");
+assert.equal(enginePrompt(fr, "Maintain strict fidelity.\n\nShe stands.\nEnvironment: a hall\n\nLight.",
+  "Female_Qwen_Scene_Signature", "5_Scenes/signature"),
+"Maintain strict fidelity.\n\nBackground: replace the plain studio backdrop of the incoming image completely with this "
+  + "environment: a hall\n\nShe stands.\nLight.\n\nFX");
+assert.equal(enginePrompt({}, "P", "Female_Qwen_Scene_Pool", "5_Scenes/glamour"), "P");
+assert.equal(nameTemplate("g/female/angelica/1_Alpha/Angelica_Qwen_Alpha", "Angelica"),
+  "g/female/{name}/1_Alpha/{name}_Qwen_Alpha_{id}");
+
+// A workflow with nothing to take values from, or a hand-edited prefix node, is reported rather than guessed.
+const info = { label: "FireRed", template: "ST3_FireRed_Final" };
+assert.throws(() => composeWorkflow({ nodes: [] }, { nodes: [] }, qwen, "firered", info, 1), /no Qwen prompt subgraph/);
+const graph = (prefix, fields) => ({
+  definitions: { subgraphs: [{ id: "sg", nodes: [] }] },
+  nodes: [{ type: "sg", widgets_values: ["pos", "neg"] }, { type: "SaveImage", widgets_values: [prefix] },
+    { type: "STPOCLoadImage", widgets_values: ["a.png"] },
+    { type: "STPOCFilenamePrefix", widgets_values: ["Custom", ...fields] }],
+});
+const source = graph("g/x/female/0_Edit/background/Female_Qwen_Edit_Background",
+  ["{name}/mine_{id}", "Unknown", "", "", "", "", ""]);
+assert.throws(() => composeWorkflow(source, graph("x", ["t", "Unknown", "", "", "", "", ""]), qwen, "firered", info, 1),
+  /edited by hand/);
+const ok = graph("g/female/0_Edit/background/Female_Qwen_Edit_Background", ["t", "Unknown", "", "g", "0_Edit/background",
+  "Qwen_Edit_Background", ""]);
+const composed = composeWorkflow(ok, graph("x", ["t", "Unknown", "", "", "", "", ""]), qwen, "firered", info, 1);
+assert.deepEqual(composed.nodes[3].widgets_values, ["Custom", "t", "Unknown", "", "g", "0_Edit/background/firered",
+  "FireRed_Edit_Background", ""]);
+assert.equal(composed.nodes[1].widgets_values[0], "g/female/0_Edit/background/firered/Female_FireRed_Edit_Background");
+assert.equal(composed.nodes[2].widgets_values[0], "a.png");
+console.log("compose tests passed");
