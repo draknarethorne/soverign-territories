@@ -13,6 +13,13 @@ const CSS = `
 .st-table th,.st-table td{padding:2px 6px;text-align:left;border-bottom:1px solid var(--border-color,#444)}
 .st-table td.n,.st-table th.n{text-align:right;font-variant-numeric:tabular-nums}
 .st-head{font-weight:600;margin-top:10px}
+.st-title{font-weight:600;font-size:14px;padding-bottom:4px;border-bottom:1px solid var(--border-color,#444)}
+.st-mark{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.st-mark::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--st-mark,#888)}
+.st-mark.success{--st-mark:#4caf50}.st-mark.error{--st-mark:#e5534b}.st-mark.interrupted{--st-mark:#e0a030}
+.st-bar{height:6px;border-radius:3px;background:var(--border-color,#444);overflow:hidden;margin-top:4px}
+.st-bar>div{height:100%;background:var(--p-primary-color,#3b82f6);transition:width 1s linear}
+.st-bar.over>div{background:#e0a030}
 .st-thumb{width:36px;height:42px;object-fit:cover;border-radius:3px;cursor:zoom-in;display:block}
 .st-thumb:hover{outline:1px solid var(--p-primary-color,#3b82f6)}
 .st-lightbox{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.85);display:flex;flex-direction:column;
@@ -35,6 +42,26 @@ export const field = (label, input) => element("label", { style: "display:block;
   [element("div", { textContent: label, style: "opacity:.8;font-size:12px" }), input]);
 
 export const button = (text, kind = "") => element("button", { textContent: text, className: `st-btn ${kind}`.trim() });
+
+// The one-line heading at the top of every ST tab, so the tabs look alike.
+export const title = (text, props = {}) => element("div", { className: "st-title", textContent: text, ...props });
+
+// A job result with a coloured dot: success green, error red, interrupted amber, anything else grey.
+export const marker = (state) => element("span", { className: `st-mark ${state}`, textContent: state });
+
+// A progress bar for a running job; set(elapsed, expected) in seconds. Past the expected time it stays full and turns
+// amber rather than claiming a finish time; with no expected time it hides.
+export function progressBar() {
+  const fill = element("div");
+  const bar = element("div", { className: "st-bar" }, [fill]);
+  bar.set = (elapsed, expected) => {
+    bar.style.display = expected ? "" : "none";
+    if (!expected) return;
+    fill.style.width = `${Math.min(100, Math.max(0, (100 * (elapsed ?? 0)) / expected))}%`;
+    bar.classList.toggle("over", (elapsed ?? 0) > expected);
+  };
+  return bar;
+}
 
 // Shows an image full size over the page; a click or Escape closes it.
 export function lightbox(src, caption = "") {

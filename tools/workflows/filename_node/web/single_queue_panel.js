@@ -3,11 +3,11 @@
 import { app } from "../../scripts/app.js";
 import { engineOf, imagesByFolder, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
 import { withOwnEngine } from "./compose.js";
-import { addTemplateJobs, busy, composeFrom, composeWith, engineChoices, estimateText, folderImages, followControls,
-  followRunningJobs, imageFolders, jobSummary, listWorkflows, outcome, queueInTab, readJob, readWorkflow,
+import { addTemplateJobs, busy, composeFrom, composeWith, confirmLarge, engineChoices, estimateText, folderImages,
+  followControls, followRunningJobs, imageFolders, jobSummary, listWorkflows, outcome, queueInTab, readJob, readWorkflow,
   showChosenImages, skippedText, ST_TABS, templateSelect } from "./queue_common.js";
 import { baseOf, describeJobs, enginesFor, queueJobs, workflowsIn } from "./single_queue.js";
-import { button, element, ensureStyle, field } from "./st_ui.js";
+import { button, element, ensureStyle, field, title } from "./st_ui.js";
 
 const TAB = "ST Queue";
 const SCRATCH = ST_TABS;
@@ -53,7 +53,7 @@ function render(root) {
   const folderPart = element("div", {}, [field("Workflow folder", folder),
     field("Workflows (Ctrl+click for several; engine copies are chosen below)", picks)]);
   box.append(
-    element("div", { textContent: "Queue chosen workflows for several engines and images.", style: "font-weight:600" }),
+    title("Queue chosen workflows for several engines and images."),
     field("Input images (Ctrl+click for several)", images), imagesChosen,
     field("At most images per character", cap),
     field("Runs per image", runs),
@@ -163,6 +163,7 @@ function render(root) {
     if (!window.confirm(`Queue ${p.total} job(s)?\n${p.jobs.length} workflow job(s) × ${p.images.length} image(s) × `
         + `${p.runs} run(s).\nImages chosen: ${p.folders.join(", ")} (${imagesByFolder(p.images)})`
         + `\nThe workflows load one by one in the "${TAB}" tab; stay on it until queueing finishes.`)) return;
+    if (!await confirmLarge(p, p.total)) return;
     const byKey = new Map(p.jobs.map((j, i) => [p.keys[i], j]));
     const build = async (key) => {
       const job = byKey.get(key);

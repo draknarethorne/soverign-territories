@@ -4,6 +4,8 @@
 // randomize_seed) and the V2 prefix fields of v2_workflows.convert; test_batch_queue.py checks it reproduces the
 // generated workflows. Pure (no ComfyUI imports) so it can be tested with plain Node.
 
+import ENGINES from "./engines.js";
+
 const PREFIX = "STPOCFilenamePrefix";
 const LOADERS = ["LoadImage", "STPOCLoadImage"];
 const SAVERS = ["SaveImage", "SaveImageAdvanced", "SaveVideo"];  // first found names the output, as save_node
@@ -14,7 +16,9 @@ const DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{engine}/{name}
 const OLD_DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}";
 const SAMPLERS = ["KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced"];
 const isDict = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-const GENERATED = /^[^_]+_Qwen_./;  // a generated Qwen workflow name: Hero_Qwen_X
+export const STANDARD = ENGINES.standard;  // workflows/workspaces.json engines: the standard engine (Qwen)
+export const STANDARD_LABEL = ENGINES.engines[STANDARD].label;
+const GENERATED = new RegExp(`^[^_]+_${STANDARD_LABEL}_.`);  // a generated standard workflow name: Hero_Qwen_X
 
 // The engine a graph runs, from its diffusion model, for a hand-made workflow whose name and folder do not say: the
 // engine whose model-name part (engines.<engine>.models in workspaces.json, published by deploy as choices.engines) is
@@ -261,7 +265,7 @@ export function nameTemplate(prefix, hero) {
 // standing in for them (an empty variant drops its folder). A template already naming the engine is kept. With the
 // workflow's own folder (`stage`) among the template's folders, the engine folder goes right after it and the literal
 // render folders below it become {variant}: [template, the variant they held ("" for none)].
-export function placeEngine(template, from = "qwen", stage = "") {
+export function placeEngine(template, from = STANDARD, stage = "") {
   if (/\{(engine|Engine)\}/.test(template)) return [template, ""];
   let folders = template.split("/");
   const words = folders.pop().split("_");
@@ -283,16 +287,16 @@ export function placeEngine(template, from = "qwen", stage = "") {
   return [[...folders, words.join("_")].join("/"), variant];
 }
 
-export const withEngine = (template, from = "qwen") => placeEngine(template, from)[0];
+export const withEngine = (template, from = STANDARD) => placeEngine(template, from)[0];
 
 // The workflow's own folder in a workflow path, past an engine folder (engines: the published registry).
 function ownFolder(path, engines) {
   const folders = (path ?? "").split("/").slice(0, -1);
-  return folders.filter((part) => part.toLowerCase() !== "qwen" && !(engines && part.toLowerCase() in engines)).at(-1) ?? "";
+  return folders.filter((part) => part.toLowerCase() !== STANDARD && !(engines && part.toLowerCase() in engines)).at(-1) ?? "";
 }
 
 // A hand-made literal output prefix for another engine, placed as withEngine places it (no variant folder).
-export function handPrefix(prefix, engine, label, from = "qwen") {
+export function handPrefix(prefix, engine, label, from = STANDARD) {
   return withEngine(prefix, from).replace("/{variant}", "").replace("{engine}", engine).replace("{Engine}", label);
 }
 
@@ -388,7 +392,7 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
     throw new Error("it has no prompt subgraph, save node and image loader to take values from");
   }
   if (isV2(source) !== isV2(template)) throw new Error("the workflow and the engine template are not the same form");
-  const fromEngine = graphEngine(source, engines) ?? "qwen";
+  const fromEngine = graphEngine(source, engines) ?? STANDARD;
   let prefix = null;
   if (GENERATED.test(qwenName)) {
     try { prefix = enginePrefix(saver.widgets_values[0], sourceDir, qwenName, engineName, engine); } catch { /* hand-named output */ }
@@ -416,14 +420,14 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
 // another engine's workflow outside its folder takes Qwen for its engine word (Hero_FireRed_X -> Hero_Qwen_X), loses a
 // last engine word (My_Test_FireRed -> My_Test) or keeps its name.
 export function upgradeBase(sourcePath, from, fromLabel) {
-  if (from === "qwen") return qwenPath(sourcePath, "qwen", "Qwen") ?? sourcePath;
+  if (from === STANDARD) return qwenPath(sourcePath, STANDARD, STANDARD_LABEL) ?? sourcePath;
   const back = qwenPath(sourcePath, from, fromLabel);
   if (back) return back;
   const parts = sourcePath.split("/");
   const stem = parts.pop().replace(/\.json$/, "");
   const words = stem.split("_");
   const key = fromLabel.toLowerCase();
-  if (words.length > 2 && words[1].toLowerCase() === key) words[1] = "Qwen";
+  if (words.length > 2 && words[1].toLowerCase() === key) words[1] = STANDARD_LABEL;
   else if (words.length > 1 && words.at(-1).toLowerCase() === key) words.pop();
   return [...parts, `${words.join("_")}.json`].join("/");
 }
@@ -435,7 +439,7 @@ export function upgradeBase(sourcePath, from, fromLabel) {
 export function upgradeActions(sourcePath, from, targets, engines, exists, replace = false) {
   const label = (e) => engines?.[e]?.label ?? e;
   const base = upgradeBase(sourcePath, from, label(from));
-  const pathFor = (e) => (e === "qwen" ? base : enginePath(base, e, label(e)));
+  const pathFor = (e) => (e === STANDARD ? base : enginePath(base, e, label(e)));
   const moving = targets.includes(from) && pathFor(from) !== sourcePath;
   return targets.map((engine) => {
     const path = pathFor(engine);
@@ -454,7 +458,7 @@ export function upgradeActions(sourcePath, from, targets, engines, exists, repla
 // the workflow's name or folder words call for (comfy_workflows.workflow_template), the name's last words first; null
 // when choices (the published st-engine-choices.json) name none.
 export function upgradeTemplate(sourcePath, engine, choices) {
-  if (engine !== "qwen") {
+  if (engine !== STANDARD) {
     const stem = choices.compose?.[engine]?.template;
     return stem ? `_templates/${stem}_V2.json` : null;
   }
@@ -488,7 +492,7 @@ export function upgradeWorkflow(source, template, sourcePath, engine, info, mega
   if (!isV2(source)) {
     const prefix = saverOf(source)?.widgets_values?.[0];
     if (typeof prefix !== "string" || !prefix) throw new Error("it has no save node with a filename prefix");
-    const own = graphEngine(source, engines) ?? "qwen";
+    const own = graphEngine(source, engines) ?? STANDARD;
     const [template, variant] = placeEngine(nameTemplate(prefix, guessHero(sourcePath, prefix)), own,
       ownFolder(sourcePath, engines));
     const values = ["Custom", template, "Unknown", "", "", "", "", "", "", variant];

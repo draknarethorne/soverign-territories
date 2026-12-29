@@ -1,7 +1,7 @@
 // Run: node tools/workflows/filename_node/tests/batch_queue.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
-import { duration, enginesUnder, engineOf, estimateBatch, imagesByFolder, mergeImages, qwenUnder, runBatch,
-  selectWorkflows, workflowFolders } from "../web/batch_queue.js";
+import { duration, enginesUnder, engineOf, estimateBatch, imagesByFolder, largeBatchWarning, mergeImages, qwenUnder,
+  runBatch, selectWorkflows, workflowFolders } from "../web/batch_queue.js";
 
 // Confirms name what the image choice covers, so "(all categories)" is not mistaken for one folder.
 assert.equal(imagesByFolder(["Angels/A/1.png", "Models/m/2.png", "Angels/B/3.png"]), "Angels 2, Models 1");
@@ -48,6 +48,11 @@ assert.deepEqual(estimateBatch(["x/qwen_v3/X_Qwen_V3_A.json"], ["a"], 1, [{ engi
 // Template sources: the Qwen workflows under the folders, whatever their stage offers; no copies, templates or text.
 assert.deepEqual(qwenUnder(paths, ["Female/0_Edit", "_templates"]), [paths[0]]);
 assert.deepEqual([duration(45), duration(750), duration(14700), duration(null)], ["45s", "12m 30s", "4h 05m", "?"]);
+// A second confirmation only past 500 jobs or 8 hours; either reason alone is enough, both are named together.
+assert.equal(largeBatchWarning(500, 8 * 3600), "");
+assert.match(largeBatchWarning(501, 0), /501 jobs \(more than 500\)/);
+assert.match(largeBatchWarning(10, 8 * 3600 + 60), /about 8h 01m of work/);
+assert.match(largeBatchWarning(4140, 40000), /4,140 jobs.* and about 11h 06m/);
 assert.deepEqual(mergeImages([["Models/a.png", "Models/b.png"], ["Models/a.png", "Angels/c.png"]]),
   ["Models/a.png", "Models/b.png", "Angels/c.png"]);
 

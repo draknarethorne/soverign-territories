@@ -4,7 +4,7 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { findLoader } from "./folder_queue.js";
-import { composedFrom, duration, estimateBatch, runBatch } from "./batch_queue.js";
+import { composedFrom, duration, estimateBatch, largeBatchWarning, runBatch } from "./batch_queue.js";
 import { composeWorkflow, templatePath, withOwnEngine } from "./compose.js";
 import { templateJobs, templateNames } from "./templates.js";
 
@@ -44,6 +44,15 @@ export function estimateText(p, summary) {
   return `Time ≈ ${duration(e.seconds)}${e.unknown ? ` + ${e.unknown} job(s) of untimed engines` : ""}\n  ${parts.join("\n  ")}\n`
     + `Already waiting: ${summary.waiting} job(s) ≈ ${duration(summary.estimate.seconds)}; `
     + `all done ≈ ${finish.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}`;
+}
+
+// After the first confirmation: true unless the batch is large (largeBatchWarning) and the user then declines. The
+// estimate uses ST Jobs timings when this ComfyUI has them; without them only the job count can trigger it.
+export async function confirmLarge(p, jobs) {
+  const summary = await jobSummary();
+  const seconds = summary ? estimateBatch(p.workflows, p.images, p.runs, summary.timings.engine, p.engineFor).seconds : 0;
+  const text = largeBatchWarning(jobs, seconds);
+  return !text || window.confirm(text);
 }
 
 // Composed jobs name their output with {engine}/{variant}, which a ComfyUI started before the engine fields were added

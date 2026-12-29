@@ -3,8 +3,9 @@
 // and copies are made for the other engines ticked. Everything replaced or removed is backed up first by the server
 // (<install>/.sovereign/workflow-backups/<run>/). Planning: upgrade.js; writing: upgrade.py.
 import { app } from "../../scripts/app.js";
+import { STANDARD } from "./compose.js";
 import { engineChoices, listWorkflows, post, readWorkflow } from "./queue_common.js";
-import { button, element, ensureStyle, field, table } from "./st_ui.js";
+import { button, element, ensureStyle, field, table, title } from "./st_ui.js";
 import { planUpgrade, upgradeFolders, upgradeRequest, upgradeSources } from "./upgrade.js";
 
 const TAB = "ST Upgrade";
@@ -25,7 +26,7 @@ function render(root) {
   const result = element("div", {});
   apply.disabled = true;
   root.replaceChildren(element("div", { style: "padding:8px;display:flex;flex-direction:column;gap:4px;font-size:13px" }, [
-    element("div", { textContent: "Upgrade hand-made workflows to the current V2 templates.", style: "font-weight:600" }),
+    title("Upgrade hand-made workflows to the current V2 templates."),
     element("div", { style: "opacity:.8;font-size:12px", textContent: "Prompts, image, denoise and output naming are kept; "
       + "the engine is told from each workflow's model. _raw and _templates are never touched." }),
     field("Folder", folder),
@@ -116,7 +117,7 @@ function render(root) {
     paths = workflowPaths;
     choices = engineChoice;
     folder.replaceChildren(...upgradeFolders(paths).map((f) => element("option", { value: f, textContent: f })));
-    const offered = ["qwen", ...Object.keys(choices?.compose ?? {})];
+    const offered = [STANDARD, ...Object.keys(choices?.compose ?? {})];
     engines.replaceChildren(...offered.map((e) => element("label", {}, [
       element("input", { type: "checkbox", value: e }), ` ${choices?.engines?.[e]?.label ?? e}`])));
     if (!choices) status.textContent = "This install has no engine choices yet (deploy publishes them).";

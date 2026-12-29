@@ -570,7 +570,7 @@ Nothing here changes the supported set until the user adopts a candidate.
     1248×1664 root photos and the current Drakniss photo name.
   - [ ] **P3 you** NT9i Confirm deleting the scratch folder
     `tmp\harbor-test-1248`.
-- [ ] **P2 ai+you** NT10 Convert older workflows to the candidate engines
+- [x] **P2 ai+you** NT10 Convert older workflows to the candidate engines
   (December 27, user idea for the next branch). From any install's
   workflows (ComfyUI Desktop, ViperUI or another folder), take each older
   workflow's prompt and selected image and build a new workflow from
@@ -658,6 +658,12 @@ Nothing here changes the supported set until the user adopts a candidate.
       without an engine word, so a later change of standard engine
       renames nothing, while its output still names the engine. Applied
       to upgrades, composed copies and workflows queued as they are.
+    - Closed December 29 (user: "the upgrade seems to work and will test
+      it out more later, but close that for now"). ST Upgrade was
+      installed and used on `_originals/9_Heroes`, and batches of the
+      upgraded heroes ran on engines that had no upgraded copy. Further
+      testing is the user's, as they use it; V3 templates use the same
+      tool later.
 - [ ] **P2 ai+you** NT11 Batch-queue GUI for a running workspace
   (December 27, user idea). Read the install's workflow tree and its
   input folders, then queue a chosen set: input images (for example
@@ -753,7 +759,13 @@ Nothing here changes the supported set until the user adopts a candidate.
     NT12).
   - Decided (December 28, user): no hard ceiling on batch size. Queue
     all asks a second, explicit confirmation when a batch has more than
-    500 jobs or more than 8 hours estimated. Not built yet.
+    500 jobs or more than 8 hours estimated. Built December 29 (user:
+    "just so I am aware I don't make a mistake and queue so many
+    items"): ST Batch's Queue all, its command-line `--apply` and ST
+    Queue ask this second confirmation (`batch_queue.js`
+    `largeBatchWarning`, `queue_common.js` `confirmLarge`, using ST
+    Jobs' timings); a declined command-line batch reports it. Node
+    tests pass; effective after each ComfyUI restart.
 - Build outline for NT10 and NT11 (December 27; user: build on the next
   branch, in this repository under `tools/workflows`, reusing the
   generator). The user wants it for ViperUI as well, including video and
@@ -1061,7 +1073,15 @@ Nothing here changes the supported set until the user adopts a candidate.
     - coloured result markers;
     - thumbnails in ST Live's and ST Batch's job lists;
     - consistent headers and spacing across the four tabs.
-  - [ ] **P2 ai** One home per engine (December 30, user): engines and how
+    - Built December 29 (simple ones; effective after each restart): a
+      ticking elapsed time and progress bar for the running job in ST
+      Jobs (amber once past its expected time), coloured result markers
+      in Last finished, and one shared header style (`st_ui.js`
+      `title`, `marker`, `progressBar`) for ST Jobs, ST Batch, ST Queue
+      and ST Upgrade. Still open: thumbnails in ST Live's and ST Batch's
+      job lists; ST Batch and ST Queue laid out centred like the other
+      tabs (December 29, user: "not as big a deal as with ST Live").
+  - [x] **P2 ai** One home per engine (December 30, user): engines and how
     to tell a workflow's engine are defined once, in `workspaces.json`
     `engines`, so adding one (Mage Flow, Flux and others are planned) is
     an `engines` entry plus its `_templates` file, with no separate
@@ -1069,14 +1089,24 @@ Nothing here changes the supported set until the user adopts a candidate.
     - Started December 30: `engines.<engine>.models` (model-name parts)
       is published with the engine choices and drives `graphEngine` in
       `compose.js`.
-    - Still hard-coded, to fold in as they are touched:
-      - engine labels and folders: `source_naming.ENGINES` and
-        `ENGINE_FOLDERS`;
-      - `batch_queue.js` `ENGINE_FOLDERS`;
-      - `filename_node/jobs.py` `ENGINE_FOLDERS` and `MODEL_ENGINES` (ST
-        Jobs' model fallback; it could read the published file);
-      - `comfy_workflows` `IMAGE_ENGINES` and the FireRed-only prompt
-        rules in `compose_rules`.
+    - Built December 29 (Harbor): each `engines` entry now also has its
+      `label`, and `standard` (Qwen), `folder: false` (Qwen, MiniMax)
+      or `video` (MiniMax) where they apply; the schema checks them.
+      `source_naming.engine_registry` reads them for the generator
+      (`ENGINES`, `ENGINE_FOLDERS`, `STANDARD`), and
+      `bin\comfy-nodes.cmd` generates `filename_node/web/engines.js`
+      from them for the ST tabs and ST Jobs (`jobs.py` `ENGINE_FOLDERS`
+      and `MODEL_ENGINES`, `jobs_view.js`, `batch_queue.js`/`.py`, and
+      the standard engine in `compose.js` and ST Upgrade).
+      `IMAGE_ENGINES` follows `video`, and the FireRed prompt rules in
+      `compose_rules` apply to any engine that configures them. A test
+      fails when `engines.js` is out of step with the config. Tests and
+      `check.cmd` pass; installed, effective after each restart.
+    - Still hard-coded (generator behaviour, not engine identity; fold
+      in when it is next changed): `comfy_workflows` MiniMax video
+      handling and FireRed's own prompt steps (`engine_prompt`,
+      `build_from_master`), the engine sets in `refresh.py`, and
+      `naming.py` `QWEN_OUTPUT` (the legacy output pattern).
     - Goal: the engines offered follow the `_templates` provided.
   - [x] ST Jobs improvements (December 29, user; build with the items
     above). Implemented December 29 (Harbor; browser check pending a
@@ -1246,6 +1276,12 @@ Nothing here changes the supported set until the user adopts a candidate.
     - December 29 (user, after ST Upgrade on `9_Heroes`): this cascading
       of generated images into later phases, and saving them into the
       library as they go, is the next major topic.
+    - December 29 (user; for V3 and the next branch, with poses as the
+      other priority): an image selector opened from the ST tabs, like
+      ComfyUI's own image picker with its All Images, Imported and
+      Generated views, but able to "snap" (save) a chosen generated
+      image into a kept location. Snapped images are then picked like
+      inputs, without searching through every generated image.
   - [x] ST Jobs names hand-made and upgraded jobs (December 29, user).
     Their Custom prefix has no stage, so ST Jobs showed `?`. The stage
     now falls back to the template's literal file-name words
@@ -1631,4 +1667,10 @@ ST Upgrade used, cascading next and ST Jobs fallbacks (December 29):
 
 ```text
 I ran the ST Upgrade on the 09_Heroes and it worked I did a couple upgrades and am now running batches to prove that I can run the ideo, nova without those existing in the upgrades.  This is awesome work!  Making the batching up things in ComfyUI pretty awesome when using base inputs - the next major thing will be cascading and using generated images as inputs into later phases of the workflow and sorting out all the mechanics around that and how that works with the overall library, since we'll want to save those as we go.  That said if you look at the content of ST Jobs you can see some fields are struggling with parsing in the Job as it has ? in some places - which is fine I guess since they are non-standard names of workflows, but seems like we could have more fallback logic there.
+```
+
+NT10 closed, safety prompt, polish, engines, regeneration and the V3 selector (December 29):
+
+```text
+I agree the upgrade seems to work and will test it out more later, but close that for now.  The safety prompt is fine - just so I am aware I don't make a mistake and queue so many items by mistake.  I have to step away so you can work on 3 and 4 in tandem while the remaining jobs run so I can see the output of them all against those original hero workflows.  It's a good comparison and contrast that was my initial inspiration to start with.  If you get that done we can work on 5 as well for faster regen (if that's not a huge issue or risk missing items).  AND if I am still not back, go ahead with the full redeploy and cleaning up FireRed except for in 0_Edit where all the engines will pre-generate (at least for now).  Eventually, I'll skip that as well ... but for now just keep them there as it's not that many extras.  Getting this branch closed and beginning the next phase is becoming more important.  Especially poses and also being able to choose generated images instead of just the ones in input - so we may need to build a more advanced selector from the sidebar - more like how the input image brings up a window where you can pick an image - but ours will be more complicated as we'll want to snap the selected image somewhere or choose to snap it so we can keep them and bring them up more like inputs.  So when I look at how the normal image selector works with All Images, Imported or Generated - we'd want to also support the concept of a generated image being saved back into another location so we don't have to search through all generated images to find ones we want to keep working with.  If that all makes sense and ensure it's all captured for V3 and next branch work.
 ```

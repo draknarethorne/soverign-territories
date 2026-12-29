@@ -2,10 +2,10 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { composedFrom, engineOf, enginesUnder, imagesByFolder, jobCount, mergeImages, preselectedUnder, qwenUnder, selectWorkflows,
   workflowFolders } from "./batch_queue.js";
-import { addTemplateJobs, busy, composeWith, engineChoices, estimateText, folderImages, followControls, followRunningJobs,
-  imageFolders, jobSummary, listWorkflows, outcome, post, queueInTab, readJob, readWorkflow, showChosenImages, skippedText,
-  templateSelect } from "./queue_common.js";
-import { button, element, ensureStyle, field } from "./st_ui.js";
+import { addTemplateJobs, busy, composeWith, confirmLarge, engineChoices, estimateText, folderImages, followControls,
+  followRunningJobs, imageFolders, jobSummary, listWorkflows, outcome, post, queueInTab, readJob, readWorkflow,
+  showChosenImages, skippedText, templateSelect } from "./queue_common.js";
+import { button, element, ensureStyle, field, title } from "./st_ui.js";
 
 const TAB = "ST Batch";
 const EVENT = "sovereign-batch";
@@ -39,6 +39,8 @@ async function fromCommandLine({ id, jobs }) {
         + `${p.images.length} image(s) × ${p.runs} run(s).\nThe workflows load one by one in the "${TAB}" tab; `
         + "stay on it until queueing finishes.")) {
       result.stopped = "Declined in the browser.";
+    } else if (!await confirmLarge(p, jobs)) {
+      result.stopped = "Large batch declined in the browser.";
     } else {
       result = await execute(p);
     }
@@ -69,7 +71,7 @@ function render(root) {
   const queue = button("Queue all", "primary");
   const cancel = button("Cancel", "danger");
   box.append(
-    element("div", { textContent: "Queue every chosen workflow for every chosen image.", style: "font-weight:600" }),
+    title("Queue every chosen workflow for every chosen image."),
     field("Input images (Ctrl+click for several)", images), imagesChosen,
     field("At most images per character", cap),
     field("Runs per image", runs),
@@ -134,6 +136,7 @@ function render(root) {
     if (!window.confirm(`Queue ${p.jobs} job(s)?\n${p.workflows.length} workflow(s) × ${p.images.length} image(s) × `
         + `${p.runs} run(s).\nImages chosen: ${p.chosen.join(", ")} (${imagesByFolder(p.images)})`
         + `\nThe workflows load one by one in the "${TAB}" tab; stay on it until queueing finishes.`)) return;
+    if (!await confirmLarge(p, p.jobs)) return;
     try {
       summary.textContent = outcome(await execute(p, p.byPath), p.jobs);
     } catch (e) {

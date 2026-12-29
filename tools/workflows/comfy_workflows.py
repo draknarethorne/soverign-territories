@@ -628,7 +628,27 @@ NODE_SOURCE = pathlib.Path(__file__).resolve().parent / "filename_node"
 NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "upgrade.py", "web/presets.js", "web/preset_sync.js",
               "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/batch_queue_panel.js", "web/compose.js",
               "web/queue_common.js", "web/single_queue.js", "web/single_queue_panel.js", "web/templates.js",
-              "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js", "web/upgrade.js", "web/upgrade_panel.js")
+              "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js", "web/upgrade.js", "web/upgrade_panel.js", "web/engines.js")
+ENGINES_MODULE = NODE_SOURCE / "web" / "engines.js"
+
+
+def engines_module_text(cfg):
+    """web/engines.js: workspaces.json `engines` (source_naming.engine_registry) as the ES module the ST tabs import and
+    jobs.py parses (its object literal is plain JSON)."""
+    registry = source_naming.engine_registry(cfg["engines"])
+    return ("// Generated from workflows/workspaces.json engines by bin\\comfy-nodes.cmd: edit that, not this.\n"
+            f"export default {json.dumps(registry, indent=2)};\n")
+
+
+def sync_engines_module(cfg, dry_run=False):
+    """Brings the repository's web/engines.js in line with workspaces.json before the node files are compared and
+    installed; True when it was (or would be) rewritten."""
+    text = engines_module_text(cfg)
+    if ENGINES_MODULE.is_file() and ENGINES_MODULE.read_text(encoding="utf-8") == text:
+        return False
+    if not dry_run:
+        ENGINES_MODULE.write_text(text, encoding="utf-8", newline="\n")
+    return True
 
 
 def workspace_flag(cfg, ws, key):
@@ -1004,11 +1024,12 @@ def compose_rules(cfg, ws):
     for engine in composable_engines(cfg, ws):
         conf = cfg["engines"][engine]
         rule = {"label": ENGINES[engine], "template": pathlib.PurePosixPath(conf["template"]).stem}
-        if engine == "firered":
-            rule["turbo"] = conf.get("turbo", True)
-            if conf.get("primeFace"):
-                rule["primeFace"] = (ROOT / conf["primeFace"]).read_text(encoding="utf-8").strip()
-            rule.update({k: conf[k] for k in ("envFirst", "fx") if conf.get(k)})
+        # The generator's prompt rules, for any engine that configures them (today only FireRed does).
+        if "turbo" in conf:
+            rule["turbo"] = conf["turbo"]
+        if conf.get("primeFace"):
+            rule["primeFace"] = (ROOT / conf["primeFace"]).read_text(encoding="utf-8").strip()
+        rule.update({k: conf[k] for k in ("envFirst", "fx") if conf.get(k)})
         out[engine] = rule
     return out
 
@@ -1463,7 +1484,7 @@ def split_prompt(text):
 
 
 ENGINES = source_naming.ENGINES
-IMAGE_ENGINES = tuple(e for e in ENGINES if e != "minimax")
+IMAGE_ENGINES = tuple(e for e, conf in source_naming.REGISTRY["engines"].items() if not conf["video"])
 
 _FACE_LOCK = {}
 
@@ -3291,6 +3312,10 @@ def cmd_nodes(args):
         print('No workspace has "v2": true in workflows/workspaces.json; name one with -w.')
         return
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    if sync_engines_module(cfg, args.dry_run):
+        print(f"  engines  {ENGINES_MODULE.relative_to(ROOT).as_posix()} "
+              + ("would be regenerated from workflows/workspaces.json (dry run)" if args.dry_run
+                 else "regenerated from workflows/workspaces.json"))
     for ws in targets:
         comfy = comfy_dir(cfg, ws, args.root)
         if not (comfy / "custom_nodes").is_dir():

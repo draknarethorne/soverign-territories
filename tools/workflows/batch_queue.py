@@ -25,10 +25,10 @@ sys.path.insert(0, str(HERE.parent / "generators"))
 import comfy_workflows as cw  # noqa: E402
 from folders import CAP, MAX_CAP, folder_images, queue_folders  # noqa: E402
 from batch import MAX_RUNS  # noqa: E402
-from source_naming import ENGINE_FOLDERS as GENERATED_ENGINES  # noqa: E402
+from source_naming import ENGINE_FOLDERS as GENERATED_ENGINES, STANDARD  # noqa: E402
 
 # Mirrors filename_node/web/batch_queue.js; test_batch_queue.py checks both give the same answers.
-ORIGINAL = "qwen"
+ORIGINAL = STANDARD
 ENGINE_FOLDERS = tuple(GENERATED_ENGINES.values())
 HIDDEN = re.compile(r"^(_templates|_archive|zz_|\.)", re.IGNORECASE)
 DEFAULT_URL = "http://127.0.0.1:8188"

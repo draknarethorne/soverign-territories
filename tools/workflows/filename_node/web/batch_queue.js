@@ -1,16 +1,17 @@
 // The ST Batch panel's logic: choose workflows and input images, then queue every pair in one pass.
 // Pure (no ComfyUI imports) so it can be tested with plain Node.
 import { enginePath, qwenPath } from "./compose.js";
+import ENGINES from "./engines.js";
 
-export const ORIGINAL = "qwen";
-// Engine folders the generator writes (tools/generators/source_naming.py ENGINE_FOLDERS); Qwen and MiniMax add none.
-export const ENGINE_FOLDERS = ["firered", "qwen21", "ideogram", "sensenova"];
+export const ORIGINAL = ENGINES.standard;
+// Engine folders the generator writes (workflows/workspaces.json engines); the standard engine and MiniMax add none.
+export const ENGINE_FOLDERS = Object.values(ENGINES.engines).map((e) => e.folder).filter(Boolean);
 const HIDDEN = /^(_templates|_archive|zz_|\.)/i;
 
 const parent = (path) => path.split("/").slice(0, -1);
 const visible = (path) => path.endsWith(".json") && !path.split("/").some((part) => HIDDEN.test(part));
 
-// The engine of a workflow path: its engine folder, or "qwen" for a workflow sitting in its stage folder.
+// The engine of a workflow path: its engine folder, or the standard engine for a workflow sitting in its stage folder.
 export function engineOf(path) {
   const folder = parent(path).at(-1)?.toLowerCase();
   return ENGINE_FOLDERS.includes(folder) ? folder : ORIGINAL;
@@ -160,6 +161,17 @@ export function duration(seconds) {
   const m = Math.floor((s % 3600) / 60);
   if (h) return `${h}h ${String(m).padStart(2, "0")}m`;
   return m ? `${m}m ${String(s % 60).padStart(2, "0")}s` : `${s}s`;
+}
+
+// No hard ceiling on a batch, but one over 500 jobs or 8 hours estimated asks a second time (user, December 28):
+// the second confirmation's text, or "" when none is needed.
+export const LARGE_JOBS = 500;
+export const LARGE_SECONDS = 8 * 3600;
+export function largeBatchWarning(jobs, seconds) {
+  const reasons = [];
+  if (jobs > LARGE_JOBS) reasons.push(`${jobs.toLocaleString("en-US")} jobs (more than ${LARGE_JOBS})`);
+  if (seconds > LARGE_SECONDS) reasons.push(`about ${duration(seconds)} of work (more than 8 hours)`);
+  return reasons.length ? `Large batch: ${reasons.join(" and ")}.\n\nAre you sure you want to queue all of it?` : "";
 }
 
 // Queues every workflow × image pair, one workflow at a time so each is loaded once.

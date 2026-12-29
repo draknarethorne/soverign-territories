@@ -15,6 +15,7 @@ The subsection keeps sibling workflows that share an output folder apart (add_ou
 """
 import collections
 import dataclasses
+import json
 import pathlib
 import re
 
@@ -22,10 +23,27 @@ import art_layout
 import base_sets
 
 SETS = {"art": ("data", "art", "_sets"), "animation": ("data", "animation", "_sets")}
-ENGINES = {"qwen": "Qwen", "firered": "FireRed", "minimax": "MiniMax",
-           "qwen21": "Qwen21", "ideogram": "Ideogram", "sensenova": "SenseNova"}
-# An engine that shares its source folders with Qwen keeps its workflows and renders in a folder of its own below them.
-ENGINE_FOLDERS = {"firered": "firered", "qwen21": "qwen21", "ideogram": "ideogram", "sensenova": "sensenova"}
+ENGINES_CONFIG = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "workspaces.json"
+
+
+def engine_registry(engines):
+    """The engines of workspaces.json `engines` (their one home) as everything else reads them: {"standard": key,
+    "engines": {key: {"label", "folder", "video", "models"}}} in configured order. folder is the engine folder its
+    generated workflows and renders get below their source folders ("" for the standard engine and folder: false)."""
+    standard = [key for key, conf in engines.items() if conf.get("standard")]
+    if len(standard) != 1:
+        raise ValueError(f"workspaces.json engines: exactly one engine must be standard, not {standard or 'none'}")
+    return {"standard": standard[0], "engines": {
+        key: {"label": conf["label"], "folder": "" if conf.get("standard") or conf.get("folder") is False else key,
+              "video": bool(conf.get("video")), "models": list(conf["models"])}
+        for key, conf in engines.items()}}
+
+
+REGISTRY = engine_registry(json.loads(ENGINES_CONFIG.read_text(encoding="utf-8"))["engines"])
+STANDARD = REGISTRY["standard"]
+ENGINES = {key: e["label"] for key, e in REGISTRY["engines"].items()}
+# An engine that shares its source folders with the standard one keeps its workflows and renders in a folder of its own below them.
+ENGINE_FOLDERS = {key: e["folder"] for key, e in REGISTRY["engines"].items() if e["folder"]}
 SUB_PHASE = re.compile(r"^(\d+[a-z]?)_")
 PHASE = re.compile(r"^\d+_")
 STEM = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")

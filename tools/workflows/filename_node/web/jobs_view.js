@@ -2,8 +2,10 @@
 // own /api/jobs list, which is cheap but has no stage or engine for jobs still waiting: those come only from the
 // output folders of finished jobs. Same shape as filename_node/jobs.py summarize(), with light: true and no estimate.
 
-export const ORIGINAL = "qwen";
-export const ENGINE_FOLDERS = ["firered", "qwen21", "ideogram", "sensenova", "qwen", "minimax"];
+import ENGINES from "./engines.js";
+
+export const ORIGINAL = ENGINES.standard;
+export const ENGINE_FOLDERS = Object.keys(ENGINES.engines);
 const SAMPLES = 50;
 const BATCH_GAP_MS = 120_000;
 

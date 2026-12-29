@@ -3,7 +3,7 @@ import { api } from "../../scripts/api.js";
 import { duration } from "./batch_queue.js";
 import { lightSummary } from "./jobs_view.js";
 import { followRunningJobs } from "./queue_common.js";
-import { button, element, ensureStyle, table, thumbnail } from "./st_ui.js";
+import { button, element, ensureStyle, marker, progressBar, table, thumbnail, title } from "./st_ui.js";
 
 // ST Jobs: what this ComfyUI is running and still has waiting (by engine, stage, person and batch), with time
 // estimates from its own recent per-stage, per-engine timings, and the last finished and next waiting jobs.
@@ -67,13 +67,23 @@ function view(s) {
       table(["#", "Job"], next.map((j, i) => [i + 1, job(j)]).reverse(), [0])));
   }
   if (run && !s.light) {
-    parts.push(section("Running", element("div", { textContent: `${job(run)}\n`
-      + `${run.elapsed != null ? `${duration(run.elapsed)} so far` : ""}`
-      + `${run.expected != null ? ` of ≈ ${duration(run.expected)}` : ""}`, style: "white-space:pre-wrap" })));
+    // Ticks every second between refreshes; the timer ends when the panel is redrawn or closed.
+    const text = element("div", { style: "white-space:pre-wrap" });
+    const bar = progressBar();
+    const shownAt = Date.now();
+    const tick = () => {
+      const elapsed = run.elapsed != null ? run.elapsed + (Date.now() - shownAt) / 1000 : null;
+      text.textContent = `${job(run)}\n${elapsed != null ? `${duration(elapsed)} so far` : ""}`
+        + `${run.expected != null ? ` of ≈ ${duration(run.expected)}` : ""}`;
+      bar.set(elapsed, run.expected);
+    };
+    tick();
+    const timer = setInterval(() => (text.isConnected ? tick() : clearInterval(timer)), 1000);
+    parts.push(section("Running", element("div", {}, [text, bar])));
   }
   parts.push(section("Last finished", table(["", "At", "Job", "Took", "Result"],
     s.recent.map((r) => [r.image ? thumbnail(viewUrl(r.image, true), job(r), viewUrl(r.image)) : "",
-      clock(r.end), job(r), `${r.seconds}s`, r.state]), [3])));
+      clock(r.end), job(r), `${r.seconds}s`, marker(r.state)]), [3])));
   parts.push(section("Timings (recent successful jobs)", table(["Engine", "Stage", "Jobs", "Median", "Mean"], [
     ...s.timings.engine.map((t) => [t.engine, "all", t.n, `${t.median}s`, `${t.mean}s`]),
     ...s.timings.stage.map((t) => [t.engine, t.stage, t.n, `${t.median}s`, `${t.mean}s`]),
@@ -105,8 +115,8 @@ function render(root) {
   const refresh = button("Refresh");
   const body = element("div", { style: "display:flex;flex-direction:column;gap:6px" });
   root.replaceChildren(element("div", { style: "padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px" }, [
-    element("div", { style: "display:flex;gap:8px;align-items:center" }, [
-      element("div", { textContent: "Queue summary", style: "font-weight:600;flex:1" }), refresh]),
+    element("div", { style: "display:flex;gap:8px;align-items:flex-end" }, [
+      title("Queue summary", { style: "flex:1" }), refresh]),
     status, body]));
 
   let busy = false;

@@ -1724,6 +1724,19 @@ class V2WorkspaceTests(unittest.TestCase):
                    if p.is_file() and p.suffix in (".py", ".js") and "tests" not in p.parts and "__pycache__" not in p.parts}
         self.assertEqual(shipped, set(cw.NODE_FILES))
 
+    def test_the_shipped_engine_module_is_generated_from_the_engines_config(self):
+        cfg = cw.load_cfg()
+        self.assertEqual(cw.ENGINES_MODULE.read_text(encoding="utf-8"), cw.engines_module_text(cfg),
+                         "run bin\\comfy-nodes.cmd --apply after changing workflows/workspaces.json engines")
+        added = copy.deepcopy(cfg["engines"])
+        added["magicflow"] = {"label": "MagicFlow", "models": ["magic_flow"]}
+        registry = cw.source_naming.engine_registry(added)
+        self.assertEqual(registry["engines"]["magicflow"]["folder"], "magicflow", "a new engine needs only its entry")
+        self.assertEqual(registry["engines"][registry["standard"]]["folder"], "")
+        added["qwen21"]["standard"] = True
+        with self.assertRaisesRegex(ValueError, "exactly one"):
+            cw.source_naming.engine_registry(added)
+
     def test_v2_root_and_static_twin_follow_the_repo_and_keep_inputs(self):
         with World() as w:
             self.world(w, v2=True, static=True)

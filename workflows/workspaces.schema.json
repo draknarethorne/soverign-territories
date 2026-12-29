@@ -187,6 +187,22 @@
       "items": {
         "type": "object"
       }
+    },
+    "engines": {
+      "type": "object",
+      "description": "The one home of every engine: its name word, folder and how a workflow's model names it. bin\\comfy-nodes.cmd generates tools/workflows/filename_node/web/engines.js from it for the ST nodes and tabs. Adding an engine is an entry here plus its _templates file.",
+      "propertyNames": {"pattern": "^[a-z0-9]+$"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["label", "models"],
+        "properties": {
+          "label": {"type": "string", "pattern": "^[A-Za-z0-9]+$", "description": "The engine's word in workflow and output names (Qwen21); the key is its lower-case folder form."},
+          "standard": {"type": "boolean", "description": "The standard engine (exactly one): its workflows sit in their stage folder, with no engine folder."},
+          "folder": {"type": "boolean", "description": "false: the engine's generated workflows add no engine folder (MiniMax video has its own phases). Default true."},
+          "video": {"type": "boolean", "description": "A video engine; image-only tools (composition, upgrade) leave it out."},
+          "models": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "description": "Parts of model file names that identify the engine (the longest matching part wins)."}
+        }
+      }
     }
   },
   "definitions": {

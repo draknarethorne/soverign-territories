@@ -1,7 +1,7 @@
 // ST Upgrade planning (NT10): which hand-made workflows a folder holds and what upgrading each to the chosen engines
 // writes, moves or skips. Pure (no ComfyUI imports) so it can be tested with plain Node; upgrade_panel.js reads the
 // files and posts the plan to /sovereign/upgrade (upgrade.py), which backs up everything it replaces or removes.
-import { graphEngine, upgradeActions, upgradeTemplate, upgradeWorkflow } from "./compose.js";
+import { graphEngine, STANDARD, STANDARD_LABEL, upgradeActions, upgradeTemplate, upgradeWorkflow } from "./compose.js";
 
 // Never upgraded: downloaded originals, deploy's templates and archives (upgrade.py refuses them too).
 const PROTECTED = ["_raw", "_templates", "_archive"];
@@ -27,7 +27,7 @@ export function upgradeSources(paths, folder, deep = true) {
 }
 
 // The rule upgradeWorkflow takes for an engine: Qwen's is its name word alone, another engine's its published rule.
-const ruleFor = (engine, choices) => (engine === "qwen" ? { label: "Qwen" } : choices.compose?.[engine] ?? null);
+const ruleFor = (engine, choices) => (engine === STANDARD ? { label: STANDARD_LABEL } : choices.compose?.[engine] ?? null);
 
 // The upgrade plan: one entry per source {path, from, rows: [{engine, path, action, reason, template, workflow?}],
 // error} for sources [{path, workflow}] (workflow null when unreadable), templates {path: graph} read so far,
