@@ -98,7 +98,7 @@ export async function composeWith(source, sourcePath, engine, info, megapixels, 
 // composed for an engine with no copy of it.
 export async function readJob(path, paths, choices) {
   const from = composedFrom(path, paths, choices);
-  if (!from) return withOwnEngine(await readWorkflow(path), choices?.engines);
+  if (!from) return withOwnEngine(await readWorkflow(path), choices?.engines, path);
   return await composeFrom(await readWorkflow(from.source), from.source, from.engine, choices);
 }
 

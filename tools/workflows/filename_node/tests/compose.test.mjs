@@ -1,8 +1,8 @@
 // Run: node tools/workflows/filename_node/tests/compose.test.mjs (also run by test_naming.py when Node is available).
 // test_batch_queue.py checks composeWorkflow against the generated engine workflows; these are the edge cases.
 import assert from "node:assert/strict";
-import { composeWorkflow, enginePath, enginePrefix, enginePrompt, graphEngine, handPrefix, nameTemplate, qwenPath,
-  templatePath, withEngine, withOwnEngine } from "../web/compose.js";
+import { composeWorkflow, enginePath, enginePrefix, enginePrompt, graphEngine, handPrefix, nameTemplate, placeEngine,
+  qwenPath, templatePath, withEngine, withOwnEngine } from "../web/compose.js";
 
 // Paths: the engine copy beside the Qwen workflow, and back; a hand-named workflow's copy carries the engine last.
 const qwen = "Female/0_Edit/background/Female_Qwen_Edit_Background.json";
@@ -14,6 +14,14 @@ assert.equal(qwenPath("Female/0_Edit/firered/My_Test_FireRed.json", "firered", "
 assert.equal(qwenPath("Female/0_Edit/firered/Mine_FireRed_Look_FireRed.json", "firered", "FireRed"),
   "Female/0_Edit/Mine_FireRed_Look.json");
 assert.equal(qwenPath("Female/0_Edit/background/Female_FireRed_Edit_Background.json", "firered", "FireRed"), null);
+// A hand-made name following its folder carries the engine after the folder's words, its variant after it, and back.
+for (const [own, copy] of [
+  ["_c/0_Edit/0b_Background/0b_Background_Custom_Bare.json", "_c/0_Edit/0b_Background/firered/0b_Background_FireRed_Custom_Bare.json"],
+  ["_o/0_Edit/0b_Background/Edit_0b_Background_Bare.json", "_o/0_Edit/0b_Background/firered/Edit_0b_Background_FireRed_Bare.json"],
+  ["_o/1_Alpha/1_Prime/Alpha_1_Prime.json", "_o/1_Alpha/1_Prime/firered/Alpha_1_Prime_FireRed.json"]]) {
+  assert.equal(enginePath(own, "firered", "FireRed"), copy);
+  assert.equal(qwenPath(copy, "firered", "FireRed"), own);
+}
 assert.equal(templatePath({ nodes: [{ type: "STPOCFilenamePrefix" }] }, { template: "ST3_FireRed_Final" }),
   "_templates/ST3_FireRed_Final_V2.json");
 assert.equal(templatePath({ nodes: [] }, { template: "ST3_FireRed_Final" }), "_templates/ST3_FireRed_Final.json");
@@ -56,6 +64,14 @@ assert.equal(withEngine("{name}/mine_{id}"), "{name}/{engine}/{variant}/mine_{En
 assert.equal(withEngine("{name}/qwen/{name}_Qwen_look_{id}"), "{name}/{engine}/{variant}/{name}_{Engine}_look_{id}");
 assert.equal(withEngine("out/{variant}/single"), "out/{engine}/{variant}/single_{Engine}");
 assert.equal(withEngine("x/{engine}/{name}_{id}"), "x/{engine}/{name}_{id}");
+// With the workflow's own folder named, the engine follows it and the render folders below become the variant.
+assert.deepEqual(placeEngine("f/{name}/0_Edit/0b_Background/Custom-Bare/{name}_Qwen_Edit_0b_Background_Custom_Bare_{id}",
+  "qwen", "0b_Background"),
+["f/{name}/0_Edit/0b_Background/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Custom_Bare_{id}", "Custom-Bare"]);
+assert.deepEqual(placeEngine("f/{name}/0_Edit/0b_Background/{name}_Qwen_Edit_0b_Background_{id}", "qwen", "0b_Background"),
+  ["f/{name}/0_Edit/0b_Background/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_{id}", ""]);
+assert.deepEqual(placeEngine("f/{name}/other/Basic/{name}_x_{id}", "qwen", "0b_Background"),
+  ["f/{name}/other/Basic/{engine}/{variant}/{name}_{Engine}_x_{id}", ""]);
 const source = graph("g/x/female/0_Edit/background/Female_Qwen_Edit_Background",
   ["{name}/mine_{id}", "Unknown", "", "", "", "", "", "", "Pose"]);
 const mine = composeWorkflow(source, graph("x", ["t", "Unknown", "", "", "", "", ""]), qwen, "firered", info, 1);
@@ -113,15 +129,18 @@ const q21 = composeWorkflow(custom, graph("x", ["t", "Unknown", "", "", "", "", 
   { label: "Qwen21", template: "ST2_Qwen21_Edit" }, 1, engines);
 assert.equal(q21.nodes[1].widgets_values[0], "_custom/T/Curated/0_Edit/0b_Background/qwen21/Female_Qwen21_Edit_Background_Basic");
 assert.deepEqual(q21.nodes[3].widgets_values, ["Custom",
-  "females/{name}/0_Edit/0b_Background/Basic/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Basic_{id}", "Unknown",
-  "", "", "", "", "", "Qwen21", ""]);
+  "females/{name}/0_Edit/0b_Background/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Basic_{id}", "Unknown",
+  "", "", "", "", "", "Qwen21", "Basic"]);
 
-// Queued as it is, a workflow whose prefix names no engine gets its own model's; one that names it is untouched.
-const own = withOwnEngine(structuredClone(custom), engines);
+// Queued as it is, a workflow whose prefix names no engine gets its own model's (placed after its own folder when its
+// path is known); one that names it is untouched.
+const own = withOwnEngine(structuredClone(custom), engines, customPath);
 assert.deepEqual(own.nodes[3].widgets_values.slice(1), [
-  "females/{name}/0_Edit/0b_Background/Basic/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Basic_{id}", "Unknown",
-  "", "", "", "", "", "Qwen", ""]);
+  "females/{name}/0_Edit/0b_Background/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Basic_{id}", "Unknown",
+  "", "", "", "", "", "Qwen", "Basic"]);
 assert.equal(own.nodes[3].widgets_values_named.engine, "Qwen");
+assert.equal(withOwnEngine(structuredClone(custom), engines).nodes[3].widgets_values[1],
+  "females/{name}/0_Edit/0b_Background/Basic/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Basic_{id}");
 assert.deepEqual(withOwnEngine(structuredClone(pool), engines), pool);
 assert.deepEqual(withOwnEngine(structuredClone(custom), null), custom);
 console.log("compose tests passed");

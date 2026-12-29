@@ -28,16 +28,18 @@ const fields = (wf) => wf.nodes.find((n) => n.type === "STPOCFilenamePrefix").wi
 const prompt = (wf) => wf.nodes[0].widgets_values;
 
 // A very old Qwen workflow (no person in its output) rebuilt on the Qwen template: prompts, image and its own naming
-// kept as a {name} template, the engine put in.
+// kept as a {name} template, the engine folder put after its own folder and the render folder below it the variant.
 const old = v1("qwen_image_edit_2511.safetensors", "0_Edit/0b_Background/Bare/0b_Background_Bare");
-const path = "_originals/0_Edit/0b_Background/Bare/Edit_0b_Background_Bare.json";
+const path = "_originals/0_Edit/0b_Background/Edit_0b_Background_Bare.json";
 const q = upgradeWorkflow(old, template(false), path, "qwen", QWEN, 1, engines);
 assert.deepEqual(prompt(q), ["own pos", "own neg"]);
 assert.equal(q.nodes[2].widgets_values[0], "a.png");
-assert.deepEqual(fields(q), ["Custom", "{name}/0_Edit/0b_Background/Bare/{engine}/{variant}/{name}_{Engine}_0b_Background_Bare_{id}",
-  "Unknown", "", "", "", "", "", "Qwen", ""]);
+assert.deepEqual(fields(q), ["Custom", "{name}/0_Edit/0b_Background/{engine}/{variant}/{name}_{Engine}_0b_Background_Bare_{id}",
+  "Unknown", "", "", "", "", "", "Qwen", "Bare"]);
 assert.deepEqual(upgradeActions(path, "qwen", ["qwen"], engines, () => true), [
   { engine: "qwen", path, action: "in place", reason: "" }]);
+assert.equal(upgradeActions(path, "qwen", ["firered"], engines, () => false)[0].path,
+  "_originals/0_Edit/0b_Background/firered/Edit_0b_Background_FireRed_Bare.json");
 
 // A hero's FireRed workflow beside Qwen ones (positive prompt only): its FireRed upgrade keeps its own prompt (no
 // second identity lock) and moves into firered/; its Qwen copy takes the folder's place with the template's negative.

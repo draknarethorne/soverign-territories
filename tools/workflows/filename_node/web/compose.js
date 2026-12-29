@@ -32,25 +32,49 @@ export function graphEngine(wf, engines) {
   return null;
 }
 
+// Where a hand-made name's words naming its own folder end (0b_Background/Edit_0b_Background_Bare -> after
+// "Edit_0b_Background"), or -1: the folder's name matched whole words, case-insensitively, its last place first.
+function folderEnd(stem, folder) {
+  if (!folder) return -1;
+  const s = stem.toLowerCase();
+  const f = folder.toLowerCase();
+  for (let i = s.lastIndexOf(f); i >= 0; i = i ? s.lastIndexOf(f, i - 1) : -1) {
+    const end = i + f.length;
+    if ((i === 0 || s[i - 1] === "_") && (end === s.length || s[end] === "_")) return end;
+  }
+  return -1;
+}
+
 // A workflow path's copy for another engine: D/Hero_Qwen_X.json -> D/firered/Hero_FireRed_X.json for a generated Qwen
-// name; a hand-made name gets the engine as a last word, so the copy leads back to it: D/My_Test.json ->
+// name; a hand-made name following its folder gets the engine after the folder's words, its variant after it
+// (0b_Background/0b_Background_Basic.json -> 0b_Background/firered/0b_Background_FireRed_Basic.json); any other
+// hand-made name gets the engine as a last word, so the copy leads back to it: D/My_Test.json ->
 // D/firered/My_Test_FireRed.json.
 export function enginePath(path, engine, label) {
   const parts = path.split("/");
   const name = parts.pop();
   if (!name.endsWith(".json")) return null;
   const stem = name.slice(0, -5);
-  const copy = GENERATED.test(stem) ? stem.replace(/^([^_]+)_Qwen_/, `$1_${label}_`) : `${stem}_${label}`;
+  const end = folderEnd(stem, parts.at(-1));
+  const copy = GENERATED.test(stem) ? stem.replace(/^([^_]+)_Qwen_/, `$1_${label}_`)
+    : end >= 0 ? `${stem.slice(0, end)}_${label}${stem.slice(end)}` : `${stem}_${label}`;
   return [...parts, engine, `${copy}.json`].join("/");
 }
 
 // The workflow an engine path is composed from: D/firered/Hero_FireRed_X.json -> D/Hero_Qwen_X.json,
-// D/firered/My_Test_FireRed.json -> D/My_Test.json.
+// D/firered/My_Test_FireRed.json -> D/My_Test.json, 0b_Background/firered/0b_Background_FireRed_Basic.json ->
+// 0b_Background/0b_Background_Basic.json.
 export function qwenPath(path, engine, label) {
   const parts = path.split("/");
   const stem = parts.pop().replace(/\.json$/, "");
   if (parts.at(-1)?.toLowerCase() !== engine) return null;
   parts.pop();
+  const end = folderEnd(stem, parts.at(-1));
+  const after = end >= 0 ? stem.slice(end) : "";
+  if (end > 0 && after.toLowerCase().startsWith(`_${label.toLowerCase()}`)
+      && [undefined, "_"].includes(after[label.length + 1])) {
+    return [...parts, `${stem.slice(0, end)}${after.slice(label.length + 1)}.json`].join("/");
+  }
   if (stem.endsWith(`_${label}`) && stem.length > label.length + 1) {
     return [...parts, `${stem.slice(0, -label.length - 1)}.json`].join("/");
   }
@@ -234,21 +258,37 @@ export function nameTemplate(prefix, hero) {
 
 // A hand-made template given the engine as the standard layout places it: {engine}/{variant} folders before the file
 // and {Engine} after the file's first word, a literal folder or word of the source's engine (`from`, Qwen by default)
-// standing in for them (an empty variant drops its folder). A template already naming the engine is kept.
-export function withEngine(template, from = "qwen") {
-  if (/\{(engine|Engine)\}/.test(template)) return template;
-  const folders = template.split("/");
+// standing in for them (an empty variant drops its folder). A template already naming the engine is kept. With the
+// workflow's own folder (`stage`) among the template's folders, the engine folder goes right after it and the literal
+// render folders below it become {variant}: [template, the variant they held ("" for none)].
+export function placeEngine(template, from = "qwen", stage = "") {
+  if (/\{(engine|Engine)\}/.test(template)) return [template, ""];
+  let folders = template.split("/");
   const words = folders.pop().split("_");
   const qwenDir = folders.findIndex((part) => part.toLowerCase() === from);
   const variantDir = folders.indexOf("{variant}");
+  const stageDir = stage ? folders.findLastIndex((part) => part.toLowerCase() === stage.toLowerCase()) : -1;
+  const below = stageDir >= 0 ? folders.slice(stageDir + 1) : [];
+  let variant = "";
   if (qwenDir >= 0) folders[qwenDir] = "{engine}";
   else if (variantDir >= 0) folders.splice(variantDir, 0, "{engine}");
-  else folders.push("{engine}");
+  else if (below.length && below.every((part) => !part.includes("{"))) {
+    variant = below.join("/");
+    folders = [...folders.slice(0, stageDir + 1), "{engine}"];
+  } else folders.push("{engine}");
   if (!template.includes("{variant}")) folders.splice(folders.indexOf("{engine}") + 1, 0, "{variant}");
   const qwenWord = words.findIndex((word) => word.toLowerCase() === from);
   if (qwenWord >= 0) words[qwenWord] = "{Engine}";
   else words.splice(Math.min(1, words.length), 0, "{Engine}");
-  return [...folders, words.join("_")].join("/");
+  return [[...folders, words.join("_")].join("/"), variant];
+}
+
+export const withEngine = (template, from = "qwen") => placeEngine(template, from)[0];
+
+// The workflow's own folder in a workflow path, past an engine folder (engines: the published registry).
+function ownFolder(path, engines) {
+  const folders = (path ?? "").split("/").slice(0, -1);
+  return folders.filter((part) => part.toLowerCase() !== "qwen" && !(engines && part.toLowerCase() in engines)).at(-1) ?? "";
 }
 
 // A hand-made literal output prefix for another engine, placed as withEngine places it (no variant folder).
@@ -272,25 +312,34 @@ function setPrefixValues(node, values) {
 }
 
 // A workflow queued as it is whose prefix node names no engine (a hand-made one): the engine its model runs (engines:
-// the published registry, choices.engines) is filled in, and a custom template given the engine's place, so its output
-// sits in its engine's folder like every other. Changes wf.
-export function withOwnEngine(wf, engines) {
+// the published registry, choices.engines) is filled in, and a custom template given the engine's place (after the
+// workflow's own folder, path its workflow path, when the template names it), so its output sits in its engine's
+// folder like every other. Changes wf.
+export function withOwnEngine(wf, engines, path = "") {
   const node = top(wf, [PREFIX])[0];
   const values = node && prefixValues(node);
   const engine = values && !String(values[8]).trim() ? graphEngine(wf, engines) : null;
   if (!engine) return wf;
-  if (values[0] === "Custom") values[1] = withEngine(values[1], engine);
+  if (values[0] === "Custom") placeTemplate(values, engine, ownFolder(path, engines));
   values[8] = engines[engine].label;
   setPrefixValues(node, values);
   return wf;
+}
+
+// A custom template's engine placed (placeEngine), the render folders it turns into {variant} kept in the variant field
+// (one already holding a variant keeps the old placement, so no folder is lost).
+function placeTemplate(values, from, stage) {
+  const [template, variant] = placeEngine(values[1], from, String(values[9]).trim() ? "" : stage);
+  values[1] = template;
+  if (variant) values[9] = variant;
 }
 
 // v2_workflows.convert/sync_fields: group, stage, label, engine and variant from a generated prefix (the engine folder
 // enginePrefix adds splits the stage folders from the render variant), or, where the prefix has another shape, the
 // {name} template rebuilt from it; the rest kept from the source. A source saved before the engine field (or before the
 // group, stage and label fields) is upgraded as v2_workflows.upgrade_prefix does. fromEngine: the source's own engine,
-// whose literal folder or word a hand-made template has where the engine goes.
-function setPrefixFields(wf, source, sourcePrefix, prefix, hero, label, fromEngine) {
+// whose literal folder or word a hand-made template has where the engine goes; stage: the workflow's own folder.
+function setPrefixFields(wf, source, sourcePrefix, prefix, hero, label, fromEngine, stage = "") {
   const node = top(wf, [PREFIX])[0];
   const from = top(source, [PREFIX])[0];
   if (!node || !from) throw new Error("the workflow and the engine template are not both V2");
@@ -314,7 +363,7 @@ function setPrefixFields(wf, source, sourcePrefix, prefix, hero, label, fromEngi
     values[1] = nameTemplate(prefix, hero);
   } else {
     // Edited by hand: its own naming is kept; only the engine (and variant) are added, so the output names its engine.
-    if (values[0] === "Custom") values[1] = withEngine(values[1], fromEngine);
+    if (values[0] === "Custom") placeTemplate(values, fromEngine, stage);
     values[8] = label;
   }
   setPrefixValues(node, values);
@@ -357,7 +406,9 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   if (!target) throw new Error("the engine template has no image loader");
   target.widgets_values[0] = loader.widgets_values[0];
   setNamed(target, "image", loader.widgets_values[0]);
-  if (isV2(wf)) setPrefixFields(wf, source, saver.widgets_values[0], prefix, hero, info.label, fromEngine);
+  if (isV2(wf)) {
+    setPrefixFields(wf, source, saver.widgets_values[0], prefix, hero, info.label, fromEngine, ownFolder(sourcePath, engines));
+  }
   return wf;
 }
 
@@ -438,8 +489,9 @@ export function upgradeWorkflow(source, template, sourcePath, engine, info, mega
     const prefix = saverOf(source)?.widgets_values?.[0];
     if (typeof prefix !== "string" || !prefix) throw new Error("it has no save node with a filename prefix");
     const own = graphEngine(source, engines) ?? "qwen";
-    const values = ["Custom", withEngine(nameTemplate(prefix, guessHero(sourcePath, prefix)), own), "Unknown", "", "", "", "",
-      "", "", ""];
+    const [template, variant] = placeEngine(nameTemplate(prefix, guessHero(sourcePath, prefix)), own,
+      ownFolder(sourcePath, engines));
+    const values = ["Custom", template, "Unknown", "", "", "", "", "", "", variant];
     from = { ...source, nodes: [...source.nodes, { type: PREFIX, widgets_values: values }] };
   }
   return composeWorkflow(from, template, sourcePath, engine, info, megapixels, engines);

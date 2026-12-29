@@ -166,7 +166,7 @@ function render(root) {
     const byKey = new Map(p.jobs.map((j, i) => [p.keys[i], j]));
     const build = async (key) => {
       const job = byKey.get(key);
-      if (job.how === "open") return withOwnEngine(structuredClone(graph), choices?.engines);
+      if (job.how === "open") return withOwnEngine(structuredClone(graph), choices?.engines, openPath);
       if (job.how === "from-open") return await composeFrom(structuredClone(graph), openPath, job.engine, choices);
       if (job.how === "template-open") {
         return await composeWith(structuredClone(graph), openPath, job.engine, job.info, choices?.megapixels, choices?.engines);

@@ -646,6 +646,18 @@ Nothing here changes the supported set until the user adopts a candidate.
       `_archive`. Deploy publishes the Qwen stage templates
       (`qwenTemplates`) in the engine choices. Next: install, restart
       Sovereign Test, preview and apply on `_originals/9_Heroes`.
+    - Decided (December 30, user): a hand-made name without an engine
+      word that follows its folder (`0b_Background/0b_Background_Basic`,
+      `Edit_0b_Background_Bare`, `Alpha_1_Prime`; all 319 `_custom`,
+      `_originals` and `_dynamic` names checked do) is read as the stage
+      plus a variant: an engine copy is named
+      `0b_Background_FireRed_Basic.json`, and the output's engine folder
+      goes right after the folder's own name with the render folder
+      below it as `{variant}` (`.../0b_Background/{engine}/{variant}/`,
+      variant `Basic`). The standard (Qwen) workflow keeps its name
+      without an engine word, so a later change of standard engine
+      renames nothing, while its output still names the engine. Applied
+      to upgrades, composed copies and workflows queued as they are.
 - [ ] **P2 ai+you** NT11 Batch-queue GUI for a running workspace
   (December 27, user idea). Read the install's workflow tree and its
   input folders, then queue a chosen set: input images (for example
@@ -1597,4 +1609,10 @@ I'll have to wait on the restart for a bit, so we can jump past that and work on
 
 ```text
 Basically - following the same type of directory structure as the generated ones used to and handling exception cases like a FireRed one existing in same directory as Qwen ones - like in 9_Heros --- which are some of my very "first" workflows many, many months ago.  All hand written from scratch.
+```
+
+NT10 variant from the folder name (December 30):
+
+```text
+With the upgrades of the workflows - like in _custom ... when inserting the engine into the spot - can't we assess what is the {variant in the filename} if it's somewhat following our directory naming standard - like the ones in 0b_Background the directory matches up to part of the name, so it would go with 0b_Background_{engine}_{variant}.json as the name?  That works in that case and likely in most of my other ones as well.  We should check ... in some cases in originals I have Edit_ in the name as well - but the 0b_Background still matches.  Those are closer to the naming.  I also added _dynamic which are also a variation of Qwen with the prefix in place, but not up to date.  In these cases you can see that the standard Qwen no longer carried the engine name in the workflow as I was experimenting with that concept because if I change over to Qwen21 as the standard it would then rename every standard workflow.  So what you're seeing here is a preview of how I think the generator should be working and now that we know how to get the engine out of the workflow itself we can still included that into the output so we know which engine generated the output - which is important.  Anyway, making sure we can attempt to parse out custom ones without an engine in the name and put it into the same type of spot as we do with others.  All good stuff.
 ```
