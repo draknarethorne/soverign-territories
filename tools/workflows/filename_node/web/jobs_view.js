@@ -3,7 +3,7 @@
 // output folders of finished jobs. Same shape as filename_node/jobs.py summarize(), with light: true and no estimate.
 
 export const ORIGINAL = "qwen";
-export const ENGINE_FOLDERS = ["firered", "qwen21", "ideogram", "sensenova"];
+export const ENGINE_FOLDERS = ["firered", "qwen21", "ideogram", "sensenova", "qwen", "minimax"];
 const SAMPLES = 50;
 const BATCH_GAP_MS = 120_000;
 

@@ -268,8 +268,26 @@ class JobsTests(unittest.TestCase):
         self.assertEqual((original["engine"], original["stage"], original["variant"]), ("qwen", "0_Edit/background", "Basic"))
         self.assertEqual(jobs.describe({})["engine"], jobs.UNKNOWN)
 
+    def test_a_prefix_with_an_engine_field_names_its_engine_and_variant(self):
+        nodes = prompt("Models/x/a.png")
+        nodes["2"] = {"class_type": "STPOCFilenamePrefix", "inputs": {"stage": "4_Wardrobe/armor/themes",
+                                                                     "label": "Wardrobe_Alchemist", "engine": "Qwen21",
+                                                                     "variant": "Alchemist"}}
+        self.assertEqual(jobs.describe(nodes), {"person": "Models/x", "stage": "4_Wardrobe/armor/themes",
+                                                "engine": "qwen21", "variant": "Alchemist",
+                                                "label": "Wardrobe_Alchemist"})
+
+    def test_the_running_workflow_is_the_graph_the_browser_queued(self):
+        graph = {"nodes": [], "links": []}
+        running = [[1, "a", {}, {"extra_pnginfo": {"workflow": graph}}, []], [2, "b", {}, {}, []]]
+        self.assertEqual(jobs.running_workflow(running), {"id": "a", "workflow": graph})
+        self.assertEqual(jobs.running_workflow(running, "a")["workflow"], graph)
+        self.assertIsNone(jobs.running_workflow(running, "b"))  # queued from the API, with no editor graph
+        self.assertIsNone(jobs.running_workflow(running, "c"))
+
     def test_engine_folders_match_the_generator(self):
-        self.assertEqual(set(jobs.ENGINE_FOLDERS), set(bq.ENGINE_FOLDERS))
+        # Every engine, Qwen and MiniMax included, has an output folder of its own through the {engine} field.
+        self.assertEqual(set(jobs.ENGINE_FOLDERS), set(bq.cw.source_naming.ENGINES))
 
     def test_estimates_use_each_jobs_own_stage_and_engine_timing(self):
         day = 1_000_000_000

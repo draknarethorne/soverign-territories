@@ -62,8 +62,10 @@ while that installation is stopped. Existing outputs are not removed.
   ignores it. Don't press Run while it is queuing; it stops at the first
   job ComfyUI refuses.
 - **ST POC Filename Prefix** parses the filename and supplies a `STRING` to
-  standard `SaveImage.filename_prefix`. It also exposes the parsed person
-  name, ID, status, character and category. The connected string controls
+  standard `SaveImage.filename_prefix`. Its outputs are, in order, the
+  prefix, a `summary` of every token's value, then one output per token
+  (`group`, `category`, `character`, `stage`, `engine`, `variant`, `name`,
+  `label`, `id`, `source_stem`) and `status`. The connected string controls
   saving, not the saver text widget.
 - Standard **SaveImage** retains its own counter and PNG metadata handling.
 
@@ -75,15 +77,22 @@ Prefix tokens:
 | `{source_stem}` | The input basename without its extension, sanitized |
 | `{category}` | The first `Sisters`, `Angels`, `Models`, `Prospects`, `Potentials`, `Artists` or `Various` folder in the path (`Unsorted`, with a warning, when absent) |
 | `{character}` | The `character` field if filled; else the folder after the category (`Angels/Angelica/...` gives `Angelica`; a Model's person folder such as `petra_cole`); else the leading name of a generated output; else the person name |
-| `{group}`, `{stage}`, `{label}` | The node's text fields, for example `sovereign-females`, `0_Edit/background` and `Qwen_Edit_Background`. A template that uses an empty one fails. |
+| `{group}`, `{stage}`, `{label}` | The node's text fields, for example `sovereign-females`, `0_Edit/background` and `Edit_Background`. A template that uses an empty one fails. |
+| `{engine}`, `{Engine}` | The `engine` field (`Qwen21`): `{Engine}` as written, `{engine}` lowercased (`qwen21`), so every engine, Qwen included, gets an output folder of its own and a new engine needs no code change. A template that uses it needs the field (or a legacy label starting with the engine word). Without an engine token in the template, the engine goes in front of the label. |
+| `{variant}` | The `variant` field: a render subsection such as a scene's `Beach`. An empty variant drops `/{variant}`, `{variant}/` or `_{variant}`; a template without `{variant}` appends it to `{stage}`. |
 
 | Layout | Prefix template |
 | --- | --- |
-| Custom (default) | The editable `custom_template` field; it starts as the "Category and character folders" pattern. Editing it never changes a named preset |
-| Character folder, person file | `{group}/{character}/{stage}/{name}_{label}_{id}` |
-| Character folder and file | `{group}/{character}/{stage}/{character}_{label}_{name}_{id}` |
-| Category and character folders | `{group}/{category}/{character}/{stage}/{name}_{label}_{id}` |
-| Person folder | `{group}/{character}/{name}/{stage}/{label}_{id}` |
+| Custom (default) | The editable `custom_template` field; it starts as `{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}`. Editing it never changes a named preset |
+| Character folder, person file | `{group}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}` |
+| Character folder and file | `{group}/{character}/{stage}/{engine}/{character}_{Engine}_{label}_{name}_{id}` |
+| Category and character folders | `{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}` |
+| Person folder | `{group}/{character}/{name}/{stage}/{engine}/{Engine}_{label}_{id}` |
+| Variant below engine | `{group}/{category}/{character}/{stage}/{engine}/{variant}/{name}_{Engine}_{label}_{id}` |
+| Engine before stage | `{group}/{category}/{character}/{engine}/{stage}/{name}_{Engine}_{label}_{id}` |
+| Engine first | `{group}/{engine}/{category}/{character}/{stage}/{name}_{Engine}_{label}_{id}` |
+
+The exact preset patterns live in `LAYOUTS` in [naming.py](../../tools/workflows/filename_node/naming.py).
 
 Picking a preset copies its pattern into the `custom_template` box, so you
 can see exactly what it uses (a small front-end script in [web](../../tools/workflows/filename_node/web)).
@@ -94,16 +103,18 @@ with a preset shows that preset's pattern when it opens. The node still
 uses the preset's pattern for a preset layout, so the box is only a view
 until it is edited.
 
-The V2 template and converted workflows also wire `filename_prefix` into
-the core **Preview as Text** node (titled "Resolved filename prefix"). After
-a run it shows the actual prefix, with the character, person and ID filled
-in. In an older converted workflow, add **Preview as Text** and connect
-`filename_prefix` to it by hand.
+The V2 template and converted workflows also wire the `summary` output into
+the core **Preview as Text** node (titled "Resolved filename values"). After
+a run it lists every token's value (`(blank)` when empty), then the actual
+prefix. In an older converted workflow, add **Preview as Text** and connect
+`summary` to it by hand; deploy upgrades generated workflows saved before the
+engine field (8 widget values) to the 10-value node and rewires the preview.
 
 No date placeholder
 expansion is provided by this node. New widgets and outputs were appended
 after the earlier ones, so workflows saved with the four-field node keep
-their values and links.
+their values and links; the engine field reorders the outputs, so links are
+remapped by output name when deploy upgrades a node.
 
 Example: `Angels/Angelica/angelica_vale_image_7513772789697085962_944x1104.png`
 with group `sovereign-females`, stage `0_Edit/background` and label
@@ -227,8 +238,11 @@ python -B tools\workflows\v2_workflows.py inplace ROOT --backup-dir DIR [--match
   already-converted graphs are skipped (`--verbose` lists the reasons), so
   reruns are safe. A video names itself from the still it loads. The `_V2`
   stage templates come from `v2_workflows.py templates` instead.
-- A prefix shaped `<group>/<hero folder>/<stage...>/<Hero>_<label>` gets the
-  Custom default template, with `group`, `stage` and `label` split from it.
+- A prefix shaped `<group>/<hero folder>/<stage...>[/<engine>][/<variant>]/<Hero>_<Engine>_<label>`
+  gets the Custom default template, with `group`, `stage`, `label`, `engine`
+  and `variant` split from it (the engine word must be one of
+  `source_naming.ENGINES`; the source folder depth separates Qwen's and
+  MiniMax's variant from the stage).
   `character` is the hero for named heroes (`Sarazin`) and blank for the
   generic `female`/`male` sets, so the input folder decides. The hero is
   `--hero`, or else the workflow filename's first part. Other prefixes keep
@@ -236,7 +250,7 @@ python -B tools\workflows\v2_workflows.py inplace ROOT --backup-dir DIR [--match
   added in front), plus `_{id}`. A `%date%`-style prefix gets a warning,
   because linked prefixes are not expanded by the frontend.
 - A **Preview as Text** node is added below the prefix node, linked to
-  `filename_prefix`.
+  `summary`.
 - Loader, SaveImage, prefix and preview nodes take the positions and sizes arranged in
   [ST2_Qwen_Edit_V2.json](../../workflows/_templates/ST2_Qwen_Edit_V2.json)
   when their node IDs match the template.

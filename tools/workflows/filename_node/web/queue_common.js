@@ -75,6 +75,14 @@ export function showChosenImages(select, line) {
 export const busy = { running: false, cancel: false, listeners: new Set() };
 const changed = () => busy.listeners.forEach((f) => f());
 
+// The number on a sidebar tab's icon ("" hides it). ComfyUI's sidebar tab list is reactive, so the icon updates as
+// soon as the value changes.
+export function setBadge(id, value) {
+  const tab = app.extensionManager.getSidebarTabs?.().find((t) => t.id === id);
+  if (tab) tab.iconBadge = value > 0 ? Number(value).toLocaleString() : "";
+}
+const SIDEBAR_IDS = { "ST Queue": "sovereign-single-queue", "ST Batch": "sovereign-batch-queue" };
+
 // Loads each job's graph (build(key) -> graph, or throws a message) into the reused workflow tab `tabName`, sets its
 // image and queues; returns runBatch's result. keys name the jobs in progress and skip messages.
 export async function queueInTab(tabName, keys, images, runs, build, progress) {
@@ -85,6 +93,8 @@ export async function queueInTab(tabName, keys, images, runs, build, progress) {
   const workflowStore = app.extensionManager.workflow;
   let tab = workflowStore.openWorkflows.find((w) => w.filename === tabName);
   let loader;
+  const badge = SIDEBAR_IDS[tabName];
+  if (badge) setBadge(badge, keys.length * images.length * runs);
   try {
     return await runBatch(keys, images, runs, {
       tab: tabName,
@@ -103,10 +113,65 @@ export async function queueInTab(tabName, keys, images, runs, build, progress) {
       },
       isActive: () => workflowStore.activeWorkflow === tab && app.rootGraph.getNodeById(loader.id) === loader,
       cancelled: () => busy.cancel,
-      progress,
+      progress: (done, total, key) => {
+        if (badge) setBadge(badge, total - done);
+        progress(done, total, key);
+      },
     });
   } finally {
+    if (badge) setBadge(badge, 0);
     busy.running = false;
     changed();
   }
+}
+
+// Follow running job: each job that starts is loaded into the "ST Live" tab, so its prefix values, images and
+// compares show as it runs. It only takes over the canvas while one of the ST tabs (ST Live, ST Queue, ST Batch) is
+// showing, never a workflow being edited, and never while jobs are being queued.
+export const LIVE = "ST Live";
+export const ST_TABS = new Set([LIVE, "ST Queue", "ST Batch"]);
+const FOLLOW_KEY = "Sovereign.followRunningJob";
+export const follow = {
+  get enabled() { return localStorage.getItem(FOLLOW_KEY) !== "off"; },
+  set enabled(on) { localStorage.setItem(FOLLOW_KEY, on ? "on" : "off"); },
+};
+let liveTab = null;
+let following = false;
+
+// Loads the running job (by prompt id, or whichever is running) into ST Live; returns a message when it cannot.
+export async function showRunningJob(promptId) {
+  if (busy.running) return "Jobs are being queued; ST Live waits until queueing finishes.";
+  let found;
+  try {
+    found = await json(`/sovereign/running_workflow${promptId ? `?id=${encodeURIComponent(promptId)}` : ""}`);
+  } catch (e) {
+    return String(e.message ?? e).includes("No running job") ? "No running job has a workflow to show."
+      : `Cannot show it: ${e.message ?? e}`;
+  }
+  const workflowStore = app.extensionManager.workflow;
+  if (liveTab && !workflowStore.openWorkflows.includes(liveTab)) liveTab = null;
+  await app.loadGraphData(found.workflow, true, true, liveTab ?? LIVE);
+  liveTab ??= workflowStore.activeWorkflow;
+  return null;
+}
+
+export function followRunningJobs() {
+  if (following) return;
+  following = true;
+  api.addEventListener("execution_start", ({ detail }) => {
+    const active = app.extensionManager.workflow?.activeWorkflow;
+    if (!follow.enabled || busy.running || !ST_TABS.has(active?.filename)) return;
+    showRunningJob(detail?.prompt_id).catch(() => {});
+  });
+}
+
+// The "Follow running job" checkbox and "Show running job" button both ST queue tabs carry.
+export function followControls(element, button, report) {
+  const box = element("input", { type: "checkbox", checked: follow.enabled });
+  box.onchange = () => { follow.enabled = box.checked; };
+  const show = button("Show running job");
+  show.onclick = async () => { report(await showRunningJob() ?? `Showing the running job in the "${LIVE}" tab.`); };
+  box.title = `Load each job into the "${LIVE}" tab as it starts, while an ST tab is showing.`;
+  return element("div", { style: "display:flex;gap:8px;align-items:center;margin-top:6px" },
+    [element("label", {}, [box, " Follow running job"]), show]);
 }

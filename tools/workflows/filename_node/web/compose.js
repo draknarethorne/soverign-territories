@@ -7,7 +7,11 @@
 const PREFIX = "STPOCFilenamePrefix";
 const LOADERS = ["LoadImage", "STPOCLoadImage"];
 const SAVERS = ["SaveImage", "SaveImageAdvanced", "SaveVideo"];  // first found names the output, as save_node
-const PREFIX_WIDGETS = ["layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character"];
+const PREFIX_WIDGETS = ["layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character",
+  "engine", "variant"];
+// v2_workflows.DEFAULT_TEMPLATE and the default before the engine field.
+const DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}";
+const OLD_DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}";
 const SAMPLERS = ["KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced"];
 const isDict = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
@@ -189,22 +193,33 @@ export function nameTemplate(prefix, hero) {
   return [...replaced, `${filename}_{id}`].join("/");
 }
 
-// v2_workflows.convert/sync_fields: group, stage and label from a generated prefix, or, where the prefix has another
-// shape, the {name} template rebuilt from it; the rest kept from the source.
+// v2_workflows.convert/sync_fields: group, stage, label, engine and variant from a generated prefix (the engine folder
+// enginePrefix adds splits the stage folders from the render variant), or, where the prefix has another shape, the
+// {name} template rebuilt from it; the rest kept from the source. A source saved before the engine field is upgraded
+// as v2_workflows.upgrade_prefix does.
 function setPrefixFields(wf, source, sourcePrefix, prefix, hero) {
   const node = top(wf, [PREFIX])[0];
   const from = top(source, [PREFIX])[0];
   if (!node || !from) throw new Error("the workflow and the engine template are not both V2");
   const values = [...from.widgets_values];
+  if (values.length === PREFIX_WIDGETS.length - 2) {
+    values.push("", "");
+    if (values[1] === OLD_DEFAULT_TEMPLATE) values[1] = DEFAULT_TEMPLATE;
+  }
   if (values.length !== PREFIX_WIDGETS.length) throw new Error("its filename prefix node has unexpected fields");
   const folders = prefix.split("/");
   const [head, ...rest] = folders.pop().split("_");
   if (folders.length >= 3 && folders[1].toLowerCase() === hero.toLowerCase() && head.toLowerCase() === hero.toLowerCase()
       && rest.length) {
+    const dirs = folders.slice(2);
+    const engine = rest.length > 1 ? rest[0] : "";
+    const at = engine ? dirs.findIndex((part) => part.toLowerCase() === engine.toLowerCase()) : -1;
     values[4] = folders[0];
-    values[5] = folders.slice(2).join("/");
-    values[6] = rest.join("_");
-  } else if (values[0] === "Custom" && !values[4] && !values[5] && !values[6]
+    values[5] = (at < 0 ? dirs : dirs.slice(0, at)).join("/");
+    values[6] = (engine ? rest.slice(1) : rest).join("_");
+    values[8] = engine;
+    values[9] = at < 0 ? "" : dirs.slice(at + 1).join("/");
+  } else if (values[0] === "Custom" && values.slice(4, 7).every((v) => !v) && values.slice(8).every((v) => !v)
       && values[1] === nameTemplate(sourcePrefix, hero)) {
     values[1] = nameTemplate(prefix, hero);
   } else {

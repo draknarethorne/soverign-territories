@@ -55,8 +55,15 @@ assert.throws(() => composeWorkflow(source, graph("x", ["t", "Unknown", "", "", 
 const ok = graph("g/female/0_Edit/background/Female_Qwen_Edit_Background", ["t", "Unknown", "", "g", "0_Edit/background",
   "Qwen_Edit_Background", ""]);
 const composed = composeWorkflow(ok, graph("x", ["t", "Unknown", "", "", "", "", ""]), qwen, "firered", info, 1);
-assert.deepEqual(composed.nodes[3].widgets_values, ["Custom", "t", "Unknown", "", "g", "0_Edit/background/firered",
-  "FireRed_Edit_Background", ""]);
+// A source saved before the engine field gains it; the engine leaves the stage and the label.
+assert.deepEqual(composed.nodes[3].widgets_values, ["Custom", "t", "Unknown", "", "g", "0_Edit/background",
+  "Edit_Background", "", "FireRed", ""]);
 assert.equal(composed.nodes[1].widgets_values[0], "g/female/0_Edit/background/firered/Female_FireRed_Edit_Background");
 assert.equal(composed.nodes[2].widgets_values[0], "a.png");
+// A render subsection after the engine folder is the variant.
+const pool = graph("g/female/5_Scenes/glamour/Pool/Female_Qwen_Scene_Pool", ["t", "Unknown", "", "g", "5_Scenes/glamour",
+  "Scene_Pool", "", "Qwen", "Pool"]);
+const scene = composeWorkflow(pool, graph("x", ["t", "Unknown", "", "", "", "", "", "", ""]),
+  "5_Scenes/glamour/Female_Qwen_Scene_Pool.json", "firered", info, 1);
+assert.deepEqual(scene.nodes[3].widgets_values.slice(4), ["g", "5_Scenes/glamour", "Scene_Pool", "", "FireRed", "Pool"]);
 console.log("compose tests passed");

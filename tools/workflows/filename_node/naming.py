@@ -6,17 +6,24 @@ import re
 from string import Formatter
 
 
-# The Custom text starts as the preferred preset; editing it never changes the named presets below.
-DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"
+# The Custom text starts as the preferred preset; editing it never changes the named presets below. Every preset names
+# the engine, so each engine's renders (Qwen's included) sit in a folder of their own.
+DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}"
 CUSTOM = "Custom"
 LAYOUTS = {
-    "Character folder, person file": "{group}/{character}/{stage}/{name}_{label}_{id}",
-    "Character folder and file": "{group}/{character}/{stage}/{character}_{label}_{name}_{id}",
+    "Character folder, person file": "{group}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}",
+    "Character folder and file": "{group}/{character}/{stage}/{engine}/{character}_{Engine}_{label}_{name}_{id}",
     "Category and character folders": DEFAULT_TEMPLATE,
-    "Person folder": "{group}/{character}/{name}/{stage}/{label}_{id}",
+    "Person folder": "{group}/{character}/{name}/{stage}/{engine}/{Engine}_{label}_{id}",
+    "Variant below engine": "{group}/{category}/{character}/{stage}/{engine}/{variant}/{name}_{Engine}_{label}_{id}",
+    "Engine before stage": "{group}/{category}/{character}/{engine}/{stage}/{name}_{Engine}_{label}_{id}",
+    "Engine first": "{group}/{engine}/{category}/{character}/{stage}/{name}_{Engine}_{label}_{id}",
 }
 LAYOUT_CHOICES = [CUSTOM, *LAYOUTS]
-FIELDS = ("name", "id", "source_stem", "character", "category", "group", "stage", "label")
+# The tags in the default template's order; {engine} is the folder form (qwen21) and {Engine} the name form (Qwen21).
+FIELDS = ("group", "category", "character", "stage", "engine", "Engine", "variant", "name", "label", "id", "source_stem")
+# A template without {variant} keeps the variant as the last stage folder; an empty variant drops its separator.
+EMPTY_VARIANT = re.compile(r"/\{variant\}(?=/)|\{variant\}/|_\{variant\}|\{variant\}_")
 # Input layout: <Category>/<Character or person folder>/<person>_image_<id>_944x1104.png (Models use the person as the folder).
 CATEGORIES = ("Sisters", "Angels", "Models", "Prospects", "Potentials", "Artists", "Various")
 LOADERS = ("LoadImage", "STPOCLoadImage")
@@ -155,6 +162,53 @@ def parse_identity(filename: str, fallback_name: str = "Unknown", fallback_id: s
     return Identity(name, image_id, source_stem, tuple(warnings), character or name, category)
 
 
+def split_engine(stage: str, label: str, engine: str = "", variant: str = "") -> tuple[str, str, str, str]:
+    """(stage, Engine, variant, label) with the engine kept out of the stage folders and the label.
+
+    An older workflow has no engine field: its label starts with the engine (Qwen21_Edit_Background) and, for engines
+    other than Qwen, its stage has the engine folder with the render variant after it (themes/qwen21/Alchemist)."""
+    parts = [p for p in stage.replace("\\", "/").split("/") if p]
+    engine, label, variant = engine.strip(), label.strip(), variant.strip().replace("\\", "/").strip("/")
+    if not engine:
+        head, _, rest = label.partition("_")
+        if head and rest:
+            engine, label = head, rest
+    elif label.casefold().startswith(engine.casefold() + "_"):
+        label = label[len(engine) + 1:]
+    at = next((i for i, p in enumerate(parts) if engine and p.casefold() == engine.casefold()), None)
+    if at is not None:
+        variant = variant or "/".join(parts[at + 1:])
+        parts = parts[:at]
+    return "/".join(parts), engine, variant, label
+
+
+def workflow_values(template: str, group: str, stage: str, label: str, engine: str = "", variant: str = "") -> dict:
+    """The workflow's tags for a template: stage, engine, variant and label arranged so the engine and variant
+    appear once, wherever the template puts them. A template without an engine tag gets no engine folder; one
+    without {variant} keeps the variant as the last stage folder."""
+    used = {field for _, field, _, _ in Formatter().parse(template) if field}
+    stage = stage.strip().replace("\\", "/").strip("/")
+    if used & {"engine", "Engine"}:
+        stage, engine, variant, label = split_engine(stage, label, engine, variant)
+    elif engine.strip():
+        engine, label = engine.strip(), label.strip()
+        if not label.casefold().startswith(engine.casefold() + "_"):
+            label = f"{engine}_{label}" if label else engine
+    else:
+        label = label.strip()
+    variant = variant.strip().replace("\\", "/").strip("/")
+    if variant and "variant" not in used:
+        stage = f"{stage}/{variant}" if stage else variant
+    return {"group": group.strip().strip("/\\"), "stage": stage, "engine": engine.strip().lower(),
+            "Engine": engine.strip(), "variant": variant, "label": label}
+
+
+def summary(values: dict, prefix: str) -> str:
+    """The resolved tags, one per line in the default template's order, then the prefix: what the node shows after a run."""
+    lines = [f"{field}: {values.get(field) or '(blank)'}" for field in FIELDS]
+    return "\n".join([*lines, f"prefix: {prefix}"])
+
+
 def build_prefix(
     filename: str,
     layout: str = CUSTOM,
@@ -165,10 +219,32 @@ def build_prefix(
     stage: str = "",
     label: str = "",
     character: str = "",
+    engine: str = "",
+    variant: str = "",
     find_category=None,
 ) -> tuple[str, Identity]:
-    """The SaveImage prefix: the template filled from the input (name, id, source_stem, character, category)
-    and from the workflow's own fields (group, stage and label, filled in per workflow and editable).
+    """The SaveImage prefix (see resolve_prefix)."""
+    prefix, identity, _ = resolve_prefix(filename, layout, custom_template, fallback_name, fallback_id, group, stage, label,
+                                         character, engine, variant, find_category=find_category)
+    return prefix, identity
+
+
+def resolve_prefix(
+    filename: str,
+    layout: str = CUSTOM,
+    custom_template: str = DEFAULT_TEMPLATE,
+    fallback_name: str = "Unknown",
+    fallback_id: str = "",
+    group: str = "",
+    stage: str = "",
+    label: str = "",
+    character: str = "",
+    engine: str = "",
+    variant: str = "",
+    find_category=None,
+) -> tuple[str, Identity, dict]:
+    """(prefix, identity, tag values): the template filled from the input (name, id, source_stem, character, category)
+    and from the workflow's own fields (group, stage, engine, variant and label, filled in per workflow and editable).
 
     find_category(character, name) supplies the category for an image outside any category folder (a root photo)."""
     if layout == CUSTOM:
@@ -181,18 +257,19 @@ def build_prefix(
     identity = parse_identity(filename, fallback_name, fallback_id, character)
     if not identity.category and find_category:
         identity = replace(identity, category=find_category(identity.character, identity.name) or "")
+    for _, field, format_spec, conversion in Formatter().parse(template):
+        if field is not None and (field not in FIELDS or format_spec or conversion):
+            raise ValueError("Use only " + ", ".join("{%s}" % f for f in FIELDS) + ", without formatting or conversions.")
     values = {
         "name": identity.name, "id": identity.image_id, "source_stem": identity.source_stem,
         "character": identity.character, "category": identity.category or "Unsorted",
-        "group": group.strip().strip("/\\"), "stage": stage.strip().replace("\\", "/").strip("/"), "label": label.strip(),
+        **workflow_values(template, group, stage, label, engine, variant),
     }
-    used = set()
-    for _, field, format_spec, conversion in Formatter().parse(template):
-        if field is not None and (field not in values or format_spec or conversion):
-            raise ValueError("Use only " + ", ".join("{%s}" % f for f in FIELDS) + ", without formatting or conversions.")
-        if field:
-            used.add(field)
-    empty = [f for f in ("group", "stage", "label") if f in used and not values[f]]
+    if not values["variant"]:
+        template = EMPTY_VARIANT.sub("", template)
+    used = {field for _, field, _, _ in Formatter().parse(template) if field}
+    empty = [f for f in ("group", "stage", "engine", "label") if (f in used or (f == "engine" and "Engine" in used))
+             and not values[f]]
     if empty:
         raise ValueError("Fill in the node's " + ", ".join(empty) + " field(s); the template uses them.")
     if "category" in used and not identity.category:
@@ -205,4 +282,4 @@ def build_prefix(
         for part in parts
     ):
         raise ValueError("The prefix must be a safe relative path with a filename, not an absolute or traversal path.")
-    return prefix, identity
+    return prefix, identity, values

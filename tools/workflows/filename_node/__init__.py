@@ -8,8 +8,8 @@ from nodes import LoadImage
 
 from .batch import EVENT, BatchBoard, batch_request
 from .folders import ALL, CAP, MAX_CAP, folder_images, person_category, queue_folders
-from .jobs import finished_job, queued_job, summarize
-from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, build_prefix, trace_source
+from .jobs import finished_job, queued_job, running_workflow, summarize
+from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, resolve_prefix, summary, trace_source
 
 
 LOGGER = logging.getLogger(__name__)
@@ -97,13 +97,16 @@ class STFolderQueue:
 
 class STPOCFilenamePrefix:
     CATEGORY = "Sovereign/Prototype"
-    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING", "STRING", "STRING")
-    RETURN_NAMES = ("filename_prefix", "person_name", "image_id", "status", "character", "category")
+    # The prefix, then a readable list of every tag's value, then each tag in the default template's order.
+    RETURN_NAMES = ("filename_prefix", "summary", "group", "category", "character", "stage", "engine", "variant",
+                    "name", "label", "id", "source_stem", "status")
+    RETURN_TYPES = ("STRING",) * len(RETURN_NAMES)
     FUNCTION = "make_prefix"
     DESCRIPTION = ("Build a safe SaveImage prefix. From the input: {name} {id} {source_stem}, {category} and {character} "
                    "(the <Category>/<Folder>/ the image sits in, or for a root photo the one category holding its person's "
                    "folder; the character field wins when filled). From this workflow: "
-                   "{group} {stage} {label}, filled in when the workflow is made and editable here.")
+                   "{group} {stage} {engine}/{Engine} {variant} {label}, filled in when the workflow is made and editable "
+                   "here. The summary output lists every tag's value after a run.")
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -126,17 +129,27 @@ class STPOCFilenamePrefix:
                 "stage": ("STRING", {"default": "", "tooltip": "{stage}: the stage folders, e.g. 0_Edit/background"}),
                 "label": ("STRING", {"default": "", "tooltip": "{label}: the workflow label, e.g. Qwen_Edit_Background"}),
                 "character": ("STRING", {"default": "", "tooltip": "{character}: leave blank to use the input's folder (Angels/Angelica -> Angelica)"}),
+                "engine": ("STRING", {"default": "", "tooltip": (
+                    "{Engine} as written (Qwen21) and {engine} in lower case (qwen21). Blank on an older workflow: "
+                    "taken from the label's first word.")}),
+                "variant": ("STRING", {"default": "", "tooltip": (
+                    "{variant}: the render variant, e.g. Alchemist. A template without {variant} keeps it as the "
+                    "last stage folder.")}),
             },
         }
 
     def make_prefix(self, filename: str, layout: str, custom_template: str, fallback_name: str, fallback_id: str,
-                    group: str = "", stage: str = "", label: str = "", character: str = ""):
-        prefix, identity = build_prefix(filename, layout, custom_template, fallback_name, fallback_id,
-                                        group, stage, label, character, find_category=input_category)
+                    group: str = "", stage: str = "", label: str = "", character: str = "", engine: str = "",
+                    variant: str = ""):
+        prefix, identity, values = resolve_prefix(filename, layout, custom_template, fallback_name, fallback_id,
+                                                  group, stage, label, character, engine, variant,
+                                                  find_category=input_category)
         for warning in identity.warnings:
             LOGGER.warning("Sovereign filename POC: %s", warning)
         status = "\n".join(identity.warnings) if identity.warnings else "Name and image ID recognized."
-        return prefix, identity.name, identity.image_id, status, identity.character, identity.category
+        return (prefix, summary(values, prefix), values["group"], values["category"], values["character"],
+                values["stage"], values["Engine"], values["variant"], values["name"], values["label"], values["id"],
+                values["source_stem"], status)
 
 
 NODE_CLASS_MAPPINGS = {
@@ -199,6 +212,14 @@ def register_routes():
     for method in ("GET", "POST"):
         PromptServer.instance.routes.route(method, "/sovereign/batch")(batch)
         PromptServer.instance.routes.route(method, "/sovereign/batch/{rest:.*}")(batch)
+
+    @PromptServer.instance.routes.get("/sovereign/running_workflow")
+    async def running(request):
+        running, _ = PromptServer.instance.prompt_queue.get_current_queue_volatile()
+        found = running_workflow(running, request.query.get("id"))
+        if found is None:
+            return web.json_response({"error": "No running job has a workflow to show."}, status=404)
+        return web.json_response(found)
 
     @PromptServer.instance.routes.get("/sovereign/jobs")
     async def jobs(request):

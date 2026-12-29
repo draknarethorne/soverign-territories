@@ -20,7 +20,7 @@ ROOT = PACKAGE.parents[2]
 sys.path.insert(0, str(PACKAGE))
 sys.path.insert(0, str(PACKAGE.parent))
 import v2_workflows as convert  # noqa: E402
-from naming import DEFAULT_TEMPLATE, LAYOUT_CHOICES, build_prefix, parse_identity, trace_source  # noqa: E402
+from naming import DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, build_prefix, parse_identity, trace_source  # noqa: E402
 
 PRIME = "POC/{name}/1_Alpha/1_Prime/{name}_{id}_Qwen_Image"
 
@@ -111,8 +111,8 @@ class FilenameNamingTests(unittest.TestCase):
 
     def test_preset_and_custom_template(self):
         filename = "Jane_image_123.png"
-        prefix, _ = build_prefix(filename, "Person folder", group="g", stage="s", label="l")
-        self.assertEqual(prefix, "g/Jane/Jane/s/l_123")
+        prefix, _ = build_prefix(filename, "Person folder", group="g", stage="s", label="l", engine="E")
+        self.assertEqual(prefix, "g/Jane/Jane/s/e/E_l_123")
         self.assertNotIn("Prime study", LAYOUT_CHOICES)
         with self.assertRaises(ValueError):
             build_prefix(filename, "By source image")
@@ -163,13 +163,19 @@ class FilenameNamingTests(unittest.TestCase):
         fields = dict(group="sovereign-females", stage="0_Edit\\background", label="Qwen_Edit_Background")
         expected = {
             "Character folder, person file":
-                "sovereign-females/Angelica/0_Edit/background/angelica_vale_Qwen_Edit_Background_7513772789697085962",
+                "sovereign-females/Angelica/0_Edit/background/qwen/angelica_vale_Qwen_Edit_Background_7513772789697085962",
             "Character folder and file":
-                "sovereign-females/Angelica/0_Edit/background/Angelica_Qwen_Edit_Background_angelica_vale_7513772789697085962",
+                "sovereign-females/Angelica/0_Edit/background/qwen/Angelica_Qwen_Edit_Background_angelica_vale_7513772789697085962",
             "Category and character folders":
-                "sovereign-females/Angels/Angelica/0_Edit/background/angelica_vale_Qwen_Edit_Background_7513772789697085962",
+                "sovereign-females/Angels/Angelica/0_Edit/background/qwen/angelica_vale_Qwen_Edit_Background_7513772789697085962",
             "Person folder":
-                "sovereign-females/Angelica/angelica_vale/0_Edit/background/Qwen_Edit_Background_7513772789697085962",
+                "sovereign-females/Angelica/angelica_vale/0_Edit/background/qwen/Qwen_Edit_Background_7513772789697085962",
+            "Variant below engine":
+                "sovereign-females/Angels/Angelica/0_Edit/background/qwen/angelica_vale_Qwen_Edit_Background_7513772789697085962",
+            "Engine before stage":
+                "sovereign-females/Angels/Angelica/qwen/0_Edit/background/angelica_vale_Qwen_Edit_Background_7513772789697085962",
+            "Engine first":
+                "sovereign-females/qwen/Angels/Angelica/0_Edit/background/angelica_vale_Qwen_Edit_Background_7513772789697085962",
         }
         self.assertEqual(LAYOUT_CHOICES[0], "Custom")
         self.assertTrue(set(expected) < set(LAYOUT_CHOICES))
@@ -179,7 +185,7 @@ class FilenameNamingTests(unittest.TestCase):
         self.assertEqual(build_prefix(source, "Custom", **fields)[0], expected["Category and character folders"])
         custom, _ = build_prefix(source, "Custom", "{group}/{character}/{stage}/{character}_{label}_{id}", **fields)
         self.assertEqual(custom, "sovereign-females/Angelica/0_Edit/background/Angelica_Qwen_Edit_Background_7513772789697085962")
-        with self.assertRaisesRegex(ValueError, "stage, label"):
+        with self.assertRaisesRegex(ValueError, "stage, engine, label"):
             build_prefix(source, "Character folder, person file", group="sovereign-females")
         loose, identity = build_prefix("molly_duval_image_7500527121164427158.png", "Category and character folders", **fields)
         self.assertTrue(loose.startswith("sovereign-females/Unsorted/molly_duval/"))
@@ -300,11 +306,42 @@ class NodeIntegrationTests(unittest.TestCase):
     def test_prefix_node_exposes_fallback_status_and_logs_warning(self):
         node = self.module.STPOCFilenamePrefix()
         with self.assertLogs(self.module.LOGGER, level="WARNING"):
-            prefix, name, image_id, status, character, category = node.make_prefix("holiday.png", "Custom", PRIME, "Unknown", "")
-        self.assertEqual(name, "Unknown")
-        self.assertIn(image_id, prefix)
-        self.assertIn("No reliable person name", status)
-        self.assertIn("No reliable image ID", status)
+            result = node.make_prefix("holiday.png", "Custom", PRIME, "Unknown", "")
+        out = dict(zip(self.module.STPOCFilenamePrefix.RETURN_NAMES, result))
+        self.assertEqual(out["name"], "Unknown")
+        self.assertIn(out["id"], out["filename_prefix"])
+        self.assertIn("No reliable person name", out["status"])
+        self.assertIn("No reliable image ID", out["status"])
+        self.assertEqual(list(self.module.STPOCFilenamePrefix.RETURN_NAMES), list(convert.OUTPUTS))
+
+    def test_engine_and_variant_are_fields_of_their_own_and_appear_once(self):
+        node = self.module.STPOCFilenamePrefix()
+        source = "Models/victorya_vale/victorya_vale_image_7527116104757984298_944x1104.png"
+        fields = ("Unknown", "", "sovereign-females", "4_Wardrobe/armor/themes", "Armor_Alchemist", "", "Qwen21", "Alchemist")
+        tail = "victorya_vale_Qwen21_Armor_Alchemist_7527116104757984298"
+        for template, folders in (
+            (DEFAULT_TEMPLATE, "Models/victorya_vale/4_Wardrobe/armor/themes/Alchemist/qwen21"),
+            (LAYOUTS["Variant below engine"], "Models/victorya_vale/4_Wardrobe/armor/themes/qwen21/Alchemist"),
+            (LAYOUTS["Engine before stage"], "Models/victorya_vale/qwen21/4_Wardrobe/armor/themes/Alchemist"),
+        ):
+            with self.subTest(template=template):
+                result = node.make_prefix(source, "Custom", template, *fields)
+                self.assertEqual(result[0], f"sovereign-females/{folders}/{tail}")
+        out = dict(zip(node.RETURN_NAMES, node.make_prefix(source, "Custom", DEFAULT_TEMPLATE, *fields)))
+        # {stage} expands to the stage folders and, with no {variant} in the template, the variant after them.
+        self.assertEqual((out["engine"], out["variant"], out["stage"], out["label"]),
+                         ("Qwen21", "Alchemist", "4_Wardrobe/armor/themes/Alchemist", "Armor_Alchemist"))
+        self.assertIn("variant: Alchemist", out["summary"])
+        self.assertTrue(out["summary"].endswith("prefix: " + out["filename_prefix"]))
+        # An empty variant leaves no empty folder; a template without an engine tag keeps it in the file name only.
+        self.assertEqual(node.make_prefix(source, "Custom", LAYOUTS["Variant below engine"], *fields[:-1], "")[0],
+                         f"sovereign-females/Models/victorya_vale/4_Wardrobe/armor/themes/qwen21/{tail}")
+        self.assertEqual(node.make_prefix(source, "Custom", "{group}/{stage}/{name}_{label}_{id}", *fields)[0],
+                         f"sovereign-females/4_Wardrobe/armor/themes/Alchemist/{tail}")
+        # An older node (no engine field) takes the engine from its label and its engine folder out of the stage.
+        old = node.make_prefix(source, "Custom", DEFAULT_TEMPLATE, "Unknown", "", "sovereign-females",
+                               "4_Wardrobe/armor/themes/qwen21/Alchemist", "Qwen21_Armor_Alchemist", "")
+        self.assertEqual(old[0], f"sovereign-females/Models/victorya_vale/4_Wardrobe/armor/themes/Alchemist/qwen21/{tail}")
 
     def test_root_photo_takes_the_category_of_its_person_folder_in_the_inputs(self):
         node = self.module.STPOCFilenamePrefix()
@@ -312,7 +349,8 @@ class NodeIntegrationTests(unittest.TestCase):
         fields = ("Unknown", "", "sovereign-females", "0_Edit/background", "Qwen21_Edit_Background")
         with tempfile.TemporaryDirectory() as root, patch.object(self.module, "input_root", return_value=root):
             (Path(root) / "Models" / "Victorya_Vale").mkdir(parents=True)
-            prefix, *_, category = node.make_prefix(photo, "Custom", DEFAULT_TEMPLATE, *fields)
+            result = dict(zip(node.RETURN_NAMES, node.make_prefix(photo, "Custom", DEFAULT_TEMPLATE, *fields)))
+            prefix, category = result["filename_prefix"], result["category"]
             self.assertEqual(category, "Models")
             self.assertTrue(prefix.startswith("sovereign-females/Models/victorya_vale/0_Edit/background/"), prefix)
             (Path(root) / "Angels" / "victorya_vale").mkdir(parents=True)
@@ -335,18 +373,20 @@ class NodeIntegrationTests(unittest.TestCase):
         self.assertEqual(result, ("pixels", "mask", original, prime))
         self.assertEqual(self.module.read_prompt("no-comfy-here.png"), None)
         node = self.module.STPOCFilenamePrefix()
-        prefix, *_, character, category = node.make_prefix(
+        result = dict(zip(node.RETURN_NAMES, node.make_prefix(
             original, "Character folder and file", DEFAULT_TEMPLATE, "Unknown", "",
-            "sovereign-test", "1_Alpha/2_Bare", "Qwen_Alpha_2_Bare_Figure", "Sarazin")
-        self.assertEqual(prefix, "sovereign-test/Sarazin/1_Alpha/2_Bare/Sarazin_Qwen_Alpha_2_Bare_Figure_petra_cole_7513773530805044436")
-        self.assertEqual((character, category), ("Sarazin", "Models"))
+            "sovereign-test", "1_Alpha/2_Bare", "Qwen_Alpha_2_Bare_Figure", "Sarazin")))
+        self.assertEqual(result["filename_prefix"],
+                         "sovereign-test/Sarazin/1_Alpha/2_Bare/qwen/Sarazin_Qwen_Alpha_2_Bare_Figure_petra_cole_7513773530805044436")
+        self.assertEqual((result["character"], result["category"]), ("Sarazin", "Models"))
         widgets = self.module.STPOCFilenamePrefix.INPUT_TYPES()
         order = list(widgets["required"]) + list(widgets["optional"])
         self.assertEqual(order[1:], list(convert.WIDGETS))
         presets = widgets["required"]["layout"][1]["presets"]
+        fields = dict(group="g", stage="s", label="l", engine="E", variant="v")
         for layout in widgets["required"]["layout"][0][1:]:
-            self.assertEqual(build_prefix(original, layout, "", group="g", stage="s", label="l")[0],
-                             build_prefix(original, "Custom", presets[layout], group="g", stage="s", label="l")[0])
+            self.assertEqual(build_prefix(original, layout, "", **fields)[0],
+                             build_prefix(original, "Custom", presets[layout], **fields)[0])
         self.assertEqual(self.module.WEB_DIRECTORY, "./web")
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
@@ -358,7 +398,7 @@ class NodeIntegrationTests(unittest.TestCase):
     def test_workflow_wires_filename_to_prefix_and_prefix_to_standard_saver(self):
         workflow = json.loads((ROOT / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json").read_text(encoding="utf-8"))
         prefix = assert_wired(self, workflow)
-        self.assertEqual(prefix["widgets_values"], ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", ""])
+        self.assertEqual(prefix["widgets_values"], ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", "", "", ""])
         self.assertFalse(any(node["type"] == "MarkdownNote" and "POC" in (node.get("title") or "") for node in workflow["nodes"]))
         original = json.loads((ROOT / "workflows" / "_templates" / "ST2_Qwen_Edit.json").read_text(encoding="utf-8"))
         self.assertEqual(workflow["definitions"], original["definitions"])
@@ -386,7 +426,7 @@ def assert_wired(test, workflow):
     test.assertGreaterEqual(workflow["last_node_id"], max(nodes))
     test.assertGreaterEqual(workflow["last_link_id"], max(links))
     preview = next(node for node in nodes.values() if node["type"] == "PreviewAny")
-    test.assertEqual(links[preview["inputs"][0]["link"]][1:3], [prefix["id"], 0])
+    test.assertEqual(links[preview["inputs"][0]["link"]][1:3], [prefix["id"], convert.OUTPUTS.index("summary")])
     queues = [node for node in nodes.values() if node["type"] == "STFolderQueue"]
     test.assertEqual(len(queues), 1)
     test.assertEqual((queues[0]["outputs"], [i["link"] for i in queues[0]["inputs"]]), ([], [None, None, None]))
@@ -407,7 +447,8 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(warnings, [])
         prefix = assert_wired(self, converted)
         self.assertEqual(prefix["widgets_values"],
-                         ["Custom", template, "Unknown", "", "sovereign-females", "0_Edit/background", "Qwen_Edit_Background", ""])
+                         ["Custom", template, "Unknown", "", "sovereign-females", "0_Edit/background", "Edit_Background", "",
+                          "Qwen", ""])
         self.assertEqual(converted["definitions"], original["definitions"])
         before = {node["id"]: node for node in original["nodes"]}
         for node in converted["nodes"]:
@@ -445,8 +486,44 @@ class ConvertTests(unittest.TestCase):
         save["widgets_values"][0] = "sovereign-females/female/1_Alpha/2_Bare/Female_Qwen_Alpha_2_Bare"
         self.assertTrue(convert.sync_fields(converted, "Female"))
         prefix = next(node for node in converted["nodes"] if node["type"] == "STPOCFilenamePrefix")
-        self.assertEqual(prefix["widgets_values"][4:7], ["sovereign-females", "1_Alpha/2_Bare", "Qwen_Alpha_2_Bare"])
+        self.assertEqual(prefix["widgets_values"][4:7], ["sovereign-females", "1_Alpha/2_Bare", "Alpha_2_Bare"])
+        self.assertEqual(prefix["widgets_values"][8:], ["Qwen", ""])
         self.assertEqual(prefix["widgets_values_named"]["stage"], "1_Alpha/2_Bare")
+        self.assertFalse(convert.sync_fields(converted, "Female"))
+        save["widgets_values"][0] = "sovereign-females/female/4_Wardrobe/armor/themes/qwen21/Alchemist/Female_Qwen21_Armor_Alchemist"
+        self.assertTrue(convert.sync_fields(converted, "Female"))
+        self.assertEqual(prefix["widgets_values"][5:7] + prefix["widgets_values"][8:],
+                         ["4_Wardrobe/armor/themes", "Armor_Alchemist", "Qwen21", "Alchemist"])
+
+    def test_sync_fields_upgrades_a_node_saved_before_the_engine_field(self):
+        converted, _, _ = convert.convert(self.static(), hero="Female")
+        prefix = convert.top(converted, "STPOCFilenamePrefix")[0]
+        preview = convert.top(converted, "PreviewAny")[0]
+        # The older node: eight widgets, the old default, six outputs with the preview on the prefix output.
+        prefix["widgets_values"] = ["Custom", convert.OLD_DEFAULT_TEMPLATE, "Unknown", "", "", "", "", ""]
+        prefix["inputs"] = [i for i in prefix["inputs"] if i["name"] not in ("engine", "variant")]
+        links = {link[0]: link for link in converted["links"]}
+        to_saver, to_preview = prefix["outputs"][0]["links"][0], prefix["outputs"][1]["links"][0]
+        links[to_preview][2] = 0
+        converted["last_link_id"] += 1
+        links[converted["last_link_id"]] = [converted["last_link_id"], prefix["id"], 2, 9000, 0, "STRING"]
+        converted["nodes"].append({"id": 9000, "type": "PreviewAny", "outputs": [],
+                                   "inputs": [{"name": "source", "type": "*", "link": converted["last_link_id"]}]})
+        converted["last_node_id"] = 9000
+        converted["links"].append(links[converted["last_link_id"]])
+        prefix["outputs"] = [{"name": "filename_prefix", "type": "STRING", "links": [to_saver, to_preview]},
+                             {"name": "person_name", "type": "STRING", "links": None},
+                             {"name": "image_id", "type": "STRING", "links": [converted["last_link_id"]]},
+                             *({"name": n, "type": "STRING", "links": None} for n in ("status", "character", "category"))]
+        preview["title"] = "Resolved filename prefix"
+        self.assertTrue(convert.sync_fields(converted, "Female"))
+        self.assertEqual(prefix["widgets_values"], ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "sovereign-females",
+                                                    "0_Edit/background", "Edit_Background", "", "Qwen", ""])
+        self.assertEqual([i["name"] for i in prefix["inputs"]][-2:], ["engine", "variant"])
+        self.assertEqual(links[to_preview][2], convert.OUTPUTS.index("summary"))
+        self.assertEqual(links[converted["last_link_id"]][2], convert.OUTPUTS.index("id"))
+        self.assertEqual(preview["title"], convert.PREVIEW_TITLE)
+        assert_wired(self, converted)
         self.assertFalse(convert.sync_fields(converted, "Female"))
 
     def test_sync_fields_rebuilds_a_name_template_for_the_same_file_only(self):
@@ -467,7 +544,7 @@ class ConvertTests(unittest.TestCase):
         sarazin, template, _ = convert.convert(self.static("sovereign-test/sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime"),
                                                stem="Sarazin_Qwen_Alpha_1_Prime")
         prefix = next(node for node in sarazin["nodes"] if node["type"] == "STPOCFilenamePrefix")
-        self.assertEqual(prefix["widgets_values"][4:], ["sovereign-test", "1_Alpha/1_Prime", "Qwen_Alpha_1_Prime", "Sarazin"])
+        self.assertEqual(prefix["widgets_values"][4:], ["sovereign-test", "1_Alpha/1_Prime", "Alpha_1_Prime", "Sarazin", "Qwen", ""])
         self.assertEqual(template, DEFAULT_TEMPLATE)
         self.assertEqual(convert.name_template("Drakness/0_Edit/Drakness_Edit_Bg", "Drakness"),
                          "{name}/0_Edit/{name}_Edit_Bg_{id}")
@@ -478,17 +555,18 @@ class ConvertTests(unittest.TestCase):
     def test_video_saver_converts_reverts_and_names_from_the_source_still(self):
         path = ROOT / "workflows" / "sovereign-females" / "Female" / "Female_MiniMax_Video_Modern_Beach.json"
         original = json.loads(path.read_text(encoding="utf-8"))
-        converted, template, _ = convert.convert(original, stem=path.stem)
+        with patch.object(convert, "source_depth", lambda stem: 2):  # deploy: the source folders are 7_Video/modern
+            converted, template, _ = convert.convert(original, stem=path.stem)
         prefix = assert_wired(self, converted)
         self.assertEqual(template, DEFAULT_TEMPLATE)
         self.assertEqual(prefix["widgets_values"][4:],
-                         ["sovereign-females", "7_Video/modern/Beach", "MiniMax_Video_Modern_Beach", ""])
+                         ["sovereign-females", "7_Video/modern", "Video_Modern_Beach", "", "MiniMax", "Beach"])
         self.assertEqual(convert.revert(converted)["links"], original["links"])
         still = ("sovereign-females/Angels/Angelica/5_Scenes/modern/"
                  "angelica_vale_Qwen_Scene_Modern_Beach_7513772789697085962_00001_.png [output]")
-        name, _ = build_prefix(still, "Custom", group="sovereign-females", stage="7_Video/modern/Beach",
-                               label="MiniMax_Video_Modern_Beach")
-        self.assertEqual(name, "sovereign-females/Angels/Angelica/7_Video/modern/Beach/"
+        name, _ = build_prefix(still, "Custom", group="sovereign-females", stage="7_Video/modern",
+                               label="Video_Modern_Beach", engine="MiniMax", variant="Beach")
+        self.assertEqual(name, "sovereign-females/Angels/Angelica/7_Video/modern/Beach/minimax/"
                                "angelica_vale_MiniMax_Video_Modern_Beach_7513772789697085962")
 
     def test_polish_saver_converts_and_reverts(self):
@@ -507,7 +585,7 @@ class ConvertTests(unittest.TestCase):
         for name in convert.V2_TEMPLATES:
             workflow = json.loads((convert.TEMPLATES / f"{name}_V2.json").read_text(encoding="utf-8"))
             prefix = assert_wired(self, workflow)
-            self.assertEqual(prefix["widgets_values"], ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", ""])
+            self.assertEqual(prefix["widgets_values"], ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", "", "", ""])
             master = json.loads((convert.TEMPLATES / f"{name}.json").read_text(encoding="utf-8"))
             self.assertNotEqual(workflow["id"], master["id"])
 

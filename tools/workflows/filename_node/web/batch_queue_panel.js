@@ -2,8 +2,8 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { composedFrom, enginesUnder, imagesByFolder, jobCount, mergeImages, preselectedUnder, selectWorkflows,
   workflowFolders } from "./batch_queue.js";
-import { busy, engineChoices, estimateText, folderImages, imageFolders, jobSummary, listWorkflows, outcome, post,
-  queueInTab, readJob, showChosenImages } from "./queue_common.js";
+import { busy, engineChoices, estimateText, folderImages, followControls, followRunningJobs, imageFolders, jobSummary,
+  listWorkflows, outcome, post, queueInTab, readJob, showChosenImages } from "./queue_common.js";
 import { button, element, ensureStyle, field } from "./st_ui.js";
 
 const TAB = "ST Batch";
@@ -68,6 +68,7 @@ function render(root) {
     field("Workflow folders, subfolders included (Ctrl+click for several)", folder),
     field("Engines", engines),
     element("div", { style: "display:flex;gap:6px;margin-top:6px" }, [preview, queue, cancel]),
+    followControls(element, button, (text) => { summary.textContent = text; }),
     summary,
   );
 
@@ -150,6 +151,7 @@ app.registerExtension({
   name: "Sovereign.BatchQueue",
   setup() {
     api.addEventListener(EVENT, ({ detail }) => { fromCommandLine(detail); });
+    followRunningJobs();
     app.extensionManager.registerSidebarTab({
       id: "sovereign-batch-queue",
       icon: "pi pi-list-check",

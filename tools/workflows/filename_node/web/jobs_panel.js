@@ -9,7 +9,12 @@ import { button, element, ensureStyle, table } from "./st_ui.js";
 // A ComfyUI started before the /sovereign/jobs route was installed gets a light summary (counts, batches, recent
 // jobs and timings, no breakdown of what is waiting) from ComfyUI's own /api/jobs until it is restarted.
 const TAB = "ST Jobs";
-const REFRESH_MS = 5000;
+const ID = "sovereign-jobs";
+const UPCOMING = 5;
+// The panel refreshes when ComfyUI reports a queue change or a finished job (at most every MIN_GAP_MS), with a slow
+// poll as a fallback for missed events.
+const MIN_GAP_MS = 1500;
+const FALLBACK_MS = 30000;
 
 const clock = (ms) => (ms ? new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
 const day = (ms) => (ms ? new Date(ms).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "?");
@@ -57,13 +62,17 @@ function view(s) {
   }
   parts.push(section("Last finished", table(["At", "Job", "Took", "Result"],
     s.recent.map((r) => [clock(r.end), job(r), `${r.seconds}s`, r.state]), [2])));
-  if (s.next.length) {
-    parts.push(section("Next up", table(["#", "Job"], s.next.map((j, i) => [i + 1, job(j)]), [0])));
-  }
   parts.push(section("Timings (recent successful jobs)", table(["Engine", "Stage", "Jobs", "Median", "Mean"], [
     ...s.timings.engine.map((t) => [t.engine, "all", t.n, `${t.median}s`, `${t.mean}s`]),
     ...s.timings.stage.map((t) => [t.engine, t.stage, t.n, `${t.median}s`, `${t.mean}s`]),
   ], [2, 3, 4])));
+  if (s.light) {
+    parts.push(section("Next up", element("div", { style: "opacity:.8",
+      textContent: "Available after this ComfyUI restarts (once its queue is empty)." })));
+  } else if (s.waiting) {
+    parts.push(section(`Next up (${Math.min(UPCOMING, s.next.length)} of ${count(s.waiting)} waiting)`,
+      table(["#", "Job"], s.next.slice(0, UPCOMING).map((j, i) => [i + 1, job(j)]), [0])));
+  }
   return parts;
 }
 
@@ -93,11 +102,12 @@ function render(root) {
     if (busy) return;
     busy = true;
     try {
-      const response = await api.fetchApi("/sovereign/jobs?recent=10&upcoming=10");
+      const response = await api.fetchApi(`/sovereign/jobs?recent=10&upcoming=${UPCOMING}`);
       const summary = response.status === 404 ? await light() : response.ok ? await response.json() : null;
       if (!summary) throw new Error(`HTTP ${response.status}`);
       body.replaceChildren(...view(summary));
-      status.textContent = `Updated ${new Date().toLocaleTimeString()}; refreshes every ${REFRESH_MS / 1000}s while open.`
+      showBadge(summary.waiting + summary.running.length);
+      status.textContent = `Updated ${new Date().toLocaleTimeString()}; refreshes as jobs finish while open.`
         + (summary.light ? " Light summary: this ComfyUI started before ST Jobs was installed." : "");
     } catch (e) {
       status.textContent = `Could not read the queue: ${e.message ?? e}`;
@@ -107,15 +117,40 @@ function render(root) {
   }
   refresh.onclick = load;
   load();
-  // Poll only while the tab is shown; ComfyUI removes the panel's content when another tab is chosen.
-  const timer = setInterval(() => (root.isConnected ? load() : clearInterval(timer)), REFRESH_MS);
+  // Refresh only while the tab is shown; ComfyUI removes the panel's content when another tab is chosen.
+  let pending = null;
+  let last = 0;
+  const soon = () => {
+    if (!root.isConnected) return stop();
+    if (pending) return;
+    pending = setTimeout(() => { pending = null; last = Date.now(); load(); }, Math.max(0, last + MIN_GAP_MS - Date.now()));
+  };
+  const events = ["status", "execution_success", "execution_error", "execution_interrupted"];
+  const timer = setInterval(soon, FALLBACK_MS);
+  function stop() {
+    clearInterval(timer);
+    clearTimeout(pending);
+    events.forEach((e) => api.removeEventListener(e, soon));
+  }
+  events.forEach((e) => api.addEventListener(e, soon));
+}
+
+// The number on the ST Jobs icon: every job running or waiting (ComfyUI's own count, not the 200 job history cap).
+function showBadge(total) {
+  const tab = app.extensionManager.getSidebarTabs?.().find((t) => t.id === ID);
+  if (tab) tab.iconBadge = total > 0 ? total.toLocaleString() : "";
 }
 
 app.registerExtension({
   name: "Sovereign.Jobs",
   setup() {
+    // The badge follows ComfyUI's status events whether or not the panel is open.
+    api.addEventListener("status", ({ detail }) => {
+      const remaining = detail?.exec_info?.queue_remaining;
+      if (remaining != null) showBadge(remaining);
+    });
     app.extensionManager.registerSidebarTab({
-      id: "sovereign-jobs",
+      id: ID,
       icon: "pi pi-chart-bar",
       title: TAB,
       tooltip: "Sovereign jobs: queue summary, time estimates and recent jobs",

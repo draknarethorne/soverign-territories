@@ -30,7 +30,13 @@ QUEUE_WIDGETS = (("queue_folder", "COMBO", "(all categories)"), ("max_images_per
                  ("runs_per_image", "INT", 1))
 TEMPLATE_FILE = re.compile(r"^ST\d+_.*\.json$", re.IGNORECASE)
 LAYOUT_TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json"
-WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character")
+WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character", "engine",
+           "variant")
+# The prefix node's outputs (filename_node/__init__.py RETURN_NAMES); older nodes had the first six names on the right.
+OUTPUTS = ("filename_prefix", "summary", "group", "category", "character", "stage", "engine", "variant", "name", "label",
+           "id", "source_stem", "status")
+RENAMED_OUTPUTS = {"person_name": "name", "image_id": "id"}
+PREVIEW_TITLE = "Resolved filename values"
 SAVERS = ("SaveImage", "SaveImageAdvanced", "SaveVideo")  # SaveImageAdvanced: the Qwen polish template's saver
 TEMPLATES = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates"
 # The stage templates the generator uses that have a source image; each gets a <name>_V2.json twin for manual V2 work.
@@ -39,21 +45,43 @@ V2_TEMPLATES = ("ST1_Qwen_A_Pose", "ST3_FireRed_Final", "ST4_Qwen_Polish", "ST6_
                 "ST2_Ideogram_Edit", "ST2_Qwen21_Edit", "ST2_SenseNova_Edit")  # last three: candidate models (art candidate-templates plan)
 # Every master with an arranged V2 twin; the twin's arrangement is the layout for the master and everything built from it.
 V2_MASTERS = ("ST2_Qwen_Edit",) + V2_TEMPLATES
-DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"  # same as filename_node/naming.py
+DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}"  # same as filename_node/naming.py
+# The default before the engine field; an upgraded node still holding it takes the new default (a hand edit stays).
+OLD_DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"
 GENERIC_HEROES = {"female", "male"}
+# Optional stem -> number of source folders below the hero (deploy sets it), so a render variant after them (a scene's
+# Beach) becomes the variant even for an engine without a folder of its own (Qwen, MiniMax).
+source_depth = None
+# Optional () -> the casefolded engine name words (deploy sets it from source_naming.ENGINES), so a label such as
+# Scene_Two, whose first word is no engine, keeps that word.
+engine_words = None
 
 
 class Skip(Exception):
     pass
 
 
-def split_prefix(prefix, hero):
-    """(group, stage, label) of a generated prefix <group>/<hero folder>/<stage...>/<Hero>_<label>, or None for any other shape."""
+def split_prefix(prefix, hero, depth=None):
+    """(group, stage, label, engine, variant) of a generated prefix <group>/<hero folder>/<stage...>[/<engine>][/<variant>]/
+    <Hero>_<Engine>_<label>, or None for any other shape. depth: the number of stage folders, when known."""
     *folders, filename = prefix.replace("\\", "/").split("/")
     head, _, label = filename.partition("_")
     if not hero or len(folders) < 3 or folders[1].casefold() != hero.casefold() or head.casefold() != hero.casefold() or not label:
         return None
-    return folders[0], "/".join(folders[2:]), label
+    dirs = folders[2:]
+    engine, _, rest = label.partition("_")
+    known = engine_words() if engine_words else None
+    if not rest or (known is not None and engine.casefold() not in known):
+        return folders[0], "/".join(dirs), label, "", ""
+    at = next((i for i, part in enumerate(dirs) if part.casefold() == engine.casefold()), None)
+    if at is not None:
+        stage, variant = dirs[:at], dirs[at + 1:]
+    elif depth is None and source_depth:
+        depth = source_depth(filename)
+    if at is None:
+        cut = depth if depth is not None and 0 < depth <= len(dirs) else len(dirs)
+        stage, variant = dirs[:cut], dirs[cut:]
+    return folders[0], "/".join(stage), rest, engine, "/".join(variant)
 
 
 def placement(template):
@@ -175,8 +203,58 @@ def is_v2(workflow):
     return bool(top(workflow, PREFIX))
 
 
+def upgrade_prefix(workflow, node):
+    """Bring a prefix node saved before the engine field up to date: the engine and variant widgets (blank), the old
+    default template replaced, and the outputs in today's order with their links moved by name (the preview shows the
+    summary). Returns True if anything changed; a node already current is untouched."""
+    changed = False
+    values = node.get("widgets_values")
+    if isinstance(values, list) and len(WIDGETS) - 2 <= len(values) < len(WIDGETS):
+        values.extend([""] * (len(WIDGETS) - len(values)))
+        if values[1] == OLD_DEFAULT_TEMPLATE:
+            values[1] = DEFAULT_TEMPLATE
+        if isinstance(node.get("widgets_values_named"), dict):
+            node["widgets_values_named"] = dict(zip(WIDGETS, values))
+        have = {item.get("name") for item in node.get("inputs") or []}
+        node.setdefault("inputs", []).extend(
+            {"name": name, "type": "STRING", "widget": {"name": name}, "link": None} for name in WIDGETS if name not in have)
+        changed = True
+    outputs = node.get("outputs") or []
+    if [out.get("name") for out in outputs] != list(OUTPUTS):
+        nodes = {n["id"]: n for n in workflow.get("nodes", [])}
+        links = {link[0]: link for link in workflow.get("links", [])}
+        fresh = [{"name": name, "type": "STRING", "links": None} for name in OUTPUTS]
+        dropped = set()
+        for out in outputs:
+            for link_id in out.get("links") or []:
+                link = links.get(link_id)
+                if not link:
+                    continue
+                name = RENAMED_OUTPUTS.get(out.get("name"), out.get("name"))
+                target = nodes.get(link[3]) or {}
+                if name == "filename_prefix" and target.get("type") == PREVIEW:
+                    name = "summary"
+                    if target.get("title") == "Resolved filename prefix":
+                        target["title"] = PREVIEW_TITLE
+                if name not in OUTPUTS:
+                    dropped.add(link_id)
+                    continue
+                link[2] = OUTPUTS.index(name)
+                fresh[link[2]]["links"] = (fresh[link[2]]["links"] or []) + [link_id]
+        if dropped:
+            workflow["links"] = [link for link in workflow.get("links", []) if link[0] not in dropped]
+            for other in nodes.values():
+                for item in other.get("inputs") or []:
+                    if item.get("link") in dropped:
+                        item["link"] = None
+        node["outputs"] = fresh
+        changed = True
+    return changed
+
+
 def sync_fields(workflow, hero):
-    """After the SaveImage prefix changed, set the prefix node's group, stage and label to match it; return True if any changed.
+    """After the SaveImage prefix changed, set the prefix node's group, stage, label, engine and variant to match it;
+    return True if any changed (an older node is upgraded first, see upgrade_prefix).
     A node that convert gave a {name} template instead (no group/stage/label) gets that template rebuilt from the prefix, as long
     as the template still names the same file; a template naming another file is a hand edit and stays."""
     saver, nodes = (savers(workflow) or [None])[0], top(workflow, PREFIX)
@@ -184,14 +262,15 @@ def sync_fields(workflow, hero):
     if not isinstance(prefix, str) or not prefix:
         return False
     node = nodes[0]
+    upgraded = upgrade_prefix(workflow, node)
     values = node.get("widgets_values") or []
     if len(values) != len(WIDGETS):
-        return False
+        return upgraded
     parts = split_prefix(prefix, hero)
     if not parts:
-        return _sync_template(node, values, prefix, hero)
-    changed = False
-    for name, value in zip(("group", "stage", "label"), parts):
+        return _sync_template(node, values, prefix, hero) or upgraded
+    changed = upgraded
+    for name, value in zip(("group", "stage", "label", "engine", "variant"), parts):
         index = WIDGETS.index(name)
         if values[index] != value:
             values[index] = value
@@ -203,7 +282,7 @@ def sync_fields(workflow, hero):
 
 def _sync_template(node, values, prefix, hero):
     """The {name}-template half of sync_fields."""
-    fields = [values[WIDGETS.index(k)] for k in ("layout", "custom_template", "group", "stage", "label")]
+    fields = [values[WIDGETS.index(k)] for k in ("layout", "custom_template", "group", "stage", "label", "engine", "variant")]
     if fields[0] != "Custom" or any(fields[2:]) or not isinstance(fields[1], str):
         return False
     try:
@@ -287,11 +366,13 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None):
     hero = hero if hero is not None else guess_hero(stem, prefix)
     parts = split_prefix(prefix, hero)
     if parts:
-        template = DEFAULT_TEMPLATE
-        values = ["Custom", template, "Unknown", "", *parts, "" if hero.casefold() in GENERIC_HEROES else hero]
+        group, stage, label, engine, variant = parts
+        template = DEFAULT_TEMPLATE if engine else OLD_DEFAULT_TEMPLATE
+        values = ["Custom", template, "Unknown", "", group, stage, label,
+                  "" if hero.casefold() in GENERIC_HEROES else hero, engine, variant]
     else:
         template = name_template(prefix, hero)
-        values = ["Custom", template, "Unknown", "", "", "", "", ""]
+        values = ["Custom", template, "Unknown", "", "", "", "", "", "", ""]
 
     nodes = result["nodes"]
     node_id = max([result.get("last_node_id", 0)] + [n["id"] for n in nodes]) + 1
@@ -333,15 +414,15 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None):
             {"name": name, "type": "COMBO" if name == "layout" else "STRING", "widget": {"name": name}, "link": None}
             for name in WIDGETS
         ],
-        "outputs": [{"name": "filename_prefix", "type": "STRING", "links": [to_saver, to_preview]}] + [
-            {"name": name, "type": "STRING", "links": None} for name in ("person_name", "image_id", "status", "character", "category")
-        ],
+        "outputs": [{"name": name, "type": "STRING",
+                     "links": [to_saver] if name == "filename_prefix" else [to_preview] if name == "summary" else None}
+                    for name in OUTPUTS],
         "properties": {"Node name for S&R": PREFIX},
         "widgets_values": values,
         "widgets_values_named": dict(zip(WIDGETS, values)),
     })
     nodes.append({
-        "id": node_id + 1, "type": PREVIEW, "title": "Resolved filename prefix",
+        "id": node_id + 1, "type": PREVIEW, "title": PREVIEW_TITLE,
         "pos": preview_pos, "size": preview_size, "flags": {}, "order": len(nodes), "mode": 0,
         "inputs": [{"name": "source", "type": "*", "link": to_preview}],
         "outputs": [{"name": "STRING", "type": "STRING", "links": None}],
@@ -351,7 +432,7 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None):
     result.setdefault("links", []).extend([
         [to_prefix, loader["id"], 2, node_id, 0, "STRING"],
         [to_saver, node_id, 0, saver["id"], slot, "STRING"],
-        [to_preview, node_id, 0, node_id + 1, 0, "STRING"],
+        [to_preview, node_id, OUTPUTS.index("summary"), node_id + 1, 0, "STRING"],
     ])
     result["last_node_id"], result["last_link_id"] = node_id + 1, to_preview
     queue_pos, queue_size = [preview_pos[0], preview_pos[1] + preview_size[1] + 40], None
@@ -367,7 +448,7 @@ def make_template(standard, layout=None, name=""):
     """The V2 twin of a standard stage template: converted, with the prefix node set like ST2_Qwen_Edit_V2
     (the default template, group/stage/label left for the user to fill in)."""
     converted, _, _ = convert(standard, hero="", layout=layout)
-    values = ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", ""]
+    values = ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", "", "", ""]
     node = top(converted, PREFIX)[0]
     node["widgets_values"], node["widgets_values_named"] = values, dict(zip(WIDGETS, values))
     if converted.get("id"):  # a stable id of its own (masters can share one), so ComfyUI never treats two templates as one workflow
@@ -408,6 +489,14 @@ def build_templates(apply, folder=TEMPLATES):
             if apply:
                 master.write_text(text, encoding="utf-8")
     template = folder / LAYOUT_TEMPLATE.name
+    if template.is_file():
+        before = template.read_text(encoding="utf-8")
+        hand = json.loads(before)
+        if top(hand, PREFIX) and upgrade_prefix(hand, top(hand, PREFIX)[0]):
+            print(f"  upgrade  {template.name}")
+            changed.append(template.name)
+            if apply:
+                template.write_text(master_text(hand, before), encoding="utf-8")
     layout = placement(json.loads(template.read_text(encoding="utf-8"))) if template.is_file() else None
     for name in V2_TEMPLATES:
         target = folder / f"{name}_V2.json"

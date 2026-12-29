@@ -1061,6 +1061,16 @@ def source_sub(name):
     return pathlib.Path(*src.dirs) if src else pathlib.Path()
 
 
+def source_depth(name):
+    """How many source folders a generated workflow's prefix has below its hero before any render variant, or None."""
+    src = source_of(name)
+    return len(src.dirs) if src else None
+
+
+v2_workflows.source_depth = source_depth
+v2_workflows.engine_words = lambda: {label.casefold() for label in source_naming.ENGINES.values()}
+
+
 def workspace_subdir(ws, name):
     """Folder inside a workspace for a generated workflow: its source folders, with the hero first in a workspace that serves several
     heroes, then its engine's own folder (firered). Never a render subsection. Unknown workflows get an empty path."""

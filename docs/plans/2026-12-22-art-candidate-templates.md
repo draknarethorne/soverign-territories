@@ -918,9 +918,16 @@ Nothing here changes the supported set until the user adopts a candidate.
       Females, Sovereign Males, Sovereign Territories) still load real
       chosen images that no longer exist anywhere searched (about 66
       names); decide per workspace whether to re-choose, reset or retire.
-  - [ ] First-class `{engine}` and `{variant}` in the filename prefix
+  - [x] First-class `{engine}` and `{variant}` in the filename prefix
     node (December 29, user chose option b; build after the data
-    regeneration commit). Today Qwen renders sit directly in the stage
+    regeneration commit). Implemented December 29 (Harbor; fixture
+    tests; installed by the refresh and `comfy-nodes`, visible after each
+    install restarts): 10-value node, 13 outputs (`summary` feeds the
+    "Resolved filename values" preview), seven layouts, deploy upgrades
+    8-value nodes and remaps links by output name; an engine word must be
+    in `source_naming.ENGINES`. Details: the
+    [node README](../../prototypes/comfy-filename-naming/README.md).
+    Today Qwen renders sit directly in the stage
     folder while other engines add a folder (`themes/qwen21/Alchemist`),
     a mixed structure. Design agreed:
     - New `engine` and `variant` fields; tokens `{engine}` (lowercase
@@ -948,8 +955,13 @@ Nothing here changes the supported set until the user adopts a candidate.
       `id` invisible on the node: the fields are blank-means-automatic
       overrides and no output is displayed). Override fields stay blank
       by default so one image's values never stick to the next.
-  - [ ] "Follow running job" in ST Queue and ST Batch (December 29,
+  - [x] "Follow running job" in ST Queue and ST Batch (December 29,
     user: build with the engine-field work, on by default, both tabs).
+    Implemented December 29 (Harbor; browser check pending a restart):
+    the live tab is named `ST Live` and follows only while an ST tab is
+    the open one, so it never replaces a workflow being edited; a
+    "Show running job" button opens it on demand. The graph comes from
+    `/sovereign/running_workflow` (the editor graph the browser queued).
     Today both tabs build every job in one reused tab, so after queueing
     the canvas shows only the last job's graph; ComfyUI shows progress
     and outputs only for nodes of the open graph, so other engines'
@@ -960,8 +972,12 @@ Nothing here changes the supported set until the user adopts a candidate.
     off; queueing never uses the live tab. Meanwhile a past job opens
     from ComfyUI's queue/history sidebar or by dragging its output
     image onto the canvas.
-  - [ ] ST Jobs improvements (December 29, user; build with the items
-    above):
+  - [x] ST Jobs improvements (December 29, user; build with the items
+    above). Implemented December 29 (Harbor; browser check pending a
+    restart), plus countdown badges on ST Queue and ST Batch while they
+    queue (user, December 29: "show the batch decrementing as it is
+    queueing up larger numbers"). The badges set `iconBadge` on
+    ComfyUI's reactive sidebar tab list:
     - A count badge on the ST Jobs sidebar icon, like Job History and
       Assets, showing the real number of queued jobs (running plus
       waiting), taken from ComfyUI's `status` event (`queue_remaining`),
@@ -997,6 +1013,21 @@ Nothing here changes the supported set until the user adopts a candidate.
     install (the December 29 full refresh took about 2 hours, 52,134
     files, because a shared figure file touches every hero). Rebuild and
     deploy only the workflows whose source data changed.
+  - [ ] Parking (next series, after this branch closes; December 29,
+    user): pick chosen source images, not just folders and counts, in
+    ST Batch and ST Queue. Review earlier outputs and save chosen
+    renders into Inputs, in a subfolder belonging to that image, so a
+    later stage uses them as its source. Example: a wardrobe run works
+    best from a background-free `0_Edit` render, in a pose or a
+    specific image the user likes. Today the user finds these through
+    ComfyUI's image selector, which lists generated images, and must
+    remember which one was run. This needs a better image selector in
+    the ST tabs. Engine roles behind the defaults: Qwen stays the
+    pre-selected engine as the fast baseline every engine is compared
+    against (its more cartoon-like output also suits quick tests of
+    complex scenes). Qwen 2.1 gives better output but is slower.
+    Ideogram is fast, but its output and camera angles are too
+    inconsistent to be the default.
     - Option a (generate only Qwen copies and compose the others at
       queue time) stays separate and optional.
 
@@ -1246,4 +1277,16 @@ Keep every engine for 0_Edit only (December 29):
 
 ```text
 I agree with both 1 and 2 above.  We do not need FireRed all over the place.  What I think I do want is to leave the 0_Edit engine variations availble and include FireRed in that as well.  The reason is that is the one place I start early with images and that's where I might want to manually adjust prompts and save them as _custom or _curated versions - so having those pre-generated for all of 0_Edit is fine ... once we get the {engine} and {variant} into the custom node so that the qwen version has it's own subdirectory - even though the workflow is in the main folder.  I think that's a reasonable compromise on the total number of workflows and yet gives me a place where I can see all the nodes and fiddle with things in a variety of initial work.
+```
+
+Engine roles and choosing saved source images (December 29; next series):
+
+```text
+As a side note - the reason I still like Qwen as a default is that using it to just test various things - it's fast and decent output.  Ideo is fast as well, but it's output and camera angles aren't consistent enough to be my "default".  Qwen 21 produces much better output than Qwen, but takes longer and I like to compare what Qwen does as a baseline for all other engines.  Regular Qwen generates more "cartoonish" type output than the others - which is also fine for quick tests of complex scenes as well.  Once we get this alll sorted out - there's a few more things to be able to think about with ST Batch and ST Queue in being able to select source images and not just source folders and counts of images - that's fine for a general and initial run of a complete set of images.  But as we move through phases, I'll need a way to review the output from previous runs and store those somewhere - like in inputs under a subdirectory related to the image so we can use that as source for the next set of workflows to pick.  Basically when doing a wardrobe, the output is much better if I pick a generated image from 0_Edit without a background and either in a pose already or a specific image I like ... I had been using the ability in the image selector that shows all generated ones and then you can pick one to use - so we'll need a better image selector in the ST Queue or ST Batch if we wanted to pick a few images and get them into Inputs so we "save" them instead of having to remember which generated image I did run.  Just more things to think about for next series of updates after we close this branch.
+```
+
+Countdown badges on the queueing tabs (December 29):
+
+```text
+If there are other badges on the other sidebar tabs that make sense to expose that would be fine as well - like when a large batch is running and it's going through hundreds of images - it would be cool to show the batch decrementing as it is queueing up larger numbers.  As long as it's reactive and decrements along with the generation.  Whatever makes the most sense - once we confirm the badge on ST jobs works and those should be simpler to update since the loop is running and it knows how many it should generate and how many it has already generated.  Just thinking again - which always get me into trouble and additional work!
 ```

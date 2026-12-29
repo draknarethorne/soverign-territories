@@ -2,13 +2,13 @@
 // several engines and input images. ST Batch stays the tab for whole folders. Selection logic: single_queue.js.
 import { app } from "../../scripts/app.js";
 import { engineOf, imagesByFolder, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
-import { busy, composeFrom, engineChoices, estimateText, folderImages, imageFolders, jobSummary, listWorkflows, outcome,
-  queueInTab, readJob, showChosenImages } from "./queue_common.js";
+import { busy, composeFrom, engineChoices, estimateText, folderImages, followControls, followRunningJobs, imageFolders,
+  jobSummary, listWorkflows, outcome, queueInTab, readJob, showChosenImages, ST_TABS } from "./queue_common.js";
 import { baseOf, describeJobs, enginesFor, queueJobs, workflowsIn } from "./single_queue.js";
 import { button, element, ensureStyle, field } from "./st_ui.js";
 
 const TAB = "ST Queue";
-const SCRATCH = new Set([TAB, "ST Batch"]);
+const SCRATCH = ST_TABS;
 const state = { changed: null };
 
 // The workflow open in ComfyUI: {path (null if never saved), modified, filename, workflow}, or an error message.
@@ -57,6 +57,7 @@ function render(root) {
     field("Workflows", source), openPart, folderPart,
     field("Engines", engines),
     element("div", { style: "display:flex;gap:6px;margin-top:6px" }, [preview, queue, cancel]),
+    followControls(element, button, (text) => { summary.textContent = text; }),
     summary,
   );
   images.onchange = () => showChosenImages(images, imagesChosen);
@@ -180,6 +181,7 @@ function render(root) {
 app.registerExtension({
   name: "Sovereign.SingleQueue",
   setup() {
+    followRunningJobs();
     app.extensionManager.registerSidebarTab({
       id: "sovereign-single-queue",
       icon: "pi pi-play-circle",

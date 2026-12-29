@@ -8,8 +8,9 @@ import statistics
 from collections import Counter, defaultdict
 
 ORIGINAL = "qwen"
-# Engine folders the generator writes (tools/generators/source_naming.py ENGINE_FOLDERS); tests keep them in step.
-ENGINE_FOLDERS = ("firered", "qwen21", "ideogram", "sensenova")
+# Engine folders: the generator's (tools/generators/source_naming.py ENGINE_FOLDERS) and, since the prefix node's engine
+# field, every engine's own folder (Qwen's and MiniMax's included); tests keep them in step with jobs_view.js.
+ENGINE_FOLDERS = ("firered", "qwen21", "ideogram", "sensenova", "qwen", "minimax")
 # For jobs without the ST filename node: the engine from the model file names, most specific first.
 MODEL_ENGINES = (("qwen_image_2.1", "qwen21"), ("qwen-image-2.1", "qwen21"), ("sensenova", "sensenova"),
                  ("ideogram", "ideogram"), ("firered", "firered"), ("qwen", ORIGINAL))
@@ -21,7 +22,7 @@ UNKNOWN = "?"
 
 def describe(nodes) -> dict:
     """Person, stage, engine and variant of one queued or finished prompt (its node dict)."""
-    image = stage = label = model = ""
+    image = stage = label = model = engine = variant = ""
     for node in (nodes or {}).values():
         if not isinstance(node, dict):
             continue
@@ -30,12 +31,16 @@ def describe(nodes) -> dict:
             image = inputs["image"]
         if not stage and kind == "STPOCFilenamePrefix" and isinstance(inputs.get("stage"), str):
             stage, label = inputs["stage"], str(inputs.get("label") or "")
+            engine, variant = str(inputs.get("engine") or "").strip(), str(inputs.get("variant") or "").strip()
         if not model:
             model = next((v for k in MODEL_INPUTS if isinstance(v := inputs.get(k), str)), "")
     folders = image.replace("\\", "/").split("/")[:-1]
     parts = [p for p in stage.replace("\\", "/").split("/") if p]
     at = next((i for i, p in enumerate(parts) if p.lower() in ENGINE_FOLDERS), None)
-    if at is not None:
+    if engine:
+        # The engine field: the stage is only the source folders and the variant has its own field.
+        engine, where, variant = engine.lower(), parts, [p for p in variant.replace("\\", "/").split("/") if p]
+    elif at is not None:
         engine, where, variant = parts[at].lower(), parts[:at], parts[at + 1:]
     else:
         lowered = model.lower()
@@ -64,6 +69,20 @@ def queued_job(item) -> dict:
     """A queue item (number, id, prompt, extra, outputs) reduced to its description."""
     extra = item[3] if len(item) > 3 and isinstance(item[3], dict) else {}
     return {"number": item[0], "id": item[1], "created": extra.get("create_time"), **describe(item[2])}
+
+
+def running_workflow(running, prompt_id=None):
+    """The editor graph a running job was queued with ({"id", "workflow"}), or None.
+
+    The frontend stores the graph in the item's extra data (extra_pnginfo.workflow); with no id, the first running
+    job is used."""
+    for item in running:
+        if prompt_id and (len(item) < 2 or item[1] != prompt_id):
+            continue
+        extra = item[3] if len(item) > 3 and isinstance(item[3], dict) else {}
+        workflow = (extra.get("extra_pnginfo") or {}).get("workflow")
+        return {"id": item[1], "workflow": workflow} if isinstance(workflow, dict) else None
+    return None
 
 
 def finished_job(entry) -> dict:
