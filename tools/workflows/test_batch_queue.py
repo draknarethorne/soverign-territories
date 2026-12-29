@@ -182,17 +182,26 @@ class ComposeTests(unittest.TestCase):
                   + [p for p in firered if "_Scene_Signature" in p[1]["name"]][:6] + firered[::400])
         for _, item, twin in sample:
             built[f"{item['name']}.json"] = cw.created_workflow(cfg, item, make_args, bare_heroes)
+        # Both sides are built from the current prompts, so editing data/art never needs a regeneration for this to pass.
+        items = {f"{i['name']}.json": {**i, "engine": e} for e in {"qwen", *(p[0] for p in pairs)} for i in cw.prompt_index(cfg, e)}
+        pairs = [p for p in pairs if p[1] in items and p[2] in items]
+        for _, name, _ in pairs:
+            built[name] = cw.created_workflow(cfg, items[name], make_args, bare_heroes)
         sample = pairs + [("firered", f"{item['name']}.json", twin) for _, item, twin in sample]
         self.assertGreater(len(sample), 60)
-        cases = []
+        sources, cases = {}, []
         for engine, name, twin in sample:
             hero, src = files[twin][1], cw.source_of(twin)
-            expected = cw.as_format(built[name] if name in built else cw.read_wf(files[name][2]), True, hero)[0]
+            if twin not in sources:
+                sources[twin] = cw.created_workflow(cfg, items[twin], make_args, bare_heroes)
+                cw.keep_input(sources[twin], cw.read_wf(files[twin][2]))  # the deployed twin's incoming image, as the engine copy keeps
+                cw.align_input(sources[twin], cfg)
+            expected = cw.as_format(built[name], True, hero)[0]
             cw.align_size(expected, cfg)
             template = cw.read_wf(cw.WF / "_templates" / f"{rules[engine]['template']}_V2.json")
             for folder in ("/".join(src.dirs), pathlib.PurePath(src.install_dir).as_posix()):
                 cases.append({"engine": engine, "path": f"{folder}/{twin}", "expected": expected, "template": template,
-                              "source": cw.as_format(cw.read_wf(files[twin][2]), True, hero)[0]})
+                              "source": cw.as_format(sources[twin], True, hero)[0]})
         with tempfile.TemporaryDirectory() as tmp:
             data = pathlib.Path(tmp) / "cases.json"
             data.write_text(json.dumps({"rules": rules, "mp": cw.standard_megapixels(cfg), "cases": cases}), encoding="utf-8")

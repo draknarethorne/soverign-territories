@@ -68,6 +68,13 @@ export function selectWorkflows(paths, folders, engines, choices = null) {
   return [...new Set(under(paths, folders, choices).filter((p) => engines.includes(engineOf(p))))].sort();
 }
 
+// The installed Qwen workflows under the folder(s), whatever their stage offers: what a template from the template list
+// is composed from.
+export function qwenUnder(paths, folders) {
+  const prefixes = [folders].flat().map((f) => `${f}/`);
+  return paths.filter((p) => visible(p) && engineOf(p) === ORIGINAL && prefixes.some((x) => p.startsWith(x))).sort();
+}
+
 // The engines present or composable (and offered) under the folder(s), the original Qwen first.
 export function enginesUnder(paths, folders, choices = null) {
   const found = new Set(under(paths, folders, choices).map(engineOf));
@@ -123,14 +130,15 @@ export function jobCount(workflows, images, runs) {
 }
 
 // Expected seconds for a batch from recent per-engine timings ([{engine, mean}], the ST Jobs summary); jobs of an
-// engine with no timing yet are counted as unknown rather than guessed.
-export function estimateBatch(workflows, images, runs, engineTimings) {
+// engine with no timing yet are counted as unknown rather than guessed. engineFor names a job's engine where its path
+// alone does not (a template-list job such as qwen_v3).
+export function estimateBatch(workflows, images, runs, engineTimings, engineFor = engineOf) {
   const mean = new Map((engineTimings ?? []).map((t) => [t.engine, t.mean]));
   const perEngine = {};
   let seconds = 0;
   let unknown = 0;
   for (const path of workflows) {
-    const engine = engineOf(path);
+    const engine = engineFor(path);
     const jobs = images.length * runs;
     const row = (perEngine[engine] ??= { jobs: 0, seconds: 0 });
     row.jobs += jobs;

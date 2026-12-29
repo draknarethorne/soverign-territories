@@ -1,7 +1,7 @@
 // Run: node tools/workflows/filename_node/tests/batch_queue.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
-import { duration, enginesUnder, engineOf, estimateBatch, imagesByFolder, mergeImages, runBatch, selectWorkflows,
-  workflowFolders } from "../web/batch_queue.js";
+import { duration, enginesUnder, engineOf, estimateBatch, imagesByFolder, mergeImages, qwenUnder, runBatch,
+  selectWorkflows, workflowFolders } from "../web/batch_queue.js";
 
 // Confirms name what the image choice covers, so "(all categories)" is not mistaken for one folder.
 assert.equal(imagesByFolder(["Angels/A/1.png", "Models/m/2.png", "Angels/B/3.png"]), "Angels 2, Models 1");
@@ -42,6 +42,11 @@ const estimate = estimateBatch([paths[0], paths[1], paths[3]], ["a", "b"], 2,
   [{ engine: "qwen", mean: 30 }, { engine: "qwen21", mean: 40 }]);
 assert.deepEqual(estimate, { seconds: 280, unknown: 4,
   perEngine: { qwen: { jobs: 4, seconds: 120 }, qwen21: { jobs: 4, seconds: 160 }, ideogram: { jobs: 4, seconds: 0 } } });
+// A template-list job's engine is named by the caller (its qwen_v3 folder is no known engine folder).
+assert.deepEqual(estimateBatch(["x/qwen_v3/X_Qwen_V3_A.json"], ["a"], 1, [{ engine: "qwen", mean: 30 }],
+  () => "qwen_v3").perEngine, { qwen_v3: { jobs: 1, seconds: 0 } });
+// Template sources: the Qwen workflows under the folders, whatever their stage offers; no copies, templates or text.
+assert.deepEqual(qwenUnder(paths, ["Female/0_Edit", "_templates"]), [paths[0]]);
 assert.deepEqual([duration(45), duration(750), duration(14700), duration(null)], ["45s", "12m 30s", "4h 05m", "?"]);
 assert.deepEqual(mergeImages([["Models/a.png", "Models/b.png"], ["Models/a.png", "Angels/c.png"]]),
   ["Models/a.png", "Models/b.png", "Angels/c.png"]);

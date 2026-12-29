@@ -33,8 +33,10 @@ export function qwenPath(path, engine, label) {
   return [...parts, name.replace(new RegExp(`^([^_]+)_${label}_`), "$1_Qwen_")].join("/");
 }
 
-// The stage template a composed job starts from, in the source workflow's form (the _V2 twin for a V2 workflow).
+// The stage template a composed job starts from, in the source workflow's form (the _V2 twin for a V2 workflow), or the
+// template file chosen by name in the template list.
 export function templatePath(source, info) {
+  if (info.file) return `_templates/${info.file}`;
   return `_templates/${info.template}${isV2(source) ? "_V2" : ""}.json`;
 }
 
@@ -231,11 +233,12 @@ function setPrefixFields(wf, source, sourcePrefix, prefix, hero, label) {
   if (folders.length >= 3 && folders[1].toLowerCase() === hero.toLowerCase() && head.toLowerCase() === hero.toLowerCase()
       && rest.length) {
     const dirs = folders.slice(2);
-    const engine = rest.length > 1 ? rest[0] : "";
+    const words = label ? label.split("_").length : 1;  // a versioned engine (Qwen_V3) spans two words
+    const engine = rest.length > words ? rest.slice(0, words).join("_") : "";
     const at = engine ? dirs.findIndex((part) => part.toLowerCase() === engine.toLowerCase()) : -1;
     values[4] = folders[0];
     values[5] = (at < 0 ? dirs : dirs.slice(0, at)).join("/");
-    values[6] = (engine ? rest.slice(1) : rest).join("_");
+    values[6] = (engine ? rest.slice(words) : rest).join("_");
     values[8] = engine;
     values[9] = at < 0 ? "" : dirs.slice(at + 1).join("/");
   } else if (values[0] === "Custom" && values.slice(4, 7).every((v) => !v) && values.slice(8).every((v) => !v)

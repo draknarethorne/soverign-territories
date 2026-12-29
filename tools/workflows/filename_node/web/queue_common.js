@@ -6,6 +6,7 @@ import { api } from "../../scripts/api.js";
 import { findLoader } from "./folder_queue.js";
 import { composedFrom, duration, estimateBatch, runBatch } from "./batch_queue.js";
 import { composeWorkflow, templatePath } from "./compose.js";
+import { templateJobs, templateNames } from "./templates.js";
 
 export async function json(url, options) {
   const response = await api.fetchApi(url, options);
@@ -36,7 +37,7 @@ export const jobSummary = () => json("/sovereign/jobs?recent=0&upcoming=0").catc
 // "≈ 3h 10m (qwen21 2h 40m, sensenova 30m); after the 1,200 already waiting, done ≈ 23:05"
 export function estimateText(p, summary) {
   if (!summary) return "Time estimate: restart ComfyUI (when its queue is empty) to enable ST Jobs timings.";
-  const e = estimateBatch(p.workflows, p.images, p.runs, summary.timings.engine);
+  const e = estimateBatch(p.workflows, p.images, p.runs, summary.timings.engine, p.engineFor);
   const parts = Object.entries(e.perEngine).map(([engine, r]) =>
     `${engine} ${r.jobs} job(s) ${r.seconds ? duration(r.seconds) : "no timing yet"}`);
   const finish = new Date(summary.estimate.finish + e.seconds * 1000);
@@ -45,14 +46,49 @@ export function estimateText(p, summary) {
     + `all done ≈ ${finish.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" })}`;
 }
 
+// Composed jobs name their output with {engine}/{variant}, which a ComfyUI started before the engine fields were added
+// rejects at validation ("Use only {name}, ..."): every composed job then fails while the installed ones run. Checked
+// once per page load, so a composed job is refused up front instead.
+let engineFields;
+const engineFieldsLoaded = () => (engineFields ??= json("/object_info/STPOCFilenamePrefix").then((o) => {
+  const input = o.STPOCFilenamePrefix?.input ?? {};
+  return "engine" in (input.required ?? {}) || "engine" in (input.optional ?? {});
+}).catch(() => true));
+const RESTART = "this ComfyUI needs a restart (once its queue is empty) to load the updated ST filename node; "
+  + "until then only the installed (pre-generated) workflows run";
+
+// The template list's multi-select, filled with the install's ST templates; chosen() gives the names picked.
+export function templateSelect(element, style) {
+  const select = element("select", { multiple: true, size: 5, style,
+    title: "Each picked template runs as its own engine beside the ticked engines, composed from the Qwen workflows; "
+      + "a version other than V2 is kept apart (ST2_Qwen_Edit_V3 -> qwen_v3)." });
+  return { select, fill: (paths) => select.replaceChildren(...templateNames(paths)
+    .map((n) => element("option", { value: n, textContent: n }))),
+  chosen: () => [...select.selectedOptions].map((o) => o.value) };
+}
+
+// The template jobs for the chosen Qwen workflows that are not already planned, with what could not be composed.
+export function addTemplateJobs(bases, names, paths, choices, planned) {
+  const have = new Set(planned);
+  const { jobs, skipped } = templateJobs(bases, names, paths, choices);
+  return { jobs: jobs.filter((j) => !have.has(j.path) && have.add(j.path)), skipped };
+}
+export const skippedText = (skipped) => (skipped.length ? `\nNot composed with a template (${skipped.length}):\n  `
+  + `${skipped.slice(0, 10).join("\n  ")}${skipped.length > 10 ? `\n  ... and ${skipped.length - 10} more` : ""}` : "");
+
 // An engine's job composed from a Qwen workflow graph (saved or open), with a message saying what is missing.
-export async function composeFrom(source, sourcePath, engine, choices) {
-  const info = choices.compose[engine];
+export const composeFrom = (source, sourcePath, engine, choices) =>
+  composeWith(source, sourcePath, engine, choices.compose[engine], choices.megapixels);
+
+// The same for an explicit rule ({label, template, file?, prompt rules}): an engine's or one from the template list.
+export async function composeWith(source, sourcePath, engine, info, megapixels) {
+  if (!megapixels) throw new Error("this install has no engine choices yet (deploy publishes them with its size)");
+  if (!await engineFieldsLoaded()) throw new Error(RESTART);
   const template = await readWorkflow(templatePath(source, info)).catch(() => {
     throw new Error(`composing it needs ${templatePath(source, info)} (deploy --templates copies it)`);
   });
   try {
-    return composeWorkflow(source, template, sourcePath, engine, info, choices.megapixels);
+    return composeWorkflow(source, template, sourcePath, engine, info, megapixels);
   } catch (e) {
     throw new Error(`cannot compose it from ${sourcePath}: ${e.message ?? e}`);
   }

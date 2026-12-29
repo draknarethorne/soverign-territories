@@ -627,7 +627,7 @@ NODE_PACKAGE = "st_filename_naming_poc"  # installed folder name; saved workflow
 NODE_SOURCE = pathlib.Path(__file__).resolve().parent / "filename_node"
 NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "web/presets.js", "web/preset_sync.js",
               "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/batch_queue_panel.js", "web/compose.js",
-              "web/queue_common.js", "web/single_queue.js", "web/single_queue_panel.js",
+              "web/queue_common.js", "web/single_queue.js", "web/single_queue_panel.js", "web/templates.js",
               "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js")
 
 

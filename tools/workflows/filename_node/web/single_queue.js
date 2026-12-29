@@ -81,6 +81,8 @@ export function queueJobs(bases, engines, paths, choices = null, open = null) {
 // Preview lines, one per job: "  firered: D/firered/Hero_FireRed_X.json (composed from the open workflow)".
 export function describeJobs(jobs) {
   const note = { installed: "", composed: " (composed from the saved Qwen workflow)", open: " (the open workflow as it is)",
-    "from-open": " (composed from the open workflow)" };
-  return jobs.map((j) => `  ${j.engine}: ${j.path ?? "(unsaved open workflow)"}${note[j.how]}`);
+    "from-open": " (composed from the open workflow)", template: " (template %s, composed from the saved Qwen workflow)",
+    "template-open": " (template %s, composed from the open workflow)" };
+  return jobs.map((j) => `  ${j.engine}: ${j.path ?? "(unsaved open workflow)"}${
+    note[j.how].replace("%s", j.info?.template ?? "")}`);
 }

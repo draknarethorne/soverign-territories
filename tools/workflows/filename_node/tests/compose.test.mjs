@@ -76,4 +76,11 @@ const pool = graph("g/female/5_Scenes/glamour/Pool/Female_Qwen_Scene_Pool", ["t"
 const scene = composeWorkflow(pool, graph("x", ["t", "Unknown", "", "", "", "", "", "", ""]),
   "5_Scenes/glamour/Female_Qwen_Scene_Pool.json", "firered", info, 1);
 assert.deepEqual(scene.nodes[3].widgets_values.slice(4), ["g", "5_Scenes/glamour", "Scene_Pool", "", "FireRed", "Pool"]);
+// A template from the template list: its own file, and a versioned engine (Qwen_V3) kept whole in the engine field.
+const v3 = { label: "Qwen_V3", template: "ST2_Qwen_Edit_V3", file: "ST2_Qwen_Edit_V3.json" };
+assert.equal(templatePath(ok, v3), "_templates/ST2_Qwen_Edit_V3.json");
+const versioned = composeWorkflow(ok, graph("x", ["t", "Unknown", "", "", "", "", ""]), qwen, "qwen_v3", v3, 1);
+assert.equal(versioned.nodes[1].widgets_values[0], "g/female/0_Edit/background/qwen_v3/Female_Qwen_V3_Edit_Background");
+assert.deepEqual(versioned.nodes[3].widgets_values.slice(4), ["g", "0_Edit/background", "Edit_Background", "", "Qwen_V3",
+  ""]);
 console.log("compose tests passed");

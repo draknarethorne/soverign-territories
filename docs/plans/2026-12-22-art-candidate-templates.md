@@ -1058,7 +1058,7 @@ Nothing here changes the supported set until the user adopts a candidate.
       template, after which its filenames follow standard ST naming.
       Non-standard workflows remain only while testing new `_raw`
       downloads.
-  - [ ] Template drop-down in ST Queue and ST Batch (December 29, user):
+  - [x] Template drop-down in ST Queue and ST Batch (December 29, user):
     keep the standard-set checkboxes, and add a choice of any ST template
     in the install's `_templates`, so V3 templates are usable as they
     arrive. Decided (December 29, user): a multi-select list of any
@@ -1066,6 +1066,32 @@ Nothing here changes the supported set until the user adopts a candidate.
     may uncheck all of them and run only the listed templates).
     Stock downloads (for example Viper VUI's `image_*.json`)
     need NT10 conversion to the ST shape before they can be listed.
+    Decided (December 29): a version other than V2 becomes part of the
+    engine name (`Qwen_V3` gives folder `qwen_v3`, file
+    `..._Qwen_V3_...`). Built (December 29, `web/templates.js`, Node
+    tests pass, installed; the list was seen in Sovereign Test's ST Queue
+    with 10 templates). A queue run from the list awaits the restart.
+  - [x] Dynamic engines not rendering (December 29, user): Ideogram,
+    SenseNova and Qwen 2.1 jobs failed while pre-generated Qwen and
+    FireRed ran. Cause: Sovereign Test's server still ran the old filename
+    node, which rejects `{engine}` in the prefix that the new templates
+    carry. Fix: restart the install. Added a guard: the tabs check the
+    server's node once per page and skip composed jobs with a restart
+    message.
+    Still failing later on December 29 (user): the Sovereign Test server
+    process had run since December 27 and had never loaded the new node;
+    it needs a full restart. The composition test was found to depend on
+    the stored generated workflows matching the current data/art wording;
+    it now builds both sides from the current prompts. from Sovereign Test (December 29, user): the
+  - [x] Template node layout from Sovereign Test (December 29, user): the
+    user moved nodes in the templates (Qwen KSampler up, MiniMax video
+    size). Saved against the old server, the live files had also lost
+    the filename node's engine fields and changed some toggles, so only
+    node positions, sizes, groups and view were merged into the repo
+    templates (checked: no other change), the V2 twins rebuilt and all
+    installs redeployed (backups in each install's
+    `.sovereign\workflow-backups`). The user confirmed only positions
+    were meant to change.
   - Converting `_` workflows to templates in place (generate or update
     rather than queue and discard) is NT10's "Upgrade to the standard
     template", already required before this branch closes.
@@ -1377,4 +1403,21 @@ Follow running job error (December 29):
 Let's continue with all the plans - and also I noticed that " Follow running job
 Show running job
 Cannot show it: Failed to execute 'json' on 'Response': Unexpected end of JSON input"
+```
+
+Dynamic engines not rendering (December 29):
+
+```text
+I'm also noticing that this last run I did the dynamic engines for ideo, nova and qwen21 did not render - only Qwen and FireRed as I think those templates are pre-generated ... so we might have messed something up.  But the ST Live worked - although the view it chooses may need to be adjusted, but we can deal with that later on.  So include this investigation in the work as a side task so we can make sure that our dynamic workflows are working again.
+```
+
+Template node positions (December 29):
+
+```text
+As a side note - I updated many of the _templates to re-position some nodes in the standard templates we use - so we'll need to pull those back and get them into a full refresh and regeneration.  Most Qwen versions had the ksampler node way at the bottom, so I moved things around and on the MiniMax I adjusted the video size.  Basically check for what I did update and we'll need to pull those back from Sovereign Test into the main library.
+```
+Data-coupled tests and dynamic engines still failing (December 29):
+
+```text
+IF we have tests that we find are coupled to the wording in the data/art files - we've been trying to loosen up those tests so that they aren't dependent on the data/art which I can edit - that is something we wrote up as guidance a while ago as well.  But I am still experiencing issues with queueing up all the dynamic workflows again - only base Qwen and FireRed seem to work now, so I definitely broke something along the way when we were making updates.
 ```

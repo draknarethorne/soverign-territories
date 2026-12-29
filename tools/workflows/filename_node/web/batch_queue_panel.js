@@ -1,9 +1,10 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
-import { composedFrom, enginesUnder, imagesByFolder, jobCount, mergeImages, preselectedUnder, selectWorkflows,
+import { composedFrom, engineOf, enginesUnder, imagesByFolder, jobCount, mergeImages, preselectedUnder, qwenUnder, selectWorkflows,
   workflowFolders } from "./batch_queue.js";
-import { busy, engineChoices, estimateText, folderImages, followControls, followRunningJobs, imageFolders, jobSummary,
-  listWorkflows, outcome, post, queueInTab, readJob, showChosenImages } from "./queue_common.js";
+import { addTemplateJobs, busy, composeWith, engineChoices, estimateText, folderImages, followControls, followRunningJobs,
+  imageFolders, jobSummary, listWorkflows, outcome, post, queueInTab, readJob, readWorkflow, showChosenImages, skippedText,
+  templateSelect } from "./queue_common.js";
 import { button, element, ensureStyle, field } from "./st_ui.js";
 
 const TAB = "ST Batch";
@@ -14,10 +15,16 @@ const state = { show: null, changed: null };
 const show = (text) => state.show?.(text);
 
 // Loads each workflow into the reused "ST Batch" tab, sets its image and queues; returns runBatch's result.
-// A workflow the workspace has no pre-generated copy of is composed from its Qwen workflow and the engine's template.
-async function execute(p) {
+// A workflow the workspace has no pre-generated copy of is composed from its Qwen workflow and the engine's template;
+// one from the template list (byPath) from its Qwen workflow and the picked template.
+async function execute(p, byPath = new Map()) {
   const [paths, choices] = await Promise.all([listWorkflows(), engineChoices()]);
-  return await queueInTab(TAB, p.workflows, p.images, p.runs, (path) => readJob(path, paths, choices),
+  const build = async (path) => {
+    const t = byPath.get(path);
+    if (!t) return await readJob(path, paths, choices);
+    return await composeWith(await readWorkflow(t.source), t.source, t.engine, t.info, choices?.megapixels);
+  };
+  return await queueInTab(TAB, p.workflows, p.images, p.runs, build,
     (done, total, path) => show(`Queued ${done} of ${total}\n${path}`));
 }
 
@@ -56,6 +63,7 @@ function render(root) {
   const runs = element("input", { type: "number", min: 1, max: 64, value: 1, style: inputStyle });
   const folder = element("select", { multiple: true, size: 10, style: inputStyle });
   const engines = element("div", { style: "display:flex;flex-wrap:wrap;gap:8px" });
+  const templates = templateSelect(element, inputStyle);
   const summary = element("div", { style: "white-space:pre-wrap;margin-top:6px" });
   const preview = button("Preview");
   const queue = button("Queue all", "primary");
@@ -67,6 +75,7 @@ function render(root) {
     field("Runs per image", runs),
     field("Workflow folders, subfolders included (Ctrl+click for several)", folder),
     field("Engines", engines),
+    field("Templates, each as its own engine (Ctrl+click for several, optional)", templates.select),
     element("div", { style: "display:flex;gap:6px;margin-top:6px" }, [preview, queue, cancel]),
     followControls(element, button, (text) => { summary.textContent = text; }),
     summary,
@@ -94,16 +103,22 @@ function render(root) {
     if (!chosen.length) throw new Error("Choose at least one input image folder.");
     const folders = chosenFolders();
     if (!folders.length) throw new Error("Choose at least one workflow folder.");
-    const workflows = selectWorkflows(paths, folders, chosenEngines(), choices);
-    if (!workflows.length) throw new Error("No workflows in those folders for the chosen engines.");
+    const engineJobs = selectWorkflows(paths, folders, chosenEngines(), choices);
+    const added = addTemplateJobs(qwenUnder(paths, folders), templates.chosen(), paths, choices, engineJobs);
+    const byPath = new Map(added.jobs.map((j) => [j.path, j]));
+    const workflows = [...engineJobs, ...added.jobs.map((j) => j.path)];
+    if (!workflows.length) throw new Error(`No workflows in those folders for the chosen engines or templates.${
+      skippedText(added.skipped)}`);
     const n = Math.max(1, Math.floor(Number(runs.value) || 1));
     const all = mergeImages(await Promise.all(chosen.map((f) => folderImages(f, Math.floor(Number(cap.value) || 10)))));
-    return { chosen, folders, workflows, images: all, runs: n, jobs: jobCount(workflows, all, n) };
+    return { chosen, folders, workflows, byPath, skipped: added.skipped, images: all, runs: n,
+      jobs: jobCount(workflows, all, n), engineFor: (w) => byPath.get(w)?.engine ?? engineOf(w) };
   }
   const describe = (p, jobs) => `${p.workflows.length} workflow(s) × ${p.images.length} image(s) × ${p.runs} run(s) = ${p.jobs} job(s)\n`
     + `${estimateText(p, jobs)}\nImages from: ${p.chosen.join(", ")} (${imagesByFolder(p.images)})\nWorkflow folders: ${p.folders.join(", ")}\n`
-    + `Workflows (* composed at queue time from the Qwen workflow):\n`
-    + `${p.workflows.map((w) => `  ${composedFrom(w, paths, choices) ? "* " : ""}${w}`).join("\n")}`;
+    + `Workflows (* composed at queue time from the Qwen workflow; + with a picked template):\n`
+    + `${p.workflows.map((w) => `  ${p.byPath.has(w) ? `+ [${p.byPath.get(w).info.template}] `
+      : composedFrom(w, paths, choices) ? "* " : ""}${w}`).join("\n")}${skippedText(p.skipped)}`;
 
   preview.onclick = async () => {
     try {
@@ -120,7 +135,7 @@ function render(root) {
         + `${p.runs} run(s).\nImages chosen: ${p.chosen.join(", ")} (${imagesByFolder(p.images)})`
         + `\nThe workflows load one by one in the "${TAB}" tab; stay on it until queueing finishes.`)) return;
     try {
-      summary.textContent = outcome(await execute(p), p.jobs);
+      summary.textContent = outcome(await execute(p, p.byPath), p.jobs);
     } catch (e) {
       summary.textContent = `Stopped: ${e.message ?? e}`;
     }
@@ -143,6 +158,7 @@ function render(root) {
     images.replaceChildren(...folders.map((f) => element("option", { value: f, textContent: f })));
     showChosenImages(images, imagesChosen);
     folder.replaceChildren(...workflowFolders(paths).map((f) => element("option", { value: f, textContent: f })));
+    templates.fill(paths);
     showEngines();
   }).catch((e) => { summary.textContent = `Could not read the workspace: ${e.message ?? e}`; });
 }

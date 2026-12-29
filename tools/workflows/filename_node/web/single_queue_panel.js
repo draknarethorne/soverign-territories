@@ -2,8 +2,9 @@
 // several engines and input images. ST Batch stays the tab for whole folders. Selection logic: single_queue.js.
 import { app } from "../../scripts/app.js";
 import { engineOf, imagesByFolder, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
-import { busy, composeFrom, engineChoices, estimateText, folderImages, followControls, followRunningJobs, imageFolders,
-  jobSummary, listWorkflows, outcome, queueInTab, readJob, showChosenImages, ST_TABS } from "./queue_common.js";
+import { addTemplateJobs, busy, composeFrom, composeWith, engineChoices, estimateText, folderImages, followControls,
+  followRunningJobs, imageFolders, jobSummary, listWorkflows, outcome, queueInTab, readJob, readWorkflow,
+  showChosenImages, skippedText, ST_TABS, templateSelect } from "./queue_common.js";
 import { baseOf, describeJobs, enginesFor, queueJobs, workflowsIn } from "./single_queue.js";
 import { button, element, ensureStyle, field } from "./st_ui.js";
 
@@ -42,6 +43,7 @@ function render(root) {
   const cap = element("input", { type: "number", min: 1, max: 500, value: 10, style: inputStyle });
   const runs = element("input", { type: "number", min: 1, max: 64, value: 1, style: inputStyle });
   const engines = element("div", { style: "display:flex;flex-wrap:wrap;gap:8px" });
+  const templates = templateSelect(element, inputStyle);
   const summary = element("div", { style: "white-space:pre-wrap;margin-top:6px" });
   const preview = button("Preview");
   const queue = button("Queue", "primary");
@@ -56,6 +58,7 @@ function render(root) {
     field("Runs per image", runs),
     field("Workflows", source), openPart, folderPart,
     field("Engines", engines),
+    field("Templates, each as its own engine (Ctrl+click for several, optional)", templates.select),
     element("div", { style: "display:flex;gap:6px;margin-top:6px" }, [preview, queue, cancel]),
     followControls(element, button, (text) => { summary.textContent = text; }),
     summary,
@@ -113,18 +116,35 @@ function render(root) {
     const chosen = bases();
     if (!isOpen() && !chosen.length) throw new Error("Pick at least one workflow.");
     const jobs = queueJobs(chosen, chosenEngines(), paths, choices, isOpen() ? { path: open.path, modified: open.modified } : null);
-    if (!jobs.length) throw new Error("No jobs: tick at least one engine the chosen workflows have.");
+    const named = templates.chosen();
+    let added = { jobs: [], skipped: [] };
+    if (named.length && isOpen() && !open.path) {
+      added.skipped.push(`${open.filename}: never saved, so it has no Qwen workflow name to compose a template from`);
+    } else if (named.length) {
+      added = addTemplateJobs(chosen, named, paths, choices, jobs.map((j) => j.path));
+      // The open Qwen workflow with unsaved edits: the template is composed from the graph as it is now.
+      if (isOpen() && open.modified && open.path === chosen[0]) {
+        added.jobs = added.jobs.map((j) => ({ ...j, how: "template-open" }));
+      }
+    }
+    jobs.push(...added.jobs);
+    if (!jobs.length) {
+      throw new Error(`No jobs: tick at least one engine the chosen workflows have, or pick a template.${
+        skippedText(added.skipped)}`);
+    }
     const folders = [...images.selectedOptions].map((o) => o.value);
     if (!folders.length) throw new Error("Choose at least one input image folder.");
     const n = Math.max(1, Math.floor(Number(runs.value) || 1));
     const all = mergeImages(await Promise.all(folders.map((f) => folderImages(f, Math.floor(Number(cap.value) || 10)))));
     const keys = jobs.map((j) => j.path ?? "(unsaved open workflow)");
-    return { jobs, keys, workflows: keys, folders, images: all, runs: n, total: jobCount(keys, all, n) };
+    const engineByKey = new Map(jobs.map((j, i) => [keys[i], j.engine]));
+    return { jobs, keys, workflows: keys, folders, images: all, runs: n, total: jobCount(keys, all, n),
+      skipped: added.skipped, engineFor: (k) => engineByKey.get(k) ?? engineOf(k) };
   }
   const describe = (p, summaryData) => `${p.jobs.length} workflow job(s) × ${p.images.length} image(s) × ${p.runs} `
     + `run(s) = ${p.total} job(s)\n${estimateText(p, summaryData)}\nImages from: ${p.folders.join(", ")} `
     + `(${imagesByFolder(p.images)})\n`
-    + `Workflows:\n${describeJobs(p.jobs).join("\n")}`;
+    + `Workflows:\n${describeJobs(p.jobs).join("\n")}${skippedText(p.skipped)}`;
 
   preview.onclick = async () => {
     try {
@@ -147,6 +167,12 @@ function render(root) {
       const job = byKey.get(key);
       if (job.how === "open") return structuredClone(graph);
       if (job.how === "from-open") return await composeFrom(structuredClone(graph), openPath, job.engine, choices);
+      if (job.how === "template-open") {
+        return await composeWith(structuredClone(graph), openPath, job.engine, job.info, choices?.megapixels);
+      }
+      if (job.how === "template") {
+        return await composeWith(await readWorkflow(job.source), job.source, job.engine, job.info, choices?.megapixels);
+      }
       return await readJob(job.path, paths, choices);
     };
     try {
@@ -173,6 +199,7 @@ function render(root) {
     images.replaceChildren(...folders.map((f) => element("option", { value: f, textContent: f })));
     showChosenImages(images, imagesChosen);
     folder.replaceChildren(...workflowFolders(paths).map((f) => element("option", { value: f, textContent: f })));
+    templates.fill(paths);
     readOpen();
     showSource();
   }).catch((e) => { summary.textContent = `Could not read the workspace: ${e.message ?? e}`; });
