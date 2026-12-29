@@ -22,7 +22,7 @@ async function execute(p, byPath = new Map()) {
   const build = async (path) => {
     const t = byPath.get(path);
     if (!t) return await readJob(path, paths, choices);
-    return await composeWith(await readWorkflow(t.source), t.source, t.engine, t.info, choices?.megapixels);
+    return await composeWith(await readWorkflow(t.source), t.source, t.engine, t.info, choices?.megapixels, choices?.engines);
   };
   return await queueInTab(TAB, p.workflows, p.images, p.runs, build,
     (done, total, path) => show(`Queued ${done} of ${total}\n${path}`));

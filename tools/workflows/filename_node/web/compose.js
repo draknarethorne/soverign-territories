@@ -14,23 +14,48 @@ const DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{engine}/{name}
 const OLD_DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}";
 const SAMPLERS = ["KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced"];
 const isDict = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const GENERATED = /^[^_]+_Qwen_./;  // a generated Qwen workflow name: Hero_Qwen_X
 
-// A Qwen workflow path's copy for another engine: D/Hero_Qwen_X.json -> D/firered/Hero_FireRed_X.json; null when the
-// name is not a generated Qwen name.
+// The engine a graph runs, from its diffusion model, for a hand-made workflow whose name and folder do not say: the
+// engine whose model-name part (engines.<engine>.models in workspaces.json, published by deploy as choices.engines) is
+// in the model's file name, the longest part winning; null when no known model is loaded.
+const MODEL_LOADERS = ["UNETLoader", "UnetLoaderGGUF", "CheckpointLoaderSimple"];
+export function graphEngine(wf, engines) {
+  const keys = Object.entries(engines ?? {}).flatMap(([engine, e]) => (e.models ?? []).map((m) => [m.toLowerCase(), engine]))
+    .sort((a, b) => b[0].length - a[0].length);
+  for (const node of [...(wf.nodes ?? []), ...subgraphNodes(wf)]) {
+    const model = MODEL_LOADERS.includes(node.type) && Array.isArray(node.widgets_values) ? node.widgets_values[0] : null;
+    if (typeof model !== "string") continue;
+    const found = keys.find(([key]) => model.toLowerCase().includes(key));
+    if (found) return found[1];
+  }
+  return null;
+}
+
+// A workflow path's copy for another engine: D/Hero_Qwen_X.json -> D/firered/Hero_FireRed_X.json for a generated Qwen
+// name; a hand-made name gets the engine as a last word, so the copy leads back to it: D/My_Test.json ->
+// D/firered/My_Test_FireRed.json.
 export function enginePath(path, engine, label) {
   const parts = path.split("/");
   const name = parts.pop();
-  if (!/^[^_]+_Qwen_.+\.json$/.test(name)) return null;
-  return [...parts, engine, name.replace(/^([^_]+)_Qwen_/, `$1_${label}_`)].join("/");
+  if (!name.endsWith(".json")) return null;
+  const stem = name.slice(0, -5);
+  const copy = GENERATED.test(stem) ? stem.replace(/^([^_]+)_Qwen_/, `$1_${label}_`) : `${stem}_${label}`;
+  return [...parts, engine, `${copy}.json`].join("/");
 }
 
-// The Qwen workflow an engine path is composed from: D/firered/Hero_FireRed_X.json -> D/Hero_Qwen_X.json.
+// The workflow an engine path is composed from: D/firered/Hero_FireRed_X.json -> D/Hero_Qwen_X.json,
+// D/firered/My_Test_FireRed.json -> D/My_Test.json.
 export function qwenPath(path, engine, label) {
   const parts = path.split("/");
-  const name = parts.pop();
-  if (parts.at(-1)?.toLowerCase() !== engine || !name.startsWith(`${name.split("_")[0]}_${label}_`)) return null;
+  const stem = parts.pop().replace(/\.json$/, "");
+  if (parts.at(-1)?.toLowerCase() !== engine) return null;
   parts.pop();
-  return [...parts, name.replace(new RegExp(`^([^_]+)_${label}_`), "$1_Qwen_")].join("/");
+  if (stem.endsWith(`_${label}`) && stem.length > label.length + 1) {
+    return [...parts, `${stem.slice(0, -label.length - 1)}.json`].join("/");
+  }
+  if (!stem.startsWith(`${stem.split("_")[0]}_${label}_`)) return null;
+  return [...parts, `${stem.replace(new RegExp(`^([^_]+)_${label}_`), "$1_Qwen_")}.json`].join("/");
 }
 
 // The stage template a composed job starts from, in the source workflow's form (the _V2 twin for a V2 workflow), or the
@@ -196,38 +221,69 @@ export function nameTemplate(prefix, hero) {
 }
 
 // A hand-made template given the engine as the standard layout places it: {engine}/{variant} folders before the file
-// and {Engine} after the file's first word, a literal Qwen folder or word standing in for them (an empty variant drops
-// its folder). A template already naming the engine is kept.
-export function withEngine(template) {
+// and {Engine} after the file's first word, a literal folder or word of the source's engine (`from`, Qwen by default)
+// standing in for them (an empty variant drops its folder). A template already naming the engine is kept.
+export function withEngine(template, from = "qwen") {
   if (/\{(engine|Engine)\}/.test(template)) return template;
   const folders = template.split("/");
   const words = folders.pop().split("_");
-  const qwenDir = folders.findIndex((part) => part.toLowerCase() === "qwen");
+  const qwenDir = folders.findIndex((part) => part.toLowerCase() === from);
   const variantDir = folders.indexOf("{variant}");
   if (qwenDir >= 0) folders[qwenDir] = "{engine}";
   else if (variantDir >= 0) folders.splice(variantDir, 0, "{engine}");
   else folders.push("{engine}");
   if (!template.includes("{variant}")) folders.splice(folders.indexOf("{engine}") + 1, 0, "{variant}");
-  const qwenWord = words.findIndex((word) => word.toLowerCase() === "qwen");
+  const qwenWord = words.findIndex((word) => word.toLowerCase() === from);
   if (qwenWord >= 0) words[qwenWord] = "{Engine}";
   else words.splice(Math.min(1, words.length), 0, "{Engine}");
   return [...folders, words.join("_")].join("/");
 }
 
+// A hand-made literal output prefix for another engine, placed as withEngine places it (no variant folder).
+export function handPrefix(prefix, engine, label, from = "qwen") {
+  return withEngine(prefix, from).replace("/{variant}", "").replace("{engine}", engine).replace("{Engine}", label);
+}
+
+// The prefix node's values brought to today's fields: an older node (4 or 8 fields) padded with blanks, the old default
+// template replaced; null when they cannot be read.
+function prefixValues(node) {
+  const values = [...(node.widgets_values ?? [])];
+  if (values.length < 4 || values.length > PREFIX_WIDGETS.length) return null;
+  if (values.length < PREFIX_WIDGETS.length && values[1] === OLD_DEFAULT_TEMPLATE) values[1] = DEFAULT_TEMPLATE;
+  while (values.length < PREFIX_WIDGETS.length) values.push("");
+  return values;
+}
+
+function setPrefixValues(node, values) {
+  node.widgets_values = values;
+  node.widgets_values_named = Object.fromEntries(PREFIX_WIDGETS.map((k, i) => [k, values[i]]));
+}
+
+// A workflow queued as it is whose prefix node names no engine (a hand-made one): the engine its model runs (engines:
+// the published registry, choices.engines) is filled in, and a custom template given the engine's place, so its output
+// sits in its engine's folder like every other. Changes wf.
+export function withOwnEngine(wf, engines) {
+  const node = top(wf, [PREFIX])[0];
+  const values = node && prefixValues(node);
+  const engine = values && !String(values[8]).trim() ? graphEngine(wf, engines) : null;
+  if (!engine) return wf;
+  if (values[0] === "Custom") values[1] = withEngine(values[1], engine);
+  values[8] = engines[engine].label;
+  setPrefixValues(node, values);
+  return wf;
+}
+
 // v2_workflows.convert/sync_fields: group, stage, label, engine and variant from a generated prefix (the engine folder
 // enginePrefix adds splits the stage folders from the render variant), or, where the prefix has another shape, the
-// {name} template rebuilt from it; the rest kept from the source. A source saved before the engine field is upgraded
-// as v2_workflows.upgrade_prefix does.
-function setPrefixFields(wf, source, sourcePrefix, prefix, hero, label) {
+// {name} template rebuilt from it; the rest kept from the source. A source saved before the engine field (or before the
+// group, stage and label fields) is upgraded as v2_workflows.upgrade_prefix does. fromEngine: the source's own engine,
+// whose literal folder or word a hand-made template has where the engine goes.
+function setPrefixFields(wf, source, sourcePrefix, prefix, hero, label, fromEngine) {
   const node = top(wf, [PREFIX])[0];
   const from = top(source, [PREFIX])[0];
   if (!node || !from) throw new Error("the workflow and the engine template are not both V2");
-  const values = [...from.widgets_values];
-  if (values.length === PREFIX_WIDGETS.length - 2) {
-    values.push("", "");
-    if (values[1] === OLD_DEFAULT_TEMPLATE) values[1] = DEFAULT_TEMPLATE;
-  }
-  if (values.length !== PREFIX_WIDGETS.length) throw new Error("its filename prefix node has unexpected fields");
+  const values = prefixValues(from);
+  if (!values) throw new Error("its filename prefix node has unexpected fields");
   const folders = prefix.split("/");
   const [head, ...rest] = folders.pop().split("_");
   if (folders.length >= 3 && folders[1].toLowerCase() === hero.toLowerCase() && head.toLowerCase() === hero.toLowerCase()
@@ -246,17 +302,18 @@ function setPrefixFields(wf, source, sourcePrefix, prefix, hero, label) {
     values[1] = nameTemplate(prefix, hero);
   } else {
     // Edited by hand: its own naming is kept; only the engine (and variant) are added, so the output names its engine.
-    if (values[0] === "Custom") values[1] = withEngine(values[1]);
+    if (values[0] === "Custom") values[1] = withEngine(values[1], fromEngine);
     values[8] = label;
   }
-  node.widgets_values = values;
-  node.widgets_values_named = Object.fromEntries(PREFIX_WIDGETS.map((k, i) => [k, values[i]]));
+  setPrefixValues(node, values);
 }
 
-// The engine's job for the Qwen workflow at sourcePath: a copy of the template with the workflow's prompts (adapted
-// as the generator does for the engine), output name, denoise and image, the workspace's size and a random seed.
+// The engine's job for the workflow at sourcePath: a copy of the template with the workflow's prompts (adapted as the
+// generator does for the engine), output name, denoise and image, the workspace's size and a random seed. A generated
+// Qwen workflow's output follows the standard layout; a hand-made one (or one whose output was renamed by hand) keeps
+// its own naming with the engine put in, its own engine told from its model (engines: the published registry).
 // Throws an Error naming what could not be found, rather than guess.
-export function composeWorkflow(source, template, sourcePath, engine, info, megapixels) {
+export function composeWorkflow(source, template, sourcePath, engine, info, megapixels, engines = null) {
   const parts = sourcePath.split("/");
   const qwenName = parts.pop().replace(/\.json$/, "");
   const sourceDir = parts.join("/");
@@ -266,10 +323,15 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   const saver = saverOf(source);
   const loader = loaderOf(source);
   if (!prompt || !saver || !loader || typeof prompt.widgets_values[1] !== "string") {
-    throw new Error("it has no Qwen prompt subgraph, save node and image loader to take values from");
+    throw new Error("it has no prompt subgraph, save node and image loader to take values from");
   }
   if (isV2(source) !== isV2(template)) throw new Error("the workflow and the engine template are not the same form");
-  const prefix = enginePrefix(saver.widgets_values[0], sourceDir, qwenName, engineName, engine);
+  const fromEngine = graphEngine(source, engines) ?? "qwen";
+  let prefix = null;
+  if (GENERATED.test(qwenName)) {
+    try { prefix = enginePrefix(saver.widgets_values[0], sourceDir, qwenName, engineName, engine); } catch { /* hand-named output */ }
+  }
+  prefix ??= handPrefix(saver.widgets_values[0], engine, info.label, fromEngine);
   const wf = structuredClone(template);
   patchPrompt(wf, enginePrompt(info, prompt.widgets_values[0], qwenName, sourceDir), prompt.widgets_values[1], prefix);
   if (typeof info.turbo === "boolean") setTurbo(wf, info.turbo);
@@ -281,6 +343,6 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   if (!target) throw new Error("the engine template has no image loader");
   target.widgets_values[0] = loader.widgets_values[0];
   setNamed(target, "image", loader.widgets_values[0]);
-  if (isV2(wf)) setPrefixFields(wf, source, saver.widgets_values[0], prefix, hero, info.label);
+  if (isV2(wf)) setPrefixFields(wf, source, saver.widgets_values[0], prefix, hero, info.label, fromEngine);
   return wf;
 }

@@ -34,7 +34,9 @@ export function lightSummary(active, finished, nowMs, sinceMs, recent = 10) {
   const timed = finished.filter((j) => j.execution_start_time && j.execution_end_time)
     .sort((a, b) => a.execution_end_time - b.execution_end_time)
     .map((j) => ({ ...describeOutput(j.preview_output?.subfolder), state: j.status === "completed" ? "success" : "error",
-      end: j.execution_end_time, seconds: (j.execution_end_time - j.execution_start_time) / 1000 }));
+      end: j.execution_end_time, seconds: (j.execution_end_time - j.execution_start_time) / 1000,
+      image: j.preview_output?.filename ? { filename: j.preview_output.filename,
+        subfolder: j.preview_output.subfolder ?? "", type: j.preview_output.type ?? "output" } : null }));
   const byEngine = new Map();
   const byPair = new Map();
   for (const j of timed.filter((t) => t.state === "success")) {

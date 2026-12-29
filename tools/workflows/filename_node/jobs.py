@@ -85,11 +85,19 @@ def running_workflow(running, prompt_id=None):
     return None
 
 
+def first_image(outputs):
+    """The job's first saved image ({"filename", "subfolder", "type"} for /view), else its first preview, else None."""
+    images = [i for o in (outputs or {}).values() if isinstance(o, dict)
+              for i in o.get("images") or () if isinstance(i, dict) and i.get("filename")]
+    best = next((i for i in images if i.get("type") == "output"), images[0] if images else None)
+    return {k: best.get(k) or "" for k in ("filename", "subfolder", "type")} if best else None
+
+
 def finished_job(entry) -> dict:
-    """A history entry reduced to its description and timing (cheap enough for ComfyUI's history lock)."""
+    """A history entry reduced to its description, timing and first image (cheap enough for ComfyUI's history lock)."""
     prompt = entry.get("prompt") or ()
     return {"id": prompt[1] if len(prompt) > 1 else None, **describe(prompt[2] if len(prompt) > 2 else {}),
-            **timing(entry.get("status"))}
+            **timing(entry.get("status")), "image": first_image(entry.get("outputs"))}
 
 
 def _seconds(job):
@@ -173,6 +181,6 @@ def summarize(running, waiting, finished, now_ms, since_ms, recent=8, upcoming=8
         "timings": {"engine": [{"engine": k, **v} for k, v in sorted(engine_stats.items())],
                     "stage": [{"stage": s, "engine": e, **v} for (s, e), v in sorted(pair_stats.items())]},
         "recent": [{k: f[k] for k in ("person", "stage", "engine", "variant", "state", "end")}
-                   | {"seconds": round(_seconds(f), 1)} for f in timed[-recent:][::-1]],
+                   | {"seconds": round(_seconds(f), 1), "image": f.get("image")} for f in timed[-recent:][::-1]],
         "next": [{k: j[k] for k in ("person", "stage", "engine", "variant")} for j in waiting[:upcoming]],
     }

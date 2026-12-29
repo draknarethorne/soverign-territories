@@ -5,7 +5,7 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { findLoader } from "./folder_queue.js";
 import { composedFrom, duration, estimateBatch, runBatch } from "./batch_queue.js";
-import { composeWorkflow, templatePath } from "./compose.js";
+import { composeWorkflow, templatePath, withOwnEngine } from "./compose.js";
 import { templateJobs, templateNames } from "./templates.js";
 
 export async function json(url, options) {
@@ -78,26 +78,27 @@ export const skippedText = (skipped) => (skipped.length ? `\nNot composed with a
 
 // An engine's job composed from a Qwen workflow graph (saved or open), with a message saying what is missing.
 export const composeFrom = (source, sourcePath, engine, choices) =>
-  composeWith(source, sourcePath, engine, choices.compose[engine], choices.megapixels);
+  composeWith(source, sourcePath, engine, choices.compose[engine], choices.megapixels, choices.engines);
 
 // The same for an explicit rule ({label, template, file?, prompt rules}): an engine's or one from the template list.
-export async function composeWith(source, sourcePath, engine, info, megapixels) {
+export async function composeWith(source, sourcePath, engine, info, megapixels, engines = null) {
   if (!megapixels) throw new Error("this install has no engine choices yet (deploy publishes them with its size)");
   if (!await engineFieldsLoaded()) throw new Error(RESTART);
   const template = await readWorkflow(templatePath(source, info)).catch(() => {
     throw new Error(`composing it needs ${templatePath(source, info)} (deploy --templates copies it)`);
   });
   try {
-    return composeWorkflow(source, template, sourcePath, engine, info, megapixels);
+    return composeWorkflow(source, template, sourcePath, engine, info, megapixels, engines);
   } catch (e) {
     throw new Error(`cannot compose it from ${sourcePath}: ${e.message ?? e}`);
   }
 }
 
-// The graph to queue for a chosen path: the installed workflow, or one composed for an engine with no copy of it.
+// The graph to queue for a chosen path: the installed workflow (its engine filled in where its prefix names none), or one
+// composed for an engine with no copy of it.
 export async function readJob(path, paths, choices) {
   const from = composedFrom(path, paths, choices);
-  if (!from) return await readWorkflow(path);
+  if (!from) return withOwnEngine(await readWorkflow(path), choices?.engines);
   return await composeFrom(await readWorkflow(from.source), from.source, from.engine, choices);
 }
 
@@ -124,6 +125,7 @@ export function setBadge(id, value) {
   if (tab) tab.iconBadge = value > 0 ? Number(value).toLocaleString() : "";
 }
 const SIDEBAR_IDS = { "ST Queue": "sovereign-single-queue", "ST Batch": "sovereign-batch-queue" };
+let viewTimer = null;
 
 // Loads each job's graph (build(key) -> graph, or throws a message) into the reused workflow tab `tabName`, sets its
 // image and queues; returns runBatch's result. keys name the jobs in progress and skip messages.
@@ -145,6 +147,9 @@ export async function queueInTab(tabName, keys, images, runs, build, progress) {
         try { graph = await build(key); } catch (e) { return String(e.message ?? e); }
         await app.loadGraphData(graph, true, true, tab ?? tabName);
         tab ??= workflowStore.activeWorkflow;
+        // Framed like ST Live once the loads pause, not after every job of a fast batch.
+        clearTimeout(viewTimer);
+        viewTimer = setTimeout(() => applyView(graph), SETTLE_MS);
         const found = findLoader(app.rootGraph.nodes);
         loader = found.loader;
         return loader ? true : found.error;
@@ -208,9 +213,16 @@ async function showInLive(workflow, outputs) {
   await app.loadGraphData(workflow, true, false, liveTab ?? LIVE);
   liveTab ??= workflowStore.activeWorkflow;
   app.nodeOutputs = outputs ?? {};
-  // Node sizes settle a few frames after loading; framing sooner uses stale, tiny bounds.
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  const saved = workflow.extra?.ds;
+  await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+  await applyView(workflow);
+}
+
+// Node sizes settle a few frames after loading; framing sooner uses stale, tiny bounds.
+const SETTLE_MS = 300;
+
+// Frames the graph just loaded from `workflow` in the chosen view (follow.view).
+async function applyView(workflow) {
+  const saved = workflow?.extra?.ds;
   if (follow.view === "saved" && saved?.scale) {
     app.canvas.ds.scale = saved.scale;
     app.canvas.ds.offset = [...saved.offset];
@@ -241,8 +253,8 @@ function frameKeyNodes() {
   if (width < 100 || height < 100) return false;
   const scale = Math.min(1, 0.98 * Math.min(width / (right - left), height / (bottom - top)));
   app.canvas.ds.scale = scale;
-  // Centred across the visible width,   top-aligned so the images sit under the toolbars.
-    app.canvas.ds.offset = [(visLeft + width / 2) / scale - (left + right) / 2, visTop / scale - top];
+  // Centred across the visible width, top-aligned so the images sit under the toolbars.
+  app.canvas.ds.offset = [(visLeft + width / 2) / scale - (left + right) / 2, visTop / scale - top];
   return true;
 }
 
@@ -305,7 +317,7 @@ export function followControls(element, button, report) {
   const box = element("input", { type: "checkbox", checked: follow.enabled });
   box.onchange = () => { follow.enabled = box.checked; };
   box.title = `Load each job into the "${LIVE}" tab as it finishes, with its images, while an ST tab is showing.`;
-  const view = element("select", { title: `How "${LIVE}" frames each job` }, [
+  const view = element("select", { title: `How "${LIVE}" and the ST Queue and ST Batch tabs frame each job` }, [
     element("option", { value: "focus", textContent: "Images and prefix" }),
     element("option", { value: "fit", textContent: "Fit whole graph" }),
     element("option", { value: "saved", textContent: "Workflow's saved view" })]);

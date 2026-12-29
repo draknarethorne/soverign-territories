@@ -659,6 +659,12 @@ class EnginePhaseTests(unittest.TestCase):
         self.assertEqual(sorted(doc["compose"]), ["firered", "ideogram", "qwen21", "sensenova"])
         self.assertTrue(doc["compose"]["firered"]["primeFace"] and doc["compose"]["firered"]["turbo"])
         self.assertEqual(doc["megapixels"], cw.standard_megapixels(cw.workspace_cfg(cfg, "Sovereign Test")))
+        self.assertEqual(doc["engines"]["qwen21"]["label"], "Qwen21", "how the ST tabs tell a workflow's engine from its model")
+        self.assertEqual(set(doc["engines"]), {e for e, conf in cfg["engines"].items() if conf.get("models")})
+        bad = copy.deepcopy(cfg)
+        bad["engines"]["qwen"]["models"] = []
+        with self.assertRaisesRegex(ValueError, r"engines\.qwen\.models"):
+            cw.validate_engine_choices(bad)
         self.assertEqual(sorted(cw.engine_choices_doc(cfg, "Viper UI")["compose"]), sorted(doc["compose"]),
                          "pre-generated candidates stay in Sovereign Test; composing them works in every install")
         composed = copy.deepcopy(cfg)

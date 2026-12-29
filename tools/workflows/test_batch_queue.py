@@ -332,6 +332,15 @@ class JobsTests(unittest.TestCase):
                          [(2, [["Angels/Angelica", 2]]), (1, [["Sisters/Draknoxa", 1]])])
         self.assertEqual(s["recent"][0]["state"], "error")
 
+    def test_a_finished_job_shows_its_saved_image_before_any_preview(self):
+        outputs = {"7": {"images": [{"filename": "cmp.png", "subfolder": "", "type": "temp"}]},
+                   "9": {"images": [{"filename": "a_00001_.png", "subfolder": "Models/petra/qwen", "type": "output"}]}}
+        entry = {"prompt": [0, "x", prompt("Models/petra/p.png", "0_Edit/background")], "outputs": outputs}
+        self.assertEqual(jobs.finished_job(entry)["image"],
+                         {"filename": "a_00001_.png", "subfolder": "Models/petra/qwen", "type": "output"})
+        self.assertEqual(jobs.first_image({"7": outputs["7"]})["type"], "temp")
+        self.assertIsNone(jobs.first_image({"3": {"text": ["no images"]}}))
+
     def test_the_running_job_counts_only_its_remaining_time(self):
         day = 1_000_000_000
         done = [finished("0_Edit/background/qwen21", 40, day + i) for i in range(3)]

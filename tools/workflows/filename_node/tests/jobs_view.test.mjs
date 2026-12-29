@@ -35,4 +35,9 @@ assert.deepEqual(s.today, { done: 2, failed: 1, interrupted: 0 });
 assert.deepEqual(s.timings.engine, [{ engine: "qwen21", n: 3, median: 30, mean: 30 }]);
 assert.deepEqual(s.timings.stage.map((t) => [t.stage, t.n]), [["0_Edit/background", 1], ["0_Edit/deluxe", 2]]);
 assert.deepEqual(s.recent.map((r) => [r.engine, r.state, r.seconds]), [["qwen21", "success", 40], ["ideogram", "error", 99]]);
+// A finished job's preview output becomes its thumbnail; none without a file name.
+const shown = lightSummary([], [{ ...done(1, 5, "u/Models/Cat/0_Edit/pose/qwen21/A"),
+  preview_output: { filename: "a.png", subfolder: "u/Models/Cat/0_Edit/pose/qwen21/A", type: "output" } }], at(6), at(0));
+assert.deepEqual(shown.recent[0].image, { filename: "a.png", subfolder: "u/Models/Cat/0_Edit/pose/qwen21/A", type: "output" });
+assert.equal(s.recent[0].image, null);
 console.log("jobs_view ok");

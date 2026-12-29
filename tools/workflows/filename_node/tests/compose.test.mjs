@@ -1,15 +1,18 @@
 // Run: node tools/workflows/filename_node/tests/compose.test.mjs (also run by test_naming.py when Node is available).
 // test_batch_queue.py checks composeWorkflow against the generated engine workflows; these are the edge cases.
 import assert from "node:assert/strict";
-import { composeWorkflow, enginePath, enginePrefix, enginePrompt, nameTemplate, qwenPath, templatePath, withEngine }
-  from "../web/compose.js";
+import { composeWorkflow, enginePath, enginePrefix, enginePrompt, graphEngine, handPrefix, nameTemplate, qwenPath,
+  templatePath, withEngine, withOwnEngine } from "../web/compose.js";
 
-// Paths: the engine copy beside the Qwen workflow, and back; only generated Qwen names compose.
+// Paths: the engine copy beside the Qwen workflow, and back; a hand-named workflow's copy carries the engine last.
 const qwen = "Female/0_Edit/background/Female_Qwen_Edit_Background.json";
 const fire = "Female/0_Edit/background/firered/Female_FireRed_Edit_Background.json";
 assert.equal(enginePath(qwen, "firered", "FireRed"), fire);
 assert.equal(qwenPath(fire, "firered", "FireRed"), qwen);
-assert.equal(enginePath("Female/0_Edit/My_Test.json", "firered", "FireRed"), null);
+assert.equal(enginePath("Female/0_Edit/My_Test.json", "firered", "FireRed"), "Female/0_Edit/firered/My_Test_FireRed.json");
+assert.equal(qwenPath("Female/0_Edit/firered/My_Test_FireRed.json", "firered", "FireRed"), "Female/0_Edit/My_Test.json");
+assert.equal(qwenPath("Female/0_Edit/firered/Mine_FireRed_Look_FireRed.json", "firered", "FireRed"),
+  "Female/0_Edit/Mine_FireRed_Look.json");
 assert.equal(qwenPath("Female/0_Edit/background/Female_FireRed_Edit_Background.json", "firered", "FireRed"), null);
 assert.equal(templatePath({ nodes: [{ type: "STPOCFilenamePrefix" }] }, { template: "ST3_FireRed_Final" }),
   "_templates/ST3_FireRed_Final_V2.json");
@@ -41,7 +44,7 @@ assert.equal(nameTemplate("g/female/angelica/1_Alpha/Angelica_Qwen_Alpha", "Ange
 
 // A workflow with nothing to take values from is reported rather than guessed.
 const info = { label: "FireRed", template: "ST3_FireRed_Final" };
-assert.throws(() => composeWorkflow({ nodes: [] }, { nodes: [] }, qwen, "firered", info, 1), /no Qwen prompt subgraph/);
+assert.throws(() => composeWorkflow({ nodes: [] }, { nodes: [] }, qwen, "firered", info, 1), /no prompt subgraph/);
 const graph = (prefix, fields, layout = "Custom") => ({
   definitions: { subgraphs: [{ id: "sg", nodes: [] }] },
   nodes: [{ type: "sg", widgets_values: ["pos", "neg"] }, { type: "SaveImage", widgets_values: [prefix] },
@@ -83,4 +86,42 @@ const versioned = composeWorkflow(ok, graph("x", ["t", "Unknown", "", "", "", ""
 assert.equal(versioned.nodes[1].widgets_values[0], "g/female/0_Edit/background/qwen_v3/Female_Qwen_V3_Edit_Background");
 assert.deepEqual(versioned.nodes[3].widgets_values.slice(4), ["g", "0_Edit/background", "Edit_Background", "", "Qwen_V3",
   ""]);
+
+// The engine a graph runs, from its diffusion model and the published registry (inside a subgraph too); the longest
+// model part wins, an unknown model is no engine.
+const engines = { qwen: { label: "Qwen", models: ["qwen"] }, qwen21: { label: "Qwen21", models: ["qwen_image_2.1"] } };
+const model = (name) => ({ definitions: { subgraphs: [{ id: "m", nodes: [{ type: "UNETLoader", widgets_values: [name] }] }] },
+  nodes: [] });
+assert.equal(graphEngine(model("qwen_image_2.1_int8.safetensors"), engines), "qwen21");
+assert.equal(graphEngine(model("qwen_image_edit_2511.safetensors"), engines), "qwen");
+assert.equal(graphEngine(model("flux1-dev.safetensors"), engines), null);
+assert.equal(graphEngine(model("qwen_image_edit.safetensors"), null), null);
+
+// A hand-made literal output name: the source engine's word and folder become the target's, or the engine is put in.
+assert.equal(handPrefix("_custom/T/0_Edit/Female_Qwen_Edit_Basic", "qwen21", "Qwen21"),
+  "_custom/T/0_Edit/qwen21/Female_Qwen21_Edit_Basic");
+assert.equal(handPrefix("out/ideogram/Mine_Ideogram_Look", "qwen21", "Qwen21", "ideogram"), "out/qwen21/Mine_Qwen21_Look");
+assert.equal(handPrefix("out/single", "firered", "FireRed"), "out/firered/single_FireRed");
+
+// A hand-named workflow with an old 4-field prefix node (as in a _custom folder) composes: its own naming is kept and
+// the target engine put in, the source engine told from its model.
+const custom = graph("_custom/T/Curated/0_Edit/0b_Background/Female_Qwen_Edit_Background_Basic",
+  ["females/{name}/0_Edit/0b_Background/Basic/{name}_Qwen_Edit_0b_Background_Basic_{id}", "Unknown", ""]);
+custom.definitions.subgraphs[0].nodes.push({ type: "UNETLoader", widgets_values: ["qwen_image_edit_2511.safetensors"] });
+const customPath = "_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json";
+const q21 = composeWorkflow(custom, graph("x", ["t", "Unknown", "", "", "", "", "", "", ""]), customPath, "qwen21",
+  { label: "Qwen21", template: "ST2_Qwen21_Edit" }, 1, engines);
+assert.equal(q21.nodes[1].widgets_values[0], "_custom/T/Curated/0_Edit/0b_Background/qwen21/Female_Qwen21_Edit_Background_Basic");
+assert.deepEqual(q21.nodes[3].widgets_values, ["Custom",
+  "females/{name}/0_Edit/0b_Background/Basic/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Basic_{id}", "Unknown",
+  "", "", "", "", "", "Qwen21", ""]);
+
+// Queued as it is, a workflow whose prefix names no engine gets its own model's; one that names it is untouched.
+const own = withOwnEngine(structuredClone(custom), engines);
+assert.deepEqual(own.nodes[3].widgets_values.slice(1), [
+  "females/{name}/0_Edit/0b_Background/Basic/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Basic_{id}", "Unknown",
+  "", "", "", "", "", "Qwen", ""]);
+assert.equal(own.nodes[3].widgets_values_named.engine, "Qwen");
+assert.deepEqual(withOwnEngine(structuredClone(pool), engines), pool);
+assert.deepEqual(withOwnEngine(structuredClone(custom), null), custom);
 console.log("compose tests passed");

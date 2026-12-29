@@ -3,7 +3,7 @@ import { api } from "../../scripts/api.js";
 import { duration } from "./batch_queue.js";
 import { lightSummary } from "./jobs_view.js";
 import { followRunningJobs } from "./queue_common.js";
-import { button, element, ensureStyle, table } from "./st_ui.js";
+import { button, element, ensureStyle, table, thumbnail } from "./st_ui.js";
 
 // ST Jobs: what this ComfyUI is running and still has waiting (by engine, stage, person and batch), with time
 // estimates from its own recent per-stage, per-engine timings, and the last finished and next waiting jobs.
@@ -42,11 +42,6 @@ function view(s) {
     element("div", { style: "opacity:.8", textContent: `Today: ${count(s.today.done)} done, ${count(s.today.failed)} failed, `
       + `${count(s.today.interrupted)} interrupted` }),
   ]));
-  if (run && !s.light) {
-    parts.push(section("Running", element("div", { textContent: `${job(run)}\n`
-      + `${run.elapsed != null ? `${duration(run.elapsed)} so far` : ""}`
-      + `${run.expected != null ? ` of ≈ ${duration(run.expected)}` : ""}`, style: "white-space:pre-wrap" })));
-  }
   if (s.waiting && s.waitingBy) {
     parts.push(section("Waiting by engine", table(["Engine", "Jobs", "Time ≈", "Untimed"],
       s.waitingBy.engine.map((r) => [r.engine, count(r.jobs), duration(r.seconds), r.unknown ? count(r.unknown) : ""]),
@@ -61,20 +56,36 @@ function view(s) {
     parts.push(section(`Batches waiting (${s.batches.length}, in queue order)`, table(["Queued at", "Jobs"],
       s.batches.map((b) => [clock(b.created), count(b.jobs)]), [1])));
   }
-  parts.push(section("Last finished", table(["At", "Job", "Took", "Result"],
-    s.recent.map((r) => [clock(r.end), job(r), `${r.seconds}s`, r.state]), [2])));
-  parts.push(section("Timings (recent successful jobs)", table(["Engine", "Stage", "Jobs", "Median", "Mean"], [
-    ...s.timings.engine.map((t) => [t.engine, "all", t.n, `${t.median}s`, `${t.mean}s`]),
-    ...s.timings.stage.map((t) => [t.engine, t.stage, t.n, `${t.median}s`, `${t.mean}s`]),
-  ], [2, 3, 4])));
+  // Next up, running and last finished read top to bottom like ComfyUI's job history: the next job sits just above
+  // the running one, which sits just above the most recently finished.
   if (s.light) {
     parts.push(section("Next up", element("div", { style: "opacity:.8",
       textContent: "Available after this ComfyUI restarts (once its queue is empty)." })));
   } else if (s.waiting) {
-    parts.push(section(`Next up (${Math.min(UPCOMING, s.next.length)} of ${count(s.waiting)} waiting)`,
-      table(["#", "Job"], s.next.slice(0, UPCOMING).map((j, i) => [i + 1, job(j)]), [0])));
+    const next = s.next.slice(0, UPCOMING);
+    parts.push(section(`Next up (${next.length} of ${count(s.waiting)} waiting)`,
+      table(["#", "Job"], next.map((j, i) => [i + 1, job(j)]).reverse(), [0])));
   }
+  if (run && !s.light) {
+    parts.push(section("Running", element("div", { textContent: `${job(run)}\n`
+      + `${run.elapsed != null ? `${duration(run.elapsed)} so far` : ""}`
+      + `${run.expected != null ? ` of ≈ ${duration(run.expected)}` : ""}`, style: "white-space:pre-wrap" })));
+  }
+  parts.push(section("Last finished", table(["", "At", "Job", "Took", "Result"],
+    s.recent.map((r) => [r.image ? thumbnail(viewUrl(r.image, true), job(r), viewUrl(r.image)) : "",
+      clock(r.end), job(r), `${r.seconds}s`, r.state]), [3])));
+  parts.push(section("Timings (recent successful jobs)", table(["Engine", "Stage", "Jobs", "Median", "Mean"], [
+    ...s.timings.engine.map((t) => [t.engine, "all", t.n, `${t.median}s`, `${t.mean}s`]),
+    ...s.timings.stage.map((t) => [t.engine, t.stage, t.n, `${t.median}s`, `${t.mean}s`]),
+  ], [2, 3, 4])));
   return parts;
+}
+
+// ComfyUI's /view URL for a job image; `small` asks for a compressed preview for thumbnails.
+function viewUrl(image, small = false) {
+  const query = new URLSearchParams({ filename: image.filename, subfolder: image.subfolder ?? "", type: image.type || "output" });
+  if (small) query.set("preview", "webp;50");
+  return api.apiURL(`/view?${query}`);
 }
 
 async function light() {

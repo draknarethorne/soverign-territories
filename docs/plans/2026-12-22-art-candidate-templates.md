@@ -993,6 +993,47 @@ Nothing here changes the supported set until the user adopts a candidate.
     prefix and resolved-values nodes, beside the open sidebar), **Fit
     whole graph**, or the workflow's saved view. **Show last finished**
     and **Show running job** buttons open them on demand.
+  - [x] Frame the ST Batch and ST Queue tabs like ST Live
+    (December 29, user: lower priority than ST Live): when either tab
+    loads a workflow to queue, apply the same view choice (images and
+    prefix by default). Built December 30 (`applyView` in
+    `queue_common.js`, framed once the loads pause); browser check
+    pending a restart.
+  - [x] ST Jobs reads like ComfyUI's job history (December 30, user).
+    - Next up (the next 5, numbered 5 to 1) now sits above Running, which
+      sits above Last finished, so the queue flows down into the finished
+      list.
+    - Each finished job shows a small thumbnail of its first saved image.
+      A click opens it full size; a click or Escape closes it.
+    - Built December 30 (`jobs.first_image`, `st_ui.thumbnail` and
+      `lightbox`); Python and Node tests pass.
+    - Thumbnails need a ComfyUI restart. Until then the light summary
+      shows them from ComfyUI's own job list.
+  - [ ] **P3 ai** Polish the ST tabs so they look finished, not alpha
+    (December 30, user: borrow the small things that work in ComfyUI's
+    job history, without clutter; simple ones now, complex ones later).
+    Candidates:
+    - a live preview or progress bar for the running job;
+    - coloured result markers;
+    - thumbnails in ST Live's and ST Batch's job lists;
+    - consistent headers and spacing across the four tabs.
+  - [ ] **P2 ai** One home per engine (December 30, user): engines and how
+    to tell a workflow's engine are defined once, in `workspaces.json`
+    `engines`, so adding one (Mage Flow, Flux and others are planned) is
+    an `engines` entry plus its `_templates` file, with no separate
+    hard-coded lists.
+    - Started December 30: `engines.<engine>.models` (model-name parts)
+      is published with the engine choices and drives `graphEngine` in
+      `compose.js`.
+    - Still hard-coded, to fold in as they are touched:
+      - engine labels and folders: `source_naming.ENGINES` and
+        `ENGINE_FOLDERS`;
+      - `batch_queue.js` `ENGINE_FOLDERS`;
+      - `filename_node/jobs.py` `ENGINE_FOLDERS` and `MODEL_ENGINES` (ST
+        Jobs' model fallback; it could read the published file);
+      - `comfy_workflows` `IMAGE_ENGINES` and the FireRed-only prompt
+        rules in `compose_rules`.
+    - Goal: the engines offered follow the `_templates` provided.
   - [x] ST Jobs improvements (December 29, user; build with the items
     above). Implemented December 29 (Harbor; browser check pending a
     restart), plus countdown badges on ST Queue and ST Batch while they
@@ -1005,7 +1046,8 @@ Nothing here changes the supported set until the user adopts a candidate.
       so it is not limited by the 200-job history cap and shows without
       opening the panel.
     - "Next up" moved to the bottom of the panel, showing the next 5
-      waiting jobs. In the light summary (a ComfyUI started before the
+      waiting jobs (December 30: moved above Running, see ST Jobs reads
+      like ComfyUI's job history). In the light summary (a ComfyUI started before the
       `/sovereign/jobs` route was installed; ComfyUI's `/api/jobs` does
       not describe waiting jobs and its `/queue` returns every waiting
       graph, too heavy to poll) the section is shown with "available
@@ -1074,6 +1116,24 @@ Nothing here changes the supported set until the user adopts a candidate.
     Built for hand-edited V2 prefix nodes (December 29, `withEngine` in
     `compose.js`; Node tests pass; not yet installed). Reading the older
     `_` shapes remains open.
+    - Built (December 30) for Sovereign Test's 47 `_custom` workflows.
+      All are V2 with an old 4-field prefix node, a prompt subgraph and
+      output names that differ from their workflow names; until now all 47
+      were refused. Now:
+      - A hand-named workflow's copy is listed as
+        `<folder>/<engine>/<name>_<Engine>.json`.
+      - Its output keeps its own naming with the engine put in, the
+        source's own engine being told from its model.
+      - A literal or hand-renamed save prefix gets the engine folder and
+        word.
+      - Old prefix nodes are padded to today's fields.
+      Node tests pass. A browser check on a `_custom` workflow with Qwen
+      2.1 is still to do.
+    - Every output names its engine (December 30, user: "we should always
+      provide an {engine} in the prefix"). A workflow queued as it is whose
+      prefix has a blank engine field gets the engine its model runs, so
+      the Qwen output of a hand-made workflow lands in a `qwen` folder.
+      Generated workflows already set the field.
     - Goal (December 29, user): every `_curated`, `_custom`, `_dynamic`
       or other `_` workflow is eventually upgraded (NT10) to a standard
       template, after which its filenames follow standard ST naming.
@@ -1467,4 +1527,32 @@ That works for that template - but will that process work for other templates wh
 
 ```text
 Not all have the compare images - but actually would be nice if they all did for images - video is different story.  But the original Qwen was built prior to the compare images being available and working - so it doesn't support all that - but I suppose it could at some point as we work on V3 versions of them all.
+```
+ST Batch and ST Queue framing (December 29):
+
+```text
+It would be cool if ST Batch and ST Queue tabs would center like the others as well - but it's not as big a deal as with ST Live.  Add that to the list and then let's get going on the next set of items.
+```
+
+Engine from the workflow's nodes (December 30):
+
+```text
+I don't have the engine name in all my _ related workflows, so it's probably better to look at the nodes inside a workflow to determine what the engine actually is instead of the filename - at least as a fallback it should check the nodes and models selected.
+```
+
+```text
+That'll be more flexible when we add more engines/models to the framework overall for dynamic processing.  I expect to add Mage Flow and Flux and a few others in the plans and don't want to have a ton of separate "hard-coded" aspects.  We need just a single place that identifies an engine and how to determine if a workflow is based on that engine.  So we might have sprinkled hard-coded things around now, so we'll have to circle back on that aspect as we go so that in workspaces.json we can simply define the engines and how to determine what engine a workflow is based on so it's easy to select and determine what engines exist based on the _templates we finally provide.  If that make sense.
+```
+
+```text
+I wanted the Qwen output to include the engine - that was a fix we were looking for.  They won't reside in a qwen folder, but in the main folder as the default workflow, but the output was supposed to reside in an {engine} folder.
+```
+
+```text
+Treating everyworkflow with the {engine} is the proper way and since we can get it from our new approach - we should always provide an {engine} in the prefix
+```
+ST Jobs ordering and thumbnails (December 30):
+
+```text
+One additional thing to add - let's move the Next Up head of Last Finished and show them in descending order of next 5 so that it looks like they are doing "down" into the last finished.  That is sort of how the Job History is organized.  I'd also love to see thumbnails that are clickable to pull up and view an image in the completed/finished list.  What we're building is a very advanced version of the Job History and I just want to borrow the little things I did like about that one.  I don't want to add a lot of clutter - but those small thumbnails are nice.  Basically adding some "flash/flair" to the sidebars to make them look professional and not just an "alpha" version.  Some of that can also come later, but I want to add those aspects into the plans to do.  If simple, we do now - if complex we do later.
 ```

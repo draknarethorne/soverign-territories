@@ -7,14 +7,19 @@ import { ENGINE_FOLDERS, ORIGINAL, candidates, composedFrom, engineOf, offered, 
 
 const parent = (path) => path.split("/").slice(0, -1).join("/");
 
-// The Qwen workflow a path belongs to: itself for a Qwen (or hand-named) workflow, else its engine copy's Qwen name
-// one folder up: D/firered/Hero_FireRed_X.json -> D/Hero_Qwen_X.json (which need not exist).
+// The workflow a path belongs to: itself for a Qwen (or hand-named) workflow, else its engine copy's source one folder
+// up: D/firered/Hero_FireRed_X.json -> D/Hero_Qwen_X.json, D/firered/My_Test_FireRed.json -> D/My_Test.json (which
+// need not exist).
 export function baseOf(path) {
   if (engineOf(path) === ORIGINAL) return path;
   const parts = path.split("/");
-  const name = parts.pop();
-  parts.pop();
-  return [...parts, name.replace(/^([^_]+)_[^_]+_/, "$1_Qwen_")].join("/");
+  const stem = parts.pop().replace(/\.json$/, "");
+  const folder = parts.pop();
+  const suffix = `_${folder}`.toLowerCase();
+  if (stem.toLowerCase().endsWith(suffix) && stem.length > suffix.length) {
+    return [...parts, `${stem.slice(0, -suffix.length)}.json`].join("/");
+  }
+  return [...parts, `${stem.replace(/^([^_]+)_[^_]+_/, "$1_Qwen_")}.json`].join("/");
 }
 
 // The choices of one folder: each base whose workflows sit directly in it or in its engine folders, in name order,

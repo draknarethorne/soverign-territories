@@ -2,6 +2,7 @@
 // several engines and input images. ST Batch stays the tab for whole folders. Selection logic: single_queue.js.
 import { app } from "../../scripts/app.js";
 import { engineOf, imagesByFolder, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
+import { withOwnEngine } from "./compose.js";
 import { addTemplateJobs, busy, composeFrom, composeWith, engineChoices, estimateText, folderImages, followControls,
   followRunningJobs, imageFolders, jobSummary, listWorkflows, outcome, queueInTab, readJob, readWorkflow,
   showChosenImages, skippedText, ST_TABS, templateSelect } from "./queue_common.js";
@@ -165,13 +166,13 @@ function render(root) {
     const byKey = new Map(p.jobs.map((j, i) => [p.keys[i], j]));
     const build = async (key) => {
       const job = byKey.get(key);
-      if (job.how === "open") return structuredClone(graph);
+      if (job.how === "open") return withOwnEngine(structuredClone(graph), choices?.engines);
       if (job.how === "from-open") return await composeFrom(structuredClone(graph), openPath, job.engine, choices);
       if (job.how === "template-open") {
-        return await composeWith(structuredClone(graph), openPath, job.engine, job.info, choices?.megapixels);
+        return await composeWith(structuredClone(graph), openPath, job.engine, job.info, choices?.megapixels, choices?.engines);
       }
       if (job.how === "template") {
-        return await composeWith(await readWorkflow(job.source), job.source, job.engine, job.info, choices?.megapixels);
+        return await composeWith(await readWorkflow(job.source), job.source, job.engine, job.info, choices?.megapixels, choices?.engines);
       }
       return await readJob(job.path, paths, choices);
     };

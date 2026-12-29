@@ -13,6 +13,7 @@ const paths = [qwen, firered, onlyQwen21, `${D}/sub/Female_Qwen_Alpha_1_Prime_Ot
 assert.equal(baseOf(qwen), qwen);
 assert.equal(baseOf(firered), qwen);
 assert.equal(baseOf(onlyQwen21), `${D}/Female_Qwen_Alpha_1_Prime_Pose.json`);
+assert.equal(baseOf("_custom/0_Edit/qwen21/0b_Background_Basic_Qwen21.json"), "_custom/0_Edit/0b_Background_Basic.json");
 
 // A folder lists its own workflows (not a subfolder's), with each one's engines.
 assert.deepEqual(workflowsIn(paths, D), [
