@@ -918,6 +918,87 @@ Nothing here changes the supported set until the user adopts a candidate.
       Females, Sovereign Males, Sovereign Territories) still load real
       chosen images that no longer exist anywhere searched (about 66
       names); decide per workspace whether to re-choose, reset or retire.
+  - [ ] First-class `{engine}` and `{variant}` in the filename prefix
+    node (December 29, user chose option b; build after the data
+    regeneration commit). Today Qwen renders sit directly in the stage
+    folder while other engines add a folder (`themes/qwen21/Alchemist`),
+    a mixed structure. Design agreed:
+    - New `engine` and `variant` fields; tokens `{engine}` (lowercase
+      folder id, `qwen21`) and `{Engine}` (label word, `Qwen21`).
+      `stage` no longer carries the engine folder or the render
+      variant, and `label` no longer starts with the engine word; an
+      empty `{variant}` drops its path segment. A template without an
+      engine token keeps today's behaviour; a blank `engine` is derived
+      from the old positions.
+    - Default custom template places the engine after the stage
+      (`{stage}/{engine}`); a preset with `{stage}/{engine}/{variant}`
+      and engine-first presets let the user compare. Every preset
+      contains an engine token so renders are always grouped by engine.
+    - Engines come from configuration, so a new engine needs no code
+      change. The generator and V2 converter fill `engine` and
+      `variant`; queue-time composition sets only `engine`; `jobs.py`
+      reads the field. Existing outputs stay where they are (sunset).
+    - Every `{tag}` has a visible field on the node, and the node's
+      outputs list them in the default template's order, so the user
+      sees what each tag expands to while choosing a layout. Saved
+      workflows keep their values and links (new inputs are appended;
+      deploy migrates any output links whose slot moves).
+    - After each run the node shows a read-only summary of every tag's
+      resolved value (December 29, user found `character`, `name` and
+      `id` invisible on the node: the fields are blank-means-automatic
+      overrides and no output is displayed). Override fields stay blank
+      by default so one image's values never stick to the next.
+  - [ ] "Follow running job" in ST Queue and ST Batch (December 29,
+    user: build with the engine-field work, on by default, both tabs).
+    Today both tabs build every job in one reused tab, so after queueing
+    the canvas shows only the last job's graph; ComfyUI shows progress
+    and outputs only for nodes of the open graph, so other engines'
+    composed jobs show nothing. When a queued job starts, load that
+    job's own workflow (carried in its prompt) into a separate
+    "ST Queue live" tab so its input image, prefix values, progress,
+    outputs and compares show as in a manual run. A checkbox turns it
+    off; queueing never uses the live tab. Meanwhile a past job opens
+    from ComfyUI's queue/history sidebar or by dragging its output
+    image onto the canvas.
+  - [ ] ST Jobs improvements (December 29, user; build with the items
+    above):
+    - A count badge on the ST Jobs sidebar icon, like Job History and
+      Assets, showing the real number of queued jobs (running plus
+      waiting), taken from ComfyUI's `status` event (`queue_remaining`),
+      so it is not limited by the 200-job history cap and shows without
+      opening the panel.
+    - "Next up" moved to the bottom of the panel, showing the next 5
+      waiting jobs. In the light summary (a ComfyUI started before the
+      `/sovereign/jobs` route was installed; ComfyUI's `/api/jobs` does
+      not describe waiting jobs and its `/queue` returns every waiting
+      graph, too heavy to poll) the section is shown with "available
+      after this ComfyUI restarts" instead of being hidden (December
+      29, user could not find "Next up" on Sovereign Test).
+    - Refresh when a job finishes, fails or is interrupted, and when the
+      queue changes, using ComfyUI's websocket events (the same events
+      its own queue and history panels use), with a slow poll kept only
+      as a fallback.
+  - [ ] Parking (later, not an NT12 exit criterion): an "ST Assets"
+    panel like ComfyUI's Assets where choosing an output shows the
+    image, its source input image and an image compare of the two.
+  - [ ] Trim pre-generated engine copies (December 29, user decision;
+    after the engine field). Only `0_Edit` pre-generates every engine
+    (Qwen, Qwen 2.1, Ideogram, SenseNova and FireRed, added there for
+    every workspace that uses it), because that is where the user starts
+    early, opens all the nodes and saves `_custom` or `_curated`
+    versions. Every other stage pre-generates only Qwen (plus MiniMax
+    for video); other engines come from queue-time composition and
+    their installed copies are retired. Repository counts on December
+    29: Qwen 40,402, FireRed 21,703, MiniMax 956, Qwen 2.1, Ideogram
+    and SenseNova 45 each.
+  - [ ] Quicker regeneration for data tweaks (December 29, user; after
+    the trim). Deploy already writes only changed workflows, but `make`
+    rebuilds everything and deploy compares every workflow in every
+    install (the December 29 full refresh took about 2 hours, 52,134
+    files, because a shared figure file touches every hero). Rebuild and
+    deploy only the workflows whose source data changed.
+    - Option a (generate only Qwen copies and compose the others at
+      queue time) stays separate and optional.
 
 ## Source (verbatim)
 
@@ -1123,4 +1204,46 @@ ST Queue for one or more chosen workflows (December 28; design approved, plan bu
 
 ```text
 Did we build the ability for a single workflow to be opened up and to run a queue of inputs and engines for that single workflow?  Similar to the current queue node in the workflow, but supports different engines?  Not sure if that can be a custom node or if we need another ST Queue tab to support that instead of a batch.  Basically it's like the Batch, but instead of choosing a workflow folder we'd use the current open workflow?  I wasn't sure how it would need to be written up to work across engines and if we needed to, we could figure out how to have me first select a workflow folder and then show the workflows in that folder and I pick one or more - that would also be fine.  That way the ST Batch can focus on just folders and the ST Queue supports the additional workflow selection.  Trying to keep things simple as much as I can and not dilute the ST Batch.  What do you think of that - while also checking on all the other things we are doing.
+```
+
+First-class `{engine}` in the filename prefix (December 29; option b chosen):
+
+```text
+So the way we have the outputs for the engines needs some thinking in how things are organized as we look at how the dynamic processing of templates will be working.  Specifically I am thinking we always want the engine called out for even the Qwen version - which is currently our "base" engine - but if you look how the output is for something like B:\Comfy-Desktop\ComfyUI-Outputs\Sovereign Test\sovereign-females\Models\victorya_vale\4_Wardrobe\armor\themes it holds both subdirectories for the other engines, but the main qwen version is directly in that directory.  I know that's how the workflows are organized today, but I am thinking we might need to look at the custom node we have and figure out how the {stage} and {engine} could be used without duplicating the engine when it's already in a subdirectory.  So I need to re-think how things are working - but ideally, I'm feeling like {engine} is something the custom node would need to be able to use for organization to keep them all at same level instead of this mixed structure.  So, let's pause and think about how we might either a) organize them differently to start with and what that imact is long term - but if we just have a single workflow and don't have multiple engine versions generated, I think I'd prefer to keep this directory like it is and we'll remove all the statically generated versions of additional engines  or b) modify the logic in the custom node that generates the prefix to incorporate {engine} into the path and we could put it at various locations in the structure maybe it's after {stage}/{engine} (without duplicating it in stage) or before stage {engine}/{stage} ... I'll need to do some testing on multiple variations - so probably need some of them added to the layout selection as well as in the custom one.  So - I am leaning more on the option b) than a) but want you to think about it.  I suspect b) has much less impact on how things are working in the end - it's just dedupe the engine from {stage} if it's there and allow {engine} to be present wherever it's needed (including the filename)  it makes {engine} more of a first class field than buried in the stage - like we might have it done for now.  It also needs to be flexible when other engines are added over time so it should align to how that will be working.
+```
+
+Every tag visible on the node (December 29):
+
+```text
+Lastly - I like how you split out {variant} as a tag to be used potentially and it makes sense to show that split out in the custom node as well - so {engine} and {variant} values show up in the text fields in the custom node so I can get use to what the variable expand to.  We should make sure all {tags} have fields and we put them in the normal custom order on the output of the node.  That'll make it very clean and clear to me as I pick options.
+```
+
+Resolved values not visible on the node (December 29):
+
+```text
+It doesn't seem like character is showing a value on the current output in comfyui as I check that out, so something isn't wired up or maybe I don't know how it's supposed to show the values like character, named and id on the custom node.  I see the full resolved filename afterwards, but thought that we'd also see those values on the custom node as well.
+```
+
+Following the running job from ST Queue (December 29; answer: build with the engine-field work, on by default, also in ST Batch):
+
+```text
+I'm also curious in how the ST Queue main "tab" that's used for the dynamic queueing could or should refresh as workflows are running.  Basically, I like to be able to have the workflow that is actively running up so I could see the information on the custom node as well as the output which includes the image compares.  Not sure if I'm explaining what I want - but if I run them all manually, I can switch to the active workflow and it shows those output in the nodes as the workflow runs.  In this case ST Queue is open on the sensenova template and only show the output of the sensenova runs (and it's not refreshing the input image or values custom node) and it does update the output image and compare images for sense nova, but not for qwen21, firered or others and I don't know how to pull them up to see them since they were all dynamically created and don't exist as static versions.
+```
+
+ST Jobs badge, next jobs, event refresh and ST Assets (December 29):
+
+```text
+Also, is there a way for ST Jobs panel to show the number of active jobs running in a circle on the panel just like the Job History and Assests show values?  The problem is job history is capped at 200 and I can see the number on ST Jobs, but I have to select that panel in order to see it.  Would be nice to have the real total jobs in the queue visible and not just the 200 cap.  It might also be nice to have ST Jobs show the next 5 jobs waiting in the queue at the bottom of the list.  AND is there a way for ST Jobs to refresh immediately when workflow finishes it's run instead of the every 5 seconds poll - or is that how the existing job history and assets work.  It seems like there must be hooks for them to display things based on events within the system, but I'm not sure how that works (instead of me pressing refresh or the automatic timer/polling).  Just trying to add more work for you - but these are my thoughts as I am using it and waiting for the larger batches to finish and watching things and then wanting to see the actual workflow that is running, when it finishes compare images and such.  I'm also thinking we'll need an ST Assets variation of what Assets is, but if you select one to view - it can show you output of the image as well as the source image and even allow for that image compare.  But that can be later work - just record that for now.  What we're building it a great way to leverage comfyUI instead of a completely separate UI at this point and it gives me ideas and things to try that work decently enough.
+```
+
+Delta processing and fewer pre-generated workflows (December 29):
+
+```text
+It can come after we get these other updates done - but I thought we already had some level of delta processing that would only publish out updated workflows and not the entire suite.  One other option is that with the dynamic ability to support engines now in the ST panels - I don't feel like I need the pre-generated versions of any at this point, so would that also cut down on some of the deployment time.  Basically we can look at both delta processing as well as trimming down on the number of workflows pre-generated.  I know that poses are also blowing up the number of workflows as well - but that's part of the V3 work, which what we're doing is a foundation for that - but we're not yet altering prompts at runtime, just generating new workflows from existing prompts.  Dealing with poses will be a huge improvement as well, so what we're learning here is awesome for inspriation.
+```
+
+Keep every engine for 0_Edit only (December 29):
+
+```text
+I agree with both 1 and 2 above.  We do not need FireRed all over the place.  What I think I do want is to leave the 0_Edit engine variations availble and include FireRed in that as well.  The reason is that is the one place I start early with images and that's where I might want to manually adjust prompts and save them as _custom or _curated versions - so having those pre-generated for all of 0_Edit is fine ... once we get the {engine} and {variant} into the custom node so that the qwen version has it's own subdirectory - even though the workflow is in the main folder.  I think that's a reasonable compromise on the total number of workflows and yet gives me a place where I can see all the nodes and fiddle with things in a variety of initial work.
 ```

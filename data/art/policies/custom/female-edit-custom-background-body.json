@@ -5,6 +5,6 @@
   "target": "body",
   "mode": "replace",
   "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
-  "description": "Slender physique, model frame, sharp collarbones, angular shoulders, very long slender limbs, runway model proportions, editorial styling",
+  "description": "Softly athletic silhouette with gently defined shoulders and a slim waist, long slender limbs, petite hips, editorial styling",
   "negatives": ["exaggerated musculature"]
 }
