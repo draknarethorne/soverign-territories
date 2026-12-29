@@ -600,6 +600,12 @@ class EnginePhaseTests(unittest.TestCase):
         self.assertFalse(cw.engine_phase_ok(cfg, "firered", "scene"))
         self.assertIn("firered", cw.composable_engines(cfg, "Drakn Sisters"))
 
+    def test_engines_limited_to_one_workspace_still_compose_in_every_install(self):
+        cfg = {"engines": {"qwen21": {"template": "_templates/ST2_Qwen21_Edit.json", "workspaces": ["Sovereign Test"]}},
+               "workspaces": {"Viper UI": {}}}
+        self.assertFalse(cw.engine_workspace_ok(cfg, "qwen21", "Viper UI"))
+        self.assertIn("qwen21", cw.composable_engines(cfg, "Viper UI"))
+
     def test_prune_finds_only_unbuilt_names_of_the_made_engines_in_scope(self):
         repo = {name: (group, hero, pathlib.Path(group, hero, name)) for name, group, hero in (
             ("Alice_FireRed_Alpha_1_Prime.json", "set-a", "Alice"),
@@ -653,7 +659,8 @@ class EnginePhaseTests(unittest.TestCase):
         self.assertEqual(sorted(doc["compose"]), ["firered", "ideogram", "qwen21", "sensenova"])
         self.assertTrue(doc["compose"]["firered"]["primeFace"] and doc["compose"]["firered"]["turbo"])
         self.assertEqual(doc["megapixels"], cw.standard_megapixels(cw.workspace_cfg(cfg, "Sovereign Test")))
-        self.assertEqual(list(cw.engine_choices_doc(cfg, "Viper UI")["compose"]), ["firered"], "candidates stay in Sovereign Test")
+        self.assertEqual(sorted(cw.engine_choices_doc(cfg, "Viper UI")["compose"]), sorted(doc["compose"]),
+                         "pre-generated candidates stay in Sovereign Test; composing them works in every install")
         composed = copy.deepcopy(cfg)
         composed["workspaces"]["Sovereign Test"]["engineChoices"]["offer"] = ["qwen", "qwen21"]
         cw.validate_engine_choices(composed)  # offered without pre-generating: composed at queue time

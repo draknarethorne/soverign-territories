@@ -9,8 +9,14 @@ import { composeWorkflow, templatePath } from "./compose.js";
 
 export async function json(url, options) {
   const response = await api.fetchApi(url, options);
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error ?? response.statusText);
+  const text = await response.text();
+  let body = {};
+  try { body = text ? JSON.parse(text) : {}; } catch { body = { error: text.slice(0, 200) }; }
+  if (!response.ok) {
+    // An empty 404 is a route this ComfyUI has not loaded: it was started before the ST nodes were updated.
+    throw new Error(body.error ?? (response.status === 404 && url.startsWith("/sovereign/")
+      ? "this ComfyUI needs a restart (once its queue is empty) to load the updated ST nodes" : response.statusText));
+  }
   return body;
 }
 export const post = (url, body) => json(url, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -138,12 +144,22 @@ export const follow = {
 let liveTab = null;
 let following = false;
 
+// jobs.running_workflow from ComfyUI's own /queue, for a ComfyUI started before /sovereign/running_workflow existed.
+async function runningFromQueue(promptId) {
+  const { queue_running: running = [] } = await json("/queue");
+  const item = running.find((i) => !promptId || i[1] === promptId);
+  const workflow = item?.[3]?.extra_pnginfo?.workflow;
+  if (!workflow || typeof workflow !== "object") throw new Error("No running job has a workflow to show.");
+  return { id: item[1], workflow };
+}
+
 // Loads the running job (by prompt id, or whichever is running) into ST Live; returns a message when it cannot.
 export async function showRunningJob(promptId) {
   if (busy.running) return "Jobs are being queued; ST Live waits until queueing finishes.";
   let found;
   try {
-    found = await json(`/sovereign/running_workflow${promptId ? `?id=${encodeURIComponent(promptId)}` : ""}`);
+    found = await json(`/sovereign/running_workflow${promptId ? `?id=${encodeURIComponent(promptId)}` : ""}`)
+      .catch((e) => (String(e.message ?? e).includes("restart") ? runningFromQueue(promptId) : Promise.reject(e)));
   } catch (e) {
     return String(e.message ?? e).includes("No running job") ? "No running job has a workflow to show."
       : `Cannot show it: ${e.message ?? e}`;

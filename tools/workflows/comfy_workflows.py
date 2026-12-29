@@ -980,7 +980,7 @@ def validate_engine_choices(cfg):
             extra = [e for e in choices["offer"] if e not in choices["pregenerate"] and e not in composable]
             if extra:
                 raise ValueError(f"{at}: offers {', '.join(extra)} without pre-generating it, and {ws} cannot compose it at queue time "
-                                 "(an image engine with a template, allowed in the workspace by engines.<engine>.workspaces)")
+                                 "(an image engine with a stage template, engines.<engine>.template)")
             extra = [e for e in choices["preselect"] if e not in choices["offer"]]
             if extra:
                 raise ValueError(f"{at}: pre-selects {', '.join(extra)}, which it does not offer")
@@ -988,9 +988,9 @@ def validate_engine_choices(cfg):
 
 def composable_engines(cfg, ws):
     """Image engines a workspace's ST tabs may compose at queue time from its Qwen workflows (filename_node/web/compose.js):
-    those with one stage template (engines.<engine>.template) that are allowed in the workspace (engines.<engine>.workspaces)."""
-    return [e for e in IMAGE_ENGINES if e != "qwen" and cfg.get("engines", {}).get(e, {}).get("template")
-            and engine_workspace_ok(cfg, e, ws)]
+    those with one stage template (engines.<engine>.template). Templates go to every workspace, so composition is offered
+    everywhere; engines.<engine>.workspaces limits only the pre-generated copies deploy installs."""
+    return [e for e in IMAGE_ENGINES if e != "qwen" and cfg.get("engines", {}).get(e, {}).get("template")]
 
 
 def compose_rules(cfg, ws):

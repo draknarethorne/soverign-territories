@@ -1018,7 +1018,7 @@ Nothing here changes the supported set until the user adopts a candidate.
       compose parity test now builds its FireRed sample in memory
       (`created_workflow`), keeping Prime face-lock, Signature and fx
       coverage. Applied by the next full refresh.
-  - [ ] Every deployed ST template is usable as an engine in every
+  - [x] Every deployed ST template is usable as an engine in every
     install (December 29, user, after checking ViperUI). Found: Viper
     UI, Viper VUI and the general ComfyUI install hold the
     `ST2_Qwen21/Ideogram/SenseNova_Edit_V2` templates and offer every
@@ -1027,6 +1027,18 @@ Nothing here changes the supported set until the user adopts a candidate.
     limit should govern pre-generated copies only; composition should
     follow the templates deployed in the install, and a new template
     becomes available without code changes.
+    - Done (December 29): `composable_engines` no longer applies the
+      workspace limit; `deploy --templates` published the new
+      `st-engine-choices.json` to every install, and `--mode overwrite`
+      replaced the 9 V2 templates per install that still had the
+      filename node from before the engine fields (backups under each
+      `.sovereign\workflow-backups\20261229-133518-897008`). A template
+      for an engine not yet configured comes with the template list.
+    - Also fixed: "Show running job" on a ComfyUI started before
+      `/sovereign/running_workflow` existed failed with "Unexpected end
+      of JSON input" (an empty 404). It now reads the running job from
+      ComfyUI's own `/queue`, and a missing ST route reports that a
+      restart is needed. Installed; a hard browser refresh picks it up.
   - [ ] Compose from the user's `_curated` and `_custom` workflows
     (December 29, user): when the prompt and image can be read from the
     selected workflow, any engine can be applied to it. Reuse NT10's
@@ -1357,4 +1369,12 @@ Engine and variant in hand-crafted prefixes (December 29):
 
 ```text
 For a purely hand crafted, we can inject the engine and variant pieces like normal - because we can know those from what we are doing.  Just so that the output does carry the engine used properly - even if it doesn't include other things.
+```
+
+Follow running job error (December 29):
+
+```text
+Let's continue with all the plans - and also I noticed that " Follow running job
+Show running job
+Cannot show it: Failed to execute 'json' on 'Response': Unexpected end of JSON input"
 ```
