@@ -117,12 +117,24 @@ function setNamed(node, key, value, always = false) {
   if (isDict(node.widgets_values_named) && (always || key in node.widgets_values_named)) node.widgets_values_named[key] = value;
 }
 
+// The source's prompts: [positive, negative], the negative null for an engine that takes only a positive prompt
+// (FireRed, Ideogram: their second value is the turbo switch).
+function sourcePrompts(node) {
+  const named = node.widgets_values_named;
+  const values = node.widgets_values;
+  if (isDict(named) && typeof named.prompt === "string") {
+    return [named.prompt, typeof named.prompt_1 === "string" ? named.prompt_1 : null];
+  }
+  return typeof values[0] === "string" ? [values[0], typeof values[1] === "string" ? values[1] : null] : [null, null];
+}
+
+// neg: null keeps the template's own negative prompt (a positive-only source has none to give).
 function patchPrompt(wf, pos, neg, prefix) {
   const n = promptNode(wf);
   const s = saverOf(wf);
   if (!n || !s) throw new Error("the engine template has no prompt subgraph or save node");
   const named = n.widgets_values_named;
-  const hasNeg = !isDict(named) || "prompt_1" in named;  // FireRed and Ideogram take only a positive prompt
+  const hasNeg = (!isDict(named) || "prompt_1" in named) && neg !== null;  // FireRed and Ideogram take only a positive prompt
   n.widgets_values[0] = pos;
   if (hasNeg) n.widgets_values[1] = neg;
   setNamed(n, "prompt", pos, true);
@@ -322,7 +334,8 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   const prompt = promptNode(source);
   const saver = saverOf(source);
   const loader = loaderOf(source);
-  if (!prompt || !saver || !loader || typeof prompt.widgets_values[1] !== "string") {
+  const [pos, neg] = prompt ? sourcePrompts(prompt) : [null, null];
+  if (!prompt || !saver || !loader || typeof pos !== "string") {
     throw new Error("it has no prompt subgraph, save node and image loader to take values from");
   }
   if (isV2(source) !== isV2(template)) throw new Error("the workflow and the engine template are not the same form");
@@ -333,7 +346,8 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   }
   prefix ??= handPrefix(saver.widgets_values[0], engine, info.label, fromEngine);
   const wf = structuredClone(template);
-  patchPrompt(wf, enginePrompt(info, prompt.widgets_values[0], qwenName, sourceDir), prompt.widgets_values[1], prefix);
+  // A prompt already written for this engine keeps its own wording (no second identity lock or effects paragraph).
+  patchPrompt(wf, fromEngine === engine ? pos : enginePrompt(info, pos, qwenName, sourceDir), neg, prefix);
   if (typeof info.turbo === "boolean") setTurbo(wf, info.turbo);
   carryDenoise(wf, source);
   alignSize(wf, megapixels);
@@ -345,4 +359,88 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   setNamed(target, "image", loader.widgets_values[0]);
   if (isV2(wf)) setPrefixFields(wf, source, saver.widgets_values[0], prefix, hero, info.label, fromEngine);
   return wf;
+}
+
+// The Qwen place of a workflow in the generated layout: a workflow in its engine's folder leads back as qwenPath does;
+// another engine's workflow outside its folder takes Qwen for its engine word (Hero_FireRed_X -> Hero_Qwen_X), loses a
+// last engine word (My_Test_FireRed -> My_Test) or keeps its name.
+export function upgradeBase(sourcePath, from, fromLabel) {
+  if (from === "qwen") return qwenPath(sourcePath, "qwen", "Qwen") ?? sourcePath;
+  const back = qwenPath(sourcePath, from, fromLabel);
+  if (back) return back;
+  const parts = sourcePath.split("/");
+  const stem = parts.pop().replace(/\.json$/, "");
+  const words = stem.split("_");
+  const key = fromLabel.toLowerCase();
+  if (words.length > 2 && words[1].toLowerCase() === key) words[1] = "Qwen";
+  else if (words.length > 1 && words.at(-1).toLowerCase() === key) words.pop();
+  return [...parts, `${words.join("_")}.json`].join("/");
+}
+
+// What upgrading the workflow at sourcePath (running engine `from`) to each target engine does, in the generated layout
+// (Qwen in the workflow's folder, another engine in <folder>/<engine>/ with its word in the name): {engine, path, action,
+// reason}, action one of "in place", "move" (the source is removed after its copy is written), "create", "replace"
+// (an existing copy, backed up first) or "conflict" (skipped, reason says why). exists(path): whether a workflow is there.
+export function upgradeActions(sourcePath, from, targets, engines, exists, replace = false) {
+  const label = (e) => engines?.[e]?.label ?? e;
+  const base = upgradeBase(sourcePath, from, label(from));
+  const pathFor = (e) => (e === "qwen" ? base : enginePath(base, e, label(e)));
+  const moving = targets.includes(from) && pathFor(from) !== sourcePath;
+  return targets.map((engine) => {
+    const path = pathFor(engine);
+    if (engine === from) return { engine, path, action: path === sourcePath ? "in place" : "move", reason: "" };
+    if (path === sourcePath) {
+      return moving ? { engine, path, action: "replace", reason: `takes the place of the moved ${label(from)} workflow` }
+        : { engine, path, action: "conflict", reason: `it would replace this ${label(from)} workflow; tick ${label(from)} too to move it` };
+    }
+    if (!exists(path)) return { engine, path, action: "create", reason: "" };
+    return replace ? { engine, path, action: "replace", reason: "an existing copy, backed up first" }
+      : { engine, path, action: "conflict", reason: "a workflow is already there" };
+  });
+}
+
+// The _templates V2 file an upgrade to `engine` rebuilds on: that engine's stage template, or for Qwen the stage template
+// the workflow's name or folder words call for (comfy_workflows.workflow_template), the name's last words first; null
+// when choices (the published st-engine-choices.json) name none.
+export function upgradeTemplate(sourcePath, engine, choices) {
+  if (engine !== "qwen") {
+    const stem = choices.compose?.[engine]?.template;
+    return stem ? `_templates/${stem}_V2.json` : null;
+  }
+  const t = choices.qwenTemplates ?? {};
+  const stages = Object.entries({ ...choices.stageWords, Polish: "polish" }).map(([w, s]) => [w.toLowerCase(), s]);
+  const words = sourcePath.replace(/\.json$/, "").split(/[/_]/).reverse();
+  const stage = words.map((w) => stages.find(([k]) => k === w.toLowerCase())?.[1]).find(Boolean);
+  const stem = stage === "poses" ? t.poses : t.byStage?.[stage] ?? t.default;
+  return stem ? `_templates/${stem}_V2.json` : null;
+}
+
+// v2_workflows.guess_hero, preferring the output's own first word: the person a static prefix names, or "".
+function guessHero(sourcePath, prefix) {
+  const parts = prefix.split("/");
+  const used = new Set([...parts.slice(0, -1), parts.at(-1).split("_")[0]].map((p) => p.toLowerCase()));
+  const heads = [parts.at(-1).split("_")[0], sourcePath.split("/").at(-1).split("_")[0]];
+  return heads.find((h) => /^[A-Za-z]+$/.test(h) && parts.slice(0, -1).some((p) => p.toLowerCase() === h.toLowerCase()))
+    ?? heads.find((h) => /^[A-Za-z]+$/.test(h) && used.has(h.toLowerCase())) ?? "";
+}
+
+// NT10 upgrade: a hand-made workflow (a standard one, or V2 with a prefix node of any age) rebuilt on an engine's current
+// V2 template, keeping its prompts, image, denoise and its own output naming with the engine put in. A standard
+// workflow's static prefix becomes the {name} template convert gives it. Throws an Error naming what it cannot read.
+export function upgradeWorkflow(source, template, sourcePath, engine, info, megapixels, engines) {
+  const loaders = (source.nodes ?? []).filter((n) => LOADERS.includes(n.type)).length;
+  if (loaders !== 1) {
+    throw new Error(loaders ? `it has ${loaders} image loaders` : "it has no image loader (text to image is not upgraded yet)");
+  }
+  if (!isV2(template)) throw new Error("the template is not a V2 template");
+  let from = source;
+  if (!isV2(source)) {
+    const prefix = saverOf(source)?.widgets_values?.[0];
+    if (typeof prefix !== "string" || !prefix) throw new Error("it has no save node with a filename prefix");
+    const own = graphEngine(source, engines) ?? "qwen";
+    const values = ["Custom", withEngine(nameTemplate(prefix, guessHero(sourcePath, prefix)), own), "Unknown", "", "", "", "",
+      "", "", ""];
+    from = { ...source, nodes: [...source.nodes, { type: PREFIX, widgets_values: values }] };
+  }
+  return composeWorkflow(from, template, sourcePath, engine, info, megapixels, engines);
 }

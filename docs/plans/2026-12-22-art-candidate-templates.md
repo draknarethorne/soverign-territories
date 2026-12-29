@@ -614,6 +614,38 @@ Nothing here changes the supported set until the user adopts a candidate.
       `test_raw_originals_are_never_changed_or_pulled`); the upgrade
       must too. Other `_` folders (hand-curated snapshots of Female
       workflows) are upgrade candidates.
+    - Survey (December 30, Harbor, read-only, prompts not read): 150
+      `_` workflows in the ComfyUI Desktop installs (Viper excluded)
+      plus 49 very old ones the user copied into Sovereign Test
+      `_originals` (42 Qwen, 7 FireRed in `9_Heroes`, all standard with
+      one loader). Their prompt subgraphs match today's templates; hand
+      edits are only prompt, negative, image, denoise and seed. Many
+      names have no engine word and many outputs no person, so the
+      engine is told from the model (one registry, `workspaces.json`
+      `engines.<engine>.models`). Reported, not upgraded yet: two
+      workflows with two loaders and text-to-image ones (no V2 text
+      template).
+    - Decided (December 30, user): follow the generated layout. A
+      workflow's own engine is rebuilt on its standard template: Qwen in
+      place; another engine moved into `<folder>/<engine>/` (FireRed
+      beside Qwen ones in `9_Heroes` goes to `9_Heroes/firered/`), the
+      original backed up first. Other engines ticked in ST Upgrade get
+      copies in the same layout; a Qwen copy of a FireRed workflow goes
+      in the main folder (`Drakness_Qwen_Elegant.json`). Copies already
+      there are skipped unless the user ticks replacing them (backed
+      up). The moved FireRed workflow keeps its own hand-tuned prompt
+      (no second identity lock); its Qwen copy starts from that prompt
+      with the template's negative, since FireRed has none.
+    - Built (December 30, Harbor; fixture-tested, not yet installed or
+      browser-checked): the ST Upgrade sidebar tab
+      (`filename_node/web/upgrade_panel.js`, planning in
+      `web/upgrade.js`, rebuilding in `compose.js` `upgradeWorkflow`)
+      and the `/sovereign/upgrade` route (`filename_node/upgrade.py`),
+      which backs up into `<install>/.sovereign/workflow-backups/<run>/`
+      before writing or moving and refuses `_raw`, `_templates` and
+      `_archive`. Deploy publishes the Qwen stage templates
+      (`qwenTemplates`) in the engine choices. Next: install, restart
+      Sovereign Test, preview and apply on `_originals/9_Heroes`.
 - [ ] **P2 ai+you** NT11 Batch-queue GUI for a running workspace
   (December 27, user idea). Read the install's workflow tree and its
   input folders, then queue a chosen set: input images (for example
@@ -1555,4 +1587,14 @@ ST Jobs ordering and thumbnails (December 30):
 
 ```text
 One additional thing to add - let's move the Next Up head of Last Finished and show them in descending order of next 5 so that it looks like they are doing "down" into the last finished.  That is sort of how the Job History is organized.  I'd also love to see thumbnails that are clickable to pull up and view an image in the completed/finished list.  What we're building is a very advanced version of the Job History and I just want to borrow the little things I did like about that one.  I don't want to add a lot of clutter - but those small thumbnails are nice.  Basically adding some "flash/flair" to the sidebars to make them look professional and not just an "alpha" version.  Some of that can also come later, but I want to add those aspects into the plans to do.  If simple, we do now - if complex we do later.
+```
+
+NT10 ST Upgrade (December 30):
+
+```text
+I'll have to wait on the restart for a bit, so we can jump past that and work on NT10 and the conversion - I can copy some older ones that don't yet have the filename prefix nodes into them - but even what we have might be older already in _custom to get converted and would even just move the one ksample node and get it re-aligned if we kept them as Qwen standard or maybe we can also choose to upgrade them inplace to Qwen21.  That'll be some of the testing we can do with that piece of upgrading work.
+```
+
+```text
+Basically - following the same type of directory structure as the generated ones used to and handling exception cases like a FireRed one existing in same directory as Qwen ones - like in 9_Heros --- which are some of my very "first" workflows many, many months ago.  All hand written from scratch.
 ```

@@ -661,6 +661,8 @@ class EnginePhaseTests(unittest.TestCase):
         self.assertEqual(doc["megapixels"], cw.standard_megapixels(cw.workspace_cfg(cfg, "Sovereign Test")))
         self.assertEqual(doc["engines"]["qwen21"]["label"], "Qwen21", "how the ST tabs tell a workflow's engine from its model")
         self.assertEqual(set(doc["engines"]), {e for e, conf in cfg["engines"].items() if conf.get("models")})
+        self.assertEqual((doc["qwenTemplates"]["default"], doc["qwenTemplates"]["byStage"]["polish"]),
+                         ("ST2_Qwen_Edit", "ST4_Qwen_Polish"), "the Qwen stage templates ST Upgrade rebuilds on")
         bad = copy.deepcopy(cfg)
         bad["engines"]["qwen"]["models"] = []
         with self.assertRaisesRegex(ValueError, r"engines\.qwen\.models"):

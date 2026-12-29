@@ -3,6 +3,7 @@
 import json
 import logging
 import time
+from pathlib import Path
 
 from nodes import LoadImage
 
@@ -10,6 +11,8 @@ from .batch import EVENT, BatchBoard, batch_request
 from .folders import ALL, CAP, MAX_CAP, folder_images, person_category, queue_folders
 from .jobs import finished_job, queued_job, running_workflow, summarize
 from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, resolve_prefix, summary, trace_source
+from .upgrade import UpgradeError, new_run
+from .upgrade import apply as upgrade_workflows
 
 
 LOGGER = logging.getLogger(__name__)
@@ -235,6 +238,24 @@ def register_routes():
         return web.json_response(summarize([queued_job(i) for i in running], [queued_job(i) for i in waiting],
                                            list(finished.values()), round(now * 1000), round(midnight * 1000),
                                            recent, upcoming))
+
+    @PromptServer.instance.routes.post("/sovereign/upgrade")
+    async def upgrade(request):
+        import folder_paths
+
+        try:
+            body = await request.json()
+        except ValueError:
+            return web.json_response({"error": "The body must be JSON."}, status=400)
+        comfy = Path(folder_paths.base_path)
+        workflows = Path(folder_paths.get_user_directory()) / "default" / "workflows"
+        try:
+            done = upgrade_workflows(body, workflows, comfy, comfy.parent / ".sovereign" / "workflow-backups", new_run())
+        except UpgradeError as error:
+            return web.json_response({"error": str(error)}, status=400)
+        logging.info("[ST Upgrade] wrote %d, moved away %d workflow(s); backups in %s", len(done["written"]),
+                     len(done["removed"]), done["backupFolder"] or "(none needed)")
+        return web.json_response(done)
 
 
 register_routes()

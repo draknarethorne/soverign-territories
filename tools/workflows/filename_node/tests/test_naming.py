@@ -299,7 +299,7 @@ class NodeIntegrationTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
     def test_queue_folder_script_queues_each_image_and_restores_the_selection(self):
         for script in ("folder_queue.test.mjs", "batch_queue.test.mjs", "jobs_view.test.mjs", "compose.test.mjs",
-                       "single_queue.test.mjs", "templates.test.mjs"):
+                       "single_queue.test.mjs", "templates.test.mjs", "upgrade.test.mjs"):
             result = subprocess.run(["node", str(PACKAGE / "tests" / script)], capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, f"{script}: {result.stderr}")
 
@@ -656,6 +656,50 @@ class ConvertTests(unittest.TestCase):
             placed = {node["type"]: node for node in json.loads(first)["nodes"]}
             for kind in ("STPOCLoadImage", "SaveImage", "STPOCFilenamePrefix"):
                 self.assertEqual((placed[kind]["pos"], placed[kind]["size"]), (arranged[kind][1], arranged[kind][2]))
+
+
+class UpgradeWriteTests(unittest.TestCase):
+    """ST Upgrade's server side: everything replaced or moved away is backed up first; protected folders are refused."""
+
+    def test_backs_up_before_replacing_or_moving_and_refuses_protected_paths(self):
+        import upgrade
+
+        (ROOT / "tmp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
+            comfy = Path(scratch, "ComfyUI")
+            workflows, backups = comfy / "user" / "default" / "workflows", Path(scratch, ".sovereign", "workflow-backups")
+            heroes = workflows / "_originals" / "9_Heroes"
+            heroes.mkdir(parents=True)
+            (heroes / "Hero_FireRed_X.json").write_text("old fire", encoding="utf-8")
+            (heroes / "Hero_Qwen_X.json").write_text("old qwen", encoding="utf-8")
+            graph = {"nodes": [{"type": "SaveImage"}]}
+            run = upgrade.new_run()
+            done = upgrade.apply({"writes": [{"path": "_originals/9_Heroes/firered/Hero_FireRed_X.json", "workflow": graph},
+                                             {"path": "_originals/9_Heroes/Hero_Qwen_X.json", "workflow": graph}],
+                                  "removes": ["_originals/9_Heroes/Hero_FireRed_X.json"]}, workflows, comfy, backups, run)
+            self.assertEqual((len(done["written"]), done["removed"]), (2, ["_originals/9_Heroes/Hero_FireRed_X.json"]))
+            self.assertFalse((heroes / "Hero_FireRed_X.json").exists())
+            self.assertEqual(json.loads((heroes / "firered" / "Hero_FireRed_X.json").read_text(encoding="utf-8")), graph)
+            saved = backups / run / "user" / "default" / "workflows" / "_originals" / "9_Heroes"
+            self.assertEqual([(saved / n).read_text(encoding="utf-8") for n in ("Hero_FireRed_X.json", "Hero_Qwen_X.json")],
+                             ["old fire", "old qwen"])
+            self.assertTrue(comfy_workflows_prunes(run), "deploy's pruning recognises the run name")
+            for bad in ("_raw/a/x.json", "_templates/T.json", "_originals/../x.json", "Female/x.json", "/_o/x.json",
+                        "_o/x.txt", "C:/_o/x.json"):
+                with self.assertRaises(upgrade.UpgradeError, msg=bad):
+                    upgrade.apply({"writes": [{"path": "_o/ok.json", "workflow": graph}, {"path": bad, "workflow": graph}]},
+                                  workflows, comfy, backups, upgrade.new_run())
+            with self.assertRaisesRegex(upgrade.UpgradeError, "no workflow to move away"):
+                upgrade.apply({"writes": [{"path": "_o/ok.json", "workflow": graph}], "removes": ["_o/gone.json"]},
+                              workflows, comfy, backups, upgrade.new_run())
+            self.assertFalse((workflows / "_o").exists(), "nothing is written when any path is refused")
+
+
+def comfy_workflows_prunes(run):
+    sys.path.insert(0, str(ROOT))
+    from tools.workflows import comfy_workflows
+
+    return comfy_workflows.backup_run_time(run) is not None
 
 
 if __name__ == "__main__":
