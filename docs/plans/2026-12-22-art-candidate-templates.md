@@ -1018,6 +1018,45 @@ Nothing here changes the supported set until the user adopts a candidate.
       compose parity test now builds its FireRed sample in memory
       (`created_workflow`), keeping Prime face-lock, Signature and fx
       coverage. Applied by the next full refresh.
+  - [ ] Every deployed ST template is usable as an engine in every
+    install (December 29, user, after checking ViperUI). Found: Viper
+    UI, Viper VUI and the general ComfyUI install hold the
+    `ST2_Qwen21/Ideogram/SenseNova_Edit_V2` templates and offer every
+    engine, but `composable_engines` applies `engines.<engine>.workspaces`
+    (Sovereign Test), so only FireRed gets compose rules there. That
+    limit should govern pre-generated copies only; composition should
+    follow the templates deployed in the install, and a new template
+    becomes available without code changes.
+  - [ ] Compose from the user's `_curated` and `_custom` workflows
+    (December 29, user): when the prompt and image can be read from the
+    selected workflow, any engine can be applied to it. Reuse NT10's
+    inspect slice for the older shapes (stock 2511 subgraph, flat
+    `TextEncodeQwenImageEditPlus`, `CLIPTextEncode`); report, never
+    guess, a workflow it cannot read. Decided (December 29, user): outputs
+    keep the workflow's own filename node settings. Where parts of its
+    prefix follow the standard ST layout, use them and fill `{engine}`
+    and `{variant}` for the composed engine. A purely hand-curated prefix
+    keeps its own text, but the engine and variant are still injected in
+    the normal way, so every output records the engine that made it.
+    Built for hand-edited V2 prefix nodes (December 29, `withEngine` in
+    `compose.js`; Node tests pass; not yet installed). Reading the older
+    `_` shapes remains open.
+    - Goal (December 29, user): every `_curated`, `_custom`, `_dynamic`
+      or other `_` workflow is eventually upgraded (NT10) to a standard
+      template, after which its filenames follow standard ST naming.
+      Non-standard workflows remain only while testing new `_raw`
+      downloads.
+  - [ ] Template drop-down in ST Queue and ST Batch (December 29, user):
+    keep the standard-set checkboxes, and add a choice of any ST template
+    in the install's `_templates`, so V3 templates are usable as they
+    arrive. Decided (December 29, user): a multi-select list of any
+    templates, used with or instead of the standard checkboxes (the user
+    may uncheck all of them and run only the listed templates).
+    Stock downloads (for example Viper VUI's `image_*.json`)
+    need NT10 conversion to the ST shape before they can be listed.
+  - Converting `_` workflows to templates in place (generate or update
+    rather than queue and discard) is NT10's "Upgrade to the standard
+    template", already required before this branch closes.
   - [ ] Quicker regeneration for data tweaks (December 29, user; after
     the trim). Deploy already writes only changed workflows, but `make`
     rebuilds everything and deploy compares every workflow in every
@@ -1300,4 +1339,22 @@ Countdown badges on the queueing tabs (December 29):
 
 ```text
 If there are other badges on the other sidebar tabs that make sense to expose that would be fine as well - like when a large batch is running and it's going through hundreds of images - it would be cool to show the batch decrementing as it is queueing up larger numbers.  As long as it's reactive and decrements along with the generation.  Whatever makes the most sense - once we confirm the badge on ST jobs works and those should be simpler to update since the loop is running and it knows how many it should generate and how many it has already generated.  Just thinking again - which always get me into trouble and additional work!
+```
+
+All engines and templates in every install, composing from curated workflows (December 29):
+
+```text
+I checked on ViperUI and I don't see all the engines available in the ST sidebar tabs - we need to make sure that whatever _templates are deployed are able to be used as the engines - even in my _curated and _custom workflows I have setup.  As long as you can pull the prompt from the selected workflows - we should be able to support the dynamic use of all engines available.  As we add new _templates that are different setup - we should also make sure those are available.  We can have the simple check boxes for now for the "standard set", but also should allow a drop-down to pick from any _template to use, so when V3 templates start to be produced we can use those appropriately as well.  We'll have to fine-tune the ST sidebar UI's over time - but that's fine.  Just taking things slow and incrementally as I see and find those potential issues.  ... which reminds me about other VT things we were thinking about being able to convert any of my _ based workflows into one or more of the templates for use.  So, instead of queueing them and throwing them away, we'd generate them or updated in place.  I don't recall where that was in the plans - but we will need to switch from the Sovereign Test to the Viper UI workspace at some point and finish off all those pieces.  For now we focus on Sovereign Test to prove all the sidebar tabs are working - which I see the badge worked on ST Jobs - so that's cool.  Just looking at what are all the things we need to get done in the sidebar custom pieces before we can finally close this branch.
+```
+
+Output naming for composed `_` workflows and the upgrade goal (December 29):
+
+```text
+Parts of the filename may conform to the standard - so we'd attempt to use it and if it's a purely hand-curated, just keep that directly.  Once I can upgrade them to at least the standard Qwen template or any engine - the filenames will then conform to the standard ST naming.  Just wanting to make sure my goal is clear that eventually all my _curated or _custom or _dynamic or whatever _ I use for the directory stucture will get converted to a standard and I'll only be using non-standard templates when testing with new "_raw" versions at the time.
+```
+
+Engine and variant in hand-crafted prefixes (December 29):
+
+```text
+For a purely hand crafted, we can inject the engine and variant pieces like normal - because we can know those from what we are doing.  Just so that the output does carry the engine used properly - even if it doesn't include other things.
 ```
