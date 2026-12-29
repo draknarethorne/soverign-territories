@@ -20,9 +20,20 @@ BATCH_GAP_MS = 120_000  # waiting jobs created further apart than this start a n
 UNKNOWN = "?"
 
 
+def template_stage(template) -> str:
+    """A custom template's stage for jobs whose prefix node has none (a hand-made or upgraded workflow): the literal
+    words of its file name ("{name}/{engine}/{variant}/{name}_{Engine}_Elegant_2_{id}" -> "Elegant_2"), else its
+    literal folders; "" when it has neither."""
+    parts = [p for p in str(template or "").replace("\\", "/").split("/") if p]
+    if not parts:
+        return ""
+    words = "_".join(w for w in parts[-1].split("_") if w and "{" not in w)
+    return words or "/".join(p for p in parts[:-1] if "{" not in p)
+
+
 def describe(nodes) -> dict:
     """Person, stage, engine and variant of one queued or finished prompt (its node dict)."""
-    image = stage = label = model = engine = variant = ""
+    image = stage = label = model = engine = variant = template = ""
     for node in (nodes or {}).values():
         if not isinstance(node, dict):
             continue
@@ -32,6 +43,8 @@ def describe(nodes) -> dict:
         if not stage and kind == "STPOCFilenamePrefix" and isinstance(inputs.get("stage"), str):
             stage, label = inputs["stage"], str(inputs.get("label") or "")
             engine, variant = str(inputs.get("engine") or "").strip(), str(inputs.get("variant") or "").strip()
+            if inputs.get("layout") == "Custom" and not stage.strip():
+                template = str(inputs.get("custom_template") or "")
         if not model:
             model = next((v for k in MODEL_INPUTS if isinstance(v := inputs.get(k), str)), "")
     folders = image.replace("\\", "/").split("/")[:-1]
@@ -48,7 +61,7 @@ def describe(nodes) -> dict:
         where, variant = parts[:2], parts[2:]
     return {
         "person": "/".join(folders[:2]) if folders else (image or UNKNOWN),
-        "stage": "/".join(where) or UNKNOWN,
+        "stage": "/".join(where) or template_stage(template) or UNKNOWN,
         "engine": engine,
         "variant": "/".join(variant) or "base",
         "label": label,

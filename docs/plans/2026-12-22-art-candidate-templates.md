@@ -1243,6 +1243,16 @@ Nothing here changes the supported set until the user adopts a candidate.
     inconsistent to be the default.
     - Option a (generate only Qwen copies and compose the others at
       queue time) stays separate and optional.
+    - December 29 (user, after ST Upgrade on `9_Heroes`): this cascading
+      of generated images into later phases, and saving them into the
+      library as they go, is the next major topic.
+  - [x] ST Jobs names hand-made and upgraded jobs (December 29, user).
+    Their Custom prefix has no stage, so ST Jobs showed `?`. The stage
+    now falls back to the template's literal file-name words
+    (`{name}_{Engine}_Elegant_2_{id}` gives `Elegant_2`), then its
+    literal folders. Covered by `test_batch_queue.py` and checked
+    against the live queue (no `?` left); installed, effective after
+    each ComfyUI restart.
 
 ## Source (verbatim)
 
@@ -1615,4 +1625,10 @@ NT10 variant from the folder name (December 30):
 
 ```text
 With the upgrades of the workflows - like in _custom ... when inserting the engine into the spot - can't we assess what is the {variant in the filename} if it's somewhat following our directory naming standard - like the ones in 0b_Background the directory matches up to part of the name, so it would go with 0b_Background_{engine}_{variant}.json as the name?  That works in that case and likely in most of my other ones as well.  We should check ... in some cases in originals I have Edit_ in the name as well - but the 0b_Background still matches.  Those are closer to the naming.  I also added _dynamic which are also a variation of Qwen with the prefix in place, but not up to date.  In these cases you can see that the standard Qwen no longer carried the engine name in the workflow as I was experimenting with that concept because if I change over to Qwen21 as the standard it would then rename every standard workflow.  So what you're seeing here is a preview of how I think the generator should be working and now that we know how to get the engine out of the workflow itself we can still included that into the output so we know which engine generated the output - which is important.  Anyway, making sure we can attempt to parse out custom ones without an engine in the name and put it into the same type of spot as we do with others.  All good stuff.
+```
+
+ST Upgrade used, cascading next and ST Jobs fallbacks (December 29):
+
+```text
+I ran the ST Upgrade on the 09_Heroes and it worked I did a couple upgrades and am now running batches to prove that I can run the ideo, nova without those existing in the upgrades.  This is awesome work!  Making the batching up things in ComfyUI pretty awesome when using base inputs - the next major thing will be cascading and using generated images as inputs into later phases of the workflow and sorting out all the mechanics around that and how that works with the overall library, since we'll want to save those as we go.  That said if you look at the content of ST Jobs you can see some fields are struggling with parsing in the Job as it has ? in some places - which is fine I guess since they are non-standard names of workflows, but seems like we could have more fallback logic there.
 ```

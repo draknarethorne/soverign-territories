@@ -299,6 +299,22 @@ class JobsTests(unittest.TestCase):
                                                 "engine": "qwen21", "variant": "Alchemist",
                                                 "label": "Wardrobe_Alchemist"})
 
+    def test_a_hand_made_custom_prefix_without_a_stage_is_named_from_its_template(self):
+        def custom(template):
+            nodes = prompt("Sisters/Drakness/a.png")
+            nodes["2"] = {"class_type": "STPOCFilenamePrefix", "inputs": {
+                "layout": "Custom", "custom_template": template, "stage": "", "engine": "FireRed", "variant": ""}}
+            return jobs.describe(nodes)
+
+        job = custom("{name}/{engine}/{variant}/{name}_{Engine}_Elegant_2_{id}")
+        self.assertEqual((job["person"], job["stage"], job["engine"], job["variant"]),
+                         ("Sisters/Drakness", "Elegant_2", "firered", "base"))
+        # The file name's words outrank an odd literal folder; with no words, the literal folders are the stage.
+        self.assertEqual(custom("{name}/Draknora/{engine}/{name}_{Engine}_Elegant_Translucent_{id}")["stage"],
+                         "Elegant_Translucent")
+        self.assertEqual(custom("{name}/9_Heroes/{engine}/{name}_{id}")["stage"], "9_Heroes")
+        self.assertEqual(custom("{name}_{id}")["stage"], jobs.UNKNOWN)
+
     def test_the_running_workflow_is_the_graph_the_browser_queued(self):
         graph = {"nodes": [], "links": []}
         running = [[1, "a", {}, {"extra_pnginfo": {"workflow": graph}}, []], [2, "b", {}, {}, []]]
