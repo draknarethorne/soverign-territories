@@ -167,18 +167,28 @@ export async function queueInTab(tabName, keys, images, runs, build, progress) {
   }
 }
 
-// Follow running job: each job that starts is loaded into the "ST Live" tab, so its prefix values, images and
-// compares show as it runs. It only takes over the canvas while one of the ST tabs (ST Live, ST Queue, ST Batch) is
-// showing, never a workflow being edited, and never while jobs are being queued.
+// Follow finished jobs: each job that finishes is loaded into the "ST Live" tab with its saved images, compares and
+// prefix values, as each ComfyUI queue change is reported. Those status events reach every browser session, unlike a
+// job's start and image events, which ComfyUI sends only to the session that queued it. It only takes over the
+// canvas while one of the ST tabs (ST Live, ST Queue, ST Batch) is showing, never a workflow being edited, and never
+// while jobs are being queued.
 export const LIVE = "ST Live";
 export const ST_TABS = new Set([LIVE, "ST Queue", "ST Batch"]);
 const FOLLOW_KEY = "Sovereign.followRunningJob";
+const VIEW_KEY = "Sovereign.liveView";
+const VIEWS = ["focus", "fit", "saved"];
 export const follow = {
   get enabled() { return localStorage.getItem(FOLLOW_KEY) !== "off"; },
   set enabled(on) { localStorage.setItem(FOLLOW_KEY, on ? "on" : "off"); },
+  // "focus": the image and prefix nodes, beside the open sidebar; "fit": the whole graph; "saved": the view saved
+  // in the job's workflow.
+  get view() { const v = localStorage.getItem(VIEW_KEY); return VIEWS.includes(v) ? v : "focus"; },
+  set view(mode) { localStorage.setItem(VIEW_KEY, VIEWS.includes(mode) ? mode : "focus"); },
 };
 let liveTab = null;
 let following = false;
+let shownId = null;
+let checking = false;
 
 // jobs.running_workflow from ComfyUI's own /queue, for a ComfyUI started before /sovereign/running_workflow existed.
 async function runningFromQueue(promptId) {
@@ -189,7 +199,55 @@ async function runningFromQueue(promptId) {
   return { id: item[1], workflow };
 }
 
+// Loads a job's graph into ST Live, with its finished outputs when given, in the chosen view.
+async function showInLive(workflow, outputs) {
+  const workflowStore = app.extensionManager.workflow;
+  if (liveTab && !workflowStore.openWorkflows.includes(liveTab)) liveTab = null;
+  // After a page reload, reuse the ST Live tab still open rather than opening "ST Live (2)".
+  liveTab ??= workflowStore.openWorkflows.find((w) => w.filename === LIVE) ?? null;
+  await app.loadGraphData(workflow, true, false, liveTab ?? LIVE);
+  liveTab ??= workflowStore.activeWorkflow;
+  app.nodeOutputs = outputs ?? {};
+  // Node sizes settle a few frames after loading; framing sooner uses stale, tiny bounds.
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const saved = workflow.extra?.ds;
+  if (follow.view === "saved" && saved?.scale) {
+    app.canvas.ds.scale = saved.scale;
+    app.canvas.ds.offset = [...saved.offset];
+  } else if (follow.view !== "focus" || !frameKeyNodes()) {
+    await app.extensionManager.command?.execute?.("Comfy.Canvas.FitView");
+  }
+  app.graph.setDirtyCanvas(true, true);
+}
+
+// The nodes a finished job is checked by: its input image, saved and compared output, prefix and resolved values.
+const KEY_NODE = /LoadImage|^Save|ImageCompare|FilenamePrefix|PreviewAny/;
+
+// Frames the key nodes in the part of the canvas the open sidebar leaves visible; false when there are none.
+function frameKeyNodes() {
+  const nodes = (app.graph._nodes ?? []).filter((n) => KEY_NODE.test(n.type));
+  if (!nodes.length) return false;
+  const left = Math.min(...nodes.map((n) => n.pos[0]));
+  const top = Math.min(...nodes.map((n) => n.pos[1] - (globalThis.LiteGraph?.NODE_TITLE_HEIGHT ?? 30)));
+  const right = Math.max(...nodes.map((n) => n.pos[0] + n.size[0]));
+  const bottom = Math.max(...nodes.map((n) => n.pos[1] + n.size[1]));
+  const canvas = app.canvas.canvas.getBoundingClientRect();
+  const cover = document.querySelector(".side-bar-panel") ?? document.querySelector(".side-toolbar-container");
+  const visLeft = Math.max(0, (cover?.getBoundingClientRect().right ?? canvas.left) - canvas.left);
+  // Below the tab bar and the floating Graph and Run toolbars.
+  const visTop = 90;
+  const width = canvas.width - visLeft;
+  const height = canvas.height - visTop;
+  if (width < 100 || height < 100) return false;
+  const scale = Math.min(1, 0.98 * Math.min(width / (right - left), height / (bottom - top)));
+  app.canvas.ds.scale = scale;
+  // Centred across the visible width,   top-aligned so the images sit under the toolbars.
+    app.canvas.ds.offset = [(visLeft + width / 2) / scale - (left + right) / 2, visTop / scale - top];
+  return true;
+}
+
 // Loads the running job (by prompt id, or whichever is running) into ST Live; returns a message when it cannot.
+// Its images arrive only in the session that queued it; they show here once it finishes and is followed.
 export async function showRunningJob(promptId) {
   if (busy.running) return "Jobs are being queued; ST Live waits until queueing finishes.";
   let found;
@@ -200,30 +258,63 @@ export async function showRunningJob(promptId) {
     return String(e.message ?? e).includes("No running job") ? "No running job has a workflow to show."
       : `Cannot show it: ${e.message ?? e}`;
   }
-  const workflowStore = app.extensionManager.workflow;
-  if (liveTab && !workflowStore.openWorkflows.includes(liveTab)) liveTab = null;
-  await app.loadGraphData(found.workflow, true, true, liveTab ?? LIVE);
-  liveTab ??= workflowStore.activeWorkflow;
+  await showInLive(found.workflow);
   return null;
+}
+
+// The most recently finished job with the graph it was queued from, or null.
+async function lastFinished() {
+  const [id, item] = Object.entries(await json("/history?max_items=1"))[0] ?? [];
+  const workflow = item?.prompt?.[3]?.extra_pnginfo?.workflow;
+  return id && workflow && typeof workflow === "object" ? { id, workflow, outputs: item.outputs ?? {} } : null;
+}
+
+// Shows the last finished job in ST Live; returns a message when there is none.
+export async function showFinishedJob() {
+  if (busy.running) return "Jobs are being queued; ST Live waits until queueing finishes.";
+  const found = await lastFinished();
+  if (!found) return "No finished job has a workflow to show.";
+  shownId = found.id;
+  await showInLive(found.workflow, found.outputs);
+  return null;
+}
+
+async function followFinished() {
+  const active = app.extensionManager.workflow?.activeWorkflow;
+  if (checking || !follow.enabled || busy.running || !ST_TABS.has(active?.filename)) return;
+  checking = true;
+  try {
+    const found = await lastFinished();
+    if (found && found.id !== shownId && !busy.running) {
+      shownId = found.id;
+      await showInLive(found.workflow, found.outputs);
+    }
+  } finally {
+    checking = false;
+  }
 }
 
 export function followRunningJobs() {
   if (following) return;
   following = true;
-  api.addEventListener("execution_start", ({ detail }) => {
-    const active = app.extensionManager.workflow?.activeWorkflow;
-    if (!follow.enabled || busy.running || !ST_TABS.has(active?.filename)) return;
-    showRunningJob(detail?.prompt_id).catch(() => {});
-  });
+  api.addEventListener("status", () => { followFinished().catch(() => {}); });
 }
 
-// The "Follow running job" checkbox and "Show running job" button both ST queue tabs carry.
+// The follow checkbox, view choice and show buttons both ST queue tabs carry.
 export function followControls(element, button, report) {
   const box = element("input", { type: "checkbox", checked: follow.enabled });
   box.onchange = () => { follow.enabled = box.checked; };
+  box.title = `Load each job into the "${LIVE}" tab as it finishes, with its images, while an ST tab is showing.`;
+  const view = element("select", { title: `How "${LIVE}" frames each job` }, [
+    element("option", { value: "focus", textContent: "Images and prefix" }),
+    element("option", { value: "fit", textContent: "Fit whole graph" }),
+    element("option", { value: "saved", textContent: "Workflow's saved view" })]);
+  view.value = follow.view;
+  view.onchange = () => { follow.view = view.value; };
+  const last = button("Show last finished");
+  last.onclick = async () => { report(await showFinishedJob() ?? `Showing the last finished job in the "${LIVE}" tab.`); };
   const show = button("Show running job");
   show.onclick = async () => { report(await showRunningJob() ?? `Showing the running job in the "${LIVE}" tab.`); };
-  box.title = `Load each job into the "${LIVE}" tab as it starts, while an ST tab is showing.`;
-  return element("div", { style: "display:flex;gap:8px;align-items:center;margin-top:6px" },
-    [element("label", {}, [box, " Follow running job"]), show]);
+  return element("div", { style: "display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap" },
+    [element("label", {}, [box, " Follow finished jobs"]), view, last, show]);
 }

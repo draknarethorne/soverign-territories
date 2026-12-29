@@ -2,6 +2,7 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { duration } from "./batch_queue.js";
 import { lightSummary } from "./jobs_view.js";
+import { followRunningJobs } from "./queue_common.js";
 import { button, element, ensureStyle, table } from "./st_ui.js";
 
 // ST Jobs: what this ComfyUI is running and still has waiting (by engine, stage, person and batch), with time
@@ -149,6 +150,7 @@ app.registerExtension({
       const remaining = detail?.exec_info?.queue_remaining;
       if (remaining != null) showBadge(remaining);
     });
+    followRunningJobs();
     app.extensionManager.registerSidebarTab({
       id: ID,
       icon: "pi pi-chart-bar",

@@ -883,6 +883,14 @@ Nothing here changes the supported set until the user adopts a candidate.
     workflows where needed, and parameter-driven composition otherwise.
     V3 template work is the next stream; this is its starting brief,
     not an NT12 exit criterion.
+  - V3 image templates all carry Compare Images (December 29, user):
+    the older Qwen image templates (`ST1_Qwen_A_Pose`, `ST2_Qwen_Edit`,
+    `ST3_FireRed_Final`, `ST4_Qwen_Polish` and their `_V2`) predate a
+    working ImageCompare, so ST Live shows only their input and output.
+    Every V3 image template should include it (input against output);
+    video templates are exempt. ST Live's "Images and prefix" view
+    already frames it wherever it exists. V3 brief, not an NT12 exit
+    criterion.
   - General `ComfyUI` install (December 28, user):
     `B:\Comfy-Desktop\ComfyUI-Installs\ComfyUI`, a SFW place outside
     Sovereign Test for trying new templates, under the normal push/pull
@@ -972,6 +980,19 @@ Nothing here changes the supported set until the user adopts a candidate.
     off; queueing never uses the live tab. Meanwhile a past job opens
     from ComfyUI's queue/history sidebar or by dragging its output
     image onto the canvas.
+    Reworked December 29 (Harbor, live browser check on Sovereign Test):
+    ComfyUI sends a job's start, progress and image events only to the
+    browser session that queued it, so a second session never followed.
+    The user chose to show the last finished job instead: on each
+    queue-change `status` event (sent to every session) the newest
+    `/history` job is loaded into the existing `ST Live` tab with its
+    saved outputs (images, compare, resolved prefix values). The
+    follower also starts from ST Jobs, and a reload reuses the open
+    `ST Live` tab. A view choice frames each job: **Images and prefix**
+    (default, matching the view the user picked: load, save, compare,
+    prefix and resolved-values nodes, beside the open sidebar), **Fit
+    whole graph**, or the workflow's saved view. **Show last finished**
+    and **Show running job** buttons open them on demand.
   - [x] ST Jobs improvements (December 29, user; build with the items
     above). Implemented December 29 (Harbor; browser check pending a
     restart), plus countdown badges on ST Queue and ST Batch while they
@@ -1420,4 +1441,30 @@ Data-coupled tests and dynamic engines still failing (December 29):
 
 ```text
 IF we have tests that we find are coupled to the wording in the data/art files - we've been trying to loosen up those tests so that they aren't dependent on the data/art which I can edit - that is something we wrote up as guidance a while ago as well.  But I am still experiencing issues with queueing up all the dynamic workflows again - only base Qwen and FireRed seem to work now, so I definitely broke something along the way when we were making updates.
+```
+
+ST Live not following, and its view (December 29):
+
+```text
+ST Live doesn't seem to be loading the images and I don't see values in the character, engine and variant on the prefix custom node.  So, something isn't refreshing right in ST Live any more as it's not following the running jobs.  But ST Queue did work with checkboxes of engines - I have not tried the list selection yet.    You can do some playwrite work to verify the running gui in the pinned page as it's live and running with jobs remaning.  I will let you take over navigation and you can verify.
+```
+
+```text
+when the ST Live switches - is there a way to change the view so it at least fits to size or can I change the view in the main template and use that for how ST Live pulls up a view?
+```
+
+```text
+Whe switching jobs - what I am intested in is seeing the input image and the output image nodes and the prefix node.  So that's the type of zoome I am looking for - and likely the left side will sidebar open and that's where some of the nodes with test are displayed and overlap so I can see the images.  I am also in process of tweaking the female data again as I test all the templates.  It'll cause another major regeneration, but we should couple that with dropping all the FireRed templates and adding them to the 0_Edit series ... I'll then get back to the placement of {engine} and {variant} testing.
+```
+
+```text
+If you check the current view - this is a decent one
+```
+
+```text
+That works for that template - but will that process work for other templates who are arranged slightly different?
+```
+
+```text
+Not all have the compare images - but actually would be nice if they all did for images - video is different story.  But the original Qwen was built prior to the compare images being available and working - so it doesn't support all that - but I suppose it could at some point as we work on V3 versions of them all.
 ```
