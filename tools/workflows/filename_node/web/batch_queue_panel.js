@@ -1,9 +1,9 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
-import { composedFrom, enginesUnder, jobCount, mergeImages, preselectedUnder, selectWorkflows, workflowFolders }
-  from "./batch_queue.js";
+import { composedFrom, enginesUnder, imagesByFolder, jobCount, mergeImages, preselectedUnder, selectWorkflows,
+  workflowFolders } from "./batch_queue.js";
 import { busy, engineChoices, estimateText, folderImages, imageFolders, jobSummary, listWorkflows, outcome, post,
-  queueInTab, readJob } from "./queue_common.js";
+  queueInTab, readJob, showChosenImages } from "./queue_common.js";
 import { button, element, ensureStyle, field } from "./st_ui.js";
 
 const TAB = "ST Batch";
@@ -51,6 +51,7 @@ function render(root) {
   root.append(box);
   const inputStyle = "width:100%;background:var(--comfy-input-bg);color:var(--input-text);border:1px solid var(--border-color)";
   const images = element("select", { multiple: true, size: 8, style: inputStyle });
+  const imagesChosen = element("div", { style: "opacity:.85" });
   const cap = element("input", { type: "number", min: 1, max: 500, value: 10, style: inputStyle });
   const runs = element("input", { type: "number", min: 1, max: 64, value: 1, style: inputStyle });
   const folder = element("select", { multiple: true, size: 10, style: inputStyle });
@@ -61,7 +62,7 @@ function render(root) {
   const cancel = button("Cancel", "danger");
   box.append(
     element("div", { textContent: "Queue every chosen workflow for every chosen image.", style: "font-weight:600" }),
-    field("Input images (Ctrl+click for several)", images),
+    field("Input images (Ctrl+click for several)", images), imagesChosen,
     field("At most images per character", cap),
     field("Runs per image", runs),
     field("Workflow folders, subfolders included (Ctrl+click for several)", folder),
@@ -85,6 +86,7 @@ function render(root) {
     }));
   };
   folder.onchange = showEngines;
+  images.onchange = () => showChosenImages(images, imagesChosen);
 
   async function plan() {
     const chosen = [...images.selectedOptions].map((o) => o.value);
@@ -98,7 +100,7 @@ function render(root) {
     return { chosen, folders, workflows, images: all, runs: n, jobs: jobCount(workflows, all, n) };
   }
   const describe = (p, jobs) => `${p.workflows.length} workflow(s) × ${p.images.length} image(s) × ${p.runs} run(s) = ${p.jobs} job(s)\n`
-    + `${estimateText(p, jobs)}\nImages from: ${p.chosen.join(", ")}\nWorkflow folders: ${p.folders.join(", ")}\n`
+    + `${estimateText(p, jobs)}\nImages from: ${p.chosen.join(", ")} (${imagesByFolder(p.images)})\nWorkflow folders: ${p.folders.join(", ")}\n`
     + `Workflows (* composed at queue time from the Qwen workflow):\n`
     + `${p.workflows.map((w) => `  ${composedFrom(w, paths, choices) ? "* " : ""}${w}`).join("\n")}`;
 
@@ -114,7 +116,8 @@ function render(root) {
     let p;
     try { p = await plan(); } catch (e) { summary.textContent = String(e.message ?? e); return; }
     if (!window.confirm(`Queue ${p.jobs} job(s)?\n${p.workflows.length} workflow(s) × ${p.images.length} image(s) × `
-        + `${p.runs} run(s).\nThe workflows load one by one in the "${TAB}" tab; stay on it until queueing finishes.`)) return;
+        + `${p.runs} run(s).\nImages chosen: ${p.chosen.join(", ")} (${imagesByFolder(p.images)})`
+        + `\nThe workflows load one by one in the "${TAB}" tab; stay on it until queueing finishes.`)) return;
     try {
       summary.textContent = outcome(await execute(p), p.jobs);
     } catch (e) {
@@ -137,6 +140,7 @@ function render(root) {
     engines.title = choices ? "Offered and pre-ticked per stage by workspaces.json engineChoices (published by deploy)."
       : "No engine choices published yet (deploy writes them); every engine is offered.";
     images.replaceChildren(...folders.map((f) => element("option", { value: f, textContent: f })));
+    showChosenImages(images, imagesChosen);
     folder.replaceChildren(...workflowFolders(paths).map((f) => element("option", { value: f, textContent: f })));
     showEngines();
   }).catch((e) => { summary.textContent = `Could not read the workspace: ${e.message ?? e}`; });

@@ -108,6 +108,16 @@ export function mergeImages(lists) {
   return [...new Set(lists.flat())];
 }
 
+// "Angels 51, Models 23": the chosen images per top-level folder, so a confirm shows what the image choice covers.
+export function imagesByFolder(images) {
+  const counts = new Map();
+  for (const image of images) {
+    const top = image.split("/")[0];
+    counts.set(top, (counts.get(top) ?? 0) + 1);
+  }
+  return [...counts].map(([folder, n]) => `${folder} ${n}`).join(", ");
+}
+
 export function jobCount(workflows, images, runs) {
   return workflows.length * images.length * runs;
 }

@@ -63,6 +63,14 @@ export const outcome = (result, jobs) => `Queued ${result.queued} of ${jobs} job
   + (result.stopped ? `\nStopped: ${result.stopped}` : "")
   + (result.skipped.length ? `\nSkipped:\n${result.skipped.map((s) => `  ${s}`).join("\n")}` : "");
 
+// The line under an image list naming what is selected now; a Shift+click range from the top includes
+// "(all categories)", which covers every folder.
+export function showChosenImages(select, line) {
+  const chosen = [...select.selectedOptions].map((o) => o.value);
+  line.textContent = !chosen.length ? "Selected: none"
+    : `Selected: ${chosen.join(", ")}${chosen.some((c) => c.startsWith("(")) ? " (every folder)" : ""}`;
+}
+
 // Shared by both tabs; `listeners` are called when `running` changes so each can enable or disable its buttons.
 export const busy = { running: false, cancel: false, listeners: new Set() };
 const changed = () => busy.listeners.forEach((f) => f());

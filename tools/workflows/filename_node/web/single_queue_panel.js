@@ -1,9 +1,9 @@
 // The ST Queue sidebar tab (NT12 slice 4): queue one workflow, the one open now or a few picked from a folder, for
 // several engines and input images. ST Batch stays the tab for whole folders. Selection logic: single_queue.js.
 import { app } from "../../scripts/app.js";
-import { engineOf, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
+import { engineOf, imagesByFolder, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
 import { busy, composeFrom, engineChoices, estimateText, folderImages, imageFolders, jobSummary, listWorkflows, outcome,
-  queueInTab, readJob } from "./queue_common.js";
+  queueInTab, readJob, showChosenImages } from "./queue_common.js";
 import { baseOf, describeJobs, enginesFor, queueJobs, workflowsIn } from "./single_queue.js";
 import { button, element, ensureStyle, field } from "./st_ui.js";
 
@@ -38,6 +38,7 @@ function render(root) {
   const folder = element("select", { size: 8, style: inputStyle });
   const picks = element("select", { multiple: true, size: 10, style: inputStyle });
   const images = element("select", { multiple: true, size: 8, style: inputStyle });
+  const imagesChosen = element("div", { style: "opacity:.85" });
   const cap = element("input", { type: "number", min: 1, max: 500, value: 10, style: inputStyle });
   const runs = element("input", { type: "number", min: 1, max: 64, value: 1, style: inputStyle });
   const engines = element("div", { style: "display:flex;flex-wrap:wrap;gap:8px" });
@@ -50,14 +51,15 @@ function render(root) {
     field("Workflows (Ctrl+click for several; engine copies are chosen below)", picks)]);
   box.append(
     element("div", { textContent: "Queue chosen workflows for several engines and images.", style: "font-weight:600" }),
-    field("Workflows", source), openPart, folderPart,
-    field("Engines", engines),
-    field("Input images (Ctrl+click for several)", images),
+    field("Input images (Ctrl+click for several)", images), imagesChosen,
     field("At most images per character", cap),
     field("Runs per image", runs),
+    field("Workflows", source), openPart, folderPart,
+    field("Engines", engines),
     element("div", { style: "display:flex;gap:6px;margin-top:6px" }, [preview, queue, cancel]),
     summary,
   );
+  images.onchange = () => showChosenImages(images, imagesChosen);
 
   let paths = [];
   let choices = null;
@@ -119,7 +121,8 @@ function render(root) {
     return { jobs, keys, workflows: keys, folders, images: all, runs: n, total: jobCount(keys, all, n) };
   }
   const describe = (p, summaryData) => `${p.jobs.length} workflow job(s) × ${p.images.length} image(s) × ${p.runs} `
-    + `run(s) = ${p.total} job(s)\n${estimateText(p, summaryData)}\nImages from: ${p.folders.join(", ")}\n`
+    + `run(s) = ${p.total} job(s)\n${estimateText(p, summaryData)}\nImages from: ${p.folders.join(", ")} `
+    + `(${imagesByFolder(p.images)})\n`
     + `Workflows:\n${describeJobs(p.jobs).join("\n")}`;
 
   preview.onclick = async () => {
@@ -136,7 +139,8 @@ function render(root) {
     const graph = isOpen() ? snapshot(open) : null;
     const openPath = open?.path;
     if (!window.confirm(`Queue ${p.total} job(s)?\n${p.jobs.length} workflow job(s) × ${p.images.length} image(s) × `
-        + `${p.runs} run(s).\nThe workflows load one by one in the "${TAB}" tab; stay on it until queueing finishes.`)) return;
+        + `${p.runs} run(s).\nImages chosen: ${p.folders.join(", ")} (${imagesByFolder(p.images)})`
+        + `\nThe workflows load one by one in the "${TAB}" tab; stay on it until queueing finishes.`)) return;
     const byKey = new Map(p.jobs.map((j, i) => [p.keys[i], j]));
     const build = async (key) => {
       const job = byKey.get(key);
@@ -166,6 +170,7 @@ function render(root) {
     engines.title = choices ? "Offered and pre-ticked per stage by workspaces.json engineChoices (published by deploy)."
       : "No engine choices published yet (deploy writes them); every engine is offered.";
     images.replaceChildren(...folders.map((f) => element("option", { value: f, textContent: f })));
+    showChosenImages(images, imagesChosen);
     folder.replaceChildren(...workflowFolders(paths).map((f) => element("option", { value: f, textContent: f })));
     readOpen();
     showSource();

@@ -1,7 +1,11 @@
 // Run: node tools/workflows/filename_node/tests/batch_queue.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
-import { duration, enginesUnder, engineOf, estimateBatch, mergeImages, runBatch, selectWorkflows, workflowFolders }
-  from "../web/batch_queue.js";
+import { duration, enginesUnder, engineOf, estimateBatch, imagesByFolder, mergeImages, runBatch, selectWorkflows,
+  workflowFolders } from "../web/batch_queue.js";
+
+// Confirms name what the image choice covers, so "(all categories)" is not mistaken for one folder.
+assert.equal(imagesByFolder(["Angels/A/1.png", "Models/m/2.png", "Angels/B/3.png"]), "Angels 2, Models 1");
+assert.equal(imagesByFolder([]), "");
 
 const paths = [
   "Female/0_Edit/background/Female_Qwen_Edit_Background.json",
