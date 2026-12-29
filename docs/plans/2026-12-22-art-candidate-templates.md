@@ -997,7 +997,7 @@ Nothing here changes the supported set until the user adopts a candidate.
   - [ ] Parking (later, not an NT12 exit criterion): an "ST Assets"
     panel like ComfyUI's Assets where choosing an output shows the
     image, its source input image and an image compare of the two.
-  - [ ] Trim pre-generated engine copies (December 29, user decision;
+  - [x] Trim pre-generated engine copies (December 29, user decision;
     after the engine field). Only `0_Edit` pre-generates every engine
     (Qwen, Qwen 2.1, Ideogram, SenseNova and FireRed, added there for
     every workspace that uses it), because that is where the user starts
@@ -1007,6 +1007,17 @@ Nothing here changes the supported set until the user adopts a candidate.
     their installed copies are retired. Repository counts on December
     29: Qwen 40,402, FireRed 21,703, MiniMax 956, Qwen 2.1, Ideogram
     and SenseNova 45 each.
+    - Implemented December 29: `engines.firered.phases` is `edit` and
+      `final` (FireRed is the only `final` engine, so its 48 `Final_Look`
+      copies stay, as MiniMax stays for video). New `make --prune`,
+      passed by `refresh`, deletes generated repository workflows of the
+      engines it makes, within its filters, that nothing builds any
+      more; deploy then removes their installed copies after a backup.
+      Preview: 21,657 FireRed Alpha and Scene copies pruned, 2,001
+      FireRed `0_Edit` copies created, no Qwen copy touched. The
+      compose parity test now builds its FireRed sample in memory
+      (`created_workflow`), keeping Prime face-lock, Signature and fx
+      coverage. Applied by the next full refresh.
   - [ ] Quicker regeneration for data tweaks (December 29, user; after
     the trim). Deploy already writes only changed workflows, but `make`
     rebuilds everything and deploy compares every workflow in every

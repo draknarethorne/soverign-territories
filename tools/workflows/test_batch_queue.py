@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import types
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -157,24 +158,36 @@ class ComposeTests(unittest.TestCase):
     def test_a_composed_job_is_the_generated_engine_workflow(self):
         """compose.js on a deployed Qwen workflow gives what deploy installs for the engine's generated copy (id aside), in a
         single-hero and a multi-hero workspace layout. Sample: every Qwen 2.1/Ideogram/SenseNova copy and a spread of FireRed
-        (Primes, Signature scenes and every 400th)."""
+        (Primes, Signature scenes and every 400th), built in memory as `make --create` would, since FireRed is now pre-generated
+        only for 0_Edit and Final and composed everywhere else."""
         cw = bq.cw
         cfg = cw.load_cfg()
         rules, files = cw.compose_rules(cfg, "Sovereign Test"), cw.repo_files(cfg)
-        pairs = []
+        pairs, built = [], {}
         for name in sorted(files):
             engine = cw.engine_of(name)
             twin = name.replace(f"_{cw.ENGINES.get(engine, '-')}_", "_Qwen_", 1)
-            if engine in rules and twin in files:
+            if engine in rules and engine != "firered" and twin in files:
                 pairs.append((engine, name, twin))
-        firered = [p for p in pairs if p[0] == "firered"]
-        sample = ([p for p in pairs if p[0] != "firered"] + [p for p in firered if "_Alpha_1_Prime" in p[1]][:6]
-                  + [p for p in firered if "_Scene_Signature" in p[1]][:6] + firered[::400])
+        make_args = types.SimpleNamespace(input=None, verbose=False)
+        bare_heroes = {i["hero"] for i in cw.prompt_index(cfg, "qwen") if cw.has_bare_source(i["stage"], i["family"])}
+        firered = []
+        for item in cw.prompt_index(cfg, "firered"):
+            item["engine"] = "firered"
+            twin = f"{cw.qwen_twin(item['name'])}.json"
+            # FireRed has no text-to-image graph, and polish, brand and card stay Qwen only
+            if twin in files and not cw.is_text_item(item) and item["stage"] not in ("polish", "brand", "card"):
+                firered.append(("firered", item, twin))
+        sample = ([p for p in firered if "_Alpha_1_Prime" in p[1]["name"]][:6]
+                  + [p for p in firered if "_Scene_Signature" in p[1]["name"]][:6] + firered[::400])
+        for _, item, twin in sample:
+            built[f"{item['name']}.json"] = cw.created_workflow(cfg, item, make_args, bare_heroes)
+        sample = pairs + [("firered", f"{item['name']}.json", twin) for _, item, twin in sample]
         self.assertGreater(len(sample), 60)
         cases = []
         for engine, name, twin in sample:
             hero, src = files[twin][1], cw.source_of(twin)
-            expected = cw.as_format(cw.read_wf(files[name][2]), True, hero)[0]
+            expected = cw.as_format(built[name] if name in built else cw.read_wf(files[name][2]), True, hero)[0]
             cw.align_size(expected, cfg)
             template = cw.read_wf(cw.WF / "_templates" / f"{rules[engine]['template']}_V2.json")
             for folder in ("/".join(src.dirs), pathlib.PurePath(src.install_dir).as_posix()):

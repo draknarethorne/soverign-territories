@@ -272,7 +272,7 @@ def main(argv=None):
     make_script = ROOT / "tools" / "workflows" / "comfy_workflows.py"
     for group, hero in scopes:
         for engine in workflow_engines:
-            command = [sys.executable, str(make_script), "make", "--create", "--engine", engine]
+            command = [sys.executable, str(make_script), "make", "--create", "--prune", "--engine", engine]
             command.extend(workflow_args(args, group, hero))
             if args.root:
                 command.extend(("--root", args.root))

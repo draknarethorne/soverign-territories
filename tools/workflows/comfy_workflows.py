@@ -20,7 +20,8 @@ workflows/_custom/<Workspace>/<Kind>; deploy never replaces, moves or removes th
 Commands
   list                                 workspaces, homes and repo contents
   status  [targets] [filters] [--lint]      repo vs workspace(s): aligned / stale / missing / install-only / published / unrouted
-  make    [filters] [--create]         prompt -> repo workflow: set positive, negative, filename prefix (and file name)
+  make    [filters] [--create] [--prune]  prompt -> repo workflow: set positive, negative, filename prefix (and file name);
+                                       --prune deletes this engine's generated repo workflows that nothing builds any more
           [--rebuild]                  rebuild existing repo workflows from their master (new layout), keeping each input image
   deploy  [targets] [filters]          repo -> home workspace(s), or -w a workspace that accepts the set. Existing workflows only get the three
                                        prompt values updated, so input image, seed and toggles survive. --mode overwrite replaces;
@@ -2696,6 +2697,43 @@ def build_from_master(cfg, it, prompt_text, pos, neg, is_text, dn, args, bare_he
     return wf
 
 
+def created_workflow(cfg, it, args, bare_heroes, prompt_text=None, pos=None, neg=None, is_text=None, dn=None):
+    """The workflow `make --create` writes for one prompt item; the prompt parts are derived when not passed."""
+    if prompt_text is None:
+        prompt_text = it["path"].read_text(encoding="utf-8")
+        pos, neg = split_prompt(prompt_text)
+        pos = engine_prompt(cfg, it, pos)
+        is_text = is_text_item(it)
+        dn = None if is_text else denoise_for(cfg, prompt_text)
+    wf = build_from_master(cfg, it, prompt_text, pos, neg, is_text, dn, args, bare_heroes)
+    twin = WF / it["group"] / it["hero"] / f"{qwen_twin(it['name'])}.json"
+    if not args.input and it["engine"] in IMAGE_ENGINES and it["engine"] != "qwen" and twin.exists():
+        keep_input(wf, read_wf(twin))  # another image engine starts from the same incoming image as its Qwen twin
+        align_input(wf, cfg)
+    return wf
+
+
+def stale_made(args, engines, built, repo):
+    """Generated repository workflows of these engines, within the make filters, that no source and engine phase builds any more."""
+    words = {f"_{ENGINES[e]}_" for e in engines}
+    return sorted((p for name, (g, h, p) in repo.items()
+                   if name not in built and any(w in name for w in words) and in_scope(args, name, g, h)),
+                  key=lambda p: p.as_posix())
+
+
+def prune_made(args, engines, built):
+    """Delete (or, in a preview, list) the stale generated workflows in workflows/<set>/<Hero>/; git holds their history."""
+    stale = stale_made(args, engines, built, repo_files(None))
+    for p in stale:
+        if args.verbose or len(stale) <= 20:
+            print(f"  {'prune?' if args.dry_run else 'pruned'}   {p.relative_to(WF).as_posix()}  (no source or engine phase builds it)")
+        if not args.dry_run:
+            p.unlink()
+    if stale:
+        print(f"make: {len(stale)} stale generated workflow(s) {'would be pruned' if args.dry_run else 'pruned'}"
+              + ("" if args.verbose or len(stale) <= 20 else " (-v lists them)"))
+
+
 def cmd_make(args):
     cfg = load_cfg()
     engines = ["qwen", "firered"] if args.engine == "both" else [args.engine] if args.engine in ENGINES else ["qwen"]
@@ -2714,6 +2752,8 @@ def cmd_make(args):
         item["hero"] for item in seed_items or []
         if has_bare_source(item["stage"], item["family"])
     }
+    if getattr(args, "prune", False):
+        prune_made(args, engines, {f"{i['name']}.json" for i in items})
     if args.group:
         items = [i for i in items if i["group"] == args.group]
     if args.hero:
@@ -2765,11 +2805,7 @@ def cmd_make(args):
             if args.verbose:
                 print(f"  missing  {it['group']}/{it['hero']}/{target.name}")
             continue
-        wf = build_from_master(cfg, it, prompt_text, pos, neg, is_text, dn, args, bare_heroes)
-        twin = target.with_name(f"{qwen_twin(it['name'])}.json")
-        if not args.input and it["engine"] in IMAGE_ENGINES and it["engine"] != "qwen" and twin.exists():
-            keep_input(wf, read_wf(twin))  # another image engine starts from the same incoming image as its Qwen twin
-            align_input(wf, cfg)
+        wf = created_workflow(cfg, it, args, bare_heroes, prompt_text, pos, neg, is_text, dn)
         ln = node_of(wf, "LoadImage")
         if not args.dry_run:
             write_wf(target, wf)
@@ -3336,6 +3372,8 @@ def main(argv=None):
     s = sub.add_parser("make")
     common(s, False, True)
     s.add_argument("--create", action="store_true", help="also build workflows that do not exist yet")
+    s.add_argument("--prune", action="store_true",
+                   help="delete generated workflows of these engines, within the filters, that no source or engine phase builds any more")
     s.add_argument("--rebuild", action="store_true",
                    help="rebuild existing workflows from their master template (its layout and nodes), keeping each input image")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")

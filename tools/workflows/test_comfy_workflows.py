@@ -593,6 +593,29 @@ class EnginePhaseTests(unittest.TestCase):
         self.assertFalse(cw.engine_phase_ok(cfg, "firered", "polish"))
         self.assertTrue(cw.engine_phase_ok(cfg, "minimax", "video"))
 
+    def test_firered_pregenerates_edit_only_and_stays_composable_elsewhere(self):
+        cfg = cw.load_cfg()
+        self.assertTrue(cw.engine_phase_ok(cfg, "firered", "edit"))
+        self.assertFalse(cw.engine_phase_ok(cfg, "firered", "alpha"))
+        self.assertFalse(cw.engine_phase_ok(cfg, "firered", "scene"))
+        self.assertIn("firered", cw.composable_engines(cfg, "Drakn Sisters"))
+
+    def test_prune_finds_only_unbuilt_names_of_the_made_engines_in_scope(self):
+        repo = {name: (group, hero, pathlib.Path(group, hero, name)) for name, group, hero in (
+            ("Alice_FireRed_Alpha_1_Prime.json", "set-a", "Alice"),
+            ("Alice_FireRed_Edit_Cleanup.json", "set-a", "Alice"),
+            ("Alice_Qwen_Alpha_1_Prime.json", "set-a", "Alice"),
+            ("Alice_Qwen21_Edit_Cleanup.json", "set-a", "Alice"),
+            ("Alice_Title.json", "set-a", "Alice"),
+            ("Bob_FireRed_Scene_Dusk.json", "set-b", "Bob"))}
+        built = {"Alice_FireRed_Edit_Cleanup.json", "Alice_Qwen_Alpha_1_Prime.json"}
+        args = types.SimpleNamespace(hero=None, group="set-a", stage=None, match=None, engine="both")
+        self.assertEqual(cw.stale_made(args, ["qwen", "firered"], built, repo),
+                         [pathlib.Path("set-a", "Alice", "Alice_FireRed_Alpha_1_Prime.json")])
+        args.group = None
+        self.assertEqual(len(cw.stale_made(args, ["qwen", "firered"], built, repo)), 2)
+        self.assertEqual(cw.stale_made(args, ["qwen"], built, repo), [], "another engine's copies are never pruned")
+
     def test_candidate_engines_stay_in_sovereign_test(self):
         cfg = cw.load_cfg()
         self.assertFalse(cw.engine_phase_ok({}, "ideogram", "edit"), "an unconfigured candidate engine builds nothing")

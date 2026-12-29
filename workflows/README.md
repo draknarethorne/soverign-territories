@@ -251,26 +251,35 @@ from a master; their selected input image is preserved.
 
 ### FireRed engine
 
-FireRed is built for the workflow phases listed in `engines.firered.phases`
-(`alpha`, `scene` and `final`), for every hero in every set, so images can
-be compared engine against engine. `polish`, `brand` and `card` are Qwen
-only (FireRed card and brand graphs were retired December 9; FireRed has no
-text-to-image graph). The `6_Finish` source folder contains both `polish` and `final`.
-Other phases get no FireRed workflow, whether or not one exists. They are
+FireRed is pre-generated only for the workflow phases listed in
+`engines.firered.phases`: `edit` (the `0_Edit` series, where every engine is
+pre-generated so its nodes can be opened and `_custom` or `_curated` copies
+saved) and `final` (FireRed is the only `final` engine; Qwen has no `final`
+phase). Since December 29, 2026, `alpha` and `scene` (and every other
+phase) get no FireRed workflow: the ST tabs compose FireRed at queue time
+from the Qwen workflow instead (see Engine choices per workspace).
+`polish`, `brand` and `card` are Qwen only (FireRed card and brand graphs
+were retired December 9; FireRed has no text-to-image graph). The
+`6_Finish` source folder contains both `polish` and `final`.
+`make --prune` (which `refresh` passes) deletes generated repository
+workflows of the engines it makes, within its filters, that no source and
+engine phase builds any more; deploy then removes their installed copies
+after a backup ("no source defines it any more"), never touching `_custom`
+or `zz_` copies. FireRed workflows are
 generated next to the Qwen ones in `workflows/<set>/<Hero>/`
 (tracked in git since December 8, 2026; they were in an ignored `.test/firered` folder before), named `<Hero>_FireRed_<Stage>_<Name>.json`, from the template in `workspaces.json` under `engines`. They carry the
-positive prompt only and read the same input images as their Qwen twins (so a FireRed Bare reads the Qwen Prime, until you pick another image in ComfyUI), and they deploy by the same
+positive prompt only and read the same input images as their Qwen twins (until you pick another image in ComfyUI), and they deploy by the same
 routing, one `firered/` folder below the Qwen ones (see Engine folders). `--engine qwen|firered` limits any command to one engine. FireRed workflows default to **turbo** (`engines.firered.turbo`;
 untick the switch on one workflow for a slow run) and the engine adds a real-then-magic effects instruction to the prompt
 (`engines.firered.fx`, added to every FireRed scene).
 
 ```bash
-python tools/workflows/comfy_workflows.py make --group drakn-sisters --engine firered --create --apply
+python tools/workflows/comfy_workflows.py make --group drakn-sisters --engine firered --create --prune --apply
 python tools/workflows/comfy_workflows.py deploy --hero Drakness --engine firered --dry-run
-# FireRed for every 1_Alpha step of every hero (what `setup` then deploys):
-python tools/workflows/comfy_workflows.py make --engine firered --stage alpha --create --apply
-# FireRed versions of just the bare study and celestial steps (a regex needs a trailing $):
-python tools/workflows/comfy_workflows.py make --engine firered --group drakn-sisters --stage alpha --match "Alpha_2_Bare_(Figure|Chest)$|Alpha_2b_Celestial[A-Za-z]*$" --create --apply
+# FireRed for every 0_Edit step of every hero (what `setup` then deploys):
+python tools/workflows/comfy_workflows.py make --engine firered --stage edit --create --apply
+# FireRed versions of just the pose edits of one set (a regex needs a trailing $):
+python tools/workflows/comfy_workflows.py make --engine firered --group drakn-sisters --stage edit --match "Edit_Pose_[A-Za-z_]*$" --create --apply
 ```
 
 FireRed carries the positive prompt only, so the negative terms in a card do not apply to it; word the removal in the positive prompt. How the stages feed
