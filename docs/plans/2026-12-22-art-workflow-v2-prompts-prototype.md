@@ -469,6 +469,46 @@ reconsidered only if this per-slot approach stalls.
    - For now every swappable slot is open in every pre-generated workflow.
      Protecting a slot is an open topic
      ([AT29](2026-12-10-art-open-topics.md#branch-close-transfers-december-30)).
+7. **Outfit and pose are separate choices in one workflow** (December 30,
+   evening). The view is part of the pre-wired pose, not an outfit × view
+   product, so the per-view `4_Outfits` copies (such as `-3qg`) collapse
+   into one workflow with an outfit dropdown and a pose dropdown.
+8. **Footwear:** the outfit sets the default footwear, and a separate
+   Footwear dropdown can override it.
+9. **Wardrobe folders get tidied** so that a directory pointer yields
+   clean choice lists.
+10. **Body overrides** (bust and other figure items) are fixed for named
+    characters, whose main `.json` defines them. Generic test subjects
+    (Female, Male, Sarazin, Nizaras) should be more flexible, because they
+    test incoming characters.
+11. **Gaze is a swappable dropdown.** The fixed gaze lines in templates
+    are removed in favour of the Gaze slot.
+12. **Pilot:** whichever of outfits or poses is simpler and proves the
+    dropdown and swap path. Beacon recommends outfits (see below).
+
+**Pilot evidence (Beacon, read on December 30 from
+`alpha-outfit-athletic-leggings-and-crop-top-3qg.json`,
+`alpha-reference-human.txt` and
+`wardrobe/swimwear/athletic/leggings-and-crop-top.json`):**
+
+- Outfits are the simpler pilot. `Wearing:` and `Footwear:` are already
+  their own labelled lines, filled by one piece each with no joining.
+  Poses touch `Pose: {{VIEW}}`, `Gesture:`, `Gaze:` and `Expression:`,
+  plus the motion joins and fixed gaze lines.
+- Each choice needs a negative fragment as well. The template has
+  `{{WEARING_NEG}}` and `{{LEGS_FEET_NEG}}` spans that must swap with the
+  positive text.
+- Optional lines (`?Wearing:`) disappear when empty, so a span marker
+  must survive an empty choice.
+- The wearing text embeds footwear ("matching flat trainers") while
+  `legs_feet` picks canvas sneakers. A Footwear override would conflict,
+  so footwear wording in wearing pieces is another leak to move (like
+  survey item 6).
+- The piece sits under `wardrobe/swimwear/athletic` and declares
+  `compatibleStages: ["pose"]`, yet an alpha card uses it. Folder tidying
+  and any stage filter on choice lists need to agree.
+- The wearing text carries palette tokens (`{{PRIMARY}}`, `{{METAL}}`),
+  so the client's token map is needed even in the pilot.
 
 ### Tasks
 
@@ -567,6 +607,10 @@ Combined-tag answers: Motion: I like option 1 - but that does need testing to ma
 
 ``````text
 One other option is we unwind some or all of the concatenation and we fix all the templates and all the data/art to always have a single and consistent use of the TAGS and art - but that feels like a larger task to undergo - but if it's necessary for a swappable tag - then maybe we do just that.  It would reduce the complexity in the generator and simplify the enumeration of tags - but may tease out some other gaps in the process.  That said, sometimes the combined string was useful in the past, so that's why it existed as a short-cut to make older templates "work" without changing the templates.
+``````
+
+``````text
+Pilot form answers: footwear=both, view=Those would be handled by Poses and not outfit x choice - since those are all pre-wired poses.  So the outfit choice is separate from the pose choice which both are built into that single workflow, categories=tidy-folders, figureOverrides=Those items are beyond the poses - but yes, some of them are likely to be swappable - but when we get to a character, typically they are pre-defined for the character in their main .json so we might now want to swap - but general ones in Test like Female and Male and even Sarazin and Nizaras should be more flexible as those are truly places to test things on different incoming characters., gazeLines=swappable, pilot=I am open to working on either outfits or poses - which ever is the least complicated to pilot this with and not make it overly complicated and prove the drop-down and swappable pieces., notes=Keep on digging and asking questions
 ``````
 
 <!-- markdownlint-enable MD013 -->
