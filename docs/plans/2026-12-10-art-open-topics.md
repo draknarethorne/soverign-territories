@@ -323,7 +323,10 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   when the name says another one. The user may later remove the
   `<Engine>` word from generated names (`source_naming.workflow`) and
   always look the engine up from the model. This changes every workflow
-  name, the batch scripts and render filenames. **Gate:** SC13 is
+  name, the batch scripts and render filenames. The user's candidate
+  standard is the super-short name (`0b_Background_Basic` in
+  `0b_Background/`): no hero or engine, with the path and model supplying
+  them (ST tools plan sources, December 30). **Gate:** SC13 is
   delivered and the user decides.
 
 ## Not carried

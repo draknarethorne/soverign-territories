@@ -534,6 +534,11 @@ of difference. The user's answers, verbatim:
 
   > Just apply deep thinking to all my responses as there is a lot to think about and Beacon is working on some additional things coming your way soon.  So we need to get this right and working properly and not make a tangle web of logic, but try to handle the edge cases in a way that attempts to keep things in alignment.  Hope you can take care of all the things I had to say.
 
+Harbor proposed extending the folder rule to short names without hero or
+engine (for example `0b_Background_Basic`). The user's answer, verbatim:
+
+> On the inference - I would want _Basic and _Bust to be the variants as there is a 0_Background.json as the main workflow and those others should be in subdirectories.  I assume that's what you means, but it should apply as well.  Those were the attempts at what I thought a super-short name could be without specifying the previous directories or the engine.  Which if I like that - would turn into the standard so that we don't even have Qwen in the default genreated workflows or need to switch it to Qwen21 if/when I make that call to do so.  That said, the output files carry the additional pieces as necessary from the path and engine as specified by the prefix node template/label choice.   Another things, I might have mis-understood the caching aspect - was that on the input image selected or the output image?  Just want to make sure I truly understand the caching aspect and what we're trying to achieve.
+
 ## SC14 source (verbatim)
 
 The user, in chat on December 30, 2026, while SC13 was starting:
