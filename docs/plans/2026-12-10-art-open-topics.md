@@ -310,7 +310,14 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   keep, merge into the tabs or retire the node (retiring it also drops it
   from the V2 template and converted workflows). **Gate:** the user tries
   both, or the ST tools plan touches image selection again.
-- [ ] **P3 you** AT29 Drop the engine from workflow filenames. With
+- [ ] **P3 you** AT29 Protected, non-swappable slots. Raised by the user
+  on December 30, during the
+  [generator and ComfyUI consistency](2026-12-22-art-workflow-v2-prompts-prototype.md#generator-and-comfyui-consistency-december-30-beacon)
+  review. Some curated workflows, such as signature outfits, might mark a
+  slot as fixed, either in the art data or by a naming convention. For
+  now every swappable slot stays open in every pre-generated workflow.
+  **Gate:** the user wants protection after seeing PV1 or PV8 working.
+- [ ] **P3 you** AT30 Drop the engine from workflow filenames. With
   SC13-D11 in the [ST ComfyUI tools plan](2026-12-30-st-comfyui-tools.md#decisions),
   the prefix node takes the engine from the workflow's model and warns
   when the name says another one. The user may later remove the

@@ -215,6 +215,122 @@ then. Learning behind these tasks:
   (December 30): text-to-image workflows (no V2 text template) and
   workflows with two image loaders are reported but not upgraded.
 
+## Generator and ComfyUI consistency (December 30, Beacon)
+
+A read-only discovery pass compared the generator, `data/art`, the ST
+nodes and panels, and the earlier V2 design. It was run at `d444756cab`.
+Nothing was changed. The user's answers follow the findings.
+
+### Findings
+
+- **Pose variants multiply workflows.** `female/1_Alpha/4_Outfits` holds
+  707 workflows: 174 primary, 174 `-3qg`, 173 `-3qr`, 173 `-crouch` and
+  13 `-a`. They wear 163 distinct `components.wearing` values. Leaving
+  out `wearing`, `view`, `legs_feet` and `pose`, the 707 files reduce to 10
+  distinct recipes, and one recipe covers 516 of them. Four
+  `studio/views/body` pieces account for 695 of the views.
+- **There is no published pose list.** The `_base_sets/<base>/poses.json`
+  catalogue in the [authoring reference](../design/art-base-sets-authoring.md)
+  exists only in the prototype (the BS1 target). Production cards are
+  expanded files, and nothing publishes pose choices to ComfyUI.
+- **"Pose" spans two slots.** Cards use `view` (905 uses) and `pose`
+  (988 uses). Templates label `{{VIEW}}` as `Pose:` (`alpha-reference`,
+  `edit-cleanup`, `outfit-replace-reference`) or leave it unlabelled
+  (`pose-female/male-human`, `bare-*`, `head-human`, `pose-view-human`).
+  They render `{{POSE}}` unlabelled in the scene and showcase templates.
+  Some lines also carry expression or footwear wording.
+- **Labels drift per slot.** Background appears as `Background:`,
+  `Environment:`, `Studio backdrop:`, `Location:` and `Background and
+  lighting:`. Clothing appears as `Wearing:` or `Clothing:`.
+  The generator has no slot-to-label table: labels are template text, and
+  `gen_prompt.py` maps component keys to `{{TOKENS}}` (`SLOT_DEFAULTS`,
+  the `legs_feet` to `footwear` remap).
+- **Engines already have one home.** `workflows/workspaces.json` feeds
+  `source_naming.engine_registry()`, the generated `web/engines.js` and
+  `st-engine-choices.json`. The Python node reads `engines.js`.
+- **Hard-coded duplicates remain:**
+  - Filename presets and tokens in `filename_node/naming.py`,
+    `v2_workflows.py` and `web/compose.js`.
+  - Stage words in `STAGE_WORDS` (`comfy_workflows.py`) and
+    `art_layout.py`, alongside `_schema/stages.json`.
+  - Loader and saver node-type lists in both `naming.py` and `compose.js`.
+- **The prefix rule exists in three implementations:**
+  - The generator: `prompt_index` and `source_naming`, written by
+    `patch_wf`.
+  - Client composition: `enginePrefix`.
+  - The node: `resolve_prefix` and `build_prefix`.
+
+  SC13 in the [ST tools plan](2026-12-30-st-comfyui-tools.md) is
+  converging them.
+- **Nothing is swappable at runtime yet.** The panels swap engines and
+  the prefix, never prompt lines. The generator bakes every slot into the
+  prompt text and exports no choice lists.
+
+### Decisions (user, December 30)
+
+1. **Swap mechanism: pre-rendered fragments.**
+   - The generator publishes a choices JSON with text already rendered by
+     the one assembler for each choice.
+   - The prompt marks each swappable slot's span. ST Queue and Queue
+     Folder replace the span.
+   - A deployed workflow stays fully runnable with ComfyUI's own Run, using
+     the choices it was generated with. The ST tools only offer overrides.
+   - Workflows that differ only in a swappable slot collapse into one.
+2. **Simple, separate choices.**
+   - Pose and Expression are separate dropdowns that must not conflict.
+   - Templates need one naming standard per slot. Some templates merge
+     pose and expression today, on purpose or by drift. The standard and
+     the pose/view boundary are still open (PV7).
+3. **One spelling per label.** Every swappable slot has a labelled line
+   with one label spelling.
+4. **Choice sources:** all three kinds are needed:
+   - explicit lists in a `_set` or `_base_set`;
+   - directory pointers, such as `data/art/wardrobe/dresses`, with
+     optional filters;
+   - catalogues such as `poses.json`.
+
+   The amount of `data/art` offered stays curated and simple to declare.
+   For example, the female base set offers dresses and gowns, and a `_set`
+   adds bikinis. Simple global items (expressions, motions) may always be
+   available from the catalogue.
+5. **Naming:** a chosen pose becomes `{variant}`; the other path parts
+   come from the prefix node. Revisit this after SC13 settles.
+6. **Order:**
+   - Poses first, then wardrobes and the other blown-out lower stages.
+     Background and environment come after those.
+   - Curated workflows stay pre-generated with their choices built in
+     (scenes, character-specific wardrobes and signature outfits), but
+     still allow overrides.
+   - For now every swappable slot is open in every pre-generated workflow.
+     Protecting a slot is an open topic
+     ([AT29](2026-12-10-art-open-topics.md#branch-close-transfers-december-30)).
+
+### Tasks
+
+- [ ] **P1 ai+you** PV7 Shared slot vocabulary, ahead of PV1.
+  - One table names each swappable slot: its token, its single label, and
+    which choice kind feeds it.
+  - Decide the pose, view and expression boundary.
+  - List the templates that need a labelled line, and which omissions are
+    deliberate.
+  - Propose it in the
+    [runtime-choice design](../design/art-base-sets.md#prompt-realization-and-runtime-choice-prototype-december-22)
+    for user review, then align the templates and the BS1 `poses.json`
+    suffixes to it.
+
+  **Gate:** user review of the table.
+- [ ] **P2 ai+you** PV8 Wardrobe choices after PV1.
+  - Collapse `4_Outfits` into its recipes with a curated wardrobe choice
+    list: base-set directories plus set additions.
+  - Keep the fully expanded output identical, and keep signature and
+    character outfits pre-generated.
+- [ ] **P2 either** PV9 One home per hard-coded vocabulary, after SC13
+  closes.
+  - Filename presets and tokens: one source shared by `naming.py`,
+    `v2_workflows.py` and `compose.js`.
+  - Stage words and loader/saver node types: one source each.
+  - Coordinate with Harbor, who owns the node code.
+
 ## User source (verbatim, December 24)
 
 <!-- markdownlint-disable MD013 -->
@@ -225,6 +341,39 @@ As a side note - I am makeing some updates to data/art files as I am running pro
 
 ``````text
 As you add the items about V3 - add your own commentary about ideas or how they might be implemented so that the custom code in comfyi could essentially run - since we can traverse and find the sisters/angels/model/people by category, we can in theory traverse _set directory and find the workflows, which indicate which template to use and how to render it all.  It'll take more thought since I don't want a single one, I would want a series of pre-generated workflows that include the {{tags}} in them so that we could use the data/art and substitute the right things at runtime.  It's all ideas and probably multiple ways, but I need to sort that out.
+``````
+
+<!-- markdownlint-enable MD013 -->
+
+## User source (verbatim, December 30)
+
+The consistency request and the answers behind the December 30
+decisions above.
+
+<!-- markdownlint-disable MD013 -->
+
+``````text
+So - the big question I have is whether or not any of the data/art documents and out early ideation work may need more adjustments or re-alignments with things we leared in building out the ST panels in comfyui and and how those are working.  There are likely some mis-matches in what we envisioned prior to that work that we'll need to adjust and one key aspect is that we're looking to get a consistent approach to how the generator works along with how the comfy panels and custom nodes are working.  Like if the generator uses a set of poses for pre-generated workflows with full poses, the same list of poses available in data/art need to be available in the comfy ui "drop downs" to select poses.  That's just one example.  That may mean that some of our data/art needs clean-up if poses are spread all over the place and the templates don't have a Pose: item in it that they should.  So that's sort of the background analysis, deep discovery and planning we can work through in parallel with work Harbor is doing on some of the custom nodes and panels now and making sure that how the prefix works in the ui is same logic as how the pre-filled prefix was updated by the generator.  Just one example of the strong need for consistency.   There may also be other places where we're hard-coding different things like the list of engines in multiple places.  Those are all critical findings if we see those sorts of mis-matches and mis-alignments.  The goal of the work is ultimately to support both a) pre-generated workflows that are fully populated with all tags expanded and b) partially filled in pre-generated workflows where some tags are either left unpopulated or populated in a way that the client can easily swap out a "Pose:", "Background", "Lighting:", "Expression:", "Wearing:" or other items in the client - but it's based on the values we'd want to define as available in a "_set" or "_base_set".  So, instead of having to create things like we did with _base_set/female/1_Alpha/4_Outfits and have all those duplicated or present there - we'd come up with a mechanism where we could make a single 4_Outfits workflow and then the client could choose which outfit in the client from a .json file we published to the client - but it would come from the list of wardrobes either in the _set, _base_set or even if we just point to a directory like data/art/wardrobe and want to make those available.  The single workflow would core things in the workflow and maybe it's fully populated with one example and we can easily replace items at runtime from the client.  Does this all make sense and ask me questions if you don't understand or when you find gaps that need reconciliattion.  My thought now might be different than my thoughts or ideas from a few weeks back as I learned new things as we build the panels.
+``````
+
+``````text
+Pose versus view: This might be a case where we want to standardize on what we call things in the templates and get to a single approach that makes sense for both.  Sometimes we consolidated things in the template either merging tags into a new tag that does more than just a Pose:  Because sometimes the expression is separate from a pose and sometimes the Pose included both.  So that's more discussion - but the goal is to keep selections simple, but separate in the client - so maybe both Pose and Expression are drop-downs and we don't want them to conflict.  The problem is that not all templates support all tags and they are not all consistent.  Sometimes on purpose, sometimes it might be due to drift over time and solving gaps or problems with one-offs that were faster than refactoring and consistency.
+``````
+
+``````text
+Choice sources: I think we need all-of-the-above, but we also need managing the data/art simple - because the list of selections can be quite long if we pull from the entire suite of data/art and the concept of a _set or _base_set was that we were curating and picking which pieces of data/art were pre-genreating workflows and that was how things were restricted.  But with a more dynamic approach we still need a simple and easy way to define just how much of the entire data/art is available to the client.  So maybe within a _set we can reference some sub-directories under the entire wardrobe - like just offering dresses and gowns within the female base_set and in the _set we add bikini references.  So we'd just need to sort this out.  But maybe something more simple like expressions, motions are more "global" type items that come from the catalog and are always there.  So all concepts need to be sorted out.
+``````
+
+``````text
+Naming: Harbor is working on the rules to get things all consistent, but the goal would be that the poses do become the variant and the other parts of the path are broken out properly in the prefix node.  So this will need to re-visiting once he sorts out his complications we're finding with gaps.
+``````
+
+``````text
+Scope: Record the finding, but I want to tackle the Poses first and then Wardrobes and other areas where we've "blown out" the number of workflows.  Then we can tackle other things like Background, Environment, etc... but in cases like scenes - I expect to have more pre-genreated workflows so that I don't always have to "re-pick" all the options and the pre-generated ones are already curated from the generator.  But maybe they still allow me to override the pose, wardrobe, etc... in each one - but by default we'd just use what already is selected in that workflow.  Basically that applies to all levels where we would have a default workflow that is fully runnable by the native "run" of a workflow, but if we use the ST Queue or Queue Folder node we can choose the different options.  Hope that also make sense.
+``````
+
+``````text
+Other: Ultimately, I think many, many things will be swappable after we prove a few - but the ones that offer most flexibility in the gui or reduce the vast number of pre-generated workflows in the lower stages are the targets.  Having a combination of pre-generated workflows with all the choices built in for repetative (low phases) or curated (scenes or character specific wardrobes and outfits) is important since many of those signature wardrobes and such will stay - and maybe this also indicates that in some cases, a workflow is "protected" and not swappable (that's just another concept to put into a definition of the data/art for key things) -- or it requires some other convention to specify which pieces are swappable and which are not.  That may complicate things - so for now we'll just leave any thing we consider swappable as public in all pre-generated workflows and have that as an open topic to discuss later IF we need to.  Maybe I won't care by the time I see it all working or maybe I do care.
 ``````
 
 <!-- markdownlint-enable MD013 -->
