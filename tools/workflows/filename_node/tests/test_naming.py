@@ -20,8 +20,9 @@ ROOT = PACKAGE.parents[2]
 sys.path.insert(0, str(PACKAGE))
 sys.path.insert(0, str(PACKAGE.parent))
 import v2_workflows as convert  # noqa: E402
+import naming  # noqa: E402
 from naming import (  # noqa: E402
-    DEFAULT_LAYOUT, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, Derived, build_prefix, derive_source, parse_identity,
+    DEFAULT_LAYOUT, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, build_prefix, derive_source, parse_identity,
     prompt_engine, trace_source, workspace_group,
 )
 
@@ -205,40 +206,55 @@ class FilenameNamingTests(unittest.TestCase):
         self.assertIn("Unsorted", identity.warnings[-1])
 
     def test_blank_fields_come_from_the_workflow_path(self):
-        for source, expected in {
-            "_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json":
-                ("0_Edit/0b_Background", "Edit_0b_Background_Basic", "Basic", ""),
-            "_custom/Curated/0_Edit/0b_Background/qwen21/0b_Background_Qwen21_Basic.json":
-                ("0_Edit/0b_Background", "Edit_0b_Background_Basic", "Basic", "Qwen21"),
-            "_custom/Curated/0_Edit/0p_Pose/0p_Pose_Relaxed_Front.json":
-                ("0_Edit/0p_Pose", "Edit_0p_Pose_Relaxed_Front", "Relaxed-Front", ""),
-            "_originals/Drakness/4_Wardrobe/armor/Armor_Alchemist.json":
-                ("4_Wardrobe/armor", "Wardrobe_Armor_Alchemist", "Alchemist", ""),
-            "Sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime.json": ("1_Alpha/1_Prime", "Alpha_1_Prime", "", "Qwen"),
-            "_custom/Curated/9_Heroes/Sarazin.json": ("9_Heroes", "Heroes_Sarazin", "", ""),
-            "Root.json": ("", "Root", "", ""),
-            "notes.txt": ("", "", "", ""),
-        }.items():
+        background = ["0b_Background.json", "0b_Background_Basic.json", "0b_Background_Bust.json",
+                      "0b_Background_Custom_Bare.json", "notes.txt", "0b_Background_Basic - Copy.json"]
+        for source, neighbours, expected in (
+            ("_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json", background,
+             ("0_Edit/0b_Background", "Edit_0b_Background_Basic", "Basic", "")),
+            # The main workflow keeps the folder; an underscored name is one dashed folder (SC13-D16).
+            ("_custom/Curated/0_Edit/0b_Background/0b_Background.json", background,
+             ("0_Edit/0b_Background", "Edit_0b_Background", "", "")),
+            ("_custom/Curated/0_Edit/0b_Background/0b_Background_Custom_Bare.json", background,
+             ("0_Edit/0b_Background", "Edit_0b_Background_Custom_Bare", "Custom-Bare", "")),
+            ("_custom/Curated/0_Edit/0b_Background/qwen21/0b_Background_Qwen21_Basic.json",
+             ["0b_Background_Qwen21.json", "0b_Background_Qwen21_Basic.json", "0b_Background_Basic.json"],
+             ("0_Edit/0b_Background", "Edit_0b_Background_Basic", "Basic", "Qwen21")),
+            # Without neighbours a workflow is alone in its folder: no variant.
+            ("_custom/Curated/0_Edit/0p_Pose/0p_Pose_Relaxed_Front.json", [],
+             ("0_Edit/0p_Pose", "Edit_0p_Pose_Relaxed_Front", "", "")),
+            ("_originals/Drakness/4_Wardrobe/armor/Armor_Alchemist.json", ["Armor.json", "Armor_Alchemist.json"],
+             ("4_Wardrobe/armor", "Wardrobe_Armor_Alchemist", "Alchemist", "")),
+            # A ComfyUI save counter is not part of the name.
+            ("_originals/1_Alpha/Angelica_Qwen_Alpha_2_Bare_Crop_00038_.json",
+             ["Angelica_Qwen_Alpha_2_Bare.json", "Angelica_Qwen_Alpha_2_Bare_Crop_00038_.json"],
+             ("1_Alpha", "Alpha_2_Bare_Crop", "Crop", "Qwen")),
+            ("Sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime.json", [], ("1_Alpha/1_Prime", "Alpha_1_Prime", "", "Qwen")),
+            ("_custom/Curated/9_Heroes/Sarazin.json", [], ("9_Heroes", "Heroes_Sarazin", "", "")),
+            ("Root.json", [], ("", "Root", "", "")),
+            ("notes.txt", [], ("", "", "", "")),
+        ):
             with self.subTest(source=source):
-                self.assertEqual(derive_source(source), Derived(*expected))
+                found = derive_source(source, neighbours)
+                self.assertEqual((found.stage, found.label, found.variant, found.engine), expected)
         photo = "Sisters/Drakness/drakness_image_7500527121164427158_944x1104.png"
         basic = "_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json"
         qwen21 = {"4": {"class_type": "UNETLoader", "inputs": {"unet_name": "qwen_image_2.1_edit_fp8.safetensors"}}}
         tail = "drakness_Qwen21_Edit_0b_Background_Basic_7500527121164427158"
-        prefix, identity = build_prefix(photo, DEFAULT_LAYOUT, workspace="Sovereign Test", source=basic, prompt=qwen21)
-        self.assertEqual(prefix, f"sovereign-test/Sisters/Drakness/0_Edit/0b_Background/Basic/qwen21/{tail}")
-        self.assertEqual(identity.warnings, ())
-        # A filled field overrides: the variant over the file name's, the group over the workspace's.
-        prefix, _ = build_prefix(photo, DEFAULT_LAYOUT, group="g", variant="Bust", workspace="Sovereign Test",
-                                 source=basic, prompt=qwen21)
-        self.assertEqual(prefix, f"g/Sisters/Drakness/0_Edit/0b_Background/Bust/qwen21/{tail}")
+        with patch.object(naming, "neighbour_files", return_value=background):
+            prefix, identity = build_prefix(photo, DEFAULT_LAYOUT, workspace="Sovereign Test", source=basic, prompt=qwen21)
+            self.assertEqual(prefix, f"sovereign-test/Sisters/Drakness/0_Edit/0b_Background/Basic/qwen21/{tail}")
+            self.assertEqual(identity.warnings, ())
+            # A filled field overrides: the variant over the derived one, the group over the workspace's.
+            prefix, _ = build_prefix(photo, DEFAULT_LAYOUT, group="g", variant="Bust", workspace="Sovereign Test",
+                                     source=basic, prompt=qwen21)
+            self.assertEqual(prefix, f"g/Sisters/Drakness/0_Edit/0b_Background/Bust/qwen21/{tail}")
         # Stripping a stage that is only the variant leaves the stage out, with a note.
         prefix, identity = build_prefix(photo, DEFAULT_LAYOUT, group="g", stage="Basic", label="l", engine="E",
                                         variant="Basic", source=basic)
         self.assertEqual(prefix, "g/Sisters/Drakness/Basic/e/drakness_E_l_7500527121164427158")
         self.assertIn("No stage", identity.warnings[0])
 
-    def test_engine_comes_from_a_filled_label_then_the_prompt_model(self):
+    def test_engine_comes_from_the_model_and_a_disagreeing_label_is_noted(self):
         firered = {"7": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "FireRed_Image_v1.safetensors"}},
                    "8": {"class_type": "SaveImage", "inputs": {"filename_prefix": "x"}}}
         self.assertEqual(prompt_engine(firered), "FireRed")
@@ -246,8 +262,12 @@ class FilenameNamingTests(unittest.TestCase):
         photo = "Jane_image_123.png"
         self.assertEqual(build_prefix(photo, "Person folder", group="g", stage="s", label="Edit", prompt=firered)[0],
                          "g/Jane/Jane/s/firered/FireRed_Edit_123")
-        self.assertEqual(build_prefix(photo, "Person folder", group="g", stage="s", label="Qwen21_Edit", prompt=firered)[0],
-                         "g/Jane/Jane/s/qwen21/Qwen21_Edit_123")
+        prefix, identity = build_prefix(photo, "Person folder", group="g", stage="s", label="Qwen21_Edit", prompt=firered)
+        self.assertEqual(prefix, "g/Jane/Jane/s/firered/FireRed_Edit_123")
+        self.assertTrue(any("runs FireRed" in w and "Qwen21" in w for w in identity.warnings), identity.warnings)
+        # A filled engine field still wins over the model.
+        self.assertEqual(build_prefix(photo, "Person folder", group="g", stage="s", label="Edit", engine="Qwen21",
+                                      prompt=firered)[0], "g/Jane/Jane/s/qwen21/Qwen21_Edit_123")
         self.assertEqual(workspace_group("Viper UI"), "viper-ui")
         self.assertEqual(workspace_group(" Sovereign Test "), "sovereign-test")
 
@@ -448,16 +468,22 @@ class NodeIntegrationTests(unittest.TestCase):
         stamp = {"workflow": {"extra": {"st_source": "_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json"}}}
         prompt = {"4": {"class_type": "UNETLoader", "inputs": {"unet_name": "qwen_image_2.1_edit_fp8.safetensors"}}}
         blank = (DEFAULT_LAYOUT, DEFAULT_TEMPLATE, "Unknown", "", "", "", "", "", "", "")
-        with patch.object(self.module, "install_workspace", return_value=("Viper UI", False)), \
-                self.assertLogs(self.module.LOGGER, level="WARNING"):
-            out = dict(zip(node.RETURN_NAMES, node.make_prefix(photo, *blank, prompt=prompt, extra_pnginfo=stamp)))
+        with tempfile.TemporaryDirectory() as workflows:
+            folder = Path(workflows) / "_custom" / "Curated" / "0_Edit" / "0b_Background"
+            folder.mkdir(parents=True)
+            for name in ("0b_Background.json", "0b_Background_Basic.json", "0b_Background_Bust.json"):
+                (folder / name).write_text("{}", encoding="utf-8")
+            with patch.object(self.module.naming, "WORKFLOWS_ROOT", Path(workflows)), \
+                    patch.object(self.module, "install_workspace", return_value=("Viper UI", False)), \
+                    self.assertLogs(self.module.LOGGER, level="WARNING"):
+                out = dict(zip(node.RETURN_NAMES, node.make_prefix(photo, *blank, prompt=prompt, extra_pnginfo=stamp)))
         self.assertEqual(out["filename_prefix"], "viper-ui/Sisters/Drakness/0_Edit/0b_Background/Basic/qwen21/"
                                                  "drakness_Qwen21_Edit_0b_Background_Basic_7500527121164427158")
         self.assertIn("No published workspace name", out["status"])
         with patch.object(self.module, "install_workspace", return_value=("Sovereign Test", True)):
             out = dict(zip(node.RETURN_NAMES, node.make_prefix(photo, *blank, prompt=prompt, extra_pnginfo=stamp)))
         self.assertTrue(out["filename_prefix"].startswith("sovereign-test/"))
-        self.assertEqual(out["status"], "Name and image ID recognized.")
+        self.assertEqual(out["status"], "Name and image ID recognized.\nEngine: Qwen21")
 
     def test_root_photo_takes_the_category_of_its_person_folder_in_the_inputs(self):
         node = self.module.STPOCFilenamePrefix()

@@ -326,8 +326,13 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   name, the batch scripts and render filenames. The user's candidate
   standard is the super-short name (`0b_Background_Basic` in
   `0b_Background/`): no hero or engine, with the path and model supplying
-  them (ST tools plan sources, December 30). **Gate:** SC13 is
-  delivered and the user decides.
+  them (ST tools plan sources, December 30). The user expects this to be
+  a fast follower to SC13 and wants a before-and-after view of the whole
+  generation and rename first. Losing some Git history is acceptable but
+  should be limited, for example with a rename-only commit (ST tools plan
+  sources, December 30). The SC13h audit can produce that view.
+  **Gate:** SC13 is delivered, the user reviews the before-and-after
+  view and chooses when.
 - [ ] **P3 you** AT31 Output folders for swappable selections. As
   dynamic workflows replace some pre-generated ones, the output path may
   need to follow the selections made at run time (pose, background and

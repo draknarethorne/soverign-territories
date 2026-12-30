@@ -10,6 +10,7 @@ from nodes import LoadImage
 from .batch import EVENT, BatchBoard, batch_request
 from .folders import ALL, CAP, MAX_CAP, folder_images, person_category, queue_folders
 from .jobs import finished_job, queued_job, running_workflow, summarize
+from . import naming
 from .naming import DEFAULT_LAYOUT, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, resolve_prefix, source_stamp, summary, trace_source
 from .upgrade import UpgradeError, new_run
 from .upgrade import apply as upgrade_workflows
@@ -57,6 +58,19 @@ def install_workspace() -> tuple[str, bool]:
         return workspace_name(folder_paths.get_user_directory(), folder_paths.base_path)
     except (ImportError, AttributeError, TypeError):
         return "", False
+
+
+def install_workflows():
+    """The install's saved-workflows folder, where a stamped workflow's neighbours are listed; None outside ComfyUI."""
+    try:
+        import folder_paths
+
+        return Path(folder_paths.get_user_directory()) / "default" / "workflows"
+    except (ImportError, AttributeError, TypeError):
+        return None
+
+
+naming.WORKFLOWS_ROOT = install_workflows()
 
 
 def read_prompt(image: str):
@@ -181,8 +195,8 @@ class STPOCFilenamePrefix:
                     "{Engine} as written (Qwen21) and {engine} in lower case (qwen21). Blank: the model the workflow "
                     "loads")}),
                 "variant": ("STRING", {"default": "", "advanced": True, "tooltip": (
-                    "{variant}: the render variant, e.g. Basic. Blank: from the workflow's file name; none leaves no "
-                    "folder")}),
+                    "{variant}: the render variant, e.g. Basic. Blank: from the workflow's name against the other "
+                    "workflows in its folder; none leaves no folder")}),
             },
             "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
         }
@@ -206,6 +220,7 @@ class STPOCFilenamePrefix:
         for warning in warnings:
             LOGGER.warning("Sovereign filename POC: %s", warning)
         status = "\n".join(warnings) if warnings else "Name and image ID recognized."
+        status += f"\nEngine: {values['Engine'] or '(none found)'}"
         return (prefix, summary(values, prefix), values["group"], values["category"], values["character"],
                 values["stage"], values["Engine"], values["variant"], values["name"], values["label"], values["id"],
                 values["source_stem"], status)

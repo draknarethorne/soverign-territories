@@ -10,6 +10,7 @@ import tempfile
 import threading
 import types
 import unittest
+from unittest.mock import patch
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -321,11 +322,13 @@ class JobsTests(unittest.TestCase):
                                                                      "stage": "", "label": "", "engine": "", "variant": ""}}
         stamp = {"extra_pnginfo": {"workflow": {"extra": {
             "st_source": "_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json"}}}}
-        job = jobs.queued_job([3, "id", nodes, stamp, []])
+        neighbours = ["0b_Background.json", "0b_Background_Basic.json", "0b_Background_Bust.json"]
+        with patch.object(sys.modules[jobs.derive_source.__module__], "neighbour_files", return_value=neighbours):
+            job = jobs.queued_job([3, "id", nodes, stamp, []])
+            finished = jobs.finished_job({"prompt": [3, "id", nodes, stamp, []], "status": {}, "outputs": {}})
         self.assertEqual({k: job[k] for k in ("person", "stage", "engine", "variant", "label")},
                          {"person": "Sisters/Drakness", "stage": "0_Edit/0b_Background", "engine": "qwen21",
                           "variant": "Basic", "label": "Edit_0b_Background_Basic"})
-        finished = jobs.finished_job({"prompt": [3, "id", nodes, stamp, []], "status": {}, "outputs": {}})
         self.assertEqual((finished["stage"], finished["variant"]), ("0_Edit/0b_Background", "Basic"))
 
     def test_the_running_workflow_is_the_graph_the_browser_queued(self):

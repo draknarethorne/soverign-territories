@@ -11,16 +11,20 @@ A source JSON's path decides everything; there is no separate ID, alias or outpu
 <Hero> joins the capitalised hero-folder words (zephyr-galeheart -> ZephyrGaleheart). <Words> are the stem's words after the hero
 folder, each capitalised (a word with a digit, or a single letter, is upper-cased: 3qg -> 3QG, a -> A), joined by underscores. A source
 inside a numbered sub-phase (1_Alpha/1_Prime/...) carries that number after its first word: angelica-alpha-prime -> Angelica_Alpha_1_Prime.
-The subsection keeps sibling workflows that share an output folder apart (add_output_subsections).
+The subsection keeps sibling workflows that share an output folder apart (add_output_subsections, in the shared
+tools/naming/prefix_naming.py that the ST filename prefix node also uses).
 """
-import collections
 import dataclasses
 import json
 import pathlib
 import re
+import sys
 
 import art_layout
 import base_sets
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "naming"))
+from prefix_naming import add_output_subsections, word  # noqa: E402,F401  (the shared naming rules)
 
 SETS = {"art": ("data", "art", "_sets"), "animation": ("data", "animation", "_sets")}
 ENGINES_CONFIG = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "workspaces.json"
@@ -47,13 +51,6 @@ ENGINE_FOLDERS = {key: e["folder"] for key, e in REGISTRY["engines"].items() if 
 SUB_PHASE = re.compile(r"^(\d+[a-z]?)_")
 PHASE = re.compile(r"^\d+_")
 STEM = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-
-
-def word(text):
-    """One source word as it appears in names: 3qg -> 3QG, a -> A, prime -> Prime."""
-    if len(text) == 1 or any(ch.isdigit() for ch in text):
-        return text.upper()
-    return text[:1].upper() + text[1:]
 
 
 def hero_name(folder):
@@ -186,63 +183,3 @@ def render_prefixes(variants, engine):
         items.append({"hero": name.hero, "stem": name.prompt + (f"_{flow_suffix(flow)}" if flow else ""),
                       "dirs": list(name.dirs), "prefix": "/".join([name.output_dir, *engine_dirs(engine), wf]), "name": wf})
     return {item["name"]: item["prefix"] for item in add_output_subsections(items)}
-
-
-# ---------- subsections: sibling workflows in one output folder each get their own subdirectory ----------
-
-SUBSECTION_WORD_BOUNDARY = re.compile(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|_")
-SUBSECTION_QUARTER_ALIAS = re.compile(r"^(\d+)Q(?=[A-Z])")
-
-
-def _words(name):
-    return [w for w in SUBSECTION_WORD_BOUNDARY.split(name) if w]
-
-
-def _key(words):
-    return [w.casefold() for w in words]
-
-
-def _prompt_logical_name(item):
-    hero_prefix = item["hero"] + "_"
-    if not item["stem"].startswith(hero_prefix):
-        raise ValueError(f"Prompt stem {item['stem']!r} does not start with hero {item['hero']!r}")
-    return item["stem"][len(hero_prefix):]
-
-
-def add_output_subsections(items):
-    """Insert a subsection folder into each item's prefix ({hero, stem, dirs, prefix}) when siblings share its output folder.
-    One base keeps the folder itself: the workflow with no words after the siblings' shared start (Prime among Prime_3QG,
-    Prime_Variant), or else the one whose remaining words are the folder's own name (Scene_Glamour in glamour/). Every other
-    workflow gets all its remaining words (Variant-3G, Balconette-Set), so each folder holds one workflow's renders."""
-    by_directory = collections.defaultdict(list)
-    for item in items:
-        by_directory[item["prefix"].rsplit("/", 1)[0]].append(item)
-
-    subsections = {}
-    for directory, entries in by_directory.items():
-        names = sorted({_prompt_logical_name(item) for item in entries})
-        if len(names) < 2:
-            continue
-        split = {name: _words(name) for name in names}
-        common = 0
-        while all(len(w) > common for w in split.values()) and len({_key(w[common:common + 1])[0] for w in split.values()}) == 1:
-            common += 1
-        tails = {name: words[common:] for name, words in split.items()}
-        folder = _key(re.split(r"[-_ ]+", directory.rsplit("/", 1)[-1]))
-        base = next((n for n in names if not tails[n]), None) or next((n for n in names if _key(tails[n]) == folder), None)
-        labels = {}
-        for name in names:
-            if name == base:
-                continue
-            label = "-".join(SUBSECTION_QUARTER_ALIAS.sub(r"\1", w) for w in tails[name])
-            if label.casefold() in labels:
-                raise ValueError(f"{directory}: {name} and {labels[label.casefold()]} would share the render subsection {label}")
-            labels[label.casefold()] = name
-            subsections[(directory, name)] = label
-
-    result = []
-    for item in items:
-        directory, filename = item["prefix"].rsplit("/", 1)
-        subsection = subsections.get((directory, _prompt_logical_name(item)))
-        result.append({**item, "prefix": f"{directory}/{subsection}/{filename}"} if subsection else item)
-    return result

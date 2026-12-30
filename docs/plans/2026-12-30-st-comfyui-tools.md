@@ -247,6 +247,17 @@ accepted by the user, and the migration has run in every install.
   to do: move the naming functions into the shared module (SC13-D14,
   with the generator switched to it), the neighbour rule, the engine rule
   (SC13-D11) and the hand-made rules (SC13-D16).
+  Progress December 30 (later): the shared module
+  `tools/naming/prefix_naming.py` now holds the subsection rule, the
+  workflow-name reader and the neighbour rule. The generator imports it,
+  and `comfy-nodes` copies it into each node package (not yet installed).
+  The node lists the stamped workflow's folder in the install and takes
+  the variant by the generator's rule. A collision is a status note. The
+  engine comes from the model, with a mismatch note against a label or
+  file name; the status always shows the engine. Fixture-tested in
+  `test_naming.py`, `test_prefix_naming.py` and `test_batch_queue.py`.
+  Still to do: the hand-made rules (SC13-D16), which wait for the SC13h
+  audit.
 - [ ] **P1 ai** SC13d Publish the workspace name per install from
   `comfy-nodes --apply` and deploy (push-only installs included), beside
   `st-engine-choices.json`, with the slug rule and the missing-file
@@ -289,7 +300,11 @@ accepted by the user, and the migration has run in every install.
   (SC13-D15); proposed renames (a leading folder-name word, an engine
   word out of place) and any duplicate names they would create; the
   counts of `9_Heroes`, flattened and old uncoded workflows; and where
-  the new path drops folders that the old SaveImage prefix had. Run it before regeneration as a preview
+  the new path drops folders that the old SaveImage prefix had. It also
+  gives the before-and-after view for the art open topics' AT30 rename:
+  each generated workflow's current name and path beside its short name
+  (no hero, engine or leading stage word) and the output path either way,
+  with any duplicate. Run it before regeneration as a preview
   and again after; offer it through an existing launcher's read-only
   option rather than a one-off script.
 - [ ] **P1 you** SC13i Restart the ComfyUI installs after `comfy-nodes
@@ -545,6 +560,11 @@ topics' AT31):
 
 > That example with 0b_Background is how I am thinking many places with pre-genreated workflows would look like.  As we get to more dynamic work that Beacon is laying out - we might reduce the number of pre-generated workflows, but then the logic will have to pivot in some way based on the selections made - like poses, backgrounds and such.  But we'll build on that later on when we get there.  It's too difficult to plan that until we get to a point where I start to see the combinations and the output and then want to decide how to organize the output with the "swappable" pieces of the workflow.
 > Also - let's call the shared module prefix_naming instead of st_naming - the st_ was just a short-cut for things in the ST panels and GUI but as we standardize on them, we need to make the .py filenames meaningful and not too short or pointed.
+
+While the shared module was being built, the user raised the timing of
+the workflow rename (the art open topics' AT30):
+
+> As we do this, I know it'll impact a lot of generated files - so we'll need to decide on when is the right time to address things like changing the workflow names and dropping the engine and leading directories Edit_ etc... from the workflows.  That might be a fast follower to this work since we're going to need to bite that off sooner or later.  That means we'll want a before and after view of how the entire generation and renaming of files will work and yes, we'll lose some git history - but maybe we can handle that differently.  That's not a blocker to making the right long term decision on the workflow file names since we have more advanced capabilities than we had when we first started and decisions we made many months ago for the generator before I knew anything about how ComfyUI worked and long before our ST Panels and ST prefix node automation.
 
 ## SC14 source (verbatim)
 

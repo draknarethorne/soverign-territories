@@ -1758,6 +1758,9 @@ class V2WorkspaceTests(unittest.TestCase):
             self.assertFalse(list(w.dir("A-Home").rglob("*.json")))
             w.run("nodes", "-w", "A-Home")
             self.assertEqual(cw.node_changes(w.cfg, "A-Home"), [])
+            installed = cw.comfy_dir(w.cfg, "A-Home") / "custom_nodes" / cw.NODE_PACKAGE / "prefix_naming.py"
+            self.assertEqual(installed.read_bytes(), (cw.ROOT / "tools" / "naming" / "prefix_naming.py").read_bytes(),
+                             "the shared naming rules ship inside the node package")
             self.deploy(w)
             root = w.dir("A-Home") / "Alice" / "scene" / self.NAME
             static = self.static_copy(w)

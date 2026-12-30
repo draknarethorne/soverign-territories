@@ -630,6 +630,13 @@ NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "
               "web/queue_common.js", "web/single_queue.js", "web/single_queue_panel.js", "web/templates.js",
               "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js", "web/upgrade.js", "web/upgrade_panel.js", "web/engines.js")
 ENGINES_MODULE = NODE_SOURCE / "web" / "engines.js"
+# Node files kept outside the node source: the shared naming rules (docs/design/st-filename-prefix.md), copied unchanged.
+NODE_SHARED = {"prefix_naming.py": ROOT / "tools" / "naming" / "prefix_naming.py"}
+
+
+def node_file_source(rel):
+    """The repository file an installed node file is copied from."""
+    return NODE_SHARED.get(rel) or NODE_SOURCE / rel
 
 
 def engines_module_text(cfg):
@@ -666,11 +673,11 @@ def node_changes(cfg, ws, root=None):
     """[(relative file, 'new'|'update')] that would bring the workspace's filename node in line with the repository."""
     target = comfy_dir(cfg, ws, root) / "custom_nodes" / NODE_PACKAGE
     out = []
-    for rel in NODE_FILES:
+    for rel in (*NODE_FILES, *NODE_SHARED):
         installed = target / rel
         if not installed.is_file():
             out.append((rel, "new"))
-        elif installed.read_bytes() != (NODE_SOURCE / rel).read_bytes():
+        elif installed.read_bytes() != node_file_source(rel).read_bytes():
             out.append((rel, "update"))
     return out
 
@@ -3341,7 +3348,7 @@ def cmd_nodes(args):
                     started = True
                 workspace_backup(cfg, stamp, root, comfy, path)
             path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(NODE_SOURCE / rel, path)
+            shutil.copy2(node_file_source(rel), path)
         print(f"{ws}: {len(changes)} node file(s) " + ("to install (dry run)" if args.dry_run else "installed; restart ComfyUI and hard-refresh the browser"))
 
 

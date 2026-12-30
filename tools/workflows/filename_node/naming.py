@@ -6,6 +6,13 @@ import json
 from pathlib import Path
 import re
 from string import Formatter
+import sys
+
+try:  # installed: bin\comfy-nodes.cmd copies the shared module into this package
+    from .prefix_naming import STAGE_CODE, Derived, derive_workflow, engine_words
+except ImportError:  # the repository: tools/naming/prefix_naming.py
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "naming"))
+    from prefix_naming import STAGE_CODE, Derived, derive_workflow, engine_words  # noqa: F401
 
 
 # The default layout is the preferred preset, and the Custom text starts as its pattern; editing that text never changes
@@ -28,8 +35,6 @@ LAYOUT_CHOICES = [CUSTOM, *LAYOUTS]
 NO_SOURCE_TEMPLATE = "{category}/{character}/{name}_{Engine}_{id}"
 # The tags in the default template's order; {engine} is the folder form (qwen21) and {Engine} the name form (Qwen21).
 FIELDS = ("group", "category", "character", "stage", "engine", "Engine", "variant", "name", "label", "id", "source_stem")
-# A stage folder's leading order code: 0_Edit, 0b_Background, 4_Wardrobe.
-STAGE_CODE = re.compile(r"^[0-9]+[a-z]?_", re.IGNORECASE)
 MODEL_LOADERS = ("UNETLoader", "UnetLoaderGGUF", "CheckpointLoaderSimple")
 MODEL_INPUTS = ("unet_name", "ckpt_name")
 # Input layout: <Category>/<Character or person folder>/<person>_image_<id>_944x1104.png (Models use the person as the folder).
@@ -63,7 +68,7 @@ def _engine_labels() -> list[str]:
 
 
 # Engine folder and name forms, casefolded, to the name form: qwen21 and Qwen21 -> Qwen21.
-ENGINE_WORDS = {form.casefold(): e["label"] for key, e in ENGINES.items() for form in (key, e["label"])}
+ENGINE_WORDS = engine_words(ENGINES)
 # Model-name parts to the engine's name form, the most specific first (web/compose.js graphEngine).
 MODEL_ENGINES = tuple(sorted(((m.casefold(), e["label"]) for e in ENGINES.values() for m in e.get("models") or ()),
                              key=lambda pair: -len(pair[0])))
@@ -218,6 +223,8 @@ def split_engine(stage: str, label: str, engine: str = "", variant: str = "",
     elif engine and label.casefold().startswith(engine.casefold() + "_"):
         label = label[len(engine) + 1:]
     at = next((i for i, p in enumerate(parts) if engine and p.casefold() == engine.casefold()), None)
+    if at is None:  # an engine folder for another engine than the model's (the mismatch is noted by resolve_prefix)
+        at = next((i for i, p in enumerate(parts) if p.casefold() in ENGINE_WORDS), None)
     if at is not None:
         variant = variant or "/".join(parts[at + 1:])
         parts = parts[:at]
@@ -294,53 +301,30 @@ def workspace_group(workspace: str) -> str:
     return INVALID_COMPONENT.sub("-", slug).strip("-.")
 
 
-@dataclass(frozen=True)
-class Derived:
-    stage: str = ""
-    label: str = ""
-    variant: str = ""
-    engine: str = ""
+# The install's workflows folder (ComfyUI/user/default/workflows); __init__.py sets it inside ComfyUI. A stamped
+# workflow's neighbours (the other files in its folder) are listed from it.
+WORKFLOWS_ROOT = None
 
 
-def derive_source(source: str) -> Derived:
-    """Stage, label, variant and engine from a workflow's path relative to the install's workflows folder.
+def neighbour_files(source: str) -> list[str]:
+    """The file names in the stamped workflow's folder below WORKFLOWS_ROOT; [] outside ComfyUI or for a path that
+    leaves that folder."""
+    if WORKFLOWS_ROOT is None or not source.strip():
+        return []
+    try:
+        root = Path(WORKFLOWS_ROOT).resolve()
+        folder = (root / source.strip().replace("\\", "/")).parent.resolve()
+        if folder != root and root not in folder.parents:
+            return []
+        return [p.name for p in folder.iterdir() if p.is_file()]
+    except OSError:
+        return []
 
-    stage: the folders after a workspace-only root (_custom, _originals ...) and its collection folder (Curated), or after
-    a hero folder named like the file, up to an engine folder. engine: that folder, or an engine word in the file name.
-    variant: the file name's words after its own folder's words (0b_Background_Basic in 0b_Background -> Basic;
-    Relaxed_Front -> Relaxed-Front), else folders below the engine folder. label: the file name without a hero and the
-    engine, led by the first stage folder's word (0_Edit -> Edit_0b_Background_Basic) unless it is a generated
-    Hero_Engine_label name."""
-    parts = [p for p in source.replace("\\", "/").split("/") if p and p != "."]
-    if not parts or not parts[-1].casefold().endswith(".json"):
-        return Derived()
-    words = [w for w in parts.pop()[:-5].split("_") if w]
-    engine, below, generated = "", [], False
-    at = next((i for i, p in enumerate(parts) if p.casefold() in ENGINE_WORDS), None)
-    if at is not None:
-        engine, parts, below = ENGINE_WORDS[parts[at].casefold()], parts[:at], parts[at + 1:]
-    if parts and parts[0].startswith("_"):
-        parts = parts[1:]
-        if len(parts) > 1 and not STAGE_CODE.match(parts[0]):
-            parts = parts[1:]
-    if len(words) > 2 and words[1].casefold() in ENGINE_WORDS:  # a generated name: Hero_Engine_label
-        engine, hero, words, generated = engine or ENGINE_WORDS[words[1].casefold()], words[0], words[2:], True
-        if parts and parts[0].casefold() == hero.casefold():
-            parts = parts[1:]
-    elif any(w.casefold() in ENGINE_WORDS for w in words) and not all(w.casefold() in ENGINE_WORDS for w in words):
-        engine = engine or next(ENGINE_WORDS[w.casefold()] for w in words if w.casefold() in ENGINE_WORDS)
-        words = [w for w in words if w.casefold() not in ENGINE_WORDS]
-    variant = "/".join(below)
-    own = [w.casefold() for w in parts[-1].split("_") if w] if parts else []
-    lowered = [w.casefold() for w in words]
-    end = next((i + len(own) for i in range(len(words) - len(own), -1, -1) if own and lowered[i:i + len(own)] == own), -1)
-    if 0 <= end < len(words):
-        variant = "-".join(words[end:])
-    label = "_".join(words)
-    word = STAGE_CODE.sub("", parts[0]) if parts and not generated else ""
-    if word and label and not (label.casefold() + "_").startswith(word.casefold() + "_"):
-        label = f"{word}_{label}"
-    return Derived("/".join(parts), label, variant, engine)
+
+def derive_source(source: str, neighbours=None) -> Derived:
+    """Stage, label, variant and engine from a workflow's saved path (prefix_naming.derive_workflow). neighbours: the file
+    names in its folder; None lists them from WORKFLOWS_ROOT."""
+    return derive_workflow(source, neighbour_files(source) if neighbours is None else neighbours, ENGINE_WORDS)
 
 
 def summary(values: dict, prefix: str) -> str:
@@ -396,10 +380,11 @@ def resolve_prefix(
     and from the workflow (group, stage, engine, variant and label). A filled field is an override; a blank one comes
     from elsewhere, so a workflow needs no field filled in:
     - group: the workspace name as a slug (workspace_group);
-    - stage, label and variant: the workflow's path (source, the queue-time stamp; derive_source), only when the stage
-      or label is blank; without a path the prompt is named by NO_SOURCE_TEMPLATE;
-    - engine: an engine word leading a filled label, the model the prompt loads (prompt_engine), the path, then a
-      filled label's first word.
+    - stage, label and variant: the workflow's path (source, the queue-time stamp; derive_source, with the variant by
+      the neighbour rule among the files in its folder), only when the stage or label is blank; without a path the
+      prompt is named by NO_SOURCE_TEMPLATE;
+    - engine: the model the prompt loads (prompt_engine), else an engine word leading a filled label, else the path;
+      a label or path naming another engine than the model gives a note.
     A value still empty is left out of the path with a note; an empty variant silently.
 
     find_category(character, name) supplies the category for an image outside any category folder (a root photo)."""
@@ -427,13 +412,24 @@ def resolve_prefix(
     if not source.strip() and any(f in used and not v for f, v in (("stage", stage), ("label", label))):
         template, used = NO_SOURCE_TEMPLATE, {"category", "character", "name", "Engine", "id"}
         notes.append("This prompt has no workflow path (st_source); named by " + NO_SOURCE_TEMPLATE + ".")
-    head = label.partition("_")[0].casefold() if from_label else ""
-    if not engine.strip() and head not in ENGINE_WORDS and used & {"engine", "Engine"}:
-        engine = prompt_engine(prompt) or derived.engine
+    head, _, rest = label.partition("_") if from_label else ("", "", "")
+    label_engine = ENGINE_WORDS.get(head.casefold(), "") if rest else ""
+    if label_engine:
+        label = rest
+    if derived.note:
+        notes.append(derived.note)
+    # The model wins over the engine a label, file name or folder says (SC13-D11); a mismatch is noted for a rename.
+    named, model_engine = label_engine or derived.engine, prompt_engine(prompt)
+    shown = engine.strip() or model_engine or named
+    if not engine.strip() and model_engine and named and named.casefold() != model_engine.casefold():
+        where = "label" if label_engine else "name or folder"
+        notes.append(f"The model runs {model_engine} but the workflow's {where} says {named}; using {model_engine}. "
+                     "Rename the workflow so they agree.")
+    path_engine = shown if used & {"engine", "Engine"} else engine.strip() or label_engine
     values = {
         "name": identity.name, "id": identity.image_id, "source_stem": identity.source_stem,
         "character": identity.character, "category": identity.category or "Unsorted",
-        **workflow_values(template, group, stage, label, engine, variant, from_label),
+        **workflow_values(template, group, stage, label, path_engine, variant, from_label),
     }
     if not values["variant"]:
         template = drop_field(template, "variant")
@@ -443,6 +439,8 @@ def resolve_prefix(
             for tag in tags:
                 template = drop_field(template, tag)
             notes.append(f"No {field} for this workflow; left out of the path.")
+    if shown and not values["Engine"]:  # a layout without an engine tag: the outputs and summary still show it
+        values = {**values, "engine": shown.lower(), "Engine": shown}
     used = {field for _, field, _, _ in Formatter().parse(template) if field}
     if "category" in used and not identity.category:
         notes.append("No Sisters/Angels/Models... folder in the input path; using 'Unsorted'.")

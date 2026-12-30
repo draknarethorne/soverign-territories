@@ -1,0 +1,193 @@
+"""Workflow and render naming shared by the art generator, deploy conversion and the ST filename prefix node
+(docs/design/st-filename-prefix.md, shared naming module).
+
+One home for the rules that turn a workflow's location and name into its output folders, so a value the generator
+pre-populates is the value the prefix node derives at run time. Standard library only and no file access:
+bin\\comfy-nodes.cmd copies this file unchanged into each install's node package; edit it here.
+
+- word: one source word as names show it (3qg -> 3QG).
+- add_output_subsections: the generator's subsection rule; sibling workflows in one output folder each get their own
+  subfolder, so outputs never share a folder.
+- parse_workflow_name / derive_workflow: a workflow's hero, engine, stage, label and variant from its saved path and
+  the other workflow files in its folder (its neighbours), by the same subsection rule.
+"""
+import collections
+import dataclasses
+import re
+
+# A stage folder's leading order code: 0_Edit, 0b_Background, 4_Wardrobe.
+STAGE_CODE = re.compile(r"^[0-9]+[a-z]?_", re.IGNORECASE)
+# A ComfyUI save counter left in a hand-saved workflow's name: Angelica_Qwen_Alpha_2_Bare_Crop_00038_.
+COUNTER = re.compile(r"_[0-9]{5,}_?$")
+# A workflow name the rules read: words of letters and digits joined by single underscores (copies such as
+# "Name (2)" or "Name - Copy" are not neighbours).
+WORKFLOW_NAME = re.compile(r"[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*")
+SUBSECTION_WORD_BOUNDARY = re.compile(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|_")
+SUBSECTION_QUARTER_ALIAS = re.compile(r"^(\d+)Q(?=[A-Z])")
+
+
+def word(text):
+    """One source word as it appears in names: 3qg -> 3QG, a -> A, prime -> Prime."""
+    if len(text) == 1 or any(ch.isdigit() for ch in text):
+        return text.upper()
+    return text[:1].upper() + text[1:]
+
+
+def engine_words(engines):
+    """{casefolded engine folder or name form: name form} for an engine registry ({key: {"label", ...}}):
+    qwen21 and Qwen21 -> Qwen21."""
+    return {form.casefold(): conf["label"] for key, conf in engines.items() for form in (key, conf["label"])}
+
+
+# ---------- subsections: sibling workflows in one output folder each get their own subdirectory ----------
+
+def _words(name):
+    return [w for w in SUBSECTION_WORD_BOUNDARY.split(name) if w]
+
+
+def _key(words):
+    return [w.casefold() for w in words]
+
+
+def _prompt_logical_name(item):
+    if not item["hero"]:  # a short name without a hero (0b_Background_Basic): the whole name
+        return item["stem"]
+    hero_prefix = item["hero"] + "_"
+    if not item["stem"].startswith(hero_prefix):
+        raise ValueError(f"Prompt stem {item['stem']!r} does not start with hero {item['hero']!r}")
+    return item["stem"][len(hero_prefix):]
+
+
+def add_output_subsections(items):
+    """Insert a subsection folder into each item's prefix ({hero, stem, dirs, prefix}) when siblings share its output folder.
+    One base keeps the folder itself: the workflow with no words after the siblings' shared start (Prime among Prime_3QG,
+    Prime_Variant), or else the one whose remaining words are the folder's own name (Scene_Glamour in glamour/). Every other
+    workflow gets all its remaining words (Variant-3G, Balconette-Set), so each folder holds one workflow's renders.
+    hero may be "" for a short name, whose stem is then its whole name."""
+    by_directory = collections.defaultdict(list)
+    for item in items:
+        by_directory[item["prefix"].rsplit("/", 1)[0]].append(item)
+
+    subsections = {}
+    for directory, entries in by_directory.items():
+        names = sorted({_prompt_logical_name(item) for item in entries})
+        if len(names) < 2:
+            continue
+        split = {name: _words(name) for name in names}
+        common = 0
+        while all(len(w) > common for w in split.values()) and len({_key(w[common:common + 1])[0] for w in split.values()}) == 1:
+            common += 1
+        tails = {name: words[common:] for name, words in split.items()}
+        folder = _key(re.split(r"[-_ ]+", directory.rsplit("/", 1)[-1]))
+        base = next((n for n in names if not tails[n]), None) or next((n for n in names if _key(tails[n]) == folder), None)
+        labels = {}
+        for name in names:
+            if name == base:
+                continue
+            label = "-".join(SUBSECTION_QUARTER_ALIAS.sub(r"\1", w) for w in tails[name])
+            if label.casefold() in labels:
+                raise ValueError(f"{directory}: {name} and {labels[label.casefold()]} would share the render subsection {label}")
+            labels[label.casefold()] = name
+            subsections[(directory, name)] = label
+
+    result = []
+    for item in items:
+        directory, filename = item["prefix"].rsplit("/", 1)
+        subsection = subsections.get((directory, _prompt_logical_name(item)))
+        result.append({**item, "prefix": f"{directory}/{subsection}/{filename}"} if subsection else item)
+    return result
+
+
+# ---------- workflows: names and paths ----------
+
+@dataclasses.dataclass(frozen=True)
+class WorkflowName:
+    """A workflow file name read by the generator's naming: <Hero>_<Engine>_<words> when generated, otherwise its words
+    (an engine word anywhere else is taken out and flagged for the rename audit)."""
+    hero: str
+    engine: str
+    words: tuple
+    engine_out_of_place: bool = False
+
+    @property
+    def logical(self):
+        """The name the subsection rule compares: Hero_words, or the words of a name without a hero."""
+        return "_".join([self.hero, *self.words] if self.hero else self.words)
+
+
+def parse_workflow_name(stem, engines):
+    """The WorkflowName of a file stem (no .json), or None when it is not a name the rules read (a copy, spaces).
+    engines: engine_words(...). A trailing ComfyUI save counter is ignored."""
+    stem = COUNTER.sub("", stem)
+    if not WORKFLOW_NAME.fullmatch(stem):
+        return None
+    words = stem.split("_")
+    if len(words) > 2 and words[1].casefold() in engines:
+        return WorkflowName(words[0], engines[words[1].casefold()], tuple(words[2:]))
+    found = [w for w in words if w.casefold() in engines]
+    if found and len(found) < len(words):
+        return WorkflowName("", engines[found[0].casefold()], tuple(w for w in words if w.casefold() not in engines), True)
+    return WorkflowName("", "", tuple(words))
+
+
+def neighbour_variant(directory, name, neighbours, engines):
+    """The variant (subsection) of the workflow `name` in `directory` among the workflow files there (`neighbours`, file
+    names), by add_output_subsections: only neighbours with the same hero (or none) and engine word (or none) count.
+    "" when it keeps the folder itself. Raises ValueError when two of them would share one subsection."""
+    same = {name.logical: name}
+    for file in neighbours:
+        if not file.casefold().endswith(".json"):
+            continue
+        other = parse_workflow_name(file[:-len(".json")], engines)
+        if other and other.hero.casefold() == name.hero.casefold() and other.engine.casefold() == name.engine.casefold():
+            same.setdefault(other.logical, other)
+    items = [{"hero": n.hero, "stem": logical, "dirs": [], "prefix": f"{directory}/{logical}"} for logical, n in same.items()]
+    own = next(item for item in add_output_subsections(items) if item["stem"] == name.logical)
+    return own["prefix"][len(directory) + 1:].rpartition("/")[0]
+
+
+@dataclasses.dataclass(frozen=True)
+class Derived:
+    stage: str = ""
+    label: str = ""
+    variant: str = ""
+    engine: str = ""
+    name_engine: str = ""  # the engine word in the file name itself, checked against the model's engine
+    note: str = ""
+
+
+def derive_workflow(source, neighbours, engines):
+    """Stage, label, variant and engine from a workflow's path relative to the install's workflows folder.
+
+    stage: the folders after a workspace-only root (_custom, _originals ...) and its collection folder (Curated), or
+    after a hero folder named like the file, up to an engine folder. engine: that folder, or an engine word in the name.
+    variant: folders below the engine folder, then the neighbour rule (neighbour_variant) among `neighbours`, the file
+    names in the workflow's folder. label: the name without a hero and the engine, led by the first stage folder's word
+    (0_Edit -> Edit_0b_Background_Basic) unless it is a generated Hero_Engine_label name."""
+    parts = [p for p in source.replace("\\", "/").split("/") if p and p != "."]
+    if not parts or not parts[-1].casefold().endswith(".json"):
+        return Derived()
+    directory, stem = "/".join(parts[:-1]), parts.pop()[:-len(".json")]
+    name = parse_workflow_name(stem, engines) or WorkflowName(
+        "", "", tuple(w for w in COUNTER.sub("", stem).split("_") if w))
+    engine, below = name.engine, []
+    at = next((i for i, p in enumerate(parts) if p.casefold() in engines), None)
+    if at is not None:
+        engine, parts, below = engines[parts[at].casefold()], parts[:at], parts[at + 1:]
+    if parts and parts[0].startswith("_"):
+        parts = parts[1:]
+        if len(parts) > 1 and not STAGE_CODE.match(parts[0]):
+            parts = parts[1:]
+    if name.hero and parts and parts[0].casefold() == name.hero.casefold():
+        parts = parts[1:]
+    note = ""
+    try:
+        subsection = neighbour_variant(directory, name, neighbours, engines)
+    except ValueError as error:
+        subsection, note = "", f"No variant: {error}."
+    variant = "/".join([*below, *([subsection] if subsection else [])])
+    label = "_".join(name.words)
+    stage_word = STAGE_CODE.sub("", parts[0]) if parts and not name.hero else ""
+    if stage_word and label and not (label.casefold() + "_").startswith(stage_word.casefold() + "_"):
+        label = f"{stage_word}_{label}"
+    return Derived("/".join(parts), label, variant, engine, name.engine, note)

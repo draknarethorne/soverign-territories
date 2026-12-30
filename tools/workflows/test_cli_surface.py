@@ -102,9 +102,9 @@ class PreviewByDefaultTests(unittest.TestCase):
             source.write_bytes((cw.ROOT / "workflows" / "sovereign-females" / "Female" / name).read_bytes())
             expected = source.read_bytes()
             node = w.tmp / "installs" / "Sovereign Females" / "ComfyUI" / "custom_nodes" / cw.NODE_PACKAGE
-            for rel in cw.NODE_FILES:  # the workspace is "v2": deploy needs its filename node current
+            for rel in (*cw.NODE_FILES, *cw.NODE_SHARED):  # the workspace is "v2": deploy needs its filename node current
                 (node / rel).parent.mkdir(parents=True, exist_ok=True)
-                (node / rel).write_bytes((cw.NODE_SOURCE / rel).read_bytes())
+                (node / rel).write_bytes(cw.node_file_source(rel).read_bytes())
             env = os.environ.copy()
             env["SOVEREIGN_TERRITORIES_INSTALLS_ROOT"] = str(w.tmp / "installs")
             # -w keeps it in the temporary install: other homes (Viper UI, Viper VUI) have their own installsRoot
