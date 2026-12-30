@@ -125,30 +125,36 @@ choice: input image folders, the per-character cap, runs per image,
 engines, templates, Preview, Queue, Cancel, the follow controls and the
 summary. Both build jobs with the same `queue_common.js` functions and
 queue them one by one in a reused editor tab. ST Queue already chooses its
-workflows with a drop-down (the open workflow, or workflows picked from a
-folder), so ST Batch's whole-folder choice becomes a third option. One
-sidebar means one place to queue and one place to add future options.
+workflows with a drop-down offering two of the user's three selections:
+the active workflow and workflows selected directly (today it lists one
+folder at a time and the user ticks individual workflows in it). ST Batch's
+folder selection becomes the third option. One sidebar means one place to
+queue and one place to add future options.
 
 **Layout** (top to bottom, unchanged order otherwise):
 
 1. Input images (folders), images chosen, cap per character, runs per
    image. SC1 later replaces or extends this with picked images and
    keepers, once, for every source.
-2. **Workflows from** (drop-down):
-   - *The workflow open now*: today's ST Queue open mode (unsaved edits
-     included; "Use the open workflow" re-reads it).
-   - *Workflows picked from a folder*: today's ST Queue folder mode (one
-     folder, several Qwen workflows, engine copies chosen below).
-   - *Whole folders, subfolders included*: today's ST Batch (several
-     folders; every workflow under them).
+2. **Workflows from** (drop-down), the user's three selections:
+   - *The open workflow*: the active workflow, today's ST Queue open mode
+     (unsaved edits included; "Use the open workflow" re-reads it).
+   - *Chosen workflows*: individual workflows selected directly, today's
+     ST Queue folder mode. A folder list only helps find them; ticked
+     workflows stay chosen when the user browses another folder, so one
+     selection can span folders (today it is one folder at a time). A
+     "Chosen" count and a clear button show the selection. Engine copies
+     are still chosen below rather than ticked as separate files.
+   - *Folders*: every workflow under the chosen folders, subfolders
+     included, today's ST Batch (several folders at once).
    Only the chosen option's controls show. The last choice is remembered
    in the browser's local storage.
-3. Engines: offered and pre-ticked as today. The open and picked options
-   use `enginesFor` (the workflow's own engine is always offered); whole
-   folders use `enginesUnder` and `preselectedUnder`. Ticks the user
+3. Engines: offered and pre-ticked as today. The open workflow and chosen
+   workflows use `enginesFor` (the workflow's own engine is always
+   offered); folders use `enginesUnder` and `preselectedUnder`. Ticks the user
    changed are kept while switching options, as each tab does today.
-4. Templates, then Preview, Queue (the label says "Queue all" for whole
-   folders), Cancel, follow controls and the summary.
+4. Templates, then Preview, Queue (the label says "Queue all" for the
+   folders option), Cancel, follow controls and the summary.
 
 **What stays the same.**
 
@@ -157,7 +163,7 @@ sidebar means one place to queue and one place to add future options.
 - The command line. `bin\batch-queue.cmd --apply` keeps posting to
   `/sovereign/batch`; the `sovereign-batch` event listener moves into the
   merged extension's `setup()` (it never needed the panel open) and its
-  jobs run as a whole-folders selection. Messages that name "ST Batch"
+  jobs run as a folders selection. Messages that name "ST Batch"
   (`batch_queue.py`, `batch.py`, `bin\batch-queue.cmd`, `bin\help.cmd`)
   say "ST Queue".
 - The editor tab jobs are built in is "ST Queue" for every option.
@@ -173,11 +179,12 @@ option (keepers, a chain step, a saved selection) is one more entry:
   plan(paths, choices, engines, templates) -> {jobs, keys, skipped}, build(job) }
 ```
 
-`batch_queue_panel.js` is reduced to the source object for whole folders
-(and the command-line listener), then removed from the sidebar. The
+`batch_queue_panel.js` is reduced to the source object for the folders
+option (and the command-line listener), then removed from the sidebar. The
 selection logic stays in `batch_queue.js` and `single_queue.js`, so their
-tests keep covering it; a new test checks that every source yields the
-same plan shape and that the command-line batch maps to whole folders.
+tests keep covering it; new tests check that every source yields the same
+plan shape, that the command-line batch maps to the folders option, and
+that chosen workflows survive browsing another folder.
 
 **Alternatives considered.** Radio buttons or segmented buttons instead of
 the drop-down show all three options at once and suit a narrow sidebar;

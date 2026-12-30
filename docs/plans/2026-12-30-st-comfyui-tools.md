@@ -89,9 +89,10 @@ task links its source, which keeps the detail.
   LoRA (20 to 40 steps) against Qwen21. Record results in the
   [engine trials](../analysis/art-engines/README.md).
 - [ ] **P2 ai** SC11 One ST Queue tab (December 30, user): merge ST Batch
-  into ST Queue, whose "Workflows from" drop-down gains a third option,
-  whole folders, beside the open workflow and workflows picked from a
-  folder. The command-line hand-off (`bin\batch-queue.cmd --apply`)
+  into ST Queue, whose "Workflows from" drop-down offers the user's three
+  selections: the open workflow, chosen workflows (selected directly,
+  now across folders) and folders (today's ST Batch). The command-line
+  hand-off (`bin\batch-queue.cmd --apply`)
   queues through it. Do it before SC1 and SC7, so picked images, keepers
   and the layout polish are built once. Design:
   [one ST Queue tab](../design/st-comfyui-panels.md#one-st-queue-tab-proposed).
