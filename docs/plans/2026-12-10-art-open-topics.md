@@ -310,6 +310,14 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   keep, merge into the tabs or retire the node (retiring it also drops it
   from the V2 template and converted workflows). **Gate:** the user tries
   both, or the ST tools plan touches image selection again.
+- [ ] **P3 you** AT29 Drop the engine from workflow filenames. With
+  SC13-D11 in the [ST ComfyUI tools plan](2026-12-30-st-comfyui-tools.md#decisions),
+  the prefix node takes the engine from the workflow's model and warns
+  when the name says another one. The user may later remove the
+  `<Engine>` word from generated names (`source_naming.workflow`) and
+  always look the engine up from the model. This changes every workflow
+  name, the batch scripts and render filenames. **Gate:** SC13 is
+  delivered and the user decides.
 
 ## Not carried
 

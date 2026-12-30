@@ -189,6 +189,12 @@ accepted by the user, and the migration has run in every install.
 | SC13-D8 | Should `custom_template` be advanced? | Keep it basic (user, December 30 plan review), because `preset_sync.js` shows the chosen preset's pattern there and editing it is how Custom starts (D3). |
 | SC13-D9 | Rename the default preset "Standard"? | No (user, December 30 plan review): keep the current name, which needs no alias for saved workflows. |
 | SC13-D10 | A queued prompt with no path stamp (the API or another tool), or a workflow whose path gives no stage (a file at the workflows root, such as `ST Live.json`)? | As recommended (user, December 30 plan review): no stamp falls back to `{category}/{character}/{name}_{Engine}_{id}` with a warning in the node's status output instead of an error; conversion previews list root-level files so the user fills in the stage or moves the file. |
+| SC13-D11 | Which engine wins? | The model the workflow loads (user, December 30). A label or workflow name naming another engine gives a status warning so the name can be fixed; the node status always shows the engine, even when the layout has no engine tag. Dropping the engine from workflow filenames is the art open topics' AT29. |
+| SC13-D12 | Re-queueing an identical workflow? | No duplicates (user, December 30). Queue-time code adds a cache-key input (the path stamp and the prompt's model names) to the prefix node, which ComfyUI's cache signature includes; `IS_CHANGED` no longer returns NaN. |
+| SC13-D13 | Values left out, no stamp, engine mismatch? | Allowed, but always visible (user, December 30): a status note on the node and a listing in the SC13h report, so a missing rule is found. |
+| SC13-D14 | Where does the variant come from? | The generator's own rule, `add_output_subsections`, applied to the workflow's neighbours in its folder (same hero and engine word), through one shared module, `tools/naming/st_naming.py`, which the generator imports and `comfy-nodes` copies into the node package (user, December 30: approved; "Not buried in either the generator or the node package"). |
+| SC13-D15 | What is the naming for? | Workflows may share a folder; their outputs never share an output folder (user, December 30). The variant exists to keep them apart; the audit checks that no two workflows resolve to one output folder. |
+| SC13-D16 | Hand-made workflows (`_custom`, `_dynamic`, `_originals`)? | The path and name are the truth; old SaveImage prefixes are not trusted. Underscored name words make one `-` folder, path folders stay folders. A leading folder-name word (`Curated_`) is dropped and an out-of-place engine word moved, by renaming after an audit for duplicates; short names keep the path's stage word; ComfyUI counters are ignored; `9_Heroes`, flattened copies and old uncoded folders stay where they are with outputs following them. Rules in the [prefix design](../design/st-filename-prefix.md#hand-made-and-converted-workflows) (user, December 30). |
 
 ### Tasks
 
@@ -196,6 +202,10 @@ accepted by the user, and the migration has run in every install.
   [filename prefix design](../design/st-filename-prefix.md), and answer
   SC13-D8 to SC13-D10. Done December 30: approved, with the three
   recommendations accepted.
+- [x] **P1 you** SC13a2 Approve SC13-D14 (the variant from the
+  generator's sibling rule, through one shared function) before SC13c
+  continues. SC13-D11 to SC13-D13 were answered on December 30. Done
+  December 30, with SC13-D15 and SC13-D16.
 - [x] **P1 ai** SC13b Node inputs: the default preset as the `layout`
   default; stage, label, character, engine and variant marked advanced
   (first check that the installed frontend supports an `advanced` input
@@ -206,7 +216,8 @@ accepted by the user, and the migration has run in every install.
   Sovereign Territories (1.59.6), and both have the "show advanced inputs"
   toggle, so no fallback grouping was needed. `IS_CHANGED` returns NaN,
   because ComfyUI's cache cannot see the hidden inputs; re-queueing an
-  identical prompt now saves again. The live check is SC13i.
+  identical prompt now saves again. That is replaced under SC13-D12 (SC13e).
+  The live check is SC13i.
 - [ ] **P1 ai** SC13c Run-time derivation in `naming.py`: stage, label
   and variant from `st_source`; engine from the prompt's model loader (a
   Python port of `graphEngine`); group from the per-install workspace
@@ -225,6 +236,17 @@ accepted by the user, and the migration has run in every install.
   `ST2_Qwen_Edit_V2` by hand). Open: the rule for generated workflows
   (`Hero_Engine_label` names, label without a stage word) waits for the
   SC13h parity report.
+  Read-only check, December 30, against Sovereign Test's 3,395 filled
+  prefix nodes. The path gives the saved stage and label for every
+  generated workflow (no stage word is lost). The own-name variant rule
+  gets the variant wrong for 2,349 of them: 2,192 lose it, 144 change and
+  13 gain one. Five Drakness `_originals` also save a deeper stage
+  (`4_Wardrobe/armor/Raven`) than their path gives. The generator's own
+  `add_output_subsections`, applied to each workflow's siblings of the
+  same engine in its folder, reproduces all 3,393 saved variants. Still
+  to do: move the naming functions into the shared module (SC13-D14,
+  with the generator switched to it), the neighbour rule, the engine rule
+  (SC13-D11) and the hand-made rules (SC13-D16).
 - [ ] **P1 ai** SC13d Publish the workspace name per install from
   `comfy-nodes --apply` and deploy (push-only installs included), beside
   `st-engine-choices.json`, with the slug rule and the missing-file
@@ -248,7 +270,10 @@ accepted by the user, and the migration has run in every install.
   saving the updated layout; the group for a generated workflow (its
   set), a converted one (the workspace name), an override and a missing
   workspace file; derivation cases (Curated, `9_Heroes`, Drakness, a
-  root-level file, no stamp); the stamp on each queue route. Update
+  root-level file, no stamp);   the stamp on each queue route; the shared sibling-variant function
+  against the generator's subsections (SC13-D14); an engine mismatch
+  warning (SC13-D11); an identical re-queue reusing the cache, and a
+  changed path or model re-running it (SC13-D12). Update
   `test_engine_and_variant_are_fields_of_their_own_and_appear_once` to the
   new presets.
   Progress December 30: in `test_naming.py` and `test_batch_queue.py`,
@@ -257,7 +282,14 @@ accepted by the user, and the migration has run in every install.
 - [ ] **P1 ai** SC13h Read-only parity report: for every deployed
   workflow in a workspace, the full resolved output path today against
   the path under the new rules, with every difference listed (counts and
-  paths only, in ignored `tmp\`). Run it before regeneration as a preview
+  paths only, in ignored `tmp\`). It also lists every workflow where a
+  value is left out of the path, the no-stamp layout is used or the
+  engine disagrees with the model (SC13-D13). For hand-made workflows
+  (SC13-D16) it also lists: two workflows resolving to one output folder
+  (SC13-D15); proposed renames (a leading folder-name word, an engine
+  word out of place) and any duplicate names they would create; the
+  counts of `9_Heroes`, flattened and old uncoded workflows; and where
+  the new path drops folders that the old SaveImage prefix had. Run it before regeneration as a preview
   and again after; offer it through an existing launcher's read-only
   option rather than a one-off script.
 - [ ] **P1 you** SC13i Restart the ComfyUI installs after `comfy-nodes
@@ -272,7 +304,8 @@ accepted by the user, and the migration has run in every install.
   back up, then convert `_custom`, `_dynamic` and `_originals` in place in
   each install, including adding nodes to standard `_originals` workflows
   and fixing the two Curated save-prefix slips (`0b_Background_Custom_Bare`
-  and `0c_Cleanup_Custom_Bare`). Viper is push-only; no workspace-only `_`
+  and `0c_Cleanup_Custom_Bare`). Renames from the SC13h audit (SC13-D16)
+  run only after the user accepts its list. Viper is push-only; no workspace-only `_`
   folder is pulled; `_custom` reaches the repository only through `pull`
   for non-push-only workspaces; `_raw`, `_templates` and `_archive` are
   never touched. Reports never copy prompts or workflows.
@@ -382,6 +415,124 @@ Harbor proposed the order SC13, SC11, SC1, SC3, SC4, SC2, SC7/SC8, with
 SC5 and SC9 at the user's decision and SC6, SC10 and SC12 later. The user
 answered through the question form: "As proposed: SC11, SC1, SC3, SC4,
 SC2, SC7/SC8", and start SC13 now (yes).
+
+After SC13b and SC13c were coded, Harbor asked about the edge rules it had
+chosen (chat form, December 30, 2026). The user's answers, verbatim:
+
+- Read the path only when stage or label is blank: yes.
+- Use the model's engine only when the layout shows the engine:
+
+  > I think it should always at least show the engine in the preview node
+
+- An engine name at the start of a filled label wins:
+
+  > No, if the label is wrong as it was a copy-and-paste error we should fix it and ultimately figure out how to fix the actual filename of the workflow.  That's where I am eventually thinking we may not want the engine in the filename and always rely on looking it up from what model is used.
+
+- An empty stage is left out of the path:
+
+  > Yes, but we'll want to understand where this may happen as it may then put the output in a totally wrong spot.
+
+- Generated names get no stage word in the label:
+
+  > I'm concerned about this if we're losing a valid piece of traceablily in the name.  So, if this is happening I'd want to know so we don't drop pieces by accident
+
+- Short layout when there is no path stamp:
+
+  > Yes, but again, I'd want to understand when these things are happening as it's likely that we might have missed a rule that we do need to put in place.
+
+- Always save a new image when re-queued:
+
+  > Yes, if this is how the normal runs work when running and re-running things.  We don't need thousands of duplicates around if we aren't actually making different images.  So, I guess I don't understand the consequences of this.
+
+- Next steps: SC13d, SC13e, SC13f, then pause for the install.
+- Save the preset name in templates and converted workflows:
+
+  > Yes, assuming that's the one that matched my approved example of what I wanted it to be when I pasted the example.  I can get that again if it's not documented
+
+- Anything else:
+
+  > Just want to make sure that we're not dropping important details and mis-representing what the standards should be and even if we have older items we would try to align them as best as possible so that stage, variant and others are present and in the right spot - especially if the output selected has those values.
+
+The user then pasted the example output folder again:
+
+> B:\Comfy-Desktop\ComfyUI-Outputs\Sovereign Test\sovereign-females\Models\lora_cross\4_Wardrobe\showcase\celestial\Skin-Ascended\firered
+
+Harbor reported the variant mismatch and asked how generated and converted
+workflows should keep values the path cannot give. The user's answers,
+verbatim:
+
+- How to keep values the path can't give:
+
+  > There is logic missing in how it's determined that is already in the generator that pre-populated those fields, so we need to ensure we find out that logic and how it worked so it's the same in the generator as what we're trying to parse out in the custom node.  So needs research.
+
+- Use a cache key instead of always re-saving:
+
+  > Yes, assuming this is the right and most efficient way.
+
+- Engine: the model wins and a mismatch warns: yes.
+- Anything else:
+
+  > Again, we need to ensure that how the logic was working on the generator to pre-populate fields is the same as the logic we're trying to rebuild in the client and ideally there is only a single set of parsing functions being used between them.  If we ever want to put it back into the generator, but the purpose of this work is to get to a point where it's fully dynamic, but matches how the rules were done previous and not lose stage or variants due to mis-matches in how we setup the plans.  Hope that hammers home the point about consistency in how things should be working.
+
+Then, in chat:
+
+> If finding that parsing raises new questions, stop and ask me what is different - as I may have overlooked some things that were important that we did solve at one point nithe past with the generator logic.
+
+Harbor described the generator's sibling rule and asked about its edge
+cases. The user's answers, verbatim:
+
+- Neighbours that count: only files named `<Hero>_<Engine>_...` for the
+  same hero and engine.
+- Leftover generated workflows:
+
+  > The deploy should give the option to remove stale files as part already, so we'd just want to make sure we retain alignment and if it doesn't work how we need we circle back and discuss it again.
+
+- Hand-made and converted workflows:
+
+  > So, I thought that part of the search was also looking for things that match the path like /armor/ after the engine so Qwen/Armor_Raven was broken out to B:\Comfy-Desktop\ComfyUI-Outputs\Sovereign Test\drakn-sisters\Sisters\Drakness\4_Wardrobe\armor\Raven\qwen.  I'm pretty sure there was logic that handled those aspects to get Raven into the path.  Or am I mis-understanding the logic we've been using.
+
+- Generator rules to check are kept:
+
+  > If you're finding places where we still have gaps or mis-matches on what was in the generator or in hand-crafted _custom, _dynamic or any _ that will be converted and wasn't generated should be discussed.  I have a variety of things that weren't convereted in various workspaces that are still old and originals we do need to make sure are updated and properly named during converstion - either in place or replacing existing files where the names need to be adjusted to support the standard or we need to also support the standards by using the path when the filename doesn't fully include everything.
+  > I thought that some of that was already there, but maybe it was missed of the text fields were populated and the filename didn't include them - probably my _dynamic ones in Sovereign Test have that mis-alignment as the assumption I was making was that we could (nor decide yet) but we could remove things like Edit_ in from of the workflow filename and the output would still end up in 0_Edit since it's part of the path of the workflow.
+
+- Approve SC13-D14:
+
+  > Yes, wherever is the best place to keep the share code is what we need to establish so that it's in a single source file and used by both.  Not buried in either the generator or the node package (unless that's the only place it can be). If that also makes sense.
+
+Harbor reported the Raven trace (the old logic read the SaveImage prefix)
+and a read-only survey of hand-made workflows, and asked about each kind
+of difference. The user's answers, verbatim:
+
+- Multi-word variants:
+
+  > So if the name is Bare_Figure it would be Bare-Figure, if the path is Celestial/Skin then it's Celestial/Skin ... so the folder separator is a hint to keep it under sub-folders and the Bare_Figure was just a Bare-Figure folder.  The logic to detect the base filename and _3QG, _Crouch to get the variant should also take place.  If it's a single workflow in a subdirectory then it was less important.  The whole point of the subdirectories was to try and keep the output from multiple workflows ending up in the same subdirectory together.  That's the entire point of the patterns we're trying to implement and what the variant was for.
+  > I know that it was patchwork and we're unwraveling the rules - but as you audit things and check gaps - that's the problem we're trying to solve and the guidance.  Workflows can all be in the same directory together (simple for selecting in the GUI) but their outputs should not all end up in the same subfolder just with different filenames.  That's how it was a long time ago and that's what I did not like.  So the guiding principle in how we're coming up with the prefix names is to solve that.
+
+- A leading `Curated_` in filenames:
+
+  > I'll want to see an audit of where this all happens - I think it's a good thing, but there may then be cases where we end up with workflow names that are exactly the same but in different directories - but the key is that the output directories and filenames carry the important details in the filename, meta data in the file and the directory structure.
+
+- Engine word not second in the name: rename at conversion to
+  `<Hero>_<Engine>_<words>`.
+- ComfyUI counters in workflow names: the parser ignores a trailing
+  `_NNNNN_` counter.
+- Names without hero or engine:
+
+  > I like that idea for sure - on the workflows, but again want to see an audit to make sure we don't end up with duplicate names in doing so - but that's the idea I was going with and both the pre-generated and upgraded (via the ST Upgrade panel) would need to be consistent in enforcing the rules.  There's also probably major mis-matches in the output filenames from hand crafted files because I was too lazy to change things in the workflow when I was doing the work.  During this process and ST Upgrade for them we'll get it all fixed and consistent.
+
+- The SaveImage prefix holds folders the path doesn't:
+
+  > In the cases where I have them in specific directories like 9_Heroes it was to keep that separate as that is a fully original and custom workflow and never generated, so the 9_Heroes was a way to keep it from being confused with any generated files.  So, we can audit and tell me just how many of those are and most likely we leave them where they are and adjust their outputs so it then uses their current location and the rules we're establishing, so whatever is in the saveimage prefix today is likely wrong.  Just more cases where I was lazy about the prefix since it was all manual work
+
+- Lowercase stage folders without codes:
+
+  > Some of those very old Shots were taken long ago and I would just leave them where they are and just apply the new rules and audit ones that might have issues.  We restructured things after those Shots were taken and most likely I will actually be removing them at some point in the clean-up.  I'll need to test them and see why I wanted them in the first place - but most likely that need has passed and they are deprecated now.
+
+- Shared code location as described: yes.
+- Anything missed:
+
+  > Just apply deep thinking to all my responses as there is a lot to think about and Beacon is working on some additional things coming your way soon.  So we need to get this right and working properly and not make a tangle web of logic, but try to handle the edge cases in a way that attempts to keep things in alignment.  Hope you can take care of all the things I had to say.
 
 ## SC14 source (verbatim)
 

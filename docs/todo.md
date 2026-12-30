@@ -32,7 +32,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-10-20-art-tools-structure.md](plans/2026-10-20-art-tools-structure.md) | holding | 10 |
 | [2026-11-02-sovereign-spelling-rename.md](plans/2026-11-02-sovereign-spelling-rename.md) | holding | 6 |
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | holding | 3 |
-| [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 23 |
+| [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 24 |
 | [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 18 |
 | [2026-12-22-art-base-sets-phase-1a.md](plans/2026-12-22-art-base-sets-phase-1a.md) | active | 26 |
 | [2026-12-22-art-workflow-v2-prompts-prototype.md](plans/2026-12-22-art-workflow-v2-prompts-prototype.md) | holding | 10 |

@@ -21,6 +21,27 @@ hard-coded template and leave `group`, `stage` and `label` blank, so
 `resolve_prefix` stops with "Fill in the node's ... field(s)". Generated
 workflows avoid this only because deploy pre-populates every field.
 
+## Guiding principle
+
+**Workflows may share a folder; their outputs never share an output
+folder.** Keeping several workflows in one folder makes them easy to pick
+in the GUI. Their renders must still land in separate folders, not one
+folder told apart only by file names. That is what the variant is for, and
+every naming rule here serves it (user, 2026-12-30, in the plan's sources).
+
+- **One set of rules, one home.** The generator, deploy `convert`, ST
+  Upgrade, the node and the queue panel all call the same naming functions
+  (see [Shared naming module](#shared-naming-module)). A rule the generator
+  used to pre-populate a field is the rule the node uses to derive it.
+- **The workflow's location and name are the truth.** A hand-typed
+  SaveImage prefix or old field value in a converted workflow is not
+  trusted; it was often left stale while the workflow was edited by hand.
+  The audit lists where the new path differs from it.
+- **Edge cases are visible.** A value left out of the path, the no-stamp
+  layout, an engine mismatch, or two workflows resolving to one output
+  folder appear in the node's status and in the SC13h audit, never
+  silently.
+
 ## Inputs
 
 The input order and the saved `widgets_values` order do not change
@@ -109,7 +130,28 @@ outputs move to `sovereign-test`.
    after `{stage}`, at run time and when ST Upgrade or deploy `convert`
    saves the workflow.
 4. **Source, first match wins:** the advanced `variant` field; the variant
-   derived from the path stamp; nothing (no variant folder).
+   derived from the path stamp by the neighbour rule below; nothing (no
+   variant folder).
+5. **Neighbour rule (the generator's `add_output_subsections`).** The
+   node compares the workflow with its neighbours: the other workflow
+   files in the same folder whose names parse to the same hero (or none)
+   and the same engine word (or none). Copies and unrelated files are
+   ignored.
+   - The words all neighbours start with are dropped. The words left over,
+     joined with `-`, are the variant: `Scene_Alchemist` among `Scene_*`
+     gives `Alchemist`; `Bare_Figure` gives one folder, `Bare-Figure`.
+   - One base workflow keeps the folder itself: the one with no words left
+     over, or whose words equal the folder's name (`Scene_Glamour` in
+     `glamour/`). A workflow alone in its folder gets no variant; its
+     outputs are already apart.
+   - Folders in the workflow's path stay folders: a workflow in
+     `.../Celestial/Skin/` keeps `Celestial/Skin` in its stage. Only the
+     name's underscores become `-`.
+
+   Checked read-only on 2026-12-30: against the 3,393 filled generated
+   prefix nodes in Sovereign Test, this rule gives every saved variant. A
+   rule using only the workflow's own name gave a different variant for
+   2,349 of them.
 
 ## Run-time derivation
 
@@ -119,15 +161,42 @@ generated one) keeps its saved naming and gains no variant from its path.
 
 | Value | From |
 | --- | --- |
-| `stage` | The folders between the set or `_` folder root and the workflow file, without an engine folder or a trailing variant folder (`_custom/Curated/0_Edit/0b_Background/x.json` gives `0_Edit/0b_Background`) |
-| `label` | The file stem without the stage code and the engine (`0b_Background_Basic` gives `Edit_0b_Background_Basic`); a generated `Hero_Engine_label` stem gives just its label (`Sarazin_Qwen_Alpha_1_Prime` gives `Alpha_1_Prime`) |
-| `variant` | The file-name suffix parse that ST Upgrade already uses (`Basic`, `Bust`, `Relaxed-Front`) |
-| `engine` | An engine word leading a filled label (`Qwen21_Edit`); else the queued prompt's model loader (hidden `PROMPT` input; a Python port of `graphEngine`), only when the template names the engine; else the path's engine folder or file-name word; else a filled label's first word as today |
+| `stage` | The folders between the set or `_` folder root and the workflow file, without an engine folder (`_custom/Curated/0_Edit/0b_Background/x.json` gives `0_Edit/0b_Background`). Hand-made folder names (`9_Heroes`, uncoded `alpha/bare`) are kept as they are |
+| `label` | The file stem without the stage code and the engine (`0b_Background_Basic` gives `Edit_0b_Background_Basic`, matching the generator's sub-phase rule `Angelica_Alpha_1_Prime`); a generated `Hero_Engine_label` stem gives just its label (`Sarazin_Qwen_Alpha_1_Prime` gives `Alpha_1_Prime`). So a name can leave out `Edit_` and still land in `0_Edit`. A trailing ComfyUI counter (`_00038_`) is ignored |
+| `variant` | The neighbour rule ([Variant](#variant), rule 5) |
+| `engine` | The queued prompt's model loader (hidden `PROMPT` input; a Python port of `graphEngine`); else the path's engine folder or file-name word. A label or file name naming another engine gives a status warning so the name can be fixed (SC13-D11). The status always shows the engine, even when the layout has no engine tag |
 | `group` | The per-install workspace name (above) |
 | name, id, character, category | The input image, as today |
 
-For generated workflows, the exact stage and label rules follow the
-deploy folder layout; the SC13 parity check pins them down.
+## Shared naming module
+
+The naming functions live in one neutral module,
+`tools/naming/st_naming.py`: name words, the engine registry, the
+sub-phase rule, path derivation and the neighbour rule. The generator
+(`source_naming.py`), `v2_workflows.py` and the node all import it.
+`comfy-nodes` copies it into each install's node package, as it already
+writes `web/engines.js` from `workspaces.json`. It is not edited in the
+node package. Only Python needs it: the front end sends just the path
+stamp.
+
+## Hand-made and converted workflows
+
+Workflows in `_custom`, `_dynamic` and `_originals` were never generated
+and often do not follow the generated naming. Conversion (ST Upgrade and
+deploy `convert`) applies the same rules and a read-only audit lists every
+case first:
+
+| Case | Rule |
+| --- | --- |
+| A leading word repeating a folder name (`_custom/Curated/Curated_Drakness_Qwen_Armor_Bikini.json`) | Renamed to drop the word, after the audit shows no two workflows would get the same name |
+| The engine word not second (`Curated_SovereignTerritories_Harmonize_Qwen_Edit.json`) | Renamed to `<Hero>_<Engine>_<words>` |
+| A name without hero or engine (`0b_Background_Basic.json`, `Alpha_1_Prime_Celestial.json`) | Kept; the path supplies the stage word and code. The audit checks for duplicate names |
+| A trailing ComfyUI counter (`Angelica_Qwen_Alpha_2_Bare_Crop_00038_.json`) | Ignored by the parser |
+| A hand-made collection folder (`_originals/9_Heroes/`) or flattened copy (`_originals/Drakness/4_Wardrobe/`) | Stays where it is; its outputs follow its current location. The audit counts these and shows the old SaveImage folders it no longer uses |
+| Old uncoded folders (`_custom/Shots/Draknoxa/alpha/bare/`) | Stay; the new rules apply as they are; the audit lists them (the user may retire them) |
+
+ST Upgrade and pre-generated workflows enforce the same rules, so both
+end up consistent.
 
 ### Path stamp
 
@@ -136,6 +205,13 @@ the front end writes the workflow's saved path, relative to the install's
 workflows folder, into `workflow.extra.st_source` of the queued copy (not
 the saved file). The node reads it through the hidden `EXTRA_PNGINFO`
 input, so every saved PNG also carries it as provenance.
+
+The same queue-time code adds a cache-key input to the prefix node in the
+queued prompt: the stamp and the prompt's model names (SC13-D12).
+ComfyUI's cache signature includes every input value, so an identical
+re-queue reuses the cache and saves no duplicate, while a changed path or
+model runs the node again. `IS_CHANGED` cannot help here: ComfyUI calls it
+without the hidden inputs.
 
 - Every queue route stamps: the standard Run button, ST Queue, ST Batch
   and the command-line batch (`bin\batch-queue.cmd --apply`, which queues
