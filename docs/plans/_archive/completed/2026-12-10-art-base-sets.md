@@ -1401,7 +1401,7 @@ words. The freeform answers are quoted below.
 
 ```text
 Beacon, fetch and merge work/sandbox-rebase-acceptance (Harbor's latest is
-3dfbc2e6ff), then read the review thread docs/collab/2026-12-10-art-base-sets-review/.
+3dfbc2e6ff), then read the review thread docs/collab/_archive/completed/2026-12-10-art-base-sets-review/.
 In the review brief, read Harbor's sections from "Harbor: scoping note against the
 base-set goals" to the end, in order, and answer Q-503232aea58b-9, -10 and -11
 directly below each question.

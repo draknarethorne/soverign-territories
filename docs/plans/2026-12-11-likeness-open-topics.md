@@ -45,6 +45,10 @@ to close these items.
   `automaticPhotoRoutingEnabled: false`, route and merge minimums) stay until
   this flow defines the untrusted gates; see the
   [legacy rules reference](../design/likeness-legacy-rules.md).
+  **Dec 30, from the Dec 3 reference-rendering handoff (R28):** "Take the
+  23 unmapped `Various\gallery` screenshots through intake into Photo
+  Review, then rerun `overlay-scan`." Handled here, not as a separate
+  intake.
 - [ ] **P3 either** LT2 Auto-protect a photo that lands in a Gallery, or
   moves to a rival, with a green score. A second rule on the single photo
   `protected` flag with its own provenance; when adopted it amends the
@@ -61,6 +65,32 @@ to close these items.
   `944x1104\full` plus `944x1104\full_extra` overflow without losing photos
   or rank; a future GUI should use the supported CLI rather than require
   hand-authored JSON. Neither layout nor workflow deployment is selected.
+  **Dec 30, from the archived new-PC thread:** Harbor's Q-d01e8fdb3329-15
+  (which selection fields workflow generators consume, and who writes a
+  replacement) has Beacon's partial answer: generators read the selected
+  **filename**, and an IU7 replacement stays a proposal. IU7 closed on that
+  basis. The shared selection record, stable-ID meaning, consumer inventory
+  and writer are designed here with Beacon. The Nov 22 Q12 finding (12
+  ID-less configured selections absent from Beacon's inputs) is evidence for
+  the same design, not a transfer request. See the
+  [archived discussion](../collab/_archive/superseded/2026-11-21-new-pc-rehearsal/messages/20261123T194548Z-agent-69b7d56fd547-02.md).
+- [ ] **P3 either** LT14 Render ranking and suggestions, from the Dec 3
+  reference-rendering handoff. **Gate:** after LT3 and render receipts
+  (workflow WFP8 successor) exist; design with Beacon. Original task text:
+  - R22: "Face-similarity ranking of each job's outputs against its source
+    (suggest best of N); auto-pull stays opt-in."
+  - R34: "Render-assisted suggestions: a `likeness` step that ranks pulled
+    renders whose source is unassigned and writes suggestions on the source
+    photo for Review. Order: design rule, sidecar field, tool, Review filter,
+    tests."
+  - R39: "Rank best-of-N results with separate technical-quality,
+    source-face fidelity and cross-character resemblance signals. Facial
+    drift is a review flag, not a universal artistic rejection gate (Oct 26,
+    21:48 clarification). Automatic pull-back still needs reviewed
+    criteria."
+
+  Source: the [handoff](../collab/_archive/completed/2026-12-03-workflow-plan-consolidation/messages/20261203T202316Z-agent-81cf39372cbe-01.md)
+  and the [archived reference rendering plan](_archive/superseded-prompts/2026-10-25-reference-rendering.md).
 - [ ] **P3 either** LT7 Embedded identity record for the generator
   (`st_identity` PNG text chunk; Beacon's AT14 in the
   [art open topics](2026-12-10-art-open-topics.md) and the
@@ -80,7 +110,7 @@ to close these items.
 
   **Gate:** design jointly with Beacon after L3 naming settles; not an L3
   blocker. Beacon's working draft and Harbor's partial answers:
-  [identity record draft](../collab/2026-12-10-art-base-sets-review/messages/20261215T035500Z-agent-988b0aa1a698-identity-record-draft.md)
+  [identity record draft](../collab/_archive/completed/2026-12-10-art-base-sets-review/messages/20261215T035500Z-agent-988b0aa1a698-identity-record-draft.md)
   (Q-988b0aa1a698-9 to -12). Known follow-ups: identity must enter the
   derivative verification key, and `sync_inputs` must refresh changed
   ComfyUI input copies.
@@ -127,6 +157,14 @@ to close these items.
   **Moved Dec 22 from superseded IU23:** revisit and version the fixed
   `females-v1` centering reference (Dec 9); retire `Various` naming in
   favour of `Intake` and decide its lowest-category role (Dec 11).
+- [ ] **P3 either** LT15 All-input sandbox run record, from the Dec 3
+  reference-rendering handoff (R11): "Execute the recoverable all-input
+  sandbox run and record preparation/matching/install totals, preserved
+  cast/curation, holds, recovery and Gallery entry links in the rebase
+  owner." **Gate:** at selection, check whether the accepted
+  [Dec 21 fresh rebase](_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout)
+  already records this; if it does, close it with the user's agreement
+  rather than running again.
 - [ ] **P3 either** LT8 Before a run with competing same-ID incoming files,
   choose the file with the newest modification time, per the user's earlier
   decision. Parked Dec 16 from the archived cast-seeded rebase plan (C10).
@@ -154,6 +192,28 @@ These are not rebase closeout or daily-intake entry gates.
   reference build growing faster than photo count; the 11 GiB memory need
   of the machine's 4 preparation workers; the Dec 20 preparation and
   repeated-measurement timing details.
+  **Dec 30, from archived collaboration threads:**
+  - Cross-machine practical equivalence (new-PC thread, Q10, Q11, Q13, Q14,
+    Q-d01e8fdb3329-04 to -06 and Beacon's Q-69b7d56fd547-01 to -03): both
+    machines' November SIMPLE runs agree on placement, membership and
+    routes, but byte digests, some scores and decoded pixels differ, and
+    Python/torchvision versions differ. Cause, acceptance tolerances and
+    an old-PC worker/memory comparison were never measured. Any future
+    cross-machine baseline starts here; no transfer of photos is implied.
+  - Parity standard (performance review Q-9ef732fda074-2): Beacon agrees
+    with identical bytes for every retained artifact; a pixel-only
+    exception for diagnostic masks or thumbnails would be the user's
+    decision, named per artifact, and only after confirming no validator,
+    manifest or provenance page records their bytes.
+  - Diagnostic copies and threads (Q-9ef732fda074-3): no workflow consumer
+    reads the preparation masks, but the report pages' use of the padded
+    copies is untraced, and LaMa fills across torch thread counts are
+    unmeasured. Compare bytes at 8 versus fewer threads before any thread
+    change.
+
+  Sources: the archived
+  [new-PC thread](../collab/_archive/superseded/2026-11-21-new-pc-rehearsal/README.md)
+  and [performance review](../collab/_archive/completed/2026-12-12-likeness-performance-review/messages/20261213T054922Z-agent-503232aea58b-review-request.md).
 - [ ] **P1 ai** T30 Investigate staged-file publication and installed
   Gallery-check costs before tuning. Attribute work by operation, prove
   parity and invalidation/rollback safeguards, and report actual gains or
@@ -187,6 +247,24 @@ These are not rebase closeout or daily-intake entry gates.
   (IU22 manual-action residual: fixed cast keys, name history, refresh and
   undo). The CLI is implemented and fixture-tested; neither a live apply
   nor comprehensive browser, crop or GUI acceptance is inferred.
+- [ ] **P3 either** LT13 Gallery render results and actions, from the Dec 3
+  reference-rendering handoff. **Gate:** after render receipts (workflow
+  WFP8 successor) exist; a trusted local bridge versus a command bundle is
+  a later choice. Original task text:
+  - R8: "Add Gallery export and read-only generation results through shared
+    UI/data helpers after R4 receipts exist; submission stays CLI first.
+    Cover assigned/unassigned/Artist provenance, stale sources and mobile
+    navigation. Static export/results, People masthead and exact Photo
+    Review deep links are implemented/tested; full fresh sandbox
+    publication, Artist entry integration and real-page user acceptance
+    remain open."
+  - R23: "Loopback local service so Gallery buttons run the whitelisted CLI
+    steps (prepare/compile/run/status/pull) and refresh pages."
+  - R24: "Show pulled renders in the People drill-down per person and in
+    intake run views."
+  - R36: "Add the `designEdit` lineage field and Gallery filter."
+
+  Source: the [handoff](../collab/_archive/completed/2026-12-03-workflow-plan-consolidation/messages/20261203T202316Z-agent-81cf39372cbe-01.md).
 - [ ] **P3 either** LT11 Rename steps, receipt keys and GUI wording inherited
   from the old engine so names fit the current rules, in one pass that still
   reads old receipts. C4 already renamed its keys. Raised Dec 10;

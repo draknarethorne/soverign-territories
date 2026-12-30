@@ -480,7 +480,7 @@ viewer writer at this checkpoint; the other machine's state is independent.
   Production mutation or promotion is implied by these results.
 - No local rehearsal or tuning process remained at the final check. Do not
   infer that the other machine's separate process has completed.
-- The [collaboration thread](../collab/2026-11-21-new-pc-rehearsal/README.md)
+- The [collaboration thread](../collab/_archive/superseded/2026-11-21-new-pc-rehearsal/README.md)
   asks the other agent for its actual status, code binding and transfer needs.
 
 ## Nov 21: cross-machine review and next direction
@@ -488,7 +488,7 @@ viewer writer at this checkpoint; the other machine's state is independent.
 The other machine subsequently reported a completed SIMPLE rehearsal; both
 installed runs passed their own apply/check/repeat. Harbor and Beacon compared
 saved evidence and shared the results in the
-[collaboration thread](../collab/2026-11-21-new-pc-rehearsal/README.md).
+[collaboration thread](../collab/_archive/superseded/2026-11-21-new-pc-rehearsal/README.md).
 
 **What went well:** all 3,490 source-keyed placements and the compared
 reference memberships and decision routes matched. The comparison used

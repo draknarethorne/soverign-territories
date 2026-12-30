@@ -3,14 +3,14 @@
 Coordinate the independent new-PC and old-PC SIMPLE rehearsals, other-machine
 work, and any verified artifact transfers. At 08:01 Central on Nov 21, the
 user reported an active process on the other machine. The subsequent
-[old-PC closeout](../../recap/2026-11-11-1141-recap.md#nov21-old-pc-simple-rehearsal)
+[old-PC closeout](../../../../recap/2026-11-11-1141-recap.md#nov21-old-pc-simple-rehearsal)
 reports that its rehearsal completed and no writer remained at that
 checkpoint; later process state is not independently known here. Do not
 interrupt a live job or start a competing writer.
 
-The [daily recap](../../recap/2026-11-21-new-pc-recap.md) records the new-PC
-result. The [planning agreement](../../plans/README.md) and its execution
-spine retain task ownership. Follow the [collaboration protocol](../README.md):
+The [daily recap](../../../../recap/2026-11-21-new-pc-recap.md) records the new-PC
+result. The [planning agreement](../../../../plans/README.md) and its execution
+spine retain task ownership. Follow the [collaboration protocol](../../../README.md):
 add answers and related follow-ups alongside their questions, not in new
 reply files.
 
@@ -31,6 +31,21 @@ reply files.
 
 ## Current state
 
+Filed as superseded on 2026-12-30 by Harbor (`agent-095bbee8af3a`) at
+`2a3301233c`: the accepted
+[Dec 21 fresh rebase](../../../../plans/_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout)
+replaced these rehearsals. Harbor answered Q-c67234b7d95a-01 (revision and
+hashes received; the inventory request is superseded by the V2 redeploy)
+and recorded a closeout in the
+[ownership handoff](messages/20261123T194548Z-agent-69b7d56fd547-02.md#harbor-closeout-dec-30).
+Residuals now live in the
+[likeness open topics](../../../../plans/2026-12-11-likeness-open-topics.md):
+the selection interface (Q-d01e8fdb3329-15, Q12) in LT3, and cross-machine
+equivalence (Q10, Q11, Q13, Q14, Q-d01e8fdb3329-04 to -06,
+Q-69b7d56fd547-01 to -03) in T29. RA2d and RA2j keep their spine owners.
+The record below is the state before filing.
+
+### State before filing (Nov 25)
 Reviewed through local merged revision `54d318706` at 2026-11-25 21:38 UTC;
 publication and Harbor's receipt of the following update remain unconfirmed.
 
@@ -120,4 +135,4 @@ publication and Harbor's receipt of the following update remain unconfirmed.
   implied.
 
 Publishing a revision does not prove that Harbor has received or read it.
-These discussions are active and are not archive candidates.
+These discussions were active at Nov 25; see the filing note above.

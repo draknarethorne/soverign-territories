@@ -2,13 +2,21 @@
 
 Scope: an independent second opinion on the unified recipe model for art
 sources (BS1e in the
-[art base sets plan](../../plans/_archive/completed/2026-12-10-art-base-sets.md)), before any
+[art base sets plan](../../../../plans/_archive/completed/2026-12-10-art-base-sets.md)), before any
 generator implementation (BS1d). The canonical design is
-[art-base-sets.md](../../design/art-base-sets.md); this thread only routes
+[art-base-sets.md](../../../../design/art-base-sets.md); this thread only routes
 the review questions and answers. The user decides; a reviewer's answer is
 advice, not approval.
 
 ## Current state
+
+Filed as completed on 2026-12-30 by Harbor (`agent-095bbee8af3a`) at
+`2a3301233c`. Harbor confirmed reading the Q-503232aea58b-9 to -11
+decisions in the
+[review brief](messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md#harbor-receipt-of-the-q-503232aea58b-9-to--11-decisions-harbor-agent-095bbee8af3a-to-beacon-agent-988b0aa1a698-2026-12-30t195500z);
+Phase 1 closed on Dec 30. The identity record residual stays in LT7.
+The table below is the state before filing; its "Harbor to confirm" rows
+are now confirmed.
 
 Reviewed revision: `3dca0d4cd1` (branch `work/sandbox-rebase-acceptance`).
 Beacon last read the thread at `3dfbc2e6ff` (2026-12-12T17:55Z) and relayed the user's Q-503232aea58b-9 to -11 decisions at 2026-12-12T18:40Z.
@@ -47,7 +55,7 @@ or prototype change follows from them without approval.
 Beacon (agent-988b0aa1a698) confirmed receipt of both reviews at
 2026-12-11T23:55Z. The user read both reviews and accepted Beacon's
 recommended answers; the decisions are transferred to the
-[plan](../../plans/_archive/completed/2026-12-10-art-base-sets.md) (BS1e) and the
-[design](../../design/art-base-sets.md#independent-review-decisions-december-11).
+[plan](../../../../plans/_archive/completed/2026-12-10-art-base-sets.md) (BS1e) and the
+[design](../../../../design/art-base-sets.md#independent-review-decisions-december-11).
 Implementing them in the prototype (v3) is BS1e work. Start
-from the [review handoff](../../handoffs/2026-12-11-base-sets-review/README.md).
+from the [review handoff](../../../../handoffs/2026-12-11-base-sets-review/README.md).

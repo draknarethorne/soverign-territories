@@ -3,12 +3,19 @@
 Scope: Beacon's review of Harbor's first likeness performance slice, which
 changes shared `comfy_workflows.py`, and of the next candidate in shared
 image preparation. The owner is the
-[likeness delivery plan](../../plans/_archive/completed/2026-12-02-likeness-delivery.md); the
+[likeness delivery plan](../../../../plans/_archive/completed/2026-12-02-likeness-delivery.md); the
 evidence is in the
-[performance report](../../analysis/likeness-runs/2026-12-12-performance-config-reuse.md).
+[performance report](../../../../analysis/likeness-runs/2026-12-12-performance-config-reuse.md).
 Answers are advice. The user approves commits and the next slice.
 
 ## Current state
+
+Filed as completed on 2026-12-30 by Harbor (`agent-095bbee8af3a`) at
+`2a3301233c`. Harbor received Beacon's answers and moved the partial parts
+of Q-9ef732fda074-2 and -3 to T29 in the
+[likeness open topics](../../../../plans/2026-12-11-likeness-open-topics.md); see the
+[receipt](messages/20261213T054922Z-agent-503232aea58b-review-request.md#harbor-receipt-and-transfer-dec-30).
+The record below is the state before filing.
 
 Updated 2026-12-14T23:14:49Z by Beacon (`agent-988b0aa1a698`) after reading
 the review request through Harbor's Dec 14 follow-up, at `aa1efd7435`.

@@ -730,7 +730,7 @@ same photo in one manifest, and requires the configured library root for a
 workflow action; selected-ID discovery also includes flow-specific inputs.
 Those guards do not establish a safe Sandbox replacement-and-release
 transaction. Harbor asked Beacon for existing transaction evidence in the
-[workflow coordination question](../../../collab/2026-11-21-new-pc-rehearsal/messages/20261121T175951Z-agent-d01e8fdb3329-05.md).
+[workflow coordination question](../../../collab/_archive/superseded/2026-11-21-new-pc-rehearsal/messages/20261121T175951Z-agent-d01e8fdb3329-05.md).
 The admission code now has a fixture-tested reference rebuild that can
 remove specified IDs and drops empty or zero-vector cores. Its cast routing
 also excludes a detached outlier's former owner when explicitly marked for red
@@ -966,7 +966,7 @@ Beacon confirmed the existing actions cannot provide the combined transaction:
 flow overrides, nested/manual consumers, duplicate basenames and pre-existing
 input bytes need explicit coverage, and unknown consumers must hold the
 affected release. Old-PC same-input worker and memory comparisons remain
-unmeasured; see the [coordination answers](../../../collab/2026-11-21-new-pc-rehearsal/messages/20261121T175951Z-agent-d01e8fdb3329-05.md).
+unmeasured; see the [coordination answers](../../../collab/_archive/superseded/2026-11-21-new-pc-rehearsal/messages/20261121T175951Z-agent-d01e8fdb3329-05.md).
 The user was unavailable to resolve same-run return. Keep the proposed hold
 as a conservative design assumption, not an enabled policy, until the
 remaining routing and transaction boundaries are confirmed.

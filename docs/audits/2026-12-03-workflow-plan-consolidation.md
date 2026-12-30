@@ -28,7 +28,7 @@ differ from the proposal below:
 | Finals 8.7 and `docs/mvp` recheck | Not listed | Moved to the [roadmap plan](../plans/2026-10-12-roadmap-and-mvp-data.md) (R16, R15) |
 | Other finals tasks | Not listed | Dropped: contact-sheet helper, `_curated`/`_test` rearrangement, Git LFS watch, 3.8, 7.3, 8.5, 8.6 |
 | Reference rendering group B | Not listed | WFP8: R44, R1c, R2, R4, R5, R7, R9, R10, R16, R33 |
-| Reference rendering group A (Gallery and library) | Not listed | Handed to Harbor in a [collaboration note](../collab/2026-12-03-workflow-plan-consolidation/README.md) |
+| Reference rendering group A (Gallery and library) | Not listed | Handed to Harbor in a [collaboration note](../collab/_archive/completed/2026-12-03-workflow-plan-consolidation/README.md) |
 | Reference rendering group C | Not listed | Dropped: R3, R6, R21, R27, R31, R35, R37, R40 |
 
 The user's answers are preserved verbatim in the successor plan's raw

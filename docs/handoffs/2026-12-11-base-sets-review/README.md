@@ -16,8 +16,8 @@
 The owner is BS1e (second design re-review) in the
 [art base sets plan](../../plans/_archive/completed/2026-12-10-art-base-sets.md). The questions
 and the place to answer them are in the
-[review brief](../../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md),
-routed by the [review thread](../../collab/2026-12-10-art-base-sets-review/README.md).
+[review brief](../../collab/_archive/completed/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md),
+routed by the [review thread](../../collab/_archive/completed/2026-12-10-art-base-sets-review/README.md).
 The design is [art-base-sets.md](../../design/art-base-sets.md). Do not copy
 it here; read it.
 

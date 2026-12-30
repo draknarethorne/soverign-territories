@@ -23,7 +23,7 @@ No new workflow, workspace deployment or render has been performed.
 The successor fetched and fast-forwarded to `12a28095e`; Harbor acknowledged
 the earlier library handoff and reported matching verification of two backup
 copies, without a restore test. The shared-selection writer remains open in
-the [same discussion](../../../../collab/2026-11-21-new-pc-rehearsal/messages/20261123T194548Z-agent-69b7d56fd547-02.md).
+the [same discussion](../../../../collab/_archive/superseded/2026-11-21-new-pc-rehearsal/messages/20261123T194548Z-agent-69b7d56fd547-02.md).
 These are collaboration reports, not permission to retire backups or mutate
 Production. No process-state claim is made for this later checkpoint.
 

@@ -896,7 +896,7 @@ or oversimplify things as we go."
 
 **Status:** Beacon's own first pass, run at the user's request. These are
 proposals for the user, not decisions. An
-[independent review](../collab/2026-12-10-art-base-sets-review/README.md)
+[independent review](../collab/_archive/completed/2026-12-10-art-base-sets-review/README.md)
 by an agent without this conversation's context follows, then the user
 decides. Method: walk five cases through the whole model, counting the
 files and rules each one needs, and check the decisions against data
@@ -1383,7 +1383,7 @@ it becomes tooling (BS1d).
 Two independent reviewers (Harbor and agent-839b52336d09) rebuilt v2,
 reproduced its totals and simulated a new set; their findings and
 questions are in the
-[review brief](../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md).
+[review brief](../collab/_archive/completed/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md).
 The user then decided the following; they supersede the earlier text they
 contradict. The v3 prototype now exercises these decisions in scratch; the
 remaining Phase 1 work and production implementation/migration stay open under
@@ -1518,7 +1518,7 @@ upgrade only and is never read by the generator.
 ### Two phases (December 12)
 
 The user split the work after Harbor's scoping review (the
-[review brief](../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md),
+[review brief](../collab/_archive/completed/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md),
 Q-503232aea58b-9 to -11). `_base_sets` exist to remove the duplication
 and drift in today's `data/art`. A new `.json` dropped into a base set
 must reach the right characters, classes and elements automatically, and
@@ -1757,7 +1757,7 @@ standard-node "back door" until the user retires it.
 A first draft of that identity record (`st_identity`) and the order of
 work after Phase 1 went to Harbor on December 14 as a working alignment
 draft, not a final design; see the
-[identity record draft](../collab/2026-12-10-art-base-sets-review/messages/20261215T035500Z-agent-988b0aa1a698-identity-record-draft.md).
+[identity record draft](../collab/_archive/completed/2026-12-10-art-base-sets-review/messages/20261215T035500Z-agent-988b0aa1a698-identity-record-draft.md).
 
 ### Prompt realization and runtime-choice prototype (December 22)
 

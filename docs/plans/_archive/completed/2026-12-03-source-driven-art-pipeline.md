@@ -1765,7 +1765,7 @@ boxes for transferred work.
 | CLI simplification | none open | Archived; its only residual was finals 6.3b/6.5 |
 | Reference rendering | R44, R2, R4, R5, R7, R9, R10, R16, R33, R1c | Merged into WFP8, now execution EX1 |
 | Reference rendering | R3, R6, R21, R27, R31, R35, R37, R40 | Dropped: reviews of October pilot runs under superseded rules |
-| Reference rendering | R8, R11, R22, R23, R24, R28, R34, R36, R39 | Handed to the library stream through the [collaboration note](../../../collab/2026-12-03-workflow-plan-consolidation/README.md) |
+| Reference rendering | R8, R11, R22, R23, R24, R28, R34, R36, R39 | Handed to the library stream through the [collaboration note](../../../collab/_archive/completed/2026-12-03-workflow-plan-consolidation/README.md) |
 
 Context with a live home: Edit series decisions are in the
 [art-data reference](../../../../data/art/README.md#edit-series-decisions-dec-1);

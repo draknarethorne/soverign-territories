@@ -461,7 +461,7 @@ recorded disposition in the
 [source-driven art pipeline plan](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#transfer-ledger-2026-12-03),
 now the single active workflow plan (Queue focus WFP0, WFP1). Library tasks
 from reference rendering were handed to the other machine through a
-[collaboration note](collab/2026-12-03-workflow-plan-consolidation/README.md).
+[collaboration note](collab/_archive/completed/2026-12-03-workflow-plan-consolidation/README.md).
 The spine keeps the library stream. Plan-stream rules are in the
 [planning agreement](plans/README.md#stream-rules-dec-3-consolidation).
 

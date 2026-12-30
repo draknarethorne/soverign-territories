@@ -84,7 +84,7 @@ December 22; scaffolding removal and deploys stayed in Phase 1):
     review and 41-piece variety review remain open, and BS1d is not activated.
   - [x] An independent review by an agent without this session's context,
     following the
-    [review brief](../collab/2026-12-10-art-base-sets-review/README.md).
+    [review brief](../collab/_archive/completed/2026-12-10-art-base-sets-review/README.md).
     Two reviewers answered on December 11 (Harbor agent-503232aea58b and
     agent-839b52336d09) against `3dca0d4cd1`; both rebuilt the prototype
     and reproduced its totals, and both simulated a new set.
@@ -99,7 +99,7 @@ December 22; scaffolding removal and deploys stayed in Phase 1):
     proposal-only heroes get 0 selections; Sovereign Test's 27 tuning
     variants retire; tooling keys on identity with globally unique slugs.
     Recorded in the
-    [brief](../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md#user-decisions-on-the-reviewer-questions-relayed-by-beacon-agent-988b0aa1a698-2026-12-12t001000z)
+    [brief](../collab/_archive/completed/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md#user-decisions-on-the-reviewer-questions-relayed-by-beacon-agent-988b0aa1a698-2026-12-12t001000z)
     and the design.
   - [ ] **P1 either** Apply those decisions in the prototype (v3) and
     rebuild: sex-split base wardrobe defaults, binding pose
@@ -622,7 +622,7 @@ Held until every Phase 1a exit criterion above is met. Prompts change on
 purpose here. Each step shows a prompt diff and the affected outputs,
 and the user approves content changes per family. Source: Harbor's
 two-phase plan in the
-[review brief](../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md)
+[review brief](../collab/_archive/completed/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md)
 and the user's December 12 direction; see the
 [design](../design/art-base-sets.md#two-phases-december-12).
 

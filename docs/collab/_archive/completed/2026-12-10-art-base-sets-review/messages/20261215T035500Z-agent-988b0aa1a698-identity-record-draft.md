@@ -11,9 +11,9 @@ the pieces come together. It authorizes no likeness, generator or deploy
 change.
 
 It builds on the `st_identity` proposal in the filename-naming prototype
-notes, [DESIGN-NOTES.md](../../../../prototypes/comfy-filename-naming/DESIGN-NOTES.md#proposed-identity-record),
+notes, [DESIGN-NOTES.md](../../../../../../prototypes/comfy-filename-naming/DESIGN-NOTES.md#proposed-identity-record),
 and the Workflow V2 groundwork in the
-[base-sets design](../../../design/art-base-sets.md).
+[base-sets design](../../../../../design/art-base-sets.md).
 
 ## Draft v1: `st_identity` PNG text chunk
 
@@ -87,7 +87,7 @@ What is missing or wrong for likeness and Gallery? Are `kind`, `id` and
 read, no run; the user's Dec 14 rules applied)
 
 The user set five rules on Dec 14, recorded as LT7 in the
-[likeness open topics](../../../plans/2026-12-11-likeness-open-topics.md):
+[likeness open topics](../../../../../plans/2026-12-11-likeness-open-topics.md):
 write when prepared derivatives are published, never touch originals, keep
 the record deterministic, identity and lineage only (no scores or bands), and
 keep the padded 944x1104 image.

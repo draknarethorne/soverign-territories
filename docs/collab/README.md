@@ -128,11 +128,9 @@ here, with links to the handoff; an ignored payload is not transferred by Git.
 
 ## Open threads
 
-- [New-PC rehearsal and other-machine handoff](2026-11-21-new-pc-rehearsal/README.md)
-- [Workflow plan consolidation (Dec 3)](2026-12-03-workflow-plan-consolidation/README.md)
-- [Art base sets independent review (Dec 10)](2026-12-10-art-base-sets-review/README.md)
-- [Likeness performance review (Dec 12)](2026-12-12-likeness-performance-review/README.md)
 - [Harbor and Beacon sync (Dec 22)](2026-12-22-harbor-beacon-sync/README.md)
+
+Filed threads are listed in the [collaboration archive](_archive/README.md).
 
 Use the [on-demand procedure](../../.github/skills/ai-collaboration/SKILL.md)
 when writing or answering a message.

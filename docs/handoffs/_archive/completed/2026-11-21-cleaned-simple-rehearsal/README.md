@@ -9,7 +9,7 @@ revision `5f88c3453ee6`; this handoff is a subsequent documentation change.
 Both cleaned-SIMPLE rehearsals are installed; their current evidence and
 remaining acceptance gates are in the [pinned recap](../../../../recap/README.md),
 [execution spine](../../../../plans/2026-11-05-priority-reset.md#execution-spine)
-and [collaboration discussion](../../../../collab/2026-11-21-new-pc-rehearsal/README.md).
+and [collaboration discussion](../../../../collab/_archive/superseded/2026-11-21-new-pc-rehearsal/README.md).
 The cleaned raw starting population is not the processed Working tree.
 An already-cleaned, independently verified raw baseline does not need the
 historical cleanup repeated. No new reset, cleanup, apply or Production write

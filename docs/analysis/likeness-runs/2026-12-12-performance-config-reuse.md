@@ -388,7 +388,7 @@ sets:
 ## Remaining gates
 
 - The user approved committing this slice on Dec 13 ahead of the
-  [Beacon review request](../../collab/2026-12-12-likeness-performance-review/README.md),
+  [Beacon review request](../../collab/_archive/completed/2026-12-12-likeness-performance-review/README.md),
   which is pushed with it. Beacon reviewed the shared config caching on
   Dec 14 and found no staleness risk for current callers. His one
   suggestion, a comment on `_check_storage_geometry` about clearing its

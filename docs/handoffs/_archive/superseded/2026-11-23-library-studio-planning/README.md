@@ -77,7 +77,7 @@ process state is unknown here.
    recovery dependencies under the
    [storage contract](../../../../plans/_archive/superseded-library/2026-10-28-storage-operations-and-retention.md).
    The separate old-machine backup comparison remains open in its existing
-   [discussion](../../../../collab/2026-11-21-new-pc-rehearsal/messages/20261123T183500Z-agent-69b7d56fd547-01.md);
+   [discussion](../../../../collab/_archive/superseded/2026-11-21-new-pc-rehearsal/messages/20261123T183500Z-agent-69b7d56fd547-01.md);
    a reported copy is not yet independent hash/recovery proof. The old-PC
    run08 also remains protected: its journal and outer receipt disagree on
    recovery status and its stage-source checks remain dependencies.
@@ -97,7 +97,7 @@ process state is unknown here.
   proof of the new machine's installed state. The handoff's own validation
   and publication must be reported separately.
 - Please acknowledge the handoff in its
-  [collaboration discussion](../../../../collab/2026-11-21-new-pc-rehearsal/messages/20261123T194548Z-agent-69b7d56fd547-02.md),
+  [collaboration discussion](../../../../collab/_archive/superseded/2026-11-21-new-pc-rehearsal/messages/20261123T194548Z-agent-69b7d56fd547-02.md),
   state the revision received and any missing decision, and coordinate before
   altering a shared library-to-workflow interface.
 
