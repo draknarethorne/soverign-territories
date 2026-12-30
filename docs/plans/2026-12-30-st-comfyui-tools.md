@@ -1,6 +1,7 @@
 # 2026-12-30: ST ComfyUI tools, next series
 
-**Status:** holding (workflow stream). **Gate:** the
+**Status:** holding (workflow stream), except SC13, which is active on
+Harbor since December 30. **Gate:** the
 [candidate templates plan](_archive/completed/2026-12-22-art-candidate-templates.md) closed
 with its branch (`work/sandbox-rebase-acceptance`) on December 30, so the
 gate is met; the user chooses which tasks start, alongside the V3 work.
@@ -8,6 +9,10 @@ Nothing here is active until then. December 30 (user): SC13, the
 field-free prefix node, is more urgent than the other next-phase
 priorities; its [plan](#sc13-field-free-prefix-node) was approved the
 same day and it starts next on Harbor.
+**Order (user, December 30, after the collaboration closeout):** SC13
+first (started December 30), then SC11, SC1, SC3, SC4, SC2, and SC7 with
+SC8. SC5 and SC9 wait for the user's decisions; SC6, SC10 and SC12 come
+later. The user's message is in the [SC13 sources](#sources-verbatim).
 
 **Stream:** the workflow stream. Harbor leads this plan (the ST sidebars,
 the command line and the engine trials).
@@ -129,6 +134,18 @@ task links its source, which keeps the detail.
   December 30.
 - SC13, the field-free prefix node (December 30, user; most urgent), has
   its own section [below](#sc13-field-free-prefix-node).
+- [ ] **P3 ai+you** SC14 Realign `docs/art` with the current design and
+  plans (December 30, user; "when we get time", not started). Review
+  each `docs/art` document against the latest plans, the decisions from
+  the sandbox-rebase branch and the ComfyUI sidebar and custom-node way of
+  working (`docs/design/st-comfyui-panels.md`,
+  `docs/design/st-filename-prefix.md` and the other `docs/design` pages).
+  For each document, decide one of three things. Keep it and update it. Move
+  its still-valid rules into the owning design document or plan, and link
+  to them. Or archive it under `docs/art/_archive/` following the
+  [archive guide](../guidelines/ARCHIVE-GUIDE.md), and fix incoming
+  links. Propose the classification to the user before moving anything.
+  The user's words are in the [SC14 source](#sc14-source-verbatim).
 
 ## SC13 field-free prefix node
 
@@ -321,3 +338,35 @@ otherwise as typed.)
 And the follow-up in the same session:
 
 > If we also need to update the main design documentation around the st comfyui documents for this plan we should do that as well.  If you haven't already considered that.  The tmp document was the analysis we did not commit to the repo so we should also get that into docs/analysis to keep it.
+
+The user's next message relayed Beacon's branch-start prompt (chat,
+December 30, 2026):
+
+> Here's from Beacon - "You are Harbor. PR #3 is merged into main (merge commit 8bb620f1a9). The new branch is work/art-base-sets-phase-1a: fetch it and check it out, after confirming your worktree is clean and no deploy is running.
+>
+> Start by reading docs/STATUS.md, docs/plans/README.md and the generated docs/todo.md. Then read your plan, docs/plans/2026-12-30-st-comfyui-tools.md (SC1-SC12, holding until I choose).
+>
+> First task: close out the older collaboration threads under docs/collab.
+> - For each thread, confirm every question you asked or own is answered, or move it into its canonical plan.
+> - Follow the new archive rule in docs/collab/README.md: move a resolved thread's whole folder to docs/collab/_archive/completed/ or superseded/ with git mv, create docs/collab/_archive/README.md as the index, and fix the links.
+> - Leave a thread in place if any of Beacon's questions in it are still open, and ask Beacon in docs/collab/2026-12-22-harbor-beacon-sync.
+> - The handoff archive (docs/handoffs/_archive/) shows the pattern.
+>
+> Then propose which SC tasks to start, in what order. Don't start them until I choose.
+>
+> Two notes:
+> - ComfyUI restores open workflow tabs from its own browser storage, and auto-save can write a stale tab over a freshly deployed workflow. Close tabs before deploying, and reload from disk afterwards.
+> - No Production changes and no renders. Commit and push routine completed work as usual."  We can get started after this and we will first fix the prefix issues.
+
+The closeout is in the
+[sync thread](../collab/2026-12-22-harbor-beacon-sync/messages/20261230T195500Z-agent-095bbee8af3a-collab-closeout.md).
+Harbor proposed the order SC13, SC11, SC1, SC3, SC4, SC2, SC7/SC8, with
+SC5 and SC9 at the user's decision and SC6, SC10 and SC12 later. The user
+answered through the question form: "As proposed: SC11, SC1, SC3, SC4,
+SC2, SC7/SC8", and start SC13 now (yes).
+
+## SC14 source (verbatim)
+
+The user, in chat on December 30, 2026, while SC13 was starting:
+
+> There are also some docs/art files that probably need re-assessment and some need to be _archived as they are no longer valid documents related to work that was completed and we don't need them as active documents.  We have more docs/design on how certain this will work as well.  So need to ensure we re-align any existing docs to our latest plans and what decisions were made in the work on the last branch and how we're adapting.  If there are things in docs/art that are still important ot call out caps in the docs/design or docs/plans we'd also want to reconcile that.  We can do that when we get time - just wanted you to be aware of that as well since some of that ties to how we're now working in ComfyUI with the sidebars and custom nodes.
