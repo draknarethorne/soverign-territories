@@ -57,4 +57,5 @@ candidates, and how they were chosen, are in the
 
 | Date | Report | Scope |
 | --- | --- | --- |
+| December 24–29, 2026 | [`0_Edit` engines](2026-12-28-0-edit-engines.md) | Whole Female `0_Edit` series on Qwen, Qwen21, FireRed, Ideogram and SenseNova (`background` on all five; other groups on Qwen21); engine roles |
 | December 29–30, 2026 | [Drakness chain](2026-12-29-drakness-chain.md) | First staged chain (`0_Edit` → `1_Alpha` → `4_Wardrobe` → `5_Scenes` → staged pass); Fire Dragon engine comparison; three-quarter wording |

@@ -145,6 +145,11 @@ Nothing here changes the supported set until the user adopts a candidate.
   *Progress (Dec 24, Harbor):* generated and deployed to Sovereign Test
   (135 workflows, same inputs as the Qwen twins). The renders and the
   comparison are the user's next step.
+  *Progress (Dec 30, Harbor):* the December 28–29 renders, the user's
+  judgements and the timing estimates are in the
+  [`0_Edit` engine report](../analysis/art-engines/2026-12-28-0-edit-engines.md).
+  Still open: the whole-series VRAM and identity scores, and turbo
+  against full-quality runs.
 - [ ] **P1 you** NT6 Judge the results: adopt, keep testing or archive each
   candidate. An adopted model becomes a supported engine through its own
   change. Update the [template analysis](../art/template-analysis-findings.md)
