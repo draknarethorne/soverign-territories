@@ -91,3 +91,7 @@ export function describeJobs(jobs) {
   return jobs.map((j) => `  ${j.engine}: ${j.path ?? "(unsaved open workflow)"}${
     note[j.how].replace("%s", j.info?.template ?? "")}`);
 }
+
+// A plain copy of a graph. ComfyUI keeps the open workflow's state behind reactive proxies, which structuredClone
+// rejects (DataCloneError), so copy through JSON; a graph is plain JSON when saved anyway.
+export const plainCopy = (graph) => JSON.parse(JSON.stringify(graph));

@@ -6,7 +6,7 @@ import { withOwnEngine } from "./compose.js";
 import { addTemplateJobs, busy, composeFrom, composeWith, confirmLarge, engineChoices, estimateText, folderImages,
   followControls, followRunningJobs, imageFolders, jobSummary, listWorkflows, outcome, queueInTab, readJob, readWorkflow,
   showChosenImages, skippedText, ST_TABS, templateSelect } from "./queue_common.js";
-import { baseOf, describeJobs, enginesFor, queueJobs, workflowsIn } from "./single_queue.js";
+import { baseOf, describeJobs, enginesFor, plainCopy, queueJobs, workflowsIn } from "./single_queue.js";
 import { button, element, ensureStyle, field, title } from "./st_ui.js";
 
 const TAB = "ST Queue";
@@ -24,7 +24,7 @@ function openWorkflow() {
 }
 
 // The open graph as it is now (unsaved edits included), copied before any job replaces what the canvas shows.
-const snapshot = (open) => structuredClone(open.workflow.activeState ?? app.rootGraph.serialize());
+const snapshot = (open) => plainCopy(open.workflow.activeState ?? app.rootGraph.serialize());
 
 function render(root) {
   ensureStyle();
@@ -158,7 +158,8 @@ function render(root) {
     if (busy.running) return;
     let p;
     try { p = await plan(); } catch (e) { summary.textContent = String(e.message ?? e); return; }
-    const graph = isOpen() ? snapshot(open) : null;
+    let graph = null;
+    try { if (isOpen()) graph = snapshot(open); } catch (e) { summary.textContent = `Could not copy the open workflow: ${e.message ?? e}`; return; }
     const openPath = open?.path;
     if (!window.confirm(`Queue ${p.total} job(s)?\n${p.jobs.length} workflow job(s) × ${p.images.length} image(s) × `
         + `${p.runs} run(s).\nImages chosen: ${p.folders.join(", ")} (${imagesByFolder(p.images)})`
@@ -167,10 +168,10 @@ function render(root) {
     const byKey = new Map(p.jobs.map((j, i) => [p.keys[i], j]));
     const build = async (key) => {
       const job = byKey.get(key);
-      if (job.how === "open") return withOwnEngine(structuredClone(graph), choices?.engines, openPath);
-      if (job.how === "from-open") return await composeFrom(structuredClone(graph), openPath, job.engine, choices);
+      if (job.how === "open") return withOwnEngine(plainCopy(graph), choices?.engines, openPath);
+      if (job.how === "from-open") return await composeFrom(plainCopy(graph), openPath, job.engine, choices);
       if (job.how === "template-open") {
-        return await composeWith(structuredClone(graph), openPath, job.engine, job.info, choices?.megapixels, choices?.engines);
+        return await composeWith(plainCopy(graph), openPath, job.engine, job.info, choices?.megapixels, choices?.engines);
       }
       if (job.how === "template") {
         return await composeWith(await readWorkflow(job.source), job.source, job.engine, job.info, choices?.megapixels, choices?.engines);

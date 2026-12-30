@@ -1,6 +1,6 @@
 // Run: node tools/workflows/filename_node/tests/single_queue.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
-import { baseOf, describeJobs, enginesFor, queueJobs, workflowsIn } from "../web/single_queue.js";
+import { baseOf, describeJobs, enginesFor, plainCopy, queueJobs, workflowsIn } from "../web/single_queue.js";
 
 const D = "Female/1_Alpha/1_Prime";
 const qwen = `${D}/Female_Qwen_Alpha_1_Prime.json`;
@@ -71,3 +71,11 @@ assert.equal(baseOf(minimax), minimax);
 assert.deepEqual(describeJobs([{ engine: "ideogram", path: ideogram, how: "from-open" }]),
   [`  ideogram: ${ideogram} (composed from the open workflow)`]);
 console.log("single_queue tests passed");
+
+// The open workflow's state is a reactive proxy: structuredClone rejects it, so the queue copies it through JSON.
+const reactive = new Proxy({ nodes: [{ id: 1, widgets_values: ["a"] }] }, {});
+assert.throws(() => structuredClone(reactive));
+const copy = plainCopy(reactive);
+assert.deepEqual(copy, { nodes: [{ id: 1, widgets_values: ["a"] }] });
+copy.nodes[0].id = 2;
+assert.equal(reactive.nodes[0].id, 1);

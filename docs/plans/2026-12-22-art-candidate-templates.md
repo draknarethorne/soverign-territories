@@ -1753,6 +1753,14 @@ gates the branch:
   route; NT12's composed jobs and a `_custom` workflow on Qwen 2.1; the
   framed ST Batch and ST Queue and "Follow running job"; NT8c and NT8e
   below).
+  - Fixed (December 30, user: "I tested with open workflow and it previews
+    but won't queue"): ST Queue's Queue button copied the open workflow
+    with `structuredClone`, which throws `DataCloneError` on ComfyUI's
+    reactive workflow state (confirmed on the live Sovereign Test page), and
+    the error was swallowed. It now copies through JSON (`plainCopy` in
+    `single_queue.js`, test in `single_queue.test.mjs`) and shows any copy
+    error in the summary; installed with `comfy-nodes.cmd --apply` (11
+    installs). Retest after a hard refresh is part of BC2.
 - BC3: NT8c, NT8d and NT8e confirmed in use (their own boxes above).
   NT8d is confirmed (December 30). NT8c and NT8e need a live folder
   queue, so they are part of BC2: the Sovereign Test job history was
@@ -2326,4 +2334,8 @@ I need to start working on the Males and Dragons next ... but need to get the Fe
 
 ```text
 One more thing to add to V3 - I'm considering whether we can combine the ST Queue and ST Batch tabs into ST Queue and instead of selecting the active workflow or a workflows directly the drop down has an option to pick folders instead.  We'd then adjust the GUI to account for these 3 selections and then I think we only need a single sidebar for queuing and in the future if I think of other options to add, we just add them in a single place.  We can also revisit different approaches than the drop-down, but I think that suits the queueing needs in a single place.  Please quickly investigate and if you think it's a good idea add that and add details to the st design doc for the panels so we don't forget the design you come up with.
+```
+
+```text
+I tested with open workflow and it previews but won't queue the jobs with that option in current state.
 ```
