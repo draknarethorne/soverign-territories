@@ -234,17 +234,64 @@ Nothing was changed. The user's answers follow the findings.
   exists only in the prototype (the BS1 target). Production cards are
   expanded files, and nothing publishes pose choices to ComfyUI.
 - **"Pose" spans two slots.** Cards use `view` (905 uses) and `pose`
-  (988 uses). Templates label `{{VIEW}}` as `Pose:` (`alpha-reference`,
-  `edit-cleanup`, `outfit-replace-reference`) or leave it unlabelled
-  (`pose-female/male-human`, `bare-*`, `head-human`, `pose-view-human`).
-  They render `{{POSE}}` unlabelled in the scene and showcase templates.
-  Some lines also carry expression or footwear wording.
-- **Labels drift per slot.** Background appears as `Background:`,
-  `Environment:`, `Studio backdrop:`, `Location:` and `Background and
-  lighting:`. Clothing appears as `Wearing:` or `Clothing:`.
-  The generator has no slot-to-label table: labels are template text, and
-  `gen_prompt.py` maps component keys to `{{TOKENS}}` (`SLOT_DEFAULTS`,
-  the `legs_feet` to `footwear` remap).
+  (988 uses). Verified against the templates and the rendered prompts in
+  `prompts/` (December 30):
+  - `Pose: {{VIEW}}` is labelled in `alpha-reference`, `edit-cleanup`,
+    `edit-reference`, `prime-outfit-reference` and
+    `outfit-replace-reference`. It is an optional `?Pose: {{VIEW}}` line in
+    `bare-*` and `footwear-preserve-reference`.
+  - `{{VIEW}}` sits on its own line in `pose-female/male-human`,
+    `head-human`, `head-direction-reference` and `pose-view-human`. The
+    view text supplies its own lead-in; for example, Angelica's Prime
+    renders `Standing A-pose: upright, feet apart, ...`.
+  - `Pose: {{POSE}}` is labelled in `motion-*` and
+    `scene-replace-reference`. `{{POSE}}` is bare text in the showcase
+    and other scene templates.
+  - A rendered scene pose can carry gaze and expression; for example,
+    Angelica's `Replace_Scene_Glamour` includes "eyes to camera. alluring,
+    confident; lips slightly parted". That bears on the Pose and
+    Expression boundary.
+  - `Figure:` is not a pose. `Figure: {{FIGURE}}` appears only in
+    `pose-female/male-human` and two `experiments` templates.
+    `tokens_for` in `gen_prompt.py` joins the character's physique fields
+    in a fixed order, plus any distinguishing marks:
+    - female: build, torso, bust, arms, hips, legs;
+    - male: build, chest, arms, waist, legs.
+
+    Fields promoted to the Critical details block are left out. Hair has
+    its own `Hair:` line. Rendered lines carry whatever those curated
+    fields hold, for example limbs, hands and pelvic-area shading. A scan
+    of every rendered `Figure:` line in `prompts/` (1,826 lines) found no
+    pose, gesture or expression. The only stance wording is in Sandalyn's
+    curated legs text, which ends "and a steady stance". It renders in all
+    four of her `Bare_Base` prompts: the primary, `3QG`, `3QR` and
+    `Crouch`. It is left as is for the user to judge.
+- **Labels drift per slot.**
+  - `{{BACKGROUND}}` is labelled `Background:`, `Environment:` (scenes),
+    `Studio backdrop:`, `Location:` (showcase), `Background and
+    lighting:` (reference edits) or `Lair:` (dragons).
+  - `{{WEARING}}` is labelled `Wearing:`, `Wearing` without a colon
+    (wardrobe, showcase and scenes) or `Clothing:`, or sits inline in
+    `Result: she is wearing {{WEARING}}` (`bare-*`).
+  - The generator has no slot-to-label table: labels are template text, and
+    `gen_prompt.py` maps component keys to `{{TOKENS}}` (`SLOT_DEFAULTS`,
+    the `legs_feet` to `footwear` remap).
+  - Per the user, unlabelled tags and label variants come partly from
+    drift and quick one-off fixes, between older and newer templates. The
+    templates and art were tuned for plain Qwen. Which form works best
+    with Qwen21, the new standard, is untested, and some template and art
+    adjustments are already known to be needed.
+- **Combined tags may resist swapping.** A single `{{TAG}}` can join
+  several items, so swapping one choice can also replace or drop others.
+  These are checked examples, not a full survey:
+  - `{{FIGURE}}` joins up to six physique fields (see above).
+  - A card's `body` component can be the `{{FIGURE_FRAME}}` token, as in
+    `alpha-outfit-athletic-leggings-and-crop-top-3qg.json`. It renders on
+    the optional `?Body: {{BODY}}` line in `alpha-reference`.
+  - A view piece describes more than the stance. For example,
+    `three-quarter-studio.json` also sets the head turned back toward the
+    camera and feet "balanced for the selected footwear".
+  - A rendered scene pose can carry gaze and expression (see above).
 - **Engines already have one home.** `workflows/workspaces.json` feeds
   `source_naming.engine_registry()`, the generated `web/engines.js` and
   `st-engine-choices.json`. The Python node reads `engines.js`.
@@ -313,6 +360,10 @@ Nothing was changed. The user's answers follow the findings.
   - Decide the pose, view and expression boundary.
   - List the templates that need a labelled line, and which omissions are
     deliberate.
+  - Flag each combined tag that a swappable slot would touch, with its
+    rendered text, and discuss each one with the user before splitting it.
+  - Check each proposed label and tag form on Qwen21 before standardising
+    on it.
   - Propose it in the
     [runtime-choice design](../design/art-base-sets.md#prompt-realization-and-runtime-choice-prototype-december-22)
     for user review, then align the templates and the BS1 `poses.json`
@@ -374,6 +425,14 @@ Scope: Record the finding, but I want to tackle the Poses first and then Wardrob
 
 ``````text
 Other: Ultimately, I think many, many things will be swappable after we prove a few - but the ones that offer most flexibility in the gui or reduce the vast number of pre-generated workflows in the lower stages are the targets.  Having a combination of pre-generated workflows with all the choices built in for repetative (low phases) or curated (scenes or character specific wardrobes and outfits) is important since many of those signature wardrobes and such will stay - and maybe this also indicates that in some cases, a workflow is "protected" and not swappable (that's just another concept to put into a definition of the data/art for key things) -- or it requires some other convention to specify which pieces are swappable and which are not.  That may complicate things - so for now we'll just leave any thing we consider swappable as public in all pre-generated workflows and have that as an open topic to discuss later IF we need to.  Maybe I won't care by the time I see it all working or maybe I do care.
+``````
+
+``````text
+Figure: is not a Pose:  It's just the concatenation of the Body, Hair, and other items in the art - so don't confuse Figure with a Pose in the analysis.  View, that's a different story.  So just make sure we don't have content in the analysis that isn't verified by reading the prompts output where there may be questions on what goes into that.  At least to my knowledge Figure: never includes a specific pose, gesture or expression.
+``````
+
+``````text
+I agree that sometimes we have tags {{POSE}} or any tag without a static "Pose:" in front of it - and that was also due to drift or hacking away at templates and some older and some newer.  I don't know for sure which one works best with Qwen21 as that will be the new standard and the templates and art files were tuned for older Qwen and I have found that we definitely need to make adjustments in the templates as well as art in certain cases.  But consistency is still a priority at the end outcome and being able to have certain tags as swappable is also important - but the flexible nature of things in the generator to concatenate various items into a single {{TAG}} in a template might come back to bite us when it comes to things being swappable - so we'll need to uncover those and discuss them when we see them in templates.
 ``````
 
 <!-- markdownlint-enable MD013 -->
