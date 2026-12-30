@@ -2323,3 +2323,7 @@ I don't need to confirm the image switches, just do it and if we need to regen a
 ```text
 I need to start working on the Males and Dragons next ... but need to get the Females finalized and working properly.  But we are so close now.  I'm sure working on the Males will bring up it's own set of issues - but hopefully just focused on art or prompts and such.  So, if those workflows for Males are all placeholders that's fine.
 ```
+
+```text
+One more thing to add to V3 - I'm considering whether we can combine the ST Queue and ST Batch tabs into ST Queue and instead of selecting the active workflow or a workflows directly the drop down has an option to pick folders instead.  We'd then adjust the GUI to account for these 3 selections and then I think we only need a single sidebar for queuing and in the future if I think of other options to add, we just add them in a single place.  We can also revisit different approaches than the drop-down, but I think that suits the queueing needs in a single place.  Please quickly investigate and if you think it's a good idea add that and add details to the st design doc for the panels so we don't forget the design you come up with.
+```

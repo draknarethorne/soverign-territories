@@ -44,7 +44,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-12-22-art-base-sets-phase-1a.md](plans/2026-12-22-art-base-sets-phase-1a.md) | holding | 29 |
 | [2026-12-22-art-candidate-templates.md](plans/2026-12-22-art-candidate-templates.md) | holding | 6 |
 | [2026-12-22-art-workflow-v2-prompts-prototype.md](plans/2026-12-22-art-workflow-v2-prompts-prototype.md) | holding | 10 |
-| [2026-12-30-st-comfyui-tools.md](plans/2026-12-30-st-comfyui-tools.md) | holding | 10 |
+| [2026-12-30-st-comfyui-tools.md](plans/2026-12-30-st-comfyui-tools.md) | holding | 11 |
 
 </details>
 

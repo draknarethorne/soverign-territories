@@ -104,10 +104,87 @@ Qwen is pre-ticked everywhere; Qwen21 is pre-ticked for Sovereign Test's
   log under the install's `.sovereign\` folder. ST Jobs estimates and the
   engine trials would then use real durations across restarts and machines
   instead of output timestamps.
+- **One ST Queue tab** (proposed, December 30, user): merge ST Batch
+  into ST Queue; see [below](#one-st-queue-tab-proposed).
 - **V3 templates**: injectable poses, backgrounds and other pieces chosen
   at queue time; see [prompt and engine direction](art-prompt-engines.md).
 - Polish and parking items stay in the plan.
 - Tracking: the [ST ComfyUI tools plan](../plans/2026-12-30-st-comfyui-tools.md)
-  (keepers SC1, chain SC2, timings SC3, polish SC7, ST Assets SC8); V3
-  templates in the
+  (keepers SC1, chain SC2, timings SC3, polish SC7, ST Assets SC8, one ST
+  Queue tab SC11); V3 templates in the
   [V2 prompts prototype plan](../plans/2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30).
+
+## One ST Queue tab (proposed)
+
+**Status:** proposed December 30, 2026 (user: "combine the ST Queue and
+ST Batch tabs into ST Queue"); not built. Task: SC11 in the
+[ST ComfyUI tools plan](../plans/2026-12-30-st-comfyui-tools.md#tasks).
+
+**Why.** The two tabs already share every control except the workflow
+choice: input image folders, the per-character cap, runs per image,
+engines, templates, Preview, Queue, Cancel, the follow controls and the
+summary. Both build jobs with the same `queue_common.js` functions and
+queue them one by one in a reused editor tab. ST Queue already chooses its
+workflows with a drop-down (the open workflow, or workflows picked from a
+folder), so ST Batch's whole-folder choice becomes a third option. One
+sidebar means one place to queue and one place to add future options.
+
+**Layout** (top to bottom, unchanged order otherwise):
+
+1. Input images (folders), images chosen, cap per character, runs per
+   image. SC1 later replaces or extends this with picked images and
+   keepers, once, for every source.
+2. **Workflows from** (drop-down):
+   - *The workflow open now*: today's ST Queue open mode (unsaved edits
+     included; "Use the open workflow" re-reads it).
+   - *Workflows picked from a folder*: today's ST Queue folder mode (one
+     folder, several Qwen workflows, engine copies chosen below).
+   - *Whole folders, subfolders included*: today's ST Batch (several
+     folders; every workflow under them).
+   Only the chosen option's controls show. The last choice is remembered
+   in the browser's local storage.
+3. Engines: offered and pre-ticked as today. The open and picked options
+   use `enginesFor` (the workflow's own engine is always offered); whole
+   folders use `enginesUnder` and `preselectedUnder`. Ticks the user
+   changed are kept while switching options, as each tab does today.
+4. Templates, then Preview, Queue (the label says "Queue all" for whole
+   folders), Cancel, follow controls and the summary.
+
+**What stays the same.**
+
+- Job building, composition, the image-to-job pairing, the large-batch
+  confirmation and the shared busy lock (one queueing pass at a time).
+- The command line. `bin\batch-queue.cmd --apply` keeps posting to
+  `/sovereign/batch`; the `sovereign-batch` event listener moves into the
+  merged extension's `setup()` (it never needed the panel open) and its
+  jobs run as a whole-folders selection. Messages that name "ST Batch"
+  (`batch_queue.py`, `batch.py`, `bin\batch-queue.cmd`, `bin\help.cmd`)
+  say "ST Queue".
+- The editor tab jobs are built in is "ST Queue" for every option.
+  `ST_TABS` and `SIDEBAR_IDS` keep "ST Batch" for one release, so a saved
+  layout or a scratch tab from before the merge is still recognised.
+
+**Code shape.** `single_queue_panel.js` becomes the one panel. Each
+option is a small source object with the same interface, so a fourth
+option (keepers, a chain step, a saved selection) is one more entry:
+
+```text
+{ id, label, controls(element), engines(paths, choices) -> {shown, ticked},
+  plan(paths, choices, engines, templates) -> {jobs, keys, skipped}, build(job) }
+```
+
+`batch_queue_panel.js` is reduced to the source object for whole folders
+(and the command-line listener), then removed from the sidebar. The
+selection logic stays in `batch_queue.js` and `single_queue.js`, so their
+tests keep covering it; a new test checks that every source yields the
+same plan shape and that the command-line batch maps to whole folders.
+
+**Alternatives considered.** Radio buttons or segmented buttons instead of
+the drop-down show all three options at once and suit a narrow sidebar;
+they are an easy swap because the options are data. Keeping two tabs was
+rejected: every new option (SC1's picked images and keepers, future
+chain hand-offs) would otherwise be built twice.
+
+**Effect on other work.** SC1 (picked images and keepers) and SC7's
+layout polish then touch one tab instead of two. ST Chain (SC2) stays its
+own sidebar: it sequences stages, while ST Queue queues one selection.
