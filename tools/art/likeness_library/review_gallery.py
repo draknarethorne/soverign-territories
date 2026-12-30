@@ -17,24 +17,30 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/art"))
 import likeness  # noqa: E402
 import originals  # noqa: E402
-from likeness_library import domains, gallery_chrome, identity_names, metadata, person_rename, preparation_provenance, protection, rejections, report_assets  # noqa: E402
-from likeness_library.audit import audit_person, catalog_photo_flags, core_excluded_protection, identity_order_key  # noqa: E402
+from likeness_library import domains, gallery_chrome, identity_names, metadata, normal_transaction, person_rename, photo_membership, preparation_history, preparation_provenance, protection, rejections, report_assets  # noqa: E402
+from likeness_library.audit import audit_person, catalog_photo_flags, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
 from likeness_library.cross_reference import CATEGORY_ORDER, rank_identity_centroids, score_band  # noqa: E402
 from likeness_library.policy import (
     default_policy,
     evaluate_photo_consistency,
     load_policy,
+    purple_maximum,
     render_policy_panel,
     render_score_legend,
 )  # noqa: E402
+from likeness_library import verification_reads  # noqa: E402
+from likeness_library.engine import alignment_evidence_path  # noqa: E402
 
 PAGE_SIZE = 100
+SINGLE_PHOTO_LABEL = "single photo – not yet scoreable"
 SECTIONS = CATEGORY_ORDER
 GROUP_ORDER = CATEGORY_ORDER
 ACTION_ROOTS = {"Angels", "Sisters", "Models", "Prospects", "Potentials"}
+NORMAL_RETIREMENT_CATEGORIES = frozenset(("Models", "Prospects", "Potentials"))
 
 CSS = """
 .note{color:var(--st-muted);max-width:1100px}.warnings{color:#8a3b16}
+.warnings ul{max-height:24rem;overflow:auto;overflow-wrap:anywhere}
 .controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:end;margin:16px 0;padding:14px 16px;background:var(--st-card);border:1px solid var(--st-line);border-radius:var(--st-radius);box-shadow:var(--st-shadow)}
 .filter-controls{display:grid;gap:8px;min-width:0}.search-control{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:min(100%,520px)}
 .search-control input{width:100%;box-sizing:border-box}.filter-options{display:flex;justify-content:flex-start;gap:10px;flex-wrap:wrap}
@@ -53,7 +59,7 @@ article img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;backgroun
 article a{color:#28527a}.name{font-weight:600;overflow-wrap:anywhere;margin:7px 0}
 .relationship-list{margin:4px 0 12px;padding-left:24px}.relationship-list li{margin:4px 0}
 .badge-gallery{background:#e4efff;color:#244f85}.badge-review,.badge-possible-outlier,.badge-borderline{background:#fff0d9;color:#704a12}
-.badge-core-member,.badge-identity-anchor,.badge-consistent,.badge-gallery-photo{background:#d9efdc;color:#205b2a}
+.badge-core-member,.badge-consistent,.badge-gallery-photo{background:#d9efdc;color:#205b2a}
 .badge-low-similarity,.badge-unscored{background:#f5d6d6;color:#7b2222}.badge-protected-only,.badge-protected-identity{background:#eee;color:#555}
 .detail{color:#555;font-size:.88em;margin:4px 0;overflow-wrap:anywhere}
 .detail-list{margin:4px 0;padding-left:22px}.detail-list li{margin:5px 0}
@@ -63,6 +69,7 @@ article a{color:#28527a}.name{font-weight:600;overflow-wrap:anywhere;margin:7px 
 .stage{display:block;margin-top:8px;font-size:.9em}.stage select{display:block;width:100%;font:inherit;padding:5px}
 .actions{display:flex;gap:10px;align-items:center;margin:14px 0}.actions button{font:inherit;padding:8px}
 .person-group{margin:20px 0;padding:14px;background:#efebe3;border:1px solid var(--st-line);border-radius:var(--st-radius);width:100%;box-sizing:border-box}
+.person-group.unformed-named{border:3px solid #c0392b}.badge-unformed-named{background:#fadbd8;color:#922b21}
 .person-head{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:12px}
 .identity-panel{background:var(--st-card);border:1px solid var(--st-line);border-radius:8px;padding:12px;min-width:0;overflow-wrap:anywhere}
 .identity-panel h2{font-size:1.15em;margin:4px 0}
@@ -170,6 +177,9 @@ if(requestedPerson) {
     group.value=target.group;
     fillPeople();
     person.value=target.folder;
+  } else {
+    person.add(new Option(requestedPerson+" (unavailable)",requestedPerson));
+    person.value=requestedPerson;
   }
 }
 function compare(a,b) {
@@ -190,7 +200,7 @@ function scoreBand(score) {
   if(score>=bands.green.minimum)return "green";
   if(score>=bands.yellow.minimum)return "yellow";
   if(score>=bands.orange.minimum)return "orange";
-  return "red";
+  return score<likenessPolicy.purpleMaximumExclusive?"purple":"red";
 }
 function scoreBadge(score, label="Likeness score") {
   if(score===null||score===undefined)return null;
@@ -221,6 +231,18 @@ function card(r, readOnly=false) {
   image.dataset.chest=r.thumbnail; image.dataset.head=r.thumbnailHead; image.alt=r.name;
   image.title=r.name; image.loading="lazy"; image.decoding="async";
   link.append(image); article.append(link);
+  const filename=document.createElement("a");filename.className="detail original-filename";
+  filename.href=r.href;filename.target="_blank";filename.rel="noopener noreferrer";filename.textContent=r.name;
+  article.append(filename);
+  image.addEventListener("error",()=>{
+    const notice=document.createElement("div");notice.className="detail";
+    notice.textContent="Image preview unavailable; use the original filename link.";article.append(notice);
+  },{once:true});
+  if(r.framingUnavailable&&r.framingUnavailable.length) {
+    const note=document.createElement("div"); note.className="detail";
+    note.textContent="Intentional framing unavailable: "+r.framingUnavailable.join("; ");
+    article.append(note);
+  }
   if(r.thumbnailProvenance) {
     const sources=document.createElement("div"); sources.className="detail";
     sources.append(document.createTextNode("Standard sources: "));
@@ -246,6 +268,10 @@ function card(r, readOnly=false) {
     const note=document.createElement("p");note.className="detail protection-info";
     note.textContent=r.photoProtectionInfo;article.append(note);
   }
+  if(r.photoEntryInfo){
+    const note=document.createElement("p");note.className="detail entry-info";
+    note.textContent=r.photoEntryInfo;article.append(note);
+  }
   const name=document.createElement("div"); name.className="name";
   name.textContent=readOnly?r.name:r.folder.split("/").slice(1).join("/");
   article.append(name);
@@ -261,7 +287,55 @@ function card(r, readOnly=false) {
       r.folder==="Various"?"Various is an unassigned holding area, not a person identity":
       "This folder has no registered catalogue identity";
     article.append(identityId);
-    if(r.identityNames){
+    if(r.membership){
+      const m=r.membership;
+      if(r.folder!=="Various"){
+        const detail=document.createElement("div");detail.className="detail membership";
+        const parts=[r.membershipLabel,m.status||"unrecorded","core use: "+(m.coreUse?"yes":"no")];
+        if(m.reason)parts.push(m.reason);
+        if(m.referenceVersion)parts.push("reference version: "+m.referenceVersion);
+        if(m.sourcePersonIds?.length)parts.push("source identities: "+m.sourcePersonIds.join(", "));
+        detail.textContent="Photo assignment: "+parts.join(" · ");
+        article.append(detail);
+      }
+      const sourceRefs=m.assignmentEvidence&&m.assignmentEvidence.sourceReferenceEvidence;
+      if(sourceRefs){
+        const refs=document.createElement("div");refs.className="detail source-reference-evidence";
+        const score=value=>value===null||value===undefined?"unavailable":Number(value).toFixed(3);
+        refs.textContent="Frozen source-reference provenance: "+score(sourceRefs.frozenOwnScore)+
+          " · candidates/selected/qualified: "+sourceRefs.candidateReferenceCount+"/"+
+          sourceRefs.startingSelectedReferenceCount+"/"+sourceRefs.qualifiedReferenceCount+
+          " · starting cutoff "+score(sourceRefs.startingSelectionMinimum)+
+          " · core minimum "+score(sourceRefs.referenceCoreMinimum)+
+          " · independent pair support "+sourceRefs.actualIndependentPairSupport+"/"+
+          sourceRefs.requiredIndependentPairSupport+" · "+(sourceRefs.qualified?"qualified":"not qualified")+
+          " · "+(sourceRefs.reason||"");
+        if(sourceRefs.blockers&&sourceRefs.blockers.length)
+          refs.textContent+=" · blockers: "+sourceRefs.blockers.join(", ");
+        if(sourceRefs.qualityAndInputReasons&&sourceRefs.qualityAndInputReasons.length)
+          refs.textContent+=" · quality/input: "+sourceRefs.qualityAndInputReasons.join(", ");
+        if(sourceRefs.scoreBasis)refs.title="Score basis: "+sourceRefs.scoreBasis;
+        article.append(refs);
+      }
+      for(const [title,conflict] of rivalEvidence(m)){
+        const panel=document.createElement("div");panel.className="detail trusted-core-conflict";
+        const label=document.createElement("strong");
+        label.textContent=title;
+        panel.append(label);
+        const list=document.createElement("ul");
+        for(const [folder,score] of conflictRows(conflict)){
+          const line=document.createElement("li");
+          line.append(personReviewLink(folder,folder));
+          line.append(document.createTextNode(" · "+Number(score).toFixed(3)+
+            (folder===conflict.homeFolder?" · supplied identity":" · rival")));
+          list.append(line);
+        }
+        panel.append(list);
+        const reason=document.createElement("div");reason.textContent=conflict.reason;panel.append(reason);
+        article.append(panel);
+      }
+    }
+    if(r.identityNames&&r.folder!=="Various"){
       const names=document.createElement("div");names.className="detail identity-names";
       names.textContent="Person: "+(r.identityNames.currentPersonName||"not recorded")+
         " · Original: "+(r.identityNames.originalPersonName||"not recorded");
@@ -271,7 +345,9 @@ function card(r, readOnly=false) {
   const badges=readOnly?[r.referenceLabel]:[
     r.bucket==="Gallery"?"Gallery photo":"Review photo",
     r.workflowSelected?"Workflow-selected · protected":"",
+    ...rivalEvidence(r.membership).map(([title])=>title.split(" · ")[0]),
     r.state,
+    r.holdEvidence?.tag||"",
     r.primaryReference?r.referenceLabel:""
   ];
   if(!readOnly)article.append(categoryBadge(r.group));
@@ -280,27 +356,33 @@ function card(r, readOnly=false) {
     badge.className="badge badge-"+String(text).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     badge.textContent=text; article.append(badge);
   }
+  if(!readOnly&&r.holdEvidence){
+    const hold=document.createElement("div");hold.className="detail hold-evidence";
+    hold.textContent=r.holdEvidence.text;article.append(hold);
+  }
   if(readOnly) {
     const detail=document.createElement("div"); detail.className="detail";
-    detail.textContent="Identity anchor: "+(r.identityAnchor?"yes":"no")+
-      " · workflow-selected: "+(r.workflowSelected?"yes":"no");
+    detail.textContent="Workflow-selected: "+(r.workflowSelected?"yes":"no");
     article.append(detail);
     return article;
   }
   const score=document.createElement("div"); score.className="detail";
   score.append(document.createTextNode("Core similarity: "));
   const scoreMark=scoreBadge(r.score,"Similarity to this person's core");
-  if(scoreMark)score.append(scoreMark); else score.append(document.createTextNode("not scored"));
+  if(scoreMark)score.append(scoreMark); else score.append(document.createTextNode(
+    r.folder==="Various"?"not applicable (no assigned identity)":
+      r.scoreContext?.singlePhoto?"single photo – not yet scoreable":"not scored"));
   article.append(score);
   if(r.scoreContext) {
     const context=document.createElement("div"); context.className="detail score-context";
-    const coreType=r.scoreContext.coreMode==="trusted"?"trusted anchors":
-      r.scoreContext.coreMode==="provisional"?"provisional · no trusted anchors":"no usable core";
+    const coreType=r.folder==="Various"?"not applicable":
+      r.scoreContext.coreMode==="trusted"?"trusted sources":
+      r.scoreContext.coreMode==="provisional"?"provisional":"no usable core";
     context.append(document.createTextNode("Core size: "+r.scoreContext.coreSize+" photos "));
     const coreBadge=document.createElement("span");
-    coreBadge.className="score-badge score-"+
+    coreBadge.className="score-badge"+(r.folder==="Various"?"":" score-"+
       (r.scoreContext.coreMode==="trusted"?"green":
-        r.scoreContext.coreMode==="provisional"?"yellow":"red");
+        r.scoreContext.coreMode==="provisional"?"yellow":"red"));
     coreBadge.textContent=coreType;
     context.append(coreBadge);
     article.append(context);
@@ -330,7 +412,7 @@ function card(r, readOnly=false) {
   }
   if(r.closestMatches?.length) {
     const closest=document.createElement("div"); closest.className="detail closest-matches";
-    closest.append(document.createTextNode("Closest other identities (similarity evidence, not routing decisions):"));
+    closest.append(document.createTextNode("Current closest identities (recalculated similarity, not the saved routing decision):"));
     const list=document.createElement("ol");
     for(const match of r.closestMatches) {
       const line=document.createElement("li");
@@ -507,8 +589,6 @@ function groupCards(items) {
     fact("Original person name",names.originalPersonName||"Not recorded");
     fact("Original-name source",names.originalNameSource||"unavailable");
     if(names.characterName)fact("Character name",names.characterName);
-    if(names.familySurname)fact("Family surname",names.familySurname);
-    if(names.familyReason)fact("Family evidence",names.familyReason);
     if(info.identityProtectionInfo)fact("Protection rule",info.identityProtectionInfo);
     if(/^(Angels|Sisters)\\//.test(folder))fact("Fixed cast slot",folder.split("/").slice(1).join("/"));
     fact("Identity ID",allPhotos.find(item=>item.personId)?.personId||
@@ -518,7 +598,7 @@ function groupCards(items) {
     fact("Currently shown",photos.length+" of "+allPhotos.length+" (filters and page limit apply)");
     const core=allPhotos.find(item=>item.scoreContext)?.scoreContext;
     if(core)fact("Identity core",core.coreSize+" photos · "+
-      (core.coreMode==="trusted"?"trusted anchors":core.coreMode==="provisional"?"provisional · no trusted anchors":"no usable core"));
+      (core.coreMode==="trusted"?"trusted sources":core.coreMode==="provisional"?"provisional":"no usable core"));
     detailsPanel.append(facts);
     const guidance=cardUseGuidance[info.group||folder.split("/")[0]];
     if(guidance) {
@@ -535,6 +615,15 @@ function groupCards(items) {
       protectedBadge.textContent="Protected identity";
       protectedBadge.title="Automatic Gallery membership and category changes are blocked; Review admission is separate";
       detailsPanel.append(protectedBadge);
+    }
+    if(info.unformedNamedTitle) {
+      section.classList.add("unformed-named");
+      section.title=info.unformedNamedTitle;
+      const unformedBadge=document.createElement("span");
+      unformedBadge.className="badge badge-unformed-named";
+      unformedBadge.textContent="Below formation minimum";
+      unformedBadge.title=info.unformedNamedTitle;
+      detailsPanel.append(unformedBadge);
     }
     if(info.personProtectionAction) {
       const decision=info.personProtectionAction;
@@ -692,6 +781,32 @@ function groupCards(items) {
   }
   return nodes;
 }
+function rivalEvidence(membership) {
+  const evidence=membership?.assignmentEvidence||{};
+  return [
+    ["Rival conflict · stronger rival; stays nonvoting in supplied identity",evidence.trustedRivalFlag],
+    ["Moved to green rival · supplied folder lost decisively; votes here",evidence.trustedRivalMove],
+  ].filter(([,item])=>item);
+}
+function conflictRows(conflict) {
+  const rows=Object.entries(conflict.scores)
+    .sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  const shown=rows.slice(0,5);
+  const home=rows.find(([folder])=>folder===conflict.homeFolder);
+  if(home&&!shown.includes(home))shown.push(home);
+  return shown;
+}
+function matchesQuery(record, query) {
+  if(!query)return true;
+  const closest=record.closestMatches?.length
+    ? record.closestMatches.map(match=>[match.folder,match.category,match.name].join(" ")).join(" ")
+    : (record.best_other||"");
+  const conflictText=rivalEvidence(record.membership)
+    .map(([title,conflict])=>[title,conflict.reason,...Object.keys(conflict.scores)].join(" ")).join(" ");
+  return [record.folder,record.name,record.reason,closest,conflictText,
+    record.holdEvidence?.tag,record.holdEvidence?.text].join(" ").toLocaleLowerCase().includes(query);
+}
+
 function render() {
   const q=query.value.trim().toLocaleLowerCase();
   visible=records.filter(r=>
@@ -700,7 +815,7 @@ function render() {
     (!bucket.value||r.bucket===bucket.value) &&
     (!state.value||r.state===state.value) &&
     (!person.value||r.folder===person.value) &&
-    (!q||(r.folder+" "+r.name+" "+r.reason).toLocaleLowerCase().includes(q))
+    matchesQuery(r,q)
   ).sort((a,b)=>{
     const groupDiff=(groupOrder.get(a.group)??99)-(groupOrder.get(b.group)??99);
     if(groupDiff)return groupDiff;
@@ -768,7 +883,12 @@ def _load_photo(path, key, cache, embed, st, space):
     added = False
     if sha not in cache.emb:
         try:
-            cache.emb[sha] = embed(path) or {"faces": -1}
+            data = embed(path) or {"faces": -1}
+            if data.get("normalDeferredMeasurement"):
+                photo = likeness.Photo(path, group, folder, sha, data)
+                photo.measurementDeferred = True
+                return photo, False
+            cache.emb[sha] = data
         except Exception as error:  # noqa: BLE001 - one unreadable image must not stop the gallery
             print(f"  cannot read {path.name}: {error}")
             cache.emb[sha] = {"faces": -1}
@@ -783,14 +903,14 @@ def _local_photo_path(path):
     return str(path.resolve()).casefold()
 
 
-def action_options(bucket, photo_id, *, anchor=False, protected=False, stageable=True,
+def action_options(bucket, photo_id, *, protected=False, stageable=True,
                    workflow_photo=False, workflow_selected=False, registered=False, folder=None):
     """Return actions valid for this photo's current location and metadata."""
     if not stageable or not photo_id:
         return []
     junk_option = ("photo-junked", "Junk unwanted/unusable photo to configured junk storage (explicit recovery only; no deletion)")
     retire_option = ("photo-retired", "Retire photo to configured retired storage (recoverable; excluded from matching)")
-    movable = not protected and not anchor and not workflow_selected
+    movable = not protected and not workflow_selected
     if folder and folder.split("/", 1)[0] not in ACTION_ROOTS:
         return [retire_option, junk_option] if movable and action_folder_supported(folder) else []
     options = [
@@ -800,10 +920,6 @@ def action_options(bucket, photo_id, *, anchor=False, protected=False, stageable
     if bucket == "Gallery":
         if workflow_photo:
             options.insert(0, ("workflow-photo-selected", "Select as workflow photo"))
-        options.insert(0, (
-            "anchor-removed" if anchor else "anchor-added",
-            "Remove identity anchor" if anchor else "Add identity anchor",
-        ))
         options.extend([
             ("sent-to-review", "Send to Review"),
             ("rejected-to-various", "Reject to Various"),
@@ -813,7 +929,7 @@ def action_options(bucket, photo_id, *, anchor=False, protected=False, stageable
             ("rejected-to-various", "Reject to Various"),
             ("review-approved", "Approve back to Gallery"),
         ])
-    if not protected and not anchor and not workflow_selected:
+    if movable:
         if registered:
             options.append(("match-rejected", "Reject identity permanently; return to Various"))
         options.append(("match-accepted", "Move to another identity's Review (closest preselected)"))
@@ -846,11 +962,14 @@ def score_context(photo, *, bucket, core_size, core_mode, core_member, sufficien
             "Score method: compare with the active Gallery core; Review photos are excluded from the core."
         ),
     ]
+    if getattr(photo, "measurementDeferred", False):
+        details.insert(0, "Measurement unavailable: outside the selected intake scope; no face inference was run.")
     if bucket == "Gallery" and category_policy:
         details.append(
-            f"Identity core includes scores at or above "
+            f"Identity core normally includes scores at or above "
             f"{category_policy['identityCoreMinimumSimilarity']:.2f}; "
-            "a single usable photo remains the provisional core."
+            "qualified trusted-source voters can remain below that threshold. "
+            "A single usable photo remains the provisional core."
         )
         details.append(
             f"Review suggestion: below "
@@ -863,14 +982,14 @@ def score_context(photo, *, bucket, core_size, core_mode, core_member, sufficien
             f"Core eligibility uses this category's configured "
             f"{category_policy['identityCoreMinimumSimilarity']:.2f} similarity threshold "
             "with iterative core/leave-one-out checks, not the displayed Review score alone. "
-            "Usable, unambiguous Gallery photos are candidates; valid anchors seed the core. "
+            "Valid trusted-source voters are retained; usable, unambiguous Gallery photos are candidates. "
             "A remaining single eligible photo is provisional, not a confirmed identity."
         )
     details.extend([
-        "Approve back to Gallery changes location only; it does not add photo protection or an identity anchor. "
+        "Approve back to Gallery changes location only; it does not add photo protection. "
         "Core eligibility is recomputed when the report or matcher next runs.",
-        "Protect photo does not approve a Review photo or make it an anchor. "
-        "Review is never core. A manually protected Gallery photo is excluded unless it is also a valid anchor; automatic protection preserves only prior eligible core status.",
+        "Protect photo does not approve a Review photo. "
+        "Review is never core. Photo protection does not grant core eligibility; automatic protection preserves only prior eligible core status.",
         "Identity protection blocks automatic Gallery membership/category changes; "
         "it does not change similarity scores or confirm a photo's identity.",
     ])
@@ -914,27 +1033,19 @@ def closest_other(photo, folder, identity_centroids, min_face):
 
 
 def assign_primary_references(items):
-    """Mark one workflow, trusted, core-ranked or provisional reference per person."""
+    """Mark one workflow, core-ranked or provisional reference per person."""
     by_folder = collections.defaultdict(list)
     for item in items:
         by_folder[item["folder"]].append(item)
     for folder_items in by_folder.values():
-        gallery_items = [item for item in folder_items if item["bucket"] == "Gallery"]
-        workflows = [item for item in folder_items if item["workflowSelected"]]
-        anchors = [item for item in gallery_items if item["identityAnchor"]]
+        gallery_items = [item for item in folder_items
+                         if item["bucket"] == "Gallery" and not item.get("membershipExcluded")]
+        workflows = [item for item in folder_items
+                     if item["workflowSelected"] and not item.get("membershipExcluded")]
         core = [item for item in gallery_items if item["state"] == "Core member"]
         if workflows:
             reference = min(workflows, key=lambda item: item["name"].casefold())
             label = "Workflow-selected photo"
-        elif anchors:
-            reference = min(
-                anchors,
-                key=lambda item: (
-                    -(item["score"] if item["score"] is not None else float("-inf")),
-                    item["name"].casefold(),
-                ),
-            )
-            label = "User-confirmed identity anchor"
         elif core:
             reference = min(
                 core,
@@ -957,16 +1068,312 @@ def assign_primary_references(items):
             reference["referenceLabel"] = label
 
 
+def recoverable_retired_catalogue(cfg, work, catalog):
+    """Return only missing catalogue records bound to an intact applied retirement."""
+    root = pathlib.Path(work).resolve()
+    people_by_folder = collections.defaultdict(list)
+    for person_id, person in catalog.get("people", {}).items():
+        folder = person.get("folder")
+        if not isinstance(folder, str) or person.get("mergedInto"):
+            continue
+        parts = pathlib.PurePosixPath(folder).parts
+        if len(parts) != 2 or parts[0] not in NORMAL_RETIREMENT_CATEGORIES:
+            continue
+        try:
+            source = normal_transaction.safe(root, folder)
+        except ValueError:
+            continue
+        if source.exists() or source.is_symlink():
+            continue
+        people_by_folder[folder].append((person_id, person))
+    missing = {
+        folder: records[0]
+        for folder, records in people_by_folder.items()
+        if len(records) == 1
+    }
+    if not missing:
+        return []
+
+    catalog_path = root / ".likeness-library.json"
+    if metadata.path_for_root(root) != catalog_path or not catalog_path.is_file():
+        return []
+    catalog_relative = ".likeness-library.json"
+    try:
+        catalog_bytes = catalog_path.read_bytes()
+        if json.loads(catalog_bytes) != catalog:
+            return []
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return []
+    catalog_hash = hashlib.sha256(catalog_bytes).hexdigest()
+    retired_relative = (
+        likeness.cw.storage_root(cfg, "retired", root=root).relative_to(root).as_posix()
+    )
+    reports = likeness.cw.storage_root(cfg, "reports", root=root)
+    runs = reports / "runs"
+    if not runs.is_dir():
+        return []
+
+    evidence = collections.defaultdict(list)
+    for candidate in sorted(runs.glob("*/publication-journal.json")):
+        try:
+            relative = candidate.relative_to(root).as_posix()
+            journal = normal_transaction.safe(root, relative)
+            if journal.is_symlink() or not journal.is_file() or journal.stat().st_size > 128 * 1024 ** 2:
+                continue
+            journal_bytes = journal.read_bytes()
+            data = json.loads(journal_bytes)
+        except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        retired_rows = data.get("retiredFolders")
+        after = data.get("after")
+        if (
+            data.get("kind") != "normal-publication"
+            or data.get("status") != "applied"
+            or data.get("root") != str(root)
+            or not isinstance(retired_rows, list)
+            or any(not isinstance(row, dict) for row in retired_rows)
+            or not isinstance(after, dict)
+            or after.get(catalog_relative) != catalog_hash
+        ):
+            continue
+
+        external_after = data.get("externalAfter", {})
+        removed = data.get("removed")
+        if (
+            not isinstance(external_after, dict)
+            or any(not isinstance(state, dict) for state in external_after.values())
+            or not isinstance(removed, list)
+            or any(not isinstance(path, str) for path in removed)
+        ):
+            continue
+
+        matching = {}
+        for folder in missing:
+            destination = f"{retired_relative}/{folder}"
+            rows = [
+                row for row in retired_rows
+                if isinstance(row, dict)
+                and row.get("source") == folder
+                and row.get("destination") == destination
+                and row.get("state") == "retired"
+            ]
+            if len(rows) == 1:
+                matching[folder] = destination
+        if not matching:
+            continue
+
+        try:
+            verified = normal_transaction.recover(root, journal, apply=False)
+        except (OSError, ValueError, KeyError, TypeError):
+            # Invalid or unavailable recovery evidence keeps the missing-folder warning.
+            continue
+        try:
+            evidence_unchanged = (
+                journal.read_bytes() == journal_bytes
+                and catalog_path.read_bytes() == catalog_bytes
+            )
+        except OSError:
+            evidence_unchanged = False
+        if not evidence_unchanged or verified.get("status") != "applied":
+            continue
+        for folder, destination in matching.items():
+            try:
+                source = normal_transaction.safe(root, folder)
+                retired = normal_transaction.safe(root, destination)
+            except (OSError, ValueError):
+                continue
+            if source.exists() or source.is_symlink() or not retired.is_dir():
+                continue
+            person_id, person = missing[folder]
+            display_name = person.get("displayName")
+            if not isinstance(display_name, str) or not display_name:
+                display_name = pathlib.PurePosixPath(folder).name
+            evidence[folder].append({
+                "personId": person_id,
+                "displayName": display_name,
+                "folder": folder,
+                "retiredFolder": destination,
+                "journal": relative,
+            })
+
+    return sorted(
+        (records[0] for records in evidence.values() if len(records) == 1),
+        key=lambda record: (record["folder"].casefold(), record["personId"]),
+    )
+
+
+def saved_hold_explanations(cfg, work, catalog, *, publication_evidence=None):
+    """Bind applied rebase hold evidence to the current catalogue and native bytes."""
+    root = pathlib.Path(work).resolve()
+    catalog_path = root / ".likeness-library.json"
+    if not catalog_path.is_file():
+        return {}, []
+    try:
+        catalog_bytes = catalog_path.read_bytes()
+        if json.loads(catalog_bytes) != catalog:
+            return {}, ["Saved placement evidence unavailable: current catalogue differs from the loaded catalogue"]
+        catalog_hash = hashlib.sha256(catalog_bytes).hexdigest()
+        runs = likeness.cw.storage_root(cfg, "reports", root=root) / "runs"
+    except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        return {}, [f"Saved placement evidence unavailable: {error}"]
+    matches = collections.defaultdict(list)
+    warnings = []
+    paths = [path for path in sorted(runs.glob("normal-rebase-*.json"))
+             if not path.name.endswith("-preview.json")]
+    sources = [(path, None) for path in paths]
+    if publication_evidence is not None:
+        sources.append((None, publication_evidence))
+    for path, pending in sources:
+        try:
+            receipt = pending if pending is not None else json.loads(path.read_text(encoding="utf-8"))
+            expected_status = "publishing" if pending is not None else "applied"
+            if receipt.get("kind") != "normal-rebase-receipt" or receipt.get("status") != expected_status:
+                if pending is not None:
+                    raise ValueError("invalid in-flight publication evidence")
+                continue
+            if receipt.get("root") != str(root):
+                raise ValueError("receipt root differs from current library")
+            journal_path = pathlib.Path(receipt["journal"])
+            journal = normal_transaction.safe(root, journal_path.relative_to(root).as_posix())
+            publication = json.loads(journal.read_text(encoding="utf-8"))
+            if (publication.get("kind") != "normal-publication" or publication.get("status") != expected_status
+                    or publication.get("root") != str(root) or publication.get("runId") != receipt.get("runId")
+                    or publication.get("bindings") != receipt.get("bindings")
+                    or publication.get("after", {}).get(".likeness-library.json") != catalog_hash):
+                if pending is not None:
+                    raise ValueError("in-flight publication evidence does not match the journal or catalogue")
+                continue
+            if pending is not None and not publication.get("pendingFinalizer"):
+                raise ValueError("in-flight publication is not finalizing viewers")
+            plan = receipt["plan"]
+            if receipt.get("moves") != plan["moves"] or receipt.get("sourceHashes") != plan["sourceHashes"]:
+                raise ValueError("receipt and plan disagree on moves or source hashes")
+            final = plan.get("trustedFinalSourceAssessment", [])
+            if plan.get("trustedSourceAssessmentPublicationBlocked") or not final:
+                final = plan.get("trustedSourceAssessment", [])
+            assessments = collections.defaultdict(list)
+            for entry in final:
+                assessments[entry["photoId"]].append(entry)
+            held = collections.defaultdict(list)
+            for entry in plan.get("held", []):
+                held[entry["photoId"]].append(entry)
+            natives = collections.defaultdict(list)
+            for entry in receipt.get("publishedNative", []):
+                natives[(entry.get("photoId"), entry.get("native"))].append(entry)
+            for move in plan["moves"]:
+                destination = move["destination"]
+                if pathlib.PurePosixPath(destination).parts[:2] != ("Various", "review"):
+                    continue
+                photo_id = move["photoId"]
+                native = natives[(photo_id, destination)]
+                photo = catalog.get("photos", {}).get(photo_id, {})
+                membership = photo.get("membership", {})
+                version = move.get("referenceVersion")
+                if (len(native) != 1 or not version or membership.get("referenceVersion") != version
+                        or photo.get("contentSha256") != native[0].get("sha256")
+                        or publication.get("after", {}).get(destination) != native[0].get("sha256")
+                        or plan["sourceHashes"].get(move["source"]) != move.get("sha256")):
+                    continue
+                if pending is not None and metadata.content_sha256(normal_transaction.safe(root, destination)) != native[0]["sha256"]:
+                    raise ValueError(f"{photo_id}: in-flight native bytes differ from the journal")
+                assessments_for_photo = assessments[photo_id]
+                held_for_photo = held[photo_id]
+                if len(assessments_for_photo) > 1 or len(held_for_photo) > 1:
+                    continue
+                assessment = assessments_for_photo[0] if assessments_for_photo else None
+                if assessment and (assessment.get("source") != move["source"] or assessment.get("status") != "hold"):
+                    continue
+                decision = assessment.get("decision", {}) if assessment else (
+                    held_for_photo[0] if held_for_photo else {}
+                )
+                if decision and decision.get("photoId") != photo_id:
+                    continue
+                if not assessment and decision.get("referenceVersion") != version:
+                    continue
+                matches[(photo_id, destination, native[0]["sha256"])].append(
+                    (receipt["runId"], assessment, decision)
+                )
+        except (OSError, ValueError, KeyError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            if pending is not None:
+                raise ValueError(f"In-flight placement evidence invalid: {error}") from error
+            warnings.append(f"Saved placement evidence ignored ({path.name}): {error}")
+    return {key: values[0] for key, values in matches.items() if len(values) == 1}, warnings
+
+
+TRUSTED_RELEASE_REASONS = (
+    "trusted source did not reach a voting band for its asserted identity",
+    "trusted source did not independently qualify for its asserted identity",
+)
+
+
+def describe_saved_hold(evidence):
+    if not evidence:
+        return {"tag": "", "text": "Saved placement reason unavailable or no longer bound to this photo."}
+    run, assessment, decision = evidence
+    reason = assessment.get("reason", "") if assessment else decision.get("reason", "")
+    decision_reason = decision.get("reason", "")
+    tag = ""
+    gate = decision.get("singlePhotoGate") or {}
+    score, minimum = gate.get("bestRivalScore"), gate.get("reviewMinimum", gate.get("yellowMinimum"))
+    if reason == "trusted source lacks eligible single-face quality":
+        tag, text = "Face", "The supplied photo did not meet the trusted single-face quality requirement."
+    elif reason == "candidate-independent reference is unavailable":
+        tag = "Reference"
+        text = "An independent identity reference was unavailable at placement."
+    elif (decision_reason in (
+            "match-only dominant-face photo has no existing match and cannot found a new identity",
+            "too few usable photos to form an identity; waiting individually in Various/review",
+        ) and isinstance(score, (int, float)) and isinstance(minimum, (int, float)) and score < minimum):
+        routed = (f"Its best match at placement was {score:.3f}, below the {minimum:.3f} needed to send it "
+                  "to an identity's Review, so it waits in Various.")
+        if assessment and reason in TRUSTED_RELEASE_REASONS:
+            source = assessment.get("sourceFolder") or "its supplied identity"
+            own = (assessment.get("scores") or {}).get(assessment.get("sourceFolder"))
+            tag = "Released"
+            text = f"Released from {source}" + (
+                f" (own score {own:.3f})." if isinstance(own, (int, float)) else ".") + " " + routed
+        else:
+            tag = "Low match"
+            text = routed
+            if decision_reason.startswith("too few"):
+                text += " Too few photos remained to form a new identity."
+            elif assessment:
+                text += f" Saved assessment: {reason or 'specific reason unavailable'}."
+            else:
+                text += " The detected dominant face was match-only and could not found an identity."
+    elif decision_reason == "existing identity match needs review":
+        routing = decision.get("routingEvidence") or {}
+        margin = routing.get("margin")
+        tag = "Rival" if isinstance(margin, (int, float)) else ""
+        text = "No named Review destination was recorded for the saved match."
+        if isinstance(margin, (int, float)):
+            text += f" The saved lead over the next eligible match was {margin:.4f}."
+    else:
+        text = "Saved assessment: " + (reason or decision_reason or "specific reason unavailable") + "."
+    best = decision.get("bestMatch")
+    best_score = decision.get("bestScore")
+    if best and isinstance(best_score, (int, float)):
+        text += f" Saved best: {best} {best_score:.3f}."
+    return {"tag": tag, "text": f"At placement ({run}): {text}"}
+
+
 def collect_items(
     cfg, st, work, cache, space, catalog, *,
-    include_artists=False, embed=None, keep=0.25, policy=None,
+    include_artists=False, embed=None, keep=0.25, policy=None, retired_catalogue=None,
+    publication_evidence=None,
 ):
     """Build scored image records; Review candidates never enter an identity core."""
+    from likeness_library import cast_workflow
+
+    cfg = cast_workflow.effective_for_root(cfg, work)
     if include_artists:
         raise ValueError("Artists have a separate browser; use bin\\artists-gallery.cmd")
     domains.require_general_space(space)
     policy = policy or default_policy()
-    catalog = metadata.with_configured_anchors(catalog, cfg, space.photos)
+    if retired_catalogue is None:
+        retired_catalogue = recoverable_retired_catalogue(cfg, work, catalog)
     category_order = (*(category for category in policy["categoryOrder"] if category != "Artists"), "Various")
     groups = set(category_order)
     group_order = {group: index for index, group in enumerate(category_order)}
@@ -974,9 +1381,9 @@ def collect_items(
         (key, folder) for key, folder in likeness.library_people(cfg, st, work)
         if likeness.status_of(key) in groups
     ]
-    if (pathlib.Path(work) / "Various" / "review").is_dir() and originals.images(
-        pathlib.Path(work) / "Various" / "review"
-    ):
+    if any((pathlib.Path(work) / "Various" / bucket).is_dir()
+           and originals.images(pathlib.Path(work) / "Various" / bucket)
+           for bucket in ("gallery", "review")):
         folders.append(("Various", pathlib.Path(work) / "Various"))
     selected_names = list(cfg.get("photos", {}).values())
     base_selected_by_hero = {
@@ -1009,6 +1416,13 @@ def collect_items(
             photo, added = _load_photo(path, key, cache, embed, st, space)
             added_embeddings |= added
             reviews.append((photo, photo.sha in held))
+        if key == "Various":
+            for path in originals.images(folder / "gallery"):
+                photo = active_by_path.get(_local_photo_path(path))
+                if photo is None:
+                    photo, added = _load_photo(path, key, cache, embed, st, space)
+                    added_embeddings |= added
+                reviews.append((photo, photo.sha in held))
         gallery_by_key[key] = gallery
         review_by_key[key] = reviews
     if added_embeddings:
@@ -1022,6 +1436,7 @@ def collect_items(
     person_order = {key: index for index, (key, _folder) in enumerate(folders)}
     all_photos = list(space.photos)
     all_photos.extend(photo for records in review_by_key.values() for photo, _ in records)
+    all_photos = list({_local_photo_path(photo.path): photo for photo in all_photos}.values())
     content_hashes = {}
 
     def manifest_hash(photo):
@@ -1045,11 +1460,15 @@ def collect_items(
         for photo in all_photos
     ]
     protected_ids, stale_ids, ambiguous_ids = catalog_photo_flags(photo_records, catalog)
+    saved_holds, hold_warnings = saved_hold_explanations(
+        cfg, work, catalog, publication_evidence=publication_evidence,
+    )
 
     people_by_folder = collections.defaultdict(list)
     for person_id, person in catalog["people"].items():
         people_by_folder[person["folder"]].append((person_id, person))
 
+    membership_exclusions = membership_excluded(catalog)
     policy_centroids = {}
     for key, _folder in folders:
         records = people_by_folder.get(key, [])
@@ -1058,19 +1477,26 @@ def collect_items(
             photo for photo in gallery_by_key[key]
             if photo.usable(st["minFace"])
         ]
+        photo_ids = [metadata.photo_id_from_name(photo.name) for photo in usable]
         category_policy = policy["categoryPolicies"].get(likeness.status_of(key), {})
         audit = audit_person(
             [photo.vec for photo in usable],
-            [metadata.photo_id_from_name(photo.name) for photo in usable],
-            anchor_ids=person["identityAnchors"] if person else (),
-            protected_ids=core_excluded_protection(catalog, protected_ids),
+            photo_ids,
+            retained_ids=trusted_voter_ids(
+                catalog, records[0][0] if person else None,
+                [metadata.photo_id_from_name(photo.name) for photo in usable
+                 if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
+                stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
+            ),
+            excluded_ids=membership_exclusions,
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
             minimum_core=category_policy.get("minimumUsablePhotosForOutlierActions", 3),
             core_minimum=category_policy.get("identityCoreMinimumSimilarity", 0.3),
             seed_floor=category_policy.get("identityCoreMinimumSimilarity", 0.3),
         )
-        if audit["core_vector"] is not None:
+        # Dec 11 step 2: an unformed named identity never supplies a centroid or rival match.
+        if audit["core_vector"] is not None and not metadata.unformed_named_title(person):
             policy_centroids[key] = audit["core_vector"]
     identity_rankings = rank_identity_centroids(
         space,
@@ -1080,10 +1506,11 @@ def collect_items(
         category_order=category_order,
     )
 
-    items, warnings = [], []
+    items, warnings = [], list(hold_warnings)
     active_keys = {key for key, _ in folders}
-    for person in catalog["people"].values():
-        if person["folder"] not in active_keys:
+    retired_people = {record["personId"] for record in retired_catalogue}
+    for person_id, person in catalog["people"].items():
+        if person["folder"] not in active_keys and person_id not in retired_people:
             warnings.append(f"Catalogue folder not found: {person['displayName']} → {person['folder']}")
     for key, folder in folders:
         gallery = gallery_by_key[key]
@@ -1097,15 +1524,19 @@ def collect_items(
         )
         person_id = records[0][0] if len(records) == 1 else None
         rename_action, rename_reason = person_rename.decision(work, key, person_id, person, cfg)
-        anchors = set(person["identityAnchors"]) if person else set()
         category_policy = policy["categoryPolicies"].get(likeness.status_of(key), {})
         usable = [photo for photo in gallery if photo.usable(st["minFace"])]
         photo_ids = [metadata.photo_id_from_name(photo.name) for photo in usable]
         result = audit_person(
             [photo.vec for photo in usable],
             photo_ids,
-            anchor_ids=anchors if not conflict else (),
-            protected_ids=core_excluded_protection(catalog, protected_ids),
+            retained_ids=trusted_voter_ids(
+                catalog, person_id,
+                [metadata.photo_id_from_name(photo.name) for photo in usable
+                 if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
+                stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
+            ),
+            excluded_ids=membership_exclusions,
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
             minimum_core=category_policy.get("minimumUsablePhotosForOutlierActions", 3),
@@ -1113,16 +1544,17 @@ def collect_items(
             seed_floor=category_policy.get("identityCoreMinimumSimilarity", 0.3),
         )
         if conflict:
-            warnings.append(f"Conflicting catalogue records for {key}; identity anchors were ignored")
+            warnings.append(f"Conflicting catalogue records for {key}; catalogue decisions were ignored")
         scores = {id(photo): result["scores"][i] for i, photo in enumerate(usable)}
         indices = {id(photo): i for i, photo in enumerate(usable)}
         core = set(result["core_indices"])
-        comparison = "trusted-anchor-seeded core" if result["mode"] == "trusted" else "provisional core"
+        comparison = "trusted-source-seeded core" if result["mode"] == "trusted" else "provisional core"
         if result["mode"] == "none":
             comparison = "no usable identity core"
 
         for photo in gallery:
             photo_id = metadata.photo_id_from_name(photo.name)
+            membership = catalog["photos"].get(photo_id, {}).get("membership")
             hero = key.split("/", 1)[1]
             workflow_photo_available = (
                 likeness.status_of(key) in ("Angels", "Sisters")
@@ -1143,15 +1575,17 @@ def collect_items(
             if conflict:
                 state, reason = "Catalogue conflict", "Folder is claimed by more than one person record"
             elif photo_id in stale_ids:
-                state, reason = "Stale metadata", "Content hash changed; stored anchor/protection decisions are ignored"
+                state, reason = "Stale metadata", "Content hash changed; stored protection decisions are ignored"
             elif photo_id in ambiguous_ids:
                 state, reason = "Ambiguous ID", "Duplicate source ID; excluded from the identity core"
-            elif index is not None and index in result["anchor_indices"]:
-                state, reason = "Identity anchor", "User-selected trusted likeness anchor"
-            elif photo_id in protected_ids:
-                state, reason = "Protected only", "Kept in the gallery but excluded from the identity core"
+            elif photo_id in membership_exclusions:
+                state, reason = "Excluded from core", "Recorded membership does not authorize core use"
+            elif getattr(photo, "measurementDeferred", False):
+                state, reason = "Unscored", "Face measurement deferred; no inference was run"
             elif not photo.usable(st["minFace"]):
                 state, reason = "Unscored", "No usable face vector"
+            elif len(usable) == 1 and score is None:
+                state, reason = "Single photo", SINGLE_PHOTO_LABEL + "; it can gain photos or merge later"
             elif consistency["decision"] == "split-review":
                 state, reason = "Split candidate", consistency["reason"]
             elif consistency["decision"] == "review":
@@ -1189,6 +1623,11 @@ def collect_items(
                 odd=st["odd"],
                 category_policy=category_policy,
             )
+            if len(usable) == 1 and score is None and photo.usable(st["minFace"]):
+                context["singlePhoto"] = True
+                context["details"].insert(
+                    0, f"{SINGLE_PHOTO_LABEL}: no other usable photo exists to compute a leave-one-out score.",
+                )
             items.append({
                 "folder": key,
                 "group": likeness.status_of(key),
@@ -1198,26 +1637,23 @@ def collect_items(
                 "bucket": "Gallery",
                 "name": photo.name,
                 "photoId": photo_id,
+                "membership": membership,
+                "membershipLabel": photo_membership.label(membership) if membership else None,
+                "membershipExcluded": photo_id in membership_exclusions,
                 "contentSha256": manifest_hash(photo),
                 **rejection_context(photo, photo_id),
                 "personId": person_id,
                 "identityProtected": identity_protected,
+                "unformedNamedTitle": None if conflict else metadata.unformed_named_title(person),
                 "personProtectionAction": person_protection_action(key, person_id, person),
                 "personRenameAction": rename_action,
                 "identityNames": identity_names.presentation(person, folder, catalog=catalog),
                 "identityProtectionInfo": protection.describe(person),
                 "photoProtectionInfo": protection.describe(catalog["photos"].get(photo_id)),
+                "photoEntryInfo": photo_membership.entry_text(membership),
                 "personRenameReason": rename_reason,
                 "workflowSelected": photo_id in selected_ids,
-                "identityAnchor": bool(
-                    photo_id in anchors and photo_id not in stale_ids and photo_id not in ambiguous_ids
-                ),
-                "identityOrder": identity_order_key(
-                    photo_id in anchors and photo_id not in stale_ids and photo_id not in ambiguous_ids,
-                    index in core,
-                    score,
-                    photo.name,
-                )[0],
+                "identityOrder": identity_order_key(index in core, score, photo.name)[0],
                 "primaryReference": False,
                 "referenceLabel": "",
                 "stageable": bool(
@@ -1225,7 +1661,7 @@ def collect_items(
                     and action_folder_supported(key)
                 ),
                 "stageOptions": action_options(
-                    "Gallery", photo_id, folder=key, anchor=photo_id in anchors and photo_id not in stale_ids,
+                    "Gallery", photo_id, folder=key,
                     protected=photo_id in protected_ids,
                     registered=bool(person_id),
                     workflow_photo=workflow_photo_available,
@@ -1253,7 +1689,9 @@ def collect_items(
             })
 
         for photo, cleanup_held in reviews:
+            actual_bucket = "Gallery" if photo.path.parent.name == "gallery" else "Review"
             photo_id = metadata.photo_id_from_name(photo.name)
+            membership = catalog["photos"].get(photo_id, {}).get("membership")
             score = None
             if photo.usable(st["minFace"]) and result["core_vector"] is not None:
                 score = float(photo.vec @ result["core_vector"])
@@ -1269,15 +1707,13 @@ def collect_items(
                 reason += "; stored metadata is stale"
             elif photo_id in ambiguous_ids:
                 reason += "; duplicate source ID is ambiguous"
-            elif photo_id in anchors:
-                reason += "; still registered as an anchor, but not used while in Review"
             elif photo_id in protected_ids:
                 reason += "; protection remains recorded, but this photo is not in the active core"
             if score is None and not cleanup_held:
-                reason += "; no usable score"
+                reason += "; no identity core to score against" if key == "Various" else "; no usable score"
             context = score_context(
                 photo,
-                bucket="Review",
+                bucket=actual_bucket,
                 core_size=len(core),
                 core_mode=result["mode"],
                 core_member=False,
@@ -1294,24 +1730,26 @@ def collect_items(
                 "identityMatches": identity_rankings.get(key, []),
                 "groupOrder": group_order[likeness.status_of(key)],
                 "personOrder": person_order[key],
-                "bucket": "Review",
+                "bucket": actual_bucket,
                 "name": photo.name,
                 "photoId": photo_id,
+                "membership": membership,
+                "membershipLabel": photo_membership.label(membership) if membership else None,
+                "membershipExcluded": photo_id in membership_exclusions,
                 "contentSha256": manifest_hash(photo),
                 **rejection_context(photo, photo_id),
                 "personId": person_id,
                 "identityProtected": identity_protected,
+                "unformedNamedTitle": None if conflict else metadata.unformed_named_title(person),
                 "personProtectionAction": person_protection_action(key, person_id, person),
                 "personRenameAction": rename_action,
                 "identityNames": identity_names.presentation(person, folder, catalog=catalog),
                 "identityProtectionInfo": protection.describe(person),
                 "photoProtectionInfo": protection.describe(catalog["photos"].get(photo_id)),
+                "photoEntryInfo": photo_membership.entry_text(membership),
                 "personRenameReason": rename_reason,
                 "workflowSelected": photo_id in selected_ids,
-                "identityAnchor": bool(
-                    photo_id in anchors and photo_id not in stale_ids and photo_id not in ambiguous_ids
-                ),
-                "identityOrder": identity_order_key(False, False, score, photo.name)[0],
+                "identityOrder": identity_order_key(False, score, photo.name)[0],
                 "primaryReference": False,
                 "referenceLabel": "",
                 "stageable": bool(
@@ -1319,7 +1757,7 @@ def collect_items(
                     and action_folder_supported(key)
                 ),
                 "stageOptions": action_options(
-                    "Review", photo_id, folder=key, protected=photo_id in protected_ids,
+                    actual_bucket, photo_id, folder=key, protected=photo_id in protected_ids,
                     registered=bool(person_id),
                     workflow_selected=photo_id in selected_ids,
                     stageable=(
@@ -1339,6 +1777,11 @@ def collect_items(
                 "state": state,
                 "comparison": comparison,
                 "reason": reason,
+                "holdEvidence": (
+                    describe_saved_hold(saved_holds.get((
+                        photo_id, photo.path.relative_to(pathlib.Path(work)).as_posix(), manifest_hash(photo),
+                    ))) if key == "Various" and actual_bucket == "Review" else None
+                ),
                 "best_other": closest_other(photo, key, policy_centroids, st["minFace"]),
                 "closestMatches": closest_matches(photo, key, policy_centroids, st["minFace"]),
                 "_photo": photo,
@@ -1351,7 +1794,6 @@ def collect_items(
         item["personOrder"],
         *identity_order_key(
             item["identityOrder"] == 0,
-            item["identityOrder"] == 1,
             item["score"],
             item["name"],
         ),
@@ -1428,17 +1870,18 @@ def alignment_evidence(photo, work, out):
     evidence_root = likeness_root / domain / "face-evidence"
     target = evidence_root / artifact
     try:
+        artifact_path = alignment_evidence_path(target)
         evidence_root.resolve().relative_to(library_root)
         if (
             any(likeness.cw.is_reparse_point(path) for path in (
                 likeness_root,
                 likeness_root / domain,
                 evidence_root,
-                target,
+                artifact_path,
             ))
             or target.resolve().parent != evidence_root.resolve()
-            or not target.is_file()
-            or hashlib.sha256(target.read_bytes()).hexdigest() != data["artifactSha256"]
+            or not artifact_path.is_file()
+            or hashlib.sha256(artifact_path.read_bytes()).hexdigest() != data["artifactSha256"]
         ):
             result["state"] = "invalid"
             return result
@@ -1467,16 +1910,41 @@ def write_thumbnails(items, out, work=None):
 
     for item in items:
         photo = item["_photo"]
+        from . import fast_preparation
+
+        diagnostics = []
+        try:
+            is_fast = fast_preparation.deferred(photo.path)
+        except ValueError as exc:
+            diagnostics.append(f"{photo.path}: {exc}")
+            is_fast = False
+        if is_fast:
+            href = photo.path.resolve().as_uri()
+            public = {key: value for key, value in item.items() if key != "_photo"}
+            public.update(
+                href=href, thumbnail=href, thumbnailHead=href, thumbnailFace="",
+                derivativeDiagnostics=[],
+                framingUnavailable=["FAST original: editing and standard-size outputs deferred; no head/chest/face framing."],
+                thumbnailProvenance={},
+                alignmentEvidence=alignment_evidence(photo, work, out),
+            )
+            public_items.append(public)
+            continue
         stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", photo.path.stem).strip("._") or "photo"
         targets = {}
-        diagnostics = []
+        unavailable = []
         provenance = {}
         for framing in ("chest", "head", "face"):
             data, key, diagnostic = thumbnail(
                 photo.path, "head" if framing == "face" else framing, photo.box,
-                (320, 320) if framing == "face" else (320, 400))
+                (320, 320) if framing == "face" else (320, 400),
+                px=getattr(photo, "px", None), faces=getattr(photo, "faces", None),
+            )
             if diagnostic:
-                diagnostics.append(diagnostic)
+                if diagnostic.startswith("INFO: "):
+                    unavailable.append(framing + ": " + diagnostic[6:])
+                else:
+                    diagnostics.append(diagnostic)
             else:
                 source, record = verified(photo.path, "head" if framing == "face" else framing, photo.box)
                 provenance[framing] = {"href": source.resolve().as_uri(),
@@ -1512,6 +1980,7 @@ def write_thumbnails(items, out, work=None):
             diagnostics.append(str(exc))
         public = {key: value for key, value in item.items() if key != "_photo"}
         public["derivativeDiagnostics"] = diagnostics
+        public["framingUnavailable"] = unavailable
         public["thumbnailProvenance"] = provenance
         public["alignmentEvidence"] = alignment_evidence(photo, work, out)
         public["reason"] = "; ".join([public.get("reason", ""), *diagnostics]).strip("; ")
@@ -1540,6 +2009,7 @@ def person_protection_action(folder, person_id, person):
 
 def render_html(
     items, stamp, warnings=(), policy=None, reports_prefix="../", section_links=None,
+    retired_catalogue=(),
 ):
     """Render a local page with client-side filters and bounded card rendering."""
     if section_links is None:
@@ -1557,6 +2027,7 @@ def render_html(
             "group": item.get("group"),
             "identityMatches": item.get("identityMatches", []),
             "identityProtected": item.get("identityProtected", False),
+            "unformedNamedTitle": item.get("unformedNamedTitle"),
             "personProtectionAction": item.get("personProtectionAction"),
             "personRenameAction": item.get("personRenameAction"),
             "identityNames": item.get("identityNames"),
@@ -1579,11 +2050,37 @@ def render_html(
         else ""
     )
     generation_payload = json.dumps(generation_href, ensure_ascii=True).replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
-    policy_payload = json.dumps(policy, ensure_ascii=True).replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+    policy_payload = json.dumps(
+        {**policy, "purpleMaximumExclusive": purple_maximum(policy)}, ensure_ascii=True,
+    ).replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
     warning_html = ""
     if warnings:
         entries = "".join(f"<li>{html.escape(message)}</li>" for message in warnings)
-        warning_html = f'<ul class="warnings">{entries}</ul>'
+        warning_html = (
+            f'<details class="warnings"><summary>Diagnostics: {len(warnings)} '
+            f'{"warning" if len(warnings) == 1 else "warnings"} — expand to review</summary>'
+            f'<ul>{entries}</ul></details>'
+        )
+    retired_catalogue_html = ""
+    if retired_catalogue:
+        entries = "".join(
+            "<li>"
+            f"<strong>{html.escape(record['displayName'])}</strong> "
+            f"(person ID <code>{html.escape(record['personId'])}</code>) · "
+            f"former folder <code>{html.escape(record['folder'])}</code> · "
+            f"retired at <code>{html.escape(record['retiredFolder'])}</code> · "
+            f"verified journal <code>{html.escape(record['journal'])}</code>"
+            "</li>"
+            for record in retired_catalogue
+        )
+        retired_catalogue_html = (
+            '<details class="retired-catalogue"><summary>'
+            f"Recoverably retired catalogue records: {len(retired_catalogue)} — expand to review"
+            "</summary><p class=\"note\">Each person record remains separate; no identity merge is inferred. "
+            "The listed journal verifies an applied publication with an intact recovery snapshot; "
+            "recovering it restores the full transaction.</p>"
+            f"<ul>{entries}</ul></details>"
+        )
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>People gallery review</title><style>{gallery_chrome.CSS}{CSS}</style></head><body id="top">
@@ -1596,13 +2093,14 @@ def render_html(
 <p class="note">Stage actions here, then download the manifest to review and apply separately.</p></div>
 <div class="header-side"><div class="header-label">Likeness</div>
 <div class="score-legend">{render_score_legend(policy)}</div></div></header>
-{gallery_chrome.navigation([("Overview", "people_gallery.html"), ("Photo review", "people_gallery_review.html"), ("Intake runs", "intake_runs.html")], "Photo review")}
+{gallery_chrome.navigation(gallery_chrome.PEOPLE_LINKS, "Photo review")}
 {render_policy_panel(policy)}
 <script type="application/json" id="likeness-policy-data">{policy_payload}</script>
+{retired_catalogue_html}
 {warning_html}
 <div class="controls">
 <div class="filter-controls">
-<label class="search-control">Search <input id="query" type="search" placeholder="folder, filename, reason"></label>
+<label class="search-control">Search <input id="query" type="search" placeholder="folder, filename, reason, closest identity"></label>
 <div class="filter-options">
 <label>View <select id="mode"><option value="people">People</option><option value="review">Review queue</option><option value="low">Low scores</option><option value="all">All photos (flat)</option></select></label>
 <label>Category <select id="group"></select></label>
@@ -1633,13 +2131,19 @@ def render_html(
 """
 
 
-def main(argv=None):
+def main(argv=None, *, context=None, provenance=None, embed=None, publication_evidence=None):
     with domains.activate("general", read_only=True):
-        return _main(argv)
+        return _main(argv, context=context, provenance=provenance, embed=embed,
+                     publication_evidence=publication_evidence)
 
 
-def _main(argv=None):
+def _main(argv=None, *, context=None, provenance=None, embed=None, publication_evidence=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--history-only", action="store_true", help="refresh only checked intake history; preview unless --apply")
+    history_mode = parser.add_mutually_exclusive_group()
+    history_mode.add_argument("--dry-run", action="store_true")
+    history_mode.add_argument("--check", action="store_true")
+    history_mode.add_argument("--apply", action="store_true")
     parser.add_argument("--artists", action="store_true", help="retired: use artists-gallery.cmd")
     parser.add_argument("--keep", type=float, default=0.25, help="Prospect borderline score (default: 0.25)")
     parser.add_argument("--out", help="report folder under the configured reports root (relative paths start there)")
@@ -1654,30 +2158,53 @@ def _main(argv=None):
     args = parser.parse_args(argv)
     if args.artists:
         parser.error("--artists no longer mixes Artists into people pages; use bin\\artists-gallery.cmd")
+    if not args.history_only and (args.dry_run or args.check or args.apply):
+        parser.error("--dry-run/--check/--apply require --history-only")
     policy = load_policy(args.policy)
-    cfg, st, work, cache, space = likeness.build(
-        types.SimpleNamespace(root=args.root, cache=args.cache, embedder=None, policy=args.policy)
-    )
+    if context is None:
+        cfg, st, work, cache, space = likeness.build(
+            types.SimpleNamespace(root=args.root, cache=args.cache, embedder=None, policy=args.policy)
+        )
+    else:
+        cfg, st, work, cache, space = context
+        domains.require_general_space(space)
     reports = likeness.cw.storage_root(cfg, "reports", root=work)
     out = likeness.cw.storage_output_path(cfg, "reports", args.out or "library", root=work)
+    if args.history_only:
+        if args.apply:
+            report = preparation_history.publish_staged(work, out, cfg=cfg)
+            report_assets.record(out, {report.name: report.read_bytes()})
+            print(f"Refreshed checked intake history only: {report}")
+            return 0
+        payload = preparation_provenance.build_index(work, out, [], cfg=cfg).history_html()
+        report = out / "intake_runs.html"
+        current = report.is_file() and report.read_text(encoding="utf-8") == payload
+        print(f"Intake history {'current' if current else 'needs refresh'}: {report}")
+        return int(args.check and not current)
     catalog = metadata.load_catalog(metadata.path_for_root(work))
+    retired_catalogue = recoverable_retired_catalogue(cfg, work, catalog)
     items, warnings = collect_items(
         cfg, st, work, cache, space, catalog,
-        include_artists=args.artists, keep=args.keep, policy=policy
+        include_artists=args.artists, keep=args.keep, policy=policy, embed=embed,
+        retired_catalogue=retired_catalogue,
+        publication_evidence=publication_evidence,
     )
     out.mkdir(parents=True, exist_ok=True)
-    provenance = preparation_provenance.build_index(
-        work,
-        out,
-        [(item["_photo"].path, item.get("photoId")) for item in items],
-        "general",
-    )
-    for item in items:
-        item["preparationEvidence"] = provenance.evidence(
-            item["_photo"].path, item.get("photoId"),
+    if provenance is None:
+        provenance = preparation_provenance.build_index(
+            work,
+            out,
+            [(item["_photo"].path, item.get("photoId")) for item in items],
+            "general",
         )
-        item["generationSource"] = item["_photo"].path.relative_to(work).as_posix()
-    public_items, thumb_dir = write_thumbnails(items, out, work)
+    history = provenance.history_html().encode("utf-8")
+    with verification_reads.session(work, label="Review inputs", reuse=context is not None):
+        for item in items:
+            item["preparationEvidence"] = provenance.evidence(
+                item["_photo"].path, item.get("photoId"),
+            )
+            item["generationSource"] = item["_photo"].path.relative_to(work).as_posix()
+        public_items, thumb_dir = write_thumbnails(items, out, work)
     gallery_chrome.publish_banner(reports)
     report = out / "people_gallery_review.html"
     report.write_text(
@@ -1688,12 +2215,13 @@ def _main(argv=None):
             policy=policy,
             reports_prefix=gallery_chrome.reports_prefix(out, reports),
             section_links=gallery_chrome.configured_sections(work, cfg),
+            retired_catalogue=retired_catalogue,
         ),
         encoding="utf-8",
     )
-    history = provenance.history_html().encode("utf-8")
     (out / "intake_runs.html").write_bytes(history)
-    report_assets.record(out, {report.name: report.read_bytes(), "intake_runs.html": history})
+    generated = {report.name: report.read_bytes(), "intake_runs.html": history}
+    report_assets.record(out, generated)
     print(f"people gallery review: {len(public_items)} photo(s)")
     print(f"  {report}")
     print(f"  {thumb_dir} ({len(list(thumb_dir.glob('*.jpg')))} cached thumbnails)")

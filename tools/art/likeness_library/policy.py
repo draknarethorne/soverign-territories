@@ -19,6 +19,73 @@ def _number(value, label, minimum=-1.0, maximum=1.0):
     return float(value)
 
 
+IDENTITY_ACTION_KEYS = frozenset(("finalAuditEnabled", "intakeReleasePotentialMaxPhotos"))
+IDENTITY_ACTION_DEFAULTS = {"finalAuditEnabled": True, "intakeReleasePotentialMaxPhotos": 1}
+# Dec 11 step 2: an unformed named identity is never a cast slot or an Artists entry.
+UNFORMED_FORBIDDEN_CATEGORIES = frozenset(("Angels", "Sisters", "Artists"))
+
+
+def unformed_named_category(policy):
+    """Return the policy category where an unformed trusted named folder forms (Dec 11 step 2).
+
+    The rule is repointable (L5 may move it to a bottom category); a policy without it
+    cannot place an unformed name, so the caller fails closed.
+    """
+    rule = policy.get("unformedNamedIdentity") if isinstance(policy, dict) else None
+    if not isinstance(rule, dict) or not isinstance(rule.get("category"), str):
+        raise ValueError("an unformed named folder requires the unformedNamedIdentity policy rule")
+    return rule["category"]
+
+
+def identity_action_settings(policy):
+    """Return the validated final-audit switch and intake small-Potential release limit.
+
+    ``finalAuditEnabled`` switches the nonmoving rebase final audit, which
+    flags red/orange Gallery members but never moves them.
+    ``intakeReleasePotentialMaxPhotos`` is the largest existing Potential
+    (Gallery photo count) released for rescoring at the start of normal
+    intake (0 disables).
+    """
+    identity = policy.get("identityActions") if isinstance(policy, dict) else None
+    if not isinstance(identity, dict):
+        raise ValueError("identity action settings require identityActions")
+    audit = identity.get("finalAuditEnabled", IDENTITY_ACTION_DEFAULTS["finalAuditEnabled"])
+    if not isinstance(audit, bool):
+        raise ValueError("identityActions/finalAuditEnabled must be a boolean")
+    limit = identity.get("intakeReleasePotentialMaxPhotos", IDENTITY_ACTION_DEFAULTS["intakeReleasePotentialMaxPhotos"])
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+        raise ValueError("identityActions/intakeReleasePotentialMaxPhotos must be a non-negative integer")
+    return {"finalAudit": audit, "potentialMaxPhotos": limit}
+
+
+PURPLE_MAXIMUM_DEFAULT = 0.05
+
+
+def validate_score_bands(bands):
+    """Validate the display bands without requiring a current full policy.
+
+    ``purple`` is an optional very-low subset of red; older bound snapshots
+    without it use ``PURPLE_MAXIMUM_DEFAULT``.
+    """
+    required = {"green", "yellow", "orange", "red"}
+    if not isinstance(bands, dict) or not required <= set(bands) <= required | {"purple"}:
+        raise ValueError("scoreBands must define green, yellow, orange, and red (purple optional)")
+    if not all(isinstance(value, dict) for value in bands.values()):
+        raise ValueError("scoreBands entries must be objects")
+    green = _number(bands["green"].get("minimum"), "green minimum")
+    yellow = _number(bands["yellow"].get("minimum"), "yellow minimum")
+    orange = _number(bands["orange"].get("minimum"), "orange minimum")
+    if not green > yellow > orange:
+        raise ValueError("score band minima must descend from green to orange")
+    if _number(bands["red"].get("maximumExclusive"), "red maximum") != orange:
+        raise ValueError("red maximum must equal the orange minimum")
+    if "purple" in bands:
+        if not isinstance(bands["purple"], dict) or set(bands["purple"]) != {"maximumExclusive"}:
+            raise ValueError("scoreBands/purple must define only maximumExclusive")
+        if not _number(bands["purple"]["maximumExclusive"], "purple maximum") < orange:
+            raise ValueError("purple maximum must be below the orange minimum")
+
+
 def validate_policy(policy):
     """Reject incomplete or internally inconsistent policy before any run uses it."""
     if not isinstance(policy, dict):
@@ -31,26 +98,16 @@ def validate_policy(policy):
         "categoryOrder",
         "scoreBands",
         "categoryAssignmentRules",
-        "highCastSimilarityMinimum",
-        "castReviewMinimum",
-        "smallGroupCastReviewMinimum",
         "photoRouting",
         "identityActions",
-        "lookalikeGroups",
         "categoryPolicies",
         "protection",
     }
-    optional = {"smallGroupMaximumUsablePhotos"}
+    optional = {"unformedNamedIdentity"}
     if not required <= set(policy) or set(policy) - required - optional:
         missing = sorted(required - set(policy))
         extra = sorted(set(policy) - required - optional)
         raise ValueError(f"likeness policy keys mismatch; missing={missing}, extra={extra}")
-    small_group_maximum = policy.get("smallGroupMaximumUsablePhotos", 4)
-    if (
-        isinstance(small_group_maximum, bool) or not isinstance(small_group_maximum, int)
-        or small_group_maximum < 1
-    ):
-        raise ValueError("smallGroupMaximumUsablePhotos must be a positive integer")
     if policy["schemaVersion"] != 1:
         raise ValueError("unsupported likeness policy schemaVersion")
     if not isinstance(policy["version"], str) or not policy["version"].strip():
@@ -58,28 +115,27 @@ def validate_policy(policy):
     if policy["status"] not in POLICY_STATUSES:
         raise ValueError("likeness policy status must be draft or approved")
     runtime = policy["runtimeSettings"]
-    if set(runtime) != {
+    required_runtime = {
         "mixed", "pool", "minCluster", "odd", "alike", "minFace", "multiFace",
-        "singles", "rematch", "rematchCast", "different", "castMerge",
-    }:
+    }
+    if not required_runtime <= set(runtime) <= required_runtime | {"dominantFaceSecondaryMaximum"}:
         raise ValueError("runtimeSettings keys are incomplete or unsupported")
     for key in ("mixed", "pool"):
         if not isinstance(runtime[key], list) or not runtime[key] or any(
             not isinstance(value, str) or not value for value in runtime[key]
         ):
             raise ValueError(f"runtimeSettings/{key} must be a non-empty path list")
-    for key in ("odd", "alike", "multiFace", "singles", "rematch", "rematchCast", "castMerge"):
+    for key in ("odd", "alike", "multiFace"):
         _number(runtime[key], f"runtimeSettings/{key}")
+    if "dominantFaceSecondaryMaximum" in runtime:
+        # Matching-only dominant-face gate; multiFace keeps its reference meaning.
+        dominant = _number(runtime["dominantFaceSecondaryMaximum"], "runtimeSettings/dominantFaceSecondaryMaximum", 0., 1.)
+        if dominant <= 0 or dominant < runtime["multiFace"]:
+            raise ValueError("runtimeSettings/dominantFaceSecondaryMaximum must be positive and at least multiFace")
     if runtime["minCluster"] != 1 or isinstance(runtime["minCluster"], bool):
         raise ValueError("runtimeSettings/minCluster must be 1 to preserve small groups")
     if isinstance(runtime["minFace"], bool) or not isinstance(runtime["minFace"], int) or runtime["minFace"] < 1:
         raise ValueError("runtimeSettings/minFace must be a positive integer")
-    if not isinstance(runtime["different"], list) or any(
-        not isinstance(pair, list) or len(pair) != 2
-        or any(not isinstance(value, str) or not value for value in pair)
-        for pair in runtime["different"]
-    ):
-        raise ValueError("runtimeSettings/different must contain folder pairs")
 
     categories = policy["categoryOrder"]
     if (
@@ -104,7 +160,9 @@ def validate_policy(policy):
             "minimumUsablePhotosForOutlierActions",
             "photoRouteMinimum", "photoRouteMargin", "reviewAdmissionEnabled", "mergeMinimum",
         }
-        if set(rules) - {"unmatchedOutlierSplitEnabled"} != required_category_keys:
+        if set(rules) - {
+            "unmatchedOutlierSplitEnabled", "reviewRouteMinimum", "reviewRouteMargin",
+        } != required_category_keys:
             raise ValueError(f"categoryPolicies/{category} keys are incomplete or unsupported")
         if "unmatchedOutlierSplitEnabled" in rules and not isinstance(rules["unmatchedOutlierSplitEnabled"], bool):
             raise ValueError(f"categoryPolicies/{category}/unmatchedOutlierSplitEnabled must be boolean")
@@ -119,6 +177,10 @@ def validate_policy(policy):
                 raise ValueError(f"categoryPolicies/{category}/{key} must be boolean")
         _number(rules["photoRouteMinimum"], f"{category} photo route minimum")
         _number(rules["photoRouteMargin"], f"{category} photo route margin", 0, 2)
+        if "reviewRouteMinimum" in rules:
+            _number(rules["reviewRouteMinimum"], f"{category} Review minimum")
+        if "reviewRouteMargin" in rules:
+            _number(rules["reviewRouteMargin"], f"{category} Review margin", 0, 2)
         _number(rules["mergeMinimum"], f"{category} merge minimum")
         core_min = _number(
             rules["identityCoreMinimumSimilarity"],
@@ -138,30 +200,8 @@ def validate_policy(policy):
         if isinstance(minimum_photos, bool) or not isinstance(minimum_photos, int) or minimum_photos < 1:
             raise ValueError(f"categoryPolicies/{category} minimum usable photo count must be positive")
 
-    bands = policy["scoreBands"]
-    if set(bands) != {"green", "yellow", "orange", "red"}:
-        raise ValueError("scoreBands must define green, yellow, orange, and red")
-    green = _number(bands["green"].get("minimum"), "green minimum")
-    yellow = _number(bands["yellow"].get("minimum"), "yellow minimum")
-    orange = _number(bands["orange"].get("minimum"), "orange minimum")
-    if not green > yellow > orange:
-        raise ValueError("score band minima must descend from green to orange")
-    if _number(bands["red"].get("maximumExclusive"), "red maximum") != orange:
-        raise ValueError("red maximum must equal the orange minimum")
+    validate_score_bands(policy["scoreBands"])
 
-    cast_review = _number(policy["castReviewMinimum"], "cast review minimum")
-    high_cast = _number(policy["highCastSimilarityMinimum"], "high cast review minimum")
-    if high_cast < cast_review:
-        raise ValueError("high cast review minimum must be at or above cast review minimum")
-    small_group_cast_review = _number(
-        policy["smallGroupCastReviewMinimum"],
-        "small-group cast review minimum",
-    )
-    if not cast_review <= small_group_cast_review < high_cast:
-        raise ValueError(
-            "small-group cast review minimum must be at or above cast review minimum "
-            "and below the high cast review minimum"
-        )
     assignment_rules = policy["categoryAssignmentRules"]
     if not isinstance(assignment_rules, list) or not assignment_rules:
         raise ValueError("categoryAssignmentRules must be a non-empty list")
@@ -203,9 +243,22 @@ def validate_policy(policy):
             maximum_cast = _number(maximum_cast, f"categoryAssignmentRules/{index} maximum cast score")
         if minimum_cast is not None and maximum_cast is not None and minimum_cast >= maximum_cast:
             raise ValueError(f"categoryAssignmentRules/{index} cast score range is invalid")
+    if "unformedNamedIdentity" in policy:
+        unformed = policy["unformedNamedIdentity"]
+        if not isinstance(unformed, dict) or set(unformed) != {"category"}:
+            raise ValueError("unformedNamedIdentity must define only category")
+        category = unformed["category"]
+        if not isinstance(category, str) or category not in category_policies:
+            raise ValueError("unformedNamedIdentity/category must be a configured category")
+        if category in UNFORMED_FORBIDDEN_CATEGORIES:
+            raise ValueError("unformedNamedIdentity/category cannot be a cast category or Artists")
+        if (category_policies[category].get("identityProtectedByDefault")
+                or not category_policies[category].get("automaticPhotoRoutingEnabled")
+                or not category_policies[category].get("reviewAdmissionEnabled")):
+            raise ValueError("unformedNamedIdentity/category must allow automatic Gallery and Review admission")
 
     identity = policy["identityActions"]
-    if set(identity) - {"independentEvidenceMaximumSimilarity"} != {
+    if set(identity) - {"independentEvidenceMaximumSimilarity", "formationLinkage"} - IDENTITY_ACTION_KEYS != {
         "matchReviewMinimum",
         "autoMergeMinimum",
         "autoMergeMinimumMargin",
@@ -217,6 +270,8 @@ def validate_policy(policy):
         "identityClusterMinimumSimilarity",
     }:
         raise ValueError("identityActions keys are incomplete or unsupported")
+    if identity.get("formationLinkage", "average") not in ("average", "centroid"):
+        raise ValueError("identityActions/formationLinkage must be average or centroid")
     if "independentEvidenceMaximumSimilarity" in identity:
         _number(identity["independentEvidenceMaximumSimilarity"], "independent evidence maximum similarity")
     merge_min = _number(identity["autoMergeMinimum"], "automatic merge minimum")
@@ -233,35 +288,11 @@ def validate_policy(policy):
             raise ValueError(f"{key} must be an integer of at least 2")
     if merge_min < review_min or split_max > review_min or alternative_min < review_min:
         raise ValueError("identity action thresholds conflict with the review threshold")
+    identity_action_settings(policy)
 
-    lookalikes = policy["lookalikeGroups"]
-    if not {"suggestionMinimumSimilarity", "automaticAssociationEnabled"} <= set(lookalikes) or set(lookalikes) - {
-        "suggestionMinimumSimilarity", "automaticAssociationEnabled",
-        "associationMinimumSimilarity", "associationMaximumSimilarityExclusive", "minimumIndependentPhotos", "minimumReferenceMargin",
-    }:
-        raise ValueError("lookalikeGroups keys are incomplete or unsupported")
-    _number(lookalikes["suggestionMinimumSimilarity"], "lookalike suggestion minimum")
-    if not isinstance(lookalikes["automaticAssociationEnabled"], bool):
-        raise ValueError("lookalikeGroups automaticAssociationEnabled must be boolean")
-    if lookalikes["automaticAssociationEnabled"]:
-        if not {"associationMinimumSimilarity", "associationMaximumSimilarityExclusive", "minimumIndependentPhotos", "minimumReferenceMargin"} <= set(lookalikes):
-            raise ValueError("automatic lookalike association requires explicit evidence gates")
-    if "associationMaximumSimilarityExclusive" in lookalikes:
-        maximum = _number(lookalikes["associationMaximumSimilarityExclusive"], "lookalike association maximum")
-        minimum = _number(lookalikes.get("associationMinimumSimilarity", lookalikes["suggestionMinimumSimilarity"]), "lookalike association minimum")
-        if minimum < lookalikes["suggestionMinimumSimilarity"] or maximum <= minimum:
-            raise ValueError("lookalike association band must be nonempty")
-    if "minimumReferenceMargin" in lookalikes:
-        _number(lookalikes["minimumReferenceMargin"], "lookalike reference margin", 0, 1)
-    if "minimumIndependentPhotos" in lookalikes and (
-        isinstance(lookalikes["minimumIndependentPhotos"], bool)
-        or not isinstance(lookalikes["minimumIndependentPhotos"], int)
-        or lookalikes["minimumIndependentPhotos"] < 2
-    ):
-        raise ValueError("lookalike minimumIndependentPhotos must be an integer >= 2")
 
     photo_routing = policy["photoRouting"]
-    if set(photo_routing) != {
+    if set(photo_routing) - {"namedReviewMinimum", "lowerCategory"} != {
         "reviewMinimum",
         "automaticRouteMinimum",
         "minimumMargin",
@@ -274,35 +305,25 @@ def validate_policy(policy):
         raise ValueError("automatic photo routing threshold must be at or above review minimum")
     _number(photo_routing["minimumMargin"], "photo route minimum margin", 0.0, 2.0)
     _number(photo_routing["minimumOwnCoreLead"], "photo route minimum own-core lead", 0.0, 2.0)
+    if "namedReviewMinimum" in photo_routing and _number(
+            photo_routing["namedReviewMinimum"], "named-intake Review minimum") > route_review:
+        raise ValueError("named-intake Review minimum must be at or below the review minimum")
+    if "lowerCategory" in photo_routing:
+        lower = photo_routing["lowerCategory"]
+        if not isinstance(lower, dict) or set(lower) != {"reviewMaximumLead"}:
+            raise ValueError("photoRouting/lowerCategory keys are incomplete or unsupported")
+        _number(lower["reviewMaximumLead"], "lower-category review maximum lead", 0., 2.)
 
     protection = policy["protection"]
-    if set(protection) - {"automatic"} != {
+    if set(protection) != {
         "identityBlocksAutomaticMoves",
         "photoBlocksAutomaticRemoval",
         "photoBlocksReviewRouting",
         "protectedPhotoMayBeExcludedFromCore",
-    } or any(not isinstance(value, bool) for key, value in protection.items() if key != "automatic"):
+    } or any(not isinstance(value, bool) for value in protection.values()):
         raise ValueError("protection policy is incomplete or invalid")
-    if not all(value for key, value in protection.items() if key != "automatic"):
+    if not all(protection.values()):
         raise ValueError("protection policy must preserve every approved protection rule")
-    automatic = protection.get("automatic")
-    if automatic is not None:
-        if not isinstance(automatic, dict) or set(automatic) != {
-            "enabled", "recipeVersion", "minimumOwnCoreSimilarity", "minimumRivalMargin",
-            "minimumIndependentReferences", "minimumEstablishedPhotos",
-        }:
-            raise ValueError("automatic protection policy is incomplete or invalid")
-        if not isinstance(automatic["enabled"], bool) or automatic["recipeVersion"] != "independent-gallery-loo-v1":
-            raise ValueError("unsupported automatic protection recipe")
-        _number(automatic["minimumOwnCoreSimilarity"], "automatic protection own core similarity", 0, 1)
-        _number(automatic["minimumRivalMargin"], "automatic protection rival margin", 0, 2)
-        for key in ("minimumIndependentReferences", "minimumEstablishedPhotos"):
-            if isinstance(automatic[key], bool) or not isinstance(automatic[key], int) or automatic[key] < 2:
-                raise ValueError(f"automatic protection {key} must be an integer >= 2")
-        if automatic["minimumEstablishedPhotos"] <= automatic["minimumIndependentReferences"]:
-            raise ValueError("establishment must exceed leave-one-out reference count")
-        if "independentEvidenceMaximumSimilarity" not in identity:
-            raise ValueError("automatic protection requires an independent evidence similarity ceiling")
     return policy
 
 
@@ -322,7 +343,7 @@ def default_policy():
 
 
 def effective_settings(cfg, policy=None):
-    """Resolve compatibility names from one policy; reject behavioral overrides."""
+    """Resolve compatibility names from one policy; workspace configuration cannot override it."""
     config = policy or default_policy()
     settings = json.loads(json.dumps(config["runtimeSettings"]))
     settings.update({
@@ -330,15 +351,21 @@ def effective_settings(cfg, policy=None):
         "margin": config["photoRouting"]["minimumMargin"],
         "cluster": config["identityActions"]["identityClusterMinimumSimilarity"],
     })
-    overrides = cfg.get("likeness", {})
-    for name, value in overrides.items():
-        if name in settings and value != settings[name]:
-            raise ValueError(
-                f"likeness/{name} conflicts with policy; migrate the value into "
-                "likeness-engine-policy.json or an explicit run policy"
-            )
-    settings.update(overrides)
     return settings
+
+
+def formation_minimums(policy=None):
+    """Return the score-band minimums that gate new identity formation.
+
+    New identities use the display bands so formation and scoring cannot
+    disagree: every member of a new Potential must reach the yellow minimum
+    against the rest of its group; a new five-plus-photo identity (Prospect or
+    Model) requires green for every member, otherwise it forms as a Potential.
+    ``identityActions.identityClusterMinimumSimilarity`` is retained only for
+    legacy and experimental callers and does not gate SIMPLE formation.
+    """
+    bands = (policy or default_policy())["scoreBands"]
+    return {"potential": bands["yellow"]["minimum"], "established": bands["green"]["minimum"]}
 
 
 def score_band(score, policy=None):
@@ -356,14 +383,32 @@ def score_band(score, policy=None):
     return "red"
 
 
+def purple_maximum(policy=None):
+    """Return the exclusive upper bound of purple, the very-low subset of red."""
+    bands = (policy or default_policy())["scoreBands"]
+    return float(bands.get("purple", {}).get("maximumExclusive", PURPLE_MAXIMUM_DEFAULT))
+
+
+def is_purple(score, policy=None):
+    """Return True only for an available score strictly below the purple bound."""
+    return score is not None and score_band(score, policy) == "red" and score < purple_maximum(policy)
+
+
+def display_band(score, policy=None):
+    """Return the display color; decisions keyed on ``red`` keep using score_band."""
+    return "purple" if is_purple(score, policy) else score_band(score, policy)
+
+
 def render_score_legend(policy=None):
     config = policy or default_policy()
     bands = config["scoreBands"]
+    purple = purple_maximum(config)
     labels = (
         ("green", f"≥{bands['green']['minimum']:.2f}"),
         ("yellow", f"≥{bands['yellow']['minimum']:.2f}"),
         ("orange", f"≥{bands['orange']['minimum']:.2f}"),
         ("red", f"<{bands['red']['maximumExclusive']:.2f}"),
+        ("purple", f"<{purple:.2f}"),
     )
     return "".join(
         f'<span class="score-badge score-{color}">{label}</span>'
@@ -380,7 +425,7 @@ def classify_category(
     second_cast_folder=None,
     cast_margin=None,
 ):
-    """Classify a candidate group, holding small cast-like groups for review."""
+    """Classify a candidate group by the configured usable-photo ladder."""
     config = policy or default_policy()
     if isinstance(usable_photo_count, bool) or not isinstance(usable_photo_count, int):
         raise ValueError("usable photo count must be an integer")
@@ -411,7 +456,6 @@ def classify_category(
         ]
         return {
             "category": "Review",
-            "reviewRequired": True,
             "reason": reason,
             "castSimilarity": cast_similarity,
             "reviewDestination": destination,
@@ -421,40 +465,19 @@ def classify_category(
     if usable_photo_count == 0:
         return {
             "category": None,
-            "reviewRequired": True,
             "reason": "no usable photos",
             "castSimilarity": cast_similarity,
             "reviewDestination": None,
             "reviewAlternatives": [],
         }
-    if cast_similarity is not None and cast_similarity >= config["highCastSimilarityMinimum"]:
-        reason = (
-            "high cast similarity may indicate a same-person match; do not auto-classify"
-        )
-        if (
-            second_cast_folder
-            and cast_margin is not None
-            and cast_margin < config["photoRouting"]["minimumMargin"]
-        ):
-            reason = "high similarity to multiple cast identities; hold for ambiguous cast review"
-        return review_result(reason)
-    if (
-        usable_photo_count <= config.get("smallGroupMaximumUsablePhotos", 4)
-        and cast_similarity is not None
-        and cast_similarity >= config["smallGroupCastReviewMinimum"]
-    ):
-        if (
-            second_cast_folder
-            and cast_margin is not None
-            and cast_margin < config["photoRouting"]["minimumMargin"]
-        ):
-            reason = "small group has close matches to multiple cast identities; hold for ambiguous cast review"
-        else:
-            reason = (
-                "small group falls in the configured Model resemblance band; "
-                "review cast match before assigning it as a Potential"
-            )
-        return review_result(reason)
+    if usable_photo_count < min(rule["minimumUsablePhotos"] for rule in config["categoryAssignmentRules"]):
+        return {
+            "category": "Review",
+            "reason": "too few usable photos to form an identity",
+            "castSimilarity": cast_similarity,
+            "reviewDestination": None,
+            "reviewAlternatives": [],
+        }
     for rule in config["categoryAssignmentRules"]:
         if usable_photo_count < rule["minimumUsablePhotos"]:
             continue
@@ -470,19 +493,15 @@ def classify_category(
             continue
         if (
             rule.get("maximumCastSimilarityExclusive") is not None
+            and rule["category"] != "Models"
             and cast_similarity is not None
             and cast_similarity >= rule["maximumCastSimilarityExclusive"]
         ):
             continue
-        review_required = (
-            cast_similarity is not None
-            and cast_similarity >= config["castReviewMinimum"]
-        )
         category_rules = config["categoryPolicies"][rule["category"]]
         if category_rules["identityProtectedByDefault"]:
             return {
                 "category": "Review",
-                "reviewRequired": True,
                 "reason": "configured destination category is identity-protected",
                 "castSimilarity": cast_similarity,
                 "reviewDestination": None,
@@ -490,12 +509,7 @@ def classify_category(
             }
         return {
             "category": rule["category"],
-            "reviewRequired": review_required,
-            "reason": (
-                "lookalike score meets the visual-review threshold"
-                if review_required
-                else f"matches configured {rule['category']} assignment rule"
-            ),
+            "reason": f"matches configured {rule['category']} assignment rule",
             "castSimilarity": cast_similarity,
             "reviewDestination": None,
             "reviewAlternatives": [],
@@ -670,6 +684,27 @@ def evaluate_identity_action(
     }
 
 
+LOWER_CATEGORIES = frozenset(("Models", "Prospects", "Potentials"))
+CAST_CATEGORIES = frozenset(("Sisters", "Angels"))
+
+
+def receiving_category(category):
+    """Sisters and Angels are promoted Models: they receive photos under the Models rule (L3, Dec 17)."""
+    return "Models" if category in CAST_CATEGORIES else category
+
+
+def lower_photo_route(policy, category):
+    """Individual lower-category route thresholds, separate from group formation gates."""
+    lower = policy["photoRouting"].get("lowerCategory") if category in LOWER_CATEGORIES else None
+    if lower is None:
+        return None
+    return {**lower, "minimum": policy["scoreBands"]["orange"]["minimum"]}
+
+
+def lower_decisive_lead(lead, maximum):
+    return lead > maximum and not math.isclose(lead, maximum, rel_tol=0., abs_tol=1e-12)
+
+
 def evaluate_photo_route(
     category,
     *,
@@ -680,9 +715,14 @@ def evaluate_photo_route(
     workflow_selected=False,
     policy=None,
     propose=False,
+    lower_category_routing=False,
 ):
     """Decide whether a candidate photo may be routed into an identity."""
     config = policy or default_policy()
+    if type(lower_category_routing) is not bool:
+        raise ValueError("lower-category photo routing must be explicit")
+    if lower_category_routing:
+        category = receiving_category(category)
     category_rules = config["categoryPolicies"].get(category)
     if category_rules is None:
         raise ValueError(f"category has no likeness policy: {category}")
@@ -693,13 +733,14 @@ def evaluate_photo_route(
     if identity_protected or category_rules["identityProtectedByDefault"]:
         return {"decision": "blocked", "reason": "protected identity cannot receive automatic moves"}
     routing = config["photoRouting"]
-    if score < routing["reviewMinimum"]:
+    lower = lower_photo_route(config, category) if lower_category_routing else None
+    if score < (lower["minimum"] if lower else routing["reviewMinimum"]):
         return {"decision": "no-match", "reason": "below visual review threshold"}
     if (
         (config["status"] == "approved" or propose)
         and category_rules["automaticPhotoRoutingEnabled"]
-        and score >= category_rules["photoRouteMinimum"]
-        and margin >= category_rules["photoRouteMargin"]
+        and (lower_decisive_lead(margin, lower["reviewMaximumLead"]) if lower else
+             score >= category_rules["photoRouteMinimum"] and margin >= category_rules["photoRouteMargin"])
     ):
         return {
             "decision": "auto-route", "reason": "category photo-match thresholds satisfied",

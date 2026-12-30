@@ -1,0 +1,11 @@
+{
+  "domain": {
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/gale-eyrie-realm.json"
+  },
+  "blessing": {
+    "background": "data/art/backgrounds/fantasy/library/scriptorium-candle-desk.json"
+  },
+  "garden": {
+    "background": "data/art/backgrounds/fantasy/farmland/vineyard-terraces-dusk.json"
+  }
+}

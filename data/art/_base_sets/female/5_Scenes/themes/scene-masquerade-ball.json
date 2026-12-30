@@ -1,0 +1,26 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Masquerade Ball",
+  "components": {
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
+    "expression": "a soft, wondering smile, eyes lifted and glowing.",
+    "wearing": "data/art/themes/ceremony/masquerade-ball/wardrobe/clothing/gowns/masquerade-ball-gown.json",
+    "headwear": "data/art/themes/ceremony/masquerade-ball/wardrobe/headwear/hats/masquerade-half-mask.json",
+    "jewelry": "data/art/themes/ceremony/masquerade-ball/wardrobe/jewelry/sets/masquerade-drop-set.json",
+    "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json",
+    "makeup": "data/art/themes/ceremony/masquerade-ball/cosmetics/makeup/glam/masquerade-glitter-eye.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/ceremony/masquerade-ball/backgrounds/fantasy/interiors/candlelit-ballroom-chandeliers.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the masquerade-ball theme for every female hero (BS5a item 4)."
+}

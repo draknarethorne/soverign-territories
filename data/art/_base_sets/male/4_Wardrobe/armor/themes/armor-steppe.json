@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Horde Lamellar Armor",
+  "aesthetic": "a clean studio presentation of horde lamellar armor",
+  "components": {
+    "wearing": "data/art/themes/eastern/steppe/wardrobe/armor/mail/horde-lamellar-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/eastern/steppe/wardrobe/jewelry/sets/horse-and-coin-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/eastern/steppe/wardrobe/footwear/boots/felt-lined-riding-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the steppe theme for every male hero (BS5a item 4)."
+}

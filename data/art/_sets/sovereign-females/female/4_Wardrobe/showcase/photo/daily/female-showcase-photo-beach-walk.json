@@ -1,0 +1,7 @@
+{
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/daily/showcase-photo-beach-walk.json",
+  "components": {
+    "background": "data/art/backgrounds/modern/coast/beach-golden-hour-dunes.json",
+    "makeup": "data/art/cosmetics/makeup/lips/blurred-lip-liner.json"
+  }
+}

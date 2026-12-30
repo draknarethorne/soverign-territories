@@ -1,0 +1,12 @@
+{
+  "domain": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/knee-high-boots.json",
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/bedrock-stone-realm.json"
+  },
+  "blessing": {
+    "background": "data/art/backgrounds/fantasy/interiors/conservatory-glasshouse-garden.json"
+  },
+  "garden": {
+    "background": "data/art/backgrounds/fantasy/jungle/rope-bridge-treetops.json"
+  }
+}

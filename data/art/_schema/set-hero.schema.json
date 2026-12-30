@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Set Hero",
+  "description": "data/art/_sets/<group>/[<division>/]<hero-folder>/_hero.json: the hero's membership in the set (the folder name is the hero's slug). Not a card; tools/generators/base_sets.py builds each set's hero list from these files. Cross-file checks (identity exists, folder depth) are in tools/validators/validate_data.py.",
+  "type": "object",
+  "required": ["identity"],
+  "properties": {
+    "identity": {"type": "string", "pattern": "^data/art/heroes/.+\\.json$", "description": "The hero's hand-curated art identity"},
+    "castCategory": {"enum": ["Sisters", "Angels"], "description": "The likeness library cast folder for this hero (<category>/<Hero>), read by tools/art/likeness_library; omit for heroes outside the cast"}
+  },
+  "additionalProperties": false
+}

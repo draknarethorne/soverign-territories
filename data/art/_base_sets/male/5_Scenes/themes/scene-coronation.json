@@ -1,0 +1,27 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Coronation",
+  "components": {
+    "pose": "data/art/motion/standing/hand-on-hip-power.json",
+    "expression": "a fierce, focused gaze, chin raised.",
+    "wearing": "data/art/themes/ceremony/coronation/wardrobe/clothing/sets/coronation-state-coat-male.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-chain-with-pendant.json"
+    ],
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/ceremony/coronation/backgrounds/fantasy/castle/coronation-hall-at-dawn.json"
+  },
+  "notes": "THEME CATALOGUE: the coronation theme for every male hero (BS5a item 4)."
+}

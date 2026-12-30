@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/work/race-track-pit-lane",
+  "kind": "background",
+  "name": "Modern: race track pit lane",
+  "description": "the pit lane of a motor-racing circuit on race day, a sleek race car in the garage, tyre stacks and the grandstands beyond",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "work"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

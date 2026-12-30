@@ -1,0 +1,14 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Samurai",
+  "aesthetic": "a clean studio presentation of the samurai outfit",
+  "components": {
+    "wearing": "data/art/themes/eastern/samurai/wardrobe/clothing/sets/samurai-male-outfit.json",
+    "arms": "bare arms",
+    "legs_feet": "data/art/themes/eastern/samurai/wardrobe/footwear/sandals/tabi-and-geta.json",
+    "jewelry": "data/art/wardrobe/jewelry/studio/simple-chain-with-pendant.json"
+  },
+  "notes": "THEME CATALOGUE: the samurai theme for every male hero (BS5a item 4)."
+}

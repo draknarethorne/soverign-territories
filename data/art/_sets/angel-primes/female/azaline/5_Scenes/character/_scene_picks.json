@@ -1,0 +1,13 @@
+{
+  "domain": {
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/frost-spire-realm.json"
+  },
+  "judgment": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/over-the-knee-boots.json",
+    "background": "data/art/backgrounds/fantasy/castle/gatehouse-portcullis-dusk.json"
+  },
+  "study": {
+    "wearing": "data/art/wardrobe/clothing/robes/oilskin-travel-robe.json",
+    "background": "data/art/backgrounds/fantasy/library/arcane-library-tower.json"
+  }
+}

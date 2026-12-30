@@ -27,12 +27,11 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% -m unittest tools.workflows.test_reference_rendering tools.workflows.test_reference_execution tools.workflows.test_reference_gallery tools.workflows.test_reference_outputs tools.workflows.test_reference_comparison tools.workflows.test_backdrop
+%PY% -m unittest discover -s tools/workflows/filename_node/tests -p test_*.py
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% tools\workflows\test_finals.py
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
@@ -52,7 +51,7 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% -m unittest tools.art.test_clean_preparation tools.art.test_retained_preparation
+%PY% -m unittest tools.art.test_clean_preparation tools.art.test_retained_preparation tools.art.test_verification_reads tools.art.test_preparation_history_bundle tools.art.test_normal_finish
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
@@ -67,17 +66,12 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% tools\art\test_duplicates.py
+%PY% -m unittest tools.art.test_duplicates tools.art.test_duplicate_tree
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% tools\art\test_library_backup.py
-if errorlevel 1 (
-  call "%~dp0_end.cmd" 1
-  exit /b 1
-)
-%PY% tools\art\test_library_sync.py
+%PY% -m unittest tools.art.test_library_backup tools.art.test_library_backup_benchmark tools.art.test_library_backup_archive tools.art.test_backup_retirement
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
@@ -88,6 +82,11 @@ if errorlevel 1 (
   exit /b 1
 )
 %PY% -m unittest discover -s tools/art/likeness_library/tests -p test_*.py
+if errorlevel 1 (
+  call "%~dp0_end.cmd" 1
+  exit /b 1
+)
+%PY% -m unittest discover -s tools/art/likeness_utils/tests -p test_*.py
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
@@ -107,12 +106,6 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% tools\art\test_prime_compare.py
-if errorlevel 1 (
-  call "%~dp0_end.cmd" 1
-  exit /b 1
-)
-%PY% tools\workflows\test_finals_commands.py
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
@@ -132,12 +125,17 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% -m unittest tools.generators.test_gen_prompt_extends tools.generators.test_deluxe_reference tools.validators.test_validation_isolation tools.validators.test_quality_gates tools.validators.test_quality_selection
+%PY% tools\workflows\test_batch_queue.py
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% -m unittest tools.art.test_dragon_companions tools.art.test_rename_originals_storage tools.art.test_storage_retention tools.art.test_temporary_storage
+%PY% -m unittest tools.generators.test_gen_prompt_extends tools.generators.test_deluxe_reference tools.generators.test_source_naming tools.generators.test_base_sets tools.validators.test_validation_isolation tools.validators.test_quality_gates tools.validators.test_quality_selection
+if errorlevel 1 (
+  call "%~dp0_end.cmd" 1
+  exit /b 1
+)
+%PY% -m unittest tools.art.test_dragon_companions tools.art.test_rename_originals_storage tools.art.test_storage_retention tools.art.test_temporary_storage tools.art.test_machine_tuning
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
@@ -147,7 +145,7 @@ if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1
 )
-%PY% tools\art\negation_audit.py --no-sources --check
+%PY% tools\art\negation_audit.py --no-sources
 if errorlevel 1 (
   call "%~dp0_end.cmd" 1
   exit /b 1

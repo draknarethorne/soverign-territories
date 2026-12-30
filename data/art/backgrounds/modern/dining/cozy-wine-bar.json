@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/dining/cozy-wine-bar",
+  "kind": "background",
+  "name": "Modern: cozy wine bar",
+  "description": "a cosy wine bar with exposed brick, warm low light, racks of bottles and a polished wooden counter",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "dining"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

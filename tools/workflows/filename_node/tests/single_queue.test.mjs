@@ -1,0 +1,81 @@
+// Run: node tools/workflows/filename_node/tests/single_queue.test.mjs (also run by test_naming.py when Node is available)
+import assert from "node:assert/strict";
+import { baseOf, describeJobs, enginesFor, plainCopy, queueJobs, workflowsIn } from "../web/single_queue.js";
+
+const D = "Female/1_Alpha/1_Prime";
+const qwen = `${D}/Female_Qwen_Alpha_1_Prime.json`;
+const firered = `${D}/firered/Female_FireRed_Alpha_1_Prime.json`;
+const minimax = `${D}/Female_MiniMax_Alpha_1_Prime.json`;
+const onlyQwen21 = `${D}/qwen21/Female_Qwen21_Alpha_1_Prime_Pose.json`;
+const paths = [qwen, firered, onlyQwen21, `${D}/sub/Female_Qwen_Alpha_1_Prime_Other.json`, "_templates/ST2_Qwen.json"];
+
+// One choice per Qwen workflow: an engine copy belongs to the Qwen name one folder up, whether or not it exists.
+assert.equal(baseOf(qwen), qwen);
+assert.equal(baseOf(firered), qwen);
+assert.equal(baseOf(onlyQwen21), `${D}/Female_Qwen_Alpha_1_Prime_Pose.json`);
+assert.equal(baseOf("_custom/0_Edit/qwen21/0b_Background_Basic_Qwen21.json"), "_custom/0_Edit/0b_Background_Basic.json");
+
+// A folder lists its own workflows (not a subfolder's), with each one's engines.
+assert.deepEqual(workflowsIn(paths, D), [
+  { base: qwen, name: "Female_Qwen_Alpha_1_Prime", engines: ["qwen", "firered"], installed: true },
+  { base: `${D}/Female_Qwen_Alpha_1_Prime_Pose.json`, name: "Female_Qwen_Alpha_1_Prime_Pose", engines: ["qwen21"],
+    installed: false },
+]);
+
+// Engine choices published by deploy: FireRed and Ideogram composable, Ideogram offered but not pre-selected.
+const choices = {
+  engineWords: ["Qwen", "Qwen21", "FireRed", "Ideogram", "MiniMax"], stageWords: { Alpha: "alpha" }, stages: {},
+  default: { offer: ["qwen", "firered", "ideogram", "qwen21"], preselect: ["qwen"] },
+  compose: { firered: { label: "FireRed" }, ideogram: { label: "Ideogram" } },
+};
+const ideogram = `${D}/ideogram/Female_Ideogram_Alpha_1_Prime.json`;
+assert.deepEqual(workflowsIn(paths, D, choices)[0].engines, ["qwen", "firered", "ideogram"]);
+assert.deepEqual(enginesFor([qwen], paths, choices), { shown: ["qwen", "firered", "ideogram"], ticked: ["qwen"] });
+// The open workflow's own engine is always ticked.
+assert.deepEqual(enginesFor([qwen], paths, choices, "firered").ticked, ["qwen", "firered"]);
+// Not offered for the stage: not shown.
+assert.deepEqual(enginesFor([qwen], paths, { ...choices, default: { offer: ["qwen"], preselect: [] } }).shown, ["qwen"]);
+
+// Folder picks: installed copies, or composed from the saved Qwen workflow.
+assert.deepEqual(queueJobs([qwen], ["qwen", "firered", "ideogram"], paths, choices), [
+  { engine: "qwen", path: qwen, how: "installed" },
+  { engine: "firered", path: firered, how: "installed" },
+  { engine: "ideogram", path: ideogram, how: "composed" },
+]);
+
+// The open Qwen workflow: itself as open; composable engines from its graph once it has unsaved edits (an installed
+// copy would lack them), else the installed copy (the same graph).
+assert.deepEqual(queueJobs([qwen], ["qwen", "firered", "ideogram"], paths, choices, { path: qwen, modified: false }), [
+  { engine: "qwen", path: qwen, how: "open" },
+  { engine: "firered", path: firered, how: "installed" },
+  { engine: "ideogram", path: ideogram, how: "from-open" },
+]);
+assert.deepEqual(queueJobs([qwen], ["firered"], paths, choices, { path: qwen, modified: true }),
+  [{ engine: "firered", path: firered, how: "from-open" }]);
+// An open engine copy: itself as open, the others as for a folder pick (never composed from a non-Qwen graph).
+assert.deepEqual(queueJobs([qwen], ["qwen", "firered", "ideogram"], paths, choices, { path: firered, modified: true }), [
+  { engine: "firered", path: firered, how: "open" },
+  { engine: "qwen", path: qwen, how: "installed" },
+  { engine: "ideogram", path: ideogram, how: "composed" },
+]);
+// A never-saved workflow is queued as it is.
+assert.deepEqual(queueJobs([], ["qwen", "firered"], paths, choices, { path: null, modified: true }),
+  [{ engine: "qwen", path: null, how: "open" }]);
+// A hand-named workflow open in its folder is queued even when its stage offers nothing.
+const curated = "_custom/Curated/my_take.json";
+assert.deepEqual(queueJobs([curated], ["qwen"], [curated], { ...choices, default: { offer: [], preselect: [] } },
+  { path: curated, modified: false }), [{ engine: "qwen", path: curated, how: "open" }]);
+// MiniMax copies sit in the stage folder and are their own choice (no engine folder to group them by).
+assert.equal(baseOf(minimax), minimax);
+
+assert.deepEqual(describeJobs([{ engine: "ideogram", path: ideogram, how: "from-open" }]),
+  [`  ideogram: ${ideogram} (composed from the open workflow)`]);
+console.log("single_queue tests passed");
+
+// The open workflow's state is a reactive proxy: structuredClone rejects it, so the queue copies it through JSON.
+const reactive = new Proxy({ nodes: [{ id: 1, widgets_values: ["a"] }] }, {});
+assert.throws(() => structuredClone(reactive));
+const copy = plainCopy(reactive);
+assert.deepEqual(copy, { nodes: [{ id: 1, widgets_values: ["a"] }] });
+copy.nodes[0].id = 2;
+assert.equal(reactive.nodes[0].id, 1);

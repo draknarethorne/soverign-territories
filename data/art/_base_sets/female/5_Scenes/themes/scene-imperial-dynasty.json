@@ -1,0 +1,27 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Imperial Dynasty",
+  "components": {
+    "pose": "data/art/motion/standing/hand-on-hip-power.json",
+    "expression": "a soft, wondering smile, eyes lifted and glowing.",
+    "wearing": "data/art/themes/eastern/imperial-dynasty/wardrobe/clothing/gowns/phoenix-silk-hanfu-gown.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/eastern/imperial-dynasty/backgrounds/fantasy/castle/lantern-lit-palace-terrace.json",
+    "headwear": "data/art/themes/eastern/imperial-dynasty/wardrobe/headwear/crowns/phoenix-hairpin-crown.json",
+    "jewelry": "data/art/themes/eastern/imperial-dynasty/wardrobe/jewelry/sets/jade-and-gold-court-set.json",
+    "legs_feet": "data/art/themes/eastern/imperial-dynasty/wardrobe/footwear/sandals/embroidered-silk-slippers.json",
+    "makeup": "data/art/themes/eastern/imperial-dynasty/cosmetics/makeup/imperial/vermilion-lip-and-flower-mark.json",
+    "holding": "data/art/themes/eastern/imperial-dynasty/wardrobe/weapons/swords/jian-and-tassel.json"
+  },
+  "notes": "THEME CATALOGUE: the imperial-dynasty theme for every female hero (BS5a item 4)."
+}

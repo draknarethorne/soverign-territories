@@ -1,0 +1,17 @@
+{
+  "kind": "base-set",
+  "stage": "showcase",
+  "name": "Celestial Skin Armor (ascended)",
+  "components": {
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json",
+    "pose": "data/art/motion/standing/commanding-cast.json",
+    "wearing": [
+      "{HERO_DIR}/armor/celestial-skin-armor.json",
+      "data/art/wardrobe/armor/celestial/angelic-skin-armor.json"
+    ],
+    "effects": "data/art/wardrobe/effects/shared/celestial-prismatic-ascended.json",
+    "background": "data/art/backgrounds/studio/prismatic-glass.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
+  "notes": "Shared celestial showcase: start from an A-pose or the matching celestial Wardrobe result."
+}

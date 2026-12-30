@@ -1,0 +1,8 @@
+{
+  "id": "edit-background-custom-notebook",
+  "kind": "edit",
+  "name": "Background Custom with notebook",
+  "compatibleStages": ["edit"],
+  "tags": ["background"],
+  "description": "Remove logos, jewelry and unwanted props. Replace any held item with one closed notebook. Extend the selected background as needed."
+}

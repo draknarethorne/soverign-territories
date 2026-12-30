@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-pose-edit-task",
+  "kind": "custom-policy",
+  "name": "Pose Custom: edit task",
+  "target": "edit_task",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/edits/pose/source-pose.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

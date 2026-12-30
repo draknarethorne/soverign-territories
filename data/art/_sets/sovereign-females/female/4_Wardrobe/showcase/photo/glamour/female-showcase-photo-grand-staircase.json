@@ -1,0 +1,15 @@
+{
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/glamour/showcase-photo-grand-staircase.json",
+  "name": "Portfolio: GrandStaircase",
+  "notes": "MODEL PORTFOLIO (glamour): a real-world photo to test how the identity holds up in this look; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Champagne Gold"
+    }
+  },
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/mermaid-gown.json",
+    "legs_feet": null,
+    "jewelry": null
+  }
+}

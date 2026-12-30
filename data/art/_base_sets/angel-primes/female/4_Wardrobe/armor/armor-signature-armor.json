@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "{Hero}'s signature armor",
+  "aesthetic": "a clean studio presentation of {Hero}'s signature armor",
+  "components": {
+    "wearing": "{HERO_DIR}/armor/{hero}-signature-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json"
+  },
+  "notes": "WARDROBE TEST: same hero, only the piece differs."
+}

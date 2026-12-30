@@ -8,6 +8,10 @@ Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sh
 
 {{KEEP_LINE}}
 
+Environment: {{BACKGROUND}}.
+
+{{REALM}}.
+
 ?{{KEY_BLOCK}}
 
 ?{{BODY_CONTOUR}}
@@ -32,10 +36,6 @@ Legs & feet: {{LEGS_FEET}}.
 ?{{MAKEUP_LINE}}
 
 Companion: {{COMPANION}}.
-
-Environment: {{BACKGROUND}}.
-
-{{REALM}}.
 
 ----------------------------------------------------------------
 negative prompt:

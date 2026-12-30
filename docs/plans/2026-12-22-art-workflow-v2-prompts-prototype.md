@@ -1,0 +1,230 @@
+# 2026-12-22: Workflow V2 runtime prompts prototype
+
+**Status:** holding (workflow stream). **Gate:** the
+[art base sets plan](_archive/completed/2026-12-10-art-base-sets.md)'s
+[Phase 1 exit](_archive/completed/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22),
+including Harbor's independent generation and deploy check. Its order
+relative to the [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md) is chosen at that gate.
+Implementation runs on a separate branch.
+
+**Stream:** the workflow stream (Beacon leads).
+
+**Design:** the
+[Workflow V2 design](../design/art-base-sets.md#prompt-realization-and-runtime-choice-prototype-december-22)
+owns the requirements; the
+[prototype handoff](../handoffs/2026-12-22-art-workflow-vnext/README.md)
+holds the entry context. This plan orders the work.
+
+## Outcome
+
+Workflows can realize prompts at runtime in ComfyUI from the same art data:
+fully server-generated prompts and prompts with deliberately declared tokens
+left for ComfyUI-side substitution, with runtime choices such as poses and
+output paths and names that match their static twins. The supported
+filename, naming and folder-queue nodes and the V2 templates (BS8c in the
+base-set plan) are the foundation; they do not compose prompts.
+
+## Template generations (December 22, user)
+
+- **V2 is locked.** The V2 templates, their per-engine layouts and the
+  generated V2 workflows deployed in the December 22 flash are the stable
+  baseline. Fixes keep their nodes, names and layout unless a reviewed
+  change says otherwise.
+- **Runtime prompts are V3.** This prototype produces a new template
+  generation rather than changing V2: V3 templates, with their conversion
+  and tooling in their own module (`tools/workflows/v3_workflows.py`,
+  alongside `v2_workflows.py`). V1-only code in `comfy_workflows.py` is
+  sunset as V2 and V3 take over.
+- **New models are tested on Harbor's machine first.** Candidate
+  templates and models (Flux 3, Ideogram, SenseNova and MiniMax image
+  editing) are compared against the current Qwen edits there, including
+  speed, before any is brought into the supported set. Flux 2 is retired
+  (its templates are archived).
+- For new templates, settle the layout before generating at scale, so a
+  later layout change does not need a full rebuild.
+
+User source (verbatim): "I'll want to ensure I test new templates on the
+other machine while we're also working on more dynamic prompts which is
+really I think a V3 exerecise in templates so we lock down what is V2."
+
+## V3 direction (December 24, user)
+
+Inputs to AT20 and BS8a, not yet decisions. The aim is far fewer
+pre-generated workflows and more choice at run time:
+
+- **Runtime injection nodes.** Custom nodes add poses, backgrounds,
+  camera and similar pieces to the prompt inside ComfyUI, chosen in the
+  GUI from lists. That reduces the number of prompts, including the
+  `0_Edit` variants and other "static" areas, and lets the user pick a
+  different background phrase, scene or theme per run.
+- **Data read at run time.** The nodes read the art data JSON directly,
+  possibly from a published, shared directory, and compose what the CLI
+  generator composes today. The art data stays the one source; templates
+  do not copy its text.
+- **One engine for GUI and CLI.** The same data and composition back a
+  CLI that queues runs through the ComfyUI API, should a project GUI ever
+  be needed. ComfyUI's own batching may be enough.
+- **Open problem: a character's whole series in one go.** ComfyUI can
+  batch one workflow but not run many workflows for one character. Options
+  to explore: a ComfyUI app, or one workflow that steps through a series
+  of scenes, wardrobes and so on from the data files.
+- **Prompt tuning continues in parallel.** The user is editing art data
+  while testing prompts with Beacon (for example, adding high heels and
+  adjusting custom edit policies), alongside the new templates.
+- **Tagged workflows, not one universal workflow.** The user still wants
+  a series of pre-generated workflows. They would carry `{{tags}}` that
+  are filled from the art data at run time. The data can already be
+  traversed: cast categories (Sisters, Angels, Models, People) lead to
+  heroes, and a hero's `_sets` lead to its workflows and the template each
+  one uses. So the nodes could find and render everything at run time.
+  This needs more thought; there are several possible routes.
+
+### Harbor commentary (ideas, not decisions)
+
+One possible shape, for discussion. Each point reuses something that
+exists today.
+
+1. **Tagged skeletons.** The generator keeps writing a series of
+   workflows. Instead of fully resolved text, each prompt keeps the
+   generator's assembly order, with tagged slots such as
+   `{{scene.background}}`, `{{pose}}`, `{{camera}}` and `{{wardrobe}}`.
+   - Generate one skeleton per template, phase and series, not per
+     character and scene, so the file count falls sharply.
+   - Fixed wording stays in place so that the intended order and repeated
+     anchors survive.
+   - Double braces avoid a clash with ComfyUI's `{a|b}` dynamic-prompt
+     syntax.
+2. **One resolver library, two callers.** Split the prompt composition the
+   CLI generator does today into an importable library.
+   - The ComfyUI node and the CLI both call it, so a run-time prompt and a
+     pre-generated V2 prompt for the same choices are the same text.
+   - A parity test can check this before V3 replaces V2.
+   - The node is installed alongside the existing filename node, with the
+     same `nodes -w ... --apply` path.
+3. **Selector nodes.** Lists come from the same traversal the generator
+   uses: cast category, then hero, then `_sets`/`_base_sets`, then
+   scene, wardrobe, pose and background choices.
+   - ComfyUI builds combo lists when node definitions load. Lists that
+     depend on an earlier choice (hero, then that hero's scenes) need a
+     small front-end extension or a refresh.
+   - A missing or unknown tag should stop the run, not render a blank.
+4. **Published data snapshot.** Nodes read a read-only, versioned export
+   of `data/art`, not the working tree, so edits in progress don't leak
+   into renders.
+   - The snapshot's manifest hash and the chosen tags go into the image
+     metadata (the filename node already writes metadata), so any image
+     can be reproduced.
+   - Publishing is a launcher step that runs after `check.cmd`.
+5. **A whole series for one character.** Two levels:
+   - *Same template:* a series node outputs a list of resolved prompts
+     (ComfyUI list outputs). One queued workflow then renders every scene
+     or wardrobe in turn for one hero.
+   - *Mixed templates:* a CLI reads the hero's `_sets`, fills each
+     skeleton and queues it through the ComfyUI `/prompt` API. This is
+     the "run all of a character" gap. A ComfyUI app could later wrap
+     the same call.
+6. **Risks to settle first:**
+   - which tags are slots and which wording stays fixed;
+   - how custom policies and variants (for example `_Custom`
+     backgrounds) map to slots;
+   - data load time and caching inside ComfyUI;
+   - keeping seeds deterministic when a list drives the batch;
+   - not copying curated art text into templates.
+
+## Tasks
+
+- [ ] **P2 either** AT20 Design the next art-workflow prototype around the
+  supported V2 templates and ComfyUI custom nodes. Preserve the two requested
+  prompt paths: fully server-generated prompts, and prompts with only
+  deliberately declared tags/tokens left for ComfyUI-side substitution.
+  Decide the token/data contract, composition boundary, prompt ordering,
+  runtime choices (including poses), opt-in/fallback behavior and output
+  naming/path parity before implementation. Treat the current filename,
+  naming and folder-queue nodes as separate supported foundations; the queue
+  node batches images and does not compose prompts. Keep the existing art
+  source data authoritative and do not duplicate hand-curated prompt text in
+  templates. **Gate:** base-set Phase 1 closes and Harbor independently
+  verifies generation and deployment (December 22). Start implementation
+  only on a separate branch after the design decisions and focused
+  acceptance fixtures are approved.
+  Evidence and canonical requirements: the
+  [Workflow V2 design](../design/art-base-sets.md#prompt-realization-and-runtime-choice-prototype-december-22)
+  and the [prototype handoff](../handoffs/2026-12-22-art-workflow-vnext/README.md).
+
+- [ ] **P3 you** BS8a Complete the runtime prompt design after the current
+  base-set sequence: define the roles of the supported V2 templates and
+  nodes; preserve fully server-generated prompts alongside any explicitly
+  declared ComfyUI-substituted tags; decide runtime choices (poses and other
+  data-backed variants), prompt ordering, static fallback, opt-in and output
+  path/name parity. Keep open questions and acceptance gates in AT20 until
+  the design is reviewed.
+- [ ] **P3 either** BS8b Generator support: emit static or V2 workflows per
+  set from the same art data, export each choice list from data rather
+  than retyping it in ComfyUI, and reuse the Phase 1 assembler.
+
+- [ ] **P3 either** BS8d Later and optional: add only the source ID to
+  assigned-character workspaces, once the identity record exists
+  ([AT14](2026-12-10-art-open-topics.md)).
+
+## Transfers in (December 22)
+
+| Source | Destination | Note |
+| --- | --- | --- |
+| [AT20](2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22) | AT20 | Gate updated to the Phase 1 exit |
+| BS8a, BS8b, BS8d ([base-set plan](_archive/completed/2026-12-10-art-base-sets.md#bs8-workflow-v2-naming-folder-queue-and-templates)) | BS8a, BS8b, BS8d | Unchanged |
+
+## Transfers from the candidate templates plan (December 30)
+
+Harbor moved the prompt, pose and template items from the
+[candidate templates plan](_archive/completed/2026-12-22-art-candidate-templates.md) here, so
+V3 has one home (user choice, December 30: split, with poses leading).
+The ST sidebar and tool items went to the
+[ST ComfyUI tools plan](2026-12-30-st-comfyui-tools.md). The user wants V3
+to start officially once that branch closes; confirm this plan's gate
+then. Learning behind these tasks:
+[art prompts and engines](../design/art-prompt-engines.md) and the
+[art engine trials](../analysis/art-engines/README.md).
+
+- [ ] **P1 ai+you** PV1 Poses injected at queue time, the first V3 task
+  (ahead of the rest of AT20). One pose wording edit then reaches every
+  workflow, and any pose works in any workflow rather than only where a
+  pose file was pre-generated. Poses own the feet wording: Qwen21 follows
+  text literally, so an outfit's feet line overrode the three-quarter
+  turn until the December 29 wording change in
+  `data/art/studio/views/body/three-quarter-studio.json` and
+  `barefoot-a-pose.json`. Same pose data feeds the CLI generator
+  (the resolver library in Harbor's commentary above).
+- [ ] **P2 ai+you** PV2 Qwen21 prompt trimming: find cues in the KEY
+  workflows that were added only to steer plain Qwen and that Qwen21
+  follows too literally, then trim them one proven cue at a time
+  ([direction](../design/art-prompt-engines.md#direction)).
+- [ ] **P2 ai+you** PV3 A deliberate bare-feet cue: bare feet come out on
+  tiptoe, which the user prefers to flat feet, but by accident. Add a cue,
+  especially in the KEY workflows, after a scratch test on Qwen21 and
+  Qwen.
+- [ ] **P2 ai** PV4 Hide workflows from generation but keep them: a data
+  or configuration switch so weaker workflows stop being generated while
+  staying in the sources to bring back.
+- [ ] **P2 ai+you** PV5 Qwen21 as the standard engine (candidate NT6 and
+  NT9c). User direction (December 30): keep plain Qwen, upgraded with
+  Compare Images and the other nodes, so it stays available; a workflow
+  opened and run by hand should be the Qwen21 one; rethink how the
+  folders are organized. Every V3 image template carries Compare Images
+  (December 29).
+- [ ] **P3 ai** PV6 V3 template gaps found by the ST Upgrade survey
+  (December 30): text-to-image workflows (no V2 text template) and
+  workflows with two image loaders are reported but not upgraded.
+
+## User source (verbatim, December 24)
+
+<!-- markdownlint-disable MD013 -->
+
+``````text
+As a side note - I am makeing some updates to data/art files as I am running prompts with Beacon and realizing that some tweaks are needed to add some high heels and I also adjusted some other art files for some of the custom prompts as well.  I'll probably be making a lot of changes to art files as I am not going to focus on being able to get the prompting right in parallel with new templates and also preparing for the V3 approach to bring poses, backgrounds, camera and other aspects into custom nodes that will inject those things into the prompts at runtime within comyfui and a) reduce the number of prompts needed in general and also allow me to choose different background phrases and such which I think can also reduce things in 0_Edit as well as other "static" areas - like being able to select scenes, themes and other things from within the gui - which all of that will support a CLI that can do the same and call the comfyui API (if/when we decide on our own GUI) - but the flexibility that comfyui offers might just be enough since I can now do batches within comfyui for a workflow, the only thing I can't really do is run a bunch of workflows for a single charcter at once - but maybe we learn how do that with a comfyui app or we think of an inventive way to do that in a single workflow by running a series of scenes, wardrobes, etc.. if we have them all as .json files that the gui can read at runtime - it could essentially do what the cli generator is doing to create them from the art scene, but handle it all at runtime if it has access to all the data/art files to read, which in theory could read from a "published and shared" directory.  Just more things to think about and add/update the V3 plans as well as our template plans.  It's really a combination of things in parallel that will lead me to a point where the number of pre-generated workflows will be much less and it's more dynamic.
+``````
+
+``````text
+As you add the items about V3 - add your own commentary about ideas or how they might be implemented so that the custom code in comfyi could essentially run - since we can traverse and find the sisters/angels/model/people by category, we can in theory traverse _set directory and find the workflows, which indicate which template to use and how to render it all.  It'll take more thought since I don't want a single one, I would want a series of pre-generated workflows that include the {{tags}} in them so that we could use the data/art and substitute the right things at runtime.  It's all ideas and probably multiple ways, but I need to sort that out.
+``````
+
+<!-- markdownlint-enable MD013 -->

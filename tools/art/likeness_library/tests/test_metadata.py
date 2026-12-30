@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests for the tracked likeness metadata catalogue."""
 import copy
+import json
 import pathlib
 import sys
 import tempfile
@@ -25,6 +26,73 @@ class LikenessMetadataTests(unittest.TestCase):
         catalogue = metadata.load_catalog()
         self.assertEqual(catalogue["schemaVersion"], 1)
         self.assertEqual(catalogue["people"], {})
+
+    def test_active_catalogue_rejects_retired_state_without_rewriting_snapshot(self):
+        person_id = "person_" + "a" * 32
+        photo_id = "photo:image_123456"
+        self.valid["people"][person_id] = {
+            "id": person_id, "folder": "Prospects/Sophie", "displayName": "Sophie",
+            "folderHistory": [],
+        }
+        self.valid["photos"][photo_id] = {
+            "contentSha256": "a" * 64, "protected": False,
+            "membership": {
+                "personId": person_id, "status": "supported", "coreUse": True,
+                "reason": "qualified", "referenceVersion": "b" * 64,
+            },
+        }
+        metadata.validate_catalog(self.valid)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "catalogue.json"
+            for field in ("photoGroups", "groupId", "family"):
+                with self.subTest(field=field):
+                    old = copy.deepcopy(self.valid)
+                    if field == "photoGroups":
+                        old[field] = {}
+                    elif field == "groupId":
+                        old["photos"][photo_id]["membership"][field] = None
+                    else:
+                        old["people"][person_id][field] = {}
+                    payload = json.dumps(old).encode()
+                    path.write_bytes(payload)
+                    with self.assertRaisesRegex(ValueError, field):
+                        metadata.load_catalog(path)
+                    self.assertEqual(path.read_bytes(), payload)
+
+    def test_trusted_named_protection_provenance_is_valid(self):
+        catalog = copy.deepcopy(self.valid)
+        catalog["photos"]["photo:image_123456"] = {
+            "contentSha256": "a" * 64,
+            "protected": True,
+            "protectionProvenance": {
+                "rule": "trustedNamedIntake",
+                "runId": "c6b-test",
+                "homeFolder": "Potentials/A",
+                "band": "orange",
+                "ownScore": 0.2,
+            },
+        }
+
+        metadata.validate_catalog(catalog)
+
+    def test_trusted_protection_provenance_rejects_invalid_fields(self):
+        for band, score, run_id in (("red", 0.2, "c6b-test"), ("orange", 1.1, "c6b-test"),
+                                    ("green", 0.3, "")):
+            with self.subTest(band=band, score=score, run_id=run_id):
+                catalog = copy.deepcopy(self.valid)
+                catalog["photos"]["photo:image_123456"] = {
+                    "contentSha256": "a" * 64,
+                    "protected": True,
+                    "protectionProvenance": {
+                        "rule": "trustedNamedIntake",
+                        "runId": run_id,
+                        "homeFolder": "Potentials/A",
+                        "band": band,
+                        "ownScore": score,
+                    },
+                }
+                with self.assertRaises(ValueError):
+                    metadata.validate_catalog(catalog)
 
     def test_save_catalog_round_trips_atomically(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -139,9 +207,61 @@ class LikenessMetadataTests(unittest.TestCase):
             "displayName": "Sophie Lloyd",
             "folder": "Prospects/Sophie Lloyd",
             "folderHistory": [],
-            "identityAnchors": [photo_id],
         }
         metadata.validate_catalog(self.valid)
+
+    def test_unformed_named_identity_is_below_minimum_non_cast_and_nonvoting(self):
+        photo_id = "photo:image_123456"
+        person_id = "person_0123456789abcdef0123456789abcdef"
+        person = {
+            "id": person_id, "displayName": "Katia", "folder": "Potentials/Katia", "folderHistory": [],
+            "namedIntake": {"recordedAt": "2026-12-18T00:00:00+00:00", "sourceFolder": "Various/Katia"},
+            "unformedNamed": {"usablePhotos": 2, "minimumUsablePhotos": 3},
+        }
+        membership = {
+            "personId": person_id, "status": "supported", "coreUse": False,
+            "reason": "unformed named", "referenceVersion": "b" * 64,
+        }
+        self.valid["people"][person_id] = person
+        self.valid["photos"][photo_id] = {"contentSha256": "a" * 64, "protected": False, "membership": membership}
+        metadata.validate_catalog(self.valid)
+        self.assertEqual(metadata.unformed_named_title(person),
+                         "Below the formation minimum (2 of 3 usable); nonvoting")
+        self.assertIsNone(metadata.unformed_named_title({"folder": "Potentials/Other"}))
+        for change in (
+            {"unformedNamed": {"usablePhotos": 3, "minimumUsablePhotos": 3}},
+            {"folder": "Angels/Katia"},
+            {"folder": "Artists/Katia"},
+            {"namedIntake": None},
+        ):
+            invalid = copy.deepcopy(self.valid)
+            invalid["people"][person_id].update(change)
+            if invalid["people"][person_id].get("namedIntake") is None:
+                del invalid["people"][person_id]["namedIntake"]
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                metadata.validate_catalog(invalid)
+        voting = copy.deepcopy(self.valid)
+        voting["photos"][photo_id]["membership"]["coreUse"] = True
+        with self.assertRaises(ValueError):
+            metadata.validate_catalog(voting)
+
+    def test_manual_waiting_is_unassigned_and_nonvoting(self):
+        photo_id = "photo:image_123456"
+        membership = {
+            "personId": None, "status": "tentative", "coreUse": False,
+            "reason": "waiting", "referenceVersion": "b" * 64, "manualIntakeOnly": True,
+        }
+        self.valid["photos"][photo_id] = {
+            "contentSha256": "a" * 64, "protected": False, "membership": membership,
+        }
+        metadata.validate_catalog(self.valid)
+        membership["coreUse"] = True
+        with self.assertRaisesRegex(ValueError, "manual intake waiting"):
+            metadata.validate_catalog(self.valid)
+        membership["coreUse"] = False
+        membership["manualIntakeOnly"] = False
+        with self.assertRaises(ValueError):
+            metadata.validate_catalog(self.valid)
 
     def test_person_folder_change_preserves_person_id_and_records_history(self):
         person_id = "person_0123456789abcdef0123456789abcdef"
@@ -150,14 +270,11 @@ class LikenessMetadataTests(unittest.TestCase):
             "displayName": "Sophie Lloyd",
             "folder": "Prospects/Sophie New",
             "folderHistory": ["Prospects/Sophie Lloyd"],
-            "identityAnchors": [],
         }
         metadata.validate_catalog(self.valid)
         self.assertIn(person_id, self.valid["people"])
 
-    def test_people_cannot_claim_the_same_folder_or_identity_anchor(self):
-        photo_id = "photo:image_123456"
-        self.valid["photos"][photo_id] = {"contentSha256": "a" * 64, "protected": False}
+    def test_people_cannot_claim_the_same_folder(self):
         for person_id, display_name in (
             ("person_0123456789abcdef0123456789abcdef", "Sophie Lloyd"),
             ("person_abcdef0123456789abcdef0123456789", "Another Person"),
@@ -167,22 +284,20 @@ class LikenessMetadataTests(unittest.TestCase):
                 "displayName": display_name,
                 "folder": "Prospects/Sophie Lloyd",
                 "folderHistory": [],
-                "identityAnchors": [photo_id],
             }
         errors = metadata.validation_errors(self.valid)
         self.assertTrue(any("folder Prospects/Sophie Lloyd is already assigned" in error for error in errors))
-        self.assertTrue(any(f"identity anchor {photo_id} is also assigned" in error for error in errors))
 
-    def test_anchor_must_resolve_to_registered_photo(self):
+    def test_retired_identity_anchors_field_is_rejected(self):
         person_id = "person_0123456789abcdef0123456789abcdef"
         self.valid["people"][person_id] = {
             "id": person_id,
             "displayName": "Sophie Lloyd",
             "folder": "Prospects/Sophie Lloyd",
             "folderHistory": [],
-            "identityAnchors": ["photo:image_123456"],
+            "identityAnchors": [],
         }
-        with self.assertRaisesRegex(ValueError, "has no photo record"):
+        with self.assertRaisesRegex(ValueError, "identityAnchors"):
             metadata.validate_catalog(self.valid)
 
     def test_action_must_resolve_photo_and_person_references(self):
@@ -249,7 +364,6 @@ class LikenessMetadataTests(unittest.TestCase):
             "displayName": "Sophie Lloyd",
             "folder": "Prospects/Sophie Lloyd",
             "folderHistory": [],
-            "identityAnchors": [],
         }
         metadata.validate_catalog(self.valid)
 
@@ -258,6 +372,33 @@ class LikenessMetadataTests(unittest.TestCase):
         del broken["photos"]
         with self.assertRaisesRegex(ValueError, "required property"):
             metadata.validate_catalog(broken)
+
+    def test_final_audit_warning_is_replaced_each_rebase_and_validated(self):
+        from tools.art.likeness_library import normal_finish
+
+        def person(suffix, folder, **extra):
+            person_id = "person_" + suffix * 32
+            return person_id, {"id": person_id, "displayName": folder.split("/")[1], "folder": folder,
+                               "folderHistory": [], **extra}
+
+        kept_id, kept = person("a", "Angels/Kept", finalAuditWarning={"runId": "old", "reason": "stale"})
+        lost_id, lost = person("b", "Angels/Lost")
+        merged_id, merged = person("c", "Angels/Merged", mergedInto=lost_id)
+        self.valid["people"] = {kept_id: kept, lost_id: lost, merged_id: merged}
+
+        marked = normal_finish.mark_final_audit_warnings(
+            self.valid, ["Angels/Lost", "Angels/Merged", "Angels/Missing"], "run-2",
+        )
+
+        self.assertEqual(marked, ["Angels/Lost"])
+        self.assertNotIn("finalAuditWarning", kept)
+        self.assertNotIn("finalAuditWarning", merged)
+        self.assertEqual(lost["finalAuditWarning"], {"runId": "run-2", "reason": "no qualifying core after the final audit"})
+        self.assertEqual(metadata.validation_errors(self.valid), [])
+        lost["finalAuditWarning"] = {"runId": "run-2", "reason": ""}
+        self.assertTrue(metadata.validation_errors(self.valid))
+        lost["finalAuditWarning"] = {"runId": "run-2", "reason": "x", "extra": True}
+        self.assertTrue(metadata.validation_errors(self.valid))
 
 
 if __name__ == "__main__":

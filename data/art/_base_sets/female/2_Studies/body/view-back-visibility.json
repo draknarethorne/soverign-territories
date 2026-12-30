@@ -1,0 +1,12 @@
+{
+  "kind": "base-set",
+  "stage": "pose",
+  "name": "Back visibility",
+  "keyDetails": [
+    "hair"
+  ],
+  "components": {
+    "view": "data/art/studio/views/body/back.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/pose-direction-reference-human.txt"
+}

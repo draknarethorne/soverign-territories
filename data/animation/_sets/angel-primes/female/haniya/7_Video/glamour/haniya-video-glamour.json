@@ -1,0 +1,18 @@
+{
+  "animId": "haniya-video-glamour",
+  "kind": "animation",
+  "name": "KissTossLaugh",
+  "heroArt": "data/art/heroes/angel-primes/female/haniya.json",
+  "source": {
+    "artCard": "haniya-scene-glamour"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "actions": [
+    {
+      "sequence": "data/animation/sequences/kiss-toss-laugh.json"
+    }
+  ],
+  "world": "The setting is alive around {{him}}: a soft breeze lifts {{her}} gown and hair, {{her}} wings ruffle and light flickers over the scene.",
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Glamour in motion: the shared kiss, toss and laugh sequence."
+}

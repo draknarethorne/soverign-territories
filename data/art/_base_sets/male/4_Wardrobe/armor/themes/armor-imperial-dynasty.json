@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Dragon Guard Lamellar",
+  "aesthetic": "a clean studio presentation of dragon guard lamellar",
+  "components": {
+    "wearing": "data/art/themes/eastern/imperial-dynasty/wardrobe/armor/scale/dragon-guard-lamellar.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/eastern/imperial-dynasty/wardrobe/jewelry/sets/jade-and-gold-court-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/eastern/imperial-dynasty/wardrobe/footwear/sandals/embroidered-silk-slippers.json"
+  },
+  "notes": "THEME CATALOGUE: the imperial-dynasty theme for every male hero (BS5a item 4)."
+}

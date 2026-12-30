@@ -1,0 +1,18 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
+  "name": "Tropical Isles",
+  "components": {
+    "pose": "data/art/motion/standing/side-profile-elegant.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/southern/tropical-isles/backgrounds/fantasy/coast/coral-lagoon-volcano.json",
+    "expression": "a warm, radiant smile, eyes full of light."
+  },
+  "base_description": "{{HERO}} already staged in the tropical isles outfit render",
+  "notes": "THEME CATALOGUE: the staged-tropical-isles theme for every female hero (BS5a item 4)."
+}

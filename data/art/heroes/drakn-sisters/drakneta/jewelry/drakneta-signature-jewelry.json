@@ -1,0 +1,14 @@
+{
+  "id": "heroes/drakn-sisters/drakneta/jewelry/drakneta-signature-jewelry",
+  "kind": "jewelry",
+  "name": "Drakneta's signature jewelry",
+  "extends": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
+  "description": "+, the pendant and the earrings shaped as a forked lightning bolt, each set with a small {{GEM}} gem",
+  "compatibleStages": [
+    "armor",
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "notes": "Signature item of Drakneta (Lightning Summoner): the library simple necklace and earrings plus her motif. Base showcase and scene recipes pick it before the library piece."
+}

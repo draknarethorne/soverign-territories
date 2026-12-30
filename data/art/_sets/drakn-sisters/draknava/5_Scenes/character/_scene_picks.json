@@ -1,0 +1,8 @@
+{
+  "craft": {
+    "background": "data/art/backgrounds/fantasy/haunts/bard/mountain-tavern-fireside.json"
+  },
+  "domain": {
+    "background": "data/art/heroes/drakn-sisters/draknava/backgrounds/fantasy/dawn/floating-islands-gorge-updraft.json"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "kind": "base-set",
+  "stage": "hair",
+  "component": "data/art/races/human/cosmetics/hair/down/semi-to-curly.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
+  "hair_change": "Hair is semi-straight until mid-chest, then curly and hanging along the chest.",
+  "extras": ""
+}

@@ -1,0 +1,14 @@
+{
+  "domain": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/lace-up-boots.json",
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/storm-crown-realm.json"
+  },
+  "judgment": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/lace-up-boots.json",
+    "background": "data/art/backgrounds/fantasy/temple/sunlit-cathedral-sanctum.json"
+  },
+  "study": {
+    "wearing": "data/art/wardrobe/clothing/robes/lace-trimmed-peignoir.json",
+    "background": "data/art/backgrounds/fantasy/library/arcane-library-tower.json"
+  }
+}

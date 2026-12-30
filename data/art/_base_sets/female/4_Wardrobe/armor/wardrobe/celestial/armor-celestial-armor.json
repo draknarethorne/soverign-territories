@@ -1,0 +1,22 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "name": "Celestial armor",
+  "aesthetic": "a clean studio presentation of the celestial armor",
+  "components": {
+    "wearing": [
+      "{HERO_DIR}/armor/celestial-plate-armor.json",
+      "data/art/wardrobe/armor/celestial/angelic-plate-armor.json"
+    ],
+    "arms": "bare arms",
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json"
+    ],
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "notes": "Shared celestial wardrobe: use the character armor when available, otherwise the shared angelic piece."
+}

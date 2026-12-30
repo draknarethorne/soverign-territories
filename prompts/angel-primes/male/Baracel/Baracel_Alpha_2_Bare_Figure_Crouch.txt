@@ -1,0 +1,34 @@
+=== Baracel Stonehaven · Alpha 2 Bare: Bare edit: bare skin figure (group: Alpha, edit step on the selected Prime) — Edit (img2img) ===
+Incoming image: a selected source photo or generated image of Baracel Stonehaven. This pass removes clothing, applies his individual build and sets his likeness (hair, eyes, skin) for every later stage. Feed the result to the poses, armor, showcase and scene stages (males have no Barefoot or Heels step). Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Edit the incoming image: remove all clothing, swimwear, straps, strings, jewelry and shoes from the subject.
+
+Result: he is wearing nothing but natural bare skin from head to toe, in the manner of a classical fine-art figure study, with natural, realistic, unretouched anatomy, rendered naturally as a real body would look; completely bare natural skin, keeping his natural skin tone (deep warm brown complexion with a golden undertone, evenly toned), including the shoulders, arms, chest, back, stomach, hips, thighs, legs and bare feet; his natural muscular shape and definition stay clearly visible
+
+Critical details - these must be clearly visible:
+Hair: dark brown hair with faint copper lights.
+Eyes: deep brown irises with faint amber striations and a dark iron limbal ring.
+Skin: deep warm brown complexion with a golden undertone, evenly toned.
+
+Body: shape the figure to this individual build, keeping his height and facial identity: stocky, thick-set, immovably strong build; deep, thick, powerful chest; thick, strong arms; solid, thick waist; short, thick, powerful legs.
+
+Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
+Background: a plain neutral light-grey seamless studio backdrop
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Keep the face, hairstyle, expression, makeup as in the incoming image. Show the complete figure from head to feet; where the Critical details above differ from the incoming image, the Critical details win.
+
+----------------------------------------------------------------
+negative prompt:
+
+hidden face, unbalanced stance,
+colored studio backdrop, busy background,
+cropped head, cropped hands, cropped feet, foreshortened legs,
+swim trunks, swim brief, shorts, underwear, straps, strings, ties, waistband, fabric, chains, jewelry, shoes, stickers, body paint, painted body, white spots, polka dots, dark clothing, headshot, close-up, cropped body, censored, blurred, mosaic, extra people, extra limbs, extra digits, deformed hands, changed face, blonde hair, black hair, red hair, grey hair, uniform flat one-tone hair, blue eyes, green eyes, grey eyes, hazel eyes, red eyes, violet eyes, pale skin, fair skin, washed-out skin, text, watermark, logo.

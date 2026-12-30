@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Transmuter's Harness Armor",
+  "aesthetic": "a clean studio presentation of transmuter's harness armor",
+  "components": {
+    "wearing": "data/art/themes/adventure/alchemist/wardrobe/armor/leather/transmuters-harness-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/adventure/alchemist/wardrobe/jewelry/sets/vial-pendant-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/adventure/alchemist/wardrobe/footwear/boots/acid-proof-lab-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the alchemist theme for every male hero (BS5a item 4)."
+}

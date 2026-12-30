@@ -22,6 +22,11 @@ GALLERY_VERSION = "2026.10.26.1"
 SECTIONS = (("People", "library/people_gallery.html"), ("Artists", "artists/artists_gallery.html"),
             ("Rendering", "../_generation/index.html"), ("Outputs", "../_generation/outputs.html"),
             ("Comparison", "../_generation/comparison.html"))
+PEOPLE_LINKS = (
+    ("Overview", "people_gallery.html"), ("Photo review", "people_gallery_review.html"),
+    ("Fictional relationships", "fictional_relationships.html"),
+    ("Intake runs", "intake_runs.html"),
+)
 CARD_USE_GUIDANCE = {
     "Potentials": "Browsing guidance: consider for common/uncommon card art.",
     "Prospects": "Browsing guidance: consider for broader card-art use.",
@@ -61,7 +66,7 @@ button:hover:not(:disabled){background:var(--st-accent-dark)}button:disabled{opa
 .category-sisters{background:#e8e0f2;color:#493365}.category-angels{background:#e4efff;color:#244f85}
 .category-models{background:#e4f2e5;color:#285b31}.category-prospects{background:#fff0d9;color:#704a12}.category-potentials{background:#eee;color:#555}
 .score-green{background:#d9efdc;color:#205b2a}.score-yellow{background:#fff1bd;color:#6b5200}
-.score-orange{background:#ffe0c2;color:#7a3f00}.score-red{background:#f5d6d6;color:#7b2222}
+.score-orange{background:#ffe0c2;color:#7a3f00}.score-red{background:#f5d6d6;color:#7b2222}.score-purple{background:#e6d6f5;color:#4b2275}
 .review-count{background:#fff0d9;color:#704a12}.card-use-guidance{font-size:.86em;color:var(--st-muted)}
 .intake-detail-link{display:inline-block;font-size:.86em;font-weight:600;margin-top:8px;padding:4px 8px;border:1px solid var(--st-line);border-radius:6px;background:var(--st-accent-soft)}
 a:is(.badge,.category-badge,.score-badge,.history,.photo-count){text-decoration:underline;text-underline-offset:2px}

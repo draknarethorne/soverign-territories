@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Lacquered Lamellar Armor",
+  "aesthetic": "a clean studio presentation of lacquered lamellar armor",
+  "components": {
+    "wearing": "data/art/themes/eastern/samurai/wardrobe/armor/plate/lacquered-lamellar-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/eastern/samurai/wardrobe/jewelry/sets/kanzashi-and-tassel-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/eastern/samurai/wardrobe/footwear/sandals/tabi-and-geta.json"
+  },
+  "notes": "THEME CATALOGUE: the samurai theme for every female hero (BS5a item 4)."
+}

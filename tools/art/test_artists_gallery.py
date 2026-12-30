@@ -182,10 +182,24 @@ class ArtistGalleryTests(unittest.TestCase):
         target.write_bytes(b"manual change")
         with contextlib.redirect_stdout(io.StringIO()) as messages:
             report_assets.record(self.out, {name: b"regenerated"})
-        self.assertIn("retained in backups", messages.getvalue())
+        self.assertIn("not certified for omission from future backups", messages.getvalue())
         manifest = json.loads((self.out / report_assets.MANIFEST).read_text())
         self.assertNotIn(name, manifest["files"])
         self.assertEqual(target.read_bytes(), b"manual change")
+
+    def test_overview_writes_shared_thumbnail_once_and_missing_is_reported_distinctly(self):
+        self.out.mkdir(parents=True)
+        name = "people_gallery_review_files/source_chest_abcdef123456.jpg"
+        with contextlib.redirect_stdout(io.StringIO()) as messages:
+            report_assets.record(self.out, {name: b"regenerated"})
+        self.assertIn("report asset was not written", messages.getvalue())
+        self.assertTrue(report_assets.write_missing(self.out / name, b"regenerated"))
+        self.assertFalse(report_assets.write_missing(self.out / name, b"other"))
+        self.assertEqual((self.out / name).read_bytes(), b"regenerated")
+        self.assertEqual([path.name for path in (self.out / name).parent.iterdir()], [pathlib.Path(name).name])
+        with contextlib.redirect_stdout(io.StringIO()) as messages:
+            report_assets.record(self.out, {name: b"regenerated"})
+        self.assertNotIn("DIAGNOSTIC", messages.getvalue())
 
     def test_people_manifest_merges_overview_review_and_preserves_unknown_assets(self):
         self.out.mkdir(parents=True)
@@ -205,11 +219,76 @@ class ArtistGalleryTests(unittest.TestCase):
                 mock.patch.object(report_assets.time, "sleep"), contextlib.redirect_stdout(io.StringIO()) as messages:
             report_assets.replace_file(stage, target)
         self.assertEqual(replace.call_count, 2)
-        self.assertIn("retrying atomic replacement", messages.getvalue())
-        with mock.patch.object(report_assets.os, "replace", side_effect=PermissionError("locked")), \
-                mock.patch.object(report_assets.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+        self.assertIn("temporary file lock publishing", messages.getvalue())
+        with mock.patch.object(report_assets.os, "replace", side_effect=PermissionError("locked")) as replace, \
+                mock.patch.object(report_assets.time, "sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaises(PermissionError):
                 report_assets.replace_file(stage, target)
+        self.assertEqual(replace.call_count, len(report_assets.PUBLISH_RETRY_DELAYS) + 1)
+        self.assertGreaterEqual(sum(call.args[0] for call in sleep.call_args_list), 30)
+
+    def test_directory_publish_waits_out_a_scanner_lock_lasting_seconds(self):
+        stage, target = self.root / "stage-dir", self.root / "published"
+        (stage / "inner").mkdir(parents=True)
+        real_rename, failures = report_assets.os.rename, iter([PermissionError("locked")] * 6)
+
+        def flaky(source, destination):
+            error = next(failures, None)
+            if error:
+                raise error
+            real_rename(source, destination)
+
+        with mock.patch.object(report_assets.os, "rename", side_effect=flaky), \
+                mock.patch.object(report_assets.time, "sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+            report_assets.rename_directory(stage, target)
+        self.assertTrue((target / "inner").is_dir())
+        self.assertEqual(sleep.call_count, 6)
+
+    def test_scratch_removal_retries_a_scanner_lock_then_deletes_the_tree(self):
+        scratch = self.root / "worker"
+        (scratch / "photos").mkdir(parents=True)
+        (scratch / "photos" / "page.html").write_text("x")
+        real_rmtree, failures = report_assets.shutil.rmtree, iter([PermissionError("locked")] * 2)
+
+        def flaky(path):
+            error = next(failures, None)
+            if error:
+                raise error
+            real_rmtree(path)
+
+        with mock.patch.object(report_assets.shutil, "rmtree", side_effect=flaky), \
+                mock.patch.object(report_assets.time, "sleep") as sleep, \
+                contextlib.redirect_stdout(io.StringIO()) as messages:
+            report_assets.remove_tree(scratch)
+        self.assertFalse(scratch.exists())
+        self.assertEqual(sleep.call_count, 2)
+        self.assertIn("temporary file lock removing", messages.getvalue())
+        report_assets.remove_tree(scratch)
+
+    def test_scratch_removal_retries_a_pending_delete_but_not_other_errors(self):
+        scratch = self.root / "worker"
+        (scratch / "photos").mkdir(parents=True)
+        pending = OSError(41, "The directory is not empty")
+        pending.winerror = 145
+        real_rmtree, failures = report_assets.shutil.rmtree, iter([pending])
+
+        def flaky(path):
+            error = next(failures, None)
+            if error:
+                raise error
+            real_rmtree(path)
+
+        with mock.patch.object(report_assets.shutil, "rmtree", side_effect=flaky), \
+                mock.patch.object(report_assets.time, "sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+            report_assets.remove_tree(scratch)
+        self.assertFalse(scratch.exists())
+        self.assertEqual(sleep.call_count, 1)
+
+        (scratch / "photos").mkdir(parents=True)
+        with mock.patch.object(report_assets.shutil, "rmtree", side_effect=OSError(28, "disk full")), \
+                mock.patch.object(report_assets.time, "sleep") as sleep, self.assertRaises(OSError):
+            report_assets.remove_tree(scratch)
+        sleep.assert_not_called()
 
 
 class SharedChromeTests(unittest.TestCase):

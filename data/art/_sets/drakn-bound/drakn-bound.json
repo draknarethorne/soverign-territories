@@ -1,0 +1,7 @@
+{
+  "kind": "set",
+  "bases": [
+    "human",
+    "{sex}"
+  ]
+}

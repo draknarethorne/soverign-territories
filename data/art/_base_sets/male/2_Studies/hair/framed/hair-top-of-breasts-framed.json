@@ -1,0 +1,8 @@
+{
+  "kind": "base-set",
+  "stage": "hair",
+  "component": "data/art/races/human/cosmetics/hair/framed/top-of-breasts-framed.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt",
+  "hair_change": "Hairstyle is sleek and semi-straight, hair length to the upper chest with sides cut tapered tendrils framing her face, hair contours her body.",
+  "extras": ""
+}

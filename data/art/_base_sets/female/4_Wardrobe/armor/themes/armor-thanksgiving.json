@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Thanksgiving Stagwarden Leaf Armor",
+  "aesthetic": "a clean studio presentation of Stagwarden Leaf Armor with Thanksgiving accessories",
+  "components": {
+    "wearing": "data/art/themes/seasonal/autumn/wardrobe/armor/leather/stagwarden-leaf-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/seasonal/thanksgiving/wardrobe/jewelry/sets/acorn-and-leaf-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/seasonal/thanksgiving/wardrobe/footwear/boots/brown-leather-ankle-boots.json"
+  },
+  "notes": "THEME CATALOGUE: female Thanksgiving pairing of Autumn's Stagwarden Leaf Armor with the Thanksgiving full theme kit (user approved, December 17)."
+}

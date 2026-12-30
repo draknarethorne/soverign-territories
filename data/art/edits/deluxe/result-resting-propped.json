@@ -1,0 +1,8 @@
+{
+  "id": "deluxe-result-resting-propped",
+  "kind": "edit",
+  "name": "Deluxe resting propped result",
+  "extends": "data/art/edits/policies/result-reference-audition.json",
+  "compatibleStages": ["edit"],
+  "description": "{{BASE}} A coherent propped resting portrait in the selected setting and outfit."
+}

@@ -1,0 +1,31 @@
+=== Camaris Cinderfane - 1_Alpha / 3_Footwear ===
+Incoming image: a selected source photo or generated image. Denoise ~0.7-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Edit the incoming image: Replace only the footwear with the selected result.
+Footwear: soft Flame Red satin ballet flats with a round toe and thin copper ribbons that cross the ankle
+
+Pose: Preserve the incoming full-figure pose and framing, adjusting the feet
+only as needed for the selected footwear.
+
+Critical details - these must be clearly visible:
+Hair: dark mahogany-brown hair with burnished copper lights, thick and glossy.
+Bust: very full, firm, lifted bust, a bold, softly rounded shape with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; perky nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: fierce amber-orange irises with radiating ember striations and a dark brown limbal ring.
+Skin: warm golden-brown complexion, evenly toned.
+Legs: shapely legs of medium length, toned calves and softly rounded thighs.
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background and lighting: Preserve the incoming setting and lighting.
+
+Result: Preserve the person's recognizable face, body proportions, hair, eye
+and skin colors, expression, makeup, clothing and accessories. Keep the
+same setting and pose except for the required foot adjustment.
+
+----------------------------------------------------------------
+negative prompt:
+
+changed identity, changed outfit, changed hairstyle, extra people, extra
+limbs, extra feet, duplicate footwear, deformed hands, text, watermark, logo.

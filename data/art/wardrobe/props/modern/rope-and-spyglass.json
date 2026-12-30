@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/rope-and-spyglass",
+  "kind": "holding",
+  "name": "Rope and Spyglass",
+  "description": "a brass spyglass in one hand, the other gripping a rigging rope",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

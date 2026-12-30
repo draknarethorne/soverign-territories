@@ -1,0 +1,12 @@
+{
+  "id": "motions/candid/sip-and-smile",
+  "kind": "motion",
+  "name": "Sip and smile",
+  "seconds": 2,
+  "beat": "{{She}} lifts the cup, takes a slow sip and smiles warmly over the rim.",
+  "audio": "a quiet morning room tone",
+  "tags": [
+    "candid",
+    "portfolio"
+  ]
+}

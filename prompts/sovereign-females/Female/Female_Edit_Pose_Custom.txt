@@ -1,0 +1,46 @@
+=== Alpha Female - 0_Edit - Pose Custom: grounded three-quarter ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9-1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Show a relaxed three-quarter standing pose with both feet flat on the floor, spaced hip-width apart with a clear gap between them. Place the left foot half a foot-length forward and keep the forward knee softly bent. Both heels and all toes remain visibly planted on the studio floor, with the entire sole of each foot touching the floor from heel to toe. Keep the rear leg comfortably straight, arms relaxed and the face visible toward the camera.
+Place her right hand on her hip; her left hand hangs relaxed at her side.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background: An outdoor stone terrace at dusk with softly out-of-focus garden lights.
+Lighting: Soft dusk ambient light with a warm key light from the front-right that matches the terrace setting.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: A low three-quarter camera at hip height, angled slightly upward, with the full figure in frame.
+
+Edit the incoming image: Create a full-length view of the same person in the selected pose, following the selected background, appearance and outfit. Keep the selected pose naturally balanced.
+
+Result:
+The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry. Relax the fingers of the hand on the hip.
+
+Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading Match the terrace lighting across the figure.
+
+Critical details - these must be clearly visible:
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned and tanned.
+Bust: very large voluptuous breasts, heavy natural volume, perky and hard nipples, aroused, deep cleavage, pushed up together center, soft curve, prominent silhouette, full profile, detailed anatomy.
+Body: softly athletic silhouette with gently defined shoulders and a slim waist and hips.; slim waist, slim hips, defined abdomen; petite, shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, slender legs with slim, tapering thighs
+
+Hair: Keep the incoming haircut, style and texture; add very subtle warm highlights to the hair around the face.
+
+----------------------------------------------------------------
+negative prompt:
+
+tiptoe, raised heel, lifted foot, tucked foot, crossed legs, feet touching, unbalanced stance, hidden face,
+hidden hands,
+busy crowd,
+studio flash look,
+high-angle shot,
+changed identity, altered facial features,
+cropped body, cropped feet, censored, blurred, mosaic,
+unnatural hair color,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

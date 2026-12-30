@@ -10,6 +10,8 @@ motion}/**/*.json`, via a card's `component`/`components` field) + a stage templ
 `prompts/<group>/<Hero>/<phase>/<family>/`. Edit the **template / component / card**, never a
 generated `.txt` by hand — regenerate instead: `bin\prompts.cmd <card.json>`.
 See [`data/art/README.md`](../../data/art/README.md) for the full directory/architecture reference.
+For the current source-bound ordering and reuse approach, see
+[Prompt structure and shared vocabulary](prompt-structure.md).
 
 > The old hand-copied `[BRACKETS]`-per-hero system is retired; it is not a live production source.
 > Armor, Clothing, and Scene are now fully componentized (see the stage table below) —
@@ -19,10 +21,11 @@ See [`data/art/README.md`](../../data/art/README.md) for the full directory/arch
 ## Golden rules
 
 **Oct 22 review:** the block order below documents existing guidance, not an
-accepted universal rewrite of today's templates. The
-[manual prompt migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md)
-owns reconciliation of the new manual order, tokens and per-stage keep/reset
-semantics. Existing generation stays unchanged until that pilot is approved.
+accepted universal rewrite of today's templates. The archived
+[manual prompt migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
+records the reconciliation of the manual order, tokens and per-stage
+keep/reset semantics; the delivered ordering standard is in
+[prompt-structure.md](prompt-structure.md).
 Explicit edit/removal instructions can accompany a positive intended result;
 do not treat the old avoidance of negative wording as a blanket ban.
 
@@ -104,10 +107,10 @@ hand-crafted reference text as a live template.
 
 | Group | Reference | Preserve | Change | Background | Status | Template |
 | --- | --- | --- | --- | --- | --- | --- |
-| **X_Pose** (A-pose base) | source photo | likeness | build full base + figure + bikini underlayer | studio | ✅ componentized | [`pose-female-human.txt`](../../data/art/_templates/heroes/1_Alpha/pose-female-human.txt) / [`pose-male-human.txt`](../../data/art/_templates/heroes/1_Alpha/pose-male-human.txt) |
-| **X_Head** (close-up) | A-pose | face + hair | framing (chest-up) | studio | ✅ componentized | [`head-human.txt`](../../data/art/_templates/heroes/2_Studies/head-human.txt) |
+| **Alpha 1 Prime** (A-pose base) | source photo | likeness | build full base + figure + bikini underlayer | studio | ✅ componentized | [`pose-female-human.txt`](../../data/art/_templates/heroes/1_Alpha/pose-female-human.txt) / [`pose-male-human.txt`](../../data/art/_templates/heroes/1_Alpha/pose-male-human.txt) |
+| **Head** (close-up) | A-pose | face + hair | framing (chest-up) | studio | ✅ componentized | [`head-human.txt`](../../data/art/_templates/heroes/2_Studies/head-human.txt) |
 | **Hair** | A-pose | outfit + face + body | hairstyle only | studio | ✅ componentized (44 styles) | [`hair-human.txt`](../../data/art/_templates/heroes/2_Studies/hair-human.txt) |
-| **Motion** | A-pose (chosen hair) | outfit + hair + face | pose/motion only | studio | ✅ componentized (26 poses, 'faceless' — gaze/expression are their own overridable concern) | [`motion-human.txt`](../../data/art/_templates/heroes/Bench/motion-human.txt) |
+| **Motion** | A-pose (chosen hair) | outfit + hair + face | pose/motion only | studio | ✅ componentized (26 poses, 'faceless' — gaze/expression are their own overridable concern) | [`motion-human.txt`](../../data/art/_templates/heroes/2_Studies/motion-human.txt) |
 | **Clothing** | A-pose (bikini base) | face + body + hair | apply gown/dress | studio | ✅ componentized | [`clothing-human.txt`](../../data/art/_templates/heroes/4_Wardrobe/clothing-human.txt) |
 | **Armor** | A-pose (bikini base) | face + body + hair | apply armor + weapon | studio | ✅ componentized | [`armor-human.txt`](../../data/art/_templates/heroes/4_Wardrobe/armor-human.txt) |
 | **Scene** (final card art) | A-pose, or a prior stage's output | likeness (+ outfit, for the two-stage path) | full scene: background, pose, effects, weapon/companion | in-world | ✅ componentized — 6 template variants for different outfit shapes (outfit/+companion/minimal/combat/glamour/staged) | [`scene-with-outfit-human.txt`](../../data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt), [`scene-with-companion-human.txt`](../../data/art/_templates/heroes/5_Scenes/scene-with-companion-human.txt), [`scene-minimal-human.txt`](../../data/art/_templates/heroes/5_Scenes/scene-minimal-human.txt), [`scene-combat-human.txt`](../../data/art/_templates/heroes/5_Scenes/scene-combat-human.txt), [`scene-glamour-human.txt`](../../data/art/_templates/heroes/5_Scenes/scene-glamour-human.txt), [`scene-staged-human.txt`](../../data/art/_templates/heroes/5_Scenes/scene-staged-human.txt) |
@@ -165,7 +168,7 @@ Improvements from reviewing the Drakness prompts — apply these for more consis
 - **Fantasy comes at the end.** Eyeshadow, blush, glowing eyes, necrotic glow, and any painterly
   treatment go in the optional **Fantasy** pass and/or the **Final** scene - never the baseline.
 
-- **Set the figure once, at A-pose.** Define bust/waist/hips/legs/skin in `X_Pose` only. Downstream
+- **Set the figure once, at A-pose.** Define bust/waist/hips/legs/skin in the Alpha 1 Prime only. Downstream
   edits should **preserve** proportions (via the fidelity + "maintain outfit" lines), not re-issue
   "enhance breasts" — re-sculpting downstream fights the fidelity line and drifts the body.
 - **Fidelity preserve-list (what every downstream stage must hold from the A-pose).** The
@@ -347,15 +350,10 @@ Variety comes from the **seed**, not from vague words:
 
 ## Adding a new hairstyle / motion pose
 
-1. Add an entry to `tools/generators/scaffold_hair_motion.py` (preferred for anything following an
-   existing family's pattern, though its output paths predate the `_sets`/`races` reorg and may
-   need a quick check before trusting it), or hand-author the component + assembly card JSON
-   directly for a one-off.
-2. Run the script — it writes the component (`data/art/races/human/cosmetics/hair|motion/<family>/
-   <slug>.json`) and the Drakness assembly card (`data/art/_sets/drakn-sisters/drakness/<stage>/
-   <family>/<slug>.json`). It's idempotent: re-running overwrites existing entries with identical
-   content and only adds new ones.
-3. Generate: `bin\prompts.cmd <card.json>`, or loop over
+1. Hand-author the component (`data/art/races/human/cosmetics/hair|motion/<family>/<slug>.json`)
+   and the assembly card under `data/art/_sets/<group>/<hero>/<stage>/<family>/`, named
+   `<hero>-<words>.json`; the card's path names its prompt and workflows.
+2. Generate: `bin\prompts.cmd <card.json>`, or loop over
    `data/art/_sets/drakn-sisters/drakness/<stage>/**/*.json` to regenerate everything for that stage.
 4. Validate before committing: no `{{UNRESOLVED}}` tokens, no stray `", ,"`, all JSON still valid,
-   and X_Pose/X_Head (hand-authored, not script-managed) still generate cleanly.
+   and `bin\check.cmd` passes.

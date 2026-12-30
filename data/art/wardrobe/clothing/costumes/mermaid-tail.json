@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/clothing/costumes/mermaid-tail",
+  "kind": "wearing",
+  "name": "Mermaid Tail",
+  "description": "a shimmering {{PRIMARY}} mermaid tail of iridescent scales from the hips down, ending in a sheer flowing fin, with a matching scale-textured bikini top",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "costumes",
+    "portfolio",
+    "female"
+  ]
+}

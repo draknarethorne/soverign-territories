@@ -10,6 +10,7 @@ in the temp folder, so if a run is killed half-way the next run restores the fil
 Run: python tools/validators/test_validate_data.py            all cases (about 5 minutes)
      python tools/validators/test_validate_data.py --quick    the baseline plus one case per kind of check (about 1 minute)
      bin\\validate.cmd --isolated --quick    mutate a single disposable copy, safe beside running intake
+     python tools/validators/test_validate_data.py --isolated --case TEXT    the baseline plus the cases whose name contains TEXT
 """
 import argparse
 import json
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import validate_data as vd  # noqa: E402
@@ -119,13 +121,14 @@ def run_validation(mutate):
         counts = {}
         vd.check_instances(report, counts)
         cards, identity_of = vd.check_card_art_links(report)
-        vd.check_art_cards(report)
+        art_sources = vd.check_source_names(report)
+        vd.check_art_cards(report, art_sources)
+        vd.check_alpha_groups(report)
         vd.check_variants(report, cards)
-        vd.check_kits(report)
         vd.check_pets(report)
         vd.check_piece_refs(report)
         vd.check_scene_recipes(report)
-        vd.check_animation_cards(report)
+        vd.check_animation_cards(report, art_sources)
         return report.errors
     finally:
         undo_all()
@@ -134,10 +137,20 @@ def run_validation(mutate):
 CARD = "data/cards/sovereign-dawn/heroes/hero-drakness-thorne.json"
 IDENT = "data/art/heroes/drakn-sisters/drakness-thorne.json"
 SCENE = "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/drakness-scene-signature.json"
-ANIM = "data/animation/_sets/drakn-sisters/drakness/drakness-anim-x-pose-kiss-toss-laugh.json"
-SIB_SCENE = "data/art/_sets/drakn-sisters/draknora/5_Scenes/signature/draknora-scene-signature.json"
+ANIM = "data/animation/_sets/drakn-sisters/drakness/7_Video/poses/drakness-video-prime-kiss-toss-laugh.json"
+POSE = "data/art/_sets/drakn-sisters/drakness/1_Alpha/1_Prime/ponytail-test/drakness-alpha-prime-ponytail-test-3qg.json"
+POSE_SOURCE = "data/art/_sets/drakn-sisters/drakness/1_Alpha/1_Prime/ponytail-test/drakness-alpha-prime-ponytail-test.json"
+SIB_SCENE = "draknora-scene-signature"
 CELESTIAL = "data/art/heroes/drakn-sisters/draknava/armor/celestial-plate-armor.json"
 HOLO_SCENE = "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/drakness-scene-signature-holo.json"
+
+def add_second_alpha_source(root):
+    """File another Alpha source beside an existing pose group, as a second outfit in its folder would be."""
+    source = root / POSE_SOURCE
+    second = source.with_name("drakness-alpha-prime-second-source.json")
+    copy_file(source, second)
+    edit(second, lambda d: d.update({"artId": second.stem}))
+
 
 CASES = [
     ("baseline is clean", lambda r: None, None),
@@ -145,6 +158,26 @@ CASES = [
      lambda r: edit(r / ANIM, lambda d: d["actions"].append({"motion": "data/animation/motions/magic/nope.json"})), "does not exist"),
     ("animation action with an unknown transition",
      lambda r: edit(r / ANIM, lambda d: d["actions"].append({"beat": "x", "seconds": 1, "transition": "teleport"})), "transition"),
+    ("animation card pinning its prompt path instead of following its folder",
+     lambda r: edit(r / ANIM, lambda d: d.update({"output": "prompts/drakn-sisters/Drakness/7_Video/poses/Drakness_Video_X.txt"})), "have no 'output'"),
+    ("animation card presetting which image to animate",
+     lambda r: edit(r / ANIM, lambda d: d.setdefault("source", {}).update({"image": "Drakness_Qwen_Scene_X_00001_.png"})), "have no 'source.image'"),
+    ("art card pinning its prompt path instead of following its folder",
+     lambda r: edit(r / SCENE, lambda d: d.update({"output": "prompts/drakn-sisters/Drakness/Drakness_Scene_X.txt"})), "art cards have no 'output'"),
+    ("animation card left flat in the hero folder",
+     lambda r: move(r / ANIM, r / "data/animation/_sets/drakn-sisters/drakness" / pathlib.Path(ANIM).name), "must sit at"),
+    ("animation card animating another hero's picture",
+     lambda r: edit(r / ANIM, lambda d: d["source"].update({"artCard": SIB_SCENE})), "another hero folder"),
+    ("animation card naming a missing art source stem",
+     lambda r: edit(r / ANIM, lambda d: d["source"].update({"artCard": "drakness-alpha-missing"})), "source.artCard: art source stem"),
+    ("pose variant naming a missing art source stem",
+     lambda r: edit(r / POSE, lambda d: d.update({"poseSource": "drakness-alpha-missing"})), "poseSource: art source stem"),
+    ("second Alpha outfit filed in another outfit's folder",
+     add_second_alpha_source, "pose groups"),
+    ("art card with a valid but mismatched ID",
+     lambda r: edit(r / POSE, lambda d: d.update({"artId": "drakness-alpha-prime-other"})), "artId must equal the file name"),
+    ("art card with an unknown workflow mode",
+     lambda r: edit(r / SCENE, lambda d: d.update({"workflowMode": "invalid"})), "workflowMode"),
     ("art direction creeping back onto a gameplay card",
      lambda r: edit(r / CARD, lambda d: d["art"].update({"palette": {"primaryColor": "Red"}})), "palette"),
     ("card art.artIdentity pointing at the wrong file",
@@ -158,8 +191,9 @@ CASES = [
                                           d["art"]["physique"].update({"chest": "x", "waist": "y"}))), "Female"),
     ("typo'd piece path would silently render as prompt text",
      lambda r: edit(r / SCENE, lambda d: d["components"].update({"effects": "data/art/wardrobe/effects/no-such-piece.json"})), "literal text"),
-    ("two cards writing the same output file",
-     lambda r: edit(r / SCENE, lambda d: d.update({"output": json.loads((r / SIB_SCENE).read_text(encoding="utf-8"))["output"]})), "overwrite"),
+    ("two sources naming the same prompt",
+     lambda r: (make_dir(r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story", exist_ok=True),
+                copy_file(r / SCENE, r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story" / pathlib.Path(SCENE).name)), "both name"),
     ("duplicate collectionNumber",
      lambda r: edit(r / "data/cards/sovereign-dawn/heroes/hero-draknora-thorne.json", lambda d: d.update({"collectionNumber": "SD-001"})), "collectionNumber"),
     ("unknown field on a reusable piece",
@@ -167,7 +201,7 @@ CASES = [
     ("modern background slipping into a canon (fantasy-realm) scene",
      lambda r: edit(r / SCENE, lambda d: d["components"].update({"background": "data/art/backgrounds/modern/urban/city-street-daytime.json"})), "scene realm"),
     ("background piece outside fantasy/modern/studio",
-     lambda r: copy_file(r / "data/art/backgrounds/studio/cream-even.json", r / "data/art/backgrounds/stray.json"), "fantasy/, modern/ or studio/"),
+     lambda r: copy_file(r / "data/art/backgrounds/studio/cream-even.json", r / "data/art/backgrounds/stray.json"), "fantasy/, modern/, studio/ or genre/"),
     ("piece id no longer equal to its path (stale id after a move)",
      lambda r: edit(r / "data/art/wardrobe/weapons/swords/greatsword.json", lambda d: d.update({"id": "wardrobe/weapons/greatsword"})), "must equal its path"),
     ("piece extending a base that does not exist",
@@ -207,9 +241,6 @@ CASES = [
     ("female hero missing a signature magic colour",
      lambda r: edit(r / "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
                     lambda d: d["art"]["palette"].pop("magicColor")), "magicColor"),
-    ("output folder not matching the card's stage",
-     lambda r: edit(r / "data/art/_sets/drakn-sisters/draknora/1_Alpha/1_Prime/draknora-alpha-prime.json",
-                    lambda d: d.update({"output": d["output"].replace("/1_Alpha/1_Prime/", "/3_Layers/")})), "must sit in the 'alpha' folder"),
     ("sister companion piece that no longer extends her Elder Dragon's frame",
      lambda r: edit(r / "data/art/heroes/drakn-sisters/draknora/companion/draknora-bond-dragon.json",
                     lambda d: d.pop("extends")), "must extend her Elder Dragon"),
@@ -227,7 +258,7 @@ CASES = [
     ("realm series asking for a role no homeland background has",
      lambda r: edit(r / "data/art/_settings/scene-recipes.json", lambda d: d["realm"][0].update({"role": "no-such-role"})), "has no background for the role"),
     ("scene file name no longer matching its artId",
-     lambda r: move(r / SCENE, (r / SCENE).with_name("signature.json")), "scene file name must equal"),
+     lambda r: move(r / SCENE, (r / SCENE).with_name("signature.json")), "artId must equal the file name"),
     ("theme folder without a theme.json manifest",
      lambda r: make_dir(r / "data/art/themes/seasonal/stray"), "no theme.json"),
     ("variant art card that does not carry its finish",
@@ -236,13 +267,12 @@ CASES = [
      lambda r: edit(r / CARD, lambda d: d["art"].update({"variants": d["art"]["variants"][:1]})), "does not list it"),
     ("variant with a finish missing from finishes.json",
      lambda r: edit(r / CARD, lambda d: d["art"]["variants"][0].update({"finish": "mythic"})), "finishes.json"),
-    ("studio kit naming a piece that does not exist",
-     lambda r: edit(r / "data/art/_kits/draknara.json", lambda d: d["clothing"].append("wardrobe/clothing/dresses/no-such-dress")), "kit names"),
-    ("scene output not in its family folder",
-     lambda r: edit(r / SCENE, lambda d: d.update({"output": d["output"].replace("/5_Scenes/signature/", "/5_Scenes/")})), "below its hero folder"),
     ("card file filed in the wrong family folder",
      lambda r: (make_dir(r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story", exist_ok=True),
                 move(r / HOLO_SCENE, r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/story/drakness-scene-signature-holo.json")), "card file must sit in"),
+    ("card file in a phase-style subfolder below its own family",
+     lambda r: (make_dir(r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/1_Prime", exist_ok=True),
+                move(r / HOLO_SCENE, r / "data/art/_sets/drakn-sisters/drakness/5_Scenes/signature/1_Prime/drakness-scene-signature-holo.json")), "must not look like a phase folder"),
     ("variant artCard belonging to a different hero",
      lambda r: edit(r / CARD, lambda d: d["art"]["variants"][0].update(
          {"artCard": "data/art/_sets/drakn-sisters/draknora/5_Scenes/signature/draknora-scene-signature-shiny.json"})), "belongs to"),
@@ -251,9 +281,6 @@ CASES = [
                     lambda d: d.update({"bondedTo": "data/art/heroes/angel-primes/male/auriel.json"})), "does not point back"),
     ("angel card filed outside its division folder",
      lambda r: move(r / "data/art/_sets/angel-primes/female/seraphine", r / "data/art/_sets/angel-primes/seraphine"), "division folder"),
-    ("angel output with a different division than its card file",
-     lambda r: edit(r / "data/art/_sets/angel-primes/female/seraphine/1_Alpha/1_Prime/seraphine-alpha-prime.json",
-                    lambda d: d.update({"output": d["output"].replace("/female/", "/male/")})), "same division folder"),
     ("piece extending a frame without filling its slots",
      lambda r: edit(r / CELESTIAL, lambda d: d.pop("varsFrom")), "not filled"),
     ("vars that fill no slot of the frame",
@@ -267,15 +294,18 @@ CASES = [
 
 # One case per kind of check, for --quick.
 QUICK = {"baseline is clean", "animation action pointing at a motion piece that does not exist", "art direction creeping back onto a gameplay card",
+          "animation card animating another hero's picture", "animation card naming a missing art source stem",
+          "pose variant naming a missing art source stem", "art card with a valid but mismatched ID", "art card with an unknown workflow mode",
+         "animation card presetting which image to animate", "art card pinning its prompt path instead of following its folder",
          "typo'd piece path would silently render as prompt text", "unknown field on a reusable piece", "piece extending a base that does not exist",
-         "pieces extending each other in a cycle", "piece extending a frame without filling its slots", "output folder not matching the card's stage", "studio kit naming a piece that does not exist",
+         "pieces extending each other in a cycle", "piece extending a frame without filling its slots", "two sources naming the same prompt", "studio kit naming a piece that does not exist",
          "pet bonded to a different angel than the one that lists it", "angel card filed outside its division folder",
          "sister companion piece that no longer extends her Elder Dragon's frame", "sister scene that types the dragon instead of naming the piece",
          "set that includes a piece that does not exist", "set that includes a piece of another kind",
          "scene recipes that skip an alignment rank", "celebration naming a theme pack that does not exist", "realm series asking for a role no homeland background has"}
 
 
-def isolated_run(quick=False):
+def isolated_run(quick=False, case=None):
     if ISOLATED_ROOT_ENV in os.environ:
         raise ValueError("Nested isolated validation is not supported")
     with tempfile.TemporaryDirectory(prefix="st-val-") as directory:
@@ -288,6 +318,8 @@ def isolated_run(quick=False):
         command = [sys.executable, str(root / "tools" / "validators" / "test_validate_data.py")]
         if quick:
             command.append("--quick")
+        if case:
+            command += ["--case", case]
         print(f"Isolated mutation validation: {root}; live repository is read-only", flush=True)
         return subprocess.run(command, cwd=root, env=environment, check=False).returncode
 
@@ -295,17 +327,26 @@ def isolated_run(quick=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quick", action="store_true")
+    parser.add_argument("--case", help="run only the cases whose name contains this text (with the baseline)")
     parser.add_argument("--isolated", action="store_true",
                         help="Copy data/tools once into a disposable workspace; never mutate live files")
     args = parser.parse_args(argv)
     if args.isolated:
-        return isolated_run(args.quick)
+        return isolated_run(args.quick, args.case)
     recover()
-    cases = [c for c in CASES if not args.quick or c[0] in QUICK]
+    cases = [c for c in CASES if (not args.quick or c[0] in QUICK)
+             and (not args.case or c[0] == "baseline is clean" or args.case.lower() in c[0].lower())]
     failures, started = 0, time.time()
     for name, mutate, needle in cases:
-        errors = run_validation(mutate)
-        ok = (not errors) if needle is None else any(needle in e for e in errors)
+        try:
+            errors = run_validation(mutate)
+        except Exception as error:  # one crashing case must not hide the rest
+            frames = [f for f in traceback.extract_tb(error.__traceback__) if f.filename.endswith("validate_data.py")]
+            at = f" in {' > '.join(f'{f.name}:{f.lineno}' for f in frames)}" if frames else ""
+            errors = [f"validator crashed{at}: {type(error).__name__}: {error}"]
+            ok = False
+        else:
+            ok = (not errors) if needle is None else any(needle in e for e in errors)
         print(f"{'PASS' if ok else 'FAIL'}  {name}" + ("" if ok else f"\n      got: {errors[:3]}"), flush=True)
         failures += not ok
     print(f"\n{len(cases) - failures}/{len(cases)} validator tests passed in {int(time.time() - started)} s")

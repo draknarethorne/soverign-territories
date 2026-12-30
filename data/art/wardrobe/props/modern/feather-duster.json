@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/feather-duster",
+  "kind": "holding",
+  "name": "Feather Duster",
+  "description": "a fluffy black ostrich feather duster held playfully in one hand",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

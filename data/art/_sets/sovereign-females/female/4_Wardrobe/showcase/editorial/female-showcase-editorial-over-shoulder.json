@@ -1,0 +1,8 @@
+{
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/editorial/showcase-editorial-over-shoulder.json",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/high-slit-gown.json",
+    "jewelry": "data/art/wardrobe/jewelry/sets/fine-chain-set.json",
+    "makeup": "data/art/cosmetics/makeup/dramatic/monochrome-tone-on-tone.json"
+  }
+}

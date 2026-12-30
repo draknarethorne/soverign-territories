@@ -1,0 +1,9 @@
+{
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/romantic/showcase-photo-beach-sunset.json",
+  "name": "Portfolio: BeachSunset",
+  "notes": "MODEL PORTFOLIO (romantic): a real-world photo to test how the identity holds up in this look; not a character.",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/off-shoulder-dress.json",
+    "pose": "data/art/motion/romantic/windswept-dreamy.json"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "elements/poison",
+  "kind": "element",
+  "element": "Poison",
+  "effects": {
+    "particles": "luminous droplets and green venom mist",
+    "orbiters": "small bubbles of venom",
+    "spirits": "glowing venom wisps and moths",
+    "floor": "luminous mist rolls",
+    "barrier": "walls of luminous venom mist"
+  }
+}

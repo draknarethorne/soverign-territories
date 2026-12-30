@@ -1,0 +1,9 @@
+{
+  "id": "deluxe-task-reclining",
+  "kind": "edit",
+  "name": "Deluxe reclining",
+  "extends": "data/art/edits/deluxe/bedroom-pose.json",
+  "compatibleStages": ["edit"],
+  "tags": ["deluxe"],
+  "description": "{{BASE}} Arrange the selected evening outfit naturally for the reclining pose."
+}

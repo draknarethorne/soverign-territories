@@ -1,0 +1,32 @@
+=== Malakor Venomcaller · STAGED Scene (needs a pre-rendered stage image): Pirate (group: Scene-Staged) — Edit (img2img) ===
+Incoming image: Malakor Venomcaller already staged in the pirate outfit render. This final pass ONLY adds the scene (background, atmosphere, spell glow, companion) and small pose/wind adjustments. Do NOT redraw the subject, their hair, makeup, outfit, or any held item — carry them from the incoming image. Only the eyes (glow override) change from the base.
+Denoise ~0.7-0.8.
+
+----------------------------------------------------------------
+prompt:
+
+Preserve the subject from the reference image exactly - facial likeness and bone structure, body shape and proportions, hairstyle and hair colour, makeup, outfit, and any held item. Keep all of these exactly as in the reference image.
+
+Environment: a hidden high-fantasy smugglers' cove at night, a weathered galleon at anchor, lantern-lit rope bridges, barrels and treasure chests on a pebbled beach, a huge moon over calm black water.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
+Critical details - these must be clearly visible:
+Eyes: acid-green irises with faint toxic-violet striations and a blackened limbal ring.
+Skin: deep olive-toned complexion, evenly toned.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. a composed, quietly commanding look, eyes steady on the camera. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
+
+Ribbons of sickly lime-green spirit-light and drifting glowing venom wisps and moths rise around him.
+
+Eyes: irises softly aglow with sickly lime-green light, brightest near the pupil and fading to the natural acid-green irises at the rim, iris detail still visible, a gentle sickly lime-green catchlight.
+
+A light breeze moves the clothing and a few strands of hair.
+
+Palette: Toxic Orchid Magenta dominant, with brass accents; all glow is sickly lime-green.
+Full-body hero framing, slight low camera angle for an imposing presence.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra fingers, duplicate or second weapon, text, watermark, logo, studio equipment, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, cluttered background, washed-out colour, blown-out highlights, altered face, altered outfit, altered hairstyle.

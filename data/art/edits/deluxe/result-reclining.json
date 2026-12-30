@@ -1,0 +1,8 @@
+{
+  "id": "deluxe-result-reclining",
+  "kind": "edit",
+  "name": "Deluxe reclining result",
+  "extends": "data/art/edits/policies/result-reference-audition.json",
+  "compatibleStages": ["edit"],
+  "description": "{{BASE}} A coherent reclining portrait in the selected setting and outfit."
+}

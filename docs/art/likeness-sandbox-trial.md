@@ -2,8 +2,11 @@
 
 **Record preserved:** 2026-10-22T16:34:08-05:00. This is dated evidence, not approval.
 No run or photo action was applied during documentation reconciliation.
-The live [engine plan](../plans/2026-10-22-likeness-engine-acceptance.md) owns remaining acceptance,
-convergence and the separately approved clean-full production rebase.
+The [engine plan](../plans/_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md) that owned remaining acceptance,
+convergence and the clean-full production rebase was archived Dec 16; the
+[likeness delivery plan](../plans/_archive/completed/2026-12-02-likeness-delivery.md), now archived, closed the fresh-rebase
+acceptance on Dec 21; the [likeness open topics](../plans/2026-12-11-likeness-open-topics.md)
+hold daily-intake acceptance (IU19).
 
 ## Oct 28 applicability
 
@@ -23,8 +26,8 @@ protection and direct-reference family association have implementation, but no
 labelled production acceptance. Old “family naming remains open” statements
 must not be read as absence of that implementation. The
 [processing contract](likeness-processing-contract.md#latest-precedence-and-ownership)
-owns current rules and the [family plan](../plans/2026-10-22-identity-family-naming.md)
-owns remaining naming acceptance.
+owns current rules; the [family plan](../plans/_archive/superseded-library/2026-10-22-identity-family-naming.md)
+was archived Dec 16 after family naming was retired.
 
 The retained-cast all-image prepared clean-start flow (`d27098a`, `2340157`)
 is implemented: inventory, intake-only check/review, resume into fresh-cache
@@ -72,7 +75,7 @@ preview then encountered slow filesystem metadata traversal and was stopped
 before apply. No worker remains running. At that checkpoint the rename remained unapplied and
 those reports were not regenerated; the later 18:04 entry above supersedes that
 state. See
-[the action-test checkpoint](../plans/2026-10-22-review-actions.md#user-acceptance-protected-cast-rename-oct-22-1656--0500).
+[the action-test checkpoint](../plans/_archive/superseded-library/2026-10-22-review-actions.md#user-acceptance-protected-cast-rename-oct-22-1656--0500).
 
 ## Saved Oct 22 run coordinates
 
@@ -198,8 +201,10 @@ The post-apply check also excludes staged mixed-pool photos using the same
 source filter as the ordinary engine. Full labelled calibration, global
 convergence and the separate
 200+ incremental batch remain unaccepted. The old no-policy API adapter is
-now isolated in `legacy_reconciliation.py`; command orchestration is extracted
-to `reconcile_command.py` and established actions to `identity_maintenance.py`.
+now isolated in `legacy_reconciliation.py`; established actions remain in
+`identity_maintenance.py`. The experimental command orchestration
+(`likeness_experiments/reconcile_command.py`) was retired on Dec 7, 2026; see
+[Retired experimental likeness tools](likeness.md#retired-experimental-likeness-tools-dec-7-2026).
 The broader CLI/library extraction is still open.
 
 The GUI now offers an explicit chosen-identity Review move with closest

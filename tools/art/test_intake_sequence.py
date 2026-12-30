@@ -108,11 +108,11 @@ class SequenceTests(unittest.TestCase):
         self.assertEqual(actual["denoise"].size, actual[final].size)
         self.row["variants"] = {name: {"size": list(image.size)} for name, image in actual.items()}
         self.row["recommendation"] = preparation.recommendation(self.row)
-        preparation.validate_processing(self.row, names=preparation.STEPS)
+        preparation.validate_processing(self.row)
         bad = copy.deepcopy(self.row)
         bad["processing"]["sequence"]["final"] = "control"
         with self.assertRaisesRegex(ValueError, "selection mismatch"):
-            preparation.validate_processing(bad, names=preparation.STEPS)
+            preparation.validate_processing(bad)
 
     def test_promoted_clean_control_is_pixel_identical_and_not_reconstructed(self):
         import image_preparation as preparation
@@ -124,7 +124,7 @@ class SequenceTests(unittest.TestCase):
         self.assertNotIn("head-overlay-reconstruction", outputs)
         self.filler.assert_not_called()
 
-    def test_overlay_first_no_proposals_skips_person_and_cleanup_not_declares_clean(self):
+    def test_no_proposals_assesses_person_composition_but_skips_cleanup(self):
         import image_preparation as preparation
 
         self.row["geometry"]["overlayDetected"] = False
@@ -136,16 +136,40 @@ class SequenceTests(unittest.TestCase):
             outputs = dict(preparation.prepared_candidates(self.image, self.row))
         sequence = self.row["processing"]["sequence"]
         self.assertEqual(sequence["preflight"]["status"], "no-proposals")
-        self.assertFalse(sequence["preflight"]["subjectRequired"])
-        self.assertEqual(sequence["subject"]["method"], "not-requested")
-        self.assertIn("unassessed", sequence["stopReason"])
+        self.assertTrue(sequence["preflight"]["subjectRequired"])
+        self.assertEqual(sequence["subject"]["method"], "mask-rcnn")
+        self.assertIn("cleanup detectors and fill skipped", sequence["stopReason"])
         self.assertEqual(set(outputs), {"control", "denoise", "tone"})
         self.assertEqual(self.row["processing"]["final"], "control")
         np.testing.assert_array_equal(np.asarray(outputs["control"]), np.asarray(self.image))
-        self.subject_detector.assert_not_called()
+        self.subject_detector.assert_called_once()
         self.detector.assert_not_called()
         self.filler.assert_not_called()
         self.assertTrue(all(step["status"] == "skipped" for step in self.row["processing"]["steps"][:-2]))
+
+    def test_no_proposal_composition_requires_real_subject_mask_and_preserves_face(self):
+        self.row["geometry"]["overlayDetected"] = False
+        for case in ("guarded", "face-loss", "subject-loss", "face-frame"):
+            with self.subTest(case=case):
+                row = copy.deepcopy(self.row)
+                self.subject_detector.return_value = None if case == "face-frame" else self.person
+                frame = ([80, 120, 320, 800] if case == "face-loss" else
+                         [120, 80, 320, 800] if case == "subject-loss" else [80, 80, 320, 800])
+                with (
+                    mock.patch.object(pipeline, "overlay_proposals", return_value=[]),
+                    mock.patch.object(pipeline.geometry, "border_box", return_value=[0, 0, *self.size]),
+                    mock.patch.object(pipeline.overlays, "reel_frame", return_value=None),
+                    mock.patch.object(pipeline.overlays, "letterbox", return_value=None),
+                    mock.patch.object(pipeline.clutter, "glyphs", return_value=[]),
+                    mock.patch.object(pipeline, "composition_box", return_value=frame),
+                ):
+                    images = dict(pipeline.recommended_candidates(self.image, row))
+                self.assertIn("composition", images)
+                self.assertEqual(row["processing"]["final"], "composition" if case == "guarded" else "control")
+                step = next(step for step in row["processing"]["steps"] if step["name"] == "composition")
+                self.assertEqual(step["status"], "attempted-selected" if case == "guarded" else "attempted-rejected")
+                self.detector.assert_not_called()
+                self.filler.assert_not_called()
 
     def test_overlay_first_reuses_patterns_and_preserves_non_screenshot_reconstruction(self):
         self.row["geometry"]["overlayDetected"] = False
@@ -201,18 +225,7 @@ class SequenceTests(unittest.TestCase):
         self.assertIn("eraser", images)
         self.filler.assert_called_once()
 
-    def test_published_v17_keeps_its_trace_order_after_recipe_upgrade(self):
-        import image_preparation as preparation
-
-        for published in ("preparation-comparison-v17", "preparation-comparison-v18", "preparation-comparison-v21"):
-            with self.subTest(published=published):
-                self.assertNotEqual(preparation.CURRENT, published)
-                self.assertEqual(preparation.step_names(published), list(pipeline.PREPARED_STEPS))
-                self.assertIn(published, preparation.legacy.TRACED)
-                self.assertIn(published, preparation.legacy.SCOPED)
-                self.assertIn(published, preparation.legacy.GEOMETRY)
-
-    def test_screenshot_preserves_legs_and_default_v16_stays_lossy(self):
+    def test_screenshot_preserves_legs_where_the_app_bar_crop_would_cut_the_body(self):
         bar = self.part("ui-card", [0, 700, 400, 780])
         faces = self.row["eligibility"]["faces"]
         default, _, notes = pipeline.second_crop(self.size, [bar], self.person, faces, (0, 0), screenshot=True)
@@ -224,12 +237,6 @@ class SequenceTests(unittest.TestCase):
         self.assertEqual(images[evidence["final"]].height, 800)
         self.assertFalse(self.filler.called)
         self.assertEqual(evidence["detections"][0]["parts"][0]["action"], "refused-body")
-        # Existing generator still crops first and uses the same exception.
-        baseline = copy.deepcopy(self.row)
-        baseline.pop("experiment")
-        outputs = dict(pipeline.processing_candidates(self.image, baseline))
-        self.assertEqual(outputs["second-crop"].size, (400, default[3]))
-        self.assertIn("app bar", baseline["processing"]["steps"][1]["reason"])
 
     def test_successful_fill_has_one_redetection_and_residual_lineage(self):
         icon = self.part("glyph", [360, 300, 390, 330])

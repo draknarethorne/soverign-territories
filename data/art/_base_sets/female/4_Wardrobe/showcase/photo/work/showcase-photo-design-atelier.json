@@ -1,0 +1,22 @@
+{
+  "kind": "base-set",
+  "stage": "showcase",
+  "name": "Portfolio: DesignAtelier",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/gowns/haute-couture-sculpted-gown.json",
+    "pose": "data/art/motion/standing/side-profile-elegant.json",
+    "background": "data/art/backgrounds/modern/work/fashion-design-atelier.json",
+    "framing": "data/art/studio/shots/full-length.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "jewelry": "data/art/wardrobe/jewelry/earrings/tassel-statement-earrings.json",
+    "makeup": "data/art/cosmetics/makeup/editorial/bold-feathered-brows.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "notes": "MODEL PORTFOLIO (work): a posed outfit check in a real location to test the identity; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Fuchsia"
+    }
+  }
+}

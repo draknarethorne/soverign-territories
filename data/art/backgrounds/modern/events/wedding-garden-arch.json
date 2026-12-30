@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/events/wedding-garden-arch",
+  "kind": "background",
+  "name": "Modern: wedding garden arch",
+  "description": "an outdoor garden wedding ceremony at golden hour, a white floral arch, rows of empty white chairs and an aisle strewn with petals",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "events"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/coast/maldives-overwater-villa",
+  "kind": "background",
+  "name": "Modern: maldives overwater villa",
+  "description": "a Maldives overwater villa on stilts, a private deck with steps down into a clear turquoise lagoon and white sand shallows",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "coast"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

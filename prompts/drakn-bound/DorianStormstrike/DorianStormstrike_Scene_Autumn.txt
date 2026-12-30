@@ -1,0 +1,38 @@
+=== Dorian Stormstrike · Scene (Outfit + Effects): Autumn Harvest Woods (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Dorian Stormstrike (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Environment: a rustic timber lodge at dusk with a crackling bonfire, hanging corn and gourds, long tables of harvest food, drifting leaves and sparks over a hillside orchard.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
+Critical details - these must be clearly visible:
+Hair: jet-black hair, short and neatly cropped.
+Eyes: electric cobalt irises with faint arc-white striations and a midnight-indigo limbal ring.
+Skin: warm golden-tan complexion, evenly toned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, his bare chest, pectorals and abdominals showing through any opening, as a well-tailored fitted garment on his body would.
+
+Wearing a russet wool tunic open in a deep V to mid-chest, with white leaf-embroidered hem, a cloak woven with autumn leaves and acorns, brown breeches, and a white acorn brooch.
+
+Jewelry: a simple white chain with a small pendant.
+Legs & feet: knee-high laced Storm Gold suede boots with fur-lined cuffs and tiny white leaf charms on the laces.
+
+A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. a composed, quietly commanding look, eyes steady on the camera. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
+
+Holding a sturdy hand axe with a white head etched with oak leaves and a Storm Gold leather-wrapped haft, held in one hand.
+
+Ribbons of white-hot electric spirit-light and drifting darting sparks and forked lightning rise around him.
+
+Eyes: irises softly aglow with white-hot electric light, brightest near the pupil and fading to the natural electric cobalt irises at the rim, iris detail still visible, a gentle white-hot electric catchlight.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, brown eyes, green eyes, grey eyes, red eyes, bald, shaved head, thinning hair, pale skin, fair skin, washed-out skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, text, wording, watermark, logo.

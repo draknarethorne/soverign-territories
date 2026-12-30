@@ -44,5 +44,21 @@ class TemplateSizeTests(unittest.TestCase):
         self.assertEqual(node["widgets_values"][1], 1)
 
 
+class TemplateCompareTests(unittest.TestCase):
+    def test_no_image_compare_reads_a_loader_directly(self):
+        # The compare widget shows a linked loader's own preview, which the folder queue restores to the first
+        # image after queueing, so queued runs would compare against the wrong source; route it through a node.
+        bad = []
+        for p in sorted((cw.WF / "_templates").glob("ST*.json")):
+            wf = cw.read_wf(p)
+            types = {n["id"]: n.get("type") for n in wf.get("nodes", [])}
+            origin = {l[0]: l[1] for l in wf.get("links", []) if isinstance(l, list)}
+            for node in wf.get("nodes", []):
+                if node.get("type") == "ImageCompare":
+                    bad += [f"{p.name} {i['name']}" for i in node.get("inputs", [])
+                            if types.get(origin.get(i.get("link"))) in ("LoadImage", "STPOCLoadImage")]
+        self.assertEqual(bad, [])
+
+
 if __name__ == "__main__":
     unittest.main()

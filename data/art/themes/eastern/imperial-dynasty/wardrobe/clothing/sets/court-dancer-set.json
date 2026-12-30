@@ -2,7 +2,7 @@
   "id": "themes/eastern/imperial-dynasty/wardrobe/clothing/sets/court-dancer-set",
   "kind": "wearing",
   "name": "Court Dancer Set",
-  "description": "a set of a cropped {{PRIMARY}} silk top with a high collar and tasselled ties, a pleated {{ACCENT_SOFT}} skirt with trailing ribbons and a gold-embroidered waist wrap",
+  "description": "a set of a cropped {{PRIMARY}} silk top with a high collar framing a deep keyhole plunge to the sternum and tasselled ties, a pleated {{ACCENT_SOFT}} skirt with trailing ribbons and a gold-embroidered waist wrap",
   "compatibleStages": [
     "clothing",
     "scene"

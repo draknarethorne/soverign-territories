@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/backstage/photo-shoot-set",
+  "kind": "background",
+  "name": "Backstage: card-art photo shoot set",
+  "description": "a professional photo shoot set: a seamless paper backdrop rolled down from a stand, large softboxes and a beauty dish on light stands visible at the frame edges, a tethered laptop on a cart, cables taped to the floor",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "backstage"
+  ],
+  "notes": "Not canon. Behind-the-scenes production setting; pair with components.realm = realms/backstage.json."
+}

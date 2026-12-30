@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/space/lunar-surface-earthrise",
+  "kind": "background",
+  "name": "Genre: lunar surface earthrise",
+  "description": "a grey lunar plain of fine dust and soft craters under a black sky, the blue Earth rising over the horizon and a landing module in the distance",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "space",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

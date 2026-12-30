@@ -1,0 +1,6 @@
+{
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/celestial/showcase-celestial-skin-rising.json",
+  "components": {
+    "effects": "data/art/wardrobe/effects/shared/celestial-starlight-rising.json"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Village Peasant",
+  "components": {
+    "pose": "data/art/themes/adventure/peasant/motion/well-bucket-lift.json",
+    "expression": "data/art/themes/adventure/peasant/motion/expressions/honest-warmth.json",
+    "wearing": "data/art/themes/adventure/peasant/wardrobe/clothing/sets/market-day-blouse-set.json",
+    "jewelry": "data/art/themes/adventure/peasant/wardrobe/jewelry/sets/wildflower-and-bead-set.json",
+    "legs_feet": "data/art/themes/adventure/peasant/wardrobe/footwear/boots/scuffed-leather-boots.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/adventure/peasant/backgrounds/fantasy/highlands/golden-wheat-field-cottage.json",
+    "headwear": "data/art/themes/adventure/peasant/wardrobe/headwear/hats/wide-straw-hat.json",
+    "makeup": "data/art/themes/adventure/peasant/cosmetics/makeup/natural/sun-kissed-freckles.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the peasant theme for every female hero (BS5a item 4)."
+}

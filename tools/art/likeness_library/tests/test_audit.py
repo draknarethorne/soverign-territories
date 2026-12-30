@@ -14,7 +14,7 @@ import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
 from tools.art import likeness  # noqa: E402
-from tools.art.likeness_library.audit import audit_person  # noqa: E402
+from tools.art.likeness_library.audit import audit_person, trusted_voter_ids  # noqa: E402
 
 
 class AuditPhoto:
@@ -29,6 +29,18 @@ class AuditPhoto:
 
 
 class LikenessAuditTests(unittest.TestCase):
+    def test_normalized_cosine_roundoff_stays_within_policy_bounds(self):
+        rng = np.random.default_rng(42)
+        for _ in range(10):
+            vector = rng.normal(size=128)
+            result = audit_person(
+                [vector, vector, -vector], ["a", "b", "opposite"],
+                trusted_ids={"a", "b"},
+            )
+            for score in result["scores"]:
+                self.assertGreaterEqual(score, -1.0)
+                self.assertLessEqual(score, 1.0)
+
     def run_command(self, photos, catalog):
         space = SimpleNamespace(photos=photos)
         args = SimpleNamespace(names=[], group=None, keep=0.25)
@@ -48,20 +60,52 @@ class LikenessAuditTests(unittest.TestCase):
         self.assertLess(result["scores"][3], min(result["scores"][i] for i in result["core_indices"]))
         self.assertTrue(result["sufficient"])
 
-    def test_anchor_is_trusted_and_seeds_the_provisional_core(self):
+    def test_trusted_source_seeds_the_core(self):
         vectors = np.array([[1.0, 0.0], [0.99, 0.01], [0.98, 0.02], [-1.0, 0.0]])
-        result = audit_person(vectors, ["anchor", "b", "c", "d"], anchor_ids={"anchor"})
+        result = audit_person(vectors, ["trusted", "b", "c", "d"], trusted_ids={"trusted"})
         self.assertEqual(result["mode"], "trusted")
-        self.assertIn(0, result["anchor_indices"])
+        self.assertIn(0, result["trusted_indices"])
         self.assertIn(0, result["core_indices"])
         self.assertNotIn(3, result["core_indices"])
 
-    def test_protected_only_photo_does_not_influence_core(self):
-        vectors = np.array([[1.0, 0.0], [0.99, 0.01], [0.98, 0.02], [0.0, 1.0]])
-        result = audit_person(vectors, ["a", "b", "c", "protected"], protected_ids={"protected"})
-        self.assertEqual(set(result["core_indices"]), {0, 1, 2})
-        self.assertEqual(result["protected_indices"], [3])
-        self.assertLess(result["scores"][3], 0.1)
+    def test_previously_qualified_voters_survive_core_reconstruction(self):
+        vectors = np.array([[1.0, 0.0]] * 7 + [[0.1, np.sqrt(0.99)]] * 4 + [[-1.0, 0.0]])
+        ids = [f"photo-{index}" for index in range(len(vectors))]
+        result = audit_person(
+            vectors, ids, retained_ids=ids[:11], excluded_ids={ids[10]},
+            stale_ids={ids[9]}, core_minimum=0.38, seed_floor=0.38,
+        )
+        self.assertEqual(set(result["core_indices"]), set(range(9)))
+        self.assertEqual(result["trusted_indices"], [])
+        self.assertEqual(result["mode"], "provisional")
+        self.assertLess(result["scores"][11], 0)
+
+    def test_only_current_bound_trusted_votes_are_retained(self):
+        digest = "a" * 64
+        reference = "b" * 64
+        membership = {
+            "personId": "person", "status": "supported", "coreUse": True,
+            "assignmentDisposition": "supported", "referenceVersion": reference,
+            "assignmentEvidence": {"trustedSourceVote": {
+                "sourceSha256": "c" * 64, "measurementSha256": digest,
+                "referenceVersion": reference,
+            }},
+        }
+        catalog = {"photos": {
+            "valid": {"contentSha256": digest, "membership": membership},
+            "stale": {"contentSha256": digest, "membership": membership},
+            "rejected": {"contentSha256": digest, "membership": membership,
+                         "rejectedPersonIds": ["person"]},
+            "wrong-bytes": {"contentSha256": "d" * 64, "membership": membership},
+            "unbound": {"contentSha256": digest, "membership": {
+                **membership, "assignmentEvidence": {},
+            }},
+        }}
+        self.assertEqual(
+            trusted_voter_ids(catalog, "person", catalog["photos"], stale_ids={"stale"}),
+            {"valid"},
+        )
+        self.assertFalse(trusted_voter_ids(catalog, "another-person", catalog["photos"]))
 
     def test_stale_and_ambiguous_metadata_decisions_are_not_applied(self):
         vectors = np.array([
@@ -74,13 +118,11 @@ class LikenessAuditTests(unittest.TestCase):
         result = audit_person(
             vectors,
             ["stale", "ambiguous", "c", "d", "e"],
-            anchor_ids={"stale", "ambiguous"},
-            protected_ids={"stale", "ambiguous"},
+            trusted_ids={"stale", "ambiguous"},
             stale_ids={"stale"},
             ambiguous_ids={"ambiguous"},
         )
-        self.assertEqual(result["anchor_indices"], [])
-        self.assertEqual(result["protected_indices"], [])
+        self.assertEqual(result["trusted_indices"], [])
         self.assertEqual(set(result["blocked_indices"]), {0, 1})
         self.assertEqual(set(result["core_indices"]), {2, 3, 4})
 
@@ -134,7 +176,7 @@ class LikenessAuditTests(unittest.TestCase):
         rows = [line.strip() for line in rendered.splitlines() if "[" in line and "]" in line]
         self.assertIn("sophie_image_4.jpg", rows[0])
 
-    def test_cropped_file_keeps_photo_id_but_stales_anchor_and_protection(self):
+    def test_cropped_file_keeps_photo_id_but_stales_protection(self):
         person_id = "person_0123456789abcdef0123456789abcdef"
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "sophie_image_123456.jpg"
@@ -158,7 +200,6 @@ class LikenessAuditTests(unittest.TestCase):
                         "displayName": "Sophie",
                         "folder": "Prospects/Sophie",
                         "folderHistory": [],
-                        "identityAnchors": [photo_id],
                     }
                 },
                 "photos": {
@@ -166,7 +207,7 @@ class LikenessAuditTests(unittest.TestCase):
                 },
             }
             rendered = self.run_command(photos, catalog)
-            self.assertIn("stale metadata; anchor/protection ignored", rendered)
+            self.assertIn("stale metadata; protection ignored", rendered)
             self.assertIn("provisional core", rendered)
             self.assertTrue(path.is_file())
             self.assertEqual(path.read_bytes(), b"cropped photo")
@@ -189,7 +230,6 @@ class LikenessAuditTests(unittest.TestCase):
                         "displayName": "Sophie",
                         "folder": "Prospects/Sophie New",
                         "folderHistory": ["Prospects/Sophie"],
-                        "identityAnchors": [photo_id],
                     }
                 },
                 "photos": {
@@ -202,7 +242,6 @@ class LikenessAuditTests(unittest.TestCase):
             rendered = self.run_command(photos, catalog)
         self.assertIn("Catalogue folder not found: Sophie -> Prospects/Sophie New", rendered)
         self.assertIn("no catalogue person record; this is a provisional audit", rendered)
-        self.assertNotIn("trusted identity anchor", rendered)
 
     def test_duplicate_source_ids_are_ambiguous_in_the_full_command(self):
         person_id = "person_0123456789abcdef0123456789abcdef"
@@ -221,14 +260,12 @@ class LikenessAuditTests(unittest.TestCase):
                     "displayName": "Sophie",
                     "folder": "Prospects/Sophie",
                     "folderHistory": [],
-                    "identityAnchors": [photo_id],
                 }
             },
             "photos": {photo_id: {"contentSha256": "a" * 64, "protected": False}},
         }
         rendered = self.run_command(photos, catalog)
         self.assertIn("duplicate stable photo ID; excluded from core and catalogue decisions", rendered)
-        self.assertNotIn("trusted identity anchor", rendered)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,12 @@
+{
+  "id": "elements/wind",
+  "kind": "element",
+  "element": "Wind",
+  "effects": {
+    "particles": "racing wind, leaves and feathers",
+    "orbiters": "small whirlwinds",
+    "spirits": "swirling ribbons of wind and feathers",
+    "floor": "gusts swirl",
+    "barrier": "curtains of spiralling wind"
+  }
+}

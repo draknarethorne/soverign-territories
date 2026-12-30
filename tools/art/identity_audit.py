@@ -5,7 +5,7 @@
 
 For each hero:
   COLOURS   hair, eye and skin colour are defined (not left to the photo) and each has its negative list, so the Prime forces them onto the photo;
-  PRIME     the generated Prime prompt (1_Alpha/1_Prime, or the older X_Pose) carries those exact colours;
+  PRIME     the generated Prime prompt (1_Alpha/1_Prime) carries those exact colours;
   BARE      the generated Bare prompt (1_Alpha/2_Bare) applies her or his individual build, and the Prime does NOT (it uses the standard figure) where the card says so;
   BULK      female angels only: no bulk words (strong, muscular, sturdy, solid, powerful ...) in the build, so no woman reads as a body builder; toned abs, arms and legs are welcome, and height, leg length, softness and curve may vary freely (the men may range from lean to heavily built).
   NOTES     (information only) a woman's build that names bulk, even as a negation ("without bulk"), because a model reads it as the thing named.
@@ -67,8 +67,10 @@ def audit():
                 problems.append(f"{label} colour is left to the photo ({value[:40]}...)")
             if not pal.get(neg):
                 problems.append(f"no {neg}")
-        prime = find(group, hero, (f"{hero}_Alpha_1_Prime.txt", f"{hero}_X_Pose.txt"))
-        bare = find(group, hero, (f"{hero}_Alpha_2_Bare_Figure.txt",))
+        # Bound heroes' prompts carry the whole identity name (CorinTidewalker); sisters' and angels' the first word.
+        names = ("".join(w.capitalize() for w in p.stem.split("-")), hero)
+        prime = find(group, hero, tuple(f"{n}_Alpha_1_Prime.txt" for n in names))
+        bare = find(group, hero, tuple(f"{n}_Alpha_2_Bare_Figure.txt" for n in names))
         if not prime:
             problems.append("no Prime prompt")
         else:

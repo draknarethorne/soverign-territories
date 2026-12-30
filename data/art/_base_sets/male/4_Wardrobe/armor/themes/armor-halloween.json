@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Graveyard Witch Armor",
+  "aesthetic": "a clean studio presentation of graveyard witch armor",
+  "components": {
+    "wearing": "data/art/themes/seasonal/halloween/wardrobe/armor/leather/graveyard-witch-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/seasonal/halloween/wardrobe/jewelry/sets/spiderweb-charm-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/seasonal/halloween/wardrobe/footwear/boots/buckled-witch-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the halloween theme for every male hero (BS5a item 4)."
+}

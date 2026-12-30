@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/landmarks/machu-picchu-terraces",
+  "kind": "background",
+  "name": "Modern: machu picchu terraces",
+  "description": "the green stone terraces and ruins of Machu Picchu on a misty Andean ridge, Huayna Picchu rising steeply behind",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "landmarks"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

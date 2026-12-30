@@ -2,12 +2,6 @@
   "folders": [
     {
       "path": "."
-    },
-    {
-      "path": "B:/Sovereign Territories"
-    },
-    {
-      "path": "B:/Sovereign Territories Sandbox"
     }
   ],
   "settings": {
@@ -15,6 +9,8 @@
       "**/.vs": true
     },
     "editor.wordWrapColumn": 500,
-    "editor.wordWrapIndicator": true
+    "editor.wordWrapIndicator": true,
+    "powershell.cwd": "sovereign-territories",
+    "files.autoSave": "afterDelay"
   }
 }

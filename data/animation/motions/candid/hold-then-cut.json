@@ -1,0 +1,13 @@
+{
+  "id": "motions/candid/hold-then-cut",
+  "kind": "motion",
+  "name": "Hold the take, then cut",
+  "seconds": 3,
+  "beat": "{{She}} holds the action stance, steady and intense, then relaxes as the take ends, shaking out {{her}} arms and rolling {{her}} shoulders with an easy grin.",
+  "audio": "a distant call of 'cut' and a short ripple of crew applause",
+  "tags": [
+    "candid",
+    "backstage",
+    "action"
+  ]
+}

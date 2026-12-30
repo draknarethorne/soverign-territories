@@ -1,0 +1,725 @@
+"""Run from the repository root; ComfyUI and model dependencies are not required."""
+
+import collections
+from contextlib import redirect_stdout
+import importlib.util
+import io
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+from unittest.mock import patch
+
+
+PACKAGE = Path(__file__).resolve().parents[1]
+ROOT = PACKAGE.parents[2]
+sys.path.insert(0, str(PACKAGE))
+sys.path.insert(0, str(PACKAGE.parent))
+import v2_workflows as convert  # noqa: E402
+from naming import DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, build_prefix, parse_identity, trace_source  # noqa: E402
+
+PRIME = "POC/{name}/1_Alpha/1_Prime/{name}_{id}_Qwen_Image"
+
+
+class FilenameNamingTests(unittest.TestCase):
+    def test_source_name_and_large_id_survive_in_default_prefix(self):
+        prefix, identity = build_prefix("drakness_image_7500527121164427158_944x1104.png", "Custom", PRIME)
+        self.assertEqual(identity.image_id, "7500527121164427158")
+        self.assertEqual(prefix, "POC/drakness/1_Alpha/1_Prime/drakness_7500527121164427158_Qwen_Image")
+        self.assertEqual(identity.warnings, ())
+
+    def test_names_with_underscores_and_shot_ids(self):
+        identity = parse_identity(r"selected\Jane_Doe_shot_20260918101800_944x1104.png [input]")
+        self.assertEqual((identity.name, identity.image_id), ("Jane_Doe", "20260918101800"))
+
+    def test_library_pic_content_id_survives_into_generated_output(self):
+        prefix, identity = build_prefix("catalina_pic_1A2b3c4d_944x1104.png", "Custom", PRIME)
+        self.assertEqual((identity.name, identity.image_id), ("catalina", "pic_1a2b3c4d"))
+        self.assertEqual(prefix, "POC/catalina/1_Alpha/1_Prime/catalina_pic_1a2b3c4d_Qwen_Image")
+        self.assertEqual(identity.warnings, ())
+        reloaded = parse_identity(prefix.rsplit("/", 1)[-1] + "_00001_.png [output]")
+        self.assertEqual((reloaded.name, reloaded.image_id, reloaded.warnings),
+                         ("catalina", "pic_1a2b3c4d", ()))
+        edit, _ = build_prefix(
+            "catalina_pic_1a2b3c4d.jpg", "Custom", "x/{name}/{name}_Qwen_Edit_Background_{id}",
+        )
+        reloaded_edit = parse_identity(edit + "_00001_.png [output]")
+        self.assertEqual((reloaded_edit.name, reloaded_edit.image_id), ("catalina", "pic_1a2b3c4d"))
+        self.assertEqual(parse_identity("various_pic_1a2b3c4d.png").name, "Unknown")
+
+    def test_folder_paths_and_pasted_quotes_do_not_change_identity(self):
+        for filename in (
+            r"B:\Sovereign Territories\Various\Catalina\944x1104\gallery\full\catalina_pic_1a2b3c4d_944x1104.png",
+            "people/catalina_pic_1a2b3c4d_944x1104.png [input]",
+            '"B:\\Sovereign Territories\\Catalina\\catalina_pic_1a2b3c4d.jpg"',
+            '"catalina_pic_1a2b3c4d.jpg"',
+            "'catalina_pic_1a2b3c4d.jpg'",
+        ):
+            with self.subTest(filename=filename):
+                identity = parse_identity(filename)
+                self.assertEqual((identity.name, identity.image_id, identity.warnings),
+                                 ("catalina", "pic_1a2b3c4d", ()))
+
+    def test_edit_output_keeps_subject_and_source_id_when_loaded_into_alpha(self):
+        edit, _ = build_prefix(
+            "jacinta_alden_shot_20260922113957_944x1104.png",
+            "Custom", "sovereign-females/{name}/0_Edit/background/{name}_Qwen_Edit_Background_{id}",
+        )
+        alpha, identity = build_prefix(
+            edit + "_00001_.png [output]",
+            "Custom", "sovereign-females/{name}/1_Alpha/1_Prime/{name}_Qwen_Alpha_1_Prime_{id}",
+        )
+        self.assertEqual(
+            alpha, "sovereign-females/jacinta_alden/1_Alpha/1_Prime/jacinta_alden_Qwen_Alpha_1_Prime_20260922113957",
+        )
+        self.assertEqual(identity.warnings, ())
+
+    def test_generated_qwen_handles_old_prefix_and_does_not_use_save_counter_as_id(self):
+        for filename, expected_id in (
+            ("Jane_Doe_7500527121164427158_Qwen_Image_00001_.png", "7500527121164427158"),
+            ("Jane_Doe_qwen_Edit_file-0123456789ab_00001_.png", "file-0123456789ab"),
+            ("Jane_Doe_Qwen_Alpha_1_00001_.png", "missing-id"),
+            ("Jane_Doe_FireRed_Alpha_2_Bare_Base_20260922113957_00001_.png", "20260922113957"),
+        ):
+            with self.subTest(filename=filename):
+                identity = parse_identity(filename, fallback_id="missing-id")
+                self.assertEqual((identity.name, identity.image_id), ("Jane_Doe", expected_id))
+        self.assertEqual(parse_identity("Female_Qwen_Edit_20260922113957_00001_.png").name, "Unknown")
+
+    def test_missing_parts_fall_back_independently(self):
+        named = parse_identity("Angelica_photo_944x1104.png")
+        self.assertEqual(named.name, "Angelica")
+        self.assertTrue(named.image_id.startswith("file-"))
+        self.assertEqual(len(named.warnings), 1)
+        generic = parse_identity("various_image_7500732784539999043.png")
+        self.assertEqual((generic.name, generic.image_id), ("Unknown", "7500732784539999043"))
+        numeric = parse_identity("7500732784539999043.png")
+        self.assertEqual((numeric.name, numeric.image_id), ("Unknown", "7500732784539999043"))
+        self.assertEqual(parse_identity("alpha_male_photo_944x1104.png").name, "Unknown")
+
+    def test_unrecognized_filename_has_stable_fallbacks_and_override(self):
+        first = parse_identity("holiday.png")
+        second = parse_identity(r"another\holiday.png")
+        self.assertEqual(first, second)
+        self.assertEqual(len(first.warnings), 2)
+        override = parse_identity("holiday.png", "Test Person", "test-001")
+        self.assertEqual((override.name, override.image_id), ("Test Person", "test-001"))
+
+    def test_preset_and_custom_template(self):
+        filename = "Jane_image_123.png"
+        prefix, _ = build_prefix(filename, "Person folder", group="g", stage="s", label="l", engine="E")
+        self.assertEqual(prefix, "g/Jane/Jane/s/e/E_l_123")
+        self.assertNotIn("Prime study", LAYOUT_CHOICES)
+        with self.assertRaises(ValueError):
+            build_prefix(filename, "By source image")
+        prefix, _ = build_prefix(filename, "Custom", r"Tests\{name}\{source_stem}_{id}")
+        self.assertEqual(prefix, "Tests/Jane/Jane_image_123_123")
+
+    def test_unsafe_paths_and_invalid_placeholders_fail_explicitly(self):
+        for template in (
+            "../{name}", "/{name}", "C:/{name}", "{name}//{id}", "{name}/",
+            "CON/{id}", "{name}/..", "{name}/bad.", "{workflow}", "{name.upper}",
+            "{id!r}", "{id:>20}", "{",
+        ):
+            with self.subTest(template=template), self.assertRaises(ValueError):
+                build_prefix("Jane_image_123.png", "Custom", template)
+        with self.assertRaises(ValueError):
+            build_prefix("Jane_image_123.png", "Unknown layout")
+        with self.assertRaises(ValueError):
+            parse_identity("")
+
+    def test_untrusted_names_cannot_inject_path_components(self):
+        prefix, identity = build_prefix('Jane:Test_image_123.png', "Custom", PRIME)
+        self.assertEqual(identity.name, "Jane-Test")
+        self.assertEqual(prefix, "POC/Jane-Test/1_Alpha/1_Prime/Jane-Test_123_Qwen_Image")
+
+    def test_category_and_character_come_from_the_input_folder(self):
+        for filename, expected in (
+            ("Angels/Angelica/angelica_vale_image_7513772789697085962_944x1104.png",
+             ("Angels", "Angelica", "angelica_vale", "7513772789697085962")),
+            ("Models/petra_cole/petra_cole_image_7513773530805044436_944x1104.png",
+             ("Models", "petra_cole", "petra_cole", "7513773530805044436")),
+            (r"B:\Universe\Sisters\Drakness\944x1104\gallery\full\molly_duval_image_7500527121164427158_944x1104.png",
+             ("Sisters", "Drakness", "molly_duval", "7500527121164427158")),
+            ("molly_duval_image_7500527121164427158_944x1104.png", ("", "molly_duval", "molly_duval", "7500527121164427158")),
+            ("sovereign-test/sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime_00001_.png [output]",
+             ("", "Sarazin", "Sarazin", None)),
+        ):
+            with self.subTest(filename=filename):
+                identity = parse_identity(filename)
+                got = (identity.category, identity.character, identity.name, identity.image_id)
+                self.assertEqual(got[:3], expected[:3])
+                if expected[3]:
+                    self.assertEqual(got[3], expected[3])
+        override = parse_identity("Models/petra_cole/petra_cole_image_7513773530805044436_944x1104.png", character="Sarazin")
+        self.assertEqual((override.category, override.character, override.name), ("Models", "Sarazin", "petra_cole"))
+
+    def test_presets_fill_workflow_fields_and_keep_character_person_and_id(self):
+        source = "Angels/Angelica/angelica_vale_image_7513772789697085962_944x1104.png"
+        fields = dict(group="sovereign-females", stage="0_Edit\\background", label="Qwen_Edit_Background")
+        expected = {
+            "Character folder, person file":
+                "sovereign-females/Angelica/0_Edit/background/qwen/angelica_vale_Qwen_Edit_Background_7513772789697085962",
+            "Character folder and file":
+                "sovereign-females/Angelica/0_Edit/background/qwen/Angelica_Qwen_Edit_Background_angelica_vale_7513772789697085962",
+            "Category and character folders":
+                "sovereign-females/Angels/Angelica/0_Edit/background/qwen/angelica_vale_Qwen_Edit_Background_7513772789697085962",
+            "Person folder":
+                "sovereign-females/Angelica/angelica_vale/0_Edit/background/qwen/Qwen_Edit_Background_7513772789697085962",
+            "Variant below engine":
+                "sovereign-females/Angels/Angelica/0_Edit/background/qwen/angelica_vale_Qwen_Edit_Background_7513772789697085962",
+            "Engine before stage":
+                "sovereign-females/Angels/Angelica/qwen/0_Edit/background/angelica_vale_Qwen_Edit_Background_7513772789697085962",
+            "Engine first":
+                "sovereign-females/qwen/Angels/Angelica/0_Edit/background/angelica_vale_Qwen_Edit_Background_7513772789697085962",
+        }
+        self.assertEqual(LAYOUT_CHOICES[0], "Custom")
+        self.assertTrue(set(expected) < set(LAYOUT_CHOICES))
+        for layout, prefix in expected.items():
+            with self.subTest(layout=layout):
+                self.assertEqual(build_prefix(source, layout, **fields)[0], prefix)
+        self.assertEqual(build_prefix(source, "Custom", **fields)[0], expected["Category and character folders"])
+        custom, _ = build_prefix(source, "Custom", "{group}/{character}/{stage}/{character}_{label}_{id}", **fields)
+        self.assertEqual(custom, "sovereign-females/Angelica/0_Edit/background/Angelica_Qwen_Edit_Background_7513772789697085962")
+        with self.assertRaisesRegex(ValueError, "stage, engine, label"):
+            build_prefix(source, "Character folder, person file", group="sovereign-females")
+        loose, identity = build_prefix("molly_duval_image_7500527121164427158.png", "Category and character folders", **fields)
+        self.assertTrue(loose.startswith("sovereign-females/Unsorted/molly_duval/"))
+        self.assertIn("Unsorted", identity.warnings[-1])
+
+    def test_trace_follows_saved_prompts_back_to_the_original_photo(self):
+        original = "Models/petra_cole/petra_cole_image_7513773530805044436_944x1104.png"
+        prime = "sovereign-test/sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime_00001_.png [output]"
+        bare = "sovereign-test/sarazin/1_Alpha/2_Bare/Sarazin_Qwen_Alpha_2_Bare_Figure_00001_.png [output]"
+        saved = {
+            prime: {"12": {"class_type": "LoadImage", "inputs": {"image": original}}, "9": {"class_type": "SaveImage", "inputs": {}}},
+            bare: {"41": {"class_type": "STPOCLoadImage", "inputs": {"image": prime}}},
+        }
+        self.assertEqual(trace_source(bare, saved.get), original)
+        self.assertEqual(trace_source(original, saved.get), original)
+        identity = parse_identity(trace_source(bare, saved.get), character="Sarazin")
+        self.assertEqual((identity.character, identity.name, identity.image_id),
+                         ("Sarazin", "petra_cole", "7513773530805044436"))
+        two = {prime: {"1": {"class_type": "LoadImage", "inputs": {"image": "a.png"}},
+                       "2": {"class_type": "LoadImage", "inputs": {"image": "b.png"}}}}
+        self.assertEqual(trace_source(prime, two.get), prime)
+        loop = {prime: {"1": {"class_type": "LoadImage", "inputs": {"image": bare}}},
+                bare: {"1": {"class_type": "LoadImage", "inputs": {"image": prime}}}}
+        self.assertEqual(trace_source(prime, loop.get), bare)
+        self.assertEqual(trace_source(prime, lambda image: None), prime)
+
+    def test_trace_and_identity_read_qwen21_renders_kept_as_inputs(self):
+        original = "Sisters/Drakness/molly_duval_image_7500527121164427158_1248x1664.png"
+        keeper = "Sisters/Drakness/Keepers/1_Alpha/molly_duval_Qwen21_Alpha_2_Bare_Figure_file-11930f4f90a8_00001.png"
+        saved = {keeper: {"5": {"class_type": "STPOCLoadImage", "inputs": {"image": original}}}}
+        self.assertEqual(trace_source(keeper, saved.get), original)
+        identity = parse_identity(keeper)
+        self.assertEqual((identity.name, identity.image_id), ("molly_duval", "file-11930f4f90a8"))
+
+
+class FakeLoadImage:
+    RETURN_TYPES = ("IMAGE", "MASK")
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"image": (["example.png"], {"image_upload": True})}}
+
+    @classmethod
+    def IS_CHANGED(cls, image):
+        return "core-hash"
+
+    @classmethod
+    def VALIDATE_INPUTS(cls, image):
+        return True
+
+    def load_image(self, image):
+        return "image-tensor", "mask-tensor"
+
+
+class NodeIntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        core = types.ModuleType("nodes")
+        core.LoadImage = FakeLoadImage
+        spec = importlib.util.spec_from_file_location(
+            "st_filename_poc_test", PACKAGE / "__init__.py",
+            submodule_search_locations=[str(PACKAGE)],
+        )
+        cls.module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = cls.module
+        with patch.dict(sys.modules, {"nodes": core}):
+            spec.loader.exec_module(cls.module)
+
+    @classmethod
+    def tearDownClass(cls):
+        for name in ("st_filename_poc_test.naming", "st_filename_poc_test.folders", "st_filename_poc_test"):
+            sys.modules.pop(name, None)
+
+    def test_loader_delegates_without_changing_pixels_mask_or_selected_filename(self):
+        with patch.object(FakeLoadImage, "load_image", return_value=("pixels", "mask")) as load:
+            result = self.module.STPOCLoadImage().load_with_filename("Jane_image_123.png")
+        load.assert_called_once_with("Jane_image_123.png")
+        self.assertEqual(result, ("pixels", "mask", "Jane_image_123.png", "Jane_image_123.png"))
+        self.assertEqual(self.module.STPOCLoadImage.INPUT_TYPES(), FakeLoadImage.INPUT_TYPES())
+
+    def test_loader_also_lists_category_images_so_batch_selections_are_not_missing(self):
+        with tempfile.TemporaryDirectory() as root, patch.object(self.module, "input_root", return_value=root):
+            keepers = Path(root) / "Sisters" / "Drakness" / "Keepers"
+            keepers.mkdir(parents=True)
+            (keepers / "a.png").write_bytes(b"")
+            (Path(root) / "clipspace").mkdir()
+            (Path(root) / "clipspace" / "b.png").write_bytes(b"")
+            files, options = self.module.STPOCLoadImage.INPUT_TYPES()["required"]["image"]
+        self.assertEqual(files, ["example.png", "Sisters/Drakness/Keepers/a.png"])
+        self.assertEqual(options, {"image_upload": True})
+
+    def test_folder_queue_node_offers_the_input_folders_and_never_runs(self):
+        queue = self.module.STFolderQueue
+        with tempfile.TemporaryDirectory() as root, patch.object(self.module, "input_root", return_value=root):
+            (Path(root) / "Sisters" / "Drakness").mkdir(parents=True)
+            types = queue.INPUT_TYPES()["required"]
+        self.assertEqual(list(types), ["queue_folder", "max_images_per_character", "runs_per_image"])
+        self.assertEqual(types["queue_folder"][0], ["(all categories)", "Sisters", "Sisters/Drakness"])
+        self.assertEqual(types["max_images_per_character"][1]["default"], 10)
+        # No outputs, and a folder this workspace lacks still validates.
+        self.assertEqual((queue.RETURN_TYPES, getattr(queue, "OUTPUT_NODE", False)), ((), False))
+        self.assertIs(queue.VALIDATE_INPUTS(queue_folder="Angels/Gone", max_images_per_character=25, runs_per_image=2), True)
+
+    def test_queue_folder_listing_walks_categories_with_a_per_character_cap(self):
+        with tempfile.TemporaryDirectory() as root:
+            base = Path(root)
+            for rel in ([f"Sisters/Drakness/d{i:02}.png" for i in range(8)]
+                        + [f"Sisters/Drakness/edits/e{i:02}.png" for i in range(5)]
+                        + ["Sisters/Drakness/notes.txt", "Sisters/Drakness/archive/old.png", "Sisters/Draknara/b.JPG",
+                           "Angels/Angelica/a.png", "archive/x.png", "3d/y.png", "loose.png"]):
+                (base / rel).parent.mkdir(parents=True, exist_ok=True)
+                (base / rel).write_bytes(b"")
+            with patch.object(self.module, "input_root", return_value=root):
+                everything, status = self.module.queue_folder_listing("(all categories)")
+                sisters, _ = self.module.queue_folder_listing("Sisters/Drakness")
+                edits, _ = self.module.queue_folder_listing("Sisters/Drakness/edits")
+                wider, _ = self.module.queue_folder_listing("Sisters/Drakness", "12")
+                refused = [self.module.queue_folder_listing(f)[1] for f in ("../x", "archive", "Sisters/Drakness/archive", "Nope")]
+                refused += [self.module.queue_folder_listing("Sisters", cap)[1] for cap in ("0", "501", "ten")]
+        self.assertEqual(status, 200)
+        # The cap covers the character's whole tree: 8 of its own images, then the first 2 from its subfolder.
+        drakness = [f"Sisters/Drakness/d{i:02}.png" for i in range(8)] + ["Sisters/Drakness/edits/e00.png",
+                                                                         "Sisters/Drakness/edits/e01.png"]
+        self.assertEqual(everything["images"], ["Angels/Angelica/a.png", "Sisters/Draknara/b.JPG", *drakness])
+        self.assertEqual(sisters["images"], drakness)
+        self.assertEqual(edits["images"], [f"Sisters/Drakness/edits/e{i:02}.png" for i in range(5)])
+        self.assertEqual((wider["cap"], len(wider["images"])), (12, 12))
+        self.assertEqual(refused, [400] * 7)
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_queue_folder_script_queues_each_image_and_restores_the_selection(self):
+        for script in ("folder_queue.test.mjs", "batch_queue.test.mjs", "jobs_view.test.mjs", "compose.test.mjs",
+                       "single_queue.test.mjs", "templates.test.mjs", "upgrade.test.mjs"):
+            result = subprocess.run(["node", str(PACKAGE / "tests" / script)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, f"{script}: {result.stderr}")
+
+    def test_prefix_node_exposes_fallback_status_and_logs_warning(self):
+        node = self.module.STPOCFilenamePrefix()
+        with self.assertLogs(self.module.LOGGER, level="WARNING"):
+            result = node.make_prefix("holiday.png", "Custom", PRIME, "Unknown", "")
+        out = dict(zip(self.module.STPOCFilenamePrefix.RETURN_NAMES, result))
+        self.assertEqual(out["name"], "Unknown")
+        self.assertIn(out["id"], out["filename_prefix"])
+        self.assertIn("No reliable person name", out["status"])
+        self.assertIn("No reliable image ID", out["status"])
+        self.assertEqual(list(self.module.STPOCFilenamePrefix.RETURN_NAMES), list(convert.OUTPUTS))
+
+    def test_engine_and_variant_are_fields_of_their_own_and_appear_once(self):
+        node = self.module.STPOCFilenamePrefix()
+        source = "Models/victorya_vale/victorya_vale_image_7527116104757984298_944x1104.png"
+        fields = ("Unknown", "", "sovereign-females", "4_Wardrobe/armor/themes", "Armor_Alchemist", "", "Qwen21", "Alchemist")
+        tail = "victorya_vale_Qwen21_Armor_Alchemist_7527116104757984298"
+        for template, folders in (
+            (DEFAULT_TEMPLATE, "Models/victorya_vale/4_Wardrobe/armor/themes/Alchemist/qwen21"),
+            (LAYOUTS["Variant below engine"], "Models/victorya_vale/4_Wardrobe/armor/themes/qwen21/Alchemist"),
+            (LAYOUTS["Engine before stage"], "Models/victorya_vale/qwen21/4_Wardrobe/armor/themes/Alchemist"),
+        ):
+            with self.subTest(template=template):
+                result = node.make_prefix(source, "Custom", template, *fields)
+                self.assertEqual(result[0], f"sovereign-females/{folders}/{tail}")
+        out = dict(zip(node.RETURN_NAMES, node.make_prefix(source, "Custom", DEFAULT_TEMPLATE, *fields)))
+        # {stage} expands to the stage folders and, with no {variant} in the template, the variant after them.
+        self.assertEqual((out["engine"], out["variant"], out["stage"], out["label"]),
+                         ("Qwen21", "Alchemist", "4_Wardrobe/armor/themes/Alchemist", "Armor_Alchemist"))
+        self.assertIn("variant: Alchemist", out["summary"])
+        self.assertTrue(out["summary"].endswith("prefix: " + out["filename_prefix"]))
+        # An empty variant leaves no empty folder; a template without an engine tag keeps it in the file name only.
+        self.assertEqual(node.make_prefix(source, "Custom", LAYOUTS["Variant below engine"], *fields[:-1], "")[0],
+                         f"sovereign-females/Models/victorya_vale/4_Wardrobe/armor/themes/qwen21/{tail}")
+        self.assertEqual(node.make_prefix(source, "Custom", "{group}/{stage}/{name}_{label}_{id}", *fields)[0],
+                         f"sovereign-females/4_Wardrobe/armor/themes/Alchemist/{tail}")
+        # An older node (no engine field) takes the engine from its label and its engine folder out of the stage.
+        old = node.make_prefix(source, "Custom", DEFAULT_TEMPLATE, "Unknown", "", "sovereign-females",
+                               "4_Wardrobe/armor/themes/qwen21/Alchemist", "Qwen21_Armor_Alchemist", "")
+        self.assertEqual(old[0], f"sovereign-females/Models/victorya_vale/4_Wardrobe/armor/themes/Alchemist/qwen21/{tail}")
+
+    def test_root_photo_takes_the_category_of_its_person_folder_in_the_inputs(self):
+        node = self.module.STPOCFilenamePrefix()
+        photo = "victorya_vale_image_7527116104757984298_1248x1664.png"
+        fields = ("Unknown", "", "sovereign-females", "0_Edit/background", "Qwen21_Edit_Background")
+        with tempfile.TemporaryDirectory() as root, patch.object(self.module, "input_root", return_value=root):
+            (Path(root) / "Models" / "Victorya_Vale").mkdir(parents=True)
+            result = dict(zip(node.RETURN_NAMES, node.make_prefix(photo, "Custom", DEFAULT_TEMPLATE, *fields)))
+            prefix, category = result["filename_prefix"], result["category"]
+            self.assertEqual(category, "Models")
+            self.assertTrue(prefix.startswith("sovereign-females/Models/victorya_vale/0_Edit/background/"), prefix)
+            (Path(root) / "Angels" / "victorya_vale").mkdir(parents=True)
+            with self.assertLogs(self.module.LOGGER, level="WARNING"):
+                ambiguous, *_ = node.make_prefix(photo, "Custom", DEFAULT_TEMPLATE, *fields)
+            self.assertTrue(ambiguous.startswith("sovereign-females/Unsorted/"), ambiguous)
+
+    def test_loader_does_not_swallow_core_loading_errors(self):
+        with patch.object(FakeLoadImage, "load_image", side_effect=OSError("unreadable image")):
+            with self.assertRaisesRegex(OSError, "unreadable image"):
+                self.module.STPOCLoadImage().load_with_filename("missing.png")
+
+    def test_loader_reports_the_traced_original_and_the_selection(self):
+        prime = "sovereign-test/sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime_00001_.png [output]"
+        original = "Models/petra_cole/petra_cole_image_7513773530805044436_944x1104.png"
+        saved = {prime: {"12": {"class_type": "LoadImage", "inputs": {"image": original}}}}
+        with patch.object(FakeLoadImage, "load_image", return_value=("pixels", "mask")), \
+                patch.object(self.module, "read_prompt", side_effect=saved.get):
+            result = self.module.STPOCLoadImage().load_with_filename(prime)
+        self.assertEqual(result, ("pixels", "mask", original, prime))
+        self.assertEqual(self.module.read_prompt("no-comfy-here.png"), None)
+        node = self.module.STPOCFilenamePrefix()
+        result = dict(zip(node.RETURN_NAMES, node.make_prefix(
+            original, "Character folder and file", DEFAULT_TEMPLATE, "Unknown", "",
+            "sovereign-test", "1_Alpha/2_Bare", "Qwen_Alpha_2_Bare_Figure", "Sarazin")))
+        self.assertEqual(result["filename_prefix"],
+                         "sovereign-test/Sarazin/1_Alpha/2_Bare/qwen/Sarazin_Qwen_Alpha_2_Bare_Figure_petra_cole_7513773530805044436")
+        self.assertEqual((result["character"], result["category"]), ("Sarazin", "Models"))
+        widgets = self.module.STPOCFilenamePrefix.INPUT_TYPES()
+        order = list(widgets["required"]) + list(widgets["optional"])
+        self.assertEqual(order[1:], list(convert.WIDGETS))
+        presets = widgets["required"]["layout"][1]["presets"]
+        fields = dict(group="g", stage="s", label="l", engine="E", variant="v")
+        for layout in widgets["required"]["layout"][0][1:]:
+            self.assertEqual(build_prefix(original, layout, "", **fields)[0],
+                             build_prefix(original, "Custom", presets[layout], **fields)[0])
+        self.assertEqual(self.module.WEB_DIRECTORY, "./web")
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
+    def test_presets_script_fills_and_restores_the_template_box(self):
+        result = subprocess.run(["node", str(PACKAGE / "tests" / "preset_sync.test.mjs")],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_workflow_wires_filename_to_prefix_and_prefix_to_standard_saver(self):
+        workflow = json.loads((ROOT / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json").read_text(encoding="utf-8"))
+        prefix = assert_wired(self, workflow)
+        self.assertEqual(prefix["widgets_values"], ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", "", "", ""])
+        self.assertFalse(any(node["type"] == "MarkdownNote" and "POC" in (node.get("title") or "") for node in workflow["nodes"]))
+        original = json.loads((ROOT / "workflows" / "_templates" / "ST2_Qwen_Edit.json").read_text(encoding="utf-8"))
+        self.assertEqual(workflow["definitions"], original["definitions"])
+
+
+def assert_wired(test, workflow):
+    nodes = {node["id"]: node for node in workflow["nodes"]}
+    loader = next(node for node in nodes.values() if node["type"] == "STPOCLoadImage")
+    prefix = next(node for node in nodes.values() if node["type"] == "STPOCFilenamePrefix")
+    saver = next(node for node in nodes.values() if node["type"] in ("SaveImage", "SaveImageAdvanced", "SaveVideo"))
+    links = {link[0]: link for link in workflow["links"]}
+    for destination, input_name, source, output_slot, kind in (
+        (prefix, "filename", loader, 2, "STRING"),
+        (saver, "filename_prefix", prefix, 0, "STRING"),
+    ):
+        slot = next(i for i, item in enumerate(destination["inputs"]) if item["name"] == input_name)
+        link_id = destination["inputs"][slot]["link"]
+        test.assertEqual(links[link_id], [link_id, source["id"], output_slot, destination["id"], slot, kind])
+        test.assertIn(link_id, source["outputs"][output_slot]["links"])
+    for link_id, source_id, output_slot, target_id, input_slot, kind in workflow["links"]:
+        test.assertIn(link_id, nodes[source_id]["outputs"][output_slot]["links"])
+        test.assertEqual(nodes[target_id]["inputs"][input_slot]["link"], link_id)
+        test.assertEqual(nodes[source_id]["outputs"][output_slot]["type"], kind)
+        test.assertIn(nodes[target_id]["inputs"][input_slot]["type"], (kind, "*"))
+    test.assertGreaterEqual(workflow["last_node_id"], max(nodes))
+    test.assertGreaterEqual(workflow["last_link_id"], max(links))
+    preview = next(node for node in nodes.values() if node["type"] == "PreviewAny")
+    test.assertEqual(links[preview["inputs"][0]["link"]][1:3], [prefix["id"], convert.OUTPUTS.index("summary")])
+    queues = [node for node in nodes.values() if node["type"] == "STFolderQueue"]
+    test.assertEqual(len(queues), 1)
+    test.assertEqual((queues[0]["outputs"], [i["link"] for i in queues[0]["inputs"]]), ([], [None, None, None]))
+    return prefix
+
+
+class ConvertTests(unittest.TestCase):
+    def static(self, prefix="sovereign-females/female/0_Edit/background/Female_Qwen_Edit_Background"):
+        workflow = json.loads((ROOT / "workflows" / "_templates" / "ST2_Qwen_Edit.json").read_text(encoding="utf-8"))
+        save = next(node for node in workflow["nodes"] if node["type"] == "SaveImage")
+        save["widgets_values"][0] = prefix
+        return workflow
+
+    def test_conversion_matches_template_wiring_and_changes_nothing_else(self):
+        original = self.static()
+        converted, template, warnings = convert.convert(original, stem="Female_Qwen_Edit_Background")
+        self.assertEqual(template, DEFAULT_TEMPLATE)
+        self.assertEqual(warnings, [])
+        prefix = assert_wired(self, converted)
+        self.assertEqual(prefix["widgets_values"],
+                         ["Custom", template, "Unknown", "", "sovereign-females", "0_Edit/background", "Edit_Background", "",
+                          "Qwen", ""])
+        self.assertEqual(converted["definitions"], original["definitions"])
+        before = {node["id"]: node for node in original["nodes"]}
+        for node in converted["nodes"]:
+            if node["id"] in before and node["type"] not in ("STPOCLoadImage", "SaveImage"):
+                self.assertEqual(node, before[node["id"]])
+        with self.assertRaisesRegex(convert.Skip, "already converted"):
+            convert.convert(converted)
+
+    def test_revert_restores_the_standard_graph_and_keeps_edits(self):
+        original = self.static()
+        converted, _, _ = convert.convert(original, hero="Female")
+        convert.loader_node(converted)["widgets_values"][0] = "Models/petra_cole/petra_cole_image_1_944x1104.png"
+        reverted = convert.revert(converted)
+        self.assertEqual(reverted["links"], original["links"])
+        self.assertFalse(convert.is_v2(reverted))
+        expected = json.loads(json.dumps(original["nodes"]))
+        convert.loader_node({"nodes": expected})["widgets_values"][0] = "Models/petra_cole/petra_cole_image_1_944x1104.png"
+        self.assertEqual(reverted["nodes"], expected)
+        with self.assertRaisesRegex(convert.Skip, "not converted"):
+            convert.revert(original)
+
+    def test_ensure_queue_adds_the_folder_queue_to_older_v2_workflows_once(self):
+        converted, _, _ = convert.convert(self.static(), hero="Female")
+        converted["nodes"] = [node for node in converted["nodes"] if node["type"] != "STFolderQueue"]
+        self.assertTrue(convert.ensure_queue(converted))
+        self.assertFalse(convert.ensure_queue(converted))
+        assert_wired(self, converted)
+        queue = convert.top(converted, "STFolderQueue")[0]
+        self.assertEqual(queue["widgets_values"], ["(all categories)", 10, 1])
+        self.assertFalse(convert.ensure_queue(self.static()))
+
+    def test_sync_fields_follows_a_patched_prefix(self):
+        converted, _, _ = convert.convert(self.static(), hero="Female")
+        save = next(node for node in converted["nodes"] if node["type"] == "SaveImage")
+        save["widgets_values"][0] = "sovereign-females/female/1_Alpha/2_Bare/Female_Qwen_Alpha_2_Bare"
+        self.assertTrue(convert.sync_fields(converted, "Female"))
+        prefix = next(node for node in converted["nodes"] if node["type"] == "STPOCFilenamePrefix")
+        self.assertEqual(prefix["widgets_values"][4:7], ["sovereign-females", "1_Alpha/2_Bare", "Alpha_2_Bare"])
+        self.assertEqual(prefix["widgets_values"][8:], ["Qwen", ""])
+        self.assertEqual(prefix["widgets_values_named"]["stage"], "1_Alpha/2_Bare")
+        self.assertFalse(convert.sync_fields(converted, "Female"))
+        save["widgets_values"][0] = "sovereign-females/female/4_Wardrobe/armor/themes/qwen21/Alchemist/Female_Qwen21_Armor_Alchemist"
+        self.assertTrue(convert.sync_fields(converted, "Female"))
+        self.assertEqual(prefix["widgets_values"][5:7] + prefix["widgets_values"][8:],
+                         ["4_Wardrobe/armor/themes", "Armor_Alchemist", "Qwen21", "Alchemist"])
+
+    def test_sync_fields_upgrades_a_node_saved_before_the_engine_field(self):
+        converted, _, _ = convert.convert(self.static(), hero="Female")
+        prefix = convert.top(converted, "STPOCFilenamePrefix")[0]
+        preview = convert.top(converted, "PreviewAny")[0]
+        # The older node: eight widgets, the old default, six outputs with the preview on the prefix output.
+        prefix["widgets_values"] = ["Custom", convert.OLD_DEFAULT_TEMPLATE, "Unknown", "", "", "", "", ""]
+        prefix["inputs"] = [i for i in prefix["inputs"] if i["name"] not in ("engine", "variant")]
+        links = {link[0]: link for link in converted["links"]}
+        to_saver, to_preview = prefix["outputs"][0]["links"][0], prefix["outputs"][1]["links"][0]
+        links[to_preview][2] = 0
+        converted["last_link_id"] += 1
+        links[converted["last_link_id"]] = [converted["last_link_id"], prefix["id"], 2, 9000, 0, "STRING"]
+        converted["nodes"].append({"id": 9000, "type": "PreviewAny", "outputs": [],
+                                   "inputs": [{"name": "source", "type": "*", "link": converted["last_link_id"]}]})
+        converted["last_node_id"] = 9000
+        converted["links"].append(links[converted["last_link_id"]])
+        prefix["outputs"] = [{"name": "filename_prefix", "type": "STRING", "links": [to_saver, to_preview]},
+                             {"name": "person_name", "type": "STRING", "links": None},
+                             {"name": "image_id", "type": "STRING", "links": [converted["last_link_id"]]},
+                             *({"name": n, "type": "STRING", "links": None} for n in ("status", "character", "category"))]
+        preview["title"] = "Resolved filename prefix"
+        self.assertTrue(convert.sync_fields(converted, "Female"))
+        self.assertEqual(prefix["widgets_values"], ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "sovereign-females",
+                                                    "0_Edit/background", "Edit_Background", "", "Qwen", ""])
+        self.assertEqual([i["name"] for i in prefix["inputs"]][-2:], ["engine", "variant"])
+        self.assertEqual(links[to_preview][2], convert.OUTPUTS.index("summary"))
+        self.assertEqual(links[converted["last_link_id"]][2], convert.OUTPUTS.index("id"))
+        self.assertEqual(preview["title"], convert.PREVIEW_TITLE)
+        assert_wired(self, converted)
+        self.assertFalse(convert.sync_fields(converted, "Female"))
+
+    def test_sync_fields_rebuilds_a_name_template_for_the_same_file_only(self):
+        old = "angel-primes/female/angelica/1_Alpha/1_Prime/Angelica_FireRed_Alpha_1_Prime"
+        converted, template, _ = convert.convert(self.static(old), hero="Angelica")
+        self.assertEqual(template, "angel-primes/female/{name}/1_Alpha/1_Prime/{name}_FireRed_Alpha_1_Prime_{id}")
+        save = next(node for node in converted["nodes"] if node["type"] == "SaveImage")
+        prefix = next(node for node in converted["nodes"] if node["type"] == "STPOCFilenamePrefix")
+        save["widgets_values"][0] = old.replace("1_Prime/", "1_Prime/firered/")
+        self.assertTrue(convert.sync_fields(converted, "Angelica"))
+        want = "angel-primes/female/{name}/1_Alpha/1_Prime/firered/{name}_FireRed_Alpha_1_Prime_{id}"
+        self.assertEqual((prefix["widgets_values"][1], prefix["widgets_values_named"]["custom_template"]), (want, want))
+        self.assertFalse(convert.sync_fields(converted, "Angelica"))
+        prefix["widgets_values"][1] = "mine/{name}_Hand_Edit_{id}"
+        self.assertFalse(convert.sync_fields(converted, "Angelica"), "a template naming another file is a hand edit")
+
+    def test_template_from_hand_made_and_explicit_hero_prefixes(self):
+        sarazin, template, _ = convert.convert(self.static("sovereign-test/sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime"),
+                                               stem="Sarazin_Qwen_Alpha_1_Prime")
+        prefix = next(node for node in sarazin["nodes"] if node["type"] == "STPOCFilenamePrefix")
+        self.assertEqual(prefix["widgets_values"][4:], ["sovereign-test", "1_Alpha/1_Prime", "Alpha_1_Prime", "Sarazin", "Qwen", ""])
+        self.assertEqual(template, DEFAULT_TEMPLATE)
+        self.assertEqual(convert.name_template("Drakness/0_Edit/Drakness_Edit_Bg", "Drakness"),
+                         "{name}/0_Edit/{name}_Edit_Bg_{id}")
+        self.assertEqual(convert.guess_hero("0a_Action_Bikini_Pool", "POC/0_Test/Qwen_Bikini_Pool"), "")
+        self.assertEqual(convert.name_template("POC/0_Test/Qwen_Bikini_Pool", ""),
+                         "{name}/POC/0_Test/{name}_Qwen_Bikini_Pool_{id}")
+
+    def test_video_saver_converts_reverts_and_names_from_the_source_still(self):
+        path = ROOT / "workflows" / "sovereign-females" / "Female" / "Female_MiniMax_Video_Modern_Beach.json"
+        original = json.loads(path.read_text(encoding="utf-8"))
+        with patch.object(convert, "source_depth", lambda stem: 2):  # deploy: the source folders are 7_Video/modern
+            converted, template, _ = convert.convert(original, stem=path.stem)
+        prefix = assert_wired(self, converted)
+        self.assertEqual(template, DEFAULT_TEMPLATE)
+        self.assertEqual(prefix["widgets_values"][4:],
+                         ["sovereign-females", "7_Video/modern", "Video_Modern_Beach", "", "MiniMax", "Beach"])
+        self.assertEqual(convert.revert(converted)["links"], original["links"])
+        still = ("sovereign-females/Angels/Angelica/5_Scenes/modern/"
+                 "angelica_vale_Qwen_Scene_Modern_Beach_7513772789697085962_00001_.png [output]")
+        name, _ = build_prefix(still, "Custom", group="sovereign-females", stage="7_Video/modern",
+                               label="Video_Modern_Beach", engine="MiniMax", variant="Beach")
+        self.assertEqual(name, "sovereign-females/Angels/Angelica/7_Video/modern/Beach/minimax/"
+                               "angelica_vale_MiniMax_Video_Modern_Beach_7513772789697085962")
+
+    def test_polish_saver_converts_and_reverts(self):
+        path = ROOT / "workflows" / "sovereign-test" / "Sarazin" / "Sarazin_Qwen_Polish_Detail.json"
+        original = json.loads(path.read_text(encoding="utf-8"))
+        converted, template, _ = convert.convert(original, stem=path.stem)
+        prefix = assert_wired(self, converted)
+        self.assertEqual(template, DEFAULT_TEMPLATE)
+        self.assertEqual(prefix["widgets_values"][4], "sovereign-test")
+        self.assertEqual(prefix["widgets_values"][7], "Sarazin")
+        self.assertEqual(convert.revert(converted)["links"], original["links"])
+
+    def test_v2_templates_are_current_conversions_of_their_masters(self):
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(convert.build_templates(apply=False), [])
+        for name in convert.V2_TEMPLATES:
+            workflow = json.loads((convert.TEMPLATES / f"{name}_V2.json").read_text(encoding="utf-8"))
+            prefix = assert_wired(self, workflow)
+            self.assertEqual(prefix["widgets_values"], ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", "", "", ""])
+            master = json.loads((convert.TEMPLATES / f"{name}.json").read_text(encoding="utf-8"))
+            self.assertNotEqual(workflow["id"], master["id"])
+
+    def test_every_stage_template_has_its_own_workflow_id(self):
+        ids = collections.Counter(json.loads(path.read_text(encoding="utf-8")).get("id")
+                                  for path in convert.TEMPLATES.glob("ST*.json"))
+        self.assertEqual([i for i, n in ids.items() if n > 1], [], "ComfyUI treats workflows with one id as one workflow")
+
+    def test_template_rebuild_keeps_hand_arrangement(self):
+        name = convert.V2_TEMPLATES[0]
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
+            folder = Path(scratch)
+            for stem in convert.V2_TEMPLATES:
+                for suffix in ("", "_V2"):
+                    shutil.copy2(convert.TEMPLATES / f"{stem}{suffix}.json", folder / f"{stem}{suffix}.json")
+            v2 = json.loads((folder / f"{name}_V2.json").read_text(encoding="utf-8"))
+            master = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+            ids = {(n["id"], n["type"]) for n in master["nodes"]}
+            loader = next(n for n in v2["nodes"] if (n["id"], n["type"]) in ids)
+            loader["pos"], loader["size"] = [-1234, 567], [321, 654]
+            (folder / f"{name}_V2.json").write_text(convert.template_text(v2), encoding="utf-8")
+            next(n for n in master["nodes"] if n["id"] == loader["id"])["title"] = "Master change"
+            (folder / f"{name}.json").write_text(json.dumps(master), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(convert.build_templates(apply=True, folder=folder), [f"{name}.json", f"{name}_V2.json"])
+            rebuilt = json.loads((folder / f"{name}_V2.json").read_text(encoding="utf-8"))
+            node = next(n for n in rebuilt["nodes"] if n["id"] == loader["id"])
+            self.assertEqual((node["title"], node["pos"], node["size"]), ("Master change", [-1234, 567], [321, 654]))
+            synced = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+            node = next(n for n in synced["nodes"] if n["id"] == loader["id"])
+            self.assertEqual((node["pos"], node["size"]), ([-1234, 567], [321, 654]), "the master takes its twin's layout")
+
+    def test_a_generated_workflow_takes_its_own_engines_arranged_layout(self):
+        twin = json.loads((convert.TEMPLATES / "ST3_FireRed_Final_V2.json").read_text(encoding="utf-8"))
+        workflow = json.loads((convert.TEMPLATES / "ST3_FireRed_Final.json").read_text(encoding="utf-8"))
+        for node in workflow["nodes"]:
+            node["pos"] = [0, 0]
+        converted, _, _ = convert.convert(workflow, hero="", arranged=convert.arrangements())
+        want = {node["type"]: node["pos"] for node in twin["nodes"]}
+        self.assertEqual({node["type"]: node["pos"] for node in converted["nodes"]}, want)
+        self.assertEqual(converted["extra"]["ds"], twin["extra"]["ds"])
+
+    def test_ineligible_graphs_are_skipped(self):
+        workflow = self.static()
+        workflow["nodes"].append(dict(next(n for n in workflow["nodes"] if n["type"] == "LoadImage"), id=9999))
+        with self.assertRaisesRegex(convert.Skip, "found 2 and 1"):
+            convert.convert(workflow)
+
+    def test_in_place_backs_up_first_and_is_repeat_safe(self):
+        (ROOT / "tmp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
+            root, backups = Path(scratch, "workflows"), Path(scratch, "backups")
+            source = root / "0_Edit" / "Drakness_Edit_Bg.json"
+            source.parent.mkdir(parents=True)
+            original = json.dumps(self.static("Drakness/0_Edit/Drakness_Edit_Bg"))
+            source.write_text(original, encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    convert.main(["inplace", str(root), "--apply"])
+                convert.main(["inplace", str(root), "--backup-dir", str(backups), "--apply"])
+                first = source.read_text(encoding="utf-8")
+                convert.main(["inplace", str(root), "--backup-dir", str(backups), "--apply"])
+            self.assertEqual(source.read_text(encoding="utf-8"), first)
+            saved = list(backups.rglob("Drakness_Edit_Bg.json"))
+            self.assertEqual([path.read_text(encoding="utf-8") for path in saved], [original])
+            assert_wired(self, json.loads(first))
+            arranged = convert.placement(json.loads(convert.LAYOUT_TEMPLATE.read_text(encoding="utf-8")))
+            placed = {node["type"]: node for node in json.loads(first)["nodes"]}
+            for kind in ("STPOCLoadImage", "SaveImage", "STPOCFilenamePrefix"):
+                self.assertEqual((placed[kind]["pos"], placed[kind]["size"]), (arranged[kind][1], arranged[kind][2]))
+
+
+class UpgradeWriteTests(unittest.TestCase):
+    """ST Upgrade's server side: everything replaced or moved away is backed up first; protected folders are refused."""
+
+    def test_backs_up_before_replacing_or_moving_and_refuses_protected_paths(self):
+        import upgrade
+
+        (ROOT / "tmp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
+            comfy = Path(scratch, "ComfyUI")
+            workflows, backups = comfy / "user" / "default" / "workflows", Path(scratch, ".sovereign", "workflow-backups")
+            heroes = workflows / "_originals" / "9_Heroes"
+            heroes.mkdir(parents=True)
+            (heroes / "Hero_FireRed_X.json").write_text("old fire", encoding="utf-8")
+            (heroes / "Hero_Qwen_X.json").write_text("old qwen", encoding="utf-8")
+            graph = {"nodes": [{"type": "SaveImage"}]}
+            run = upgrade.new_run()
+            done = upgrade.apply({"writes": [{"path": "_originals/9_Heroes/firered/Hero_FireRed_X.json", "workflow": graph},
+                                             {"path": "_originals/9_Heroes/Hero_Qwen_X.json", "workflow": graph}],
+                                  "removes": ["_originals/9_Heroes/Hero_FireRed_X.json"]}, workflows, comfy, backups, run)
+            self.assertEqual((len(done["written"]), done["removed"]), (2, ["_originals/9_Heroes/Hero_FireRed_X.json"]))
+            self.assertFalse((heroes / "Hero_FireRed_X.json").exists())
+            self.assertEqual(json.loads((heroes / "firered" / "Hero_FireRed_X.json").read_text(encoding="utf-8")), graph)
+            saved = backups / run / "user" / "default" / "workflows" / "_originals" / "9_Heroes"
+            self.assertEqual([(saved / n).read_text(encoding="utf-8") for n in ("Hero_FireRed_X.json", "Hero_Qwen_X.json")],
+                             ["old fire", "old qwen"])
+            self.assertTrue(comfy_workflows_prunes(run), "deploy's pruning recognises the run name")
+            for bad in ("_raw/a/x.json", "_templates/T.json", "_originals/../x.json", "Female/x.json", "/_o/x.json",
+                        "_o/x.txt", "C:/_o/x.json"):
+                with self.assertRaises(upgrade.UpgradeError, msg=bad):
+                    upgrade.apply({"writes": [{"path": "_o/ok.json", "workflow": graph}, {"path": bad, "workflow": graph}]},
+                                  workflows, comfy, backups, upgrade.new_run())
+            with self.assertRaisesRegex(upgrade.UpgradeError, "no workflow to move away"):
+                upgrade.apply({"writes": [{"path": "_o/ok.json", "workflow": graph}], "removes": ["_o/gone.json"]},
+                              workflows, comfy, backups, upgrade.new_run())
+            self.assertFalse((workflows / "_o").exists(), "nothing is written when any path is refused")
+
+
+def comfy_workflows_prunes(run):
+    sys.path.insert(0, str(ROOT))
+    from tools.workflows import comfy_workflows
+
+    return comfy_workflows.backup_run_time(run) is not None
+
+
+if __name__ == "__main__":
+    unittest.main()

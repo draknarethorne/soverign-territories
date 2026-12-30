@@ -21,6 +21,7 @@ import base64
 import datetime
 import html
 import json
+import math
 import os
 import pathlib
 import re
@@ -36,22 +37,24 @@ import comfy_workflows as cw  # noqa: E402
 import likeness  # noqa: E402
 import originals  # noqa: E402
 import people  # noqa: E402
-from likeness_library import domains, gallery_chrome, identity_names, preparation_provenance, protection, report_assets  # noqa: E402
-from likeness_library.audit import audit_person, catalog_photo_flags, core_excluded_protection, identity_order_key  # noqa: E402
+from likeness_library import domains, fictional_relationships, gallery_chrome, identity_names, photo_membership, preparation_provenance, protection, report_assets  # noqa: E402
+from likeness_library.audit import audit_person, catalog_photo_flags, identity_order_key, membership_excluded, trusted_voter_ids  # noqa: E402
 from likeness_library.cross_reference import CATEGORY_ORDER, rank_identity_centroids, score_band  # noqa: E402
 from likeness_library.metadata import (  # noqa: E402
-    content_sha256, load_catalog, path_for_root, photo_id_from_name, with_configured_anchors,
+    content_sha256, load_catalog, path_for_root, photo_id_from_name, unformed_named_title,
 )
 from likeness_library.policy import (  # noqa: E402
     default_policy,
+    display_band,
     load_policy,
     render_policy_panel,
     render_score_legend,
 )
 from likeness_library.derivatives import thumbnail  # noqa: E402
+from likeness_library.engine import SETTINGS  # noqa: E402
 from likeness_library.overview_photos import MAX_PHOTOS, arrange_workflow_photo, top_gallery_photos  # noqa: E402
+from likeness_library import fast_preparation, verification_reads  # noqa: E402
 
-THUMB = (176, 220)  # match the review gallery's 4:5 portrait framing
 SECTIONS = [
     (category, "Artists' people" if category == "Artists" else category)
     for category in CATEGORY_ORDER
@@ -77,15 +80,13 @@ def sharpness(img):
 
 
 def copies(folder, stem, size):
-    """(headshot path or None, body path or None) of an original, from its scaled copies."""
+    """(headshot path or None, body path or None) of an original, from its scaled copies (also where originals.cmd has not yet moved them)."""
     w, h = size
-    head = folder / f"headshot_{w}x{h}" / f"{stem}_head_{w}x{h}.png"
-    body = folder / f"gallery_{w}x{h}" / f"{stem}_{w}x{h}.png"
-    return (head if head.exists() else None), (body if body.exists() else None)
 
+    def find(kind, name):
+        return next((d / name for d in cw.gallery_derivative_dirs(folder, kind, size) if (d / name).exists()), None)
 
-def thumb_bytes(path, box=None, framing="chest", kind="JPEG"):
-    return thumbnail(path, framing, box, THUMB)[0]
+    return find("head", f"{stem}_head_{w}x{h}.png"), find("full", f"{stem}_{w}x{h}.png")
 
 
 def inspect(path, box):
@@ -151,7 +152,7 @@ def angel_candidates(space, cfg, st, sister, limit=3, rend=None):
                        if likeness.is_sister(key) and key.split("/")[-1].casefold() == sister.casefold()), None)
     if sister_key is None:
         return []
-    sister_identity = likeness.identity(space, cfg, st, rend, sister_key)
+    sister_identity = likeness.identity(space, cfg, rend, sister_key)
     sister_core = likeness.identity_vec(likeness.folder_core(space, sister_key, sister_identity)[3], sister_identity)
     minimum = st.get("pairMinPhotos", 5)
     minimum_cohesion = st.get("pairMinCohesion", 0.45)
@@ -161,7 +162,7 @@ def angel_candidates(space, cfg, st, sister, limit=3, rend=None):
     for key in getattr(space, "keys", []):
         if not key.startswith("Prospects/") or likeness.candidate_photo_count(space, key, st) < minimum:
             continue
-        ident = likeness.identity(space, cfg, st, rend, key)
+        ident = likeness.identity(space, cfg, rend, key)
         photos, scores, _core, core = likeness.folder_core(space, key, ident)
         cohesion = float(sum(scores) / len(scores)) if len(photos) > 1 else 0.0
         if cohesion < minimum_cohesion:
@@ -240,17 +241,18 @@ def add_pairing_navigation(rows, sections=None):
 
 def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
     """Build one row per person, with at most nine original-photo thumbnails."""
+    from likeness_library import cast_workflow
+
+    cfg = cast_workflow.effective_for_root(cfg, work)
     domains.require_general_space(space)
-    st = st or likeness.SETTINGS
+    st = st or SETTINGS
     policy = policy or default_policy()
     sections = [
         (category, "Artists' people" if category == "Artists" else category)
         for category in policy["categoryOrder"] if category != "Artists"
     ]
-    catalog = with_configured_anchors(
-        catalog if catalog is not None else load_catalog(path_for_root(work)),
-        cfg, getattr(space, "photos", []),
-    )
+    if catalog is None:
+        catalog = load_catalog(path_for_root(work))
     size = tuple(cfg.get("standardSize") or (944, 1104))
     chosen = likeness.chosen_keys(cfg)
     people_rows = []
@@ -269,6 +271,7 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
                     content_sha256(path) if photo_id in catalog["photos"] else None,
                 ))
     protected_ids, stale_ids, ambiguous_ids = catalog_photo_flags(source_records, catalog)
+    membership_exclusions = membership_excluded(catalog)
     catalog_by_folder = {}
     for person_id, record in catalog["people"].items():
         catalog_by_folder.setdefault(record["folder"], []).append((person_id, record))
@@ -282,33 +285,34 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
         person_records = catalog_by_folder.get(key, [])
         conflict = len(person_records) > 1
         person = person_records[0][1] if len(person_records) == 1 else None
-        anchors = set(person["identityAnchors"]) if person and not conflict else set()
         category_policy = policy["categoryPolicies"].get(status, {})
         audit = audit_person(
             [photo.vec for photo in usable],
             ids,
-            anchor_ids=anchors,
-            protected_ids=core_excluded_protection(catalog, protected_ids),
+            retained_ids=trusted_voter_ids(
+                catalog, person_records[0][0] if person else None,
+                [photo_id_from_name(photo.name) for photo in usable
+                 if getattr(photo, "faces", -1) == 1 and getattr(photo, "f2", 0.) <= st.get("multiFace", 0.3)],
+                stale_ids=stale_ids, ambiguous_ids=ambiguous_ids,
+            ),
+            excluded_ids=membership_exclusions,
             stale_ids=stale_ids,
             ambiguous_ids=ambiguous_ids,
             minimum_core=category_policy.get("minimumUsablePhotosForOutlierActions", 3),
             core_minimum=category_policy.get("identityCoreMinimumSimilarity", 0.3),
             seed_floor=category_policy.get("identityCoreMinimumSimilarity", 0.3),
         )
-        if audit["core_vector"] is not None:
+        unformed_title = unformed_named_title(person) if not conflict else None
+        # Dec 11 step 2: an unformed named identity never supplies a centroid or rival match.
+        if audit["core_vector"] is not None and unformed_title is None:
             policy_centroids[key] = audit["core_vector"]
         identity_by_name = {}
         for index, photo in enumerate(usable):
-            photo_id = ids[index]
-            is_anchor = (
-                photo_id in anchors and photo_id not in stale_ids and photo_id not in ambiguous_ids
-            )
             score = audit["scores"][index]
             is_core = index in audit["core_indices"]
             identity_by_name[photo.name] = {
                 "score": score,
-                "anchor": is_anchor,
-                "priority": identity_order_key(is_anchor, is_core, score, photo.name),
+                "priority": identity_order_key(is_core, score, photo.name),
             }
         row = {"status": status, "folder": key.split("/", 1)[1], "key": key, "photos": len(all_originals), "review": len(originals.images(folder / "review")),
                "chosen": False, "score": None, "source": "", "tags": people.profile(folder),
@@ -319,7 +323,9 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
                )}
         row["identityNames"] = identity_names.presentation(person, folder, catalog=catalog)
         row["identityProtectionInfo"] = protection.describe(person)
-        min_face = st.get("minFace", likeness.SETTINGS["minFace"])
+        row["finalAuditWarning"] = (person or {}).get("finalAuditWarning") if not conflict else None
+        row["unformedNamedTitle"] = unformed_title
+        min_face = st.get("minFace", SETTINGS["minFace"])
         photos = [p for p in getattr(space, "photos", []) if p.key == key]
         row["usable"] = sum(p.usable(min_face) for p in photos)
         row["no_face"] = sum(p.faces == 0 for p in photos)
@@ -384,6 +390,7 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
             )
         scores_by_name = {entry[0].name: entry[4] for entry in scored} if ps else {}
         boxes_by_name = {entry[0].name: entry[0].box for entry in scored} if ps else {}
+        face_data_by_name = {photo.name: (photo.faces, photo.px) for photo in photos}
         identity_scores = {
             name: values["score"] for name, values in identity_by_name.items()
         }
@@ -409,24 +416,60 @@ def collect(cfg, st, work, space, groups, rend=None, catalog=None, policy=None):
         gallery_photos = []
         for photo in ordered_union:
             face_box = boxes_by_name.get(photo.name)
+            face_count, face_px = face_data_by_name.get(photo.name, (None, None))
             stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", photo.stem).strip("._") or "photo"
             asset_base = f"people_gallery_review_files/{stem}"
-            chest_data, chest_key, chest_diagnostic = thumbnail(photo, "chest", face_box)
-            head_data, head_key, head_diagnostic = thumbnail(photo, "head", face_box)
+            chest_data, chest_key, chest_diagnostic = thumbnail(
+                photo, "chest", face_box, px=face_px, faces=face_count,
+            )
+            head_data, head_key, head_diagnostic = thumbnail(
+                photo, "head", face_box, px=face_px, faces=face_count,
+            )
+            framing_info = [message[6:] for message in (chest_diagnostic, head_diagnostic)
+                            if message and message.startswith("INFO: ")]
+            actual_diagnostics = [message for message in (chest_diagnostic, head_diagnostic)
+                                  if message and not message.startswith("INFO: ")]
             gallery_photos.append({
                 "name": photo.name,
                 "path": photo,
                 "score": scores_by_name.get(photo.name),
                 "identity_score": identity_scores.get(photo.name),
                 "identity_priority": identity_priorities.get(
-                    photo.name, identity_order_key(False, False, None, photo.name)
+                    photo.name, identity_order_key(False, None, photo.name)
                 )[0],
-                "identity_anchor": identity_by_name.get(photo.name, {}).get("anchor", False),
                 "thumbnail": f"{asset_base}_chest_{chest_key}.jpg",
                 "thumbnail_head": f"{asset_base}_head_{head_key}.jpg",
                 "thumb": chest_data,
                 "thumb_head": head_data,
-                "derivative_diagnostic": "; ".join(filter(None, [chest_diagnostic, head_diagnostic])),
+                "derivative_diagnostic": "; ".join(actual_diagnostics),
+                "framing_unavailable": "; ".join(framing_info),
+                "processing_profile": "fast" if fast_preparation.deferred(photo) else "standard",
+            })
+            photo_id = photo_id_from_name(photo.name)
+            photo_record = catalog.get("photos", {}).get(photo_id, {})
+            protection_info = protection.describe(photo_record)
+            photo_is_protected = photo_id in protected_ids
+            provenance = photo_record.get("protectionProvenance", {})
+            protection_rule = provenance.get("rule")
+            protection_band = provenance.get("band")
+            gallery_photos[-1].update({
+                "photoProtected": photo_is_protected,
+                "photoProtectionInfo": (
+                    "Protection ignored · stale metadata" if photo_id in stale_ids else
+                    "Protection ignored · ambiguous photo ID" if photo_id in ambiguous_ids else
+                    protection_info
+                ),
+                "membership": photo_record.get("membership"),
+                "photoEntryInfo": photo_membership.entry_text(photo_record.get("membership")),
+                "photoProtectionLabel": (
+                    "Protected · A15 rival move · " + str(protection_band)
+                    if photo_is_protected and protection_rule == "trustedNamedIntake"
+                    and provenance.get("movedFromFolder") else
+                    "Protected · trusted named intake · " + str(protection_band)
+                    if photo_is_protected and protection_rule == "trustedNamedIntake" else
+                    "Protected" if photo_is_protected else
+                    "Unprotected"
+                ),
             })
         row["gallery_photos"] = gallery_photos
         row["gallery_photos_identity"] = ordered
@@ -495,15 +538,16 @@ CSS = """h2{margin:32px 0 10px;border-bottom:2px solid var(--st-line);padding-bo
 .category-nav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}.category-nav a{text-decoration:none;padding:5px 11px;border:1px solid var(--st-line);border-radius:999px;background:var(--st-card)}.category-nav a:hover{background:var(--st-accent-soft)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .card{background:var(--st-card);border:1px solid var(--st-line);border-radius:8px;padding:9px;margin:0;box-shadow:var(--st-shadow)}.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.photos a:nth-child(n+10){display:none}
-.photos img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:3px;background:#eee}
-.photos a.workflow-photo{outline:5px solid #8b6d32;outline-offset:-5px;border-radius:3px;background:transparent;color:inherit}.photos a.workflow-photo.workflow-extra{outline-style:dashed}.photos a.workflow-photo.score-green{outline-color:#2e7d32}.photos a.workflow-photo.score-yellow{outline-color:#b38b00}.photos a.workflow-photo.score-orange{outline-color:#c46b16}.photos a.workflow-photo.score-red{outline-color:#a52d2d}
+.photos img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:3px;background:#eee}.person-title-top{margin-bottom:7px}
+.photos a{position:relative}.photo-protection-badge{position:absolute;bottom:5px;left:5px;z-index:1;max-width:calc(100% - 10px);padding:3px 6px;border-radius:3px;background:#1f5535;color:#fff;font-size:.68em;font-weight:700;line-height:1.15;overflow-wrap:anywhere}.photo-protection-badge.unprotected{background:rgba(31,42,51,.82)}
+.photos a.workflow-photo{outline:5px solid #8b6d32;outline-offset:-5px;border-radius:3px;background:transparent;color:inherit}.photos a.workflow-photo.workflow-extra{outline-style:dashed}.photos a.workflow-photo.score-green{outline-color:#2e7d32}.photos a.workflow-photo.score-yellow{outline-color:#b38b00}.photos a.workflow-photo.score-orange{outline-color:#c46b16}.photos a.workflow-photo.score-red{outline-color:#a52d2d}.photos a.workflow-photo.score-purple{outline-color:#6a2c9e}
 .card b{font-size:1.05em}.meta{color:#666;font-size:.85em;margin-top:4px}.chosen{background:#2e7d32;color:#fff;border-radius:3px;padding:0 5px;font-size:.8em}.status{color:#888;font-size:.8em}.identity{font-size:.82em;color:#34495e;margin-top:4px}
-.summary{color:#555;font-size:.9em;margin-top:3px}.readiness{color:#555;font-size:.82em;margin-top:5px}.matches,.pairing{font-size:.82em;margin-top:5px}.relationship-row{margin:3px 0}.gallery-jump{margin-left:5px;text-decoration:none;font-weight:700}.pairing-subsection{margin-top:9px;padding-top:7px;border-top:1px solid #e7e0d4}.fit-detail{margin-left:4px}.noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;background:#eee;color:#999;font-size:.8em}.gallery-controls{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin:12px 0}.person-title{display:flex;align-items:center;gap:5px}.identity-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}.source-photo{margin-left:5px}.full-details{font-size:.82em;margin-top:5px}.full-details ol{margin:4px 0;padding-left:24px}.preparation-evidence{font-size:.8em;margin-top:6px;overflow-wrap:anywhere}.preparation-evidence summary{cursor:pointer;color:#34495e}.preparation-evidence ul{padding-left:20px}.preparation-evidence li{margin:5px 0}.preparation-evidence code{overflow-wrap:anywhere}.policy-panel{margin:10px 0;padding:8px 10px;background:var(--st-card);border:1px solid var(--st-line);border-radius:6px;font-size:.84em}.policy-panel summary{cursor:pointer;font-weight:600;color:#34495e}.policy-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#f5f3ee;padding:10px;border-radius:4px;font-size:.9em}body[data-detail-level="summary"] .full-details{display:none}"""
+.summary{color:#555;font-size:.9em;margin-top:3px}.readiness{color:#555;font-size:.82em;margin-top:5px}.matches,.pairing{font-size:.82em;margin-top:5px}.relationship-row{margin:3px 0}.gallery-jump{margin-left:5px;text-decoration:none;font-weight:700}.pairing-subsection{margin-top:9px;padding-top:7px;border-top:1px solid #e7e0d4}.fit-detail{margin-left:4px}.noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;background:#eee;color:#999;font-size:.8em}.gallery-controls{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin:12px 0}.person-title{display:flex;align-items:center;gap:5px}.identity-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}.final-audit-warning-badge{background:#fdebd0;color:#8a4b08}.card.unformed-named{border:3px solid #c0392b}.unformed-named-badge{background:#fadbd8;color:#922b21}.source-photo{margin-left:5px}.full-details{font-size:.82em;margin-top:5px}.full-details ol{margin:4px 0;padding-left:24px}.preparation-evidence{font-size:.8em;margin-top:6px;overflow-wrap:anywhere}.preparation-evidence summary{cursor:pointer;color:#34495e}.preparation-evidence ul{padding-left:20px}.preparation-evidence li{margin:5px 0}.preparation-evidence code{overflow-wrap:anywhere}.policy-panel{margin:10px 0;padding:8px 10px;background:var(--st-card);border:1px solid var(--st-line);border-radius:6px;font-size:.84em}.policy-panel summary{cursor:pointer;font-weight:600;color:#34495e}.policy-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#f5f3ee;padding:10px;border-radius:4px;font-size:.9em}body[data-detail-level="summary"] .full-details{display:none}"""
 
 
 def score_badge(score, title="Likeness score"):
     return (
-        f'<span class="score-badge score-{score_band(score)}" '
+        f'<span class="score-badge score-{display_band(score)}" '
         f'title="{html.escape(title, quote=True)}">{score:.2f}</span>'
     )
 
@@ -529,7 +573,7 @@ def relationship_link(category, name, review_href, score=None):
     if score is None:
         icon, icon_class, icon_title = "↗", "", "Jump to this person in the overview"
     else:
-        band = score_band(score)
+        band = display_band(score)
         icon = "▲" if band == "green" else "▶" if band == "yellow" else "▼"
         icon_class = f" score-{band}"
         icon_title = f"Jump to this person · likeness {score:.2f}"
@@ -563,10 +607,13 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
                '<div class="site-page">',
                '<header class="page-header"><div><h1>People gallery</h1>'
            f'<p class="meta">Generated {html.escape(stamp)} · {len(rows)} {people_label} · {photo_count} {photos_label}</p>'
-           f'           <p class="page-note">Names open Review; score markers jump within Gallery · <a href="{html.escape(identity_report_href, quote=True)}">Full library rankings</a> · <a href="{html.escape(review_href, quote=True)}?person=Various&amp;bucket=Review">Unresolved holds in Review</a> · Up to nine photos per person</p></div>'
+           f'           <p class="page-note">Names open Review; score markers jump within Gallery · <a href="{html.escape(identity_report_href, quote=True)}">Full library rankings</a> · <a href="{html.escape(review_href, quote=True)}?person=Various">Unassigned Various holds (all locations)</a> · Up to nine photos per person</p></div>'
            '<div class="header-side"><div class="header-label">Likeness</div>'
            f'<div class="score-legend">{render_score_legend(policy)}</div></div></header>',
-           gallery_chrome.navigation([("Overview", "people_gallery.html"), ("Photo review", review_href), ("Intake runs", "intake_runs.html")], "Overview"),
+           gallery_chrome.navigation([
+               (label, review_href if label == "Photo review" else href)
+               for label, href in gallery_chrome.PEOPLE_LINKS
+           ], "Overview"),
            policy_panel,
            '<div class="gallery-controls"><label>Details <select id="detail-level"><option value="summary">Summary</option><option value="full">Full details</option></select></label> '
            '<label>Photo order <select id="gallery-sort"><option value="identity">Core identity first</option><option value="high">Highest identity score</option></select></label> '
@@ -585,13 +632,25 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
             r["gallery_photos"], r["source"] if r["chosen"] else None,
         )
         for photo in display_photos:
+            membership = photo.get("membership")
             href = html.escape(pathlib.Path(photo["path"]).resolve().as_uri(), quote=True)
             score_title = (
                 f' · Identity score {photo["identity_score"]:.3f}'
                 if photo.get("identity_score") is not None else
                 f' · Prime-start score {photo["score"]:.3f}' if photo.get("score") is not None else ""
             )
-            title = html.escape(photo["name"] + score_title + " " + photo.get("derivative_diagnostic", ""), quote=True)
+            if membership:
+                score_title += (f' · {photo_membership.label(membership)}'
+                                f' · {membership.get("status", "unrecorded")}'
+                                f' · core use {membership.get("coreUse", False)}'
+                                f' · {membership.get("reason", "")}')
+            title = html.escape(
+                photo["name"] + score_title
+                + (" " + photo["derivative_diagnostic"] if photo.get("derivative_diagnostic") else "")
+                + (" Intentional framing exclusion: " + photo["framing_unavailable"]
+                   if photo.get("framing_unavailable") else ""),
+                quote=True,
+            )
             chest_path = thumbnail_dir / photo["thumbnail"] if thumbnail_dir and photo.get("thumbnail") else None
             head_path = thumbnail_dir / photo["thumbnail_head"] if thumbnail_dir and photo.get("thumbnail_head") else None
             chest_src = (
@@ -604,13 +663,23 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
             )
             is_workflow_photo = r["chosen"] and photo["name"] == r["source"]
             workflow_score_class = (
-                f' score-{score_band(photo.get("identity_score"))}'
+                f' score-{display_band(photo.get("identity_score"))}'
                 if is_workflow_photo and photo.get("identity_score") is not None else ""
             )
             workflow_class = (
                 f' class="workflow-photo{workflow_score_class}{" workflow-extra" if workflow_pinned else ""}"'
                 if is_workflow_photo else ""
             )
+            protection_badge = ""
+            if photo.get("photoProtectionInfo"):
+                protection_class = "protected" if photo.get("photoProtected") else "unprotected"
+                protection_title = " · ".join(
+                    part for part in (photo["photoProtectionInfo"], photo.get("photoEntryInfo")) if part)
+                protection_badge = (
+                    f'<span class="photo-protection-badge {protection_class}" '
+                    f'title="{html.escape(protection_title, quote=True)}">'
+                    f'{html.escape(photo.get("photoProtectionLabel", "Unprotected"))}</span>'
+                )
             image_title = (
                 "Workflow photo (shown last; outside current top nine)"
                 if is_workflow_photo and workflow_pinned else
@@ -620,11 +689,11 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
                 f'<a{workflow_class} href="{href}" target="_blank" rel="noopener noreferrer"'
                 f' title="{image_title}">'
                 f'<img src="{chest_src}" data-head="{head_src}" '
-                f'data-identity-priority="{photo.get("identity_priority", 3)}" '
+                f'data-identity-priority="{photo.get("identity_priority", 2)}" '
                 f'data-identity-score="{photo.get("identity_score") if photo.get("identity_score") is not None else ""}" '
                 f'data-prime-score="{photo.get("score") if photo.get("score") is not None else ""}" '
                 f'data-photo-name="{html.escape(photo["name"], quote=True)}" '
-                f'alt="{title}" title="{title}"></a>'
+                f'alt="{title}" title="{title}">{protection_badge}</a>'
             )
         if not imgs:
             imgs.append('<div class="noimg">no photos</div>')
@@ -656,14 +725,11 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
                 ("Current person name", names.get("currentPersonName")),
                 ("Original person name", names.get("originalPersonName")),
                 ("Original-name source", names.get("originalNameSource")),
-                ("Family surname", names.get("familySurname")),
             ]
             summary_html += '<dl class="identity-names">' + "".join(
                 f'<dt>{label}</dt><dd>{html.escape(str(value or "Not recorded"))}</dd>'
                 for label, value in name_rows if label != "Character name" or value
             ) + "</dl>"
-            if names.get("familyReason"):
-                summary_html += '<p class="detail">' + html.escape(names["familyReason"]) + "</p>"
         guidance = gallery_chrome.CARD_USE_GUIDANCE.get(r["status"])
         if guidance:
             summary_html += (
@@ -823,7 +889,25 @@ def render_html(rows, stamp, counts, pairing_report_href="../comparisons/pairing
             '<span class="category-badge protected-badge">Protected identity</span>'
             if r.get("identity_protected") else ""
         )
-        out.append(f'<figure class="card" id="{card_id}"><div class="photos">{"".join(imgs)}</div><figcaption><div class="person-title"><b>{name}</b></div><div class="identity-tags"><span class="category-badge category-{category_class}">{html.escape(r["status"])}</span>{protected_badge}{flag}{history_link}{count}</div>'
+        final_audit_warning = r.get("finalAuditWarning")
+        if final_audit_warning:
+            warning_title = html.escape(
+                f'{final_audit_warning.get("reason", "")} (run {final_audit_warning.get("runId", "")})', quote=True
+            )
+            protected_badge += (
+                f'<span class="category-badge final-audit-warning-badge" title="{warning_title}">'
+                'Core warning</span>'
+            )
+        unformed_title = r.get("unformedNamedTitle")
+        card_class = "card"
+        if unformed_title:
+            card_class += " unformed-named"
+            protected_badge += (
+                f'<span class="category-badge unformed-named-badge" title="{html.escape(unformed_title, quote=True)}">'
+                'Below formation minimum</span>'
+            )
+        card_title = f' title="{html.escape(unformed_title, quote=True)}"' if unformed_title else ""
+        out.append(f'<figure class="{card_class}" id="{card_id}"{card_title}><div class="person-title person-title-top"><b>{name}</b></div><div class="photos">{"".join(imgs)}</div><figcaption><div class="person-title"><b>{name}</b></div><div class="identity-tags"><span class="category-badge category-{category_class}">{html.escape(r["status"])}</span>{protected_badge}{flag}{history_link}{count}</div>'
                    f'{summary_html}{identity_html}{preparation_panel}'
                    f'<div class="meta">{caption_html}</div>{readiness_html}{matches_html}{pairing_html}</figcaption></figure>')
     if current:
@@ -1000,7 +1084,7 @@ def render_identity_report(rows, stamp):
     lines = [
         "# Full library likeness rankings",
         "",
-        f"Generated {stamp}. Each identity is ranked against every other identity included in this gallery. Scores compare folder centroids and are likeness evidence, not same-person verification or family confirmation.",
+        f"Generated {stamp}. Each identity is ranked against every other identity included in this gallery. Scores compare folder centroids and are likeness evidence, not same-person verification.",
         "",
     ]
     for row in rows:
@@ -1025,9 +1109,9 @@ def render_pairing_report(rows, stamp):
     lines = [
         "# Angel–Prospect candidates by sister pairing",
         "",
-        f"Generated {stamp}. Each eligible candidate is scored against the configured counterpart using the same shared scoring function as `likeness pairs` and the rebaseline report.",
+        f"Generated {stamp}. Each eligible candidate is scored against the configured counterpart using the shared pairing score function.",
         "Stage 1 requires at least five usable photos and 0.45 folder cohesion. Stage 2 combines likeness fit with a bounded variety bonus: +0.02 at 10 photos, +0.04 at 15, and +0.06 at 20. The bonus subtracts from fit cost; it lets a larger, coherent group edge ahead when likeness fits are reasonably close, but does not remove the preferred likeness band.",
-        "The target similarity is 0.28 (preferred band 0.15–0.40). Candidates are ranked independently per Angel, so the same Prospect may appear more than once. The global `likeness pairs` preview additionally prevents duplicate assignments and penalizes clashes with other selected Angels. Scores are relative likeness evidence, not verified identity. No files or assignments are changed.",
+        "The target similarity is 0.28 (preferred band 0.15–0.40). Candidates are ranked independently per Angel, so the same Prospect may appear more than once. Scores are relative likeness evidence, not verified identity. No files or assignments are changed.",
         "",
     ]
     for angel in (row for row in rows if row["status"] == "Angels" and row.get("paired_sister")):
@@ -1051,19 +1135,19 @@ def render_pairing_report(rows, stamp):
     return "\n".join(lines)
 
 
-def main(argv=None, space=None):
+def main(argv=None, space=None, *, context=None, provenance=None):
     with domains.activate("general", read_only=True):
-        return _main(argv, space)
+        return _main(argv, space, context=context, provenance=provenance)
 
 
-def _main(argv=None, space=None):
+def _main(argv=None, space=None, *, context=None, provenance=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--artists", action="store_true", help="retired: use artists-gallery.cmd")
     ap.add_argument("--out", help="report folder under the configured reports root (relative paths start there)")
     ap.add_argument("--root", help="the photo library folder (default: workspaces.json paths.productionRoot)")
     ap.add_argument("--cache", help="embedding cache file (default: the user-local likeness cache)")
     ap.add_argument("--policy", help="versioned likeness policy JSON")
-    ap.add_argument("--no-renders", action="store_true", help="ignore saved ComfyUI face renders, matching `likeness pairs --no-renders`")
+    ap.add_argument("--no-renders", action="store_true", help="ignore saved ComfyUI face renders")
     args = ap.parse_args(argv)
     if args.artists:
         ap.error("--artists no longer mixes Artists into people pages; use bin\\artists-gallery.cmd")
@@ -1073,7 +1157,11 @@ def _main(argv=None, space=None):
         for category in policy["categoryOrder"]
         if category != "Artists"
     ]
-    if space is None:
+    if context is not None:
+        cfg, st, work, cache, space = context
+        domains.require_general_space(space)
+        rend = None
+    elif space is None:
         cfg, st, work, cache, space = likeness.build(types.SimpleNamespace(
             root=args.root, cache=args.cache, embedder=None, policy=args.policy,
         ))
@@ -1085,17 +1173,20 @@ def _main(argv=None, space=None):
     reports = cw.storage_root(cfg, "reports", root=work)
     out = cw.storage_output_path(cfg, "reports", args.out or "library", root=work)
     out.mkdir(parents=True, exist_ok=True)
-    rows = collect(cfg, st, work, space, groups, rend=rend, policy=policy)
-    provenance_sources = [
-        (photo["path"], photo_id_from_name(photo["name"]))
-        for row in rows for photo in row["gallery_photos"]
-    ]
-    provenance = preparation_provenance.build_index(work, out, provenance_sources, "general")
-    for row in rows:
-        for photo in row["gallery_photos"]:
-            photo["preparationEvidence"] = provenance.evidence(
-                photo["path"], photo_id_from_name(photo["name"]),
-            )
+    with verification_reads.session(work, label="Overview inputs", reuse=context is not None):
+        rows = collect(cfg, st, work, space, groups, rend=rend, policy=policy)
+        provenance_sources = [
+            (photo["path"], photo_id_from_name(photo["name"]))
+            for row in rows for photo in row["gallery_photos"]
+        ]
+        if provenance is None:
+            provenance = preparation_provenance.build_index(work, out, provenance_sources, "general")
+        history = provenance.history_html().encode("utf-8")
+        for row in rows:
+            for photo in row["gallery_photos"]:
+                photo["preparationEvidence"] = provenance.evidence(
+                    photo["path"], photo_id_from_name(photo["name"]),
+                )
     counts = {}
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
@@ -1108,6 +1199,11 @@ def _main(argv=None, space=None):
     identity_report.write_text(render_identity_report(rows, stamp), encoding="utf-8")
     report_href = pathlib.Path("..") / "comparisons" / "pairings" / pairing_report.name if out == reports / "library" else pathlib.Path(os.path.relpath(pairing_report, out))
     gallery_chrome.publish_banner(reports)
+    # Overview may run before Review; write the shared content-keyed thumbnails both pages use.
+    for row in rows:
+        for photo in row["gallery_photos"]:
+            report_assets.write_missing(out / photo["thumbnail"], photo["thumb"])
+            report_assets.write_missing(out / photo["thumbnail_head"], photo["thumb_head"])
     (out / "people_gallery.html").write_text(
         render_html(
             rows, stamp, counts, report_href.as_posix(), thumbnail_dir=out,
@@ -1126,7 +1222,12 @@ def _main(argv=None, space=None):
                                                      ]), encoding="utf-8")
     generated = {name: (out / name).read_bytes()
                  for name in ("people_gallery.html", "people_gallery.md", "identity-rankings.md")}
-    history = provenance.history_html().encode("utf-8")
+    catalog = load_catalog(path_for_root(work))
+    generated.update(fictional_relationships.publish(
+        catalog, out, library_root=work,
+        reports_prefix=gallery_chrome.reports_prefix(out, reports),
+        section_links=gallery_chrome.configured_sections(work, cfg),
+    ))
     (out / "intake_runs.html").write_bytes(history)
     generated["intake_runs.html"] = history
     for row in rows:

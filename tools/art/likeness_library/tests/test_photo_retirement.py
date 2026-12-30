@@ -26,7 +26,7 @@ class PhotoRetirementTests(unittest.TestCase):
             "schemaVersion": 1, "photos": {}, "actions": [],
             "people": {self.person_id: {
                 "id": self.person_id, "displayName": "Example Person",
-                "folder": "Prospects/Example", "folderHistory": [], "identityAnchors": [],
+                "folder": "Prospects/Example", "folderHistory": [],
             }},
         }
         self.source = self.root / "Prospects" / "Example" / "review" / "example_image_123456.jpg"
@@ -157,17 +157,13 @@ class PhotoRetirementTests(unittest.TestCase):
         )
         self.assertTrue(self.source.exists())
 
-    def test_protected_anchored_and_workflow_selected_photos_refused(self):
+    def test_protected_and_workflow_selected_photos_refused(self):
         self.catalog["photos"][self.photo_id] = {
             "contentSha256": metadata.content_sha256(self.source), "protected": True,
         }
         errors, _ = actions.validate_manifest(self.manifest, self.root, self.catalog)
         self.assertIn("before " + self.operation, "\n".join(errors))
         self.catalog["photos"].clear()
-        self.catalog["people"][self.person_id]["identityAnchors"] = [self.photo_id]
-        errors, _ = actions.validate_manifest(self.manifest, self.root, self.catalog)
-        self.assertIn("before " + self.operation, "\n".join(errors))
-        self.catalog["people"][self.person_id]["identityAnchors"] = []
         errors, _ = actions.validate_manifest(
             self.manifest, self.root, self.catalog, chosen_ids={self.photo_id},
         )
@@ -245,7 +241,7 @@ class PhotoRetirementTests(unittest.TestCase):
             self.assertIn(self.action_type, dict(options))
             self.assertIn("configured", dict(options)[self.action_type])
             for restrictions in (
-                {"protected": True}, {"anchor": True}, {"workflow_selected": True},
+                {"protected": True}, {"workflow_selected": True},
                 {"stageable": False},
             ):
                 self.assertNotIn(self.action_type, dict(review_gallery.action_options(
@@ -335,7 +331,7 @@ class PhotoJunkTests(PhotoRetirementTests):
         for folder in ("Artists/Studio", "Artists/Studio/Example", "Various"):
             for bucket in ("Gallery", "Review"):
                 for restrictions in (
-                    {"protected": True}, {"anchor": True}, {"workflow_selected": True},
+                    {"protected": True}, {"workflow_selected": True},
                     {"stageable": False},
                 ):
                     with self.subTest(folder=folder, bucket=bucket, restrictions=restrictions):
@@ -372,22 +368,21 @@ class PhotoJunkTests(PhotoRetirementTests):
         self.assertEqual(self.backups, [])
         self.assertTrue(self.source.exists())
 
-    def test_gallery_anchor_and_workflow_conflicts_refused_in_both_orders(self):
+    def test_gallery_workflow_conflicts_refused_in_both_orders(self):
         source = self.source.parent.parent / "gallery" / self.source.name
         source.parent.mkdir()
         self.source.replace(source)
         decision = {**self.manifest["actions"][0], "sourceBucket": "Gallery"}
-        for action_type in ("anchor-added", "workflow-photo-selected"):
-            for reverse in (False, True):
-                with self.subTest(action_type=action_type, reverse=reverse):
-                    choices = [decision, {**decision, "type": action_type}]
-                    if reverse:
-                        choices.reverse()
-                    errors, _ = actions.validate_manifest(
-                        {**self.manifest, "actions": choices}, self.root, self.catalog,
-                    )
-                    self.assertIn("same manifest", "\n".join(errors))
-                    self.assertTrue(source.exists())
+        for reverse in (False, True):
+            with self.subTest(reverse=reverse):
+                choices = [decision, {**decision, "type": "workflow-photo-selected"}]
+                if reverse:
+                    choices.reverse()
+                errors, _ = actions.validate_manifest(
+                    {**self.manifest, "actions": choices}, self.root, self.catalog,
+                )
+                self.assertIn("same manifest", "\n".join(errors))
+                self.assertTrue(source.exists())
 
     def test_people_report_refuses_artists_but_explicit_artist_junk_manifest_remains_supported(self):
         likeness = review_gallery.likeness

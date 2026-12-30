@@ -1,0 +1,25 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/outfit-replace-reference-human.txt",
+  "name": "Evening gown replacement",
+  "aesthetic": "a clean studio presentation of the long evening gown",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ],
+  "components": {
+    "view": "data/art/studio/views/body/standing-a-pose-empty-hands.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "wearing": "data/art/wardrobe/clothing/gowns/long-evening-gown.json",
+    "arms": "bare arms",
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json"
+    ],
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot.json"
+  },
+  "notes": "Source-image replacement audition. Uses the selected gown and a neutral studio, not an assumed underlayer; preserve the legacy wardrobe reference. Promoted from the generic Female (December 17)."
+}

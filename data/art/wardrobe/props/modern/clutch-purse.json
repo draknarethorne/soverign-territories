@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/clutch-purse",
+  "kind": "holding",
+  "name": "Clutch Purse",
+  "description": "a small jewelled {{METAL}} clutch purse held at the hip",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

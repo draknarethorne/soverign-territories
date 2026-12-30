@@ -3,11 +3,11 @@ import hashlib
 import json
 import pathlib
 import os
-import stat
 import tempfile
 import unittest
 from unittest import mock
 
+from tools.art.likeness_library import sandbox as sandbox_module
 from tools.art.likeness_library.sandbox import (
     _remove_tree,
     _recover_full_reset,
@@ -16,7 +16,7 @@ from tools.art.likeness_library.sandbox import (
     is_sandbox_working_path,
     require_sandbox_cache,
     require_sandbox_output,
-    reset_generated_categories,
+    validate_sandbox,
 )
 
 
@@ -69,51 +69,33 @@ class SandboxResetTests(unittest.TestCase):
         path.write_bytes(contents)
         return path
 
-    def test_reset_restores_only_allowlisted_category_roots(self):
-        self._working_file("Models/Generated/model.jpg", b"generated model")
-        self._working_file("Prospects/Generated/gallery/old.jpg", b"generated prospect")
-        readonly = self._working_file(
-            "Prospects/Generated/gallery/readonly.jpg", b"readonly generated prospect"
-        )
-        os.chmod(readonly, stat.S_IREAD)
-        self._working_file("Potentials/Generated/gallery/old.jpg", b"generated potential")
-        self._working_file("Angels/Keep/gallery/keep.jpg", b"working angel")
-        self._working_file("_reports/keep.md", b"report")
-        self._working_file("_sandbox-state/likeness-cache.json", b"cache")
-
-        result = reset_generated_categories(self.working, apply=True)
-
+    def test_full_reset_preserves_changed_name_history_in_bundle_not_active_seeds(self):
+        relative = "Potentials/Uma Rowe/gallery/z_uma_rowe.txt"
+        production = self.production / relative
+        production.parent.mkdir(parents=True)
+        production.write_bytes(b"Production original name\r\n")
+        history = self._working_file(relative, b"Sandbox family rename history\r\n")
+        preview = full_reset_preview(self.working, self.production)
+        self.assertTrue(preview["resetReady"])
+        entry = next(row for row in preview["workingActiveFiles"] if row["path"] == relative)
+        self.assertEqual(entry["status"], "review-bundle-metadata")
+        original = history.read_bytes()
+        result = full_reset_apply(self.working, self.production)
         self.assertTrue(result["applied"])
-        self.assertFalse((self.working / "Models").exists())
-        self.assertEqual(
-            (self.working / "Prospects/Seed/gallery/seed.jpg").read_bytes(),
-            b"seed prospect",
-        )
-        self.assertEqual(
-            (self.working / "Potentials/Seed/gallery/seed.jpg").read_bytes(),
-            b"seed potential",
-        )
-        self.assertEqual(
-            (self.working / "Angels/Keep/gallery/keep.jpg").read_bytes(),
-            b"working angel",
-        )
-        self.assertEqual((self.working / "_reports/keep.md").read_bytes(), b"report")
-        self.assertEqual(
-            (self.working / "_sandbox-state/likeness-cache.json").read_bytes(),
-            b"cache",
-        )
-        self.assertEqual(
-            (self.source / "Prospects/Seed/gallery/seed.jpg").read_bytes(),
-            b"seed prospect",
-        )
+        self.assertEqual(history.read_bytes(), production.read_bytes())
+        self.assertEqual((self.working / entry["destination"]).read_bytes(), original)
+        for path, payload in self.source_files.items():
+            self.assertEqual((self.source / path).read_bytes(), payload)
 
-    def test_preview_does_not_modify_working_copy(self):
-        old = self._working_file("Prospects/Generated/old.jpg", b"old")
-
-        result = reset_generated_categories(self.working)
-
-        self.assertFalse(result["applied"])
-        self.assertEqual(old.read_bytes(), b"old")
+    def test_full_reset_still_blocks_unknown_metadata_path_conflicts(self):
+        relative = "Potentials/Person/gallery/notes.json"
+        production = self.production / relative
+        production.parent.mkdir(parents=True)
+        production.write_bytes(b'{"production":true}')
+        self._working_file(relative, b'{"sandbox":true}')
+        preview = full_reset_preview(self.working, self.production)
+        self.assertFalse(preview["resetReady"])
+        self.assertEqual(preview["resetBlockers"], ["active-path-conflicts"])
 
     def test_full_reset_preview_classifies_active_files_without_writing(self):
         from tools.workflows import comfy_workflows as cw
@@ -169,12 +151,13 @@ class SandboxResetTests(unittest.TestCase):
         self.assertEqual(result["currentProduction"]["managedFileCount"], 5)
         self.assertEqual(
             result["currentProduction"]["excludedStorageFileCount"],
-            8,
+            9,
         )
         self.assertEqual(
             result["currentProduction"]["wholeRootFileCount"],
-            13,
+            14,
         )
+        self.assertIn("_processing", result["currentProduction"]["excludedStorageRoots"])
         self.assertIn("_archive", result["currentProduction"]["excludedStorageRoots"])
         self.assertIn("_backup", result["currentProduction"]["excludedStorageRoots"])
         self.assertIn("_reports", result["currentProduction"]["excludedStorageRoots"])
@@ -251,6 +234,46 @@ class SandboxResetTests(unittest.TestCase):
 
         self.assertTrue(result["resetReady"])
         self.assertEqual(result["resetBlockers"], [])
+
+    def test_full_reset_preserves_compact_rebase_history_without_old_output_seeds(self):
+        original = b"production original"
+        production_photo = self.production / "Various/gallery/original.jpg"
+        production_photo.parent.mkdir(parents=True)
+        production_photo.write_bytes(original)
+        processed = b"selected processed pixels"
+        self._working_file("Prospects/Generated Person/gallery/processed.jpg", processed)
+        self._working_file("_processing/general/set/manifest.json", json.dumps({
+            "currentSha256": hashlib.sha256(processed).hexdigest(),
+            "sourceSha256": hashlib.sha256(original).hexdigest(),
+        }).encode())
+        receipts = {
+            "run.json": b'{"schemaVersion": 1, "status": "applied", "photos": []}',
+            "catalog.json": b'{"schemaVersion": 1, "people": {}, "photos": {}, "actions": []}',
+            "policy.json": b'{"version": "old-run"}',
+        }
+        for name, contents in receipts.items():
+            self._working_file(f"_sandbox-state/old-run/{name}", contents)
+        self._working_file("_sandbox-state/old-run/likeness-cache.json", b"obsolete cache")
+        preview = full_reset_preview(self.working, self.production)
+        history = [row for row in preview["workingActiveFiles"]
+                   if row["status"] == "review-bundle-rebase-history"]
+        self.assertEqual(len(history), 3)
+        full_reset_apply(self.working, self.production)
+        self.assertFalse((self.working / "Prospects/Generated Person").exists())
+        self.assertFalse((self.working / "_sandbox-state/old-run").exists())
+        self.assertEqual((self.working / "Various/gallery/original.jpg").read_bytes(), original)
+        for name, contents in receipts.items():
+            self.assertEqual(
+                (self.working / "_reports/reset-review-bundle/rebase-runs/old-run" / name).read_bytes(),
+                contents,
+            )
+        full_reset_apply(self.working, self.production)
+        for name, contents in receipts.items():
+            self.assertEqual(
+                (self.working / "_reports/reset-review-bundle/rebase-runs/old-run" / name).read_bytes(),
+                contents,
+            )
+        self.assertEqual(production_photo.read_bytes(), original)
 
     def test_full_reset_apply_rebuilds_working_and_preserves_unique_active_files(self):
         from tools.workflows import comfy_workflows as cw
@@ -348,6 +371,85 @@ class SandboxResetTests(unittest.TestCase):
         )
         self.assertTrue((self.production / "_backup/discarded.bin").is_file())
 
+    def test_full_reset_drops_regenerable_output_and_processed_copies_of_production_originals(self):
+        original = b"production original"
+        for relative, contents in {
+            "Angels/Keep/gallery/keep_image_1.jpg": original,
+            "Angels/Keep/gallery_944x1104/keep_image_1_944x1104.png": b"production scaled",
+        }.items():
+            path = self.production / pathlib.Path(relative)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(contents)
+        processed = b"prepared png of the production original"
+        self._working_file("Angels/Keep/gallery/keep_image_1.png", processed)
+        self._working_file("Angels/Keep/gallery_944x1104/keep_image_1_944x1104.png", b"rebuilt scaled")
+        self._working_file("Angels/Keep/944x1104/gallery/chest/keep_image_1_chest_944x1104.png", b"chest")
+        self._working_file("Angels/Keep/review_headshot_944x1104/r_head_944x1104.png", b"review head")
+        self._working_file("Angels/Keep/.photo-derivatives.json", b"{}")
+        self._working_file("Angels/Keep/gallery_org/set1/original.jpg", original)
+        self._working_file("Angels/Keep/gallery_org/set2/original.jpg", b"unique incoming original")
+        self._working_file("Angels/Keep/gallery_intake/set1/manifest.json", json.dumps({
+            "sourceSha256": hashlib.sha256(original).hexdigest(),
+            "currentSha256": hashlib.sha256(processed).hexdigest(),
+        }).encode())
+        self._working_file("Angels/Keep/gallery_intake/set1/tone.png", b"variant")
+        self._working_file("Angels/Keep/gallery/new_unique.jpg", b"really new photo")
+
+        result = full_reset_preview(self.working, self.production)
+        entries = {e["path"]: e["status"] for e in result["workingActiveFiles"]}
+
+        self.assertEqual(result["resetBlockers"], [], "a scaled copy at a production path is not a conflict")
+        for path in ("Angels/Keep/gallery_944x1104/keep_image_1_944x1104.png",
+                     "Angels/Keep/944x1104/gallery/chest/keep_image_1_chest_944x1104.png",
+                     "Angels/Keep/review_headshot_944x1104/r_head_944x1104.png",
+                     "Angels/Keep/.photo-derivatives.json",
+                     "Angels/Keep/gallery_intake/set1/manifest.json",
+                     "Angels/Keep/gallery_intake/set1/tone.png"):
+            self.assertEqual(entries[path], "regenerable-not-carried", path)
+        self.assertEqual(entries["Angels/Keep/gallery/keep_image_1.png"], "processed-copy-of-production-original")
+        self.assertEqual(entries["Angels/Keep/gallery_org/set1/original.jpg"], "already-present-at-different-active-path")
+        self.assertEqual(entries["Angels/Keep/gallery_org/set2/original.jpg"], "review-bundle-original")
+        self.assertEqual(entries["Angels/Keep/gallery/new_unique.jpg"], "carry-forward-active-photo")
+        self.assertEqual(result["carryForwardBytes"]["regenerable-not-carried"], sum(
+            len(b) for b in (b"rebuilt scaled", b"chest", b"review head", b"{}", b"variant")) + (
+            self.working / "Angels/Keep/gallery_intake/set1/manifest.json").stat().st_size)
+
+        full_reset_apply(self.working, self.production)
+
+        person = self.working / "Angels/Keep"
+        self.assertEqual(sorted(p.name for p in person.iterdir()), ["gallery", "gallery_944x1104"])
+        self.assertEqual(sorted(p.name for p in (person / "gallery").iterdir()), ["keep_image_1.jpg", "new_unique.jpg"])
+        self.assertEqual((person / "gallery_944x1104/keep_image_1_944x1104.png").read_bytes(), b"production scaled")
+        self.assertEqual((self.working / "_reports/reset-review-bundle/Angels/Keep/gallery_org/set2/original.jpg").read_bytes(),
+                         b"unique incoming original")
+
+    def test_full_reset_leaves_artists_out_of_the_sandbox_unless_included(self):
+        for relative, contents in {
+            "Angels/Keep/gallery/keep.jpg": b"untouched source",
+            "Artists/Pierre/Zoe/gallery/zoe.jpg": b"artist photo",
+            "Artists/Pierre/gallery/loose.jpg": b"loose artist photo",
+        }.items():
+            path = self.production / pathlib.Path(relative)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(contents)
+        self._working_file("Artists/Pierre/Zoe/gallery/sandbox_only.jpg", b"sandbox artist edit")
+
+        result = full_reset_preview(self.working, self.production)
+
+        self.assertEqual(result["resetBlockers"], [])
+        self.assertEqual(result["currentProduction"]["excludedCategories"],
+                         {"Artists": {"fileCount": 2, "bytes": len(b"artist photo") + len(b"loose artist photo")}})
+        self.assertEqual(result["currentProduction"]["excludedStorageFileCount"], 0)
+        self.assertEqual(result["workingActiveFiles"], [], "sandbox Artists are not carried forward")
+
+        full_reset_apply(self.working, self.production)
+        self.assertFalse((self.working / "Artists").exists())
+        self.assertTrue((self.working / "Angels/Keep/gallery/keep.jpg").is_file())
+
+        included = full_reset_preview(self.working, self.production, include_artists=True)
+        self.assertEqual(included["currentProduction"]["excludedCategories"], {})
+        self.assertEqual(included["currentProduction"]["fileCount"], 3)
+
     def test_full_reset_apply_refuses_conflicts_without_changing_working(self):
         production_conflict = self.production / "Angels/Keep/gallery/keep.jpg"
         production_conflict.parent.mkdir(parents=True, exist_ok=True)
@@ -365,6 +467,28 @@ class SandboxResetTests(unittest.TestCase):
             before,
         )
         self.assertFalse((self.working / "_tmp").exists())
+
+    def test_full_reset_apply_stops_before_staging_when_a_folder_is_held_open(self):
+        source = self.production / "Angels/Keep/gallery/keep.jpg"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_bytes(b"production version")
+        report = self._working_file("_reports/library/index.html", b"held report")
+        original_rename = pathlib.Path.rename
+
+        def rename(path, target):
+            if path.name == "_reports":
+                raise PermissionError(5, "Access is denied", str(path))
+            return original_rename(path, target)
+
+        with mock.patch.object(pathlib.Path, "rename", rename), \
+                mock.patch.object(sandbox_module, "_copy_verified_file") as copy_file:
+            with self.assertRaisesRegex(ValueError, r"blocked before staging.*_reports"):
+                full_reset_apply(self.working, self.production)
+        copy_file.assert_not_called()
+        self.assertEqual(report.read_bytes(), b"held report")
+        self.assertTrue((self.working / "_reports").is_dir())
+        self.assertFalse(any(path.name.startswith("_reports.reset-probe") for path in self.working.iterdir()))
+        self.assertFalse(any((self.working / "_tmp").glob("full-reset-stage-*")))
 
     def test_full_reset_recovery_rolls_back_interrupted_swap(self):
         temporary_root = self.working / "_tmp"
@@ -468,6 +592,36 @@ class SandboxResetTests(unittest.TestCase):
         self.assertEqual(result["carryForwardCounts"], receipt["carryForwardCounts"])
         self.assertEqual(retained.read_bytes(), b'{"history": []}')
 
+    def test_committed_recovery_rejects_wrong_mode_before_cleanup(self):
+        temporary_root = self.working / "_tmp"
+        stage = temporary_root / "full-reset-stage-committed"
+        previous = stage / "rollback" / "old"
+        previous.mkdir(parents=True)
+        (stage / "new").mkdir()
+        (previous / "old.jpg").write_bytes(b"old")
+        stage.with_name(stage.name + ".lock").write_bytes(b"\0")
+        journal_path = temporary_root / "full-reset-transaction.json"
+        journal_path.write_text(json.dumps({
+            "schemaVersion": 1, "target": str(self.working.resolve()),
+            "stageName": stage.name, "phase": "committed",
+            "oldEntries": ["Angels"], "newEntries": ["Angels"],
+        }), encoding="utf-8")
+        self._working_file("_reports/reset-review-bundle/full-reset-receipt.json", json.dumps({
+            "productionFileCount": 1, "productionBytes": 3, "carryForwardCounts": {},
+            "discardWorkingHistory": True, "omitReproducibleDerivatives": True,
+        }).encode("utf-8"))
+        for discard_history, expected in ((False, "recovery mode"), (True, "derivative-omission mode")):
+            with self.subTest(discard_history=discard_history):
+                with self.assertRaisesRegex(ValueError, expected):
+                    full_reset_apply(self.working, self.production, discard_working_history=discard_history)
+                self.assertTrue(journal_path.exists())
+                self.assertEqual((previous / "old.jpg").read_bytes(), b"old")
+        result = full_reset_apply(
+            self.working, self.production, discard_working_history=True, omit_reproducible_derivatives=True,
+        )
+        self.assertTrue(result["recoveredCommittedReset"])
+        self.assertFalse(stage.exists())
+
     @unittest.skipUnless(os.name == "nt", "Windows extended-length cleanup")
     def test_reset_cleanup_removes_nested_paths_beyond_max_path(self):
         from tools.art.library_backup import _snapshot_path
@@ -493,28 +647,9 @@ class SandboxResetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match the verified sandbox manifest"):
             full_reset_preview(self.working, other_production)
 
-    def test_reset_uses_configured_working_local_state_root(self):
-        state = self.working / "_tmp" / "reset-state"
-
-        result = reset_generated_categories(
-            self.working, apply=True, state_root=state
-        )
-
-        self.assertTrue(result["applied"])
-        self.assertTrue(state.is_dir())
-        self.assertEqual(list(state.iterdir()), [])
-        self.assertFalse((self.working / "_sandbox-state").exists())
-
-    def test_reset_rejects_state_root_outside_working(self):
-        with self.assertRaisesRegex(ValueError, "sandbox state must stay inside Working"):
-            reset_generated_categories(
-                self.working, apply=True, state_root=self.production / "_sandbox-state"
-            )
-        self.assertFalse((self.production / "Prospects").exists())
-
     def test_rejects_non_sandbox_root_before_writing(self):
         with self.assertRaisesRegex(ValueError, "Working directory"):
-            reset_generated_categories(self.production, apply=True)
+            validate_sandbox(self.production)
         self.assertFalse((self.production / "Prospects").exists())
 
     def test_rejects_modified_source_before_writing(self):
@@ -523,7 +658,7 @@ class SandboxResetTests(unittest.TestCase):
         changed.write_bytes(b"modified")
 
         with self.assertRaisesRegex(ValueError, "size mismatch|checksum mismatch"):
-            reset_generated_categories(self.working, apply=True)
+            validate_sandbox(self.working)
 
         self.assertEqual(
             (self.working / "Prospects/Generated/old.jpg").read_bytes(),
@@ -537,7 +672,7 @@ class SandboxResetTests(unittest.TestCase):
         )
 
         with self.assertRaisesRegex(ValueError, "invalid source-manifest path"):
-            reset_generated_categories(self.working, apply=True)
+            validate_sandbox(self.working)
 
     def test_rejects_manifest_that_does_not_identify_the_sibling_library(self):
         self.manifest["sourceRoot"] = str(self.sandbox / "wrong-source")
@@ -546,7 +681,7 @@ class SandboxResetTests(unittest.TestCase):
         )
 
         with self.assertRaisesRegex(ValueError, "sibling of the named production"):
-            reset_generated_categories(self.working, apply=True)
+            validate_sandbox(self.working)
 
     def test_sandbox_cache_and_report_paths_must_stay_inside_working(self):
         self.assertTrue(is_sandbox_working_path(self.working))

@@ -1,0 +1,12 @@
+{
+  "artId": "units-card-mountain-giant",
+  "kind": "base-set",
+  "stage": "card",
+  "heroArt": "data/art/cards/sovereign-dawn.json",
+  "workflowMode": "text-to-image",
+  "template": "data/art/_templates/cards/card-art.txt",
+  "size": "960x1440",
+  "category": "units",
+  "cardId": "UNIT_MOUNTAIN_GIANT",
+  "notes": "Mechanical card art for UNIT_MOUNTAIN_GIANT (SD-095); prompt built from the card's name, element and lore."
+}

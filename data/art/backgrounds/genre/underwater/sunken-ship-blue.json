@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/underwater/sunken-ship-blue",
+  "kind": "background",
+  "name": "Genre: sunken ship blue",
+  "description": "deep blue water around the barnacled hull of a sunken wooden ship, soft shafts of light from above, sea fans on the sandy seabed and drifting bubbles",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "underwater",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-cleanup-edit-task",
+  "kind": "custom-policy",
+  "name": "Cleanup Custom: edit task",
+  "target": "edit_task",
+  "mode": "replace",
+  "compatibleStages": ["edit"],
+  "extends": "data/art/policies/custom/edit-custom-cleanup-edit-task.json",
+  "description": "{{BASE}} Keep the remaining scenery intact."
+}

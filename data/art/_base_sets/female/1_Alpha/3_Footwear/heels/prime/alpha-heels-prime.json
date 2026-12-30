@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt",
+  "edit_name": "Heels Prime-input",
+  "components": {
+    "legs_feet": "data/art/wardrobe/footwear/heels/simple-high-heels.json"
+  }
+}

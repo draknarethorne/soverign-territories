@@ -1,0 +1,8 @@
+{
+  "kind": "base-set",
+  "stage": "pose",
+  "template": "data/art/_templates/heroes/1_Alpha/pose-male-human.txt",
+  "components": {
+    "underlayer": "data/art/wardrobe/swimwear/athletic/fitted-tank-and-shorts.json"
+  }
+}

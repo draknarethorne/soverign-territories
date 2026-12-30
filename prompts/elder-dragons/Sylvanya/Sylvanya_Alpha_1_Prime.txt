@@ -1,0 +1,21 @@
+=== Sylvanya · A-Pose (group: Pose) — Text-to-Image ===
+Generate entirely from this description — no incoming reference image to edit.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic, cinematic creature photography. Professional full-body shot of an Elder Dragon, head to tail, 85mm lens, razor-sharp optical focus, soft depth of field falloff, raw photographic capture.
+
+Background: a plain neutral light-grey seamless studio backdrop. Even soft neutral frontal studio lighting.
+
+Sylvanya, an Elder Dragon of emerald-green and forest-sage scales, trailing drifting leaves and spores, wings like broad canopy leaves veined in moss-gold.
+
+Silhouette: slender, serpentine woodland dragon with a high crest and agile, runner-like limbs. Scales: overlapping leaf-shaped scales in emerald green and forest sage, patched with moss. Wings: broad, leaf-like membrane veined in moss-gold. Horns and crest: high-branching antlers like ironwood roots, wound with flowering vines. Element: drifting leaves, pollen and glowing spores around the wings.
+
+Standing in a neutral three-quarter stance, all four legs grounded, wings folded loosely at its sides, head held level and facing the camera, tail curled gently to one side — a clear reference pose showing the full body, scale texture, and wing structure.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra limbs, extra heads, extra wings, deformed anatomy, mismatched scales, humanoid features, human face, text, wording, watermark, logo.

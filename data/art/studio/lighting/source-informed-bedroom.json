@@ -1,0 +1,8 @@
+{
+  "id": "lighting-source-informed-bedroom",
+  "kind": "lighting",
+  "name": "Source-informed bedroom light",
+  "compatibleStages": ["edit"],
+  "tags": ["bedroom", "source-informed"],
+  "description": "Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable."
+}

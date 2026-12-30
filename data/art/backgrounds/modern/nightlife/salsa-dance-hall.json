@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/nightlife/salsa-dance-hall",
+  "kind": "background",
+  "name": "Modern: salsa dance hall",
+  "description": "a lively salsa dance hall with warm red and amber lighting, a band stage, tiled floor and strings of bulbs overhead",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "nightlife"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

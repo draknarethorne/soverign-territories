@@ -1,0 +1,8 @@
+{
+  "id": "deluxe-outfit-resting-propped",
+  "kind": "reference",
+  "name": "Comfortable lounge clothing",
+  "extends": "data/art/edits/variants/source-fabric.json",
+  "compatibleStages": ["edit"],
+  "description": "Tailor comfortable lounge clothing for the selected resting pose. {{BASE}}"
+}

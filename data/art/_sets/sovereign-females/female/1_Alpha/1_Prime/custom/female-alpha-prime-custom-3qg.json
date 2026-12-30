@@ -1,0 +1,45 @@
+{
+  "artId": "female-alpha-prime-custom-3qg",
+  "notes": "Grounded three-quarter variant of data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/female-alpha-prime-custom.json.",
+  "poseSource": "female-alpha-prime-custom",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "template": "data/art/_templates/heroes/1_Alpha/alpha-reference-human.txt",
+  "denoise": "~1.0",
+  "edit_name": "Studio grounded three-quarter",
+  "keyDetails": [
+    "eyes"
+  ],
+  "overrides": {
+    "palette": {
+      "lipColor": "natural",
+      "hairColor": "warm chestnut brown with subtle caramel highlights",
+      "hairColorNegatives": [],
+      "skinTone": "medium warm-olive skin tone with natural texture"
+    }
+  },
+  "components": {
+    "view": "data/art/studio/views/body/three-quarter-studio.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "camera": "data/art/studio/framing/pullback-full-environment-film-still.json",
+    "edit_task": "data/art/edits/alpha/clear-props-for-outfit.json",
+    "result": "data/art/edits/policies/result-clear-props-and-jewelry.json",
+    "bust": "data/art/studio/figure/full-bust-natural.json",
+    "body": "data/art/studio/figure/runway-lean.json",
+    "custom_body": "data/art/policies/custom/female-edit-custom-background-body.json",
+    "custom_skin_edit": "data/art/policies/custom/female-edit-custom-background-skin-edit.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "wearing": "data/art/wardrobe/swimwear/bikini/studio-pastel-panel-two-piece.json",
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-a-pose.json",
+    "hair_policy": "data/art/reference/appearance/hair-down-swept-reference.json",
+    "custom_hair_policy": "data/art/policies/custom/female-edit-custom-background-hair-policy.json",
+    "makeup": "data/art/cosmetics/makeup/natural/dewy-skin-no-makeup.json",
+    "gaze": "data/art/motion/gaze/eyes-to-camera.json",
+    "eye_detail": "data/art/studio/photography/eye-definition-wide.json",
+    "custom_eye_detail": "data/art/policies/custom/female-edit-custom-background-eye-detail.json",
+    "expression": "data/art/motion/expressions/studio/studio-soft-smile.json"
+  }
+}

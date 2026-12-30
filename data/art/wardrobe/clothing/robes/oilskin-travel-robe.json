@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/oilskin-travel-robe",
   "kind": "wearing",
   "name": "Oilskin Travel Robe",
-  "description": "a long waxed-canvas {{PRIMARY}} travel robe with a high collar, a hood resting down on the shoulders, brass buttons and a wide belt, dark with rain at the hem",
+  "description": "a long waxed-canvas {{PRIMARY}} travel robe with a high collar framing a front left unbuttoned in a deep V to the waist, a hood resting down on the shoulders, brass buttons and a wide belt, dark with rain at the hem",
   "compatibleStages": [
     "clothing",
     "scene"

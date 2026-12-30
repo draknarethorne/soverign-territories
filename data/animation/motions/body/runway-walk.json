@@ -1,0 +1,12 @@
+{
+  "id": "motions/body/runway-walk",
+  "kind": "motion",
+  "name": "Runway walk",
+  "seconds": 3,
+  "beat": "{{She}} walks toward the camera with a confident runway stride, hips swaying and shoulders loose, then stops and holds a pose with a slight turn of the head.",
+  "audio": "a driving runway beat",
+  "tags": [
+    "body",
+    "portfolio"
+  ]
+}

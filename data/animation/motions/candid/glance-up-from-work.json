@@ -1,0 +1,12 @@
+{
+  "id": "motions/candid/glance-up-from-work",
+  "kind": "motion",
+  "name": "Glance up from work",
+  "seconds": 2,
+  "beat": "{{She}} looks up from what {{she}} is doing, catches the camera and breaks into a smile.",
+  "audio": "a soft room tone",
+  "tags": [
+    "candid",
+    "portfolio"
+  ]
+}

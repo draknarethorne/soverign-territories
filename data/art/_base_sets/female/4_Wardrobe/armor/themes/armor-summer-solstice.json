@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Sunbearer Gilded Armor",
+  "aesthetic": "a clean studio presentation of sunbearer gilded armor",
+  "components": {
+    "wearing": "data/art/themes/seasonal/summer-solstice/wardrobe/armor/leather/sunbearer-gilded-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/seasonal/summer-solstice/wardrobe/jewelry/sets/sunstone-and-daisy-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/seasonal/summer-solstice/wardrobe/footwear/sandals/sun-gold-strap-sandals.json"
+  },
+  "notes": "THEME CATALOGUE: the summer-solstice theme for every female hero (BS5a item 4)."
+}

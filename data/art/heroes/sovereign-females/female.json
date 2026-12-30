@@ -1,0 +1,41 @@
+{
+  "testBed": true,
+  "name": "Alpha Female",
+  "art": {
+    "palette": {
+      "primaryColor": "Soft Pearl White",
+      "accentColors": [
+        "Warm Champagne Gold",
+        "Dove Grey"
+      ],
+      "eyeColor": "the reference image's own eye colour, unchanged, in clear irises with crisp definition",
+      "eyeColorGlamour": "the reference image's own eye colour, unchanged, in clear irises with crisp definition",
+      "hairColor": "the exact hair colour of the reference image, unchanged, with natural shine",
+      "skinTone": "natural skin tone exactly as in the reference image, evenly toned and tanned",
+      "eyeColorNegatives": [
+        "changed eye colour",
+        "recoloured eyes"
+      ],
+      "skinColorNegatives": [],
+      "hairStyleComponent": "data/art/races/human/cosmetics/hair/down/center-part-natural.json",
+      "lashColor": "natural",
+      "eyeshadowColor": "neutral",
+      "hairColorNegatives": [
+        "recoloured hair",
+        "dyed hair",
+        "changed hair colour",
+        "added highlights"
+      ]
+    },
+    "physique": {
+      "build": "Softly athletic silhouette with gently defined shoulders and a slim waist and hips.",
+      "torso": "Slim waist, slim hips, defined abdomen",
+      "bust": "Very large voluptuous breasts, heavy natural volume, perky and hard nipples, aroused, deep cleavage, pushed up together center, soft curve, prominent silhouette, full profile, detailed anatomy",
+      "hips": "Petite, shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy",
+      "legs": "Very long, slender legs with slim, tapering thighs",
+      "distinguishingMarks": [],
+      "raceAlignment": "Human — standard human presentation"
+    }
+  },
+  "notes": "Generic Female test identity, not an angel. Its eyes, hair and skin wording is adaptive to the reference photo. The physique and palette use the shared generic wardrobe scheme. Its active prompts, workflows and new renders use sovereign-females/Female, separate from named characters."
+}

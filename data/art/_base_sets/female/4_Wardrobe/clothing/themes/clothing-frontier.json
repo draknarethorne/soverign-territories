@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Frontier Gunslinger",
+  "aesthetic": "a clean studio presentation of the frontier gunslinger outfit",
+  "components": {
+    "wearing": "data/art/themes/western/frontier/wardrobe/clothing/dresses/fringe-saloon-dress.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/western/frontier/wardrobe/jewelry/sets/turquoise-and-silver-set.json",
+    "legs_feet": "data/art/themes/western/frontier/wardrobe/footwear/boots/spurred-cowboy-boots.json",
+    "headwear": "data/art/themes/western/frontier/wardrobe/headwear/hats/wide-brim-ranger-hat.json"
+  },
+  "notes": "THEME CATALOGUE: the frontier theme for every female hero (BS5a item 4)."
+}

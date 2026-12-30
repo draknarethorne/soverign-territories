@@ -1,0 +1,24 @@
+{
+  "kind": "base-set",
+  "stage": "edit",
+  "template": "data/art/_templates/heroes/0_Edit/edit-cleanup-human.txt",
+  "edit_name": "Enhance Plus",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ],
+  "components": {
+    "view": "data/art/edits/policies/pose-preserve.json",
+    "background": "data/art/reference/background/preserve-scenery.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json",
+    "camera": "data/art/studio/framing/pullback-full-film-still.json",
+    "edit_task": "data/art/edits/enhance/source-outfit.json",
+    "result": "data/art/edits/full/source-result.json",
+    "likeness": "data/art/reference/appearance/preserve-face-shape.json",
+    "face_policy": "data/art/reference/appearance/preserve-face-expression-makeup.json",
+    "body": "{{FIGURE}}",
+    "wearing": "data/art/edits/variants/plus-string-same-fabric.json"
+  }
+}

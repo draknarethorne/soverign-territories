@@ -16,11 +16,66 @@ sys.path.insert(0, str(ROOT))
 from tools.art import temporary_storage  # noqa: E402
 from tools.workflows import comfy_workflows as cw  # noqa: E402
 
-RESET_CATEGORIES = ("Models", "Prospects", "Potentials")
 CHUNK_SIZE = 1024 * 1024
 FULL_RESET_STAGE_PREFIX = "full-reset-stage-"
 RESERVED_PRODUCTION_ROOTS = {"_archive"}
+# Photo categories a full reset leaves out of the sandbox unless asked (Nov 2:
+# Artists are processed separately later, never in the people sandbox).
+SANDBOX_EXCLUDED_CATEGORIES = ("Artists",)
 PRESERVED_PHOTO_STORAGE_ROOTS = {"junk", "retired"}
+# Generated per-person output a full reset rebuilds instead of carrying forward:
+# scaled/headshot/chest copies (former and grouped layout), their manifest and
+# legacy in-person processing history.
+REGENERABLE_FOLDER = re.compile(
+    r"^(?:(?:review_)?(?:gallery|headshot|chest)_\d+x\d+|\d+x\d+|gallery_intake)$",
+    re.IGNORECASE,
+)
+REGENERABLE_FILES = {".photo-derivatives.json"}
+LEGACY_ORIGINALS_FOLDER = "gallery_org"
+NOT_CARRIED_STATUSES = {
+    "already-present-at-different-active-path",
+    "regenerable-not-carried",
+    "processed-copy-of-production-original",
+}
+
+
+def _is_regenerable(relative):
+    parts = pathlib.PurePosixPath(relative).parts
+    return parts[-1].casefold() in REGENERABLE_FILES or any(
+        REGENERABLE_FOLDER.match(part) for part in parts[1:-1]
+    )
+
+
+def _processed_copy_sources(working):
+    """Installed prepared-photo hash -> its original's hash, from retained set manifests."""
+    sources = {}
+    candidates = [
+        path for path in working.rglob("manifest.json")
+        if "gallery_intake" in path.parts or "_processing" in path.parts
+    ]
+    for path in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        current, source = data.get("currentSha256"), data.get("sourceSha256")
+        if isinstance(current, str) and isinstance(source, str):
+            sources[current] = source
+    return sources
+
+
+UNIVERSES_ROOT_NAME = "sovereign territories universes"
+
+
+def is_flat_universe_path(path):
+    """A Universe library directly inside the Universes root (not its staging/source siblings)."""
+    path = pathlib.Path(path).expanduser().resolve(strict=False)
+    name = path.name.casefold()
+    return (
+        path.parent.name.casefold() == UNIVERSES_ROOT_NAME
+        and not name.startswith(("_", "."))
+        and ".universe-" not in name
+    )
 
 
 def is_sandbox_working_path(path):
@@ -28,7 +83,17 @@ def is_sandbox_working_path(path):
     return (
         path.name.casefold() == "working"
         and path.parent.name.casefold() == "sovereign territories sandbox"
-    )
+    ) or is_flat_universe_path(path)
+
+
+def is_normal_flow_proof_path(path):
+    path = pathlib.Path(path).expanduser().resolve(strict=False)
+    if (
+        path.parent.name.casefold() != "_sandbox-state"
+        or not path.name.casefold().startswith("normal-flow-proof-")
+    ):
+        return False
+    return is_sandbox_working_path(path.parent.parent)
 
 
 def _require_inside_working(working_root, target, label):
@@ -149,7 +214,7 @@ def _tree_inventory(root, hash_files, excluded_roots=()):
     return inventory, file_count, total_bytes, excluded_count, excluded_bytes
 
 
-def validate_sandbox(working_root):
+def validate_sandbox(working_root, *, allow_missing_working=False):
     """Validate layout and the immutable source snapshot before any reset."""
     started = time.perf_counter()
     working_root = pathlib.Path(working_root).expanduser()
@@ -162,10 +227,12 @@ def validate_sandbox(working_root):
         raise ValueError("sandbox reset requires a 'Sovereign Territories Sandbox\\Working' path")
 
     for path in (sandbox_root, working_root):
+        if path == working_root and allow_missing_working and not path.exists() and not _is_reparse_point(path):
+            continue
         if _is_reparse_point(path) or not path.is_dir():
             raise ValueError(f"missing or unsafe sandbox directory: {path}")
     sandbox_root = sandbox_root.resolve(strict=True)
-    working_root = working_root.resolve(strict=True)
+    working_root = working_root.resolve(strict=not allow_missing_working)
     if (
         sandbox_root.name.casefold() != "sovereign territories sandbox"
         or working_root.name.casefold() != "working"
@@ -264,8 +331,13 @@ def _configured_storage_paths(cfg, root):
     }
 
 
-def _full_reset_analysis(working_root, production_root=None, cfg=None, layout=None):
+def _full_reset_analysis(
+    working_root, production_root=None, cfg=None, layout=None, *,
+    include_artists=False, discard_working_history=False, omit_reproducible_derivatives=False,
+):
     """Build the verified copy plan used by preview and full reset apply."""
+    if omit_reproducible_derivatives and not discard_working_history:
+        raise ValueError("derivative omission is supported only for a strict disposable baseline")
     layout = validate_sandbox(working_root) if layout is None else layout
     working = layout["working_root"]
     cfg = cw.load_cfg() if cfg is None else cfg
@@ -293,6 +365,8 @@ def _full_reset_analysis(working_root, production_root=None, cfg=None, layout=No
         for name, path in production_storage_paths.items()
         if name not in PRESERVED_PHOTO_STORAGE_ROOTS
     }
+    excluded_categories = () if include_artists else SANDBOX_EXCLUDED_CATEGORIES
+    excluded_category_roots = {(category,) for category in excluded_categories}
     (
         production_files,
         production_count,
@@ -302,21 +376,62 @@ def _full_reset_analysis(working_root, production_root=None, cfg=None, layout=No
     ) = _tree_inventory(
         production,
         hash_files=True,
-        excluded_roots=excluded_storage_roots,
+        excluded_roots=excluded_storage_roots | excluded_category_roots,
     )
+    omitted_derivatives = {}
+    if omit_reproducible_derivatives:
+        from tools.art import library_backup
+        from likeness_library import derivatives
+
+        for relative, proof in library_backup.derivative_omissions(production).items():
+            if relative not in production_files:
+                continue
+            source_parts = pathlib.PurePosixPath(proof["sourceBackup"]).parts
+            source = pathlib.PurePosixPath(*source_parts[1:]).as_posix()
+            if not source_parts or source_parts[0] != "work-root" or source not in production_files:
+                continue
+            if (production_files[relative]["sha256"] != proof["sha256"]
+                    or production_files[relative]["bytes"] != proof["size"]
+                    or production_files[source]["sha256"] != proof["sourceSha256"]):
+                raise ValueError(f"derivative changed during baseline inventory: {relative}")
+            try:
+                # Strict baselines exclude the preparation store that can change render behavior.
+                regenerated = derivatives.render_pixels(
+                    production.joinpath(*pathlib.PurePosixPath(source).parts),
+                    proof["framing"], proof["box"], prepared=False,
+                )
+            except (OSError, ValueError):
+                continue
+            if len(regenerated) != proof["size"] or hashlib.sha256(regenerated).hexdigest() != proof["sha256"]:
+                continue
+            omitted_derivatives[relative] = {
+                "sha256": proof["sha256"], "bytes": proof["size"],
+                "source": source, "sourceSha256": proof["sourceSha256"],
+                "recipe": proof["recipe"], "framing": proof["framing"], "box": proof["box"],
+                "reproductionPrepared": False,
+            }
+        for relative in omitted_derivatives:
+            del production_files[relative]
+    excluded_category_totals = {}
+    for category in excluded_categories:
+        if (production / category).is_dir() and not _is_reparse_point(production / category):
+            _, count, size, _, _ = _tree_inventory(production / category, hash_files=False)
+            excluded_category_totals[category] = {"fileCount": count, "bytes": size}
+    excluded_production_count -= sum(item["fileCount"] for item in excluded_category_totals.values())
+    excluded_production_bytes -= sum(item["bytes"] for item in excluded_category_totals.values())
     working_files, working_count, working_bytes, _, _ = _tree_inventory(
         working, hash_files=False
     )
-    active_roots = set(cw.PHOTO_ROOTS)
+    active_roots = set(cw.PHOTO_ROOTS) - set(excluded_categories)
     active_working = {}
     active_production = {}
 
     for relative, entry in working_files.items():
-        if pathlib.PurePosixPath(relative).parts[0] in active_roots:
+        if not discard_working_history and pathlib.PurePosixPath(relative).parts[0] in active_roots:
             path = working / pathlib.Path(relative)
             active_working[relative] = {
                 "bytes": entry["bytes"],
-                "sha256": _file_digest(path),
+                "sha256": None if _is_regenerable(relative) else _file_digest(path),
             }
 
     for relative, entry in production_files.items():
@@ -330,6 +445,7 @@ def _full_reset_analysis(working_root, production_root=None, cfg=None, layout=No
         ".avif", ".bmp", ".gif", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"
     }
     carry_forward = []
+    processed_sources = {} if discard_working_history else _processed_copy_sources(working)
     for relative, entry in sorted(active_working.items(), key=lambda item: item[0].casefold()):
         production_at_path = active_production.get(relative)
         if production_at_path and (
@@ -337,13 +453,26 @@ def _full_reset_analysis(working_root, production_root=None, cfg=None, layout=No
             and production_at_path["sha256"] == entry["sha256"]
         ):
             continue
-        if production_at_path is None and entry["sha256"] in production_active_hashes:
+        is_image = pathlib.PurePosixPath(relative).suffix.casefold() in image_extensions
+        if _is_regenerable(relative):
+            status = "regenerable-not-carried"
+            destination = None
+        elif production_at_path is None and entry["sha256"] in production_active_hashes:
             status = "already-present-at-different-active-path"
             destination = None
+        elif is_image and processed_sources.get(entry["sha256"]) in production_active_hashes:
+            status = "processed-copy-of-production-original"
+            destination = None
+        elif pathlib.PurePosixPath(relative).match("*/gallery/z_*.txt"):
+            status = "review-bundle-metadata"
+            destination = f"_reports/reset-review-bundle/{relative}"
         elif production_at_path is not None:
             status = "path-conflict-review-required"
             destination = f"_reports/reset-review-bundle/path-conflicts/{relative}"
-        elif pathlib.PurePosixPath(relative).suffix.casefold() in image_extensions:
+        elif is_image and LEGACY_ORIGINALS_FOLDER in pathlib.PurePosixPath(relative).parts[1:-1]:
+            status = "review-bundle-original"
+            destination = f"_reports/reset-review-bundle/{relative}"
+        elif is_image:
             status = "carry-forward-active-photo"
             destination = relative
         else:
@@ -355,6 +484,34 @@ def _full_reset_analysis(working_root, production_root=None, cfg=None, layout=No
             "sha256": entry["sha256"],
             "status": status,
             "destination": destination,
+        })
+
+    history_destinations = {}
+    for relative, entry in sorted(working_files.items()):
+        if discard_working_history:
+            break
+        parts = pathlib.PurePosixPath(relative).parts
+        if len(parts) == 3 and parts[0] == "_sandbox-state" and parts[-1] in {
+            "run.json", "catalog.json", "policy.json",
+        }:
+            destination = f"_reports/reset-review-bundle/rebase-runs/{parts[1]}/{parts[-1]}"
+        elif (
+            len(parts) == 5 and parts[:3] == ("_reports", "reset-review-bundle", "rebase-runs")
+            and parts[-1] in {"run.json", "catalog.json", "policy.json"}
+        ):
+            destination = relative
+        else:
+            continue
+        digest = _file_digest(working / pathlib.Path(relative))
+        previous = history_destinations.get(destination.casefold())
+        if previous:
+            if previous != digest:
+                raise ValueError(f"conflicting historical rebase receipts require review: {destination}")
+            continue
+        history_destinations[destination.casefold()] = digest
+        carry_forward.append({
+            "path": relative, "bytes": entry["bytes"], "sha256": digest,
+            "status": "review-bundle-rebase-history", "destination": destination,
         })
 
     source_files = layout["manifest_files"]
@@ -375,8 +532,12 @@ def _full_reset_analysis(working_root, production_root=None, cfg=None, layout=No
         },
         key=str.casefold,
     )
+    compared_source = {
+        relative for relative in source_files
+        if relative.split("/", 1)[0] not in excluded_categories
+    }
     production_added = sorted(set(production_files) - set(source_files), key=str.casefold)
-    production_removed = sorted(set(source_files) - set(production_files), key=str.casefold)
+    production_removed = sorted(compared_source - set(production_files), key=str.casefold)
     production_changed = sorted(
         (
             relative for relative in set(source_files) & set(production_files)
@@ -418,6 +579,7 @@ def _full_reset_analysis(working_root, production_root=None, cfg=None, layout=No
             ),
             "excludedStorageFileCount": excluded_production_count,
             "excludedStorageBytes": excluded_production_bytes,
+            "excludedCategories": excluded_category_totals,
             "fileCount": len(production_files),
             "totalBytes": sum(entry["bytes"] for entry in production_files.values()),
             "activeFileCount": len(active_production),
@@ -433,17 +595,29 @@ def _full_reset_analysis(working_root, production_root=None, cfg=None, layout=No
         "workingBeforeReset": {
             "fileCount": working_count,
             "totalBytes": working_bytes,
-            "activeFileCount": len(active_working),
-            "activeBytes": sum(entry["bytes"] for entry in active_working.values()),
+            "activeFileCount": sum(
+                pathlib.PurePosixPath(relative).parts[0] in active_roots
+                for relative in working_files
+            ),
+            "activeBytes": sum(
+                entry["bytes"] for relative, entry in working_files.items()
+                if pathlib.PurePosixPath(relative).parts[0] in active_roots
+            ),
         },
         "workingActiveFiles": carry_forward,
         "carryForwardCounts": dict(sorted(counts.items())),
+        "carryForwardBytes": dict(sorted(collections.Counter({
+            status: sum(e["bytes"] for e in carry_forward if e["status"] == status)
+            for status in counts
+        }).items())),
+        "discardWorkingHistory": discard_working_history,
     }
     return result, {
         "layout": layout,
         "working": working,
         "production": production,
         "production_files": production_files,
+        "omitted_derivatives": omitted_derivatives,
         "production_storage_paths": production_storage_paths,
         "excluded_storage_roots": excluded_storage_roots,
         "carry_forward": carry_forward,
@@ -451,9 +625,11 @@ def _full_reset_analysis(working_root, production_root=None, cfg=None, layout=No
     }
 
 
-def full_reset_preview(working_root, production_root=None, cfg=None):
+def full_reset_preview(working_root, production_root=None, cfg=None, *, include_artists=False):
     """Compare current Production with Working and list active files needing carry-forward."""
-    result, _plan = _full_reset_analysis(working_root, production_root, cfg=cfg)
+    result, _plan = _full_reset_analysis(
+        working_root, production_root, cfg=cfg, include_artists=include_artists
+    )
     return result
 
 
@@ -516,6 +692,30 @@ def _simple_entry_names(names, field):
     return names
 
 
+def _require_renamable_entries(working, temporary_root):
+    """Fail before hours of staging when an open handle would block the final swap."""
+    blocked = []
+    for path in sorted(working.iterdir(), key=lambda item: item.name.casefold()):
+        if path == temporary_root:
+            continue
+        probe = path.with_name(f"{path.name}.reset-probe-{uuid.uuid4().hex[:8]}")
+        try:
+            path.rename(probe)
+        except OSError as error:
+            blocked.append(f"{path.name} ({error.strerror or error})")
+            continue
+        try:
+            probe.rename(path)
+        except OSError as error:
+            raise RuntimeError(f"reset preflight could not restore {path} from {probe}") from error
+    if blocked:
+        raise ValueError(
+            "full reset is blocked before staging: close windows, editor tabs or terminals using "
+            + ", ".join(blocked)
+            + " (also remove these folders from Explorer Quick Access recent items)"
+        )
+
+
 def _rollback_full_reset(working, stage, journal):
     staged = stage / "new"
     previous = stage / "rollback" / "old"
@@ -546,7 +746,7 @@ def _rollback_full_reset(working, stage, journal):
             raise ValueError(f"missing previous Working entry: {destination}")
 
 
-def _recover_full_reset(temporary_root, working):
+def _recover_full_reset(temporary_root, working, *, validate_committed=None):
     temporary_root = pathlib.Path(temporary_root)
     journal_path = temporary_root / "full-reset-transaction.json"
     if not journal_path.exists():
@@ -578,6 +778,8 @@ def _recover_full_reset(temporary_root, working):
             raise RuntimeError(f"full reset is still active; recovery is blocked: {stage}")
         try:
             if journal["phase"] == "committed":
+                if validate_committed is not None:
+                    validate_committed()
                 previous = stage / "rollback"
                 if previous.exists():
                     _remove_tree(previous)
@@ -622,6 +824,10 @@ def full_reset_apply(
     production_root=None,
     cfg=None,
     storage_receipt=None,
+    *,
+    include_artists=False,
+    discard_working_history=False,
+    omit_reproducible_derivatives=False,
 ):
     """Replace only sandbox Working with the verified current Production baseline."""
     cfg = cw.load_cfg() if cfg is None else cfg
@@ -630,15 +836,24 @@ def full_reset_apply(
     temporary_root = cw.storage_root(cfg, "temporary", root=working)
     if temporary_root.parent != working:
         raise ValueError("full reset staging root must be a direct child of Working")
+
+    def committed_receipt():
+        receipt_path = (
+            cw.storage_root(cfg, "reports", root=working)
+            / "reset-review-bundle"
+            / "full-reset-receipt.json"
+        )
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if receipt.get("discardWorkingHistory", False) != discard_working_history:
+            raise ValueError("reset recovery mode differs from the committed receipt")
+        if receipt.get("omitReproducibleDerivatives", False) != omit_reproducible_derivatives:
+            raise ValueError("reset recovery derivative-omission mode differs from the committed receipt")
+        return receipt_path, receipt
+
     if temporary_root.exists():
-        recovered_phase = _recover_full_reset(temporary_root, working)
+        recovered_phase = _recover_full_reset(temporary_root, working, validate_committed=committed_receipt)
         if recovered_phase == "committed":
-            receipt_path = (
-                cw.storage_root(cfg, "reports", root=working)
-                / "reset-review-bundle"
-                / "full-reset-receipt.json"
-            )
-            receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+            receipt_path, receipt = committed_receipt()
             return {
                 "previewOnly": False,
                 "applied": True,
@@ -652,13 +867,22 @@ def full_reset_apply(
     _require_empty_reset_temporary_root(temporary_root)
 
     result, plan = _full_reset_analysis(
-        working_root, production_root, cfg=cfg, layout=layout
+        working_root, production_root, cfg=cfg, layout=layout,
+        include_artists=include_artists, discard_working_history=discard_working_history,
+        omit_reproducible_derivatives=omit_reproducible_derivatives,
     )
     if not result["resetReady"]:
         blockers = ", ".join(result["resetBlockers"])
         raise ValueError(f"full sandbox reset is blocked: {blockers}")
     if plan["temporary_root"] != temporary_root:
         raise ValueError("full reset staging root changed during validation")
+    if discard_working_history:
+        expected_source = {
+            relative: (entry["bytes"], entry["sha256"])
+            for relative, entry in plan["production_files"].items()
+        }
+        if layout["manifest_files"] != expected_source:
+            raise ValueError("strict reset requires Source to match current managed Production")
 
     storage_roots = _configured_storage_paths(cfg, working)
     temporary_relative = temporary_root.relative_to(working)
@@ -677,6 +901,7 @@ def full_reset_apply(
         for relative, entry in plan["production_files"].items()
     }
 
+    _require_renamable_entries(working, temporary_root)
     with temporary_storage.staging_directory(
         temporary_root,
         FULL_RESET_STAGE_PREFIX,
@@ -693,20 +918,21 @@ def full_reset_apply(
                 plan["production_files"].items(),
                 key=lambda item: item[0].casefold(),
             ):
-                source = plan["production"] / pathlib.Path(*_safe_source_path(relative))
+                baseline_root = layout["source_root"] if discard_working_history else plan["production"]
+                source = baseline_root / pathlib.Path(*_safe_source_path(relative))
                 destination = staged / pathlib.Path(*_safe_source_path(relative))
                 _copy_verified_file(
                     source, destination, entry["bytes"], entry["sha256"]
                 )
 
             for entry in plan["carry_forward"]:
-                if entry["status"] in {
-                    "already-present-at-different-active-path",
-                }:
+                if entry["status"] in NOT_CARRIED_STATUSES:
                     continue
                 if entry["status"] not in {
                     "carry-forward-active-photo",
                     "review-bundle-metadata",
+                    "review-bundle-original",
+                    "review-bundle-rebase-history",
                 }:
                     raise ValueError(
                         f"unapproved carry-forward status: {entry['status']}"
@@ -745,6 +971,8 @@ def full_reset_apply(
                     entry["bytes"] for entry in plan["production_files"].values()
                 ),
                 "carryForwardCounts": result["carryForwardCounts"],
+                "discardWorkingHistory": discard_working_history,
+                "omitReproducibleDerivatives": omit_reproducible_derivatives,
                 "configurationReceipt": storage_receipt,
             }
             receipt_metadata = _write_json_file(receipt_path, receipt)
@@ -840,115 +1068,3 @@ def full_reset_apply(
         entry["bytes"] for entry in plan["production_files"].values()
     )
     return applied_result
-
-
-def _verify_staged_category(category, staged_root, expected):
-    staged_files = {}
-    for path in _source_files(staged_root):
-        relative = path.relative_to(staged_root).as_posix()
-        manifest_path = f"{category}/{relative}"
-        if manifest_path not in expected:
-            raise ValueError(f"unlisted file copied into staged category: {manifest_path}")
-        expected_size, expected_digest = expected[manifest_path]
-        if path.stat().st_size != expected_size:
-            raise ValueError(f"staged category size mismatch: {manifest_path}")
-        digest = hashlib.sha256()
-        with path.open("rb") as stream:
-            for block in iter(lambda: stream.read(CHUNK_SIZE), b""):
-                digest.update(block)
-        if digest.hexdigest() != expected_digest:
-            raise ValueError(f"staged category checksum mismatch: {manifest_path}")
-        staged_files[manifest_path] = None
-    required_files = {
-        path for path in expected
-        if path.split("/", 1)[0] == category
-    }
-    if set(staged_files) != required_files:
-        raise ValueError(f"staged category file list mismatch: {category}")
-
-
-def reset_generated_categories(working_root, apply=False, state_root=None):
-    """Restore only the generated category roots from the verified Source snapshot."""
-    layout = validate_sandbox(working_root)
-    working = layout["working_root"]
-    source = layout["source_root"]
-    state = (
-        cw.storage_root(cw.load_cfg(), "sandboxState", root=working)
-        if state_root is None
-        else _require_inside_working(working, state_root, "state")
-    )
-
-    for category in RESET_CATEGORIES:
-        destination = working / category
-        source_category = source / category
-        for path in (destination, source_category):
-            if _is_reparse_point(path):
-                raise ValueError(f"refusing reparse point in reset path: {path}")
-        if destination.exists() and not destination.is_dir():
-            raise ValueError(f"reset target is not a directory: {destination}")
-        if source_category.exists() and not source_category.is_dir():
-            raise ValueError(f"source category is not a directory: {source_category}")
-        if destination.is_dir():
-            for _path in _source_files(destination):
-                pass
-
-    summary = {
-        "snapshot_file_count": layout["file_count"],
-        "snapshot_bytes": layout["total_bytes"],
-        "verification_seconds": layout["verification_seconds"],
-        "categories": {},
-        "applied": bool(apply),
-    }
-    for category in RESET_CATEGORIES:
-        source_category = source / category
-        count = sum(1 for path in _source_files(source_category)) if source_category.is_dir() else 0
-        summary["categories"][category] = count
-
-    if not apply:
-        return summary
-
-    if _is_reparse_point(state) or (state.exists() and not state.is_dir()):
-        raise ValueError(f"missing or unsafe sandbox state directory: {state}")
-    state.mkdir(parents=True, exist_ok=True)
-    stage = state / f"reset-{uuid.uuid4().hex}"
-    stage.mkdir()
-    staged = stage / "new"
-    previous = stage / "previous"
-    staged.mkdir()
-    previous.mkdir()
-    try:
-        for category in RESET_CATEGORIES:
-            source_category = source / category
-            if source_category.is_dir():
-                shutil.copytree(source_category, staged / category)
-                _verify_staged_category(
-                    category, staged / category, layout["manifest_files"]
-                )
-
-        moved_previous = set()
-        installed_new = set()
-        try:
-            for category in RESET_CATEGORIES:
-                destination = working / category
-                old = previous / category
-                new = staged / category
-                if destination.exists():
-                    destination.rename(old)
-                    moved_previous.add(category)
-                if new.exists():
-                    new.rename(destination)
-                    installed_new.add(category)
-        except Exception:
-            for category in reversed(RESET_CATEGORIES):
-                destination = working / category
-                old = previous / category
-                if category in installed_new and destination.exists():
-                    destination.rename(staged / category)
-                if category in moved_previous and old.exists():
-                    old.rename(destination)
-            raise
-    except Exception:
-        _remove_tree(stage)
-        raise
-    _remove_tree(stage)
-    return summary

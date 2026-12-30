@@ -1,0 +1,28 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-replace-reference-human.txt",
+  "name": "Glamour replacement",
+  "keyDetails": [
+    "hair",
+    "eyes",
+    "skin"
+  ],
+  "components": {
+    "pose": "data/art/motion/standing/three-quarter-glamour.json",
+    "wearing": "data/art/wardrobe/clothing/gowns/long-evening-gown.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json"
+    ],
+    "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json",
+    "effects": "data/art/wardrobe/effects/ambient/soft-ambient-glow.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/partial-glow-source-color.json",
+    "background": "data/art/backgrounds/fantasy/evening/moonlit-terrace.json"
+  },
+  "notes": "Source-image scene replacement audition. Preserve the legacy scene and reference workflow. Promoted from the generic Female (December 17)."
+}

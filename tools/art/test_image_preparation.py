@@ -1,5 +1,6 @@
 """Source-preserving, sandbox-only preparation comparison regressions."""
 import contextlib
+import copy
 import io
 import json
 import pathlib
@@ -30,16 +31,6 @@ class Links(HTMLParser):
 
 class PreparationTests(unittest.TestCase):
     def setUp(self):
-        # Published v16 reports must remain verifiable after the recipe changes.
-        for patch in (
-            mock.patch.object(preparation, "CURRENT", "preparation-comparison-v16"),
-            mock.patch.object(preparation, "STEPS", preparation.pipeline.STEPS),
-            mock.patch.dict(preparation.RECIPE, {"id": "preparation-comparison-v16"}),
-            mock.patch.object(preparation.pipeline, "recommended_candidates",
-                              preparation.pipeline.processing_candidates),
-        ):
-            patch.start()
-            self.addCleanup(patch.stop)
         (ROOT / "tmp").mkdir(exist_ok=True)
         self.tmp = tempfile.TemporaryDirectory(prefix="preparation-tests-", dir=ROOT / "tmp")
         self.root = pathlib.Path(self.tmp.name) / "Sovereign Territories Sandbox" / "Working"
@@ -95,7 +86,8 @@ class PreparationTests(unittest.TestCase):
 
     def source_tree(self):
         return {p.relative_to(self.root).as_posix(): p.read_bytes()
-                for p in self.root.rglob("*") if p.is_file() and "_reports" not in p.parts}
+                for p in self.root.rglob("*")
+                if p.is_file() and not {"_reports", "_tmp"}.intersection(p.parts)}
 
     def call(self, *flags):
         errors = io.StringIO()
@@ -118,18 +110,38 @@ class PreparationTests(unittest.TestCase):
     def test_apply_retains_exact_bytes_and_never_changes_cast_or_catalogue(self):
         self.assertEqual(self.call("--apply"), 0)
         data = self.manifest()
+        self.assertEqual(data["storageMode"], "lean")
         row = data["photos"][0]
         self.assertEqual(row["photoId"], "photo:image_123")
         self.assertEqual((self.output / row["retained"]).read_bytes(), self.photo.read_bytes())
-        self.assertEqual(set(row["variants"]), {"control", "geometry", "denoise", "tone"})
-        for variant in row["variants"].values():
-            with Image.open(self.output / variant["path"]) as image:
-                self.assertEqual(image.size, (160, 240))
-            with Image.open(self.output / variant["padded"]) as image:
-                self.assertEqual(image.size, (944, 1104))
-                self.assertEqual(image.getpixel((0, 0)), preparation.originals.STUDIO_GREY)
+        self.assertEqual(set(row["variants"]), {"control"})
+        with Image.open(self.output / row["variants"]["control"]["path"]) as image:
+            self.assertEqual(image.size, (160, 240))
+        self.assertEqual(row["recommendation"]["use"], "original")
+        with Image.open(self.output / row["recommendedPadded"]["path"]) as image:
+            self.assertEqual(image.size, (944, 1104))
+            self.assertEqual(image.getpixel((0, 0)), preparation.originals.STUDIO_GREY)
         self.assertEqual(self.source_tree(), self.before)
         self.assertEqual(self.call("--check"), 0)
+
+    def test_publish_reports_optional_timing_steps(self):
+        timings = []
+        with contextlib.redirect_stdout(io.StringIO()):
+            preparation.publish(
+                self.root, self.output, [self.photo], workers=1, storage_mode="lean",
+                timing_steps=timings,
+            )
+        self.assertEqual(
+            [step["step"] for step in timings],
+            [
+                "bind source hashes and preparation configuration",
+                "validate, render, and materialize ordered image checkpoints",
+                "build and verify preparation report",
+                "publish preparation output and clean recovery",
+            ],
+        )
+        self.assertTrue(all(step["durationSeconds"] >= 0 for step in timings))
+        self.assertEqual(self.source_tree(), self.before)
 
     def test_apply_repeat_and_check_do_not_rewrite_any_artifact(self):
         self.assertEqual(self.call("--apply"), 0)
@@ -138,11 +150,138 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(self.call("--check"), 0)
         self.assertEqual(times, {p: p.stat().st_mtime_ns for p in self.output.rglob("*") if p.is_file()})
 
+    def test_completed_image_checkpoint_resumes_without_rerendering(self):
+        second = self.put("Various/gallery/second_image_456.jpg")
+        original_render = preparation.render_photo
+
+        def stop_after_first(root, stage, source):
+            if source == second:
+                raise RuntimeError("simulated hard stop")
+            return original_render(root, stage, source)
+
+        with mock.patch.object(preparation, "render_photo", side_effect=stop_after_first):
+            with self.assertRaisesRegex(RuntimeError, "simulated hard stop"):
+                preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+
+        temporary_root = preparation.cw.storage_root(self.cfg, "temporary", root=self.root)
+        recoveries = [path for path in temporary_root.glob("prep-*") if path.is_dir()]
+        self.assertEqual(len(recoveries), 1)
+        checkpoint = json.loads((recoveries[0] / "checkpoints/000000.json").read_text(encoding="utf-8"))
+        self.assertEqual(checkpoint["source"], self.photo.relative_to(self.root).as_posix())
+        self.assertTrue(checkpoint["artifacts"])
+        self.assertTrue((recoveries[0] / "publish" / checkpoint["row"]["retained"]).is_file())
+        self.assertFalse((recoveries[0] / "000000").exists())
+        self.assertFalse(self.output.exists())
+
+        with mock.patch.object(preparation, "render_photo", wraps=original_render) as render:
+            preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+        render.assert_called_once()
+        self.assertEqual(render.call_args.args[2], second)
+        self.assertEqual(len(preparation.verify(self.root, self.output)["photos"]), 2)
+        self.assertFalse(recoveries[0].exists())
+
+    def test_changed_checkpoint_artifact_is_rerendered(self):
+        second = self.put("Various/gallery/second_image_456.jpg")
+        original_render = preparation.render_photo
+
+        def stop_after_first(root, stage, source):
+            if source == second:
+                raise RuntimeError("simulated hard stop")
+            return original_render(root, stage, source)
+
+        with mock.patch.object(preparation, "render_photo", side_effect=stop_after_first):
+            with self.assertRaisesRegex(RuntimeError, "simulated hard stop"):
+                preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+
+        temporary_root = preparation.cw.storage_root(self.cfg, "temporary", root=self.root)
+        recovery = next(path for path in temporary_root.glob("prep-*") if path.is_dir())
+        checkpoint = json.loads((recovery / "checkpoints/000000.json").read_text(encoding="utf-8"))
+        retained = recovery / "publish" / checkpoint["row"]["retained"]
+        retained.write_bytes(b"changed artifact")
+
+        with mock.patch.object(preparation, "render_photo", wraps=original_render) as render:
+            preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+        self.assertEqual(render.call_count, 2)
+        self.assertEqual(len(preparation.verify(self.root, self.output)["photos"]), 2)
+
+    def test_partial_report_materialization_recovers_checkpointed_image(self):
+        second = self.put("Various/gallery/second_image_456.jpg")
+        original_copy = preparation.copy_new_file
+        copied = []
+
+        def stop_after_copy(path, source, source_hash=None):
+            result = original_copy(path, source, source_hash)
+            path = pathlib.Path(path)
+            if "publish" in path.parts:
+                copied.append(path)
+            if len(copied) == 1:
+                raise RuntimeError("simulated stop during report materialization")
+            return result
+
+        with mock.patch.object(preparation, "copy_new_file", side_effect=stop_after_copy):
+            with self.assertRaisesRegex(RuntimeError, "during report materialization"):
+                preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+
+        temporary_root = preparation.cw.storage_root(self.cfg, "temporary", root=self.root)
+        recovery = next(path for path in temporary_root.glob("prep-*") if path.is_dir())
+        self.assertTrue((recovery / "checkpoints/000000.json").is_file())
+        self.assertTrue((recovery / "000000").is_dir())
+        self.assertTrue(copied[0].is_file())
+
+        with mock.patch.object(preparation, "render_photo", wraps=preparation.render_photo) as render:
+            preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+        render.assert_called_once()
+        self.assertEqual(render.call_args.args[2], second)
+        self.assertEqual(len(preparation.verify(self.root, self.output)["photos"]), 2)
+
+    def test_changed_configuration_does_not_reuse_prior_checkpoints(self):
+        second = self.put("Various/gallery/second_image_456.jpg")
+        original_render = preparation.render_photo
+
+        def stop_after_first(root, stage, source):
+            if source == second:
+                raise RuntimeError("simulated hard stop")
+            return original_render(root, stage, source)
+
+        with mock.patch.object(preparation, "render_photo", side_effect=stop_after_first):
+            with self.assertRaisesRegex(RuntimeError, "simulated hard stop"):
+                preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+
+        self.cfg["paths"]["modelCacheRoot"] = str(self.root.parent / "different-model-cache")
+        with mock.patch.object(preparation, "render_photo", wraps=original_render) as render:
+            preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+        self.assertEqual(render.call_count, 2)
+        self.assertEqual(len(preparation.verify(self.root, self.output)["photos"]), 2)
+
+    def test_changed_source_hash_does_not_reuse_prior_checkpoints(self):
+        second = self.put("Various/gallery/second_image_456.jpg")
+        original_render = preparation.render_photo
+
+        def stop_after_first(root, stage, source):
+            if source == second:
+                raise RuntimeError("simulated hard stop")
+            return original_render(root, stage, source)
+
+        with mock.patch.object(preparation, "render_photo", side_effect=stop_after_first):
+            with self.assertRaisesRegex(RuntimeError, "simulated hard stop"):
+                preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+
+        changed = io.BytesIO()
+        Image.new("RGB", (160, 240), (30, 80, 120)).save(changed, format="JPEG")
+        self.photo.write_bytes(changed.getvalue())
+        with mock.patch.object(preparation, "render_photo", wraps=original_render) as render:
+            preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+        self.assertEqual(render.call_count, 2)
+        self.assertEqual(len(preparation.verify(self.root, self.output)["photos"]), 2)
+
     def test_full_inventory_includes_cast_review_artists_and_excludes_generated(self):
         self.put("Sisters/Drakn/gallery/drakn_image_234.jpg")
         self.put("Artists/Painter/Person/review/person_image_345.png")
         self.put("Various/review/various_image_456.jpg")
         self.put("Potentials/Person/gallery_944x1104/generated.png")
+        self.put("Potentials/Person/944x1104/full/generated.png")
+        self.put("Potentials/Person/944x1104/gallery/full/generated.png")
+        self.put("Potentials/Person/944x1104/review/chest/generated.png")
         self.put("_archive/Sisters/Drakn/gallery/historical.png")
         paths = preparation.inventory(self.root)
         self.assertEqual(len(paths), 4)
@@ -176,8 +315,11 @@ class PreparationTests(unittest.TestCase):
         self.assertNotIn("a second crop that never cuts the person", page)
 
     def test_source_folder_rejects_escape_archive_and_generated_directories(self):
+        self.put("Angels/Fixed Slot/944x1104/gallery/stray.png")
+        self.put("Angels/Fixed Slot/944x1104/review/stray.png")
         for folder in ("..", "_archive/Angels/gallery", "Angels/Fixed Slot/gallery_944x1104",
-                       "Various", "Various/missing/gallery"):
+                       "Angels/Fixed Slot/944x1104/full", "Angels/Fixed Slot/944x1104/gallery",
+                       "Angels/Fixed Slot/944x1104/review", "Various", "Various/missing/gallery"):
             self.assertEqual(self.call("--source-folder", folder, "--apply"), 1, folder)
         self.assertFalse(self.output.parent.exists())
 
@@ -248,7 +390,7 @@ class PreparationTests(unittest.TestCase):
             temporary_root = preparation.cw.storage_root(
                 preparation.cw.load_cfg(), "temporary", root=self.root
             )
-            preserved = list(temporary_root.glob(".preparation-*/run/originals/*"))
+            preserved = list(temporary_root.glob("prep-*/000000/originals/*"))
             self.assertEqual(preserved[0].read_bytes(), payload)
             return original_decode(payload)
 
@@ -261,30 +403,59 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual((self.output / row["retained"]).read_bytes(), b"not a picture")
         self.assertEqual(self.call("--check"), 1)
 
-    def test_render_failure_cleans_owned_staging_before_publication(self):
-        with mock.patch.object(preparation, "rendered_rows", side_effect=OSError("render stopped")):
+    def test_render_failure_preserves_owned_recovery_before_publication(self):
+        with mock.patch.object(
+            preparation, "checkpoint_render_worker", side_effect=OSError("render stopped")
+        ):
             self.assertEqual(self.call("--apply"), 1)
         temporary_root = preparation.cw.storage_root(
             preparation.cw.load_cfg(), "temporary", root=self.root
         )
-        self.assertEqual(list(temporary_root.glob(".preparation-*")), [])
+        self.assertEqual(len([path for path in temporary_root.glob("prep-*") if path.is_dir()]), 1)
         self.assertFalse(self.output.exists())
         self.assertEqual(self.source_tree(), self.before)
 
-    def test_publish_failure_cleans_owned_staging_without_replacing_output(self):
+    def test_publish_failure_keeps_verified_checkpoints_for_retry(self):
         with mock.patch.object(preparation.os, "rename", side_effect=OSError("publish stopped")):
             self.assertEqual(self.call("--apply"), 1)
         temporary_root = preparation.cw.storage_root(
             preparation.cw.load_cfg(), "temporary", root=self.root
         )
-        self.assertEqual(list(temporary_root.glob(".preparation-*")), [])
+        recoveries = [path for path in temporary_root.glob("prep-*") if path.is_dir()]
+        self.assertEqual(len(recoveries), 1)
+        self.assertTrue((recoveries[0] / "checkpoints/000000.json").is_file())
         self.assertFalse(self.output.exists())
+        with mock.patch.object(preparation, "render_photo", wraps=preparation.render_photo) as render:
+            self.assertEqual(self.call("--apply"), 0)
+        render.assert_not_called()
+        self.assertFalse(recoveries[0].exists())
 
     def test_transparency_is_held_not_silently_composited(self):
         self.photo.unlink()
         self.put("Angels/Fixed Slot/gallery/transparent.png", Image.new("RGBA", (50, 50), (255, 0, 0, 20)))
         self.assertEqual(self.call("--apply"), 1)
         self.assertIn("transparent", self.manifest()["photos"][0]["diagnostics"][-1])
+
+    def test_source_check_uses_the_decode_refusal_rules(self):
+        cases = {
+            "clear.png": Image.new("RGBA", (20, 20), (255, 0, 0, 20)),
+            "opaque.png": Image.new("RGBA", (20, 20), (255, 0, 0, 255)),
+            "cmyk.jpg": Image.new("CMYK", (20, 20)),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            for name, image in cases.items():
+                path = pathlib.Path(directory) / name
+                image.save(path)
+                reason = preparation.source_unsupported_reason(path)
+                try:
+                    preparation.decode_file(path)
+                    refused = None
+                except ValueError as exc:
+                    refused = str(exc)
+                self.assertEqual(reason, refused, name)
+            broken = pathlib.Path(directory) / "broken.jpg"
+            broken.write_bytes(b"not an image")
+            self.assertIn("unreadable source", preparation.source_unsupported_reason(broken))
 
     def test_retained_bytes_survive_source_change_and_old_run_refuses_reuse(self):
         before = self.photo.read_bytes()
@@ -307,7 +478,7 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(self.call("--apply"), 1)
             self.assertEqual(path.read_bytes(), b"user-edited")
             path.write_bytes(original)
-        path = self.output / row["variants"]["tone"]["padded"]
+        path = self.output / row["recommendedPadded"]["path"]
         path.write_bytes(b"user-padded")
         self.assertEqual(self.call("--check"), 1)
         self.assertEqual(path.read_bytes(), b"user-padded")
@@ -322,7 +493,7 @@ class PreparationTests(unittest.TestCase):
 
     def test_failure_cannot_publish_partial_run_or_change_sources(self):
         with mock.patch.object(preparation, "candidates", side_effect=OSError("render failed")):
-            self.assertEqual(self.call("--apply"), 1)
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 1)
         self.assertFalse(self.output.exists())
         self.assertEqual(list(self.output.parent.iterdir()), [])
         self.assertEqual(self.source_tree(), self.before)
@@ -330,24 +501,24 @@ class PreparationTests(unittest.TestCase):
     def test_filter_failure_retains_original_and_reports_reason_without_blocking(self):
         with mock.patch.object(preparation.cv2, "bilateralFilter",
                                side_effect=preparation.cv2.error("filter failed")):
-            self.assertEqual(self.call("--apply"), 0)
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0)
         row = self.manifest()["photos"][0]
         self.assertEqual(row["outcome"], "enhancement-failed")
-        self.assertEqual(row["sourceTreatment"], "original-enhancement-failed")
         self.assertEqual(row["recommendation"]["use"], "original")
         self.assertIn("failed", row["recommendation"]["reason"])
-        self.assertEqual(set(row["variants"]), {"control", "geometry"})
+        self.assertEqual(set(row["variants"]), {"control"})
+        steps = {s["name"]: s for s in row["processing"]["steps"]}
+        self.assertEqual((steps["denoise"]["status"], steps["tone"]["status"]), ("failed", "failed"))
         self.assertIn("filter failed", " ".join(row["diagnostics"]))
         self.assertEqual(self.source_tree(), self.before)
         self.assertEqual(self.call("--check"), 0)
-        self.assertIn("original-enhancement-failed",
-                      (self.output / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("enhancement-failed", (self.output / "index.html").read_text(encoding="utf-8"))
 
     def test_source_race_is_detected_before_publication(self):
         render = preparation.render_photo
 
-        def changed(*args):
-            result = render(*args)
+        def changed(*args, **kwargs):
+            result = render(*args, **kwargs)
             self.photo.write_bytes(b"concurrent change")
             return result
 
@@ -384,8 +555,26 @@ class PreparationTests(unittest.TestCase):
         with mock.patch.object(preparation.io, "BytesIO",
                                side_effect=AssertionError("image output must stream to disk")):
             output_hash = preparation.save_image(output, image, "PNG")
+            jpeg = self.root / "streamed.jpg"
+            jpeg_hash = preparation.save_image(jpeg, image, "JPEG", quality=88)
         self.assertEqual(output_hash, preparation.sha_file(output))
         self.assertEqual(output_hash, preparation.sha(output.read_bytes()))
+        self.assertEqual(jpeg_hash, preparation.sha_file(jpeg))
+        for name, saved, kind, options in (("direct.png", output, "PNG", {"compress_level": 3}),
+                                           ("direct.jpg", jpeg, "JPEG", {"quality": 88})):
+            direct = self.root / name
+            image.save(direct, format=kind, **options)
+            self.assertEqual(saved.read_bytes(), direct.read_bytes())
+
+    def test_copy_with_stale_expected_hash_leaves_no_target(self):
+        source = self.root / "source.bin"
+        source.write_bytes(b"current bytes")
+        target = self.root / "copied" / "target.bin"
+        with self.assertRaisesRegex(ValueError, "source changed before copy"):
+            preparation.copy_new_file(target, source, preparation.sha(b"older bytes"))
+        self.assertFalse(target.exists())
+        self.assertEqual(preparation.copy_new_file(target, source, preparation.sha(b"current bytes")),
+                         preparation.sha_file(target))
 
     def test_pixel_change_metric_is_chunked_and_channel_averaged(self):
         control = Image.new("RGB", (2, 2), (0, 0, 0))
@@ -418,13 +607,10 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(self.call("--apply"), 0)
         row = self.manifest()["photos"][0]
         self.assertEqual(row["outcome"], "compared-overlay")
-        self.assertEqual(row["sourceTreatment"], "cropped-border-overlay-unremoved")
-        self.assertEqual(row["recommendation"]["use"], "second-crop", "the screen-wide app bar is cropped, not filled")
-        self.assertIn("No pixels are invented", row["recommendation"]["reason"])
-        self.assertEqual(row["processing"]["clutter"][0]["action"], "cropped")
-        self.assertIn("does not block", " ".join(row["diagnostics"]))
+        self.assertEqual(row["sourceTreatment"], "original-unassessed")
+        self.assertEqual(row["recommendation"]["use"], "original", "the fixed UI crop is never applied")
+        self.assertEqual(row["processing"]["final"], "control")
         page = (self.output / "index.html").read_text(encoding="utf-8")
-        self.assertIn("cropped-border-overlay-unremoved", page)
         self.assertNotIn("overlay-held", page)
         with Image.open(self.output / row["variants"]["control"]["path"]) as result:
             self.assertEqual(result.size, image.size)
@@ -432,10 +618,11 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(source.read_bytes(), (self.output / row["retained"]).read_bytes())
         self.assertEqual(row["geometry"]["box"], [0, 0, 400, 870])
         self.assertEqual(row["geometry"]["uiCropBox"], list(preparation.screens.clean_box(image.size)))
-        self.assertIn("ui-crop-proposal", row["variants"])
+        self.assertNotIn("ui-crop-proposal", row["variants"])
         self.assertIn("may remove hair", row["geometry"]["uiCropAssessment"])
+        self.assertEqual(self.call("--check"), 0)
 
-    def test_upstream_geometry_filters_use_border_crop_and_recommend_actual_asset(self):
+    def test_border_box_is_evidence_only_and_filters_consume_the_selected_source(self):
         image = Image.new("RGB", (160, 240), "black")
         image.paste((90, 40, 20), (10, 20, 148, 216))
         self.photo.unlink()
@@ -448,17 +635,17 @@ class PreparationTests(unittest.TestCase):
             yield from actual(prepared)
 
         with mock.patch.object(preparation, "candidates", side_effect=filtered):
-            self.assertEqual(self.call("--apply"), 0)
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0, self.errors)
         row = self.manifest()["photos"][0]
         self.assertEqual(row["geometry"]["box"], [8, 18, 150, 218])
-        self.assertEqual(sizes, [(142, 200)])
-        self.assertEqual(row["sourceTreatment"], "cropped-border")
-        self.assertEqual(row["recommendation"]["use"], "geometry")
-        self.assertEqual(row["variants"]["geometry"]["size"], [142, 200])
-        self.assertIsNone(row["variants"]["geometry"]["meanAbsolutePixelChange"])
+        self.assertTrue(row["geometry"]["changed"])
+        steps = {s["name"]: s for s in row["processing"]["steps"]}
+        self.assertEqual(steps["first-crop"]["status"], "skipped", "no overlay proposal: border is not cropped")
+        self.assertEqual(sizes, [(160, 240)], "enhancements consume the selected (uncropped) source")
+        self.assertEqual(steps["denoise"]["input"], "control")
+        self.assertEqual(row["recommendation"]["use"], "original")
+        self.assertNotIn("geometry", row["variants"])
         self.assertEqual(self.call("--check"), 0)
-        page = (self.output / "index.html").read_text(encoding="utf-8")
-        self.assertIn(row["variants"]["geometry"]["path"], page)
 
     def test_border_detection_noop_on_flat_images_hair_edge_text_and_thin_strips(self):
         geometry = preparation.preparation_geometry
@@ -498,45 +685,56 @@ class PreparationTests(unittest.TestCase):
                "eligibility": {"faces": [], "reason": "No guarded face for this isolated geometry test"}}
         variants = dict(preparation.prepared_candidates(image, row))
         self.assertEqual(row["geometry"]["box"], [0, 0, 400, 900])
-        self.assertEqual(variants["geometry"].tobytes(), image.tobytes())
-        self.assertEqual(variants["ui-crop-proposal"].size,
-                         (352, round(900 * .71) - round(900 * .105)))
-        self.assertIn("Overlaid graphics remain", row["geometry"]["uiCropAssessment"])
+        self.assertEqual(variants["control"].tobytes(), image.tobytes())
+        self.assertEqual(row["processing"]["final"], "control", "nothing is claimed repaired")
+        self.assertEqual(row["geometry"]["uiCropBox"], list(preparation.screens.clean_box(image.size)))
+        self.assertNotIn("ui-crop-proposal", variants, "the fixed UI crop never cuts the hair away")
+        self.assertIn("may remove hair", row["geometry"]["uiCropAssessment"])
 
-    def test_v4_manifest_remains_valid_but_v5_requires_geometry(self):
+    def test_retired_recipes_are_refused_and_current_requires_geometry(self):
         self.assertEqual(self.call("--apply"), 0)
         data = self.manifest()
-        row = data["photos"][0]
-        del row["geometry"]
-        del row["variants"]["geometry"]
+        self.assertEqual(data["recipe"]["id"], preparation.CURRENT)
+        missing = copy.deepcopy(data)
+        del missing["photos"][0]["geometry"]
         with self.assertRaisesRegex(ValueError, "missing geometry"):
-            preparation.validate(data)
-        data["recipe"]["id"] = "preparation-comparison-v4"
-        preparation.validate(data)
+            preparation.validate(missing)
+        for version in (4, 16, 22):
+            retired = copy.deepcopy(data)
+            retired["recipe"]["id"] = f"preparation-comparison-v{version}"
+            with self.subTest(version=version), self.assertRaisesRegex(
+                    ValueError, "unsupported preparation recipe .*rebuild"):
+                preparation.validate(retired)
+        (self.output / "manifest.json").write_text(json.dumps(retired), encoding="utf-8")
+        self.assertEqual(self.call("--check"), 1)
+        self.assertIn("unsupported preparation recipe", self.errors)
 
-    def test_border_crop_filter_failure_retains_last_safe_cleanup(self):
+    def test_border_filter_failure_retains_last_safe_source(self):
         image = Image.new("RGB", (160, 240), "white")
         image.paste((90, 40, 20), (0, 20, 160, 240))
         self.photo.unlink()
         self.put("Angels/Fixed Slot/gallery/bordered.png", image)
         with mock.patch.object(preparation.cv2, "bilateralFilter",
                                side_effect=preparation.cv2.error("filter failed")):
-            self.assertEqual(self.call("--apply"), 0)
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0, self.errors)
         row = self.manifest()["photos"][0]
         self.assertTrue(row["geometry"]["changed"])
-        self.assertEqual(row["recommendation"]["use"], "geometry")
-        self.assertEqual(row["processing"]["final"], "geometry")
+        self.assertEqual(row["outcome"], "enhancement-failed")
+        steps = {s["name"]: s for s in row["processing"]["steps"]}
+        self.assertEqual((steps["denoise"]["status"], steps["tone"]["status"]), ("failed", "failed"))
+        self.assertEqual(row["recommendation"]["use"], "original")
+        self.assertEqual(row["processing"]["final"], "control")
         self.assertEqual(self.call("--check"), 0)
 
     def test_processing_trace_has_three_summary_views_and_skipped_reasons(self):
-        self.assertEqual(self.call("--apply"), 0)
+        self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0)
         row = self.manifest()["photos"][0]
         processing = row["processing"]
         self.assertEqual(processing["cleanup"], "control")
         self.assertEqual(processing["final"], "control")
         self.assertEqual([s["name"] for s in processing["steps"]], list(preparation.STEPS))
         self.assertEqual([s["status"] for s in processing["steps"]],
-                         ["skipped", "skipped", "skipped", "skipped", "attempted-rejected", "attempted-rejected"])
+                         ["skipped"] * 5 + ["attempted-rejected", "attempted-rejected"])
         self.assertTrue(all(s["reason"] for s in processing["steps"]))
         page = (self.output / "index.html").read_text(encoding="utf-8")
         self.assertIn("1. Original", page)
@@ -558,7 +756,7 @@ class PreparationTests(unittest.TestCase):
         row["variants"]["eraser-mask"] = dict(row["variants"]["control"])
         before = json.dumps(row["processing"], sort_keys=True)
         page = preparation.report(data).decode("utf-8")
-        trace = page.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+        trace = page.split('<div class="trace">', 1)[1].split("<tbody>", 1)[1].split("</tbody>", 1)[0]
         self.assertIn(">ui-crop-proposal</a>", trace)
         self.assertIn(">eraser-mask</a>", trace)
         self.assertIn("comparison-only", trace)
@@ -573,10 +771,10 @@ class PreparationTests(unittest.TestCase):
         self.subjects.side_effect = lambda image: self.person(image.size, (500, 60, 700, 800))
         with mock.patch.object(preparation.preparation_geometry, "detect_faces",
                                return_value=([[570., 80., 60., 70.]], "Test face")):
-            self.assertEqual(self.call("--apply"), 0)
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0, self.errors)
         row = self.manifest()["photos"][0]
         steps = {s["name"]: s for s in row["processing"]["steps"]}
-        self.assertEqual(row["processing"]["subject"]["method"], "mask-rcnn")
+        self.assertEqual(row["processing"]["sequence"]["subject"]["method"], "mask-rcnn")
         self.assertEqual(steps["composition"]["status"], "attempted-selected")
         self.assertEqual(row["recommendation"]["use"], "composition")
         self.assertEqual(steps["denoise"]["input"], "composition")
@@ -584,6 +782,331 @@ class PreparationTests(unittest.TestCase):
         self.assertLess(width, 1200)
         self.assertAlmostEqual(width / height, 944 / 1104, delta=.02)
         self.assertEqual(self.call("--check"), 0)
+
+    @contextlib.contextmanager
+    def v23(self):
+        """No overlay proposals and size-keyed faces, so plain fixtures take the no-proposal path."""
+        with (
+            mock.patch.object(preparation.pipeline, "overlay_proposals", return_value=[]),
+            mock.patch.object(preparation.pipeline.overlays, "reel_frame", return_value=None),
+            mock.patch.object(preparation.pipeline.overlays, "letterbox", return_value=None),
+            mock.patch.object(
+                preparation.preparation_geometry, "detect_faces",
+                side_effect=lambda image: (
+                    ([[570., 80., 60., 70.]], "Test face") if image.width > 500
+                    else ([[50., 40., 60., 70.]], "Test face"))),
+        ):
+            yield
+
+    def test_v23_pads_only_recommendation_and_tone_denoise_workflow_candidates(self):
+        self.put("Various/gallery/wide.png", Image.new("RGB", (1200, 800), "#8899aa"))
+        self.subjects.side_effect = lambda image: (
+            self.person(image.size, (500, 60, 700, 800)) if image.width > 500 else None)
+        with self.v23():
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0, self.errors)
+            manifest = self.manifest()
+            rows = {row["source"]: row for row in manifest["photos"]}
+            wide = rows["Various/gallery/wide.png"]
+            original = rows["Angels/Fixed Slot/gallery/old_name_image_123.jpg"]
+            self.assertEqual(wide["recommendation"]["use"], "composition")
+            self.assertEqual(
+                {name for name, variant in wide["variants"].items() if "padded" in variant},
+                {"composition", "denoise", "tone"})
+            self.assertNotIn("recommendedPadded", wide)
+            self.assertEqual(original["recommendation"]["use"], "original")
+            self.assertEqual(set(original["recommendedPadded"]), {"path", "sha256", "source"})
+            self.assertEqual(original["recommendedPadded"]["source"], original["retained"])
+            self.assertEqual(
+                {name for name, variant in original["variants"].items() if "padded" in variant},
+                {"denoise", "tone"})
+            for path in [wide["variants"]["composition"]["padded"],
+                         original["recommendedPadded"]["path"]]:
+                with Image.open(self.output / path) as image:
+                    self.assertEqual(image.size, (944, 1104))
+            self.assertEqual(self.call("--check"), 0, self.errors)
+            for case in ("interim-padding", "missing-selected", "missing-hash", "orphan-hash",
+                         "missing-original", "wrong-original-source"):
+                with self.subTest(case=case):
+                    changed = copy.deepcopy(manifest)
+                    by_source = {row["source"]: row for row in changed["photos"]}
+                    framed = by_source[wide["source"]]
+                    raw = by_source[original["source"]]
+                    if case == "interim-padding":
+                        framed["variants"]["control"].update({
+                            key: framed["variants"]["composition"][key]
+                            for key in ("padded", "paddedSha256")})
+                    elif case == "missing-selected":
+                        for key in ("padded", "paddedSha256"):
+                            framed["variants"]["composition"].pop(key)
+                    elif case == "missing-hash":
+                        framed["variants"]["tone"].pop("paddedSha256")
+                    elif case == "orphan-hash":
+                        framed["variants"]["tone"].pop("padded")
+                    elif case == "missing-original":
+                        raw.pop("recommendedPadded")
+                    else:
+                        raw["recommendedPadded"]["source"] = framed["retained"]
+                    with self.assertRaises((ValueError, preparation.ValidationError)):
+                        preparation.validate(changed)
+            for relative in (wide["variants"]["composition"]["padded"],
+                             original["recommendedPadded"]["path"]):
+                path = self.output / relative
+                saved = path.read_bytes()
+                path.write_bytes(b"tampered padded output")
+                self.assertEqual(self.call("--check"), 1)
+                path.write_bytes(saved)
+            self.assertEqual(self.call("--check"), 0, self.errors)
+
+    def test_v23_recovery_binds_selective_padded_artifacts(self):
+        second = self.put("Various/gallery/second_image_456.jpg")
+        original_render = preparation.render_photo
+
+        def stop_after_first(root, stage, source):
+            if source == second:
+                raise RuntimeError("simulated hard stop")
+            return original_render(root, stage, source)
+
+        with self.v23():
+            for corrupt in (False, True):
+                with self.subTest(corrupt=corrupt):
+                    output = self.output / str(corrupt)
+                    with mock.patch.object(preparation, "render_photo", side_effect=stop_after_first):
+                        with self.assertRaisesRegex(RuntimeError, "simulated hard stop"):
+                            preparation.publish(self.root, output, [self.photo, second], workers=1)
+                    temporary = preparation.cw.storage_root(self.cfg, "temporary", root=self.root)
+                    recovery = next(path for path in temporary.glob("prep-*") if path.is_dir())
+                    checkpoint = json.loads((recovery / "checkpoints/000000.json").read_text())
+                    padded = checkpoint["row"]["recommendedPadded"]["path"]
+                    artifacts = {entry["path"]: entry["sha256"] for entry in checkpoint["artifacts"]}
+                    self.assertEqual(artifacts[padded], checkpoint["row"]["recommendedPadded"]["sha256"])
+                    if corrupt:
+                        (recovery / "publish" / padded).write_bytes(b"corrupt recovery padding")
+                    with mock.patch.object(preparation, "render_photo", wraps=original_render) as render:
+                        preparation.publish(self.root, output, [self.photo, second], workers=1)
+                    self.assertEqual(render.call_count, 2 if corrupt else 1)
+                    preparation.verify(self.root, output)
+                    self.assertFalse(recovery.exists())
+
+    def test_fresh_v23_cli_defaults_to_lean_and_resumes_saved_full(self):
+        with self.v23():
+            self.assertEqual(self.call("--apply"), 0, self.errors)
+            self.assertEqual(self.manifest()["storageMode"], "lean")
+            self.assertEqual(self.call("--apply"), 0, self.errors)
+            self.output = self.output.parent / "explicit-full"
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0, self.errors)
+            self.assertNotIn("storageMode", self.manifest())
+            before = (self.output / "manifest.json").read_bytes()
+            self.assertEqual(self.call("--apply"), 0, self.errors)
+            self.assertEqual((self.output / "manifest.json").read_bytes(), before)
+
+    def test_default_storage_mode_preserves_interrupted_full_and_refuses_ambiguity(self):
+        with self.v23():
+            self.assertEqual(preparation.resolve_storage_mode(self.root, self.output), "lean")
+            temporary = preparation.cw.storage_root(self.cfg, "temporary", root=self.root)
+            binding = temporary / "prep-full" / "binding.json"
+            binding.parent.mkdir(parents=True)
+            data = {"root": str(self.root), "output": str(self.output)}
+            binding.write_text(json.dumps(data))
+            self.assertEqual(preparation.resolve_storage_mode(self.root, self.output), "full")
+            other = temporary / "prep-lean" / "binding.json"
+            other.parent.mkdir()
+            other.write_text(json.dumps({**data, "storageMode": "lean"}))
+            with self.assertRaisesRegex(ValueError, "multiple saved"):
+                preparation.resolve_storage_mode(self.root, self.output)
+            self.assertEqual(preparation.resolve_storage_mode(self.root, self.output, "full"), "full")
+            other.write_text(json.dumps({**data, "output": str(self.output.parent / "other")}))
+            self.assertEqual(preparation.resolve_storage_mode(self.root, self.output), "full")
+            binding.write_text(json.dumps({**data, "storageMode": "invalid"}))
+            with self.assertRaisesRegex(ValueError, "invalid saved"):
+                preparation.resolve_storage_mode(self.root, self.output)
+
+    def test_saved_full_scale_manifest_above_checkpoint_bound_keeps_mode(self):
+        self.output.mkdir(parents=True)
+        manifest = self.output / "manifest.json"
+        manifest.write_text(json.dumps({"largeReport": " " * (17 * 1024 * 1024)}), encoding="utf-8")
+        with self.v23():
+            self.assertEqual(preparation.resolve_storage_mode(self.root, self.output), "full")
+
+    def test_lean_preserves_roles_and_bytes_with_fewer_actual_files(self):
+        def without_seconds(value):
+            if isinstance(value, dict):
+                return {key: without_seconds(item) for key, item in value.items()
+                        if key not in ("seconds", "elapsedSeconds")}
+            if isinstance(value, list):
+                return [without_seconds(item) for item in value]
+            return value
+
+        self.put("Various/gallery/exact.png", Image.new("RGB", (160, 240), "#8899aa"))
+        with self.v23():
+            self.assertEqual(self.call("--storage-mode", "full", "--apply"), 0, self.errors)
+            full = self.manifest()
+            lean_output = self.output.with_name("lean")
+            preparation.publish(self.root, lean_output, preparation.inventory(self.root), storage_mode="lean")
+            lean = preparation.verify(self.root, lean_output)
+            self.assertEqual(lean["storageMode"], "lean")
+            self.assertNotIn("storageMode", full)
+            def without_comparisons(processing):
+                processing = without_seconds(processing)
+                processing["steps"] = [step for step in processing["steps"]
+                                       if step["name"] not in ("denoise", "tone")]
+                return processing
+
+            full_rows = {row["source"]: row for row in full["photos"]}
+            for row in lean["photos"]:
+                old = full_rows[row["source"]]
+                self.assertEqual(row["recommendation"], old["recommendation"])
+                self.assertEqual(without_comparisons(row["processing"]), without_comparisons(old["processing"]))
+                self.assertEqual(set(row["variants"]), set(old["variants"]) - {"denoise", "tone"})
+                self.assertEqual(row["recommendedPadded"]["sha256"], old["recommendedPadded"]["sha256"])
+                self.assertFalse(any("padded" in record for record in row["variants"].values()))
+                hashes = {row["sourceSha256"]: row["retained"]}
+                for name, record in row["variants"].items():
+                    for field, checksum in (("path", "sha256"), ("thumbnail", "thumbnailSha256")):
+                        self.assertEqual(record[checksum], old["variants"][name][checksum])
+                        self.assertEqual(hashes.setdefault(record[checksum], record[field]), record[field])
+                detail = (lean_output / row["detail"]).read_text(encoding="utf-8")
+                self.assertIn("LEAN", detail)
+                self.assertIn('alt="1. Original"', detail)
+                self.assertIn('alt="3. Final recommended source for 944x1104"', detail)
+                parser = Links()
+                parser.feed(detail)
+                for target in parser.targets:
+                    if not target.startswith("#"):
+                        self.assertTrue((lean_output / row["detail"]).parent.joinpath(unquote(target)).is_file(), target)
+            files = lambda output: [path for path in output.rglob("*") if path.is_file()]
+            self.assertLess(len(files(lean_output)), len(files(self.output)))
+            self.assertLess(sum(p.stat().st_size for p in files(lean_output)),
+                            sum(p.stat().st_size for p in files(self.output)))
+            jpeg = next(row for row in lean["photos"] if row["source"].endswith(".jpg"))
+            self.assertNotEqual(jpeg["retained"], jpeg["variants"]["control"]["path"])
+            self.assertEqual(self.source_tree(), self.before | {
+                "Various/gallery/exact.png": (self.root / "Various/gallery/exact.png").read_bytes()})
+            with self.assertRaisesRegex(ValueError, "different inputs/recipe"):
+                preparation.publish(self.root, self.output, preparation.inventory(self.root), storage_mode="lean")
+            tampered = lean_output / jpeg["variants"]["control"]["path"]
+            tampered.write_bytes(b"modified shared control")
+            with self.assertRaisesRegex(ValueError, "artifact"):
+                preparation.verify(self.root, lean_output)
+
+    def test_lean_reuses_original_only_for_exact_encoded_bytes(self):
+        self.photo.unlink()
+        photo = self.put("Various/gallery/exact.png")
+        with Image.open(photo) as opened:
+            preparation.save_image(photo.with_name("encoded.png"), opened, "PNG")
+        photo.unlink()
+        photo.with_name("encoded.png").rename(photo)
+        with self.v23():
+            self.assertEqual(self.call("--storage-mode", "lean", "--apply"), 0, self.errors)
+            row = self.manifest()["photos"][0]
+            self.assertEqual(row["retained"], row["variants"]["control"]["path"])
+            self.assertEqual(row["sourceSha256"], row["variants"]["control"]["sha256"])
+            self.assertEqual(self.call("--check"), 0, self.errors)
+
+    def test_lean_pads_only_selected_composition_and_validates_mode(self):
+        self.photo.unlink()
+        self.put("Various/gallery/wide.png", Image.new("RGB", (1200, 800), "#8899aa"))
+        self.subjects.side_effect = lambda image: self.person(image.size, (500, 60, 700, 800))
+        with self.v23():
+            self.assertEqual(self.call("--storage-mode", "lean", "--apply"), 0, self.errors)
+            data = self.manifest()
+            row = data["photos"][0]
+            self.assertEqual(row["recommendation"]["use"], "composition")
+            self.assertEqual({name for name, record in row["variants"].items() if "padded" in record},
+                             {"composition"})
+            self.assertEqual(self.call("--check"), 0, self.errors)
+            changed = copy.deepcopy(data)
+            changed.pop("storageMode")
+            with self.assertRaisesRegex(ValueError, "skipped by LEAN"):
+                preparation.validate(changed)
+            changed = copy.deepcopy(data)
+            changed["recipe"]["id"] = "preparation-comparison-v22"
+            with self.assertRaisesRegex(ValueError, "unsupported preparation recipe"):
+                preparation.validate(changed)
+            changed = copy.deepcopy(data)
+            changed["storageMode"] = "fast"
+            with self.assertRaises(preparation.ValidationError):
+                preparation.validate(changed)
+
+    def test_statistics_count_actual_shared_images_and_reject_false_totals(self):
+        with self.v23():
+            self.assertEqual(self.call("--storage-mode", "lean", "--apply"), 0, self.errors)
+            data = self.manifest()
+            stats = data["statistics"]
+            images = [path for path in self.output.rglob("*") if path.suffix in (".png", ".jpg")]
+            self.assertEqual(stats["photos"], 1)
+            self.assertEqual(sum(stats["outcomes"].values()), 1)
+            self.assertEqual(sum(stats["recommendations"].values()), 1)
+            self.assertEqual(stats["imageFiles"], len(images))
+            self.assertEqual(stats["imageBytes"], sum(path.stat().st_size for path in images))
+            self.assertGreaterEqual(stats["imageRoles"], stats["imageFiles"])
+            self.assertIn("Run statistics", (self.output / "index.html").read_text())
+            data["statistics"]["imageFiles"] += 1
+            (self.output / "manifest.json").write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "statistics"):
+                preparation.verify(self.root, self.output)
+
+    def test_lean_checkpoint_resumes_exact_aliases_and_mode_is_bound(self):
+        second = self.put("Various/gallery/second_image_456.jpg")
+        original_render = preparation.render_photo
+
+        def stop_after_first(root, stage, source, **kwargs):
+            if source == second:
+                raise RuntimeError("simulated hard stop")
+            return original_render(root, stage, source, **kwargs)
+
+        with self.v23():
+            with mock.patch.object(preparation, "render_photo", side_effect=stop_after_first):
+                with self.assertRaisesRegex(RuntimeError, "hard stop"):
+                    preparation.publish(self.root, self.output, [self.photo, second], workers=1, storage_mode="lean")
+            temporary = preparation.cw.storage_root(self.cfg, "temporary", root=self.root)
+            recovery = next(path for path in temporary.glob("prep-*") if path.is_dir())
+            binding = json.loads((recovery / "binding.json").read_text())
+            self.assertEqual(binding["storageMode"], "lean")
+            self.assertEqual(binding["leanComparisons"], "skipped")
+            with mock.patch.object(preparation, "render_photo", wraps=original_render) as render:
+                preparation.publish(self.root, self.output, [self.photo, second], workers=1, storage_mode="lean")
+            self.assertEqual(render.call_count, 1)
+            data = preparation.verify(self.root, self.output)
+            row = data["photos"][0]
+            self.assertFalse({"denoise", "tone"} & set(row["variants"]))
+            steps = {step["name"]: step for step in row["processing"]["steps"]}
+            for name in ("denoise", "tone"):
+                self.assertEqual(steps[name]["status"], "skipped")
+                self.assertIsNone(steps[name]["candidate"])
+                self.assertEqual(steps[name]["reason"], preparation.LEAN_COMPARISONS_SKIPPED)
+            self.assertFalse(list(self.output.rglob("denoise*")) + list(self.output.rglob("tone*")))
+            self.assertFalse(recovery.exists())
+            with self.assertRaisesRegex(ValueError, "different inputs/recipe"):
+                preparation.publish(self.root, self.output, [self.photo, second], workers=1)
+
+    def test_v23_ineligible_rows_have_no_padded_workflow_output(self):
+        with self.v23(), mock.patch.object(preparation.preparation_geometry, "detect_faces",
+                                          return_value=([], "No usable face")):
+            self.assertEqual(self.call("--apply"), 0, self.errors)
+            manifest = self.manifest()
+            row = manifest["photos"][0]
+            self.assertEqual(row["recommendation"]["use"], "none")
+            self.assertFalse(row["variants"])
+            self.assertNotIn("recommendedPadded", row)
+            row["recommendedPadded"] = {
+                "path": "bogus.png", "sha256": "0" * 64, "source": row["retained"]}
+            with self.assertRaisesRegex(ValueError, "non-original recommendation"):
+                preparation.validate(manifest)
+
+    def test_v23_decode_failure_cannot_publish_padded_workflow_output(self):
+        self.photo.write_bytes(b"not a decodable image")
+        with self.v23():
+            self.assertEqual(self.call("--apply"), 1)
+            manifest = self.manifest()
+            row = manifest["photos"][0]
+            self.assertEqual(row["outcome"], "unprocessable")
+            self.assertEqual(row["recommendation"]["use"], "none")
+            self.assertNotIn("recommendedPadded", row)
+            row["recommendation"]["use"] = "original"
+            row["recommendedPadded"] = {
+                "path": "bogus.png", "sha256": "0" * 64, "source": row["retained"]}
+            with self.assertRaisesRegex(ValueError, "unusable input"):
+                preparation.validate(manifest)
 
     def test_composition_box_keeps_margin_and_skips_when_little_gained(self):
         box = preparation.pipeline.composition_box((1200, 800), [500, 60, 700, 800])
@@ -668,17 +1191,13 @@ class PreparationTests(unittest.TestCase):
         self.assertTrue(preparation.pipeline.clutter.glyphs(array, body, screenshot=True))
         self.assertFalse(preparation.pipeline.clutter.glyphs(array, body, screenshot=False))
 
-    def test_earlier_recipes_keep_their_traced_step_order(self):
-        legacy = preparation.legacy
-        self.assertEqual(preparation.step_names("preparation-comparison-v14"), list(legacy.OLD_STEPS))
-        self.assertEqual(preparation.step_names("preparation-comparison-v15"), list(legacy.V15_STEPS))
-        traced_steps = ["first-crop", "eraser", "residual-crop", "reconstruction",
-                        "composition", "denoise", "tone"]
-        for version in range(17, 21):
-            recipe_id = f"preparation-comparison-v{version}"
-            self.assertEqual(preparation.step_names(recipe_id), traced_steps)
-        self.assertEqual(preparation.step_names(preparation.RECIPE["id"]), list(preparation.STEPS))
-        self.assertEqual(preparation.STEPS[:3], ("first-crop", "second-crop", "eraser"), "crop before any fill")
+    def test_current_step_order_crops_before_any_fill(self):
+        self.assertEqual(list(preparation.STEPS), ["first-crop", "eraser", "residual-crop", "reconstruction",
+                                                   "composition", "denoise", "tone"])
+        self.assertEqual(preparation.RECIPE["id"], preparation.CURRENT)
+        self.assertIsNone(preparation.require_current(preparation.CURRENT))
+        with self.assertRaisesRegex(ValueError, "unsupported preparation recipe"):
+            preparation.require_current("preparation-comparison-v15")
 
     def screenshot(self):
         image = Image.new("RGB", (400, 900), (90, 110, 150))
@@ -699,62 +1218,79 @@ class PreparationTests(unittest.TestCase):
             code = self.call("--apply")
         return code, self.manifest()["photos"][0]
 
-    def test_panel_crop_then_second_crop_removes_edge_icon_without_fill(self):
+    def test_panel_crop_then_eraser_removes_edge_icon_before_reconstruction(self):
         code, row = self.run_screenshot((100, 20, 300, 580))
-        self.assertEqual(code, 0)
-        self.assertEqual(row["geometry"]["box"], [0, 120, 400, 700])
+        self.assertEqual(code, 0, self.errors)
+        self.assertEqual(row["geometry"]["box"], [0, 118, 400, 871])
         steps = {s["name"]: s for s in row["processing"]["steps"]}
-        self.assertEqual(steps["second-crop"]["status"], "attempted-selected")
-        self.assertEqual(steps["second-crop"]["input"], "geometry")
-        self.assertEqual(steps["eraser"]["status"], "skipped", "the crop removed the icon; nothing to repaint")
-        self.assertEqual(steps["eraser"]["input"], "second-crop")
-        self.fill.assert_not_called()
-        self.assertLess(row["variants"]["second-crop"]["size"][0], 350)
-        self.assertEqual(row["processing"]["clutter"][0]["action"], "cropped")
+        self.assertEqual(steps["first-crop"]["status"], "attempted-selected")
+        self.assertEqual(steps["first-crop"]["input"], "control")
+        self.assertEqual(row["variants"]["first-crop"]["size"], [400, 580])
+        self.assertEqual(steps["eraser"]["status"], "attempted-selected")
+        self.assertEqual(steps["eraser"]["input"], "first-crop", "crop before any fill")
+        self.fill.assert_called()
+        self.assertEqual(row["variants"]["eraser-mask"]["size"], row["variants"]["first-crop"]["size"])
+        with Image.open(self.output / row["variants"]["eraser"]["path"]) as erased, \
+                Image.open(self.output / row["variants"]["first-crop"]["path"]) as cropped:
+            self.assertNotEqual(erased.tobytes(), cropped.tobytes(), "the icon is repainted")
+        self.assertEqual(steps["reconstruction"]["input"], "eraser")
+        self.assertEqual(row["recommendation"]["use"], "head-overlay-composition")
         self.assertEqual(self.call("--check"), 0)
 
-    def test_icon_on_a_full_width_person_is_erased_and_recommended(self):
+    def test_icon_on_a_full_width_person_is_reconstructed_and_recommended(self):
         code, row = self.run_screenshot((0, 0, 400, 580))
-        self.assertEqual(code, 0)
+        self.assertEqual(code, 0, self.errors)
         steps = {s["name"]: s for s in row["processing"]["steps"]}
-        self.assertEqual(steps["second-crop"]["status"], "skipped")
-        self.assertEqual(steps["eraser"]["status"], "attempted-selected")
-        self.assertEqual(steps["eraser"]["input"], "geometry")
-        self.assertEqual(row["recommendation"]["use"], "eraser")
-        self.assertEqual(row["processing"]["final"], "eraser")
-        self.assertEqual(row["variants"]["eraser-mask"]["size"], row["variants"]["geometry"]["size"])
-        with Image.open(self.output / row["variants"]["eraser"]["path"]) as erased:
-            self.assertNotEqual(erased.getpixel((360, 330)), (255, 255, 255), "the icon is repainted")
-        self.assertIn("Cleaned (crop + LaMa eraser)", (self.output / "index.html").read_text(encoding="utf-8"))
+        self.assertEqual(steps["first-crop"]["status"], "attempted-selected")
+        self.assertEqual(steps["eraser"]["status"], "skipped")
+        self.assertEqual(steps["reconstruction"]["status"], "attempted-selected")
+        self.assertEqual(steps["reconstruction"]["input"], "first-crop")
+        self.assertEqual(row["sourceTreatment"], "prepared-reconstruction")
+        self.assertEqual(row["recommendation"]["use"], "head-overlay-composition")
+        self.assertEqual(row["processing"]["final"], "head-overlay-composition")
+        self.assertTrue(row["processing"]["sequence"]["headOverlay"]["selected"])
+        self.assertEqual(row["variants"]["head-overlay-mask"]["size"], row["variants"]["first-crop"]["size"])
+        self.assertEqual(row["variants"]["cumulative-erase-mask"]["size"], row["variants"]["control"]["size"])
         self.assertEqual(self.call("--check"), 0)
 
     def test_fill_failure_keeps_the_last_crop_visibly(self):
         self.fill.side_effect = RuntimeError("no model")
         code, row = self.run_screenshot((0, 0, 400, 580))
-        self.assertEqual(code, 0)
-        steps = {s["name"]: s for s in row["processing"]["steps"]}
-        self.assertEqual(steps["eraser"]["status"], "failed")
-        self.assertIn("no model", steps["eraser"]["reason"])
-        self.assertNotIn("eraser", row["variants"])
-        self.assertEqual(row["recommendation"]["use"], "geometry")
+        self.assertEqual(code, 0, self.errors)
+        head = row["processing"]["sequence"]["headOverlay"]
+        self.assertEqual(head["status"], "failed")
+        self.assertIn("no model", head["reason"])
+        self.assertFalse(head["selected"])
+        self.assertNotIn("head-overlay-reconstruction", row["variants"])
+        self.assertEqual(row["sourceTreatment"], "prepared-cleanup")
+        self.assertEqual(row["recommendation"]["use"], "first-crop")
+        self.assertEqual(row["processing"]["final"], "first-crop")
         self.assertEqual(self.call("--check"), 0)
 
     def test_missing_person_detector_falls_back_to_face_frame_without_composition(self):
         self.subjects.side_effect = OSError("model download refused")
         self.assertEqual(self.call("--apply"), 0)
         row = self.manifest()["photos"][0]
-        self.assertEqual(row["processing"]["subject"]["method"], "face-frame")
-        self.assertIn("model download refused", row["processing"]["subject"]["note"])
+        subject = row["processing"]["sequence"]["subject"]
+        self.assertEqual(subject["method"], "face-frame")
+        self.assertIn("model download refused", subject["note"])
         steps = {s["name"]: s for s in row["processing"]["steps"]}
         self.assertEqual(steps["composition"]["status"], "skipped")
         self.assertEqual(self.call("--check"), 0)
 
-    def test_v16_manifest_rejects_eraser_without_its_mask(self):
-        code, row = self.run_screenshot((0, 0, 400, 580))
+    def test_manifest_rejects_cleanup_without_its_masks(self):
+        code, row = self.run_screenshot((100, 20, 300, 580))
+        self.assertEqual(code, 0, self.errors)
         data = self.manifest()
-        del data["photos"][0]["variants"]["eraser-mask"]
-        with self.assertRaisesRegex(ValueError, "traced variants"):
-            preparation.validate(data)
+        no_eraser_mask = copy.deepcopy(data)
+        del no_eraser_mask["photos"][0]["variants"]["eraser-mask"]
+        with self.assertRaisesRegex(ValueError, "variants mismatch"):
+            preparation.validate(no_eraser_mask)
+        no_cumulative = copy.deepcopy(data)
+        del no_cumulative["photos"][0]["variants"]["cumulative-erase-mask"]
+        no_cumulative["photos"][0]["processing"]["sequence"]["candidates"].pop("cumulative-erase-mask", None)
+        with self.assertRaisesRegex(ValueError, "preservation evidence"):
+            preparation.validate(no_cumulative)
 
     def test_panel_crop_does_not_cut_into_detected_face_and_missing_model_is_explicit(self):
         module = preparation.preparation_geometry
@@ -912,7 +1448,7 @@ class PreparationTests(unittest.TestCase):
     def test_junk_registered_cast_and_catalogue_decisions_remain_guarded(self):
         self.loose_junk_run()
         incoming_catalog = preparation.metadata.load_catalog(self.root / ".likeness-library.json")
-        incoming_catalog["people"] = {"test-person": {"folder": "Various", "identityAnchors": []}}
+        incoming_catalog["people"] = {"test-person": {"folder": "Various"}}
         # This guard is independent of catalogue schema rules for eligible identity categories.
         reason = preparation_junk.protected(self.root, self.photo, incoming_catalog, {})
         self.assertIn("Registered", reason)
@@ -964,16 +1500,45 @@ class PreparationTests(unittest.TestCase):
     def test_artist_and_general_usable_inputs_share_recipe_and_padding_not_identity_assignment(self):
         self.put("Artists/First Painter/gallery/first_image_456.jpg")
         self.put("Artists/Second Painter/gallery/second_image_789.jpg")
-        self.assertEqual(self.call("--apply"), 0)
+        self.assertEqual(self.call("--apply"), 0, self.errors)
         rows = self.manifest()["photos"]
         self.assertEqual({r["sourceScope"]["matchingDomain"] for r in rows},
                          {"general", "Artists/First Painter", "Artists/Second Painter"})
         for row in rows:
             self.assertEqual(row["processing"]["cleanup"], "control")
-            for variant in row["variants"].values():
-                with Image.open(self.output / variant["padded"]) as image:
+            padded = [variant["padded"] for variant in row["variants"].values() if "padded" in variant]
+            if "recommendedPadded" in row:
+                padded.append(row["recommendedPadded"]["path"])
+            self.assertTrue(padded, row["source"])
+            for path in padded:
+                with Image.open(self.output / path) as image:
                     self.assertEqual(image.size, (944, 1104))
         self.assertFalse(self.manifest()["recipe"]["matching"])
+
+    def test_atomic_publication_retries_transient_lock_and_preserves_checkpoint_on_persistent_lock(self):
+        from likeness_library import report_assets
+        rename = report_assets.os.rename
+        calls = []
+
+        def lock_once(stage, target):
+            calls.append((stage, target))
+            if len(calls) == 1:
+                raise PermissionError("scanner lock")
+            return rename(stage, target)
+
+        with mock.patch.object(report_assets.os, "rename", side_effect=lock_once), \
+                mock.patch.object(report_assets.time, "sleep"):
+            self.assertEqual(self.call("--apply"), 0, self.errors)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(self.call("--check"), 0, self.errors)
+        self.output = self.output.with_name("locked")
+        with mock.patch.object(report_assets.os, "rename", side_effect=PermissionError("persistent lock")) as rename, \
+                mock.patch.object(report_assets.time, "sleep"):
+            self.assertEqual(self.call("--apply"), 1)
+        self.assertEqual(rename.call_count, len(report_assets.PUBLISH_RETRY_DELAYS) + 1)
+        self.assertIn("persistent lock", self.errors)
+        self.assertFalse(self.output.exists())
+        self.assertTrue(any((self.root / "_tmp").glob("prep-*/publish/manifest.json")))
 
     def test_junk_workflow_configuration_race_after_backup_refuses_before_moves(self):
         self.loose_junk_run()
@@ -1003,9 +1568,10 @@ class PreparationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "crop box outside"):
             preparation.validate(data)
         row["geometry"]["box"][2] -= 1
-        row["variants"]["geometry"]["size"][0] -= 1
-        with self.assertRaisesRegex(ValueError, "dimensions disagree"):
+        row["processing"]["sequence"]["candidates"]["control"]["size"][0] -= 1
+        with self.assertRaisesRegex(ValueError, "invalid prepared source coordinates"):
             preparation.validate(data)
+        row["processing"]["sequence"]["candidates"]["control"]["size"][0] += 1
         del row["variants"]["control"]
         with self.assertRaisesRegex(ValueError, "missing geometry/control"):
             preparation.validate(data)
@@ -1053,6 +1619,10 @@ def slow_fake_render(root, stage, source):
     return {"source": source.name, "pid": os.getpid()}
 
 
+def offline_fake_render(root, stage, source):
+    return {"offline": preparation.models.NO_DOWNLOAD.get()}
+
+
 class ParallelPreparationTests(unittest.TestCase):
     def test_parallel_rows_keep_input_order_and_render_duplicates_in_one_task(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -1067,14 +1637,26 @@ class ParallelPreparationTests(unittest.TestCase):
         self.assertEqual([row["source"] for _, row in rows], [p.name for p in sources])
         self.assertEqual(rows[0][1]["pid"], rows[2][1]["pid"])
 
+    def test_parallel_workers_inherit_offline_model_policy(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as temporary:
+            root = pathlib.Path(temporary)
+            sources = [root / "first.jpg", root / "second.jpg"]
+            for index, path in enumerate(sources):
+                path.write_bytes(bytes([index]))
+            with preparation.models.offline():
+                rows = list(preparation.rendered_rows(root, root, sources, 2, render=offline_fake_render))
+        self.assertTrue(all(row["offline"] for _, row in rows))
+
     def test_worker_count_honours_override_and_free_memory(self):
-        with mock.patch.dict("os.environ", {"ST_INTAKE_WORKERS": "5"}):
-            self.assertEqual(preparation.default_workers(), 5)
-        with mock.patch.dict("os.environ", {"ST_INTAKE_WORKERS": ""}), mock.patch("os.cpu_count", return_value=12):
-            with mock.patch.object(preparation, "available_memory_gb", return_value=3.0):
-                self.assertEqual(preparation.default_workers(), 1)
-            with mock.patch.object(preparation, "available_memory_gb", return_value=16.0):
-                self.assertEqual(preparation.default_workers(), preparation.MAX_WORKERS)
+        missing = ROOT / "tmp" / "no-machine-tuning.local.json"
+        with mock.patch.object(preparation.machine_tuning, "LOCAL", missing):
+            with mock.patch.dict("os.environ", {"ST_INTAKE_WORKERS": "5"}):
+                self.assertEqual(preparation.default_workers(), 5)
+            with mock.patch.dict("os.environ", {"ST_INTAKE_WORKERS": ""}), mock.patch("os.cpu_count", return_value=12):
+                with mock.patch.object(preparation, "available_memory_gb", return_value=3.0):
+                    self.assertEqual(preparation.default_workers(), 1)
+                with mock.patch.object(preparation, "available_memory_gb", return_value=16.0):
+                    self.assertEqual(preparation.default_workers(), 3)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Gunslinger Duster Armor",
+  "aesthetic": "a clean studio presentation of gunslinger duster armor",
+  "components": {
+    "wearing": "data/art/themes/western/frontier/wardrobe/armor/leather/gunslinger-duster-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/western/frontier/wardrobe/jewelry/sets/turquoise-and-silver-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/western/frontier/wardrobe/footwear/boots/spurred-cowboy-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the frontier theme for every male hero (BS5a item 4)."
+}

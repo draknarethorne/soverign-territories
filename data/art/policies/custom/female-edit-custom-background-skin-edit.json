@@ -1,0 +1,9 @@
+{
+  "id": "female-edit-custom-background-skin-edit",
+  "kind": "custom-policy",
+  "name": "Custom example: skin tone",
+  "target": "skin_edit",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Keep the incoming skin tone and slightly improve it to be nicely tanned.",
+  "negatives": ["orange skin tint"]
+}

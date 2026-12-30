@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "pose",
+  "template": "data/art/_templates/heroes/3_Layers/layer-preserve-reference-human.txt",
+  "name": "Two-piece preservation",
+  "components": {
+    "underlayer": "data/art/wardrobe/swimwear/bikini/studio-two-piece.json"
+  }
+}

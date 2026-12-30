@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/dining/candlelit-fine-dining",
+  "kind": "background",
+  "name": "Modern: candlelit fine dining",
+  "description": "an intimate fine-dining restaurant at night, a white-clothed table for two with candles, crystal glasses and plated desserts, a city view through tall windows",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "dining"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

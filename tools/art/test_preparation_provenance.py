@@ -225,12 +225,99 @@ class PreparationProvenanceTests(unittest.TestCase):
         staged = next(entry for entry in self.index().history_runs if entry.get("staged"))
         self.assertEqual(staged["photos"], [])
 
+    def test_relocated_history_requires_bound_roots_and_exact_local_inputs(self):
+        run, output = self.staged_receipt()
+        receipt_path = run / "intake.json"
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        receipt["configurationReceipt"] = {"resolvedPaths": {
+            "libraryRoot": str(self.root), "runDirectory": str(run),
+            "inputMirror": str(run / "inputs"), "preparationOutput": str(output),
+        }}
+        receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+        restored = self.root.parent / "Recovered"
+        shutil.copytree(self.root, restored)
+        restored_run = restored / run.relative_to(self.root)
+        restored_output = restored / output.relative_to(self.root)
+        before = (restored_output / "manifest.json").read_bytes()
+        with self.assertRaisesRegex(ValueError, "root differs"):
+            image_preparation.verify(restored_run / "inputs", restored_output)
+        (run / "inputs" / self.photo.relative_to(self.root)).write_bytes(b"old root is not read")
+
+        def staged():
+            index = preparation_provenance.build_index(restored, restored / "_reports" / "library", [])
+            return next(entry for entry in index.history_runs if entry.get("staged"))
+
+        self.assertTrue(staged()["status"].startswith("verified staged"))
+        self.assertEqual(len(staged()["photos"]), 1)
+        self.assertEqual((restored_output / "manifest.json").read_bytes(), before)
+        saved_receipt = restored_run / "intake.json"
+        bad = json.loads(saved_receipt.read_text(encoding="utf-8"))
+        bad["configurationReceipt"]["resolvedPaths"]["inputMirror"] = str(run / "other-inputs")
+        saved_receipt.write_text(json.dumps(bad), encoding="utf-8")
+        self.assertTrue(staged()["status"].startswith("unverified"))
+        saved_receipt.write_text(json.dumps(receipt), encoding="utf-8")
+        (restored_run / "inputs" / self.photo.relative_to(self.root)).write_bytes(b"changed restored input")
+        self.assertTrue(staged()["status"].startswith("unverified"))
+        self.assertEqual(staged()["photos"], [])
+
+    def test_large_staged_manifest_keeps_verified_history_and_size_bound(self):
+        run, output = self.staged_receipt()
+        manifest = output / "manifest.json"
+        manifest.write_bytes(manifest.read_bytes() + b"\n" + b" " * (8 * 1024 * 1024))
+        receipt_path = run / "intake.json"
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        receipt["preparationManifestSHA256"] = image_preparation.sha(manifest.read_bytes())
+        receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+        staged = next(entry for entry in self.index().history_runs if entry.get("staged"))
+        self.assertIn("verified", staged["status"])
+        self.assertFalse(staged["status"].startswith("unverified"))
+        self.assertEqual(len(staged["photos"]), 1)
+        with mock.patch.object(preparation_provenance, "MAX_MANIFEST_BYTES", manifest.stat().st_size - 1):
+            staged = next(entry for entry in self.index().history_runs if entry.get("staged"))
+        self.assertIn("exceeds byte limit", staged["status"])
+        self.assertEqual(staged["photos"], [])
+
+    def test_history_only_launcher_previews_checks_and_repairs_without_review_rebuild(self):
+        self.staged_receipt()
+        report = self.page_dir / "people_gallery_review.html"
+        report.write_bytes(b"existing viewer")
+        args = ["--root", str(self.root), "--history-only"]
+        with mock.patch.object(review_gallery, "collect_items") as collect, \
+                mock.patch.object(review_gallery, "write_thumbnails") as thumbnails, \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(review_gallery.main(args), 0)
+            self.assertFalse((self.page_dir / "intake_runs.html").exists())
+            self.assertEqual(review_gallery.main([*args, "--dry-run"]), 0)
+            self.assertFalse((self.page_dir / "intake_runs.html").exists())
+            self.assertEqual(review_gallery.main([*args, "--check"]), 1)
+            self.assertEqual(review_gallery.main([*args, "--apply"]), 0)
+            self.assertEqual(review_gallery.main([*args, "--check"]), 0)
+            (self.page_dir / "intake_runs.html").write_text("stale", encoding="utf-8")
+            self.assertEqual(review_gallery.main([*args, "--check"]), 1)
+            self.assertEqual(review_gallery.main([*args, "--apply"]), 0)
+            collect.assert_not_called()
+            thumbnails.assert_not_called()
+        self.assertEqual(report.read_bytes(), b"existing viewer")
+        self.assertIn("intake-stop", (self.page_dir / "intake_runs.html").read_text(encoding="utf-8"))
+        assets = json.loads((self.page_dir / "people-gallery-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(assets["files"]["intake_runs.html"], hashlib.sha256(
+            (self.page_dir / "intake_runs.html").read_bytes()).hexdigest())
+
     def test_changed_source_is_stale_and_has_no_published_link(self):
         self.photo.write_bytes(self.photo.read_bytes() + b"changed")
         evidence = self.index().evidence(self.photo, self.photo_id)
         self.assertEqual(evidence["state"], "stale")
         self.assertEqual(evidence["matches"], [])
         self.assertNotIn("<a ", preparation_provenance.render_evidence(evidence))
+
+    def test_staged_original_padding_tamper_withholds_history(self):
+        _, output = self.staged_receipt()
+        data = json.loads((output / "manifest.json").read_text())
+        padded = data["photos"][0]["recommendedPadded"]["path"]
+        (output / padded).write_bytes(b"tampered workflow padding")
+        staged = next(entry for entry in self.index().history_runs if entry.get("staged"))
+        self.assertIn("unverified", staged["status"])
+        self.assertEqual(staged["photos"], [])
 
     def test_multiple_verified_runs_are_listed_without_latest_run_guess(self):
         second = self.root / "_reports" / "preparation" / "pilot-v8"
@@ -239,32 +326,10 @@ class PreparationProvenanceTests(unittest.TestCase):
                 "--root", str(self.root), "--out", str(second), "--apply",
             ])
         self.assertEqual(result, 0)
-        legacy_manifest = self.output / "manifest.json"
-        legacy = json.loads(legacy_manifest.read_text(encoding="utf-8"))
-        legacy["recipe"]["id"] = "preparation-comparison-v6"
-        row = legacy["photos"][0]
-        row.pop("sourceScope", None)
-        row["variants"]["geometry"] = dict(row["variants"]["control"])
-        processing = row["processing"]
-        current_steps = {step["name"]: step for step in processing["steps"]}
-        processing.pop("sequence", None)
-        processing["steps"] = [
-            current_steps["first-crop"],
-            current_steps["eraser"],
-            {"name": "second-crop", "status": "skipped", "input": "control",
-             "candidate": None, "selected": "control", "reason": "No crop was selected."},
-            current_steps["denoise"],
-            current_steps["tone"],
-        ]
-        legacy_manifest.write_text(json.dumps(legacy), encoding="utf-8")
         evidence = self.index().evidence(self.photo, self.photo_id)
         self.assertEqual(evidence["state"], "ambiguous")
         self.assertEqual(len(evidence["matches"]), 2)
         self.assertIn("without choosing a latest run", evidence["summary"])
-        self.assertTrue(any(
-            "derived from verified original path" in match["scope"]
-            for match in evidence["matches"]
-        ))
         rendered = preparation_provenance.render_evidence(evidence)
         self.assertIn("2 intake runs", rendered)
         self.assertIn("intake_runs.html?source=", rendered)
@@ -382,12 +447,31 @@ class PreparationProvenanceTests(unittest.TestCase):
     def test_current_source_hash_is_cached_per_index(self):
         index = self.index()
         with mock.patch.object(
-            preparation_provenance.hashlib, "sha256",
-            wraps=preparation_provenance.hashlib.sha256,
+            preparation_provenance.verification_reads, "sha256",
+            wraps=preparation_provenance.verification_reads.sha256,
         ) as digest:
             index.evidence(self.photo, self.photo_id)
             index.evidence(self.photo, self.photo_id)
         self.assertEqual(digest.call_count, 1)
+
+    def test_staged_inputs_are_hashed_by_full_verifier_not_a_redundant_prepass(self):
+        _, output = self.staged_receipt()
+        data = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+        mirror = pathlib.Path(data["root"])
+        source = mirror / data["photos"][0]["source"]
+        with mock.patch.object(
+                retained_preparation, "_checked", wraps=retained_preparation._checked) as checked:
+            index = self.index()
+        staged = next(entry for entry in index.history_runs if entry.get("staged"))
+        self.assertFalse(staged["status"].startswith("unverified"))
+        self.assertFalse(any(
+            pathlib.Path(call.args[0]) == mirror and call.args[1] == data["photos"][0]["source"]
+            for call in checked.call_args_list
+        ))
+        source.write_bytes(b"edited mirror input")
+        staged = next(entry for entry in self.index().history_runs if entry.get("staged"))
+        self.assertTrue(staged["status"].startswith("unverified"))
+        self.assertIn("source changed", staged["status"])
 
     def test_single_trace_has_direct_intake_entry_and_both_viewers_share_renderer(self):
         evidence = self.index().evidence(self.photo, self.photo_id)

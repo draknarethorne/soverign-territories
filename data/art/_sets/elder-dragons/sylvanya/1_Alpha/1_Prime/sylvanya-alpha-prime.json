@@ -1,0 +1,8 @@
+{
+  "artId": "sylvanya-alpha-prime",
+  "kind": "base-set",
+  "stage": "alpha",
+  "heroArt": "data/art/dragons/elder-dragons/sylvanya.json",
+  "template": "data/art/_templates/dragons/pose-dragon.txt",
+  "notes": "Text-to-image A-pose, constructed entirely from the dragon's own description."
+}

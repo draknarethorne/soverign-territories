@@ -1,0 +1,9 @@
+{
+  "id": "wardrobe/footwear/barefoot/barefoot-flexible",
+  "kind": "legs_feet",
+  "name": "Barefoot, pose-flexible",
+  "compatibleStages": ["alpha", "pose"],
+  "tags": ["footwear", "barefoot"],
+  "description": "bare feet with natural relaxed toes",
+  "negatives": ["shoes", "heels", "high heels", "sandals", "boots", "footwear", "socks", "stockings"]
+}

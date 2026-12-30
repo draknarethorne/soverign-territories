@@ -1,0 +1,8 @@
+{
+  "id": "edit-variant-enhance-eye-definition",
+  "kind": "edit",
+  "name": "Variant push: sharpened eyes",
+  "compatibleStages": ["edit"],
+  "tags": ["variant", "eyes", "detail"],
+  "description": "Sharpen both eyes: matched and symmetrical, fully open, with crisp catchlights, clearly defined irises and natural lashes."
+}

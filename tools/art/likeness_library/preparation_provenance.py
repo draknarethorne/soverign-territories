@@ -1,18 +1,19 @@
 """Read-only links from gallery photos to verified preparation comparisons."""
-import hashlib
 import html
 import json
 import os
 import pathlib
+import time
 from urllib.parse import quote, urlencode
 
 from tools.workflows import comfy_workflows as cw
+from . import verification_reads
 
 
 MAX_RUNS = 32
 MAX_ROWS = 5000
 MAX_ERRORS = 5
-MAX_MANIFEST_BYTES = 8 * 1024 * 1024
+MAX_MANIFEST_BYTES = 64 * 1024 * 1024
 
 EVIDENCE_SCRIPT = """
 function appendPreparationEvidence(article, evidence) {
@@ -72,10 +73,6 @@ def _scope_matches(row, source, domain):
     if not expected:
         return False
     category, artist, matching_domain = expected
-    if scope is None:
-        return matching_domain == "general" if domain == "general" else (
-            category == "Artists" and matching_domain.startswith("Artists/")
-        )
     if not isinstance(scope, dict):
         return False
     return (
@@ -191,7 +188,7 @@ class PreparationIndex:
                     self.incomplete = True
                     self._error(f"{run.name}: manifest exceeds {MAX_MANIFEST_BYTES} bytes")
                     return
-                preview = json.loads(manifest.read_text(encoding="utf-8"))
+                preview = verification_reads.document(manifest, MAX_MANIFEST_BYTES)
                 row_total = len(preview.get("photos", []))
                 if row_count + row_total > MAX_ROWS:
                     self.incomplete = True
@@ -232,7 +229,7 @@ class PreparationIndex:
 
     def _load_staged(self):
         """History only: staged receipts never enter current-photo lookup maps."""
-        from image_preparation import verify
+        from image_preparation import row_artifact_hashes, verify
         from .retained_preparation import _checked, _safe
 
         try:
@@ -257,10 +254,12 @@ class PreparationIndex:
                     self.history_runs.append(entry)
                     if receipt_path.stat().st_size > MAX_MANIFEST_BYTES:
                         raise ValueError("staged receipt exceeds byte limit")
-                    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+                    receipt = verification_reads.document(receipt_path, MAX_MANIFEST_BYTES)
                     if (receipt.get("schemaVersion") != 1
                             or not isinstance(receipt.get("assessmentErrors"), bool)):
                         raise ValueError("invalid staged intake receipt schema")
+                    started = time.perf_counter()
+                    print(f"Preparation history: auditing staged {run.name}; full artifact/source checks", flush=True)
                     mirror_relative = relative + "/inputs"
                     mirror = _safe(self.root, mirror_relative)
                     mirror_reports = cw.storage_root(
@@ -274,7 +273,7 @@ class PreparationIndex:
                                         receipt["preparationManifestSHA256"])
                     if manifest.stat().st_size > MAX_MANIFEST_BYTES:
                         raise ValueError("staged manifest exceeds byte limit")
-                    preview = json.loads(manifest.read_text(encoding="utf-8"))
+                    preview = verification_reads.document(manifest, MAX_MANIFEST_BYTES)
                     if len(preview.get("photos", [])) > MAX_ROWS:
                         raise ValueError("staged run exceeds photo limit")
                     inputs = receipt["inputs"]
@@ -282,21 +281,39 @@ class PreparationIndex:
                         raise ValueError("invalid staged receipt inputs")
                     expected = {}
                     for source, digest in inputs.items():
-                        _checked(mirror, source, digest)
+                        _safe(mirror, source)
                         expected[source] = digest
                     actual = {row["source"]: row["sourceSha256"] for row in preview["photos"]}
                     if len(actual) != len(preview["photos"]) or actual != expected:
                         raise ValueError("staged receipt inputs differ from preparation manifest")
                     # Check every declared path for junctions as well as verifier checks.
                     for row in preview["photos"]:
-                        for field in ("retained", "detail"):
-                            _safe(report, row[field])
-                        for variant in row.get("variants", {}).values():
-                            for field in ("path", "thumbnail", "padded"):
-                                _safe(report, variant[field])
+                        for artifact in row_artifact_hashes(row):
+                            _safe(report, artifact)
                     _safe(report, "index.html")
-                    data = verify(mirror, report, current_sources=True)
-                    if data.get("root") != str(mirror):
+                    fast = receipt.get("processingProfile") == "fast"
+                    recorded_root = str(mirror)
+                    if not fast and preview.get("root") != recorded_root:
+                        bindings = receipt["configurationReceipt"]["resolvedPaths"]
+                        original_root = pathlib.Path(bindings["libraryRoot"])
+                        if not original_root.is_absolute() or ".." in original_root.parts:
+                            raise ValueError("invalid staged original library root")
+                        for key, current in (("runDirectory", run), ("inputMirror", mirror),
+                                             ("preparationOutput", report)):
+                            original = pathlib.Path(bindings[key])
+                            if (not original.is_absolute() or ".." in original.parts
+                                    or original.relative_to(original_root) != current.relative_to(self.root)):
+                                raise ValueError(f"relocated staged {key} binding differs")
+                        recorded_root = bindings["inputMirror"]
+                        if preview.get("root") != recorded_root:
+                            raise ValueError("relocated staged manifest root differs from receipt")
+                    if fast:
+                        from . import fast_preparation
+
+                        data = fast_preparation.verify(mirror, report, expected)
+                    else:
+                        data = verify(mirror, report, current_sources=True, recorded_root=recorded_root)
+                    if not fast and data.get("root") != recorded_root:
                         raise ValueError("staged preparation root differs from receipt mirror")
                     if data.get("recipe") != receipt["recipe"]:
                         raise ValueError("staged receipt recipe differs from preparation manifest")
@@ -306,10 +323,15 @@ class PreparationIndex:
                         raise ValueError("invalid staged source manifest checksum")
                     self._history_record(entry, report, data)
                     entry["status"] = "verified staged/intake-only; not accepted publication"
+                    if recorded_root != str(mirror):
+                        entry["status"] += "; relocated root verified"
                     for photo in entry["photos"]:
                         photo["staged"] = True
+                    print(f"Preparation history: {run.name}; {len(entry['photos'])} scoped rows indexed "
+                          f"in {time.perf_counter() - started:.2f}s", flush=True)
                 except (OSError, ValueError, KeyError, TypeError) as exc:
                     entry["status"] = "unverified staged receipt: " + str(exc)[:240]
+                    print(f"Preparation history: {run.name}; {entry['status']}", flush=True)
         except (OSError, ValueError) as exc:
             self._error("Cannot discover staged intake receipts: " + str(exc))
 
@@ -329,7 +351,8 @@ class PreparationIndex:
                 "outcome": row.get("outcome", "unknown"),
                 **_summary(row),
                 "href": self._href(run / row["detail"]),
-                "thumbnail": self._href(run / variant["thumbnail"]) if variant.get("thumbnail") else "",
+                "thumbnail": (self._href(run / row["retained"]) if row.get("processingProfile") == "fast"
+                              else self._href(run / variant["thumbnail"]) if variant.get("thumbnail") else ""),
                 "preview": preview,
             })
         if len(entry["photos"]) == len(data["photos"]):
@@ -362,7 +385,7 @@ class PreparationIndex:
     def _current_hash(self, key, path):
         if key not in self._hashes:
             try:
-                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                digest = verification_reads.sha256(path)
                 self._hashes[key] = digest
             except OSError as exc:
                 self._hashes[key] = None
@@ -422,10 +445,7 @@ class PreparationIndex:
                     "recipe": record["recipe"],
                     "sourceSha256": current_hash,
                     "photoId": row.get("photoId"),
-                    "scope": (
-                        row["sourceScope"]["matchingDomain"] if row.get("sourceScope")
-                        else _source_scope(record["source"])[2] + " (derived from verified original path)"
-                    ),
+                    "scope": row["sourceScope"]["matchingDomain"],
                     "outcome": row.get("outcome", "unknown"),
                 }
                 detail = record["row"]["detail"]

@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-pose-background",
+  "kind": "custom-policy",
+  "name": "Pose Custom: background",
+  "target": "background",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/reference/background/preserve-scenery.json",
+  "description": "{{BASE}} Add a few soft, glowing string lights in the background.",
+  "negatives": []
+}

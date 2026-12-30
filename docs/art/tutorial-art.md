@@ -7,13 +7,18 @@ test, or a new hero. It assumes nothing. The reference for *why* the folders are
 
 > **Current migration boundary (Oct 2026):** The `edit` stage is now supported by the schemas,
 > layout and workflow routing. One generic Female `0c_Cleanup_Basic` card, prompt template and
-> repository workflow have been generated as a pilot; it has not been deployed. The remaining
-> manual edit variants and revised Prime/Bare prompts are not migrated, and the stage-input and
-> promoted-output contracts remain open. See [the active plan](../plans/2026-10-22-manual-prompts-to-art-library.md).
+> repository workflow were generated and deployed; the manual migration plan is complete and
+> archived. Stage-input, promoted-output and source-driven placement work continue in
+> [the active plan](../plans/2026-12-22-art-base-sets-phase-1a.md).
 >
-> The agreed progression is image-first and branchable: the user selects a source and a compatible
+> The agreed progression is image-first and branchable: the user selects a source and a
 > stage, then explicitly chooses which results to advance or promote. `0_Edit` is optional, not
-> mandatory intake cleanup or a prerequisite to every Alpha job.
+> mandatory intake cleanup or a prerequisite to every Alpha job. The user wants unusual creative
+> inputs to remain selectable without a compatibility warning or block; technical and source-safety
+> checks still apply. The revised phase goals and source-first reset are planned in the
+> archived [workflow plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md#source-first-reset-and-priorities),
+> not yet implemented or visually accepted. The conventional sequence below describes current
+> workflows and will be revisited after the updated manual sources are available.
 >
 > The separate [Sovereign Females rendering pilot](../../workflows/README.md#offline-reference-rendering-foundation)
 > can export Gallery batches and execute isolated manual graph bindings. That live transport proof
@@ -64,23 +69,23 @@ own and why an issue in the Prime is caught at `2_Studies` or `3_Layers` and fix
 Skip any of them when you trust the result; they are kept because they make a problem cheap to find. Experiments that did not hold up (the bare-chest study and the covering
 experiments: pasties, contoured, paint) were dropped.
 
-**Installed first-shot experiments.** Two existing variants start from the same photo in `1_Alpha/1b_Experiments/`: `neutral-base` (P2, a skin-tone base layer) and `bare-base` (P3). Their current comparison commands remain in [prime-flows.md](prime-flows.md#comparing-prime-renders). The [manual migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md) owns the remaining edit variants, revised Prime/Bare, and retiring `1b` only after replacements pass. It leaves `2b` untouched. Do not require another old winner comparison or regenerate/delete experiments merely because their plan was archived.
+**Installed first-shot variants.** Bare Base and Bare Neutral start from the same photo in `1_Alpha/2_Bare/`, under `base` and `neutral`; their generated prompt basenames are `BareBase` and `BareNeutral`. Bare preservation variants live in `2_Bare/preserve`. The current comparison commands remain in [prime-flows.md](prime-flows.md#comparing-prime-renders). The [art base sets plan](../plans/_archive/completed/2026-12-10-art-base-sets.md) owns remaining workflow work, and the archived [source-driven art pipeline plan](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md) records the delivered pipeline; the archived [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md) records the edit-variant history. Celestial edits now live under `4_Outfits/celestial` and retain Prime input.
 
 | Phase | Folder (under `<Hero>/` in the workspace) | Incoming image | Produces |
 | --- | --- | --- | --- |
 | 0. Edit (optional) | `0_Edit/<family>` | the exact selected source image | a task-specific synthetic edit such as the generic Female cleanup pilot |
-| 1. Alpha | `1_Alpha/1_Prime`, `2_Bare`, `2b_Experiments`, `3_Footwear` | the original photo by default; a selected edit result only when the recipe/input contract supports it | the Prime (bikini, standard figure), the Bare image (her individual build and likeness; `Alpha_2_Bare_Figure` is the main step, your hand-made `Alpha_2_Bare_Skin` shot is temporary), then Barefoot and Heels: the three golden images |
-| 2. Studies | `2_Studies/head`, `hair`, `body` | the golden images | head close-ups, hair styles and turnaround views: the reference library for every later step |
+| 1. Alpha | `1_Alpha/1_Prime`, `2_Bare`, `3_Footwear`, `4_Outfits` | original photo for Prime and first-shot bases; other variants use their configured input roles | the Prime, Bare image, footwear and outfit tests |
+| 2. Studies | `2_Studies/head`, `hair`, `body`, `motions` | the golden images or another selected motion reference | head close-ups, hair styles, turnaround views and motion tests |
 | 3. Layers | `3_Layers/<type>` (bikini, lingerie, swimwear, athletic, one-piece, backless) | the Bare image, with the body contour line on | which underlayer reads best, so it can show under an outfit on purpose |
 | 4. Wardrobe | `4_Wardrobe/clothing`, `armor`, `showcase` | the Bare image, or a layer or pose you chose | her in the outfit or armor, and the showcase shots that check it |
 | 5. Scenes | `5_Scenes/<family>` | a complete image from phase 4, or an A-pose | the scene |
 | 6. Finish | `6_Finish/polish`, `final` (upscale is not built yet) | the chosen scene, then the polished image | a detail pass at low denoise, then the final look |
 | 7. Video | `7_Video/<family>` | a finished image | the animation |
 
-`Bench/motion` is not a phase: motions and poses are point-in-time tests of a piece, run on whichever phase's image you load, to validate a reusable motion or pose before a scene uses it.
+`2_Studies/motions` holds point-in-time motion tests, run on the image you select, to validate a reusable motion or pose before a scene uses it.
 The rows describe the established character-art flow, not a required chain for every request. The target
 Gallery flow lets the user choose an original, prepared image or explicitly selected result as the next input,
-subject to a declared recipe compatibility contract; it never silently advances the newest output. The full
+without silently advancing the newest output. The target does not block unusual creative choices; the full
 stage-input and promoted-output contract remains open in manual-migration P11 and rendering R16. Until that
 contract is complete, do not assume every stage accepts every prior result. Within a conventional sequence,
 the configured input defaults still connect the Prime/Bare, wardrobe and finish steps; a missing default image
@@ -96,20 +101,20 @@ bikini or lingerie reads best.
 | --- | --- |
 | Bare (your shot `Alpha_2_Bare_Skin`, or `Alpha_2_Bare_Figure`) | cleanest outfits: nothing underneath bleeds through, and low-cut or sheer pieces are really low cut or sheer |
 | Bikini, lingerie or bodysuit A-pose | that layer shows under the outfit on purpose |
-| Celestial (`Alpha_2b_CelestialCore`, `_CelestialSuit`, `_CelestialPlate`, `_CelestialPlateFitted`) | her celestial form carries into the scene or the next outfit |
+| Celestial (`Alpha_4_Outfits_CelestialCore`, `_CelestialSuit`, `_CelestialPlate`, `_CelestialPlateFitted`) | her celestial form carries into the scene or the next outfit |
 | Pasties, contoured or paint | dropped (they bled into the wardrobe and swimwear shots); a minimal-coverage incoming image is better made as a layer in `3_Layers` |
 
 **The bare look** (an edit-only prompt in `data/art/_templates/heroes/1_Alpha/bare-human.txt`, one short removal instruction plus a result paragraph
 with each area on its own semicolon-separated clause, and "change nothing else"):
 `Alpha_2_Bare_Figure` sits flat in `1_Alpha/2_Bare/` beside your own `Alpha_2_Bare_Skin` shot (the bare-chest study was dropped: it was an experiment);
-the one experiment kept is Alpha 2b, nested beside it in `1_Alpha/2b_Experiments/celestial/`, because it becomes a type of body armor in the wardrobe. The celestial core paints only the three small designs; the suit forks it into an open-filigree
-design over the whole body; the plate versions are the original small plates, and `Alpha_2b_CelestialPlateFitted` shapes them to the body. Your own hand-written bare workflows are kept as shots (see below) and stay your own.
+the celestial edits now sit in `1_Alpha/4_Outfits/celestial/`, because they become a type of body armor in the wardrobe. The celestial core paints only the three small designs; the suit forks it into an open-filigree
+design over the whole body; the plate versions are the original small plates, and `Alpha_4_Outfits_CelestialPlateFitted` shapes them to the body. Your own hand-written bare workflows are kept as shots (see below) and stay your own.
 
 **Switches that apply to the whole chain** (`data/art/_settings/studio.json`, then regenerate):
 
 | Switch | Effect |
 | --- | --- |
-| `aPoseFootwear` | `barefoot` (default): no shoes in any A-pose; each outfit adds its own. `signature`: her heels again. `x-pose-heels` cards keep the heeled pose |
+| `aPoseFootwear` | `barefoot` (default): no shoes in any A-pose; each outfit adds its own. `signature`: her heels again. A card's own `components.footwear` always wins |
 | `bodyContour` | on by default (`fitted-contour`, `armor-contour` for armor): outfits follow the body in the incoming image, so her form shows through the fit. A card sets `components.body_contour` to `sheer-contour` (real body through thin fabric) or `"off"` |
 | `components.strip` on a card | an optional line that removes what the incoming image wears first (`remove-original`, `replace-original`) |
 
@@ -119,10 +124,12 @@ only adds the scene, effects and pose, so the outfit comes from the image, not t
 complete scene fed an A-pose that already wears a chosen layer (bikini, lingerie, celestial): the scene describes the pieces to add and the
 A-pose supplies the layer under them. Fully pre-staged scenes (a finished bone-armor image forced into the scene) come later, if at all.
 
-**Render and keep.** Qwen is the default engine; FireRed (local, not in git) is the photoreal comparison and takes the positive prompt only, so the
+**Render and keep.** Qwen is the default engine; FireRed is the photoreal comparison and takes the positive prompt only, so the
 negatives in a card do not apply to it. Run the A-pose and bare stages in non-Turbo mode overnight when you want the most realistic base, since
-everything after them inherits it. Save a workflow you tuned for one render (seed, Turbo or not) in the workspace under `zz_Shots/` and run
-`pull --only shots`; see [workflows/README.md](../../workflows/README.md#shots-zz_shots). Cards, pieces and templates are the permanent record; shots
+everything after them inherits it. Save a workflow you tuned for one render (seed, Turbo or not) in the workspace under `_custom/Shots/` and run
+`bin\pull.cmd -w "Workspace"`; see
+[custom workflows](../../workflows/README.md#custom-workflows-_custom).
+Cards, pieces and templates are the permanent record; customs
 are the tuned renders.
 
 ## The supported art-data loop
@@ -206,7 +213,6 @@ A card chooses a template and fills its slots. Real example, `draknisa-scene-rob
     "holding": "data/art/heroes/drakn-sisters/draknisa/weapons/tidepearl-staff.json"
   },
   "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
-  "output": "prompts/drakn-sisters/Draknisa/5_Scenes/glamour/Draknisa_Scene_Robe.txt",
   "denoise": "~0.5-0.7"
 }
 ```
@@ -222,8 +228,9 @@ extend the default instead of replacing it (`"expression": "+a faint, knowing sm
 **Naming is enforced** (it keeps filenames and render folders predictable):
 
 - file name = `artId` = `<hero>-scene-<name>.json`, where `<hero>` is the first word of the folder (`draknisa`);
-- `output` = `prompts/<group>/<Hero>/5_Scenes/<family>/<Hero>_Scene_<Name>.txt`, and `<Name>` is CamelCase (`TheDawn`, `Robe`);
-- a **staged** scene (it edits an already finished render) adds `staged` after `scene` in the id and `_Staged_` in the output,
+- the path names the prompt (`prompts/<group>/<Hero>/<Hero>_Scene_<Name>.txt`, `<Name>` CamelCase from the file name) and its
+  workflows; cards have no `output` field, and the validator rejects one;
+- a **staged** scene (it edits an already finished render) adds `staged` after `scene` in the id,
   and must use `scene-staged-human.txt`; every other scene is **complete** and starts from the A-pose.
 
 Pick the template by the job:
@@ -242,16 +249,16 @@ the full head-to-toe figure in frame. The scene's background folder must match i
 
 ## Recipe 3: add an A-pose test (swap the underlayer)
 
-An A-pose card is one line of difference from the base card. This is the whole of `drakness-x-pose-lace.json`:
+An underlayer test is one line of difference from the Prime card. This is the whole of `drakness-layer-lace.json`
+(in `3_Layers/lingerie/`):
 
 ```json
 {
-  "artId": "drakness-x-pose-lace",
+  "artId": "drakness-layer-lace",
   "kind": "base-set",
   "stage": "pose",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
-  "output": "prompts/drakn-sisters/Drakness/poses/Drakness_X_Pose_Lace.txt",
   "denoise": "~1.0",
   "components": { "underlayer": "data/art/wardrobe/swimwear/lingerie/lace-bralette-set.json" }
 }
@@ -260,30 +267,21 @@ An A-pose card is one line of difference from the base card. This is the whole o
 The same trick works for hair (`overrides.palette.hairStyleComponent`), makeup (`components.makeup`) and eye glow
 (`components.eye_effect`). One-off changes to a hero for a single render go in `overrides.palette` or `overrides.physique`.
 
-**Test a whole family at once.** `scaffold_wardrobe_tests.py` writes one card per wearing piece in a folder (A-pose underlayers,
-clothing or armor, chosen from each piece's `compatibleStages`) and skips pieces tagged for the other sex or already carded:
-
-```bash
-python tools/generators/scaffold_wardrobe_tests.py --group drakn-sisters --slug drakness --hero Drakness wardrobe/clothing/gowns
-bin\prompts.cmd --group drakn-sisters --slug drakness
-bin\make.cmd Drakness clothing
-```
-
 The golden A-pose is the incoming image for scenes. The underlayer pieces are for generating alternatives to it: pick the base that
 blends best (for example the second-skin bodysuit for full-coverage looks, a backless base for bare-back gowns).
 
-## Recipe 3b: build a sister's studio kit
+## Recipe 3b: a sister's studio cards
 
-A kit file lists what to test for one sister, suited to her class and element (A-pose underlayers, outfits, armor, motions and
-showcase shots). The scaffold writes the cards; the workflow tool then sends her studio work to her own workspace:
+A sister's studio cards (A-pose underlayers, outfits, armor, motions and showcase shots) come from the `drakn-sisters` base set
+through her `_hero.json`, plus any cards of her own in her `_sets` folder. Add a card there to test something for her alone; add it
+to the base set when every sister should have it. Then send her studio work to her own workspace:
 
 ```bash
-bin\scaffold-sister.cmd draknara
 bin\refresh.cmd Draknara studio
 ```
 
-Copy `data/art/_kits/draknara.json` for the next sister and change the pieces. A **showcase** card is a studio shot on a coloured
-backdrop (`backgrounds/studio/*`) with an effects line; use it to see magic and flair before building the full scene.
+A **showcase** card is a studio shot on a coloured backdrop (`backgrounds/studio/*`) with an effects line; use it to see magic and
+flair before building the full scene. The effects are shared pieces (`wardrobe/effects/elemental/`) recoloured by her element.
 
 ## Recipe 4: add a hero
 
@@ -292,7 +290,7 @@ backdrop (`backgrounds/studio/*`) with an effects line; use it to see magic and 
    Every female card hero needs `lipColor`, `eyeshadowColor`, `blushColor`, `nailColor`, `lashColor`, `browColor`,
    `magicColor` and `gemColor`.
 3. Set the card's `art.artIdentity` to the identity's path. The link must point both ways or the validator fails.
-4. Add cards under `data/art/_sets/<group>/<slug>/` for the stages you need (pose, head, then scenes).
+4. Add the hero to a set with a one-line `data/art/_sets/<group>/<slug>/_hero.json` (`{"identity": "data/art/heroes/<group>/<slug>.json"}`); the set's base sets supply the shared cards. Add cards of her own beside it only for what the base sets do not cover.
 5. Run the loop above.
 
 Each fact has one home: if the card owns it (name, element, sex, class), do not repeat it in the identity.
@@ -303,7 +301,7 @@ Each fact has one home: if the card owns it (name, element, sex, class), do not 
 | --- | --- |
 | `... looks like a path but ... does not exist` | A typo in a piece path. Left alone it would print the path into the prompt. |
 | `scene artId must look like '<hero>-scene-<name>'` | Rename the file and `artId` together. |
-| `output ... must sit in the 'scene' folder` | Fix the folder in `output`. |
+| `card file must sit in .../` | Move the card into the phase and family folder the message names. |
 | `scene realm is 'fantasy' but background ... is under backgrounds/modern/` | Use a fantasy background, or set `components.realm` on purpose. |
 | `... is also produced by ...` | Two cards write the same prompt file; rename one. |
 | `art.artIdentity ... does not link back` | Make the card and identity point at each other. |

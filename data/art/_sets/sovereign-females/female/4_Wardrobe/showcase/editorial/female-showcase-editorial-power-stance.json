@@ -1,0 +1,7 @@
+{
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/editorial/showcase-editorial-power-stance.json",
+  "components": {
+    "jewelry": "data/art/wardrobe/jewelry/sets/statement-gem-set.json",
+    "makeup": "data/art/cosmetics/makeup/bold/berry-lip-stain.json"
+  }
+}

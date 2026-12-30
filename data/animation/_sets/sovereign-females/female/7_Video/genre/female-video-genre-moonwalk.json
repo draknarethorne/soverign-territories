@@ -1,0 +1,30 @@
+{
+  "animId": "female-video-genre-moonwalk",
+  "kind": "animation",
+  "name": "HeroShot",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "female-scene-genre-moonwalk"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/orbit-reveal.json",
+  "audio": "an awe-struck ambient synth score; no speech",
+  "world": "The set is alive around {{him}}: the atmosphere drifts through the light and a wind machine stirs {{her}} hair and costume.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/body/runway-walk.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/dust-motes-glow.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/candid/break-pose-laugh.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Model Portfolio scene in motion, built only from reusable pieces; not canon."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "edit-variant-source-fabric",
+  "kind": "reference",
+  "name": "Use the original outfit's fabric",
+  "extends": "data/art/reference/wardrobe/preserve-source-fabric.json",
+  "compatibleStages": ["edit", "alpha"],
+  "tags": ["outfit", "fabric"],
+  "description": "{{BASE}} Use the incoming outfit visible colors, texture and trim as if tailoring from the original garment."
+}

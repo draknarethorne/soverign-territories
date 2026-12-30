@@ -1,0 +1,12 @@
+{
+  "id": "elements/water",
+  "kind": "element",
+  "element": "Water",
+  "effects": {
+    "particles": "beads of water and drifting spray",
+    "orbiters": "floating spheres of water",
+    "spirits": "sea spirits and leaping water",
+    "floor": "shallow ripples spread",
+    "barrier": "arcs of standing water"
+  }
+}

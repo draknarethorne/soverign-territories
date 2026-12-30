@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-pose-background",
+  "kind": "custom-policy",
+  "name": "Pose Custom: background",
+  "target": "background",
+  "mode": "replace",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "An outdoor stone terrace at dusk with softly out-of-focus garden lights.",
+  "negatives": ["busy crowd"]
+}

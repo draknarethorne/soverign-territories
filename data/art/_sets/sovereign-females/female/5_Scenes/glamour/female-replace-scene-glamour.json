@@ -1,0 +1,6 @@
+{
+  "extends": "data/art/_base_sets/female/5_Scenes/glamour/replace-scene-glamour.json",
+  "components": {
+    "back": "data/art/wardrobe/capes/wings/white-angel-wings.json"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/rural/alpine-summit-snow",
+  "kind": "background",
+  "name": "Modern: alpine summit snow",
+  "description": "a snowy alpine summit ridge above a sea of clouds, prayer-flag-free rocky outcrops, a clear deep-blue sky and bright sun",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "rural"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "deluxe-task-side-propped",
+  "kind": "edit",
+  "name": "Deluxe side propped",
+  "extends": "data/art/edits/deluxe/bedroom-pose.json",
+  "compatibleStages": ["edit"],
+  "tags": ["deluxe"],
+  "description": "{{BASE}} Arrange the selected indoor layers naturally for the side-propped pose."
+}

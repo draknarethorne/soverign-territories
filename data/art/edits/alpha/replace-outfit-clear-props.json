@@ -1,0 +1,10 @@
+{
+  "id": "edit-alpha-replace-outfit-clear-props",
+  "kind": "edit",
+  "name": "Replace outfit and clear props",
+  "extends": "data/art/edits/alpha/clear-props-for-outfit.json",
+  "compatibleStages": ["alpha"],
+  "tags": ["outfits", "alpha"],
+  "description": "+ Replace the incoming outfit with the selected outfit; do not retain its garments.",
+  "negatives": ["source outfit remnants", "extra clothing layers"]
+}

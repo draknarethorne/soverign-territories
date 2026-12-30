@@ -1,0 +1,12 @@
+{
+  "id": "motions/body/hero-stance",
+  "kind": "motion",
+  "name": "Hero stance",
+  "seconds": 3,
+  "beat": "{{She}} plants {{her}} feet, squares {{her}} shoulders and lifts {{her}} chin, hair and costume streaming in a strong wind.",
+  "audio": "a rising heroic score",
+  "tags": [
+    "body",
+    "portfolio"
+  ]
+}

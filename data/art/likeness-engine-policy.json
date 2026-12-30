@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "draft-2026-10-25.1",
+  "version": "draft-2026-12-16-normal-admission",
   "status": "draft",
   "runtimeSettings": {
     "mixed": ["Artists/*", "Various", "Prospects/Various", "Potentials/Various"],
@@ -10,11 +10,7 @@
     "alike": 0.3,
     "minFace": 60,
     "multiFace": 0.3,
-    "singles": 0.35,
-    "rematch": 0.48,
-    "rematchCast": 0.5,
-    "different": [["Prospects/Brielle Carter", "Sisters/Draknara"]],
-    "castMerge": 0.55
+    "dominantFaceSecondaryMaximum": 0.5
   },
   "categoryOrder": [
     "Sisters",
@@ -36,39 +32,41 @@
     },
     "red": {
       "maximumExclusive": 0.15
+    },
+    "purple": {
+      "maximumExclusive": 0.05
     }
   },
   "categoryAssignmentRules": [
     {
       "category": "Potentials",
-      "minimumUsablePhotos": 1,
+      "minimumUsablePhotos": 3,
       "maximumUsablePhotos": 4
     },
     {
       "category": "Models",
-      "minimumUsablePhotos": 5,
-      "minimumCastSimilarity": 0.4,
-      "maximumCastSimilarityExclusive": 0.55
+      "minimumUsablePhotos": 10
     },
     {
       "category": "Prospects",
       "minimumUsablePhotos": 5,
-      "maximumCastSimilarityExclusive": 0.4
+      "maximumUsablePhotos": 9
     }
   ],
-  "highCastSimilarityMinimum": 0.55,
-  "castReviewMinimum": 0.3,
-  "smallGroupMaximumUsablePhotos": 4,
-  "smallGroupCastReviewMinimum": 0.4,
+  "unformedNamedIdentity": {
+    "category": "Potentials"
+  },
   "photoRouting": {
     "reviewMinimum": 0.3,
     "automaticRouteMinimum": 0.4,
     "minimumMargin": 0.1,
-    "minimumOwnCoreLead": 0.1
+    "minimumOwnCoreLead": 0.1,
+    "namedReviewMinimum": 0.25,
+    "lowerCategory": {"reviewMaximumLead": 0.01}
   },
   "identityActions": {
     "independentEvidenceMaximumSimilarity": 0.95,
-    "identityClusterMinimumSimilarity": 0.25,
+    "identityClusterMinimumSimilarity": 0.3,
     "matchReviewMinimum": 0.3,
     "autoMergeMinimum": 0.55,
     "autoMergeMinimumMargin": 0.1,
@@ -76,19 +74,14 @@
     "splitReviewMaximum": 0.15,
     "splitMinimumAlternativeSimilarity": 0.3,
     "splitMinimumMargin": 0.1,
-    "splitMinimumIndependentPhotos": 2
-  },
-  "lookalikeGroups": {
-    "suggestionMinimumSimilarity": 0.3,
-    "automaticAssociationEnabled": true,
-    "associationMinimumSimilarity": 0.4,
-    "associationMaximumSimilarityExclusive": 0.55,
-    "minimumIndependentPhotos": 5,
-    "minimumReferenceMargin": 0.05
+    "splitMinimumIndependentPhotos": 2,
+    "finalAuditEnabled": true,
+    "intakeReleasePotentialMaxPhotos": 1,
+    "formationLinkage": "centroid"
   },
   "categoryPolicies": {
     "Sisters": {
-      "photoRouteMinimum": 0.55,
+      "photoRouteMinimum": 0.5,
       "photoRouteMargin": 0.1,
       "reviewAdmissionEnabled": true,
       "mergeMinimum": 0.65,
@@ -96,13 +89,13 @@
       "automaticMergeEnabled": false,
       "automaticSplitEnabled": false,
       "automaticPhotoRoutingEnabled": false,
-      "identityCoreMinimumSimilarity": 0.3,
+      "identityCoreMinimumSimilarity": 0.38,
       "reviewSuggestionBelowSimilarity": 0.15,
       "splitCandidateBelowSimilarity": 0.15,
       "minimumUsablePhotosForOutlierActions": 4
     },
     "Angels": {
-      "photoRouteMinimum": 0.55,
+      "photoRouteMinimum": 0.5,
       "photoRouteMargin": 0.1,
       "reviewAdmissionEnabled": true,
       "mergeMinimum": 0.65,
@@ -110,52 +103,58 @@
       "automaticMergeEnabled": false,
       "automaticSplitEnabled": false,
       "automaticPhotoRoutingEnabled": false,
-      "identityCoreMinimumSimilarity": 0.3,
+      "identityCoreMinimumSimilarity": 0.38,
       "reviewSuggestionBelowSimilarity": 0.15,
       "splitCandidateBelowSimilarity": 0.15,
       "minimumUsablePhotosForOutlierActions": 4
     },
     "Models": {
       "unmatchedOutlierSplitEnabled": true,
-      "photoRouteMinimum": 0.5,
-      "photoRouteMargin": 0.15,
+      "photoRouteMinimum": 0.4,
+      "photoRouteMargin": 0.1,
+      "reviewRouteMinimum": 0.3,
+      "reviewRouteMargin": 0.05,
       "reviewAdmissionEnabled": true,
       "mergeMinimum": 0.55,
       "identityProtectedByDefault": false,
       "automaticMergeEnabled": true,
       "automaticSplitEnabled": true,
       "automaticPhotoRoutingEnabled": true,
-      "identityCoreMinimumSimilarity": 0.3,
+      "identityCoreMinimumSimilarity": 0.38,
       "reviewSuggestionBelowSimilarity": 0.3,
       "splitCandidateBelowSimilarity": 0.15,
       "minimumUsablePhotosForOutlierActions": 5
     },
     "Prospects": {
       "unmatchedOutlierSplitEnabled": true,
-      "photoRouteMinimum": 0.4,
+      "photoRouteMinimum": 0.35,
       "photoRouteMargin": 0.1,
+      "reviewRouteMinimum": 0.3,
+      "reviewRouteMargin": 0.05,
       "reviewAdmissionEnabled": true,
       "mergeMinimum": 0.48,
       "identityProtectedByDefault": false,
       "automaticMergeEnabled": true,
       "automaticSplitEnabled": true,
       "automaticPhotoRoutingEnabled": true,
-      "identityCoreMinimumSimilarity": 0.15,
+      "identityCoreMinimumSimilarity": 0.2,
       "reviewSuggestionBelowSimilarity": 0.3,
       "splitCandidateBelowSimilarity": 0.15,
       "minimumUsablePhotosForOutlierActions": 4
     },
     "Potentials": {
       "unmatchedOutlierSplitEnabled": true,
-      "photoRouteMinimum": 0.4,
+      "photoRouteMinimum": 0.3,
       "photoRouteMargin": 0.1,
+      "reviewRouteMinimum": 0.3,
+      "reviewRouteMargin": 0.05,
       "reviewAdmissionEnabled": true,
       "mergeMinimum": 0.48,
       "identityProtectedByDefault": false,
       "automaticMergeEnabled": true,
       "automaticSplitEnabled": true,
       "automaticPhotoRoutingEnabled": true,
-      "identityCoreMinimumSimilarity": 0.15,
+      "identityCoreMinimumSimilarity": 0.2,
       "reviewSuggestionBelowSimilarity": 0.3,
       "splitCandidateBelowSimilarity": 0.15,
       "minimumUsablePhotosForOutlierActions": 4
@@ -176,14 +175,6 @@
     }
   },
   "protection": {
-    "automatic": {
-      "enabled": true,
-      "recipeVersion": "independent-gallery-loo-v1",
-      "minimumOwnCoreSimilarity": 0.55,
-      "minimumRivalMargin": 0.1,
-      "minimumIndependentReferences": 4,
-      "minimumEstablishedPhotos": 5
-    },
     "identityBlocksAutomaticMoves": true,
     "photoBlocksAutomaticRemoval": true,
     "photoBlocksReviewRouting": true,

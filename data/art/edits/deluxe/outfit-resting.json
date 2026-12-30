@@ -1,0 +1,8 @@
+{
+  "id": "deluxe-outfit-resting",
+  "kind": "reference",
+  "name": "Soft sleepwear",
+  "extends": "data/art/edits/variants/source-fabric.json",
+  "compatibleStages": ["edit"],
+  "description": "Tailor soft sleepwear for the selected resting pose. {{BASE}}"
+}

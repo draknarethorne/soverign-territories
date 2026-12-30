@@ -1,0 +1,10 @@
+{
+  "kind": "base-set",
+  "extends": "data/art/_base_sets/female/4_Wardrobe/clothing/gowns/clothing-sheer-overlay-gown.json",
+  "name": "Sheer overlay gown with body contour",
+  "aesthetic": "a clean studio presentation of the sheer overlay gown, her real body shape visible through the sheer fabric",
+  "components": {
+    "body_contour": "data/art/wardrobe/effects/contour/sheer-contour.json"
+  },
+  "notes": "BODY CONTOUR: a sheer gown whose fabric shows her real shape from the incoming image. Promoted from the Drakn Sisters' cards (December 17)."
+}

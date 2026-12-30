@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/noir/rainy-noir-alley",
+  "kind": "background",
+  "name": "Genre: rainy noir alley",
+  "description": "a film-noir alley at night in moody, near-monochrome tones, a single street lamp in the rain, wet cobblestones, fire escapes and long hard shadows",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "noir",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

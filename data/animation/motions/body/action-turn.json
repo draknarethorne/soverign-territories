@@ -1,0 +1,12 @@
+{
+  "id": "motions/body/action-turn",
+  "kind": "motion",
+  "name": "Action turn",
+  "seconds": 2,
+  "beat": "{{She}} whips around toward the camera into a ready stance, hair flying and eyes locked forward.",
+  "audio": "a sharp whoosh and a hit of score",
+  "tags": [
+    "body",
+    "portfolio"
+  ]
+}

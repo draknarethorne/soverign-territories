@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/shopping-bags",
+  "kind": "holding",
+  "name": "Shopping Bags",
+  "description": "several glossy boutique shopping bags with rope handles hanging from one hand",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

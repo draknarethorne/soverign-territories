@@ -1,0 +1,14 @@
+{
+  "id": "heroes/drakn-sisters/draknava/jewelry/draknava-signature-jewelry",
+  "kind": "jewelry",
+  "name": "Draknava's signature jewelry",
+  "extends": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
+  "description": "+, the pendant and the earrings shaped as a tiny lyre wrapped in a windswept feather, each set with a small {{GEM}} gem",
+  "compatibleStages": [
+    "armor",
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "notes": "Signature item of Draknava (Wind Bard): the library simple necklace and earrings plus her motif. Base showcase and scene recipes pick it before the library piece."
+}

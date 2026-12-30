@@ -1,6 +1,7 @@
 === {{NAME}} · Element Icon: {{ELEMENT}} — Text-to-Image ===
 Generate entirely from this description - no incoming reference image. One of the ten element icons used on cards, the map and the deck builder.
 Size: {{SIZE}}
+Denoise ~1.0.
 
 ----------------------------------------------------------------
 prompt:

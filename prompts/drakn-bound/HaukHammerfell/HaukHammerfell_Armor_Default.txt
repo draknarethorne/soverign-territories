@@ -1,0 +1,34 @@
+=== Hauk Hammerfell · Armor: Default (group: Armor) — Edit (img2img) ===
+Incoming image: an A-pose of Hauk Hammerfell (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: golden-blonde hair, short and neatly combed.
+Eyes: radiant amber-gold irises with faint golden striations and a warm bronze limbal ring.
+Skin: warm, sun-kissed complexion, evenly toned.
+
+Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders as sculpted pectorals and abdominals so the strong, defined shape of his torso reads through it, with his bare chest showing through any opening, the waist is defined and the fit follows his athletic build.
+
+Wearing heavy Radiant Rose Gold-toned plate armor over the chest and shoulders, Ivory White trim and rivets, thick pauldrons, a reinforced waist-guard; forearms and shins in matching plated vambraces and greaves; a radiant sunburst emblem emblazoned over the chest plate, gold filigree tracing the edges.
+Arms: bare forearms.
+Jewelry: none, unadorned.
+Back: the bare back of the armor in full view.
+Legs & feet: sturdy Radiant Rose Gold-toned combat boots with white buckles, laced to the shin.
+
+Holding a heavy warhammer, its Radiant Rose Gold-toned head wreathed in warm golden-white radiant light, in his right hand; a round Radiant Rose Gold-toned shield with white trim strapped to his left forearm.
+Overall: radiant paladin aesthetic.
+
+Eyes: natural studio eyes.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, glowing eyes, blue eyes, green eyes, grey eyes, violet eyes, text, wording, watermark, logo.

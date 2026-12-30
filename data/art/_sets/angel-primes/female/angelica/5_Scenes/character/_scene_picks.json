@@ -1,0 +1,11 @@
+{
+  "domain": {
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/meridian-vale-realm.json"
+  },
+  "blessing": {
+    "background": "data/art/backgrounds/fantasy/interiors/bathhouse-marble-steam.json"
+  },
+  "garden": {
+    "background": "data/art/backgrounds/fantasy/farmland/orchard-harvest-afternoon.json"
+  }
+}

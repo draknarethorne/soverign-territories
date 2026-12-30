@@ -1,0 +1,28 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Greek",
+  "components": {
+    "pose": "data/art/motion/standing/hand-on-hip-power.json",
+    "expression": "a playful, knowing smile, eyes bright with mischief.",
+    "wearing": "data/art/themes/ancient/greek/wardrobe/clothing/sets/greek-male-outfit.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/ancient/greek/backgrounds/fantasy/temple/marble-temple-sea-cliff.json",
+    "legs_feet": "data/art/themes/ancient/greek/wardrobe/footwear/sandals/gladiator-lace-sandals.json",
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-chain-with-pendant.json"
+    ],
+    "holding": "data/art/themes/ancient/greek/wardrobe/weapons/polearms/poseidon-trident.json"
+  },
+  "notes": "THEME CATALOGUE: the greek theme for every male hero (BS5a item 4)."
+}

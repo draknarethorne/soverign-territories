@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-background-wearing",
+  "kind": "custom-policy",
+  "name": "Background Custom: wearing",
+  "target": "wearing",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/wardrobe/swimwear/base/edit/bare-skin-study.json",
+  "description": "{{BASE}}",
+  "negatives": []
+}

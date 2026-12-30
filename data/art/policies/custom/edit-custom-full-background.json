@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-full-background",
+  "kind": "custom-policy",
+  "name": "Full Custom: background",
+  "target": "background",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/reference/background/preserve-scenery.json",
+  "description": "{{BASE}} Scatter a few fallen autumn leaves across the ground.",
+  "negatives": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/jewelry/sets/gold-coin-set",
+  "kind": "jewelry",
+  "name": "Gold Coin Set",
+  "description": "layered {{METAL}} coin necklaces, coin drop earrings and stacked coin bangles",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "jewelry",
+    "portfolio",
+    "sets"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

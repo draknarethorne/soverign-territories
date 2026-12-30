@@ -1,0 +1,27 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Egyptian",
+  "components": {
+    "pose": "data/art/motion/standing/side-profile-elegant.json",
+    "expression": "a fierce, focused gaze, chin raised.",
+    "wearing": "data/art/themes/ancient/egyptian/wardrobe/clothing/gowns/kalasiris-sheath-gown.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/ancient/egyptian/backgrounds/fantasy/temple/hypostyle-hall-torchlit.json",
+    "headwear": "data/art/themes/ancient/egyptian/wardrobe/headwear/diadems/golden-uraeus-diadem.json",
+    "jewelry": "data/art/themes/ancient/egyptian/wardrobe/jewelry/sets/usekh-collar-set.json",
+    "legs_feet": "data/art/themes/ancient/egyptian/wardrobe/footwear/sandals/papyrus-sandals.json",
+    "holding": "data/art/themes/ancient/egyptian/wardrobe/props/vessels/canopic-jar-flask.json",
+    "makeup": "data/art/themes/ancient/egyptian/cosmetics/makeup/kohl/winged-kohl-gold.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the egyptian theme for every female hero (BS5a item 4)."
+}

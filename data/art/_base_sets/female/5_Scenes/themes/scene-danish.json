@@ -1,0 +1,26 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Danish",
+  "components": {
+    "pose": "data/art/motion/standing/commanding-cast.json",
+    "expression": "a composed, quietly commanding look, eyes steady on the camera.",
+    "wearing": "data/art/themes/northern/danish/wardrobe/clothing/dresses/snow-queen-gown.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      "data/art/themes/northern/danish/wardrobe/capes/mantles/ermine-snow-mantle.json"
+    ],
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/northern/danish/backgrounds/fantasy/harbor/frozen-gabled-harbor.json",
+    "headwear": "data/art/themes/northern/danish/wardrobe/headwear/crowns/frost-crystal-crown.json",
+    "jewelry": "data/art/themes/northern/danish/wardrobe/jewelry/sets/amber-and-silver-filigree-set.json",
+    "legs_feet": "data/art/themes/northern/danish/wardrobe/footwear/boots/white-fur-boots.json",
+    "holding": "data/art/themes/northern/danish/wardrobe/weapons/staves/snow-queen-sceptre.json"
+  },
+  "notes": "THEME CATALOGUE: the danish theme for every female hero (BS5a item 4)."
+}

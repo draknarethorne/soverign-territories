@@ -1,14 +1,651 @@
 # Likeness processing contract
 
-**Reconciled:** 2026-10-28. Approved target rules, not a claim that all
-acceptance gates have passed. The [engine acceptance plan](../plans/2026-10-22-likeness-engine-acceptance.md)
-owns execution; [installed evidence](likeness-sandbox-trial.md) owns the
+**Reconciled:** 2026-11-03; ownership and reading guide updated 2026-12-21.
+Approved target rules, not a claim that all acceptance gates have passed.
+The fresh trusted rebase was approved Dec 21; daily intake is not yet
+accepted. Execution is owned by the
+[library spine](../plans/2026-11-05-priority-reset.md) and the held
+[likeness open topics](../plans/2026-12-11-likeness-open-topics.md); the
+[completed delivery plan](../plans/_archive/completed/2026-12-02-likeness-delivery.md)
+holds the L1-L5 history (the earlier [engine acceptance plan](../plans/_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md)
+was archived Dec 16); [installed evidence](likeness-sandbox-trial.md) owns the
 dated run record; [likeness guide](likeness.md) owns runnable command syntax.
 The older phase/example command names below are design illustrations, not
 additional shipped CLI contracts. Production remains unapproved.
 
+For the target, see the
+[likeness future state](../design/likeness-processing-future-state.md); for
+what runs today, the [current state](../design/likeness-processing.md). This
+contract remains the authority for selected rules; neither document is an
+implementation or acceptance claim.
+
 ## Latest precedence and ownership
 
+**Dec 8 reading guide.** Read this contract with the
+[current sources and retired concepts](../design/likeness-processing.md#current-sources-and-retired-concepts),
+which list the retired concepts not to reintroduce.
+
+- **Implementation status:** the [current state](../design/likeness-processing.md)
+  is authoritative. A "not yet implemented" note in a bullet dated before
+  Dec 8 may be out of date. **Dec 21:** the Dec 8 C6 decision below is
+  implemented: publication writes the photo `protected` flag with
+  `protectionProvenance`, and later runs and the viewers read it. Before
+  that, the Dec 6 initial green, yellow and
+  orange trusted-photo rule kept those photos in their home Gallery as
+  voters within a run only. Each trusted photo has one first-pass score of
+  record (Dec 7, C1 and C2). Trusted rival matches follow the Dec 9
+  green-rival-lead move and two-band flag rule; the Dec 7 rival Review was
+  retired with cast-specific admission in L3 (Dec 17).
+- **Dec 15, C8:** No appearance subgroup records, family surnames, or
+  automatic look-alike associations. An individual photo's `membership`
+  owns its person assignment, voting eligibility, and `assignmentEvidence`,
+  including entry provenance, rival scores, and protected-core conflicts.
+  Remove subgroup navigation and generated reports; keep named identity
+  history, explicit photo actions, and the final rival/core diagnostics.
+  This does not retire candidate formation or manually authored fictional
+  relationships. Old catalogues and receipts are frozen evidence: new builds
+  use the current schema, and catalogues with retired fields fail validation
+  rather than being silently converted. The recap can still read final
+  rival scores and phase counts from the old receipt; it does not render
+  retired data. Use the recorded code revision to reproduce legacy output.
+- **Superseded older sections:** D2, D3, D6, and the family/group portions
+  of D1, D4, D8 and D12 are historical (C8). D10, D11, the "Clean
+  sandbox rebase" mode row and the
+  [Sandbox rebase operating model](#sandbox-rebase-operating-model) describe
+  the old whole-library engine (C16). The "Incremental maintenance" row's
+  reprocessing of existing outliers is replaced by the Dec 2 rule that daily
+  intake does not sweep existing members. Bullets dated Dec 1 onward and
+  later decisions win on any conflict.
+- A full reconciliation of this contract's older sections was planned for
+  milestone L2 and not completed; the bullets above mark what is superseded.
+  Further reconciliation happens when daily intake (IU19) or the
+  untrusted-photo flow (LT1) touches a section.
+
+- Dec 6 clarifies **one category-aware color/gate model for placement**,
+  not new per-case routing rules. Do not automatically send an initial
+  red-but-not-purple trusted photo to Review because it is red. Its named
+  Gallery or Review placement follows the applicable category gates and
+  scores; lower categories may permit Gallery placement. Review is for a
+  genuine conflict or unresolved question, not a default bucket for a
+  color that its category may admit. This does not invent a new red
+  admission threshold, reference vote or automatic photo protection:
+  initial green/yellow/orange protection, strict purple release and
+  existing independent-evidence/human safeguards remain separate selected
+  facts. Reconcile display colors and the category gates together rather
+  than stack exceptions on the legacy thresholds. The user emphasizes
+  simplicity and inspecting authorized runs before settling every
+  hypothetical adjustment; exact category calibration remains to be proved,
+  not selected by this discussion. IU10/RA2d and IU19/IU12 retain that
+  design/shared-rule/evidence ownership. This target is **not implemented
+  or accepted** and does not authorize a rerun or new gate.
+- Dec 6 selects **Held for matching-unusable face evidence**, not every
+  reference-ineligible photo. A new trusted arrival that cannot supply
+  usable face matching evidence belongs in its identity's Held disposition,
+  with the reason visible, unscored and nonvoting. Review remains for
+  usable matching evidence with uncertain identity or independent reference
+  support. A match-only photo is not automatically Held merely because it
+  cannot vote. Preserve bound names, existing protections/cores and source
+  history; an unusable score is not red/purple or new score-based protection.
+  This selects the semantic boundary, **not an implemented directory
+  change or permission to move existing protected/core photos**. Exact
+  quality criteria, derivative availability, recovery and layout integration
+  remain under IU10/RA2d and IU16/RA2j; shared intake/rebase behavior under
+  IU19/IU12 remains unimplemented.
+- Dec 6 selects **one independent reference contribution per near-duplicate
+  set**, even when its original/prepared bytes differ. Do not let almost
+  identical shots validate each other: omit that contribution when scoring
+  a member of the set. Preserve each individual photo's identity, source
+  history, initial assessment and separately determined protection; one
+  contribution does not mean one retained file. The user selects **one
+  best-quality usable actual photo** as the contribution, not an averaged
+  vector for the set. Quality ranking, deterministic tie handling and the
+  near-duplicate criterion remain to be specified and tested.
+  The user considers physically placing large repeated sets into Extras
+  to make their non-core role simple, but emphasizes understandable results
+  and avoiding an overly complex or long-running process. Movement,
+  large-set thresholds, directory/derivative layout and performance bounds
+  remain **deferred proposals**, not authorization. No small-folder
+  self/duplicate-validation exception is selected by noting that smaller
+  sets are less problematic. IU10/RA2d own evidence/representation and cost
+  proof; IU19/IU12 own shared assessment; IU16/RA2j retain later Extras
+  integration. This rule is **not implemented or accepted**.
+- Dec 6 reinforces **subtractive, incremental simplification** of the
+  existing trusted named-folder path, not adding layers to the reassessment
+  loops. Inventory existing routines for safe archival, cohesive rewrite
+  or removal, with appearance grouping and family naming explicitly raised
+  as retirement candidates. Preserve names, human decisions, historical
+  receipts/readers and safeguards; this discussion does not itself retire
+  code, change routing or authorize archival/source pruning. IU10/RA2j
+  own the behavior/consumer inventory, RA2d proof and RA2o documentation.
+  The user wants trusted identities kept intact and points to obviously
+  misplaced purple photos as the exception; the later category-gate
+  clarification above governs red-but-not-purple placement rather than
+  an unconditional Review or reassignment rule.
+  **Gallery, Review, Extras and Held** under an identity are concepts to
+  implement incrementally, not a big-bang layout change. The user asks to
+  discuss unusable-face photos in Held rather than Review. The later
+  matching-unusable selection above defines Held's semantic boundary;
+  exact quality, protection and derivative/layout details still require
+  refinement. Do not silently relocate current holds or invent a usable
+  score. IU10/RA2d and IU16/RA2j retain the design/proof and
+  structure/integration owners. No runtime change or run is authorized.
+- Dec 6 selects **two usable independent reference photos remaining after
+  candidate/duplicate exclusion** as the normal minimum for an initial
+  trusted home score. For a small trusted named folder with only two usable
+  independent photos and no existing valid core, allow each photo to be
+  assessed against the other, explicitly identifying the one-reference
+  small-folder exception. Keep the named identity protected; a small count
+  is not permission to discard its trusted identity association. Initial
+  photo protection still follows its independently assessed color, not the
+  identity lock or count alone. Identical/duplicate content cannot be the
+  other reference, and a singleton cannot score itself; unavailable
+  independent evidence stays unscored under the existing unresolved rule.
+  Existing valid cores and explicit decisions remain preserved. Independent
+  evidence criteria, representative selection, qualified votes and
+  convincing conflicts still need refinement and tests; this is **not
+  implemented or accepted**. IU10/RA2d and IU19/IU12 retain those owners.
+  The user also raises **Extras** for later incremental discussion: many
+  similar images in large folders may dominate a core and depress scores
+  for other angles/poses (Drakness/Drakniss examples). Investigate reference
+  representation, a possible Gallery/Review-level Extras location and its
+  944x1104 derivatives, without assuming all Extras vote. This is a
+  **deferred concept, not a selected rule**: no extras selection, count cap,
+  new directory, source move/prune or derivative change is authorized.
+  IU10/RA2d own reference/evaluation discussion; IU16/RA2j retain layout
+  and integration questions under the existing owners.
+- Dec 8 (L1, C6) selects **one photo protection flag with one meaning**.
+  The existing photo `protected` flag is the only photo protection. A
+  protected photo stays in its Gallery, is never moved or re-assessed for
+  placement automatically, is unprotected only by the user (which records
+  the existing `automaticProtectionOverride: disabled` opt-out, so no
+  automatic rule re-protects it), and never blocks publication by itself.
+  Protection never removes a photo's vote and does not grant one: a
+  supported trusted photo votes because it is supported (Dec 6), not
+  because it is protected. Rival scores remain evidence and
+  stay visible. `protectionProvenance` records which rule set the flag;
+  the first automatic rule is trusted named intake (home folder, band, own
+  score, run) for initial green, yellow and orange trusted photos; red and
+  purple are not protected automatically. A same-content non-voting copy of
+  a trusted photo is not protected automatically: only one copy of
+  identical bytes may hold protection (fixture-tested Dec 8).
+  Further rules (for example green
+  on landing) may later set the same flag with their own provenance; none
+  is selected yet. The durable trusted-identity marker is the saved person
+  `namedIntake` record, which automatic merges and reclaims respect; person
+  `protected` remains the user's manual identity lock. The Overview and
+  Review viewers must show what is protected and by which rule. The old
+  engine's alternative meaning (protected photos excluded from the core
+  unless frozen by its recipe; independent-support provenance) is retired
+  with this change; removing that engine stays in L5 (C16).
+  **C6b implemented and fixture-tested Dec 8:** trusted provenance is bound
+  to planned moves, persisted during catalogue publication, and shown in
+  Overview and Review; the explicit opt-out is preserved. Installed/Universe
+  verification remains an L1 gate. Dec 8 selects publication warnings for
+  candidate-level uncertainty: publish safe per-photo outcomes and unrelated
+  safe moves, then show the final audit, rather than blocking the whole run.
+  Rejection, cast, core and photo-protection rules still forbid unsafe
+  per-photo moves; keep an affected photo safely in place or in Review.
+  Source/hash/plan integrity and transaction-recovery failures remain hard
+  stops. This supersedes the earlier direction to retain the global
+  publication block for potential candidate issues.
+  **Implemented and fixture-tested Dec 8 (fresh rebase):** trusted hold and
+  rival rows are listed in `trustedSourceAssessmentWarnings` and no longer
+  block, whether or not the nonmoving audit runs. (Until Dec 18 an
+  unformed-folder photo left staged was listed in `unformedNamedSourceWarnings`;
+  step 2 below retired that list because nothing is held any more.) A missing or
+  duplicate unformed decision, an assessment that leaves a supplied folder
+  unsupported, an unsupported protected/workflow/Review photo, a lost or
+  conflicting trusted core, and an unresolved formation category remain
+  publication blockers. Selected named import keeps its existing gates (see
+  the delivery plan's parking list).
+- Dec 9 (L1) selects **trusted rival move on a green lead, flag on a
+  two-band rival** for Models, Prospects and Potentials trusted folders,
+  replacing the Dec 7 rival Review for those two cases only. The rule was
+  chosen from the Dec 9
+  [run review](../analysis/likeness-runs/2026-12-09-run-review.md) simulation:
+  - **Move (A15):** the best rival is green (0.55 or more), leads the
+    supplied identity by at least 0.15, beats every other identity by the
+    routing margin, and is itself a trusted named folder with a trusted core
+    in the same run (not a protected or rejected identity). Since Dec 11 the
+    photo's own band must also be at least two bands below green (orange or
+    lower, under 0.30), mirroring the B2 gap; a photo still yellow or better
+    at home stays and votes there. The superset run showed yellow-at-home
+    moves taking same-shoot photos to look-alikes (Gylain Welmont to Nova
+    Lane). The photo moves
+    to that identity's Gallery, votes there and is protected with
+    `trustedNamedIntake` provenance naming the rival as home and recording
+    `movedFromFolder`; this overrides initial home protection. A rival that
+    is only an existing library folder is never a move target.
+  - **Flag (B2):** otherwise, when the best rival's display band is two or
+    more bands above the supplied identity's, the photo stays in its
+    supplied identity, nonvoting, with `trustedRivalFlag` evidence that the
+    Overview and Review show as "Rival conflict".
+  - **Everything else is unchanged:** any other decisive rival keeps the
+    Dec 7 rule and waits in the rival's Review as a nonvoter. A flagged
+    photo, including a purple one, is not released to `Various`.
+  - Flagged photos kept home do not count toward the supplied identity's
+    category size (as before, when they left for Review).
+  - Cast sources and destinations keep the Dec 7 rival Review until the
+    Sisters/Angels rules are set.
+  - **Dec 10, both paths:** an unflagged purple trusted photo also stays
+    nonvoting in its supplied identity, like red, instead of being released
+    to `Various`. Selected named import adopted the rebase's two-pass band
+    placement the same day; its trusted-red candidate diagnostics, red
+    routing preview and red-release staging are retired. On both paths only
+    single-face (reference-quality) supported photos join the voting core;
+    a match-only photo at orange or better stays home nonvoting.
+  **Implemented and fixture-tested Dec 9** in `named_intake` (shared by
+  selected intake and rebase), the rebase core build, recovery, staging,
+  catalogue validation, schema and both viewers. Universe verification
+  remains open.
+- Dec 11 selects **unformed named folders stay in place**: a trusted named
+  folder with fewer usable photos than the smallest category rule (3) cannot
+  use the bands, so its photos no longer go through the old photo matcher
+  ("qualified photo match against frozen identity core"), which spread them
+  into other identities. Each photo stays staged in `Various/<Name>` with
+  `unformedNamedFolder` and a reason naming the usable count, and is listed
+  in `unformedNamedSourceWarnings`; this does not block publication. Only
+  the in-place stable-ID filename normalization may touch it. The user's
+  direction is to carry such folders forward as their own lowest-category
+  identity (Potentials now, the L5 bottom category later) with a visible
+  border; until that lands they wait in place. If a held photo would be the
+  keeper of a duplicate archive, the run stops ("unformed named folder keeps
+  a duplicate that would be archived"), because archiving the other copy
+  would remove it from its Gallery while the keeper stays staged. Implemented and
+  fixture-tested Dec 11 in both rebase and selected named import. The
+  hold-in-place outcome was superseded by step 2 (next item).
+- Dec 18 implements **unformed named folders form their own nonvoting
+  identity** (Dec 11 step 2), fixture-tested on both trusted paths (trusted
+  named intake rebase and selected named import):
+  - Only a trusted `Various/<Name>` folder qualifies; loose photos never form
+    one. The folder still goes through no photo matcher.
+  - Placement follows the policy rule `unformedNamedIdentity.category`
+    (`Potentials` now; L5 may re-point it). The rule must name a configured
+    category that is not Angels, Sisters or Artists and that allows automatic
+    Gallery and Review admission.
+  - The folder moves as one identity to `<category>/<Name>` (Gallery photos
+    to its gallery, Review photos to its review) through the ordinary
+    trusted-name publication: binding, moves and a catalogue person with
+    `namedIntake`. The person carries
+    `unformedNamed: {usablePhotos, minimumUsablePhotos}`, and the run report
+    records the same evidence in `unformedNamedSources`, using the final
+    policy folder rather than the provisional raw-count category.
+    Preview/apply replay compares it.
+  - It is nonvoting in this and later runs. Its memberships never have
+    `coreUse`, no identity core is built from it, it is no reference, rival
+    or admission target, and no A15 move enters or leaves it. Its photos keep
+    trusted-folder provenance, not trusted-band protection. It stays out of
+    the formation category checks (C4 relabel, `finalNamedFormation`), so a
+    count below the category minimum blocks nothing.
+  - The Native Gallery, Overview and Review mark it with a red border and
+    "Below the formation minimum (N of M usable); nonvoting". Overview and
+    Review list it like other members of its category.
+  - Upgrade: when a later trusted run for the same name reaches the minimum,
+    `unformedNamedUpgrades` records it. The flag is cleared, its existing
+    usable members join the trusted voters (`anchorPhotoIds`, published with
+    `coreUse`), and the normal count-category rules apply.
+  - `unformedNamedSourceBlockers` (missing or duplicate unformed decisions)
+    and the duplicate-keeper stop remain fail-closed.
+- Both trusted named paths preserve the incoming `z_` person marker
+  byte-for-byte, including its history, when the destination Gallery has no
+  person marker. Preview binds the marker's hash and destination; publication
+  checks the binding and consumes the source marker with the transaction.
+  An existing Gallery marker is not overwritten; cast marker handling
+  remains separate.
+- Dec 17 (user decision) retires **identity-level conflict stops for a new
+  trusted named identity**: both the old cast-only check and the Dec 16
+  all-category rival screen that replaced it. A trusted folder asserts who
+  the person is; rival evidence is handled photo by photo by the trusted
+  band rules (A15 move, B2 flag, nonvoting holds) and reported by the final
+  audit. Exact-copy, name-collision, occupied-slot, fixed-slot, rejection,
+  protection and publication safeguards are unchanged. `NAME=NEW` remains an
+  optional explicit assertion that refuses a name or destination already
+  held. Gates for untrusted photos are redesigned in L4, not carried over.
+- Dec 17 (user option B) retires **cast-only admission**: rebase admission
+  places photos into Sisters and Angels under the Models lower rule (orange
+  floor, decisive lead, otherwise nonvoting Review), including Models,
+  Prospects and Potentials Gallery members moving up on a decisive lead.
+  Cast Gallery members stay fixed except by red release or an explicit
+  action; their cores are recomputed when members leave. Thresholds may be
+  tuned later. Untrusted look-alikes can reach a cast folder until L4
+  redesigns intake gates.
+- Dec 7 selects **trusted rival matches wait in Review** (Dec 9 replaces it
+  for the green-lead move and two-band flag in non-cast folders; see above): a photo supplied
+  in a trusted named folder that independently matches another identity
+  goes to that identity's Review as a nonvoter, never directly into its
+  Gallery, in every category. The rival-or-hold classification is
+  unchanged; only the destination bucket changes. Prompted by the MW Angels
+  C2 run, where a trusted Nadia Lora photo reached the Angelica Vale Gallery
+  on an orange score with a 0.013 lead. Implemented in
+  `named_intake.trusted_source_moves`, which selected intake and rebase
+  share; installed-verified on the MW Angels Universe Dec 8.
+- Dec 6, refining the Dec 2 trusted-arrival rule, selects **identity
+  protection immediately when a trusted named folder is bound**. Protect
+  that identity against automatic group merges; an eligible arrival may
+  still join without unlocking it. An unresolved independent reference
+  does not cancel the identity lock or justify inventing photo scores.
+  Preserve the selected named Review disposition and existing guards.
+  Initial independently scored green, yellow and orange trusted photos
+  receive durable photo protection regardless of voting; initial red and
+  purple photos do not receive automatic protection under this rule.
+  Once protected, skip those photos as reassignment/removal candidates in
+  later reassessment phases and subsequent processing; protection remains
+  until the user explicitly removes it, not until a later score changes.
+  Rival scores and nonmoving audit may still be calculated and displayed.
+  This does not authorize new reference votes, removal of existing core
+  protection, ignoring rejections, or movement of existing manually
+  protected red/purple photos. Voting and reference reliability remain
+  separate decisions. The user wants simple rules refined through testing;
+  revisiting or removing group merging is deferred, not approved removal.
+  IU16 and IU19/IU12 own protection, IU10/RA2d own rule refinement and proof,
+  and RA2j owns later-phase integration. This target is **not implemented
+  or accepted**; no new run or Production publication is authorized.
+- Dec 2, using the user's delegated recommended decisions, selects
+  **protected-identity growth**: an otherwise eligible new arrival can join
+  a protected identity without unlocking or moving its existing protected
+  members or core. A loose arrival does not gain trusted-source protection
+  merely by joining; voting is separately qualified. A genuinely trusted
+  named arrival follows the same independent initial assessment and
+  automatic-protection rules as other trusted photos. Honor photo protection,
+  workflow selections, rejections, quality and rival evidence. This applies
+  to both entry types; audit remains nonmoving. Reconcile existing generic
+  and cast-specific guards without removing unrelated safeguards. This target
+  is **not yet implemented or accepted**.
+- Dec 2, using the user's delegated recommended decisions, selects local
+  recovery for an unresolved trusted reference: keep new unresolved arrivals
+  in the named identity's Review, with their trusted association, source
+  history and specific reason visible. Existing protected or core photos
+  remain in place. Reassess the affected hold when relevant new independent
+  trusted evidence becomes available or through an explicit user action;
+  process it at most once per intake, and leave it unresolved if evidence is
+  still insufficient. This is not a blanket Review retry or permission to
+  invent a score, vote or automatic protection. Missing physical Review
+  support or conflicting manual decisions must not silently lose photos.
+  IU19/IU12 own implementation and recovery tests; this target is **not yet
+  implemented or accepted**.
+- Dec 2 selects an **audit-only follow-up after grouping**, replacing
+  automatic settlement moves in normal daily intake and rebase. It should
+  clearly flag potentially problematic scores and stronger rivals in the GUI,
+  including conflicts involving protected photos, without moving photos,
+  changing protection or changing core membership as an audit action. A
+  stronger rival is evidence to review, not automatic permission to move.
+  Details of the audit scope, presentation and performance remain to be
+  designed and tested. Existing movement logic addressed earlier problems and
+  may be useful in separately invoked, occasional "defragmenter" maintenance.
+  Assess its purpose and retain needed capability or evidence rather than
+  deleting it merely because normal processing no longer uses it. Such a tool
+  remains a possibility, not selected work or permission to move photos.
+  Rebase remains available, but the desired steady state is reliable daily
+  intake without needing routine rebases. This target supersedes older
+  automatic-settlement descriptions. Dec 8: rebase settlement became this
+  nonmoving final audit (`finalAudit` in plans and receipts). It flags red/orange Gallery members with their best rival
+  and never changes a decision, cluster or release binding. This is fixture-tested,
+  not installed or accepted. The user corrects an identity by editing the trusted
+  source and rerunning a fresh Universe. `identityActions.finalAuditEnabled`
+  switches the audit on or off (it replaced `settlePassMaximum` in L2). The GUI
+  presentation is **not yet accepted**.
+- Dec 2 selects **purple for a score strictly below 0.05**, as the very-low
+  subset of red considered for automatic release. A score of exactly 0.05 is
+  not purple; an unavailable score is not a color. Purple is not permission
+  to override existing manual protection or proof of a correct destination.
+  At initial trusted-folder assessment, release a photo into the shared
+  matching pool when its reliable independent home score is purple and it
+  is unprotected and non-core, without requiring an existing rival. A
+  protected photo or existing core remains protected; an unreliable or
+  unavailable score follows the unresolved-reference disposition. The
+  exact reference-reliability criteria still require design and tests.
+  The retired movement-capable settlement used the same strict numeric
+  boundary; since Dec 8 settlement only reports and does not implement
+  this trusted-release behavior. This target is **not yet
+  implemented or accepted**.
+- Dec 2 selects a scoped Review retry (superseded Dec 10: trusted purple
+  photos are no longer released, so this retry has no trusted input): a released purple photo from a trusted
+  folder that has no suitable placement waits in `Various/review`, visibly
+  tagged with specific reasons and explanations and its trusted-source
+  history. It is automatically reconsidered with the next intake group,
+  using the same matcher; if still unresolved, it remains visible for a later
+  intake rather than looping within the same run. Preserve IDs, source
+  bindings and explicit user decisions. This is not blanket reintake of all
+  Review holds or a rule that an unavailable score is purple. Reference
+  reliability and retry trigger details remain open. This retry is **not
+  yet implemented or accepted**.
+- Dec 2 clarifies that **category score gates and color ranges are one and
+  the same**: a category's applicable color boundaries are its score gates,
+  and decisions and displays should use the same boundaries, rather than
+  layering independent category score thresholds over display colors.
+  Categories may initially have different ranges; convergence is future work
+  and no additional numeric boundaries have been selected. Category-specific
+  incoming gates were introduced to avoid unwanted loose `Various/gallery`
+  arrivals before trusted folders existed; do not assume their old values or
+  purposes are appropriate for trusted sources. Non-score evidence such as
+  quality, rival ambiguity and manual protection is a separate question, not
+  a second color range; reassess its purpose rather than treating color alone
+  as proof of identity.
+  The current draft policy has global display bands and separate
+  category-specific routing gates, not this unified model. The intended
+  behavior, including purple, is **not yet implemented or accepted**; update
+  policy, consumers and both paths together, with boundary and parity tests.
+- Dec 2 selects the stronger-rival Review outcome for initial matching of
+  loose or otherwise movable photos: when a clearly stronger rival cannot
+  receive a photo in Gallery but is independently eligible for its Review,
+  prefer that Review over a weaker eligible Gallery. If that Review is not
+  eligible or available, hold in `Various/review` with the competing evidence
+  rather than selecting the weaker Gallery solely on its admission gate.
+  Protected photos remain protected, and the later audit does not move them.
+  Exact cross-category comparison, clarity and Review eligibility conditions
+  still need a consistent, tested rule; this target is **not yet implemented
+  or accepted**.
+- Dec 2 selects qualified trusted-orange voting: an initially orange trusted
+  photo can contribute to the reference core when it has usable, independent
+  evidence and no convincing conflict. An orange photo that cannot vote
+  remains automatically protected and its nonvoting reason is visible.
+  Assess its home score against independent evidence, not itself or a
+  duplicate; missing reliable reference evidence is unresolved, not red or
+  purple. A later audit does not revoke protection or votes. Reference
+  formation, conflict criteria and numerical color boundaries remain open;
+  this target applies to both processing types and is **not yet implemented
+  or accepted**.
+- Dec 2 selects a local unresolved-reference disposition for trusted folders:
+  if a reliable independent reference cannot be established, retain the
+  affected photos' trusted-name association, show the reason clearly and keep
+  them unscored and nonvoting rather than inventing a red or purple score.
+  Do not claim score-based auto-protection for unscored photos; preserve
+  existing explicit protections and source history. This condition alone
+  must not stop unrelated folders from processing. The later local-recovery
+  decision above selects intended placement and retry; reference formation
+  and recovery implementation remain to be designed and tested. This target
+  is **not yet implemented or accepted**.
+- Dec 2 selects the initial trusted-reference direction: retain an existing
+  valid core for a correctly bound known trusted identity in the target
+  library's clean-start baseline; this does not require importing or
+  preserving Production or retired-run state. For a new trusted folder, use
+  a provisional representative built from usable independent folder photos,
+  resisting obvious outliers rather than assuming every photo is correct.
+  The user accepts the trusted-folder majority as the practical
+  starting assumption for their curated work; similarity alone does not prove
+  identity. Score each photo independently of itself and duplicate content,
+  record its initial score, and apply the selected trusted protection and
+  qualified-voting rules. Do not treat same-folder pose variation as an
+  independent rival or repeatedly shrink an accepted core on that basis.
+  An unreliable or conflicting reference follows the local unresolved hold
+  above; later audit only flags concerns. Representative selection, conflict
+  criteria, category boundaries and acceptance tests remain open.
+- Dec 2 clarifies the selected simplification target: **daily intake and
+  rebase are the two processing types**, using one shared matching and
+  comparison engine with the same trusted-folder behavior. They differ in
+  their starting populations, not in separate matching implementations.
+  Daily intake processes trusted named arrivals and untrusted loose arrivals.
+  It does not automatically reprocess all existing unprotected members.
+  A rebase retains trusted identities, their current cores and protected
+  photos, including protected non-core photos; unprotected non-core photos
+  return to the `Various/gallery` intake pool for matching, including any
+  unprotected orange, red or purple photos. A different match may change
+  placement during that initial reprocessing; the later audit does not move
+  photos. The user expects unprotected orange photos normally to arise from
+  loose intake, not automatically protected trusted arrivals. Consider
+  restricting future reprocessing to red/purple only if measured churn shows
+  it is needed; that restriction is not selected now. This describes the
+  pool's role and does not require physically moving originals before a
+  transaction. Trusted named arrivals with an initial green, yellow or orange
+  score receive automatic photo protection against removal regardless of
+  voting status; red photos do not receive protection under this rule.
+  Trust, protection, Gallery placement and core voting remain distinct.
+  Untrusted photos originate from loose `Various/gallery`, selected
+  `Various/review` holds, the scoped automatic purple retry described above,
+  or eligible released rebase members. This does not authorize blanket
+  automatic reintake of all Review holds. Unscored sources
+  are not red, and source bindings, manual decisions and protected originals
+  remain preserved. Profiles and diagnostic options are not separate
+  matching engines. This target supersedes conflicting cast-only initial
+  reference descriptions below. The shared-engine and operation-snapshot
+  direction was selected Dec 8; implementation and acceptance remain open
+  under C7/L1 and C13/L4.
+  IU19/IU12 and E4 retain implementation, parity and simplification work in
+  the [Universe plan](../plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md).
+  Production and any destructive operation still require separate authority.
+- Dec 8 selects one shared matching engine and an up-front reference build
+  for each operation in the clean-start target. Build references once from
+  the operation's planned input population before scoring: daily intake uses
+  the published target-library cores plus its selected arrivals; fresh
+  rebase builds from its full selected source population. New trusted named
+  folders get one provisional core from their eligible independent photos.
+  Freeze this decision snapshot for one score-and-placement pass; do not
+  rebuild or reduce it as candidates are admitted, rejected or moved. After
+  all planned moves, refresh core vectors and scores once for every member
+  of only those identities whose membership changed. Do not re-place photos
+  from this refresh; unrelated identities remain untouched. Then run the
+  final audit, which may flag photos (including newly red scores) without
+  moving or settling them. Publish the moves and refreshed results together
+  only if the transaction succeeds. C7/L1 owns trusted reference alignment;
+  C13/L4 owns shared-engine implementation, daily/rebase parity and phase
+  timing evidence. Fixture validation is pending; this direction does not
+  authorize Production changes or compatibility with Production/retired-run
+  behavior. **Implemented and fixture-tested Dec 8 (trusted fresh rebase):**
+  admission runs `single_pass`: one frozen snapshot, no mid-pass core
+  reduction and no second placement round (`matchingRounds` has one round;
+  `referenceRefreshCount` 0). The phase log times the trusted reference
+  build and assessment (`trusted-source-assessment-references`) separately
+  from `single-pass-admission`. The final audit reports each Gallery
+  member's refreshed own score and best rival. A clean start has no prior
+  identities, so the affected-identity refresh is exercised by daily intake
+  (L4).
+- Dec 8 selects an explicit exception for a trusted named folder that cannot
+  bind/form a new identity: an individual photo may enter an existing
+  identity's Gallery only through ordinary normal admission, with source
+  provenance and the rule recorded. This exception does not convert an
+  assessed trusted rival into a normal admission, or relax rejection, cast,
+  core, photo-protection or publication-block safeguards. The ordinary
+  trusted-rival-to-Review rule remains in force for rival proposals.
+- Dec 8 selects narrow source-folder cleanup: after successful publication,
+  remove an affected `Various/<Name>` folder only if it is empty. Never remove
+  source files or a non-empty folder.
+- A saved rival notice remains evidence, not an identity decision: keep the
+  photo where band placement put it and show the **Rival conflict** (B2) or
+  **Moved to green rival** (A15) notice in the final Gallery. The user reviews
+  it and may manually adjust the source for a later Universe run. Do not
+  automatically move the photo or edit its source from this evidence. Each
+  notice lists the five highest identity scores in score order, plus the
+  supplied identity as an extra row when it ranks lower; the complete score
+  set stays saved. The earlier **Protected core conflict** notice came from
+  the legacy trusted route, which the band route replaced in L2; it was
+  retired in L3 (Dec 17).
+- Dec 1 selects a lower-category routing trial for Models, Prospects and
+  Potentials: an eligible orange-or-better match (at least 0.15) can join
+  an existing Gallery when its lead over the next eligible identity is
+  greater than 0.01. A lead of 0.01 or less goes to identity-associated
+  Review, preferring the independently eligible supplied identity when it is
+  within that gap, otherwise the highest eligible match. Review does not
+  vote. Red matches remain unplaced unless another eligible identity
+  qualifies. Missing independent evidence, face-quality failures, rejection,
+  explicit protection and other safety guards remain distinct from a red
+  score and must not be bypassed. This does not lower Angel or Sister gates
+  or authorize Production publication. The current draft policy and shared
+  lower-category routing implement this threshold; the
+  [248-photo Sandbox run](../plans/_archive/superseded-library/2026-11-22-identity-universe-sandbox.md#fresh-most-wanted-hold-explanations-and-rival-placement)
+  applied and checked a subsequent use of it. Cross-path parity, expanded
+  inputs, human identity acceptance and Production remain separate gates.
+- Nov 30 selects a count-based non-cast identity ladder: at least three
+  usable photos to form a new Potential (3-4), Prospect (5-9) or Model
+  (10+). At the overlapping ten-photo boundary, Model takes precedence.
+  Cast resemblance remains matching/Review evidence, not a prerequisite
+  for the Model label; resolve a plausible same-person cast match before
+  classification. Count alone does not establish identity. Keep unmatched
+  singles and sub-minimum candidates individually in `Various/review`,
+  visible without a new identity; the user manually returns them to intake,
+  except for the later selected trusted-purple retry above (superseded Dec 10).
+  Before that fallback, assess each photo against eligible existing rivals;
+  an eligible match can enter the rival's permitted Review without
+  voting under the later lower-category routing rule, subject to rejection,
+  protection and other existing safeguards.
+  Preserve IDs, source history, protection and collision checks.
+  Existing protected and named identities are not silently migrated.
+  Named inputs assert parent association, but placement, voting and
+  protection remain separate. Do not promote a candidate subset from
+  that same named source into an independent rival merely to displace the parent;
+  retain independent external-rival, quality and red-release safeguards.
+  These selected target rules supersede conflicting singleton-Potential
+  and cast-resemblance classification descriptions below; implementation
+  and Sandbox acceptance are not implied. The
+  [reassessment](trusted-identity-grouping-reassessment.md) records the
+  source and user-requested preview stop conditions.
+- Historically, Nov 21 selected **Sandbox orange/red and unscored member cleanup** across
+  identity groupings, prioritizing Sisters and Angels. The user permits
+  protected, anchored or workflow-selected low-scoring members to be
+  released, with a higher-scoring replacement for a released workflow photo.
+  The user also directs that unscored photos not remain in their current
+  identity and wants everything scored. These scoped decisions do not alter
+  ordinary flows or authorize Production changes. Preserve originals,
+  explicit history and identity continuity; never invent a score where
+  independent evidence is unavailable. The
+  [historical record](../plans/_archive/superseded-library/2026-11-16-simple-review-and-tuning.md#nov-21-red-member-release-planning)
+  preserves the exact instructions and applied Sandbox evidence. It does not
+  override Dec 2 protection, unresolved-score handling or nonmoving audit.
+- Nov 15 clean-test scope is Production -> freshly verified Sandbox `Source`
+  -> clean Sandbox `Working`. Current experimental Working is not an input
+  overlay, reference population or source of automatic membership decisions.
+  Necessary unique originals/manual decisions and compact recovery evidence
+  must be accounted for separately before removing obsolete generated
+  contents; preservation does not admit them into the test. Production stays
+  read-only. Source is immutable for a run and must identify the exact current
+  Production snapshot, not an old snapshot merely validated successfully.
+  Incoming replacement/version/ID rules remain normal intake requirements;
+  they do not justify merging damaged Working output into a fresh rebase.
+  The [clean-start procedure and implementation boundary](likeness.md#clean-production-source-refresh-and-working-reset)
+  distinguish the required sequence from legacy reset/rebase commands.
+- Nov 8 approves individual association rather than whole-group cast Review
+  ownership. Candidate groups remain provisional non-cast identities even
+  when their normalized centroid resembles a cast; that resemblance remains
+  advisory evidence. Eligible individual photos can join through the frozen
+  all-category admission gates or move toward a sufficiently stronger rival.
+  An automatic Review suggestion is not a manual lock. Reconsideration must
+  retain quality, content binding, independent support, rival margins,
+  explicit manual protection/anchors/rejections and bounded oscillation
+  guards. After the single frozen Gallery-admission pass changes accepted
+  evidence, run another bounded membership refinement before naming,
+  retaining earlier transition history so admission cannot reset an
+  oscillation guard. Do not recursively bootstrap further Gallery admission
+  from that same operation. The final continuity/publication guard stays
+  authoritative. Do not raise global thresholds or manufacture identity labels to
+  recover a desired historical grouping. Preserve competing provisional
+  identities without acquiring automatic identity/photo locks from their
+  own candidate members. Their leave-one-out scores and reference evidence
+  remain visible, but do not certify a manually unconfirmed non-cast
+  identity. Explicit manual identity/photo protection and cast-core
+  acquisition retain their existing gates. Coherent pose variations may
+  stay together, while uncertain
+  related-person groups require human acceptance. The sandbox may rebuild
+  from verified saved intake; Production publication remains unapproved.
+- Nov 3 approves core-only rebase protection with automatically recorded
+  per-photo evidence. The [cast decision table](../plans/_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md#nov-3-cast-feedback-after-the-fresh-sandbox-rebase)
+  owns category trial minima; engine E13 owns support/quality/manual override
+  and transactional acquisition. Slot identity protection must not implicitly
+  freeze all Gallery members in this explicitly scoped rebase mode.
+  Valid non-cast merges preserve original name/lock lineage through naming
+  N14. Non-core cast photos may re-match to cast Review or eligible non-cast
+  identities; persistent automatic locks, final-rival audit and convergence
+  remain implementation/acceptance work, not claims about the installed
+  all-seeds baseline. Ordinary processing and Production permissions are
+  unchanged.
 - Oct 28 authorizes full sandbox iteration using final recommended prepared
   pixels consistently for Gallery, likeness and ComfyUI. Keep exact originals,
   masks/history and the exact aligned SFace input face with content/model
@@ -42,21 +679,21 @@ additional shipped CLI contracts. Production remains unapproved.
   The launchers use the modern CPU runtime documented in the
   [photo-library runtime guide](original-photos.md#python-runtime-and-dependencies);
   historical runtime assumptions are not current setup requirements.
-- Oct 25 autonomous implementation extends protection acquisition and virtual
+- Historical Oct 25 implementation extended protection acquisition and virtual
   family naming through the existing reconciliation transaction. The working
   policy remains draft: implementing configurable defaults is not production
   calibration or permission to apply them. Person/photo protection, own-core
   evidence and family resemblance remain separate concepts.
 - Preserve original/current person-name provenance independently of character
-  slots. Family surnames are catalogue presentation metadata, not face evidence
-  or a reason to rename fixed directories, workflow keys or source files.
-  Recorded family changes are reversible with the reconciliation journal.
+  slots. The historical family-surname overlay is retired (C8); recorded
+  names, fixed directories, workflow keys and source files are not changed
+  by resemblance.
 
 - Oct 23 foundation work is ordered in the
   [plan index](../plans/README.md#current-library-work-order-oct-23).
-  The new [intake plan](../plans/2026-10-23-image-intake-preparation.md)
+  The new [intake plan](../plans/_archive/superseded-library/2026-10-23-image-intake-preparation.md)
   owns implemented sandbox preparation and remaining real acceptance; the
-  [cast experiment](../plans/2026-10-23-cast-seeded-library-rebase.md)
+  [cast experiment](../plans/_archive/superseded-library/2026-10-23-cast-seeded-library-rebase.md)
   owns configurable seed/retention/release design. Retained-cast preparation
   is delivered; the Oct 28 core-seed experiment is explicitly scoped, not a blanket
   override of D10/D14/D15. Preparation includes retained cast
@@ -67,9 +704,12 @@ additional shipped CLI contracts. Production remains unapproved.
   authorization. A cast threshold, display band or action-support count
   never becomes an unrelated candidate-grouping gate.
 - Identity protection blocks automation, not applicable explicit manual
-  identity actions. The [action plan](../plans/2026-10-22-review-actions.md) owns remaining
-  all-category support; the [layout plan](../plans/2026-10-22-gallery-review-layout.md) owns the
-  proposed temporary unlock. Relocking semantics remain undecided.
+  identity actions. Spine IU22 owns the L3 identity-transfer actions; the
+  remaining all-category support and the proposed temporary unlock are
+  [likeness ideas](../plans/ideas/likeness-and-library.md) since the
+  [action](../plans/_archive/superseded-library/2026-10-22-review-actions.md)
+  and [layout](../plans/_archive/superseded-library/2026-10-22-gallery-review-layout.md)
+  plans were archived Dec 16. Relocking semantics remain undecided.
 - Fixed cast slots are separate from recorded names. Protected rename is
   delivered with confirmation, not with the proposed checkbox.
 - Catalogue ownership is root-specific: production tracked metadata is
@@ -93,7 +733,7 @@ additional shipped CLI contracts. Production remains unapproved.
 | D8 | Sandbox copies may run the real workflow, including repeatable category resets, moves, and automatic family-name assignment, after verifying isolation from production. The user may iterate on sandbox configs and thresholds without approving each photo assignment. Normal-library changes require an inspectable result, explicit approval, recoverable backup, and focused tests. |
 | D9 | Add a likeness rebaseline mode/flag and versioned JSON configuration for classification rules, thresholds, source scopes, and supported grouping options. Validate the config against a schema; do not use executable expressions or arbitrary plugins for the initial POC. |
 | D10 | Sandbox iterations may reset only generated Model/Prospect/Potential output directories from the immutable source snapshot. Never delete the source snapshot, production library, Artists, archives, or unrelated sandbox content as part of reset. |
-| D11 | Use separate run-scoped matching state: only configured cast roots seed identity references by default; generated categories never become references on the next clean rebase. New clean experiments start an empty run-local embedding cache. An explicit replan may reuse that run's validated measurements; identity references and assignments are always rebuilt. |
+| D11 | **Historical cast-only starting scope, superseded by Dec 2:** Use separate run-scoped matching state: only configured cast roots seed identity references by default; generated categories never become references on the next clean rebase. New clean experiments start an empty run-local embedding cache. An explicit replan may reuse that run's validated measurements; identity references and assignments are always rebuilt. See the latest precedence notice for trusted identities and the separate clean-Universe isolation boundary. |
 | D12 | Keep classification stored with stable person identity and reflected in category directory placement. Gallery controls may filter/show/hide family groups or classifications for browsing. An explicit sandbox-config control may enable/disable a class for the next rebase, but must export a validated config and cannot change existing assignments until that sandbox rebase runs. |
 | D13 | Use one likeness engine for clean rebase and ongoing incremental processing. Sandbox and production share scoring, decision semantics, and default policy; differences are limited to explicitly configured and versioned sandbox overrides recorded with each run. A full rebase is a recovery/calibration tool, not the normal intake loop after the initial baseline. |
 | D14 | Configure category hierarchy/order and category-specific thresholds and action permissions declaratively. Unprotected Potentials and Prospects may merge/split organically with lower configurable thresholds; Models use an intermediate policy with more Review; Angels and Sisters remain conservative and are not automatically stripped of low-scoring photos. Adding a category such as Demons must not require a separate matcher implementation. |
@@ -146,15 +786,15 @@ legacy Model inputs require the audited mapping already required by D7.
 5. **Plan tier-aware maintenance.** Evaluate affected identities for coherent
    merges, splits and outliers using both source and destination evidence,
    margins, core safeguards and protection. A low score alone is not a move.
-   Preserve multiple appearance-group evidence without treating every
-   expression group as a distinct person or merging lookalikes by one score.
+   Preserve individual photo evidence without treating every difference in
+   appearance as a distinct person or merging lookalikes by one score.
 6. **Classify planned identities.** Resolve plausible same-person/cast cases
    before classifying a distinct person as a Model. Count final eligible
    planned members, not only the seed cluster. Apply category rules after
    follow-up; Review photos never count as active core/Gallery members.
 7. **Name and produce one complete action plan.** Preserve source/name history
-   and stable identity continuity. Family links and names are outputs, never
-   matching inputs. Record proposed action, destination/state, supporting
+   and stable identity continuity. Display names do not establish matches.
+   Record proposed action, destination/state, supporting
    evidence, applicable rule and authorization separately.
 8. **Authorize, stage, apply and verify.** A preview computes the same proposed
    decisions as apply. Draft status prevents unapproved production execution;
@@ -174,9 +814,9 @@ legacy Model inputs require the audited mapping already required by D7.
   provenance. Do not give every held photo a new person name or manufacture
   Review-only identities. Choose and test an explicit recoverable physical
   representation before implementing the installer; the GUI must expose it.
-- **New identity:** a coherent distinct-person candidate group, including a
-  valid pair or genuinely unmatched singleton. Small size alone does not
-  mean unresolved, unusable, or unsuitable for future matching.
+- **New identity:** a coherent distinct-person candidate group meeting the
+  category's minimum usable-photo count. Preserve pairs and singles as
+  evidence without assigning a new identity before the minimum is met.
 - **Protection:** identity protection blocks automatic Gallery changes and
   whole-identity actions; photo/workflow protection blocks automatic movement
   of that photo. Neither makes a low-scoring image mandatory core evidence.
@@ -186,7 +826,7 @@ legacy Model inputs require the audited mapping already required by D7.
 
 | Tier | Membership and maintenance policy | Core policy |
 | --- | --- | --- |
-| Unprotected Potentials/Prospects | Allow configured automatic attachment, coherent merge/split and category growth; use selective Review for ambiguity, not blanket manual approval | Orange can contribute; red is excluded, with the singleton exception. Minimum evidence for destructive outlier actions is independent of forming an identity |
+| Unprotected Potentials/Prospects | Allow configured automatic attachment, coherent merge/split and category growth; use selective Review for ambiguity, not blanket manual approval | Orange can contribute; red is excluded. Minimum evidence for destructive outlier actions is independent of forming an identity |
 | Models | Intermediate action thresholds/permissions, stronger supporting evidence and more Review than lower tiers | Green/yellow core starting hypothesis; uncertain resemblance cannot establish a distinct Model by itself |
 | Angels/Sisters | No routine automatic Gallery stripping or candidate Gallery admission initially; plausible incoming candidates may enter separately permitted Review | User anchors/core control; retained low-score photos need not define identity |
 | Explicitly protected identity/photo | Apply the relevant protection regardless of tier | Retention and core membership remain separate |
@@ -269,8 +909,8 @@ inventory of every current draft setting or production approval. In particular,
 its disabled family association is historical: the Oct 25 draft implements
 conservative direct-reference association and reversible catalogue presentation
 names. Earlier shared-initial/new-name proposals are not the shipped algorithm;
-the [family plan](../plans/2026-10-22-identity-family-naming.md) owns that distinction
-and labelled acceptance.
+family naming was retired in L2 (C8) and the
+[family plan](../plans/_archive/superseded-library/2026-10-22-identity-family-naming.md) is archived history.
 
 | Policy area | Draft value | Meaning |
 | --- | --- | --- |
@@ -302,9 +942,9 @@ The verified pre-run Working backup is
 | --- | --- |
 | Person identity | One independently tracked person with stable identity and photo history. A folder name is not its stable ID. |
 | Character slot | The fixed Angel/Sister directory and workflow identity. It is not interchangeable with the recorded person name. |
-| Model | Active sandbox category under draft rules for a distinct, non-cast person with at least five usable photos and a qualifying resemblance to an Angel/Sister. This category conveys resemblance and card-use preference, not same-person identity. |
-| Prospect | Category for an independent person with at least five usable photos and no qualifying cast resemblance under the draft classifier; Prospect-to-Prospect families may still be grouped. |
-| Potential | One-to-four usable photos; a holding category until the identity has enough photos for full classification. Show likeness scores without automatically promoting based on a cast resemblance. |
+| Model | Selected category for a distinct, non-cast person with at least ten usable photos. A cast resemblance is matching/Review evidence, not the Model criterion. |
+| Prospect | Selected category for a distinct person with five to nine usable photos; Prospect-to-Prospect families may still be grouped. |
+| Potential | Selected category for a distinct person with three or four usable photos; singles and pairs wait without a new identity. |
 | Legacy Model path | Existing/historical folder or source using a Model name before this proposal. It is not automatically an active Model identity or an eligible matching source. |
 | Family/lookalike group | A human-facing association among distinct person identities; it does not mean biological relation or one identity. |
 | Family surname | The shared human-facing surname used only for identities deliberately associated in a family/lookalike group. |

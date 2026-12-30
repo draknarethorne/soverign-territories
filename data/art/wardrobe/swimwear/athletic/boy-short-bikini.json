@@ -2,7 +2,7 @@
   "id": "wardrobe/swimwear/athletic/boy-short-bikini",
   "kind": "wearing",
   "name": "Boy-Short Bikini",
-  "description": "only a {{PRIMARY}} sporty bikini with a fitted crop top and matching boy-short bottoms with a {{METAL}} waistband; midriff bare; matching {{PRIMARY}} flat sandals",
+  "description": "only a {{PRIMARY}} sporty bikini with a fitted plunging crop top and matching boy-short bottoms with a {{METAL}} waistband; midriff bare; matching {{PRIMARY}} flat sandals",
   "compatibleStages": [
     "pose"
   ],

@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/druid-woven-robe",
   "kind": "wearing",
   "name": "Woven Hermit Robe",
-  "description": "a loose, earth-toned robe of coarse woven linen in {{PRIMARY}}, layered with a draped shawl, a leather belt hung with small pouches and bundles of dried herbs",
+  "description": "a loose, earth-toned robe of coarse woven linen in {{PRIMARY}}, open in a deep V to the waist, layered with a draped shawl, a leather belt hung with small pouches and bundles of dried herbs",
   "compatibleStages": [
     "clothing",
     "scene"

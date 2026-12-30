@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Spring Bloom",
+  "aesthetic": "a clean studio presentation of the spring bloom outfit",
+  "components": {
+    "wearing": "data/art/themes/seasonal/spring/wardrobe/clothing/sets/meadow-bralette-set.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/seasonal/spring/wardrobe/jewelry/sets/petal-and-dew-set.json",
+    "legs_feet": "data/art/themes/seasonal/spring/wardrobe/footwear/sandals/ribbon-strap-flower-sandals.json",
+    "headwear": "data/art/themes/seasonal/spring/wardrobe/headwear/crowns/wild-flower-crown.json"
+  },
+  "notes": "THEME CATALOGUE: the spring theme for every female hero (BS5a item 4)."
+}

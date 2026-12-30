@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/action/warehouse-sparks-showdown",
+  "kind": "background",
+  "name": "Genre: warehouse sparks showdown",
+  "description": "a dark industrial warehouse in an action-film showdown, sparks cascading from a broken catwalk, haze, shafts of light and shipping crates",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "action",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

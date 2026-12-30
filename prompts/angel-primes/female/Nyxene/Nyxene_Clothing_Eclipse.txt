@@ -1,0 +1,34 @@
+=== Nyxene Duskfall · Clothing: Eclipse (group: Clothing) — Edit (img2img) ===
+Incoming image: an A-pose of Nyxene Duskfall (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Background: a plain neutral light-grey seamless studio backdrop with even, soft, neutral frontal studio lighting - a flat, clean key light.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: blue-black hair with a cold midnight sheen, long and sleek.
+Bust: very full, firm, high, statuesque bust, boldly rounded with generous natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large nipples realistic skin texture and natural, anatomically accurate detail.
+Eyes: deep garnet-red irises with radiating dark-violet striations and a black limbal ring.
+Skin: pale cool alabaster complexion, evenly toned and flawless.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre, any neckline or opening framing the cleavage with bare skin; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a set of a black cropped plunging halter with a blackened silver crescent clasp, a low-slung wrap skirt of layered shadow silk edged in a thin silver corona line and a ring of blackened silver chain at the waist.
+Headwear: a crown of curved blackened silver crescents around a black disc ringed with dark violet light, fine rays radiating up like a corona.
+Arms: bare arms.
+Jewelry: a jewelry set of a black onyx disc pendant ringed in blackened silver rays on a chain, crescent earrings, a segmented armlet and ring with a black opal stone.
+Legs & feet: thigh-high black obsidian-sheen stiletto boots with blackened silver crescent buckles and Midnight Violet corona inlay on the heel.
+
+Overall: a clean studio presentation of the eclipse outfit.
+
+Eyes: natural studio eyes.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, glowing eyes, blue eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

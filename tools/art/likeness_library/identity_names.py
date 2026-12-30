@@ -1,7 +1,20 @@
 """Name provenance independent of cast slots, folder labels and face evidence."""
 import copy
 import base64
+import datetime
 import re
+
+
+def is_full_person_name(value):
+    """Return whether a non-slot display name has distinct first and last tokens."""
+    if not isinstance(value, str):
+        return False
+    parts = value.split()
+    return (
+        len(parts) >= 2
+        and all(re.fullmatch(r"[^\W_][\w'’-]*", part, re.UNICODE) for part in parts)
+        and "/" not in value and "\\" not in value
+    )
 
 
 def snapshot(person, folder=None, *, catalog=None):
@@ -51,18 +64,12 @@ def presentation(person, folder=None, *, catalog=None):
     names = snapshot(person, folder, catalog=catalog)
     key = (person or {}).get("folder", "")
     category, _, slot = key.partition("/")
-    family = (person or {}).get("family") or {}
     character = slot if category in ("Angels", "Sisters") else None
-    if character and family.get("surname") and not character.casefold().endswith(" " + family["surname"].casefold()):
-        character += " " + family["surname"]
     return {
         "characterName": character,
         "currentPersonName": names["currentName"] if names else None,
         "originalPersonName": names["originalName"] if names else None,
         "originalNameSource": names["originalSource"] if names else "unavailable",
-        "familyId": family.get("id"),
-        "familySurname": family.get("surname"),
-        "familyReason": family.get("reason"),
     }
 
 
@@ -71,4 +78,27 @@ def renamed(person, name, folder):
     if names is None:
         names = {"originalName": None, "currentName": name, "originalSource": "unavailable"}
     names["currentName"] = name
+    return names
+
+
+def corrected(person, name, folder, source, *, asserted, today=None):
+    """Named-intake correction: ``name`` becomes original and current; earlier names go to ``previousNames``.
+
+    A displaced identity (``named-intake-swap`` or ``generated``) keeps its original name unless that
+    original was the ``asserted`` name now given to someone else.
+    """
+    before = snapshot(person, folder) or {}
+    names = {"originalName": name, "currentName": name, "originalSource": source}
+    kept = before.get("originalName")
+    if source != "named-intake" and kept and kept.casefold() != asserted.casefold():
+        names["originalName"], names["originalSource"] = kept, before["originalSource"]
+    previous = [dict(row) for row in before.get("previousNames", [])]
+    if before.get("currentName"):
+        previous.append({
+            "originalName": before.get("originalName"), "currentName": before["currentName"],
+            "originalSource": before.get("originalSource", "unavailable"),
+            "replacedAt": (today or datetime.date.today()).isoformat(), "reason": source,
+        })
+    if previous:
+        names["previousNames"] = previous
     return names

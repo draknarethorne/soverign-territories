@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/urban/red-carpet-premiere",
+  "kind": "background",
+  "name": "Modern: red carpet premiere",
+  "description": "a film-premiere red carpet at night, a step-and-repeat backdrop without readable text, velvet ropes and a wall of camera flashes softly out of focus",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "urban"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

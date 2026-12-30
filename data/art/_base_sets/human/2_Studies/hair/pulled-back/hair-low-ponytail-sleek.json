@@ -1,0 +1,6 @@
+{
+  "kind": "base-set",
+  "stage": "hair",
+  "component": "data/art/races/human/cosmetics/hair/pulled-back/low-ponytail-sleek.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
+}

@@ -1,0 +1,21 @@
+=== Zephyros · A-Pose (group: Pose) — Text-to-Image ===
+Generate entirely from this description — no incoming reference image to edit.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic, cinematic creature photography. Professional full-body shot of an Elder Dragon, head to tail, 85mm lens, razor-sharp optical focus, soft depth of field falloff, raw photographic capture.
+
+Background: a plain neutral light-grey seamless studio backdrop. Even soft neutral frontal studio lighting.
+
+Zephyros, an Elder Dragon of windswept-jade and gossamer-silver scales, trailing wisps of racing cloud, wings like vast sails of sea-glass silk.
+
+Silhouette: lithe, light-boned soaring dragon with a long streamer tail and high-aspect wings. Scales: fine overlapping scales in windswept jade and gossamer silver, feathering toward the edges. Wings: vast, translucent sails of sea-glass silk. Horns and crest: backward-swept, fluted crest. Element: spiralling wind eddies and wisps of racing cloud trailing the body.
+
+Standing in a neutral three-quarter stance, all four legs grounded, wings folded loosely at its sides, head held level and facing the camera, tail curled gently to one side — a clear reference pose showing the full body, scale texture, and wing structure.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra limbs, extra heads, extra wings, deformed anatomy, mismatched scales, humanoid features, human face, text, wording, watermark, logo.

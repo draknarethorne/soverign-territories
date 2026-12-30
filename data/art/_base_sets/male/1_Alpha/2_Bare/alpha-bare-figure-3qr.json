@@ -1,0 +1,15 @@
+{
+  "poseSource": "{hero}-alpha-bare-figure",
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/bare-male-human.txt",
+  "name": "Bare edit: bare skin figure",
+  "components": {
+    "wearing": "data/art/wardrobe/swimwear/base/edit/bare-skin-study-male.json",
+    "view": "data/art/studio/views/body/relaxed-three-quarter.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json",
+    "photo_style": "data/art/studio/photography/beauty-85mm.json"
+  }
+}

@@ -1,0 +1,21 @@
+=== Lumira · Head (group: Head) — Text-to-Image ===
+Generate entirely from this description — no incoming reference image to edit.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic, cinematic creature photography. Close-up portrait shot of an Elder Dragon's head and upper neck, 85mm lens, razor-sharp optical focus on the eyes, soft depth of field falloff.
+
+Background: a plain neutral light-grey seamless studio backdrop. Even soft neutral frontal studio lighting.
+
+Lumira, an Elder Dragon of radiant rose-gold and radiant-gold scales, wreathed in soft solar glow, wings like panes of stained light edged in polished white gold.
+
+Scales: smooth, pearlescent rose-gold and gold scales with a soft inner radiance. Horns and crest: halo-like corona of golden horns fanned out behind the head.
+
+Head facing the camera, eyes alert and intelligent, nostrils faintly steaming, jaw closed — a clear reference close-up of the head, horns, and facial scale detail.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra limbs, extra heads, deformed anatomy, mismatched scales, humanoid features, human face, text, wording, watermark, logo.

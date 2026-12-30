@@ -1,0 +1,43 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "{row.name}",
+  "tableRecipe": {
+    "section": "quiet",
+    "key": "alignmentRank",
+    "output": "scene-{row.id}"
+  },
+  "components": {
+    "pose": "{row.pose}",
+    "wearing": {
+      "by": "wearing",
+      "armor": "{HERO_DIR}/armor/{hero}-signature-armor.json",
+      "gown": "{HERO_DIR}/clothing/{hero}-signature-attire.json"
+    },
+    "headwear": {
+      "by": "wearing",
+      "robe": null,
+      "*": "{HERO_DIR}/headwear/{hero}-signature-circlet.json"
+    },
+    "jewelry": "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+    "legs_feet": {
+      "by": "wearing",
+      "armor": "{pick}",
+      "*": "data/art/wardrobe/footwear/barefoot/barefoot.json"
+    },
+    "back": "{HERO_DIR}/wings/{hero}-wings.json",
+    "holding": {
+      "by": "holding",
+      "weapon": "{HERO_DIR}/weapons/{hero}-signature-weapon.json",
+      "none": null,
+      "staff": "{pick}",
+      "*": "{row.holding}"
+    },
+    "effects": "{row.effects}",
+    "eye_effect": "data/art/wardrobe/effects/eyes/{row.eyes}.json",
+    "background": "{pick}",
+    "realm": "{row.realm}"
+  },
+  "notes": "QUIET: {row.name}, for her alignment (rank {key}); from data/art/_settings/scene-recipes.json."
+}

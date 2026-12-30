@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Tests for the local, read-only likeness review gallery."""
 import pathlib
+import runpy
+import contextlib
 import copy
+import shutil
+import subprocess
 import tempfile
 import unittest
 import json
 import hashlib
+import os
 from types import SimpleNamespace
 from unittest import mock
 
@@ -16,10 +21,350 @@ from PIL import Image
 from tools.art import likeness
 from tools.art.likeness_library.cross_reference import score_band
 from tools.art.likeness_library import engine
+from tools.art.likeness_library import normal_transaction
 from tools.art.likeness_library import review_gallery
+
+ROOT = pathlib.Path(__file__).resolve().parents[4]
 
 
 class ReviewGalleryTests(unittest.TestCase):
+    def test_saved_hold_explanations_bind_current_photo_and_refuse_ambiguous_evidence(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp", prefix="review-hold-") as temporary:
+            root = pathlib.Path(temporary).resolve()
+            destination = "Various/review/various_image_123.jpg"
+            photo_id = "photo:image_123"
+            digest = hashlib.sha256(b"native").hexdigest()
+            source_digest = hashlib.sha256(b"source").hexdigest()
+            catalog = {"photos": {photo_id: {
+                "contentSha256": digest, "membership": {"referenceVersion": "ref"},
+            }}}
+            catalog_path = root / ".likeness-library.json"
+            catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
+            source = "Various/Named/gallery/image_123.jpg"
+            move = {"photoId": photo_id, "source": source, "destination": destination,
+                    "sha256": source_digest, "referenceVersion": "ref"}
+            assessment = {
+                "photoId": photo_id, "source": source, "status": "hold",
+                "reason": "trusted source did not independently qualify for its asserted identity",
+                "decision": {"photoId": photo_id, "reason": "existing identity match needs review",
+                             "bestMatch": "Models/Example", "bestScore": .42,
+                             "routingEvidence": {"margin": .02}},
+            }
+            plan = {"moves": [move], "sourceHashes": {source: source_digest},
+                    "trustedFinalSourceAssessment": [assessment]}
+            runs = root / "_reports" / "runs"
+            runs.mkdir(parents=True)
+            journal_path = runs / "publication-journal.json"
+            journal = {"kind": "normal-publication", "status": "applied", "root": str(root),
+                       "runId": "run", "bindings": {}, "after": {
+                           ".likeness-library.json": hashlib.sha256(catalog_path.read_bytes()).hexdigest(),
+                           destination: digest,
+                       }}
+            journal_path.write_text(json.dumps(journal), encoding="utf-8")
+            receipt = {"kind": "normal-rebase-receipt", "status": "applied", "root": str(root),
+                       "runId": "run", "bindings": {}, "journal": str(journal_path),
+                       "plan": plan, "moves": [move], "sourceHashes": plan["sourceHashes"],
+                       "publishedNative": [{"photoId": photo_id, "native": destination, "sha256": digest}]}
+            path = runs / "normal-rebase-run.json"
+            path.write_text(json.dumps(receipt), encoding="utf-8")
+
+            key = (photo_id, destination, digest)
+            saved, warnings = review_gallery.saved_hold_explanations({}, root, catalog)
+            self.assertEqual(warnings, [])
+            described = review_gallery.describe_saved_hold(saved[key])
+            self.assertEqual(described["tag"], "Rival")
+            self.assertIn("saved lead", described["text"])
+            self.assertIn("Models/Example 0.420", described["text"])
+
+            path.unlink()
+            native_path = root / destination
+            native_path.parent.mkdir(parents=True)
+            native_path.write_bytes(b"native")
+            journal.update(status="publishing", pendingFinalizer=["_reports/library"])
+            journal_path.write_text(json.dumps(journal), encoding="utf-8")
+            pending = {**receipt, "status": "publishing"}
+            saved, warnings = review_gallery.saved_hold_explanations(
+                {}, root, catalog, publication_evidence=pending,
+            )
+            self.assertEqual(warnings, [])
+            self.assertEqual(review_gallery.describe_saved_hold(saved[key])["tag"], "Rival")
+            native_path.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "native bytes differ"):
+                review_gallery.saved_hold_explanations({}, root, catalog, publication_evidence=pending)
+            native_path.write_bytes(b"native")
+            journal.pop("pendingFinalizer")
+            with self.assertRaisesRegex(ValueError, "not finalizing"):
+                journal_path.write_text(json.dumps(journal), encoding="utf-8")
+                review_gallery.saved_hold_explanations({}, root, catalog, publication_evidence=pending)
+            journal["status"] = "applied"
+            journal_path.write_text(json.dumps(journal), encoding="utf-8")
+            path.write_text(json.dumps(receipt), encoding="utf-8")
+
+            (runs / "normal-rebase-other.json").write_text(json.dumps(receipt), encoding="utf-8")
+            saved, _ = review_gallery.saved_hold_explanations({}, root, catalog)
+            self.assertNotIn(key, saved)
+            (runs / "normal-rebase-other.json").unlink()
+            receipt["publishedNative"][0]["photoId"] = "photo:image_999"
+            path.write_text(json.dumps(receipt), encoding="utf-8")
+            saved, _ = review_gallery.saved_hold_explanations({}, root, catalog)
+            self.assertNotIn(key, saved)
+            receipt["publishedNative"][0]["photoId"] = photo_id
+            receipt["moves"][0]["referenceVersion"] = "different"
+            path.write_text(json.dumps(receipt), encoding="utf-8")
+            saved, _ = review_gallery.saved_hold_explanations({}, root, catalog)
+            self.assertNotIn(key, saved)
+            receipt["moves"][0]["referenceVersion"] = "ref"
+            path.write_text(json.dumps(receipt), encoding="utf-8")
+            journal["after"][destination] = "changed"
+            journal_path.write_text(json.dumps(journal), encoding="utf-8")
+            saved, _ = review_gallery.saved_hold_explanations({}, root, catalog)
+            self.assertNotIn(key, saved)
+            self.assertIn("unavailable", review_gallery.describe_saved_hold(None)["text"])
+
+    def test_hold_explanations_distinguish_low_match_and_face_quality(self):
+        gate = {
+            "photoId": "photo:image_1",
+            "reason": "match-only dominant-face photo has no existing match and cannot found a new identity",
+            "singlePhotoGate": {"bestRivalScore": .037, "reviewMinimum": .15},
+        }
+        released = review_gallery.describe_saved_hold(("run", {
+            "reason": "trusted source did not reach a voting band for its asserted identity",
+            "sourceFolder": "Models/Molly Duval", "scores": {"Models/Molly Duval": .037},
+        }, gate))
+        self.assertEqual(released["tag"], "Released")
+        self.assertIn("Released from Models/Molly Duval (own score 0.037)", released["text"])
+        self.assertIn("below the 0.150 needed to send it to an identity's Review", released["text"])
+        self.assertNotIn("non-voting", released["text"])
+        low = review_gallery.describe_saved_hold(("run", {"reason": "a recorded rejection excludes this photo"}, gate))
+        self.assertEqual(low["tag"], "Low match")
+        self.assertIn("Saved assessment: a recorded rejection excludes this photo.", low["text"])
+        face = review_gallery.describe_saved_hold((
+            "run", {"reason": "trusted source lacks eligible single-face quality"}, {},
+        ))
+        self.assertEqual(face["tag"], "Face")
+        self.assertNotIn("Unusable", face["text"])
+        unavailable = review_gallery.describe_saved_hold((
+            "run", {"reason": "candidate-independent reference is unavailable"}, {},
+        ))
+        self.assertEqual(unavailable["tag"], "Reference")
+
+    def test_collection_works_from_standalone_launcher_module(self):
+        standalone = runpy.run_path(str(pathlib.Path(review_gallery.__file__)))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            settings = likeness.settings({})
+            space = likeness.Space([], settings, mean=[0., 0.])
+            with mock.patch.object(likeness, "library_people", return_value=[]), \
+                    mock.patch.object(likeness, "cleanup_hold", return_value=set()):
+                items, _warnings = standalone["collect_items"](
+                    {}, settings, root, likeness.Cache(root / "cache.json"), space,
+                    {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []},
+                    embed=lambda _: {"v": [1., 0.], "px": 100, "faces": 1, "s": .95},
+                )
+            self.assertEqual(items, [])
+
+    def test_deferred_gallery_measurement_is_explained(self):
+        photo = likeness.Photo(
+            pathlib.Path("deferred.jpg"), "Potentials", "Example", "digest",
+            {"faces": -1, "normalDeferredMeasurement": True},
+        )
+        context = review_gallery.score_context(
+            photo, bucket="Gallery", core_size=0, core_mode="none", core_member=False,
+            sufficient=False, min_face=60, group="Potentials", keep=.5, odd=.3,
+        )
+        self.assertTrue(photo.measurementDeferred)
+        self.assertTrue(any("Measurement unavailable:" in detail for detail in context["details"]))
+
+    def test_many_diagnostics_are_collapsed_counted_and_preserved(self):
+        warnings = [f"Catalogue folder not found: Old {i} → Folder {i}" for i in range(210)]
+        warnings += ["Other <important> diagnostic"]
+        page = review_gallery.render_html([], "now", warnings, section_links=[])
+        self.assertIn('<details class="warnings"><summary>Diagnostics: 211 warnings', page)
+        self.assertNotIn('<details class="warnings" open', page)
+        self.assertIn("Catalogue folder not found: Old 0 → Folder 0", page)
+        self.assertIn("Catalogue folder not found: Old 209 → Folder 209", page)
+        self.assertIn("Other &lt;important&gt; diagnostic", page)
+        self.assertIn(".warnings ul{max-height:24rem;overflow:auto", page)
+        self.assertLess(page.index("</details>"), page.index('id="query"'))
+        self.assertEqual(page.count("<li>"), len(warnings))
+
+    def _publish_retired_catalogue_fixture(self):
+        temporary = tempfile.TemporaryDirectory(dir=ROOT / "tmp", prefix="review-retirement-")
+        self.addCleanup(temporary.cleanup)
+        root = pathlib.Path(temporary.name) / "Working"
+        root.mkdir()
+        folder = "Potentials/Archived"
+        person_id = "person_" + "a" * 32
+        catalog = {
+            "schemaVersion": 1,
+            "people": {
+                person_id: {
+                    "id": person_id, "displayName": "Archived Name", "folder": folder,
+                    "folderHistory": [], "protected": False,
+                },
+            },
+            "photos": {},
+            "actions": [],
+        }
+        catalog_bytes = json.dumps(catalog, sort_keys=True).encode("utf-8")
+        catalog_path = root / ".likeness-library.json"
+        catalog_path.write_bytes(catalog_bytes)
+
+        source = f"{folder}/gallery/archived_image_123.jpg"
+        source_path = root / source
+        source_path.parent.mkdir(parents=True)
+        source_bytes = b"recoverable original"
+        source_path.write_bytes(source_bytes)
+
+        run = root / "_reports" / "runs" / "review-retirement"
+        stage = run / "publication"
+        target = "Models/Current/gallery/current_image_456.jpg"
+        staged_catalog = stage / ".likeness-library.json"
+        staged_catalog.parent.mkdir(parents=True)
+        staged_catalog.write_bytes(catalog_bytes)
+        staged_photo = stage / target
+        staged_photo.parent.mkdir(parents=True)
+        staged_photo.write_bytes(source_bytes)
+        journal = run / "publication-journal.json"
+        normal_transaction.publish(
+            root, stage, [source], journal=journal, bindings={}, profile="fast",
+            run_id="review-retirement", expected_sources={
+                source: hashlib.sha256(source_bytes).hexdigest(),
+            },
+            retire_folders=[{
+                "source": folder, "destination": f"_retired/{folder}",
+            }],
+        )
+        return root, catalog, person_id, folder, journal, catalog_bytes
+
+    def _collect_with_people(self, root, catalog, people=()):
+        settings = likeness.settings({})
+        space = likeness.Space([], settings, mean=[0., 0.])
+        with mock.patch.object(likeness, "library_people", return_value=list(people)), \
+                mock.patch.object(likeness, "cleanup_hold", return_value=set()):
+            return review_gallery.collect_items(
+                {}, settings, root, likeness.Cache(root / "cache.json"), space, catalog,
+                embed=lambda _: {"v": [1., 0.], "px": 100, "faces": 1, "s": .95},
+            )
+
+    def test_verified_retirement_is_separately_reported_not_warned_as_missing(self):
+        root, catalog, person_id, folder, journal, _ = self._publish_retired_catalogue_fixture()
+
+        retired = review_gallery.recoverable_retired_catalogue({}, root, catalog)
+        self.assertEqual(len(retired), 1)
+        self.assertEqual(retired[0]["personId"], person_id)
+        self.assertEqual(retired[0]["folder"], folder)
+        self.assertEqual(retired[0]["retiredFolder"], f"_retired/{folder}")
+        self.assertEqual(retired[0]["journal"], journal.relative_to(root).as_posix())
+
+        _, warnings = self._collect_with_people(root, catalog)
+        self.assertFalse(any("Catalogue folder not found:" in warning for warning in warnings))
+        page = review_gallery.render_html(
+            [], "now", warnings, section_links=[], retired_catalogue=retired,
+        )
+        self.assertIn("Recoverably retired catalogue records: 1", page)
+        self.assertIn("Archived Name", page)
+        self.assertIn(person_id, page)
+        self.assertIn("_retired/Potentials/Archived", page)
+        self.assertIn("publication-journal.json", page)
+        self.assertIn("no identity merge is inferred", page)
+
+    def test_ambiguous_stale_or_changed_retirement_evidence_keeps_missing_warning(self):
+        root, catalog, _, folder, _, catalog_bytes = self._publish_retired_catalogue_fixture()
+        conflicting_catalog = copy.deepcopy(catalog)
+        conflicting_id = "person_" + "b" * 32
+        conflicting_catalog["people"][conflicting_id] = {
+            "id": conflicting_id, "displayName": "Ambiguous Copy", "folder": folder,
+            "folderHistory": [], "protected": False,
+        }
+        self.assertFalse(review_gallery.recoverable_retired_catalogue({}, root, conflicting_catalog))
+        _, warnings = self._collect_with_people(root, conflicting_catalog)
+        self.assertIn("Catalogue folder not found: Archived Name → Potentials/Archived", warnings)
+        self.assertIn("Catalogue folder not found: Ambiguous Copy → Potentials/Archived", warnings)
+
+        source = root / folder
+        source.mkdir()
+        self.assertFalse(review_gallery.recoverable_retired_catalogue({}, root, catalog))
+        _, warnings = self._collect_with_people(root, catalog)
+        self.assertIn(
+            "Catalogue folder not found: Archived Name → Potentials/Archived", warnings,
+        )
+        source.rmdir()
+
+        catalog_path = root / ".likeness-library.json"
+        catalog_path.write_bytes(catalog_bytes + b"\n")
+        self.assertFalse(review_gallery.recoverable_retired_catalogue({}, root, catalog))
+        _, warnings = self._collect_with_people(root, catalog)
+        self.assertIn(
+            "Catalogue folder not found: Archived Name → Potentials/Archived", warnings,
+        )
+        catalog_path.write_bytes(catalog_bytes)
+
+        (root / "_retired" / folder / "later-edit.txt").write_bytes(b"changed")
+        self.assertFalse(review_gallery.recoverable_retired_catalogue({}, root, catalog))
+        _, warnings = self._collect_with_people(root, catalog)
+        self.assertIn(
+            "Catalogue folder not found: Archived Name → Potentials/Archived", warnings,
+        )
+
+    def test_malformed_retirement_journals_keep_missing_warning(self):
+        root, catalog, _, _, journal, _ = self._publish_retired_catalogue_fixture()
+        original = json.loads(journal.read_text(encoding="utf-8"))
+        warning = "Catalogue folder not found: Archived Name → Potentials/Archived"
+
+        malformed = copy.deepcopy(original)
+        malformed["externalAfter"] = []
+        journal.write_text(json.dumps(malformed), encoding="utf-8")
+        self.assertFalse(review_gallery.recoverable_retired_catalogue({}, root, catalog))
+        _, warnings = self._collect_with_people(root, catalog)
+        self.assertIn(warning, warnings)
+
+        malformed = copy.deepcopy(original)
+        malformed["retiredFolders"].append(None)
+        journal.write_text(json.dumps(malformed), encoding="utf-8")
+        self.assertFalse(review_gallery.recoverable_retired_catalogue({}, root, catalog))
+        _, warnings = self._collect_with_people(root, catalog)
+        self.assertIn(warning, warnings)
+
+        malformed = copy.deepcopy(original)
+        malformed["retiredFolders"].append({})
+        journal.write_text(json.dumps(malformed), encoding="utf-8")
+        self.assertFalse(review_gallery.recoverable_retired_catalogue({}, root, catalog))
+        _, warnings = self._collect_with_people(root, catalog)
+        self.assertIn(warning, warnings)
+
+    def test_unexpected_recovery_error_is_not_suppressed(self):
+        root, catalog, _, _, _, _ = self._publish_retired_catalogue_fixture()
+        with mock.patch.object(
+            review_gallery.normal_transaction, "recover",
+            side_effect=RuntimeError("unexpected verifier failure"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "unexpected verifier failure"):
+                review_gallery.recoverable_retired_catalogue({}, root, catalog)
+
+    def test_recovered_publication_no_longer_appears_as_retired(self):
+        root, catalog, _, folder, journal, _ = self._publish_retired_catalogue_fixture()
+        normal_transaction.recover(root, journal, apply=True)
+        self.assertFalse(review_gallery.recoverable_retired_catalogue({}, root, catalog))
+        _, warnings = self._collect_with_people(
+            root, catalog, [(folder, root / folder)],
+        )
+        self.assertFalse(any("Catalogue folder not found:" in warning for warning in warnings))
+
+    def test_entry_provenance_is_explained_as_evidence(self):
+        def text(entry):
+            return review_gallery.photo_membership.entry_text({"assignmentEvidence": {"entry": entry}})
+
+        self.assertEqual(text({"origin": "trustedFolder", "suppliedFolder": "Sisters/Slot",
+                               "sourcePath": "Various/Slot/gallery/a.jpg"}),
+                         "Entry: own trusted folder Sisters/Slot · source Various/Slot/gallery/a.jpg")
+        self.assertTrue(text({"origin": "trustedRival", "suppliedFolder": "Models/Molly", "sourcePath": "x",
+                              "rule": "green-rival-lead", "runId": "r1"})
+                        .startswith("Entry: trusted rival from Models/Molly · A15 green-rival move"))
+        self.assertTrue(text({"origin": "nonTrusted", "sourcePath": "x"}).startswith("Entry: non-trusted source"))
+        self.assertIsNone(review_gallery.photo_membership.entry_text({"assignmentEvidence": {}}))
+        self.assertIn("r.photoEntryInfo", review_gallery.SCRIPT)
+
     def test_report_output_is_validated_before_catalog_or_collection(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory) / "library"
@@ -95,6 +440,46 @@ class ReviewGalleryTests(unittest.TestCase):
             self.assertEqual(evidence["sourceSha256"], hashlib.sha256(source.read_bytes()).hexdigest())
             self.assertEqual(evidence["alignmentSha256"], hashlib.sha256(target.read_bytes()).hexdigest())
             self.assertFalse(embedder.needs_alignment_evidence(result, source))
+
+    @unittest.skipUnless(os.name == "nt", "Windows MAX_PATH regression")
+    def test_long_alignment_path_persists_reuses_and_verifies_without_shortening_ids(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.ExitStack() as cleanup:
+            root = pathlib.Path(directory) / ("library-" + "x" * 90)
+            root.mkdir()
+            source = root / "source.jpg"
+            source.write_bytes(b"source image")
+            embedder = engine.Embedder(root / "model-cache")
+            embedder.configure_evidence(root / "_likeness" / "general" / "face-evidence", root)
+            embedder.model_provenance = {
+                "detector": {"name": "YuNet"},
+                "recognizer": {"name": "SFace"},
+                "opencv": "test",
+                "alignment": "FaceRecognizerSF.alignCrop",
+            }
+            embedder.model_id = hashlib.sha256(json.dumps(
+                embedder.model_provenance, sort_keys=True, separators=(",", ":"),
+            ).encode("utf-8")).hexdigest()
+            artifact = f"{hashlib.sha256(source.read_bytes()).hexdigest()}-{embedder.model_id}.png"
+            target = embedder.evidence_root / artifact
+            self.assertGreaterEqual(len(str(target)), 260)
+            cleanup.callback(pathlib.Path("\\\\?\\" + str(target)).unlink, missing_ok=True)
+            cv2 = SimpleNamespace(
+                imencode=lambda _extension, _image: (True, np.frombuffer(b"png", dtype=np.uint8)),
+            )
+            with mock.patch.dict("sys.modules", {"cv2": cv2}):
+                evidence = embedder._save_alignment(source, np.ones((3, 3, 3), dtype=np.uint8))
+                self.assertEqual(embedder._save_alignment(source, np.ones((3, 3, 3)))["artifact"], artifact)
+            self.assertEqual(evidence["artifact"], artifact)
+            data = {"faces": 1, "alignmentEvidence": evidence}
+            self.assertFalse(embedder.needs_alignment_evidence(data, source))
+            photo = likeness.Photo(source, "Prospects", "Example", "cache-key", data)
+            out = root / "_reports" / "library"
+            result = review_gallery.alignment_evidence(photo, root, out)
+            self.assertEqual(result["state"], "verified")
+            self.assertNotIn("%3F", result["href"])
+            pathlib.Path("\\\\?\\" + str(target)).write_bytes(b"tampered")
+            self.assertTrue(embedder.needs_alignment_evidence(data, source))
+            self.assertEqual(review_gallery.alignment_evidence(photo, root, out)["state"], "invalid")
 
     def test_read_only_embedding_does_not_persist_exact_crop(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -348,6 +733,41 @@ class ReviewGalleryTests(unittest.TestCase):
             self.assertIn('identityId.className="detail identity-id"', page)
             self.assertIn('"unassigned (Various hold)"', page)
 
+    def test_various_gallery_and_review_holds_preserve_locations_without_identity_core(self):
+        for locations in (("gallery",), ("gallery", "review")):
+            with self.subTest(locations=locations), tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                st = likeness.settings({})
+                for i, bucket in enumerate(locations):
+                    folder = root / "Various" / bucket
+                    folder.mkdir(parents=True)
+                    (folder / f"person_image_{123450 + i}.jpg").write_bytes(f"photo-{i}".encode())
+                cache = likeness.Cache(root / "cache.json")
+                space = likeness.Space([], st, mean=[0., 0.])
+                with mock.patch.object(likeness, "library_people", return_value=[]), \
+                        mock.patch.object(likeness, "cleanup_hold", return_value=set()):
+                    items, warnings = review_gallery.collect_items(
+                        {}, st, root, cache, space,
+                        {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []},
+                        embed=lambda _: {"v": [1., 0.], "px": 100, "faces": 1, "s": .95},
+                    )
+                self.assertFalse(warnings)
+                self.assertEqual(len(items), len(locations))
+                self.assertEqual({item["bucket"] for item in items},
+                                 {bucket.title() for bucket in locations})
+                self.assertEqual(len({item["photoId"] for item in items}), len(items))
+                self.assertTrue(all(item["folder"] == "Various" and item["personId"] is None
+                                    and item["state"] == "Hold" and not item["primaryReference"]
+                                    and not item["scoreContext"]["coreMember"] for item in items))
+                for item in items:
+                    self.assertEqual(item["_photo"].path.parent.name, item["bucket"].lower())
+                    self.assertEqual([kind for kind, _ in item["stageOptions"]],
+                                     ["photo-retired", "photo-junked"])
+                page = review_gallery.render_html(
+                    [{k: v for k, v in item.items() if not k.startswith("_")} for item in items], "now")
+                self.assertIn('person.add(new Option(requestedPerson+" (unavailable)",requestedPerson))', page)
+                self.assertIn('"bucket": "Gallery"', page)
+
     def test_closest_other_uses_each_photo_vector_and_skips_other_sides(self):
         photo = SimpleNamespace(
             usable=lambda min_face: min_face == 60,
@@ -405,7 +825,7 @@ class ReviewGalleryTests(unittest.TestCase):
         }], "now")
         data = json.loads(page.split('<script id="review-data" type="application/json">')[1].split("</script>")[0])
         self.assertEqual(data[0]["closestMatches"], matches)
-        self.assertIn("similarity evidence, not routing decisions", page)
+        self.assertIn("recalculated similarity, not the saved routing decision", page)
 
     def test_review_explains_approval_protection_and_policy_core_eligibility(self):
         policy = review_gallery.default_policy()["categoryPolicies"]["Angels"]
@@ -418,20 +838,19 @@ class ReviewGalleryTests(unittest.TestCase):
         details = "\n".join(context["details"])
         self.assertIn("changes location only", details)
         self.assertIn("Protect photo does not approve a Review photo", details)
-        self.assertIn("unless it is also a valid anchor", details)
+        self.assertIn("Photo protection does not grant core eligibility", details)
         self.assertIn(f"{policy['identityCoreMinimumSimilarity']:.2f} similarity threshold", details)
         self.assertIn("not the displayed Review score alone", details)
         self.assertFalse(context["coreMember"])
 
-    def test_primary_reference_prefers_workflow_anchor_core_then_best_scored(self):
-        def item(folder, name, *, score, bucket="Gallery", selected=False, anchor=False, state="Consistent"):
+    def test_primary_reference_prefers_workflow_core_then_best_scored(self):
+        def item(folder, name, *, score, bucket="Gallery", selected=False, state="Consistent"):
             return {
                 "folder": folder,
                 "name": name,
                 "score": score,
                 "bucket": bucket,
                 "workflowSelected": selected,
-                "identityAnchor": anchor,
                 "state": state,
                 "primaryReference": False,
                 "referenceLabel": "",
@@ -440,8 +859,6 @@ class ReviewGalleryTests(unittest.TestCase):
         items = [
             item("Prospects/Workflow", "gallery.jpg", score=0.9),
             item("Prospects/Workflow", "workflow.jpg", score=-0.5, bucket="Review", selected=True),
-            item("Prospects/Anchor", "anchor-low.jpg", score=0.3, anchor=True),
-            item("Prospects/Anchor", "anchor-high.jpg", score=0.7, anchor=True),
             item("Prospects/Core", "core-low.jpg", score=0.2, state="Core member"),
             item("Prospects/Core", "core-high.jpg", score=0.8, state="Core member"),
             item("Prospects/Provisional", "best.jpg", score=0.1),
@@ -454,7 +871,6 @@ class ReviewGalleryTests(unittest.TestCase):
             {entry["folder"]: entry["name"] for entry in references},
             {
                 "Prospects/Workflow": "workflow.jpg",
-                "Prospects/Anchor": "anchor-high.jpg",
                 "Prospects/Core": "core-high.jpg",
                 "Prospects/Provisional": "best.jpg",
             },
@@ -463,7 +879,6 @@ class ReviewGalleryTests(unittest.TestCase):
             {entry["referenceLabel"] for entry in references},
             {
                 "Workflow-selected photo",
-                "User-confirmed identity anchor",
                 "Score-ranked provisional core member",
                 "Score-ranked reference · provisional, not confirmed",
             },
@@ -473,7 +888,7 @@ class ReviewGalleryTests(unittest.TestCase):
         gallery = review_gallery.action_options("Gallery", "photo:image_123")
         self.assertEqual(
             [action for action, _label in gallery],
-            ["anchor-added", "photo-protected", "sent-to-review", "rejected-to-various", "match-accepted", "photo-retired", "photo-junked"],
+            ["photo-protected", "sent-to-review", "rejected-to-various", "match-accepted", "photo-retired", "photo-junked"],
         )
         review = review_gallery.action_options("Review", "photo:image_123", protected=True)
         self.assertEqual(
@@ -517,6 +932,58 @@ class ReviewGalleryTests(unittest.TestCase):
         self.assertTrue(list(validator.iter_errors(manifest)))
 
     def test_collection_scores_review_against_gallery_without_including_it(self):
+        self._check_review_collection(new_arrival=False)
+
+    def test_new_arrival_does_not_influence_regrouped_review_cores(self):
+        self._check_review_collection(new_arrival=True)
+
+    def test_collection_labels_deferred_gallery_measurement(self):
+        self._check_review_collection(new_arrival=False, deferred=True)
+
+    def test_single_photo_identity_is_labelled_not_yet_scoreable(self):
+        # Items (c, e): a one-photo Potential has no leave-one-out score yet.
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp) / "Potentials" / "Solo"
+            gallery_dir = folder / "gallery"
+            gallery_dir.mkdir(parents=True)
+            path = gallery_dir / "solo_image_777777.jpg"
+            path.write_bytes(b"single photo")
+            photo = likeness.Photo(path, "Potentials", "Solo", path.name, {"faces": 1, "px": 100, "v": [1., 0.]})
+            photo.vec = likeness.nz(photo.raw)
+
+            class Cache:
+                emb = {}
+
+                def sha(self, _path):
+                    return "single-content"
+
+                def save(self):
+                    return None
+
+            space = SimpleNamespace(photos=[photo], mean=np.zeros(2), ranking=lambda *_a, **_k: [])
+            with mock.patch.object(likeness, "library_people", return_value=[("Potentials/Solo", folder)]), \
+                    mock.patch.object(likeness, "status_of", return_value="Potentials"), \
+                    mock.patch.object(likeness, "cleanup_hold", return_value=set()), \
+                    mock.patch.object(review_gallery, "closest_other", return_value=None), \
+                    mock.patch.object(review_gallery.originals, "images",
+                                      side_effect=lambda directory: [path] if directory == gallery_dir else []):
+                items, _warnings = review_gallery.collect_items(
+                    {}, {"minFace": 60, "odd": .15, "mixed": []}, pathlib.Path(tmp), Cache(), space,
+                    {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []},
+                    embed=lambda _path: {"faces": 1, "px": 100, "v": [1., 0.]},
+                )
+            item = next(item for item in items if item["bucket"] == "Gallery")
+            self.assertIsNone(item["score"])
+            self.assertEqual(item["state"], "Single photo")
+            self.assertIn("single photo – not yet scoreable", item["reason"])
+            self.assertTrue(item["scoreContext"]["singlePhoto"])
+            self.assertIn("single photo – not yet scoreable", item["scoreDetails"][0])
+            page = review_gallery.render_html(
+                [{key: value for key, value in entry.items() if not key.startswith("_")} for entry in items], "now",
+            )
+            self.assertIn('r.scoreContext?.singlePhoto?"single photo – not yet scoreable":"not scored"', page)
+
+    def _check_review_collection(self, *, new_arrival, deferred=False):
         with tempfile.TemporaryDirectory() as tmp:
             folder = pathlib.Path(tmp) / "Prospects" / "Sophie"
             gallery_dir, review_dir = folder / "gallery", folder / "review"
@@ -538,6 +1005,14 @@ class ReviewGalleryTests(unittest.TestCase):
             ]
             for item in active:
                 item.vec = likeness.nz(item.raw)
+            if deferred:
+                path = gallery_dir / "sophie_image_555555.jpg"
+                path.write_bytes(b"deferred photo")
+                gallery_paths.append(path)
+                active.append(likeness.Photo(
+                    path, "Prospects", "Sophie", path.name,
+                    {"faces": -1, "normalDeferredMeasurement": True},
+                ))
 
             class Cache:
                 def __init__(self):
@@ -558,23 +1033,47 @@ class ReviewGalleryTests(unittest.TestCase):
             )
             cfg = {"photos": {"Sophie": gallery_paths[0].name}}
             settings = {"minFace": 60, "odd": 0.15, "mixed": []}
-            anchor_id = "photo:image_222222"
+            tentative_id = "photo:image_222222"
             data = {
                 "people": {
                     "person_test": {
                         "id": "person_test",
                         "folder": "Prospects/Sophie",
                         "displayName": "Sophie",
-                        "identityAnchors": [anchor_id],
                     }
                 },
                 "photos": {
-                    anchor_id: {
+                    "photo:image_111111": {
+                        "contentSha256": hashlib.sha256(gallery_paths[0].read_bytes()).hexdigest(),
+                        "protected": False,
+                        "membership": {"personId": "person_test", "status": "supported", "coreUse": True},
+                    },
+                    tentative_id: {
                         "contentSha256": hashlib.sha256(gallery_paths[1].read_bytes()).hexdigest(),
                         "protected": False,
+                        "membership": {"personId": "person_test", "status": "tentative",
+                                       "coreUse": False, "reason": "reviewed"},
+                    },
+                    "photo:image_444444": {
+                        "contentSha256": hashlib.sha256(review_path.read_bytes()).hexdigest(),
+                        "protected": False,
+                        "membership": {"personId": "person_test", "status": "tentative",
+                                       "coreUse": False, "reason": "hold"},
                     }
                 },
             }
+            data["photos"]["photo:image_333333"] = {
+                "contentSha256": hashlib.sha256(gallery_paths[2].read_bytes()).hexdigest(),
+                "protected": False,
+                **({"membership": {"personId": "person_test", "status": "tentative", "coreUse": False}}
+                   if new_arrival else {}),
+            }
+            if deferred:
+                data["photos"]["photo:image_555555"] = {
+                    "contentSha256": hashlib.sha256(gallery_paths[3].read_bytes()).hexdigest(),
+                    "protected": False,
+                    "membership": {"personId": "person_test", "status": "supported", "coreUse": True},
+                }
             original_data = json.loads(json.dumps(data))
             embedding = lambda _path: {"faces": 1, "px": 100, "v": [-1.0, 0.0]}
             with mock.patch.object(
@@ -591,7 +1090,9 @@ class ReviewGalleryTests(unittest.TestCase):
                 review_gallery.originals,
                 "images",
                 side_effect=lambda path: gallery_paths if path == gallery_dir else [review_path],
-            ):
+            ), mock.patch.object(
+                review_gallery, "audit_person", wraps=review_gallery.audit_person,
+            ) as audit:
                 items, _warnings = review_gallery.collect_items(
                     cfg, settings, pathlib.Path(tmp), cache, space, data, embed=embedding
                 )
@@ -599,14 +1100,28 @@ class ReviewGalleryTests(unittest.TestCase):
             review_item = next(item for item in items if item["bucket"] == "Review")
             gallery_item = next(item for item in items if item["bucket"] == "Gallery")
             selected_item = next(item for item in items if item["name"] == gallery_paths[0].name)
-            anchor_item = next(item for item in items if item["name"] == gallery_paths[1].name)
+            tentative_item = next(item for item in items if item["name"] == gallery_paths[1].name)
+            arrival_item = next(item for item in items if item["name"] == gallery_paths[2].name)
+            if deferred:
+                deferred_item = next(item for item in items if item["name"] == gallery_paths[3].name)
+                self.assertIsNone(deferred_item["score"])
+                self.assertEqual(deferred_item["reason"], "Face measurement deferred; no inference was run")
+                self.assertTrue(any("Measurement unavailable:" in detail
+                                    for detail in deferred_item["scoreDetails"]))
+            self.assertEqual(len(audit.call_args_list), 2)
+            for call in audit.call_args_list:
+                self.assertEqual("photo:image_333333" in call.kwargs["excluded_ids"], new_arrival)
+            self.assertEqual(arrival_item["membershipExcluded"], new_arrival)
+            self.assertEqual(arrival_item["scoreContext"]["coreMember"], not new_arrival)
+            self.assertEqual(tentative_item["membershipLabel"], "Tentative; no reference authority")
+            self.assertEqual(review_item["membership"]["reason"], "hold")
             self.assertEqual(review_item["state"], "Review")
             self.assertLess(review_item["score"], 0)
             self.assertIn("never enters its core", review_item["reason"])
             self.assertEqual(review_item["photoId"], "photo:image_444444")
             self.assertEqual(review_item["personId"], "person_test")
             self.assertEqual(review_item["scoreContext"]["facePixels"], 100)
-            self.assertEqual(review_item["scoreContext"]["coreSize"], 3)
+            self.assertEqual(review_item["scoreContext"]["coreSize"], 1 if new_arrival else 2)
             self.assertFalse(review_item["scoreContext"]["coreMember"])
             self.assertEqual(review_item["best_other"], "Angels/Camaris (0.46)")
             self.assertEqual(gallery_item["best_other"], "Angels/Camaris (0.46)")
@@ -620,11 +1135,14 @@ class ReviewGalleryTests(unittest.TestCase):
             self.assertTrue(selected_item["workflowSelected"])
             self.assertTrue(selected_item["primaryReference"])
             self.assertEqual(selected_item["referenceLabel"], "Workflow-selected photo")
-            self.assertTrue(anchor_item["identityAnchor"])
-            self.assertFalse(anchor_item["primaryReference"])
-            self.assertFalse(review_item["identityAnchor"])
+            self.assertEqual(tentative_item["state"], "Excluded from core")
+            self.assertTrue(tentative_item["membershipExcluded"])
+            self.assertFalse(tentative_item["primaryReference"])
+            self.assertNotIn("identityAnchor", review_item)
             self.assertEqual(data, original_data)
-            self.assertTrue(all(path.read_bytes() == b"test photo" for path in gallery_paths + [review_path]))
+            self.assertTrue(all(path.read_bytes() == b"test photo" for path in gallery_paths[:3] + [review_path]))
+            if deferred:
+                self.assertEqual(gallery_paths[3].read_bytes(), b"deferred photo")
             self.assertTrue(review_item["stageable"])
             self.assertEqual(
                 [action for action, _label in review_item["stageOptions"]],
@@ -685,7 +1203,7 @@ class ReviewGalleryTests(unittest.TestCase):
         self.assertIn('id="framing"', page)
         self.assertIn('class="filter-controls"', page)
         self.assertIn('class="search-control"', page)
-        self.assertIn('placeholder="folder, filename, reason"', page)
+        self.assertIn('placeholder="folder, filename, reason, closest identity"', page)
         self.assertIn('class="filter-options"', page)
         self.assertIn('class="sort-controls"', page)
         self.assertIn('<span class="count" id="count"></span>', page)
@@ -717,6 +1235,50 @@ class ReviewGalleryTests(unittest.TestCase):
         self.assertNotIn("https://", page)
         self.assertNotIn("data:image", page)
         self.assertIn("205", page)
+
+    def test_review_search_finds_displayed_closest_identities(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js is required to exercise the generated search function")
+        script = review_gallery.SCRIPT
+        start = script.index("function rivalEvidence(")
+        end = script.index("\n}", script.index("function matchesQuery(")) + 2
+        search = script[start:end]
+        cases = [
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "closestMatches": [{"folder": "Angels/Sammara", "category": "Angels",
+                                  "name": "Sammara", "score": .42}]}, "SAMMARA", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "best_other": "Sisters/Draknara (0.4)"}, "draknara", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review"}, "noelle", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "closestMatches": [], "best_other": ""}, "missing", False],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "membership": {"assignmentEvidence": {"trustedRivalFlag": {
+                  "scores": {"Models/Noelle": .02, "Models/Flagged Rival": .4}, "reason": "flag",
+              }}}}, "rival conflict", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "membership": {"assignmentEvidence": {"trustedRivalFlag": {
+                  "scores": {"Models/Noelle": .02, "Models/Flagged Rival": .4}, "reason": "flag",
+              }}}}, "flagged rival", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "membership": {"assignmentEvidence": {"trustedRivalMove": {
+                  "scores": {"Models/Old": .3, "Models/Noelle": .6}, "reason": "moved",
+              }}}}, "moved to green rival", True],
+            [{"folder": "Models/Noelle", "name": "photo.jpg", "reason": "review",
+              "closestMatches": [{"folder": "Angels/Sammara", "category": "Angels",
+                                  "name": "Sammara", "score": .42}],
+              "best_other": "Hidden fallback"}, "hidden fallback", False],
+        ]
+        program = search + """
+const cases=JSON.parse(require("fs").readFileSync(0,"utf8"));
+console.log(JSON.stringify(cases.map(([record, query])=>matchesQuery(record,query.toLocaleLowerCase()))));
+"""
+        result = subprocess.run([node, "-e", program], input=json.dumps(cases),
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(result.stdout), [case[2] for case in cases])
+        self.assertIn("(!person.value||r.folder===person.value)", script)
+        self.assertIn("matchesQuery(r,q)", script)
 
     def test_render_shows_deduplicated_person_classification_and_full_rankings(self):
         item = {
@@ -758,6 +1320,16 @@ class ReviewGalleryTests(unittest.TestCase):
         self.assertIn("Full library likeness rankings", page)
         self.assertIn('"identityProtected": true', page)
         self.assertIn('badge-protected-identity', page)
+        self.assertIn('"unformedNamedTitle": null', page)
+        unformed = review_gallery.render_html([{
+            **item, "folder": "Potentials/Katia", "group": "Potentials", "identityProtected": False,
+            "unformedNamedTitle": review_gallery.metadata.unformed_named_title(
+                {"unformedNamed": {"usablePhotos": 2, "minimumUsablePhotos": 3}}),
+        }], "now")
+        self.assertIn('"unformedNamedTitle": "Below the formation minimum (2 of 3 usable); nonvoting"', unformed)
+        self.assertIn('section.classList.add("unformed-named")', unformed)
+        self.assertIn(".person-group.unformed-named{border:3px solid #c0392b}", unformed)
+        self.assertIn('unformedBadge.className="badge badge-unformed-named"', unformed)
         self.assertIn("score-yellow", page)
         self.assertIn("Closest by category:", page)
         self.assertIn('link.href="people_gallery_review.html?"+query.toString()', page)
@@ -765,7 +1337,7 @@ class ReviewGalleryTests(unittest.TestCase):
         self.assertIn('r.photoId.replace(/^photo:/,"").replace(/^image_/,"")', page)
         self.assertIn('r.personId||(r.folder==="Various"?"unassigned (Various hold)":"not catalogued")', page)
         self.assertIn("Core size: \"+r.scoreContext.coreSize+\" photos", page)
-        self.assertIn('provisional · no trusted anchors', page)
+        self.assertIn('r.scoreContext.coreMode==="provisional"?"provisional":"no usable core"', page)
         self.assertIn('r.folder.split("/").slice(1).join("/")', page)
         self.assertIn('r.bucket==="Gallery"?"Gallery photo":"Review photo"', page)
         self.assertIn('faceLink.title="Open face crop"', page)
@@ -773,6 +1345,57 @@ class ReviewGalleryTests(unittest.TestCase):
         self.assertIn('list.className="detail-list"', page)
         self.assertNotIn('r.scoreContext.coreMember?" · in core"', page)
         self.assertIn("Scoring & action details", page)
+
+    def test_render_preserves_rival_flag_scores_for_gallery(self):
+        conflict = {
+            "homeFolder": "Models/Home", "scores": {"Models/Home": .029, "Models/Rival": .435},
+            "referenceVersion": "a" * 64, "reason": "two-band rival",
+        }
+        item = {
+            "folder": "Models/Home", "group": "Models", "bucket": "Gallery", "name": "photo.jpg",
+            "photoId": "photo:image_123", "score": .229, "state": "Core member",
+            "comparison": "own core", "reason": "protected", "best_other": "",
+            "thumbnail": "photo.jpg", "href": "file:///C:/library/photo.jpg",
+            "membership": {
+                "status": "supported", "coreUse": True,
+                "assignmentEvidence": {"trustedRivalFlag": conflict},
+            },
+        }
+        page = review_gallery.render_html([item], "now")
+        payload = page.split('<script id="review-data" type="application/json">', 1)[1]
+        generated = json.loads(payload.split("</script>", 1)[0])
+        self.assertEqual(generated[0]["membership"]["assignmentEvidence"]
+                         ["trustedRivalFlag"], conflict)
+        self.assertIn("Rival conflict · stronger rival", page)
+        self.assertNotIn("Protected core conflict", page)
+        self.assertIn('folder===conflict.homeFolder?" · supplied identity":" · rival"', page)
+
+    def test_conflict_display_shows_top_five_plus_lower_supplied_identity(self):
+        from tools.art.likeness_library import normal_finish
+        scores = {f"Models/R{index}": .5 - index / 100 for index in range(7)}
+        cases = [
+            {"homeFolder": "Models/Home", "scores": {**scores, "Models/Home": .1}},
+            {"homeFolder": "Models/R2", "scores": scores},
+            {"homeFolder": "Models/Home", "scores": {"Models/Home": .2, "Models/B": .3, "Models/A": .3}},
+        ]
+        expected = [
+            [[f"Models/R{index}", .5 - index / 100] for index in range(5)] + [["Models/Home", .1]],
+            [[f"Models/R{index}", .5 - index / 100] for index in range(5)],
+            [["Models/A", .3], ["Models/B", .3], ["Models/Home", .2]],
+        ]
+        self.assertEqual([[list(row) for row in normal_finish.conflict_rows(case)] for case in cases], expected)
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js is required to exercise the generated conflict display")
+        script = review_gallery.SCRIPT
+        start = script.index("function conflictRows(")
+        program = script[start:script.index("\n}", start) + 2] + """
+const cases=JSON.parse(require("fs").readFileSync(0,"utf8"));
+console.log(JSON.stringify(cases.map(conflictRows)));
+"""
+        result = subprocess.run([node, "-e", program], input=json.dumps(cases),
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(result.stdout), expected)
 
     def test_review_category_hierarchy_is_shared_by_sections_and_rankings(self):
         self.assertEqual(
@@ -805,7 +1428,7 @@ class ReviewGalleryTests(unittest.TestCase):
 
     def test_thumbnail_cache_reuses_derivative_by_content(self):
         with tempfile.TemporaryDirectory() as tmp:
-            from likeness_library import derivatives
+            from likeness_library import derivatives, verification_reads
             source = pathlib.Path(tmp) / "Person" / "gallery" / "photo.jpg"
             source.parent.mkdir(parents=True)
             Image.new("RGB", (800, 1000), "white").save(source)
@@ -825,7 +1448,13 @@ class ReviewGalleryTests(unittest.TestCase):
             }
             out = pathlib.Path(tmp) / "report"
             first, _ = review_gallery.write_thumbnails([item], out)
-            second, _ = review_gallery.write_thumbnails([item], out)
+            before = {path.name: path.read_bytes()
+                      for path in (out / "people_gallery_review_files").glob("*.jpg")}
+            with verification_reads.session(pathlib.Path(tmp)):
+                second, _ = review_gallery.write_thumbnails([item], out)
+            self.assertEqual(first, second)
+            self.assertEqual(before, {path.name: path.read_bytes()
+                                     for path in (out / "people_gallery_review_files").glob("*.jpg")})
             self.assertEqual(first[0]["thumbnail"], second[0]["thumbnail"])
             self.assertEqual(first[0]["thumbnailHead"], second[0]["thumbnailHead"])
             self.assertEqual(first[0]["thumbnailFace"], second[0]["thumbnailFace"])
@@ -836,6 +1465,38 @@ class ReviewGalleryTests(unittest.TestCase):
             self.assertEqual(len(list((out / "people_gallery_review_files").glob("*.jpg"))), 3)
             with Image.open(out / first[0]["thumbnailFace"]) as face:
                 self.assertEqual(face.size, (320, 320))
+
+    def test_failed_content_seal_does_not_publish_review_or_history(self):
+        from likeness_library import verification_reads
+        scratch = pathlib.Path(__file__).resolve().parents[4] / "tmp"
+        with tempfile.TemporaryDirectory(dir=scratch) as tmp:
+            root = pathlib.Path(tmp)
+            out = root / "_reports" / "library"
+            out.mkdir(parents=True)
+            report = out / "people_gallery_review.html"
+            history = out / "intake_runs.html"
+            report.write_bytes(b"existing review")
+            history.write_bytes(b"existing history")
+            native = root / "source.bin"
+            native.write_bytes(b"original")
+            cfg = {"storageRoots": {"reports": "_reports"}}
+            index = SimpleNamespace(history_html=lambda: "new history")
+
+            def mutate(_items, _out, _work):
+                verification_reads.sha256(native)
+                native.write_bytes(b"modified")
+                return [], out / "people_gallery_review_files"
+
+            with mock.patch.object(review_gallery.likeness, "build",
+                                   return_value=(cfg, {}, root, None, None)), \
+                    mock.patch.object(review_gallery.metadata, "load_catalog", return_value={}), \
+                    mock.patch.object(review_gallery, "collect_items", return_value=([], [])), \
+                    mock.patch.object(review_gallery.preparation_provenance, "build_index", return_value=index), \
+                    mock.patch.object(review_gallery, "write_thumbnails", side_effect=mutate), \
+                    self.assertRaisesRegex(ValueError, "content changed"):
+                review_gallery.main(["--root", str(root)])
+            self.assertEqual(report.read_bytes(), b"existing review")
+            self.assertEqual(history.read_bytes(), b"existing history")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """Frozen established-identity proposals and recoverable folder-file relocation."""
 import copy
 import pathlib
+import re
 from types import SimpleNamespace
 
 from . import metadata, rejections
@@ -26,9 +27,13 @@ def independent_count(rows, policy):
 
 def retained_transition_hold(root, folder):
     """Identity-wide inventories cannot yet journal retained-set ownership."""
-    path = pathlib.Path(root) / folder / "gallery_intake"
-    original = pathlib.Path(root) / folder / "gallery_org"
-    if any(candidate.exists() or candidate.is_symlink() for candidate in (path, original)):
+    from . import retained_preparation
+
+    try:
+        held = retained_preparation.has_sets(root, folder)
+    except ValueError as exc:
+        return str(exc)
+    if held:
         return "retained preparation holds identity-wide transition; photo membership moves remain eligible"
     return None
 
@@ -52,7 +57,7 @@ def merge_actions(space, cores, catalog, locked_ids, selected_ids, policy, root,
         if (
             core["side"] == "Artists" or core["identityProtected"]
             or rules["identityProtectedByDefault"] or not rules["automaticMergeEnabled"]
-            or len(records) != 1 or records[0][1]["identityAnchors"] or folder in changed
+            or len(records) != 1 or folder in changed
         ):
             continue
         photos = space.by_key[folder]
@@ -148,8 +153,8 @@ def merge_actions(space, cores, catalog, locked_ids, selected_ids, policy, root,
 def relocated_path(action, relative):
     suffix = pathlib.PurePosixPath(relative).relative_to(action["sourceFolder"])
     if action["type"] == "identity-merge" and suffix.parts[0] not in (
-        "gallery", "review", "gallery_944x1104", "gallery_911x1104", "headshots",
-    ):
+        "gallery", "review", "944x1104", "gallery_944x1104", "gallery_911x1104", "headshots",
+    ) and not re.fullmatch(r"\d+x\d+", suffix.parts[0]):
         suffix = pathlib.PurePosixPath("_identity-history", action["personId"]) / suffix
     return (pathlib.PurePosixPath(action["destinationFolder"]) / suffix).as_posix()
 
@@ -355,12 +360,12 @@ def category_transitions(space, cores, report, catalog, locked_ids, selected_ids
         if len(records) != 1:
             evidence.append({**record, "decision": "hold", "reason": "category transition requires one stable catalogue identity"})
             continue
-        person_id, person = records[0]
+        person_id = records[0][0]
         folder_ids = {
             metadata.photo_id_from_name(photo.name) for photo in space.by_key[folder]
         }
-        if folder_ids & (set(locked_ids) | set(selected_ids)) or person["identityAnchors"]:
-            evidence.append({**record, "decision": "hold", "reason": "protected, anchored or workflow photo blocks folder transition"})
+        if folder_ids & (set(locked_ids) | set(selected_ids)):
+            evidence.append({**record, "decision": "hold", "reason": "protected or workflow photo blocks folder transition"})
             continue
         if (
             record["destinationFolder"] in by_folder

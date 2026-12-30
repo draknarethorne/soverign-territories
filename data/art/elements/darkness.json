@@ -1,0 +1,12 @@
+{
+  "id": "elements/darkness",
+  "kind": "element",
+  "element": "Darkness",
+  "effects": {
+    "particles": "drifting shadow, smoke and pale starlight",
+    "orbiters": "small orbs of shadow",
+    "spirits": "shadow wisps and ravens",
+    "floor": "shadows pool and spread",
+    "barrier": "walls of drifting shadow"
+  }
+}

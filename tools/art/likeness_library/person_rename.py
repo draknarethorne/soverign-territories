@@ -67,12 +67,6 @@ def _unreferenced(folder, cfg):
     selected_ids.discard(None)
     if any(metadata.photo_id_from_name(path.name) in selected_ids for path in folder.rglob("*") if path.is_file()):
         raise ValueError("rename refused: identity contains a workflow-selected photo")
-    key = folder.parent.name + "/" + folder.name
-    if any(
-        isinstance(value, str) and value.casefold() == key.casefold()
-        for pair in cfg.get("likeness", {}).get("different", []) for value in pair
-    ):
-        raise ValueError("rename refused: identity has a folder-based workspace exclusion; migrate it first")
 
 
 def decision(root, folder, person_id, person, cfg):
@@ -146,9 +140,16 @@ def validate(document, root, catalog, cfg, *, _participants=()):
         recorded_name = (identity_names.snapshot(person, source) or {}).get("currentName") or person["displayName"]
         if recorded_name != action["expectedRecordedName"]:
             raise ValueError("recorded person name is stale; regenerate the gallery")
-        if not valid_name(name) or name.casefold() == (
+        existing_names = identity_names.snapshot(person, source) or {}
+        original = existing_names.get("originalName")
+        original_only_correction = (
+            cast and action.get("nameCorrection") == "named-intake"
+            and name.casefold() == recorded_name.casefold()
+            and (not original or original.casefold() != name.casefold())
+        )
+        if not valid_name(name) or (name.casefold() == (
             recorded_name if cast else source.name
-        ).casefold():
+        ).casefold() and not original_only_correction):
             raise ValueError("use a new Windows-safe identity name; case-only renames are not supported")
         _check_name_available(root, catalog, name, _participants or (action["personId"],))
         destination = source if cast else _folder(root, f"{source.parent.name}/{name}")
@@ -164,12 +165,21 @@ def validate(document, root, catalog, cfg, *, _participants=()):
         old = histories[0] if histories else None
         old_bytes = old.read_bytes() if old else b""
         lines = old_bytes.decode("utf-8").splitlines(keepends=True)
+        if cast and action.get("nameCorrection") == "named-intake" and old and person.get("names"):
+            history_name = people.name_of(source)
+            if not history_name or history_name.casefold() != recorded_name.casefold():
+                raise ValueError("cast catalogue and name/history record disagree; resolve before correction")
         # Preserve every original history byte after the name line.
         history = "".join(lines[1:] if lines and lines[0].lower().startswith("name:") else lines)
         if history and not history.endswith("\n"):
             history += "\n"
+        correction = action.get("nameCorrection")
+        intake = (
+            f"{datetime.date.today().isoformat()} named intake {action['namedSource']}: supplied name adopted\n"
+            if correction == "named-intake" and action.get("namedSource") else ""
+        )
         new_bytes = (
-            f"name: {name}\n" + history
+            f"name: {name}\n" + history + intake
             + f"{datetime.date.today().isoformat()} "
             + (f"name swap with {_participants[1 - _participants.index(action['personId'])]}: "
                if _participants else "")
@@ -190,7 +200,12 @@ def validate(document, root, catalog, cfg, *, _participants=()):
         return [], [{
             "type": ACTION, "action": action, "personId": action["personId"],
             "source": source, "destination": destination, "rename": state,
-            "names": identity_names.renamed(person, name, source),
+            "names": (
+                identity_names.corrected(
+                    person, name, source, correction,
+                    asserted=name if correction == "named-intake" else recorded_name,
+                ) if correction else identity_names.renamed(person, name, source)
+            ),
         }]
     except (OSError, ValueError) as exc:
         return [f"rename: {exc}"], []
@@ -204,12 +219,21 @@ def catalog_action(catalog, plan, batch):
         person["folderHistory"].append(person["folder"])
         person["folder"] = plan["destination"].parent.name + "/" + plan["destination"].name
         person["displayName"] = plan["action"]["newName"]
+    stamp = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    if plan["action"].get("namedSource") and plan["source"].parent.name not in CAST_CATEGORIES:
+        person.setdefault("namedIntake", {"recordedAt": stamp, "sourceFolder": plan["action"]["namedSource"]})
     record = {
         "id": "action_" + uuid.uuid4().hex, "batchId": batch,
-        "timestamp": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "timestamp": stamp,
         "actor": "user", "type": ACTION, "photoIds": [], "personId": plan["personId"],
         "source": before["folder"], "destination": person["folder"],
-        "reason": "explicit identity rename staged in the Review gallery",
+        "reason": (
+            f"named-intake name correction from {plan['action']['namedSource']}"
+            if plan["action"].get("namedSource") else
+            "generated name for an identity displaced by a named-intake correction"
+            if plan["action"].get("nameCorrection") == "generated" else
+            "explicit identity rename staged in the Review gallery"
+        ),
         "beforeState": {"person": before, "photo": None},
         "afterState": {"person": copy.deepcopy(person), "photo": None},
         "renameState": copy.deepcopy(plan["rename"]),
@@ -219,7 +243,11 @@ def catalog_action(catalog, plan, batch):
         partner = catalog_action(catalog, plan["partner"], batch)
         catalog["actions"].pop()
         record["swapPartner"] = partner
-        record["reason"] = "explicit confirmed two-person name swap; both identities preserved"
+        record["reason"] = (
+            f"named-intake name correction from {plan['action']['namedSource']}; names swapped, both identities preserved"
+            if plan["action"].get("namedSource") else
+            "explicit confirmed two-person name swap; both identities preserved"
+        )
     return record
 
 
@@ -351,6 +379,8 @@ def _validate_swap(document, root, catalog, cfg):
         if action["newName"] != partner["expectedRecordedName"]:
             raise ValueError("swap target name is stale")
         second = {**partner, "type": ACTION, "newName": action["expectedRecordedName"]}
+        if action.get("nameCorrection") == "named-intake":
+            second["nameCorrection"] = "named-intake-swap"
         plans = []
         for row in (clean, second):
             errors, result = validate({**document, "actions": [row]}, root, catalog, cfg,

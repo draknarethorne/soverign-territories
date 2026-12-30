@@ -22,7 +22,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ART = ROOT / "data" / "art"
 ALLOW = ART / "_settings" / "library-audit.json"
-SKIP = {"_archive", "_sets", "_templates", "_kits", "_schema", "_settings", "heroes", "pets", "dragons", "themes"}
+SKIP = {"_archive", "_sets", "_templates", "_schema", "_settings", "heroes", "pets", "dragons", "themes"}
 REF = re.compile(r'"((?:data/art/)?(?:wardrobe|motion|backgrounds|races|cosmetics|studio)/[^"]+?\.json)"')
 JEWEL = {"necklace": r"necklace|pendant|choker|locket", "earrings": r"earring", "rings": r"\brings?\b", "bracelet": r"bracelet|bangle|\bcuff\b",
          "anklet": r"anklet", "belly": r"belly"}
@@ -41,7 +41,7 @@ def load_ignored_groups():
 def usage():
     refs, users, indirect = collections.Counter(), collections.defaultdict(set), set()
     ignored = load_ignored_groups()
-    for d in ("_sets", "_kits", "heroes"):
+    for d in ("_sets", "heroes"):
         for p in (ART / d).rglob("*.json"):
             if "_archive" in p.parts or p.relative_to(ART / d).parts[0] in ignored:
                 continue

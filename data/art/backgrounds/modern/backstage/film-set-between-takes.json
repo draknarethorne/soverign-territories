@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/backstage/film-set-between-takes",
+  "kind": "background",
+  "name": "Backstage: film set between takes",
+  "description": "a fantasy film set between takes: a half-built painted stone wall with raw plywood and scaffolding visible behind it, large film lights on stands, sandbags, cables across the floor and an unmanned cinema camera on a dolly",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "backstage"
+  ],
+  "notes": "Not canon. Behind-the-scenes production setting; pair with components.realm = realms/backstage.json."
+}

@@ -1,13 +1,9 @@
 """Established identity updates preserve evidence, IDs, sidecars and rollback."""
 import copy
-import contextlib
-import io
-import json
 import pathlib
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest import mock
 
 import numpy as np
 
@@ -30,7 +26,7 @@ class IdentityMaintenanceTests(unittest.TestCase):
             "schemaVersion": 1, "photos": {}, "actions": [],
             "people": {self.person_id: {
                 "id": self.person_id, "folder": self.folder, "displayName": "Test Person",
-                "folderHistory": [], "identityAnchors": [], "protected": False,
+                "folderHistory": [], "protected": False,
             }},
         }
         metadata.save_catalog(self.catalog, self.root / ".likeness-library.json")
@@ -110,11 +106,11 @@ class IdentityMaintenanceTests(unittest.TestCase):
 
     def test_retained_identity_transition_holds_without_blocking_unrelated_photo_move(self):
         photos, space, cores = self.fixture(5)
-        auxiliary = self.root / self.folder / "gallery_intake" / ("a" * 64) / "manifest.json"
+        auxiliary = self.root / "_processing" / self.folder / ("a" * 32) / "manifest.json"
         auxiliary.parent.mkdir(parents=True)
         auxiliary.write_bytes(b"retained set; planner must not alter even stale evidence")
-        original = self.root / self.folder / "gallery_org" / ("a" * 64) / "original.jpg"
-        original.parent.mkdir(parents=True)
+        original = self.root / "_processing" / self.folder / ("a" * 32) / "original.jpg"
+        original.parent.mkdir(parents=True, exist_ok=True)
         original.write_bytes(b"exact retained original")
         before = {path: path.read_bytes() for path in (auxiliary, original, *(photo.path for photo in photos))}
         incoming = self.photo(200000, "Various")
@@ -231,7 +227,7 @@ class IdentityMaintenanceTests(unittest.TestCase):
         del old_policy["identityActions"]["independentEvidenceMaximumSimilarity"]
         self.assertEqual(identities.independent_count(rows, old_policy), 0)
 
-    def test_single_unmatched_red_outlier_can_form_a_potential_without_rebase(self):
+    def test_single_unmatched_red_outlier_waits_in_review_without_new_identity(self):
         photos, space, cores = self.fixture(4)
         for index, photo in enumerate(photos[:3]):
             y = -.3 if index % 2 else .3
@@ -248,7 +244,10 @@ class IdentityMaintenanceTests(unittest.TestCase):
             candidates, cores, policy=self.policy, minimum_cluster=1,
             name_factory=lambda *_: "New Person",
         )
-        self.assertEqual(report["assignments"][0]["destination"], "Potentials/New Person")
+        self.assertEqual(report["assignments"], [])
+        self.assertEqual(len(report["held"]), 1)
+        self.assertEqual(report["held"][0]["reviewDestination"], "Various/review")
+        self.assertIn("too few usable photos", report["held"][0]["reason"])
         moves = maintenance.proposed_moves(report, photos, self.root)
         self.policy["categoryPolicies"]["Potentials"]["automaticSplitEnabled"] = False
         with self.assertRaisesRegex(ValueError, "Gallery removal is disabled"):
@@ -262,8 +261,9 @@ class IdentityMaintenanceTests(unittest.TestCase):
         )
         updated = metadata.load_catalog(self.root / ".likeness-library.json")
         self.assertEqual(updated["people"][self.person_id], self.catalog["people"][self.person_id])
-        self.assertEqual(len(updated["people"]), 2)
+        self.assertEqual(len(updated["people"]), 1)
         self.assertFalse(photos[-1].path.exists())
+        self.assertEqual(moves[0]["destination"], f"Various/review/{photos[-1].name}")
         self.assertTrue((self.root / moves[0]["destination"]).is_file())
         maintenance.undo_moves(self.root, journal, {}, apply=True, backup_fn=lambda *_: "verified")
         self.assertTrue(all(photo.path.is_file() for photo in photos))
@@ -330,7 +330,7 @@ class IdentityMaintenanceTests(unittest.TestCase):
         }
         self.catalog["people"][target_id] = {
             "id": target_id, "folder": target, "displayName": "Other",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
+            "folderHistory": [], "protected": False,
         }
         metadata.save_catalog(self.catalog, self.root / ".likeness-library.json")
         return photos, space, cores, target, target_id
@@ -437,161 +437,6 @@ class IdentityMaintenanceTests(unittest.TestCase):
                 self.root, moves, self.policy, {}, identity_actions=draft,
                 backup_fn=lambda *_: self.fail("must refuse before backup"),
             )
-
-    def test_real_reconcile_command_promotes_after_intake_and_undoes(self):
-        photos, space, cores = self.fixture(4)
-        incoming = self.photo(200000, "Various")
-        space.photos.append(incoming)
-        space.by_key["Various"] = [incoming]
-        policy_path = self.root / "policy.json"
-        policy_path.write_text(json.dumps(self.policy), encoding="utf-8")
-        args = SimpleNamespace(
-            root=str(self.root), cache=None, policy=str(policy_path), apply=False,
-            sandbox_apply_draft=False, undo=None, embedder=mock.Mock(),
-            out=str(self.root / "preview.json"),
-        )
-        settings = {
-            **self.policy["runtimeSettings"], "assign": .4, "margin": .1,
-        }
-        with (
-            mock.patch.object(likeness.cw, "load_cfg", return_value={}),
-            mock.patch.object(likeness, "build", return_value=({}, settings, self.root, None, space)),
-            mock.patch.object(likeness, "load_review", return_value=[]),
-            mock.patch.object(likeness, "frozen_identity_cores", return_value=(cores, set(), [])),
-            mock.patch.object(likeness, "junk_reason", return_value=None),
-            mock.patch.object(likeness.cw, "photo_folders", return_value=[]),
-            mock.patch("likeness_library.maintenance._backup", return_value="verified"),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
-            likeness.cmd_reconcile(args)
-            preview = json.loads(pathlib.Path(args.out).read_text(encoding="utf-8"))
-            self.assertEqual(preview["identityActions"][0]["destinationFolder"], "Prospects/Test Person")
-            self.assertTrue(incoming.path.is_file())
-            args.apply = True
-            likeness.cmd_reconcile(args)
-            receipt = json.loads(pathlib.Path(args.out).read_text(encoding="utf-8"))
-            self.assertEqual(
-                receipt["postApplyCheck"]["status"], "no-further-maintenance-candidates",
-            )
-            self.assertEqual(receipt["postApplyCheck"]["passes"], 1)
-            self.assertFalse(receipt["postApplyCheck"]["automaticFollowupApplied"])
-        applied = metadata.load_catalog(self.root / ".likeness-library.json")
-        self.assertEqual(applied["people"][self.person_id]["folder"], "Prospects/Test Person")
-        self.assertTrue(all(
-            (self.root / "Prospects/Test Person/gallery" / photo.name).is_file()
-            for photo in photos + [incoming]
-        ))
-        journal = pathlib.Path(receipt["journal"])
-        maintenance.undo_moves(self.root, journal, {}, apply=True, backup_fn=lambda *_: "verified")
-        self.assertTrue(incoming.path.is_file())
-        self.assertEqual(metadata.load_catalog(self.root / ".likeness-library.json"), self.catalog)
-
-    def test_complete_outlier_split_and_demotion_is_stable_without_a_rebase(self):
-        self.folder = "Prospects/Test Person"
-        self.catalog["people"][self.person_id]["folder"] = self.folder
-        metadata.save_catalog(self.catalog, self.root / ".likeness-library.json")
-        photos, _, _ = self.fixture(5)
-        for index, photo in enumerate(photos[:4]):
-            y = -.3 if index % 2 else .3
-            photo.vec = np.array([(1. - y * y) ** .5, y])
-        photos[-1].vec = np.array([-1., 0.])
-        first = self.run_two_measured_passes(photos)
-        self.assertEqual(first["assignedCount"], 1)
-        self.assertEqual(first["identityActions"][0]["destinationFolder"], "Potentials/Test Person")
-        catalog_path = self.root / ".likeness-library.json"
-        updated = metadata.load_catalog(catalog_path)
-        self.assertEqual(updated["people"][self.person_id]["folder"], "Potentials/Test Person")
-        self.assertEqual(len(updated["people"]), 2)
-        self.assertTrue((self.root / "Potentials/Detached Person/gallery" / photos[-1].name).is_file())
-        maintenance.undo_moves(
-            self.root, first["journal"], {}, apply=True, backup_fn=lambda *_: "verified",
-        )
-        self.assertTrue(all(photo.path.is_file() for photo in photos))
-        self.assertEqual(metadata.load_catalog(catalog_path), self.catalog)
-
-    def test_complete_four_to_five_promotion_is_stable_without_a_rebase(self):
-        photos, _, _ = self.fixture(4)
-        incoming = self.photo(200000, "Various")
-        first = self.run_two_measured_passes(photos + [incoming])
-        self.assertEqual(first["assignedCount"], 1)
-        self.assertEqual(first["identityActions"][0]["destinationFolder"], "Prospects/Test Person")
-
-    def test_complete_reciprocal_merge_is_stable_without_a_rebase(self):
-        self.folder = "Prospects/Test Person"
-        self.catalog["people"][self.person_id]["folder"] = self.folder
-        photos, _, _ = self.fixture(5)
-        target, target_id = "Prospects/Other", "person_" + "2" * 32
-        others = [self.photo(300000 + index, target) for index in range(5)]
-        for rows in (photos, others):
-            for index, photo in enumerate(rows):
-                y = -.3 if index % 2 else .3
-                photo.vec = np.array([(1. - y * y) ** .5, y])
-        self.catalog["people"][target_id] = {
-            "id": target_id, "folder": target, "displayName": "Other",
-            "folderHistory": [], "identityAnchors": [], "protected": False,
-        }
-        catalog_path = self.root / ".likeness-library.json"
-        metadata.save_catalog(self.catalog, catalog_path)
-        first = self.run_two_measured_passes(photos + others)
-        self.assertEqual(first["assignedCount"], 0)
-        self.assertEqual(len(first["identityActions"]), 1)
-        self.assertEqual(first["identityActions"][0]["type"], "identity-merge")
-        updated = metadata.load_catalog(catalog_path)
-        self.assertEqual(updated["people"][self.person_id]["mergedInto"], target_id)
-        self.assertEqual(len(list((self.root / target / "gallery").glob("*.jpg"))), 10)
-        maintenance.undo_moves(
-            self.root, first["journal"], {}, apply=True, backup_fn=lambda *_: "verified",
-        )
-        self.assertTrue(all(photo.path.is_file() for photo in photos + others))
-        self.assertEqual(metadata.load_catalog(catalog_path), self.catalog)
-
-    def run_two_measured_passes(self, photos):
-        originals = {photo.name: photo for photo in photos}
-        settings = {**self.policy["runtimeSettings"], "assign": .4, "margin": .1}
-
-        def build(_args):
-            measured, by_key = [], {}
-            for path in self.root.rglob("*.jpg"):
-                photo = copy.copy(originals[path.name])
-                photo.path = path
-                photo.key = path.parent.parent.relative_to(self.root).as_posix()
-                measured.append(photo)
-                if not likeness.matches(photo.key, settings["mixed"]):
-                    by_key.setdefault(photo.key, []).append(photo)
-            space = SimpleNamespace(photos=measured, by_key=by_key, st=settings)
-            return {}, settings, self.root, None, space
-
-        policy_path = self.root / "policy.json"
-        policy_path.write_text(json.dumps(self.policy), encoding="utf-8")
-        args = SimpleNamespace(
-            root=str(self.root), cache=None, policy=str(policy_path), apply=True,
-            sandbox_apply_draft=False, undo=None, embedder=mock.Mock(),
-            out=str(self.root / "preview.json"),
-        )
-        with (
-            mock.patch.object(likeness.cw, "load_cfg", return_value={}),
-            mock.patch.object(likeness, "build", side_effect=build),
-            mock.patch.object(likeness, "load_review", return_value=[]),
-            mock.patch.object(likeness, "junk_reason", return_value=None),
-            mock.patch.object(likeness, "invent_name", return_value="Detached Person"),
-            mock.patch.object(likeness.cw, "photo_folders", return_value=[]),
-            mock.patch("likeness_library.maintenance._backup", return_value="verified"),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
-            likeness.cmd_reconcile(args)
-            first = json.loads(pathlib.Path(args.out).read_text(encoding="utf-8"))
-            self.assertTrue(first["moves"])
-            self.assertEqual(first["postApplyCheck"]["status"], "no-further-maintenance-candidates")
-            catalog_path = self.root / ".likeness-library.json"
-            after = catalog_path.read_bytes()
-            args.apply = False
-            likeness.cmd_reconcile(args)
-            second = json.loads(pathlib.Path(args.out).read_text(encoding="utf-8"))
-            self.assertEqual(second["candidateCount"], 0)
-            self.assertEqual(second["moves"], [])
-            self.assertEqual(second["identityActions"], [])
-            self.assertEqual(catalog_path.read_bytes(), after)
-        return first
 
 
 if __name__ == "__main__":

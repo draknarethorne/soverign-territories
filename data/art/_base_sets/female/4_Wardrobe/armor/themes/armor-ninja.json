@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Shadowclan Light Armor",
+  "aesthetic": "a clean studio presentation of shadowclan light armor",
+  "components": {
+    "wearing": "data/art/themes/eastern/ninja/wardrobe/armor/leather/shadowclan-light-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/eastern/ninja/wardrobe/jewelry/sets/shuriken-charm-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/eastern/ninja/wardrobe/footwear/boots/split-toe-shinobi-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the ninja theme for every female hero (BS5a item 4)."
+}

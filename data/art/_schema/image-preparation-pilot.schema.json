@@ -8,6 +8,26 @@
     "schemaVersion": {"const": 1},
     "root": {"type": "string", "minLength": 1},
     "recipe": {"type": "object"},
+    "storageMode": {
+      "description": "Absent means historical FULL evidence. LEAN aliases exact bytes within each photo and pads only its recommendation; no processing steps are skipped.",
+      "enum": ["full", "lean"]
+    },
+    "statistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["photos", "imageRoles", "imageFiles", "imageBytes", "outcomes", "recommendations", "steps", "workers", "preparationSeconds"],
+      "properties": {
+        "photos": {"type": "integer", "minimum": 1},
+        "imageRoles": {"type": "integer", "minimum": 1},
+        "imageFiles": {"type": "integer", "minimum": 1},
+        "imageBytes": {"type": "integer", "minimum": 0},
+        "outcomes": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+        "recommendations": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+        "steps": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}}},
+        "workers": {"type": "integer", "minimum": 1},
+        "preparationSeconds": {"type": "number", "minimum": 0}
+      }
+    },
     "inventory": {
       "type": "object",
       "additionalProperties": {"type": "integer", "minimum": 0}
@@ -75,6 +95,16 @@
             "properties": {
               "use": {"enum": ["original", "geometry", "first-crop", "second-crop", "residual-crop", "eraser", "composition", "head-overlay-reconstruction", "head-overlay-composition", "none"]},
               "reason": {"type": "string", "minLength": 1}
+            }
+          },
+          "recommendedPadded": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "sha256", "source"],
+            "properties": {
+              "path": {"type": "string", "minLength": 1},
+              "sha256": {"$ref": "#/definitions/hash"},
+              "source": {"type": "string", "minLength": 1}
             }
           },
           "geometry": {
@@ -218,7 +248,11 @@
     "variant": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "sha256", "thumbnail", "thumbnailSha256", "padded", "paddedSha256", "size", "seconds", "meanAbsolutePixelChange"],
+      "required": ["path", "sha256", "thumbnail", "thumbnailSha256", "size", "seconds", "meanAbsolutePixelChange"],
+      "dependencies": {
+        "padded": ["paddedSha256"],
+        "paddedSha256": ["padded"]
+      },
       "properties": {
         "path": {"type": "string", "minLength": 1},
         "sha256": {"$ref": "#/definitions/hash"},

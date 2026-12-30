@@ -27,6 +27,16 @@ import originals  # noqa: E402
 
 RANK = {"angels": 0, "sisters": 1, "models": 1, "prospects": 2, "artists": 3, "various": 4}
 SCALED = re.compile(r"(?:_frame|_head)?_\d+x\d+\.(?:png|jpg|jpeg)$", re.I)
+ORIGINAL_NAME = re.compile(r"^\.?(?:facebook|screenshot|img|dsc|pxl)[_\- ]", re.I)
+MANAGED_NAME = re.compile(r"^.+?_(?:image_\d+|shot_\d{14}|pic_[0-9a-f]{8})(?:_.*)?$", re.I)
+
+
+def name_kind(name):
+    if ORIGINAL_NAME.match(name):
+        return "original-style"
+    if MANAGED_NAME.match(pathlib.Path(name).stem):
+        return "character-style"
+    return "other"
 
 
 def chosen_stems(cfg):
@@ -93,7 +103,7 @@ def keeper(entries, chosen):
     """The copy to keep: chosen first, then gallery, then the folder rank, then a name that carries its folder's prefix, then the shorter name."""
     def order(e):
         path, group, folder, bucket = e
-        carries = path.name.lower().startswith(originals.prefix_of(folder.name) + "_")
+        carries = path.name.lower().startswith(originals.person_prefix(folder) + "_")
         return (path.stem.lower() not in chosen, bucket != "gallery", RANK.get(group.lower(), 9), not carries, len(path.name), str(path).lower())
     return sorted(entries, key=order)[0]
 
@@ -127,21 +137,19 @@ def prefer_incoming(ids, work, apply):
     """Keep the newest incoming same-ID photo; set older incoming copies aside."""
     remaining, replaced = [], []
     for key, entries in ids:
-        incoming = [e for e in entries if e[1].lower() == "various" and e[3] == "gallery"]
+        selection = select_incoming_version(entries)
+        incoming = selection["incoming"]
         existing = [e for e in entries if e not in incoming]
 
+        if selection["status"] == "ambiguous-incoming-time-tie":
+            print(
+                f"  same id {key}: incoming files tie for newest modification time; "
+                "ambiguous, nothing moved"
+            )
+            remaining.append((key, entries))
+            continue
         if len(incoming) > 1:
-            newest_time = max(e[0].stat().st_mtime_ns for e in incoming)
-            newest = [e for e in incoming if e[0].stat().st_mtime_ns == newest_time]
-            if len(newest) != 1:
-                print(
-                    f"  same id {key}: incoming files tie for newest modification time; "
-                    "ambiguous, nothing moved"
-                )
-                remaining.append((key, entries))
-                continue
-
-            fresh = newest[0]
+            fresh = selection["selected"]
             duplicates_dir = fresh[2] / "duplicates"
             for older in incoming:
                 if older is fresh:
@@ -187,6 +195,28 @@ def prefer_incoming(ids, work, apply):
     return remaining, replaced
 
 
+def select_incoming_version(entries):
+    """Select the established Various/gallery incoming version without moving files.
+
+    More than one incoming copy is resolved only by a unique newest modification
+    time, matching ``prefer_incoming``. Ties and absence remain explicit.
+    """
+    incoming = [entry for entry in entries if entry[1].lower() == "various" and entry[3] == "gallery"]
+    if not incoming:
+        return {"status": "no-incoming", "incoming": [], "selected": None}
+    if len(incoming) == 1:
+        return {"status": "selected-incoming", "incoming": incoming, "selected": incoming[0]}
+    newest_time = max(entry[0].stat().st_mtime_ns for entry in incoming)
+    newest = [entry for entry in incoming if entry[0].stat().st_mtime_ns == newest_time]
+    if len(newest) != 1:
+        return {
+            "status": "ambiguous-incoming-time-tie",
+            "incoming": incoming,
+            "selected": None,
+        }
+    return {"status": "selected-incoming", "incoming": incoming, "selected": newest[0]}
+
+
 def run(cfg, work, folders, apply, prefer_incoming_copies=False):
     """Scan, report and (with apply) resolve. Returns (identical groups found, same-id lists)."""
     files = scan(folders)
@@ -208,6 +238,10 @@ def run(cfg, work, folders, apply, prefer_incoming_copies=False):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "tree":
+        import duplicate_tree
+        return duplicate_tree.main(argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--apply", action="store_true", help="move the extra copies of identical pictures to _archive (default: report only)")
     ap.add_argument("--prefer-incoming", action="store_true", help="replace an existing same-ID version with one different incoming copy from Various, archiving the old file")

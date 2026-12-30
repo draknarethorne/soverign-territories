@@ -1,0 +1,10 @@
+{
+  "kind": "base-set",
+  "stage": "head",
+  "name": "Sultry",
+  "components": {
+    "expression": "data/art/motion/expressions/glamour/sultry-lips-parted.json",
+    "framing": "data/art/studio/framing/upper-chest-and-hair.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/head-human.txt"
+}

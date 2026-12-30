@@ -1,0 +1,30 @@
+{
+  "animId": "female-video-genre-jungle-temple",
+  "kind": "animation",
+  "name": "HeroShot",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "female-scene-genre-jungle-temple"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/orbit-reveal.json",
+  "audio": "an adventurous orchestral theme with jungle birds; no speech",
+  "world": "The set is alive around {{him}}: the atmosphere drifts through the light and a wind machine stirs {{her}} hair and costume.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/body/runway-walk.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/god-rays-shift.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/body/action-turn.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Model Portfolio scene in motion, built only from reusable pieces; not canon."
+}

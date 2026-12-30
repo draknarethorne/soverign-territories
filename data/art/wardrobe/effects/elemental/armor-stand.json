@@ -1,0 +1,10 @@
+{
+  "id": "wardrobe/effects/elemental/armor-stand",
+  "kind": "effects",
+  "name": "Armor stand",
+  "description": "Behind her, {{ELEMENT_BARRIER}} hang in the air in a protective arc, {{MAGIC}} light running through them.",
+  "compatibleStages": [
+    "showcase"
+  ],
+  "notes": "Element showcase effect: {{ELEMENT_*}} come from the hero's element (data/art/elements) and its art.elementEffects; written for her, the generator turns it to him for male heroes."
+}

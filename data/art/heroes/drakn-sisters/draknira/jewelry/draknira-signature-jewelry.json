@@ -1,0 +1,14 @@
+{
+  "id": "heroes/drakn-sisters/draknira/jewelry/draknira-signature-jewelry",
+  "kind": "jewelry",
+  "name": "Draknira's signature jewelry",
+  "extends": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
+  "description": "+, the pendant and the earrings shaped as a faceted ice-crystal shard, each set with a small {{GEM}} gem",
+  "compatibleStages": [
+    "armor",
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "notes": "Signature item of Draknira (Ice Wizard): the library simple necklace and earrings plus her motif. Base showcase and scene recipes pick it before the library piece."
+}

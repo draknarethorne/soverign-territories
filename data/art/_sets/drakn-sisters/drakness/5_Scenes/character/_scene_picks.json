@@ -1,0 +1,8 @@
+{
+  "craft": {
+    "background": "data/art/backgrounds/fantasy/haunts/necromancer/ossuary-stair-descent.json"
+  },
+  "domain": {
+    "background": "data/art/heroes/drakn-sisters/drakness/backgrounds/fantasy/dawn/sundering-scar-glass-crater.json"
+  }
+}

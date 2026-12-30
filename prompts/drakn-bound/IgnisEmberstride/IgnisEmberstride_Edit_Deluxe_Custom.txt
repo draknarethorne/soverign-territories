@@ -1,0 +1,39 @@
+=== Ignis Emberstride - 0_Edit - Deluxe Custom ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Show the person seated upright near the edge of the bed, torso comfortably straight, shoulders relaxed, feet resting naturally on the floor and hands resting neutrally on the lap. Keep the whole figure visible in a wide, level full-length view.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background: A comfortable bedroom informed by the incoming scene's visible colors, light, time of day and any view, where those cues are available. Choose a coherent setting for details not visible in the source. Using the existing background colors and lighting, add a lit bedside lamp with a warm glow and a small potted plant on the nightstand.
+Lighting: Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Edit the incoming image: The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.
+
+Result:
+The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.  He is seated in a relaxed pose, weight on one hip.  Legs crossed at the knee.
+
+Wearing: Keep the existing outfit, with deep v-cut to stomach to expose full cleavage and breasts barely covered, preserving its fabric, colors and coverage.
+
+Critical details - these must be clearly visible:
+Hair: dark auburn hair, short and windswept.
+Eyes: molten amber irises with faint ember striations and a dark charcoal limbal ring.
+Skin: warm sun-bronzed complexion, evenly tanned.
+Body: chiseled athletic striker build; functional swordsman frame with explosive power; pronounced athletic V-taper with defined pectorals; sculpted deltoids; powerful biceps and conditioned forearms; tight, flat core with visible upper abdominal tone and serratus definition; narrow, mobile hips; toned, spring-loaded thighs; faint forge-burn scars on the forearms
+
+----------------------------------------------------------------
+negative prompt:
+
+standing pose, reclining pose, cropped feet, suggestive pose,
+cropped head, cropped hands, foreshortened legs,
+changed identity, altered facial features,
+changed clothing,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

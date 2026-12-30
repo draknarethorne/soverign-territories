@@ -1,0 +1,10 @@
+{
+  "kind": "base-set",
+  "stage": "pose",
+  "name": "Profile Left",
+  "components": {
+    "view": "data/art/studio/views/body/profile-left.json",
+    "underlayer": "data/art/wardrobe/swimwear/trunks/swim-brief.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/pose-view-human.txt"
+}

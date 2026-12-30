@@ -1,17 +1,21 @@
 """Verified, reversible execution boundary for shared reconciliation proposals."""
 import datetime
 import json
+import math
 import pathlib
 import uuid
 
-from . import domains, metadata, rejections, retained_preparation
+from . import domains, metadata, rejections, retained_preparation, seeded_folders
 from .identity_maintenance import category_destination_available, relocated_path
-from .sandbox import is_sandbox_working_path
+from .sandbox import is_normal_flow_proof_path, is_sandbox_working_path
 from tools.workflows import comfy_workflows as cw
 
 
-def require_authorization(root, policy, sandbox_override=False):
-    if sandbox_override and not is_sandbox_working_path(root):
+def require_authorization(root, policy, sandbox_override=False, *, allow_isolated_proof=False):
+    allowed_sandbox = is_sandbox_working_path(root) or (
+        allow_isolated_proof and is_normal_flow_proof_path(root)
+    )
+    if sandbox_override and not allowed_sandbox:
         raise ValueError("draft-policy override is restricted to sandbox Working")
     if policy["status"] != "approved" and not sandbox_override:
         raise ValueError(
@@ -19,7 +23,7 @@ def require_authorization(root, policy, sandbox_override=False):
         )
 
 
-def proposed_moves(report, photos, root):
+def proposed_moves(report, photos, root, *, duplicate_archives=None):
     """Resolve unique measured sources; a hold is not a new named identity."""
     root = pathlib.Path(root).resolve()
     by_id = {}
@@ -48,18 +52,25 @@ def proposed_moves(report, photos, root):
         photo = rows[0]
         source = photo.path.resolve()
         destination = root / folder / bucket / photo.name
-        if source == destination:
+        if source == destination and not row.get("normalAdmission"):
             continue
         moves.append({
             "photoId": row["photoId"], "source": source.relative_to(root).as_posix(),
             "destination": destination.relative_to(root).as_posix(),
             "sha256": metadata.content_sha256(source), "reason": row["reason"],
+            **{key: row[key] for key in (
+                "referenceVersion", "referenceEligible", "supportPhotoIds",
+                "normalAdmission", "namedIntakeGate", "namedIntakeReview",
+                "routingEvidence", "destinationType", "faceQuality", "singlePhoto", "manualIntakeOnly",
+                "directNamedIntakeSource",
+            ) if key in row},
+            **({"preparationOnly": True, "membershipOnly": True} if source == destination else {}),
         })
-    validate_moves(root, moves)
+    validate_moves(root, moves, duplicate_archives=duplicate_archives)
     return moves
 
 
-def validate_moves(root, moves, identity_actions=()):
+def validate_moves(root, moves, identity_actions=(), *, exact_alias_targets=None, duplicate_archives=None):
     root = pathlib.Path(root).resolve()
     sources, destinations = set(), set()
     for row in moves:
@@ -67,10 +78,17 @@ def validate_moves(root, moves, identity_actions=()):
         for name in ("source", "destination"):
             value = row[name]
             relative = pathlib.PurePosixPath(value)
+            direct_named_source = (
+                name == "source" and (
+                    row.get("trustedNamedIntake") or row.get("directNamedIntakeSource") is True
+                )
+                and seeded_folders.is_direct_named_source(value)
+            )
             if (
                 "\\" in value or ":" in value or relative.is_absolute()
                 or len(relative.parts) < 3 or any(part in (".", "..", "") for part in value.split("/"))
-                or (row.get("kind") != "identity-file" and relative.parts[-2] not in ("gallery", "review"))
+                or (row.get("kind") != "identity-file" and relative.parts[-2] not in ("gallery", "review")
+                    and not direct_named_source)
                 or relative.parts[0] not in ("Angels", "Sisters", "Models", "Prospects", "Potentials", "Artists", "Various")
             ):
                 raise ValueError(f"unsafe reconciliation {name}: {value}")
@@ -108,8 +126,25 @@ def validate_moves(root, moves, identity_actions=()):
             source_parts[:2] != destination_parts[:2]
         ):
             raise ValueError("reconciliation cannot move photos between artist sources or into the general library")
-        if destination.exists():
-            raise ValueError(f"reconciliation destination already exists: {destination}")
+        if destination.exists() and not (
+            source == destination and row.get("membershipOnly") and row.get("preparationOnly")
+        ):
+            alias = (exact_alias_targets or {}).get(row["destination"])
+            archive = (duplicate_archives or {}).get(row["destination"])
+            vacated = (
+                archive and archive["source"] == row["destination"]
+                and archive["selectedSource"] == row["source"]
+                and archive["photoId"] == row["photoId"]
+                and metadata.content_sha256(destination) == archive["sha256"]
+            )
+            if not vacated and not (
+                alias
+                and alias["source"] == row["source"]
+                and alias["sha256"] == row["sha256"]
+                and metadata.photo_id_from_name(destination.name) == row.get("photoId")
+                and metadata.content_sha256(destination) == row["sha256"]
+            ):
+                raise ValueError(f"reconciliation destination already exists: {destination}")
         if metadata.content_sha256(source) != row["sha256"]:
             raise ValueError(f"reconciliation source changed: {source}")
 
@@ -130,16 +165,26 @@ def _backup(root, cfg):
     )
 
 
-def _validate_permissions(root, moves, policy, cfg, identity_actions=()):
+def _trusted_band_arrival(row):
+    """A trusted named-folder band publication (Dec 10: Sisters/Angels photos follow the Models rules)."""
+    return (row.get("trustedNamedIntake") is True and row.get("normalAdmission") is True
+            and (row.get("entryProvenance") or {}).get("origin") in ("trustedFolder", "trustedRival"))
+
+
+def _validate_permissions(root, moves, policy, cfg, identity_actions=(), *, released_bindings=(),
+                          workflow_selections_movable=False):
+    """``workflow_selections_movable``: SIMPLE rebases (IU7) move selections and only propose replacements."""
+    release = {row["photoId"]: (row["currentPath"], row["sha256"]) for row in released_bindings}
+    if len(release) != len(released_bindings):
+        raise ValueError("ambiguous released permission bindings")
+    if release and not is_sandbox_working_path(root):
+        raise ValueError("released permission override requires Sandbox Working")
     catalog = metadata.load_catalog(metadata.path_for_root(root))
     protected_ids = {
         photo_id for photo_id, record in catalog["photos"].items() if record["protected"]
     }
-    protected_ids.update(
-        photo_id for person in catalog["people"].values() for photo_id in person["identityAnchors"]
-    )
-    selected_names = list(cfg.get("photos", {}).values())
-    for flow in cfg.get("flows", {}).values():
+    selected_names = [] if workflow_selections_movable else list(cfg.get("photos", {}).values())
+    for flow in ([] if workflow_selections_movable else cfg.get("flows", {}).values()):
         selected_names.extend(flow.get("photos", {}).values())
     protected_ids.update(
         photo_id for name in selected_names if isinstance(name, str)
@@ -149,7 +194,10 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=()):
         person["folder"] for person in catalog["people"].values() if person.get("protected")
     }
     for row in moves:
-        if row.get("photoId") in protected_ids:
+        override = row.get("photoId") in release
+        if override and (row.get("source"), row.get("sha256")) != release[row["photoId"]]:
+            raise ValueError(f"{row['photoId']}: released permission binding changed")
+        if row.get("photoId") in protected_ids and not override:
             raise ValueError(f"protected or workflow-selected photo cannot move: {row['photoId']}")
         if row.get("photoId") and rejections.candidate_state(
             catalog, row["photoId"], row["sha256"],
@@ -166,20 +214,27 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=()):
         if row.get("kind") == "identity-file":
             continue
         source = pathlib.PurePosixPath(row["source"]).parts
-        destination = pathlib.PurePosixPath(row["destination"]).parts
-        for parts in (source, destination):
+        # Sisters and Angels receive like Models when the normal admission gates selected the move.
+        cast_receiving = destination[0] in ("Sisters", "Angels") and row.get("normalAdmission") is True
+        for receiving, parts in ((False, source), (True, destination)):
             rules = policy["categoryPolicies"].get(parts[0], {})
             folder = "/".join(parts[:-2])
-            if parts[-2] == "gallery" and (
+            if parts[-2] == "gallery" and not (receiving and cast_receiving) and not (override and not receiving) and (
                 rules.get("identityProtectedByDefault") or folder in protected_folders
             ):
-                raise ValueError(f"protected Gallery cannot change membership: {folder}")
+                raise ValueError(
+                    f"protected Gallery cannot change membership: {folder} "
+                    f"({row['source']} -> {row['destination']})"
+                )
         if (
             source[-2] == "gallery" and source[0] != "Various"
-            and not policy["categoryPolicies"][source[0]]["automaticSplitEnabled"]
+            and not policy["categoryPolicies"][source[0]]["automaticSplitEnabled"] and not override
         ):
             raise ValueError(f"automatic Gallery removal is disabled: {row['source']}")
-        if destination[-2] == "gallery" and not policy["categoryPolicies"][destination[0]]["automaticPhotoRoutingEnabled"]:
+        if destination[-2] == "gallery" and destination[0] != "Various" and not (
+            policy["categoryPolicies"][destination[0]]["automaticPhotoRoutingEnabled"]
+            or cast_receiving
+        ):
             raise ValueError(f"automatic Gallery admission is disabled: {row['destination']}")
         if destination[-2] == "review" and destination[0] != "Various" and not policy["categoryPolicies"][destination[0]]["reviewAdmissionEnabled"]:
             raise ValueError(f"Review admission is disabled: {row['destination']}")
@@ -206,14 +261,13 @@ def _validate_permissions(root, moves, policy, cfg, identity_actions=()):
             if (
                 not rules.get("automaticPhotoRoutingEnabled")
                 or rules.get("identityProtectedByDefault") or person.get("protected")
-                or person["identityAnchors"]
             ):
-                raise ValueError("protected identity or anchors block automatic category transition")
+                raise ValueError("protected identity blocks automatic category transition")
         if action["type"] == "identity-merge":
             destination_person = catalog["people"].get(action["destinationPersonId"])
             if (
                 not destination_person or destination_person["folder"] != action["destinationFolder"]
-                or destination_person.get("protected") or destination_person["identityAnchors"]
+                or destination_person.get("protected")
                 or not policy["categoryPolicies"][person["folder"].split("/")[0]]["automaticMergeEnabled"]
                 or not policy["categoryPolicies"][destination_person["folder"].split("/")[0]]["automaticMergeEnabled"]
             ):
@@ -277,13 +331,18 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
         if row.get("kind") == "identity-file":
             continue
         parts = pathlib.PurePosixPath(row["destination"]).parts
+        if "manualIntakeOnly" in row and (
+            row["manualIntakeOnly"] is not True or parts[:2] != ("Various", "review") or len(parts) != 3
+            or row.get("normalAdmission") is not True or row.get("referenceEligible") is not False
+        ):
+            raise ValueError(f'{row["photoId"]}: invalid manual intake waiting disposition')
         if parts[0] != "Various":
             folder = "/".join(parts[:-2])
             if folder not in people:
                 person_id = metadata.new_person_id()
                 person = {
                     "id": person_id, "folder": folder, "displayName": parts[-3],
-                    "folderHistory": [], "identityAnchors": [],
+                    "folderHistory": [],
                     "protected": policy["categoryPolicies"][parts[0]]["identityProtectedByDefault"],
                 }
                 if parts[0] not in ("Angels", "Sisters"):
@@ -294,10 +353,105 @@ def _updated_catalog(catalog, moves, policy, identity_actions=()):
                 people[folder] = person
                 updated["people"][person_id] = person
         photo_record = updated["photos"].setdefault(row["photoId"], {})
+        previous_checksum = photo_record.get("contentSha256")
         photo_record.update({
             "contentSha256": row["sha256"],
             "protected": photo_record.get("protected", False),
         })
+        protection_provenance = row.get("photoProtectionProvenance")
+        if protection_provenance is not None:
+            score = protection_provenance.get("ownScore")
+            band = protection_provenance.get("band")
+            expected_band = (
+                next((
+                    name for name in ("green", "yellow", "orange")
+                    if isinstance(score, (int, float)) and not isinstance(score, bool)
+                    and math.isfinite(score)
+                    and score >= policy["scoreBands"][name]["minimum"]
+                ), None)
+            )
+            if (
+                not row.get("trustedNamedIntake") or not row.get("normalAdmission")
+                or parts[0] not in ("Models", "Prospects", "Potentials")
+                and not (parts[0] in ("Sisters", "Angels") and _trusted_band_arrival(row))
+                or parts[-2] != "gallery"
+                or protection_provenance.get("rule") != "trustedNamedIntake"
+                or protection_provenance.get("homeFolder") != "/".join(parts[:-2])
+                or band != expected_band
+            ):
+                raise ValueError(f'{row["photoId"]}: invalid trusted photo protection publication')
+            if photo_record.get("automaticProtectionOverride") == "disabled":
+                raise ValueError(f'{row["photoId"]}: manual opt-out blocks trusted auto-protection')
+            if photo_record["protected"]:
+                raise ValueError(f'{row["photoId"]}: existing photo protection cannot be overwritten')
+            photo_record["protected"] = True
+            photo_record["protectionProvenance"] = protection_provenance
+        if row.get("normalAdmission") or row.get("collisionRebind"):
+            old = photo_record.get("membership", {})
+            if not row.get("normalAdmission"):
+                photo_record.pop("membership", None)
+                continue
+            folder = "/".join(parts[:-2])
+            person = people.get(folder)
+            tentative = parts[-2] != "gallery"
+            if tentative and photo_record["protected"]:
+                raise ValueError("protected membership cannot be replaced by an unconfirmed assignment")
+            trusted_vote = row.get("trustedSourceVote")
+            if trusted_vote is not None and (
+                row.get("trustedNamedIntake") is not True or row.get("normalAdmission") is not True
+                or not row.get("referenceEligible") or tentative
+                or len(pathlib.PurePosixPath(row["source"]).parts) not in (3, 4)
+                or pathlib.PurePosixPath(row["source"]).parts[0] != "Various"
+                or person is None
+                or parts[0] not in ("Models", "Prospects", "Potentials")
+                and not (parts[0] in ("Sisters", "Angels") and _trusted_band_arrival(row))
+                or trusted_vote.get("measurementSha256") != row["sha256"]
+                or trusted_vote.get("referenceVersion") != row["referenceVersion"]
+            ):
+                raise ValueError(f'{row["photoId"]}: invalid trusted voter publication binding')
+            rival_move, rival_flag = row.get("trustedRivalMove"), row.get("trustedRivalFlag")
+            if rival_move is not None and (
+                not isinstance(rival_move, dict) or rival_move.get("homeFolder") == folder
+                or folder not in (rival_move.get("scores") or {})
+                or row.get("trustedNamedIntake") is not True or tentative
+            ):
+                raise ValueError(f'{row["photoId"]}: trusted rival move lacks its rival Gallery evidence')
+            if rival_flag is not None and (
+                not isinstance(rival_flag, dict) or rival_flag.get("homeFolder") != folder
+                or row.get("trustedNamedIntake") is not True
+            ):
+                raise ValueError(f'{row["photoId"]}: trusted rival flag is not in its supplied identity')
+            entry = row.get("entryProvenance")
+            if entry is not None:
+                if (not isinstance(entry, dict) or entry.get("origin") not in ("trustedFolder", "trustedRival")
+                        or not isinstance(entry.get("suppliedFolder"), str)
+                        or entry.get("sourcePath") != row["source"]
+                        or (entry["origin"] == "trustedRival") != (folder not in (entry["suppliedFolder"], "Various"))):
+                    raise ValueError(f'{row["photoId"]}: entry provenance does not match its publication')
+            elif (person and old.get("personId") == person["id"] and previous_checksum == row["sha256"]
+                    and isinstance(old.get("assignmentEvidence", {}).get("entry"), dict)):
+                entry = old["assignmentEvidence"]["entry"]
+            else:
+                entry = {"origin": "nonTrusted", "sourcePath": row["source"]}
+            evidence = {
+                "entry": entry,
+                **({"trustedSourceVote": trusted_vote} if trusted_vote else {}),
+                **({"trustedRivalMove": rival_move} if rival_move is not None else {}),
+                **({"trustedRivalFlag": rival_flag} if rival_flag is not None else {}),
+            }
+            photo_record["membership"] = {
+                "personId": person["id"] if person else None,
+                "status": "tentative" if tentative else "supported",
+                "coreUse": bool(not tentative and row.get("referenceEligible")),
+                "reason": row["reason"],
+                "referenceVersion": row["referenceVersion"],
+                **({"manualIntakeOnly": True} if row.get("manualIntakeOnly") else {}),
+                "assignmentDisposition": "provisional" if tentative else "supported",
+                "sourcePersonIds": sorted(set(old.get("sourcePersonIds", ())) | (
+                    {old["personId"]} if old.get("personId") else set()
+                )),
+                **({"assignmentEvidence": evidence} if evidence else {}),
+            }
     metadata.validate_catalog(updated)
     return updated
 
@@ -361,8 +515,10 @@ def _metadata_catalog(root, catalog, updated, metadata_actions):
 
 
 def apply_moves(root, moves, policy, cfg, *, sandbox_override=False, backup_fn=None,
-                identity_actions=(), metadata_actions=()):
-    require_authorization(root, policy, sandbox_override)
+                identity_actions=(), metadata_actions=(), allow_isolated_proof=False):
+    require_authorization(
+        root, policy, sandbox_override, allow_isolated_proof=allow_isolated_proof,
+    )
     root = pathlib.Path(root).resolve()
     if is_sandbox_working_path(root) and not (root / ".likeness-library.json").is_file():
         raise ValueError("sandbox catalogue is not initialized; install a clean rebase before maintenance")

@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "head",
+  "name": "Chest and Hair",
+  "components": {
+    "framing": "data/art/studio/framing/chest-and-hair.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/head-human.txt"
+}

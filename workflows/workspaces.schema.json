@@ -6,7 +6,6 @@
     "schemaVersion",
     "installsRoot",
     "workflowsSubpath",
-    "referenceWorkspace",
     "paths",
     "storageRoots",
     "sharedInput",
@@ -27,11 +26,6 @@
       "type": "string",
       "minLength": 1
     },
-    "referenceWorkspace": {
-      "type": "string",
-      "minLength": 1,
-      "description": "ComfyUI install used by the manual reference-rendering pilot; may be a legacy install outside deployable workspaces."
-    },
     "paths": {
       "type": "object",
       "required": [
@@ -45,7 +39,13 @@
         "productionRoot": {
           "type": "string",
           "minLength": 1,
-          "description": "Canonical active photo-library root; overridable by SOVEREIGN_TERRITORIES_PRODUCTION_ROOT."
+          "description": "Folder that holds the photo libraries (the Universes folder); with currentLibrary unset it is the library itself. SOVEREIGN_TERRITORIES_PRODUCTION_ROOT overrides the whole library path."
+        },
+        "currentLibrary": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^_.\\\\/:][^\\\\/:]*$",
+          "description": "Plain folder name of the active library (a Universe) beneath productionRoot; tools use productionRoot/currentLibrary as the library, and Universe tooling protects it while allowing new sibling Universes."
         },
         "sandboxWorkingRoot": {
           "type": "string",
@@ -92,6 +92,7 @@
         "actions",
         "junk",
         "retired",
+        "processing",
         "sandboxState",
         "temporary"
       ],
@@ -103,6 +104,7 @@
         "actions": {"type": "string", "minLength": 1},
         "junk": {"type": "string", "minLength": 1},
         "retired": {"type": "string", "minLength": 1},
+        "processing": {"type": "string", "minLength": 1},
         "sandboxState": {"type": "string", "minLength": 1},
         "temporary": {"type": "string", "minLength": 1}
       },
@@ -122,11 +124,126 @@
       "type": "object",
       "minProperties": 1,
       "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "pushOnly": {
+            "type": "boolean",
+            "description": "Receives deploys, nodes and templates but is never pulled into the repository (private installs such as ViperUI)."
+          },
+          "installsRoot": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Folder holding this workspace's install when it lives outside the shared installsRoot."
+          },
+          "inputsRoot": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Folder holding this workspace's input folder when it lives outside the shared inputsRoot."
+          },
+          "standardSize": {
+            "$ref": "#/definitions/size",
+            "description": "This workspace's standard image size (overrides the top-level standardSize; ST_STANDARD_SIZE overrides both)."
+          },
+          "imageLibraries": {
+            "$ref": "#/definitions/libraryNames",
+            "description": "Libraries (Universes) this workspace's image sets and root photos come from, searched in order; default workflowImages.libraries."
+          },
+          "imageSets": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^[^/]+(/[^/]+)?$"},
+            "description": "Image sets this workspace receives: a category (\"Angels\") or one identity (\"Sisters/Drakness\")."
+          },
+          "engineChoices": {
+            "$ref": "#/definitions/engineChoices",
+            "description": "This workspace's engine choices; each key here (and in its byStage) overrides the top-level engineChoices."
+          }
+        }
+      }
+    },
+    "engineChoices": {
+      "$ref": "#/definitions/engineChoices",
+      "description": "Engine choices for every workspace unless the workspace sets its own."
+    },
+    "workflowImages": {
+      "type": "object",
+      "description": "Per-identity workflow image sets copied into <inputs>/<Workspace>/<Category>/<Identity>/ by sync-inputs.",
+      "properties": {
+        "libraries": {"$ref": "#/definitions/libraryNames"},
+        "sets": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[^/]+/[^/]+$"},
+          "additionalProperties": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true,
+            "description": "Size-free image IDs, e.g. image_7508203306632658676 or pic_06e8ddb4."
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "homes": {
+      "type": "array",
+      "items": {
         "type": "object"
       }
     },
-    "homes": {
-      "type": "array"
+    "engines": {
+      "type": "object",
+      "description": "The one home of every engine: its name word, folder and how a workflow's model names it. bin\\comfy-nodes.cmd generates tools/workflows/filename_node/web/engines.js from it for the ST nodes and tabs. Adding an engine is an entry here plus its _templates file.",
+      "propertyNames": {"pattern": "^[a-z0-9]+$"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["label", "models"],
+        "properties": {
+          "label": {"type": "string", "pattern": "^[A-Za-z0-9]+$", "description": "The engine's word in workflow and output names (Qwen21); the key is its lower-case folder form."},
+          "standard": {"type": "boolean", "description": "The standard engine (exactly one): its workflows sit in their stage folder, with no engine folder."},
+          "folder": {"type": "boolean", "description": "false: the engine's generated workflows add no engine folder (MiniMax video has its own phases). Default true."},
+          "video": {"type": "boolean", "description": "A video engine; image-only tools (composition, upgrade) leave it out."},
+          "models": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "description": "Parts of model file names that identify the engine (the longest matching part wins)."}
+        }
+      }
+    }
+  },
+  "definitions": {
+    "engineChoices": {
+      "type": "object",
+      "description": "Which engines are pre-generated (deployed), offered and pre-selected in the ST tabs; byStage overrides per stage. Unset: everything, as before.",
+      "properties": {
+        "pregenerate": {"$ref": "#/definitions/engineList"},
+        "offer": {"$ref": "#/definitions/engineList"},
+        "preselect": {"$ref": "#/definitions/engineList"},
+        "byStage": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "pregenerate": {"$ref": "#/definitions/engineList"},
+              "offer": {"$ref": "#/definitions/engineList"},
+              "preselect": {"$ref": "#/definitions/engineList"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "engineList": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z0-9]+$"},
+      "uniqueItems": true,
+      "description": "Engine keys (qwen, firered, minimax, qwen21, ideogram, sensenova); checked against the known engines when the file loads."
+    },
+    "size": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 64},
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "libraryNames": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[^_.\\\\/:][^\\\\/:]*$"},
+      "minItems": 1
     }
   },
   "additionalProperties": true

@@ -5,8 +5,8 @@ Three layers:
   1. SCHEMA   - each file class is validated against its own schema (registry below).
   2. LINKS    - cross-file rules JSON Schema cannot express: the card <-> art identity
                 link is bidirectional, art cards point at files that exist, a typo'd
-                piece path is not silently treated as literal prompt text, generated
-                outputs are unique, physique shape matches the card's sex, ids are unique.
+                piece path is not silently treated as literal prompt text, source paths
+                name unique prompts, physique shape matches the card's sex, ids are unique.
   3. COVERAGE - prints which areas are enforced and which are known, tracked debt.
 
 Gameplay cards (data/cards) and art direction (data/art) are separate pipelines with
@@ -15,6 +15,7 @@ separate schemas; they meet ONLY at the cardId link and the card's art asset ref
 Usage:  python tools/validators/validate_data.py        # exit 1 on any error
 """
 import collections
+import hashlib
 import json
 import pathlib
 import re
@@ -24,6 +25,10 @@ from jsonschema import Draft7Validator, validators
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools" / "generators"))
 import art_layout  # noqa: E402
+import base_sets  # noqa: E402
+import gen_prompt  # noqa: E402
+import scene_tables  # noqa: E402
+import source_naming  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/art"))
@@ -38,8 +43,10 @@ _TEXT = {}
 
 def load(path):
     """Parsed JSON of a file. The text is cached by (volume, file id, mtime, size), so a file read twice, or hard-linked into the self-test's copies, is read from disk once;
-    parsing stays per call, so a caller may modify what it gets."""
+    parsing stays per call, so a caller may modify what it gets. A source path a base set expands (tools/generators/base_sets.py) reads that card."""
     p = pathlib.Path(path)
+    if not p.exists() and p.is_absolute() and p.is_relative_to(ROOT):
+        return base_sets.read(ROOT, p)
     st = p.stat()
     key = (st.st_dev, st.st_ino, st.st_mtime_ns, st.st_size) if st.st_ino else None
     text = _TEXT.get(key) if key else None
@@ -47,15 +54,40 @@ def load(path):
         text = p.read_text(encoding="utf-8-sig")
         if key:
             _TEXT[key] = text
-    return json.loads(text)
+    data = json.loads(text)
+    if isinstance(data, dict) and data.get("extends") and p.is_absolute() and p.is_relative_to(ROOT / "data/art/_sets"):
+        try:
+            return base_sets.resolve(ROOT, p, data)
+        except ValueError:
+            return data  # an unresolvable base recipe; check_art_cards reports it, the other checks keep running
+    return data
+
+
+_ROOT_PREFIX = ROOT.as_posix() + "/"
 
 
 def rel(path):
+    text = pathlib.Path(path).as_posix()
+    if text.startswith(_ROOT_PREFIX):
+        return text[len(_ROOT_PREFIX):]
     return pathlib.Path(path).relative_to(ROOT).as_posix()
 
 
 def rglob(pattern):
-    return sorted(ROOT.glob(pattern))
+    """Files matching a glob below ROOT; a data/art/_sets pattern also matches the cards base sets expand, and never a set file."""
+    found = set(ROOT.glob(pattern))
+    if pattern.startswith("data/art/_sets/"):
+        found = {p for p in found if not base_sets.is_set_file(p)}
+        found.update(p for p in base_sets.paths(ROOT) if glob_match(rel(p), pattern))
+    return sorted(found)
+
+
+def glob_match(path, pattern):
+    """A posix path against a glob with ** (any folders, or none), * and ?."""
+    regex = ""
+    for part in re.split(r"(\*\*/|\*|\?)", pattern):
+        regex += {"**/": "(?:[^/]+/)*", "*": "[^/]*", "?": "[^/]"}.get(part, re.escape(part))
+    return re.fullmatch(regex, path) is not None
 
 
 # -- registry: (label, files, schema) -----------------------------------------------
@@ -76,7 +108,7 @@ def art_piece_files():
             continue  # operational identity metadata, validated with its own schema below
         if parts == ("likeness-engine-policy.json",):
             continue  # shared likeness engine policy, validated with its own schema below
-        if parts[0] in ("_schema", "_sets", "_kits", "_settings"):
+        if parts[0] in ("_schema", "_sets", "_base_sets", "_settings", "likeness-centering", "elements"):
             continue
         if parts[0] == "heroes" and (len(parts) == 3 or (len(parts) == 4 and parts[2] in art_layout.divisions(parts[1]))):
             continue  # identity, not a piece
@@ -86,8 +118,6 @@ def art_piece_files():
             continue  # pet identities, not pieces
         if parts[0] in ("brand", "cards"):
             continue  # brand and card-art identities, not pieces
-        if parts[0] == "finals":
-            continue  # settings of the finals (data/art/finals/<set>.json), checked against their own schema
         if parts[0] == "themes" and parts[-1] == "theme.json":
             continue  # theme manifest, not a piece
         out.append(p)
@@ -109,10 +139,11 @@ REGISTRY = [
     ("art pet identities", lambda: rglob("data/art/pets/**/*.json"), ART_SCHEMAS / "pet-identity.schema.json"),
     ("art brand identities", lambda: rglob("data/art/brand/*.json"), ART_SCHEMAS / "brand-identity.schema.json"),
     ("art card-art identities", lambda: rglob("data/art/cards/*.json"), ART_SCHEMAS / "cardart-identity.schema.json"),
+    ("art elements", lambda: rglob("data/art/elements/*.json"), ART_SCHEMAS / "element.schema.json"),
     ("art pieces", art_piece_files, ART_SCHEMAS / "art-piece.schema.json"),
     ("art themes", lambda: rglob("data/art/themes/**/theme.json"), ART_SCHEMAS / "theme.schema.json"),
     ("art assembly cards", lambda: rglob("data/art/_sets/**/*.json"), ART_SCHEMAS / "art-card.schema.json"),
-    ("art finals records", lambda: rglob("data/art/finals/*.json"), ART_SCHEMAS / "finals-record.schema.json"),
+    ("art set heroes", lambda: sorted(ROOT.glob(f"data/art/_sets/**/{base_sets.HERO_FILE}")), ART_SCHEMAS / "set-hero.schema.json"),
     ("likeness library metadata", lambda: [ROOT / "data/art/likeness-library.json"], ART_SCHEMAS / "likeness-library.schema.json"),
     ("likeness engine policy", lambda: [ROOT / "data/art/likeness-engine-policy.json"], ART_SCHEMAS / "likeness-engine-policy.schema.json"),
 ]
@@ -133,9 +164,13 @@ PENDING = [
 class Report:
     def __init__(self):
         self.errors = []
+        self.warnings = []
 
     def error(self, where, msg):
         self.errors.append(f"{where}: {msg}")
+
+    def warn(self, msg):
+        self.warnings.append(msg)
 
 
 def check_schemas_valid(report):
@@ -180,6 +215,27 @@ def check_likeness_library_references(report):
         return  # The schema error is reported by check_instances.
     for error in likeness_metadata.validation_errors(data):
         report.error(rel(path), error)
+
+
+def check_likeness_centering(report):
+    """Each fixed centering reference must match its file name, shape and recorded vectorSha256."""
+    for path in rglob("data/art/likeness-centering/*.json"):
+        try:
+            data = load(path)
+        except (OSError, ValueError) as exc:
+            report.error(rel(path), f"unreadable centering reference: {exc}")
+            continue
+        vector = data.get("vector")
+        if data.get("schemaVersion") != 1 or data.get("version") != path.stem or not data.get("modelId"):
+            report.error(rel(path), "centering reference needs schemaVersion 1, a modelId and a version matching its file name")
+        elif not isinstance(vector, list) or len(vector) != data.get("dimensions") or not all(
+            isinstance(value, (int, float)) and not isinstance(value, bool) for value in vector
+        ):
+            report.error(rel(path), "centering reference vector must be a numeric list of length dimensions")
+        elif hashlib.sha256(
+            json.dumps([float(value) for value in vector], separators=(",", ":")).encode("utf-8")
+        ).hexdigest() != data.get("vectorSha256"):
+            report.error(rel(path), "centering reference vectorSha256 does not match its vector (references are never edited)")
 
 
 def check_card_art_links(report):
@@ -241,12 +297,10 @@ def looks_like_path(value):
     return value.startswith("data/art/") or value.lower().endswith(".json")
 
 
-def check_art_cards(report):
-    outputs = {}
+def check_art_cards(report, art_sources):
     stages = load(ART_SCHEMAS / "stages.json")
     known_folders = {f for fs in stages["classes"].values() for f in fs}
     for f in rglob("data/art/_sets/**/*.json"):
-        d = load(f)
         where = rel(f)
         group = f.relative_to(ROOT / "data/art/_sets").parts[0]
         set_parts = f.relative_to(ROOT / "data/art/_sets").parts
@@ -254,6 +308,22 @@ def check_art_cards(report):
         lead = 3 if division else 2  # folders before the phase folders: <group>/[<division>/]<slug>
         if art_layout.divisions(group) and division is None:
             report.error(where, f"group {group} files its cards below a division folder ({', '.join(art_layout.divisions(group))}), see _settings/groups.json")
+        d = load(f)
+        if d.get("extends"):
+            try:
+                base_sets.resolve(ROOT, f, d)
+            except ValueError as error:  # e.g. a card extending a base recipe outside any set-file hero
+                report.error(where, str(error))
+                continue
+        if "output" in d:
+            report.error(where, "art cards have no 'output': the folder and file name decide the prompt")
+        if d.get("artId") != f.stem:
+            report.error(where, f"artId must equal the file name ({f.stem})")
+        if "poseSource" in d and art_sources is not None:
+            try:
+                source_naming.resolve_art_source(d["poseSource"], art_sources)
+            except ValueError as error:
+                report.error(where, f"poseSource: {error}")
         for key in ("heroArt", "template"):
             if key in d and not (ROOT / d[key]).exists():
                 report.error(where, f"{key} {d[key]} does not exist")
@@ -286,41 +356,52 @@ def check_art_cards(report):
         # so in its name (and use the staged template); every other scene must be complete from the A-pose.
         if d["stage"] == "scene":
             slug = set_parts[lead - 1]
-            hero = pathlib.PurePosixPath(d.get("output", "")).name
-            if f.stem != d["artId"]:
-                report.error(where, f"scene file name must equal its artId ({d['artId']}.json)")
-            if not (d["artId"].startswith(slug.split("-")[0] + "-") and "-scene-" in d["artId"]):
-                report.error(where, f"scene artId must look like '<hero>-scene-<name>' (got {d['artId']})")
-            if not re.fullmatch(r"[A-Z][A-Za-z]*_Scene_(Staged_)?[A-Za-z0-9_]+\.txt", hero):
-                report.error(where, f"scene output name must look like '<Hero>_Scene_<Name>.txt' (got {hero})")
+            if not (d["artId"].startswith(slug + "-") and "-scene-" in d["artId"]):
+                report.error(where, f"scene artId must look like '<hero-folder>-scene-<name>' (got {d['artId']})")
             is_staged_tpl = pathlib.PurePosixPath(d["template"]).name.startswith("scene-staged-")
-            if ("-staged-" in d["artId"]) != is_staged_tpl or ("_Staged_" in d.get("output", "")) != is_staged_tpl:
-                report.error(where, "staged scenes must use a scene-staged-* template AND have '-staged-' in the artId "
-                                    "and '_Staged_' in the output name; complete scenes must have none of these")
-        out = d.get("output")
-        # The card file, its prompt and the ComfyUI output share one set of folders: the pipeline phase and the family, both decided by the card
-        # (tools/generators/art_layout.py). Hair and motion cards name their own family in their output.
-        if out:
-            want = art_layout.card_dirs(d, group, ROOT)
-            card_dirs = list(set_parts[lead:-1])
-            where_to = "/".join(want) or "(slug root)"
-            if card_dirs != want:
-                report.error(where, f"card file must sit in {where_to}/ (the phase and family come from the card, see tools/generators/art_layout.py)")
-            if art_layout.split_output(out)[3] != want:
-                report.error(where, f"output {out} must sit in the folder '{where_to}' below its hero folder")
-            if art_layout.split_output(out)[1] != division:
-                report.error(where, f"output {out} must use the same division folder as the card file ({division or 'none'})")
-        if out:
-            if out.split("/")[1] != group:
-                report.error(where, f"output {out} is not under prompts/{group}/")
-            folder = stages["cardStageToFolder"].get(d["stage"], d["stage"])
-            if folder not in known_folders:
-                report.error(where, f"stage folder '{folder}' is in no class (studio or scene) in _schema/stages.json")
-            elif len(out.split("/")) < 5 or art_layout.parse_dirs(art_layout.split_output(out)[3])[0] != folder:
-                report.error(where, f"output {out} must sit in the '{folder}' folder for stage '{d['stage']}'")
-            if out in outputs:
-                report.error(where, f"output {out} is also produced by {outputs[out]} (one would overwrite the other)")
-            outputs[out] = where
+            if ("-staged-" in d["artId"]) != is_staged_tpl:
+                report.error(where, "staged scenes must use a scene-staged-* template AND have '-staged-' in the artId; "
+                                    "complete scenes must have neither")
+        # The card file's folders are its phase and family, both decided by the card (tools/generators/art_layout.py);
+        # the path then names its prompt, workflows and render prefix (tools/generators/source_naming.py).
+        # Those folders are a required prefix; extra source-owned subfolders below them only extend the prefix.
+        want = art_layout.card_dirs(d, group, ROOT)
+        extra = list(set_parts[lead + len(want):-1]) if want is not None else []
+        if want is not None and list(set_parts[lead:lead + len(want)]) != want:
+            report.error(where, f"card file must sit in {'/'.join(want) or '(slug root)'}/ or a subfolder of it (the phase and family come from the card, see tools/generators/art_layout.py)")
+        elif any(re.match(r"\d+[a-z]?_", part) for part in extra):
+            report.error(where, f"extra subfolder under {'/'.join(want)}/ must not look like a phase folder (<n>_Name): {'/'.join(extra)}")
+        folder = stages["cardStageToFolder"].get(d["stage"], d["stage"])
+        if folder not in known_folders:
+            report.error(where, f"stage folder '{folder}' is in no class (studio or scene) in _schema/stages.json")
+
+
+def check_source_names(report):
+    """Validate source identity and return the art stem lookup for reference checks."""
+    try:
+        return source_naming.art_source_paths(source_naming.scan(ROOT))
+    except ValueError as error:
+        report.error("source names", str(error))
+        return None
+
+
+ALPHA_POSE_SUFFIX = re.compile(r"-(3qg|3qr|ar|a|crouch)$")
+
+
+def check_alpha_groups(report):
+    """Each 1_Alpha folder holds one pose group: a source and its pose variants (poseSource), so every
+    outfit or study gets its own workspace folder. A source equal to another's pose (silk-crouch of silk) joins it."""
+    folders = collections.defaultdict(lambda: collections.defaultdict(list))
+    for f in rglob("data/art/_sets/**/1_Alpha/**/*.json"):
+        folders[f.parent][load(f).get("poseSource") or f.stem].append(f.stem)
+    for folder, groups in sorted(folders.items()):
+        for base in list(groups):
+            parent = ALPHA_POSE_SUFFIX.sub("", base)
+            if parent != base and parent in groups:
+                groups[parent].extend(groups.pop(base))
+        if len(groups) > 1:
+            report.error(rel(folder), f"holds {len(groups)} pose groups ({', '.join(sorted(groups))}); "
+                                      "give each source and its pose variants their own subfolder")
 
 
 def check_variants(report, cards):
@@ -362,29 +443,6 @@ def check_variants(report, cards):
             report.error(rel(f), f"artId ends in -{suffix_fin} so it must set \"finish\": \"{suffix_fin}\"")
 
 
-def check_kits(report):
-    """data/art/_kits: every piece or card a sister's studio kit names must exist."""
-    def paths(v):
-        if isinstance(v, str):
-            if v.startswith(("wardrobe/", "heroes/", "backgrounds/", "motion/", "data/art/")):
-                yield v
-        elif isinstance(v, list):
-            for x in v:
-                yield from paths(x)
-        elif isinstance(v, dict):
-            for x in v.values():
-                yield from paths(x)
-    for f in rglob("data/art/_kits/**/*.json"):
-        d, where = load(f), rel(f)
-        for key in (("hero", "slug", "group") if f.parent.name == "_kits" else ()):
-            if key not in d:
-                report.error(where, f"kit is missing '{key}'")
-        for ref in paths({k: v for k, v in d.items() if k != "motions" or v != "all"}):
-            full = ref if ref.startswith("data/art/") else "data/art/" + ref
-            if not (ROOT / (full if full.endswith(".json") else full + ".json")).exists():
-                report.error(where, f"kit names {ref}, which does not exist")
-
-
 def check_pets(report):
     """A pet and its angel point at each other (profile.pet <-> bondedTo), and every angel with a profile has a pet."""
     for f in rglob("data/art/pets/**/*.json"):
@@ -400,7 +458,7 @@ def check_pets(report):
             report.error(rel(f), f"profile.pet {pet} does not exist")
 
 
-def check_animation_cards(report):
+def check_animation_cards(report, art_sources):
     """data/animation/_sets cards: every file they name exists, and every action and transition is usable."""
     def exists(where, what, path):
         if not (ROOT / path).exists():
@@ -434,13 +492,53 @@ def check_animation_cards(report):
                 report.error(where, f"animation card is missing '{key}'")
         if d.get("animId") != f.stem:
             report.error(where, f"animId must equal the file name ({f.stem})")
+        if "output" in d:
+            report.error(where, "animation cards have no 'output': the folder and file name decide the prompt")
+        if "image" in d.get("source", {}):
+            report.error(where, "animation cards have no 'source.image': the image to animate is chosen in the workflow")
+        group, division, slug, dirs, _file = art_layout.split_under(f.relative_to(ROOT / "data/animation/_sets").parts)
+        if dirs[:1] != ["7_Video"] or not f.stem.startswith(slug + "-video-"):
+            report.error(where, f"animation card must sit at <slug>/7_Video/<family>/{slug}-video-<name>.json")
+        source = d.get("source", {})
+        if "artCard" in source and art_sources is not None:
+            try:
+                art_card = source_naming.resolve_art_source(source["artCard"], art_sources)
+            except ValueError as error:
+                report.error(where, f"source.artCard: {error}")
+            else:
+                target = source_naming.parse(art_card)
+                if (target.group, target.division, target.folder) != (group, division, slug):
+                    report.error(where, f"source.artCard {source['artCard']} belongs to another hero folder than {group}/{slug}")
         for key in ("heroArt", "look", "template"):
             if key in d:
                 exists(where, key, d[key])
-        if d.get("source", {}).get("artCard"):
-            exists(where, "source.artCard", d["source"]["artCard"])
         if str(d.get("camera", "")).endswith(".json"):
             exists(where, "camera", d["camera"])
+        policies = d.get("customPolicies", {})
+        if not isinstance(policies, dict) or any(
+                not isinstance(k, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", k)
+                or not isinstance(v, str) or not v for k, v in policies.items()):
+            report.error(where, "customPolicies must map lowercase targets to nonempty policy paths or literals")
+        else:
+            for target, ref in policies.items():
+                if ref.lower().endswith(".json"):
+                    exists(where, f"custom policy {target}", ref)
+                    if (ROOT / ref).is_file():
+                        piece = load(ROOT / ref)
+                        if piece.get("kind") != "custom-policy" or piece.get("target") != target or "video" not in piece.get("compatibleStages", []):
+                            report.error(where, f"custom policy {ref} must target {target} and support video")
+                        if piece.get("negatives"):
+                            report.error(where, f"custom policy {ref} has negatives, but MiniMax video has no negative prompt widget")
+        anchors = d.get("customAnchors", {})
+        if not isinstance(anchors, dict) or any(
+                not isinstance(k, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", k)
+                or not isinstance(v, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", v)
+                for k, v in anchors.items()):
+            report.error(where, "customAnchors must map lowercase targets to lowercase template tokens")
+        elif isinstance(policies, dict):
+            for target in anchors:
+                if target not in policies:
+                    report.error(where, f"customAnchors.{target} has no selected policy")
         if not d.get("actions"):
             report.error(where, "animation card needs at least one action")
         for item in d.get("actions", []):
@@ -453,8 +551,8 @@ def check_piece_refs(report):
     for f in rglob("data/art/**/backgrounds/**/*.json"):
         parts = f.relative_to(ROOT / "data/art").parts
         realm_dir = parts[parts.index("backgrounds") + 1]
-        if realm_dir not in ("fantasy", "modern", "studio") or len(parts) <= parts.index("backgrounds") + 2:
-            report.error(rel(f), "backgrounds must live under fantasy/, modern/ or studio/ (that folder is the realm)")
+        if realm_dir not in ("fantasy", "modern", "studio", "genre") or len(parts) <= parts.index("backgrounds") + 2:
+            report.error(rel(f), "backgrounds must live under fantasy/, modern/, studio/ or genre/ (that folder is the realm)")
     # Core wardrobe and theme pieces: the id is the path, so a move can never leave a stale id behind.
     for f in rglob("data/art/wardrobe/**/*.json") + rglob("data/art/themes/**/*.json") + rglob("data/art/cosmetics/**/*.json"):
         if f.name == "theme.json":
@@ -492,19 +590,30 @@ def check_piece_refs(report):
                     report.error(rel(f), f"includes {ref}, which includes it back")
         base = d.get("extends")
         if base:
-            chain, cur = [rel(f)], base
+            chain, cur, broken = [rel(f)], base, False
+            custom = d.get("kind") == "custom-policy"
             while cur:
                 if not (ROOT / cur).exists():
                     report.error(rel(f), f"extends {cur}, which does not exist")
+                    broken = True
                     break
                 if cur in chain:
                     report.error(rel(f), f"extends forms a cycle: {' -> '.join(chain + [cur])}")
+                    broken = True
                     break
                 chain.append(cur)
                 parent = load(ROOT / cur)
-                if parent.get("kind") != d.get("kind"):
+                # A custom policy may reuse any piece's description; custom_policy_problems rejects other content.
+                if parent.get("kind") != d.get("kind") and not custom:
                     report.error(rel(f), f"extends {cur} of kind {parent.get('kind')!r}, but this piece is kind {d.get('kind')!r}")
                 cur = parent.get("extends")
+            if custom and not broken:
+                try:
+                    problems = gen_prompt.custom_policy_problems(gen_prompt.load_piece(f))
+                except SystemExit as error:
+                    problems = [str(error)]
+                for problem in problems:
+                    report.error(rel(f), problem)
             texts, supplied, own = [], {}, {}
             for step in reversed(chain):
                 piece = d if step == chain[0] else load(ROOT / step)
@@ -599,6 +708,9 @@ def check_scene_recipes(report):
     missing = elements - {x["element"] for x in r.get("domain", [])}
     if missing:
         report.error(where, f"domain has no recipe for {', '.join(sorted(missing))}")
+    missing = elements - set(scene_tables.materials(ROOT))
+    if missing:
+        report.error(scene_tables.MATERIALS, f"byElement names no {{mat}} phrase for {', '.join(sorted(missing))}")
     missing = elements - set(r.get("celebration", {}))
     if missing:
         report.error(where, f"celebration maps no theme pack for {', '.join(sorted(missing))}")
@@ -633,18 +745,84 @@ def check_scene_recipes(report):
                 report.error(where, f"{x.get('id') or x.get('element') or x.get('class')}: background folder {folder!r} does not exist")
 
 
-def check_finals_records(report):
-    """Every record in data/art/finals/<set>.json names a workflow some prompt of that set generates (Hero_Engine_Stage <- prompts/<set>/**/Hero_Stage.txt)."""
-    for path in rglob("data/art/finals/*.json"):
-        group, where = path.stem, rel(path)
-        have = {f.stem for f in (ROOT / "prompts" / group).rglob("*.txt")} if (ROOT / "prompts" / group).is_dir() else set()
-        if not have:
-            report.error(where, f"no prompts/{group}/ folder: the file name must be a prompt set")
-            continue
-        for name in load(path).get("finals", {}):
-            hero, _engine, stage = name.split("_", 2)
-            if f"{hero}_{stage}" not in have:
-                report.error(where, f"{name}: no prompt {hero}_{stage}.txt in prompts/{group}/")
+def check_base_sets(report):
+    """Set files (data/art/_sets/<group>/<group>.json) name real bases and hero identities, and a base recipe leaves artId and heroArt to expansion."""
+    where = "data/art/_sets"
+    try:
+        sets = base_sets.config(ROOT)
+    except (OSError, ValueError) as error:
+        report.error(where, str(error))
+        return
+    for group, entry in sets.items():
+        where = rel(base_sets.set_file(ROOT, group))
+        divisions = art_layout.divisions(group)
+        for hero_dir, hero_art in entry.get("heroes", {}).items():
+            where = f"data/art/_sets/{group}/{hero_dir}/{base_sets.HERO_FILE}"
+            if not (ROOT / hero_art).is_file():
+                report.error(where, f"{group}: hero {hero_dir} names {hero_art}, which does not exist")
+                continue
+            if (len(hero_dir.split("/")) == 2) != bool(divisions) or (divisions and hero_dir.split("/")[0] not in divisions):
+                report.error(where, f"{group}: hero folder {hero_dir} must be <division>/<hero> exactly when the group has divisions")
+            if base_sets.sex_of(ROOT, hero_art) is None:
+                report.error(where, f"{group}: {hero_art} has no physique bust or chest, so its female or male base is unknown")
+            for base in base_sets.bases_for(ROOT, entry, hero_art):
+                if not (ROOT / "data/art/_base_sets" / base).is_dir():
+                    report.error(where, f"{group}: base set {base} does not exist")
+    known = {f"data/art/_sets/{group}/{hero_dir}/{base_sets.HERO_FILE}" for group, entry in sets.items() for hero_dir in entry["heroes"]}
+    cast = {}
+    for f in sorted(ROOT.glob(f"data/art/_sets/**/{base_sets.HERO_FILE}")):
+        if rel(f) not in known:
+            report.error(rel(f), "not a hero folder of a set with a set file (data/art/_sets/<group>/[<division>/]<hero>/)")
+        elif load(f).get("castCategory"):
+            slug = f.parent.name
+            if slug in cast:
+                report.error(rel(f), f"cast slug {slug} is also {cast[slug]}; the likeness markers need one hero per slug")
+            cast[slug] = rel(f)
+    for f in rglob("data/art/_base_sets/*/**/*.json"):
+        d = load(f)
+        for key in ("artId", "heroArt"):
+            if key in d:
+                report.error(rel(f), f"a base recipe has no {key}; expansion sets it for each hero")
+        spec = d.get(base_sets.TABLE_RECIPE)
+        if spec is not None:
+            table = load(ROOT / scene_tables.TABLE)
+            if not isinstance(table.get(spec.get("section")), list) or not spec.get("key"):
+                report.error(rel(f), f"tableRecipe needs a \"key\" and a \"section\" that is a list in {scene_tables.TABLE}")
+    for group, entry in sets.items():
+        if "scenePicks" in entry:
+            report.error(rel(base_sets.set_file(ROOT, group)), f"scenePicks belong in each hero's {scene_tables.PICKS_FILE} beside her table scenes")
+    for f in sorted(ROOT.glob(f"data/art/_sets/**/{scene_tables.PICKS_FILE}")):
+        for output, slots in load(f).items():
+            if output.startswith("_"):
+                continue
+            if not isinstance(slots, dict):
+                report.error(rel(f), f"{output} must map slots to pieces")
+                continue
+            for slot, piece in slots.items():
+                if isinstance(piece, str) and piece.endswith(".json") and not (ROOT / piece).is_file():
+                    report.error(rel(f), f"{output} {slot}: {piece} does not exist")
+    for note in base_sets.errors(ROOT):
+        report.error("data/art/_base_sets", note)
+    for note in base_sets.warnings(ROOT):
+        report.warn(note)
+
+
+def check_elements(report):
+    """data/art/elements: one file per element named after it, every file with the same effects fields, so any
+    {{ELEMENT_<FIELD>}} a piece uses has a value for every hero's element."""
+    files = rglob("data/art/elements/*.json")
+    fields = {}
+    for f in files:
+        d = load(f)
+        if f.stem != str(d.get("element", "")).lower():
+            report.error(rel(f), f"an element file is named after its element ({str(d.get('element', '')).lower()}.json)")
+        fields[f] = set(d.get("effects", {}))
+    if files and "neutral" not in {f.stem for f in files}:
+        report.error("data/art/elements", "neutral.json is missing; heroes with no element use it")
+    every = set().union(*fields.values()) if fields else set()
+    for f, have in fields.items():
+        if have != every:
+            report.error(rel(f), f"effects lacks {sorted(every - have)}, which other elements define")
 
 
 def main():
@@ -653,16 +831,23 @@ def main():
     check_schemas_valid(report)
     check_instances(report, counts)
     check_likeness_library_references(report)
+    check_likeness_centering(report)
     cards, identity_of = check_card_art_links(report)
-    check_art_cards(report)
+    check_base_sets(report)
+    check_elements(report)
+    art_sources = check_source_names(report)
+    check_art_cards(report, art_sources)
+    check_alpha_groups(report)
     check_variants(report, cards)
-    check_kits(report)
     check_pets(report)
     check_piece_refs(report)
     check_scene_recipes(report)
-    check_finals_records(report)
-    check_animation_cards(report)
+    check_animation_cards(report, art_sources)
     coverage(report, counts, cards, identity_of)
+    if report.warnings:
+        print(f"\nWARNINGS: {len(report.warnings)}")
+        for note in report.warnings[:60]:
+            print("  - " + note)
     if report.errors:
         print(f"\nFAILED: {len(report.errors)} problem(s)")
         for e in report.errors[:60]:

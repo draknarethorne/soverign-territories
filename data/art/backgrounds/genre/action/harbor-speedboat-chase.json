@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/action/harbor-speedboat-chase",
+  "kind": "background",
+  "name": "Genre: harbor speedboat chase",
+  "description": "a speedboat slicing through a harbour at golden hour, a white wake and spray, yachts and a coastal city behind",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "action",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

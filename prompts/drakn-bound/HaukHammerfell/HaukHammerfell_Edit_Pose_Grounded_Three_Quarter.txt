@@ -1,0 +1,39 @@
+=== Hauk Hammerfell - 0_Edit - Grounded three-quarter ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9-1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Show a relaxed three-quarter standing pose with both feet flat on the floor, spaced hip-width apart with a clear gap between them. Place the left foot half a foot-length forward and keep the forward knee softly bent. Both heels and all toes remain visibly planted on the studio floor, with the entire sole of each foot touching the floor from heel to toe. Keep the rear leg comfortably straight, arms relaxed and the face visible toward the camera.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background: Keep the original scenery detailed and clear.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Edit the incoming image: Create a full-length view of the same person in the selected pose, following the selected background, appearance and outfit.
+
+Result:
+Keep one person only, with realistic photographic detail and natural skin texture. Remove visible text, logos, watermarks and interface icons. Preserve visible hands, fingers and feet without duplicating limbs. Any newly visible details are synthesized, not recovered from the original.
+
+Wearing: Adapt the incoming outfit to a contoured, fitted silhouette with a deep v-cut to stomach exposing full cleavage and breasts barely covered, cut in back to expose the lower back, and deep slits from top of both hips to knees to expose hips and legs. Preserve the incoming outfit's fabric or material as well. Use the incoming outfit visible colors, texture and trim as if tailoring from the original garment.
+
+Critical details - these must be clearly visible:
+Hair: golden-blonde hair, short and neatly combed.
+Eyes: radiant amber-gold irises with faint golden striations and a warm bronze limbal ring.
+Skin: warm, sun-kissed complexion, evenly toned.
+Body: massive, powerful tank physique; dense heavy-armor frame with broad structural mass; deep barrel chest; heavily developed trapezius and deltoids; thick forearms and broad hands; thick, powerful abdominal wall; solid, wide waistline and a sturdy pelvis; heavy, pillar-like thighs and dense calves
+
+----------------------------------------------------------------
+negative prompt:
+
+tiptoe, raised heel, lifted foot, tucked foot, crossed legs, feet touching, unbalanced stance, hidden face,
+changed background,
+cropped head, cropped hands, cropped feet, foreshortened legs,
+changed identity, altered facial features,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

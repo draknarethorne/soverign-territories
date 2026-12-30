@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "head",
+  "name": "Head Tilt",
+  "components": {
+    "view": "data/art/studio/views/head/head-tilt.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/head-human.txt"
+}

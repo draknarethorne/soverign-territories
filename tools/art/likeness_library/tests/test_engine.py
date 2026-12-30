@@ -77,7 +77,7 @@ class LikenessEngineTests(unittest.TestCase):
                 "faces": 1, "v": [0.8, 0.2], "px": 100
             }),
         ]
-        configuration = settings({"likeness": {"minFace": 60}})
+        configuration = settings({})
         space = Space(photos, configuration)
 
         self.assertEqual(

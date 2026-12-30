@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-background-body",
+  "kind": "custom-policy",
+  "name": "Background Custom: body",
+  "target": "body",
+  "mode": "replace",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Softly athletic silhouette with gently defined shoulders and a slim waist, long slender limbs, petite hips, editorial styling",
+  "negatives": ["exaggerated musculature"]
+}

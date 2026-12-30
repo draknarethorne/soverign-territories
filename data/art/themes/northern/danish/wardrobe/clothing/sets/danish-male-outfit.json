@@ -2,7 +2,7 @@
   "id": "themes/northern/danish/wardrobe/clothing/sets/danish-male-outfit",
   "kind": "wearing",
   "name": "Danish Male Outfit",
-  "description": "a fine {{PRIMARY}} linen tunic with {{ACCENT_SOFT}} frost-pattern trim, a long wool coat with fur collar, pale wool trousers, and amber {{METAL}} clasp on the chest",
+  "description": "a fine {{PRIMARY}} linen tunic open in a deep V to mid-chest, with {{ACCENT_SOFT}} frost-pattern trim, a long wool coat with fur collar, pale wool trousers, and amber {{METAL}} clasp on the chest",
   "compatibleStages": ["clothing", "scene"],
   "tags": ["danish", "clothing", "male"]
 }

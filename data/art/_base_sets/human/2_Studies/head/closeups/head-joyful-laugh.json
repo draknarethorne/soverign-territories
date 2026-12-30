@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "head",
+  "name": "Joyful Laugh",
+  "components": {
+    "expression": "data/art/motion/expressions/playful/joyful-laugh.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/head-human.txt"
+}

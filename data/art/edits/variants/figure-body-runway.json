@@ -1,0 +1,8 @@
+{
+  "id": "edit-variant-figure-body-runway",
+  "kind": "edit",
+  "name": "Variant push: runway figure",
+  "compatibleStages": ["edit"],
+  "tags": ["variant", "body", "figure", "runway"],
+  "description": "Reshape the figure to a slender runway-model build with a narrow waist, angular shoulders and long, slender arms and legs."
+}

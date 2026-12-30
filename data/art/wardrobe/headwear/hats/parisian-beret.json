@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/headwear/hats/parisian-beret",
+  "kind": "headwear",
+  "name": "Parisian Beret",
+  "description": "a soft {{PRIMARY}} wool beret tilted to one side",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "headwear",
+    "portfolio",
+    "hats"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-deluxe-hair-policy",
+  "kind": "custom-policy",
+  "name": "Deluxe Custom: hair styling",
+  "target": "hair_policy",
+  "mode": "replace",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Keep the incoming hair color; style it in loose, glossy waves swept over one shoulder.",
+  "negatives": ["frizzy hair"]
+}

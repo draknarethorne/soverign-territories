@@ -1,0 +1,12 @@
+{
+  "id": "motions/ambient/disco-lights-sweep",
+  "kind": "motion",
+  "name": "Disco lights sweep",
+  "seconds": 2,
+  "beat": "Coloured spotlights sweep across the room and flicker through the haze.",
+  "audio": "a thumping dance beat",
+  "tags": [
+    "ambient",
+    "portfolio"
+  ]
+}

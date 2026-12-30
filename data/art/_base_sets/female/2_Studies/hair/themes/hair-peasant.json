@@ -1,0 +1,6 @@
+{
+  "kind": "base-set",
+  "stage": "hair",
+  "component": "data/art/themes/adventure/peasant/cosmetics/hair/braided/milkmaid-crown-braid.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
+}

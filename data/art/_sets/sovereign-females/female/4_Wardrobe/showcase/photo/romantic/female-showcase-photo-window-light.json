@@ -1,0 +1,7 @@
+{
+  "extends": "data/art/_base_sets/female/4_Wardrobe/showcase/photo/romantic/showcase-photo-window-light.json",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/slip-dress.json",
+    "makeup": "data/art/cosmetics/makeup/glam/bronzed-goddess-glam.json"
+  }
+}

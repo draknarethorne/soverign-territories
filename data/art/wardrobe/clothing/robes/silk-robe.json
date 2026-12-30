@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/silk-robe",
   "kind": "wearing",
   "name": "Silk Robe",
-  "description": "a loose floor-length {{PRIMARY}} silk robe tied at the waist with an {{ACCENT_SOFT}} sash, the front softly open",
+  "description": "a loose floor-length {{PRIMARY}} silk robe loosely tied at the waist with an {{ACCENT_SOFT}} sash, the front falling open in a deep V to the waist",
   "compatibleStages": ["clothing", "scene"],
   "tags": ["clothing", "robe", "silk", "core"]
 }

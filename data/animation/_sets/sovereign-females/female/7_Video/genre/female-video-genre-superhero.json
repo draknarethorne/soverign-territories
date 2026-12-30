@@ -1,0 +1,30 @@
+{
+  "animId": "female-video-genre-superhero",
+  "kind": "animation",
+  "name": "HeroShot",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "female-scene-genre-superhero"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/orbit-reveal.json",
+  "audio": "a rising heroic orchestral score; no speech",
+  "world": "The set is alive around {{him}}: the atmosphere drifts through the light and a wind machine stirs {{her}} hair and costume.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/body/hero-stance.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/smoke-curls.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/body/slow-turn.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Model Portfolio scene in motion, built only from reusable pieces; not canon."
+}

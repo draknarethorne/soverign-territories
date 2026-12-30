@@ -1,0 +1,18 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-staged-human.txt",
+  "name": "Frontier Gunslinger",
+  "components": {
+    "pose": "data/art/motion/standing/three-quarter-glamour.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/western/frontier/backgrounds/fantasy/canyon/dusty-main-street-sundown.json",
+    "expression": "a serene, knowing smile, eyes calm and bright."
+  },
+  "base_description": "{{HERO}} already staged in the frontier gunslinger outfit render",
+  "notes": "THEME CATALOGUE: the staged-frontier theme for every female hero (BS5a item 4)."
+}

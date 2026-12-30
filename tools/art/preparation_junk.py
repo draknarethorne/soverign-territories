@@ -50,8 +50,7 @@ def protected(root, source, catalog, cfg):
     if any(person["folder"].casefold() == folder.casefold() for person in catalog["people"].values()):
         return "Registered identity folder: use guarded staged manual Junk/retire action."
     photo_id = metadata.photo_id_from_name(source.name)
-    if photo_id and (photo_id in catalog["photos"] or any(
-            photo_id in p["identityAnchors"] for p in catalog["people"].values())):
+    if photo_id and photo_id in catalog["photos"]:
         return "Photo has catalogue decisions/identity evidence; use a staged manual action."
     names = list(cfg.get("photos", {}).values())
     for flow in cfg.get("flows", {}).values():

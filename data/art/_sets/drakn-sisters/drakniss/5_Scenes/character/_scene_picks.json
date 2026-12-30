@@ -1,0 +1,8 @@
+{
+  "craft": {
+    "background": "data/art/backgrounds/fantasy/haunts/cleric/abbey-nave-morning.json"
+  },
+  "domain": {
+    "background": "data/art/heroes/drakn-sisters/drakniss/backgrounds/fantasy/dawn/cloud-sea-sunrise-summit.json"
+  }
+}

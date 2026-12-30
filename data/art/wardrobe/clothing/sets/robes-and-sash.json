@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/robes-and-sash",
   "kind": "wearing",
   "name": "Robes and Sash",
-  "description": "long {{PRIMARY}} robes open at the chest over a fitted tunic, a wide {{ACCENT_SOFT}} sash at the waist and long sleeves with {{METAL}} trim",
+  "description": "long {{PRIMARY}} robes open at the chest over a fitted tunic with a deep V neck to mid-chest, a wide {{ACCENT_SOFT}} sash at the waist and long sleeves with {{METAL}} trim",
   "compatibleStages": [
     "clothing",
     "scene"

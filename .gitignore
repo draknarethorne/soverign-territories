@@ -27,6 +27,9 @@ go.work.sum
 # env file
 .env
 
+# per-machine tuning (see bin\machine-tuning.cmd)
+data/config/machine-tuning.local.json
+
 # local development environments
 .venv/
 .venv-processing/
@@ -50,7 +53,6 @@ __pycache__/
 
 # Local ComfyUI sync state and backups (per machine)
 workflows/.sync/
-workflows/.test/
 
 # Workflows that must never be committed (NSFW experiments and the general ComfyUI workspace)
 workflows/ComfyUI/
@@ -58,6 +60,13 @@ workflows/**/X_*.json
 
 # Temporary files
 tmp/
+
+# Retained machine-local evidence and backups
+/_local/
+
+# Private handoff payloads are copied separately; Git shares only reviewed metadata.
+/docs/handoffs/*/payload/
+/docs/handoffs/_archive/*/*/payload/
 
 # Local likeness caches and aligned face evidence
 _likeness/

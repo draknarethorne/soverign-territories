@@ -8,29 +8,156 @@ echo    validate.cmd --scope workflow --check  explicit subsystem: workflow, int
 echo    validate.cmd --full   explicit full offline regressions and isolated mutations; routine CI uses fast guards, full only on dispatch
 echo    validate.cmd --quick  isolated mutation smoke suite ONLY; all test launchers use ignored repo tmp
 echo    validate.cmd --isolated [--quick]  mutation validation on ONE disposable data/tools copy; private recovery journal, live repository read-only
-echo  HERO is a hero name such as Draknara. STAGE is optional: poses, head, scene, hair, motion, armor, clothing, video, or "studio" for every studio stage.
-echo  A set is deployed to its HOME workspace (see workspaces.cmd). The scripts that change files do it for real; the underlying tool previews unless you give it --apply, so add --dry-run as the last argument to preview a script.
+echo  HERO is a name such as Draknara; GROUP is a source group such as drakn-sisters. STAGE may be a prompt folder or "studio"/"scene".
+echo  refresh.cmd with no arguments processes every source and deploys eligible workflows to active homes; --dry-run still writes generated prompts before previewing workflow/deploy phases.
+echo  Named recovery measurement, resume and bind write run evidence without --apply; their named apply and recover-apply modes explicitly publish or roll back.
 echo.
 echo  THE USUAL LOOP
-echo    refresh.cmd HERO [STAGE]        prompts, workflows and deploy for one hero (to her home workspace^(s^))
-echo    refresh-group.cmd GROUP         the same for a whole set: angel-primes, sovereign-dawn, sovereign-territories, drakn-sisters
-echo    refresh-firered.cmd HERO [STAGE]  the loop for FireRed (local test workflows, not in git)
-echo    animate.cmd HERO                video prompts, MiniMax workflows, deploy
-echo    pull.cmd HERO [STAGE]           keep what you made or edited in ComfyUI (new = curated; edits to curated, zz_Shots, candidates and finals are captured; a final's image goes to assets\art)
+echo    refresh.cmd [HERO^|GROUP] [--stage S] [--engine E] [--workspace WS] [--dry-run]
+echo                                  coordinate prompts, workflows, deployment and a post-check; E is all, qwen, firered or minimax
+echo    refresh.cmd --dry-run          prompt generation writes; workflow and deployment phases preview without workspace changes
+echo    prompts.cmd --dry-run          preview generated art and video prompts without writing
+echo    pull.cmd [-w "WS"]              mirror each workspace's _custom folder to its repository store; --dry-run previews
 echo.
 echo  PHOTO LIBRARY: THE ROUTINE (drop new photos in Various\gallery, then)
-echo    library.cmd                     everything; automatically makes a full pre-run snapshot and prefers one updated incoming same-ID photo
-echo                                    draft likeness policy refuses before housekeeping; use library-preview.cmd until approved
-echo    library-preview.cmd             the same, every step as a preview ^(nothing moves^)
-echo    library-check.cmd               read only: is it in step, any duplicates, any photo waiting? Exit 1 when work is waiting
-echo    library-backup.cmd [--apply ^| --full ^| --verify SNAPSHOT]  preview, create, or verify a dated snapshot (^--full keeps generated derivatives)
+echo    library.cmd [--photo-id ID ...] [--profile lean^|full^|fast] [--apply]  selected normal pipeline includes frozen audit/family metadata and Gallery/Overview/Review publication; preview is default
+echo                                    bounded three-profile proof passed; full-current-library, fresh-baseline and human identity/crop acceptance remain gated
+echo                                    FULL/LEAN use the same offline native recipe and matcher; FULL retains richer products; FAST defers editing/944 and never certifies raw pixels clean
+echo    library.cmd --update-photo-id ID --run-id RUN [--apply]  explicit recoverable same-photo replacement; retains existing owner and name
+echo    library.cmd --root ABS_SANDBOX_WORKING --named-recovery-preview --named-folder NAME [--named-folder NAME ...]
+echo                                    experimental read-only recovery evidence; requires local catalogue and current source/model-bound measurements for all selected sources and rivals
+echo                                    named arrivals may be directly in Various\NAME or in Various\NAME\gallery; both layouts can be mixed
+echo                                    no preparation, source assertion, preview binding or apply; unresolved duplicate or stale bindings stop explicitly
+echo    library.cmd --root ABS_SANDBOX_WORKING --named-recovery-measure-preview --named-folder NAME [--named-folder NAME ...]
+echo                                    read-only source inventory; cast-slot binding is explicit and does not infer a target from image similarity
+echo    library.cmd --root ABS_SANDBOX_WORKING --named-recovery-measure --named-folder NAME --run-id RUN
+echo                                    local inference writes a new separate cache and periodic run-bound checkpoints; cast-slot choices remain explicit
+echo    library.cmd --root ABS_SANDBOX_WORKING --named-recovery-measure-resume --run-id RUN
+echo                                    resumes from a completed checkpoint only if source, catalogue, cache, model, policy and code bindings still match
+echo    library.cmd --root ABS_SANDBOX_WORKING --named-recovery-measure-check --run-id RUN
+echo                                    read-only binding check of the saved measurement cache, not a matching or publication check
+echo    library.cmd --root ABS_SANDBOX_WORKING --profile lean^|full^|fast --run-id RUN --named-recovery-bind --named-folder NAME [--cache CACHE]
+echo                                    FULL/LEAN preview prepares all unretained measurement sources and writes a separate cache; inspect before apply
+echo    library.cmd --root ABS_SANDBOX_WORKING --profile lean^|full --run-id RUN --named-recovery-bind-resume --named-folder NAME [--cache CACHE]
+echo                                    resume bound per-image checkpoints or reuse complete sealed preparation; reassess and repeat measurements, never overwrite a native cache
+echo    library.cmd --root ABS_SANDBOX_WORKING --profile lean^|full^|fast --run-id RUN --named-recovery-apply --named-folder NAME [--cache CACHE] [--sandbox-apply-draft]
+echo                                    Sandbox-only scoped publication of the exact bound preview; use the same folders, cache and policy
+echo                                    --cast-slot "NAME=Sisters/CHARACTER" or "NAME=Angels/CHARACTER": explicit fixed-slot choice; repeat on bind, bind-resume and apply
+echo                                    --cast-slot "NAME=NEW": optional explicit new-person assertion; refuses a held name or destination; normal photo holds still apply
+echo                                    --trusted-review "PHOTO_ID=TARGET_NAME=SOURCE_SHA256": explicit nonvoting Review; repeat on preview/bind/apply
+echo                                    accepted on named preview/measurement too; measurement resume/check use the recorded choice. Existing slot and unique active person required
+echo                                    choice never overrides rival, protection, name-collision or conflicting-cast-copy holds; fixed character key stays unchanged
+echo                                    image-similarity-based different-name slot inference is retired; close-rival name choice never bypasses photo admission
+echo                                    --disposable-no-backup: repeat on LEAN/FAST bind and apply; reset-only, no transaction rollback; other archives/preparation remain
+echo    library.cmd --root ABS_SANDBOX_WORKING --profile PROFILE --run-id RUN --named-recovery-check
+echo    library.cmd --root ABS_SANDBOX_WORKING --profile PROFILE --run-id RUN --named-recovery-recover
+echo    library.cmd --root ABS_SANDBOX_WORKING --profile PROFILE --run-id RUN --named-recovery-recover-apply
+echo                                    check, preview rollback, or execute rollback; preserve pending-finalizer evidence for inspection
+echo                                    Use the same profile for the whole run; FAST skips preparation. Installed and human acceptance remain separate gates
+echo    various-cleanup.cmd --root RAW_LIBRARY --plan PLAN --sha256 HASH [--dry-run ^| --check ^| --apply --backup-confirmed]
+echo                                    replay a reviewed SIMPLE raw-baseline cleanup: remove exact Various copies, move intentional edits into the original path, archive older originals
+echo                                    dry-run before applying; does not touch sealed Source or a catalogue-managed library
+echo    various-cleanup.cmd --root LIBRARY --scan-exact  print hash-bound discard plan for same-ID, same-byte arrivals before intake or rebase
+echo                                    exact-only plans also work on catalogue-managed libraries and never archive the discarded files
+echo    library.cmd --recover --run-id RUN [--apply]  preview/apply exact partial-publication recovery from its journal
+echo    library-preview.cmd [--photo-id ID ...] [--profile P]  preview pending/selected intake; no library writes
+echo    library-check.cmd --photo-id ID [--photo-id ID ...]  read-only selected intake check; --run-id ID verifies an applied receipt
+echo    library.cmd --undo --run-id ID [--apply]  preview or execute exact backed-up membership recovery
+echo    sandbox-baseline.cmd --root ABS_SANDBOX_WORKING [--dry-run ^| --run-id ID --apply ^| --run-id ID --check]
+echo                                    refresh verified Production Source then reset disposable Working with NO old history/carry-forward; preview first, Production read-only
+echo                                    omit 944 derivatives reproducible without preparation storage; retain originals, edited and unproven files; preview/manifest record omissions
+echo                                    --frozen-source-sha256 HASH --run-id ID replays existing sealed Source, preserves old Working, and never refreshes Source
+echo    universe-sandbox.cmd --name ID --seed CATEGORY/Name [--include CATEGORY/Name ...] [--mode blank ^| named] [--dry-run ^| --apply ^| --check]
+echo                                    copies a verified identity universe (pre-rebase originals, sealed LEAN preparation, cache) into a NEW
+echo                                    B:\Sovereign Territories Universes\ID (retained source beside it in ID.universe-source); main Sandbox and Production read-only
+echo                                    legacy ...\ID\Sovereign Territories Sandbox\Working roots still accepted via --out-root
+echo                                    --expand-band yellow^|green^|orange (default yellow) --hop2-band (default green) --hops 0^|1^|2 (default 1) --max-photos N
+echo    universe-sandbox.cmd --name ID --mode empty [--source-folder DIR ^| --source-various DIR] [--dry-run ^| --apply ^| --check]
+echo                                    empty ready-to-intake universe; DIR top-level images copied read-only into Various\gallery, SHA-256 verified
+echo                                    --source-various: DIR\gallery and direct images/gallery under DIR\Various combine in Various\gallery; other DIR\Name folders stay named and carry top-level x_*.txt/z_*.txt identity markers; combined filename collisions stop
+echo                                    --disposable-no-backup on preview/apply skips the retained source copy; reset-only; check after moves requires separate rebase verification
+echo                                    then normal-rebase.cmd --root UNIVERSE_ROOT --cache UNIVERSE_ROOT\_likeness\general\cache.json --profile lean
+echo                                    every universe-sandbox preview/apply needs --centering-reference NAME^|self; apply pins it in _likeness\centering-pin.json
+echo                                    and normal-rebase in that Universe uses it (self: first run builds it; needs 20+ named identities with 5+ usable photos)
+echo    centering-reference.cmd --version NAME-vN --universe ID [--universe ID ...] [--write]
+echo                                    read-only preview (seconds) of a fixed likeness centering reference built from kept Universes, with per-Universe
+echo                                    band, orange/red and A15 change counts; --write creates data\art\likeness-centering\NAME-vN.json, never overwrites
+echo    intake-preflight.cmd --source DIR [--source DIR ...] [--json TMP-FILE]
+echo                                    read-only, seconds: same bytes/ID under different people (exit 1, the rebase would stop) and images preparation
+echo                                    refuses (the rebase holds them in place); run before universe-sandbox --mode empty on a staged intake
+echo    likeness-perf.cmd run --name ID --source DIR [--workers 4] [--centering-reference females-v1] [--standard-size WxH] [--apply]
+echo                                    comparable timing run in a NEW Universe: empty staging, LEAN preview/apply, receipt and Gallery checks; preview by
+echo                                    default; pinned workers stop if memory is short; logs copied without overwrite into runs\console-perf;
+echo                                    --standard-size (e.g. 1248x1664) makes a trial-size Universe (root .standard-size.json) via ST_STANDARD_SIZE
+echo    likeness-perf.cmd steps ID [ID ...]  ^|  likeness-perf.cmd compare BASE_ID NEW_ID
+echo                                    read-only: apply staging/viewer step times; library placement/bytes, report images and retained sets (exit 1 if different)
+echo    universe-retire.cmd --name ID [--name ID ...] [--apply ^| --check]
+echo                                    preview by default: receipts kept and bytes freed; --apply copies run receipts/console logs/catalogue, hash-verified
+echo                                    and never overwritten, to Universes\_retired-receipts\ID, then deletes the Universe; --check re-hashes kept receipts
+echo    universe-sandbox.cmd --name ID --mode snapshot --snapshot-source production^|working --disposable-no-backup [--dry-run ^| --apply --snapshot-sha256 HASH]
+echo                                    full-library reset-only clone from Production or main Working; preview binds sources, code and config; apply uses the printed HASH
+echo                                    no backup/archive/report history; proven 944 derivatives regenerated in Working, unproven originals retained; rebuild viewers
+echo    universe-sandbox.cmd --name ID --mode snapshot --check  rehash the snapshot files and verify its original directory inventory
+echo    universe-sandbox.cmd --name ID --mode current --seed CATEGORY/Name [--seed CATEGORY/Name ...] [--rival-band green] [--dry-run ^| --apply --snapshot-sha256 HASH]
+echo                                    selective current-state snapshot; preserves selected trees, closed metadata, sealed preparation/cache, retained-processing links, filtered local selections
+echo                                    reset-only; normal single-face Gallery references only; incomplete candidates are separately flagged conservative holds; --check verifies copies and retained links
+echo    machine-tuning.cmd show ^| set --preparation-workers N [--threads-per-worker N] [--worker-memory-gib G] --evidence TEXT [--apply] ^| clear [--apply]
+echo                                    this machine's parallel workers: command line, ST_INTAKE_WORKERS, git-ignored data\config\machine-tuning.local.json,
+echo                                    else capacity from the shared baseline data\config\machine-tuning.json; never changes another machine
+echo    machine-tuning.cmd size --standard-size WxH [--image-library UNIVERSE ...] [--evidence TEXT] [--apply] ^| size --clear [--apply]
+echo                                    this machine's workflow image size and photo Universes ^(same git-ignored file^): deploy, sync-inputs, status and new
+echo                                    Universes here use it instead of the tracked workspace sizes; make and repo workflows keep the shared size
+echo    normal-rebase.cmd --root ABS_SANDBOX_WORKING --profile lean --run-id ID [--dry-run ^| --apply ^| --check]
+echo                                    SIMPLE whole-library composition, distinct from incremental library.cmd; preview can prepare/measure all selected inputs, without publishing assignments
+echo                                    preview/apply stop on pending named folders unless the explicit Sandbox trusted-intake mode is selected
+echo                                    --disposable-no-backup: repeat on LEAN/FAST Sandbox preview/apply; reset-only, no transaction rollback; other archives/preparation remain
+echo    normal-rebase.cmd --root ABS_SANDBOX_WORKING --named-intake-preview [--named-folder NAME ...]
+echo                                    read-only JSON inventory: normalized IDs, SHA-256 and existing Gallery/Review collisions; no scoring, moves or apply plan
+echo                                    selected folders remain checked for ID/content conflicts with ALL pending named folders
+echo                                    --preparation-workers N overrides this machine's setting (bin\machine-tuning.cmd show) for a new preview; apply reuses the preview's count
+echo                                    --release-named-category Models^|Prospects^|Potentials forces that category's user-named identities to be treated as ordinary for one run; repeat on apply
+echo                                    --repeat verifies applied receipt; --recover previews exact recovery, --recover-apply restores; draft apply requires --sandbox-apply-draft in Sandbox only
+echo                                    --measure-missing is post-apply local-model report-only; general-domain cache only, no fallback/cache/source/alignment writes or downloads
+echo                                    recoverable image errors produce an incomplete receipt and nonzero exit; core qualification is skipped
+echo                                    stable IDs disclose original + existing standard_name normalization; verified retained versions preserve lineage and are not extra voters
+echo                                    --check rehashes source bytes and report bindings; actual reference/candidate IDs require human review
+echo                                    --reconsider-holds re-evaluates prior Review holds in Sandbox; repeat on preview/apply, accepted matches, history and safeguards remain
+echo                                    --fresh-source-release selects red/orange/unscored initial Gallery members before core formation and reconsiders holds; repeat on preview/apply; Sandbox only
+echo                                    --trusted-named-intake with --fresh-source-release: experimental Sandbox-only named-source plan; exact preview binding required for apply
+echo                                    top-level x_<character>.txt markers resolve against cast _hero.json files and bind new identities to character-named cast folders
+echo                                    apply transactionally publishes x_ and the exact z_ history (or creates a person-name z_ when absent) and consumes source markers
+echo                                    markers targeting an existing character slot stop preview
+echo                                    no --cast-slot override: existing slots require a verified person-name match; use likeness transfer before rebasing a differently named holder
+echo                                    --trusted-review "PHOTO_ID=TARGET_NAME=SOURCE_SHA256": explicit nonvoting Review; repeat on preview/apply
+echo                                    no automatic different-name cast selection and no identity-level conflict stop; rivals follow per-photo band rules
+echo                                    trusted inputs are retained this run; complete one-trusted-Gallery reclaim may retain the emptied old identity as merged history
+echo                                    partial/split/Review-only reclaims and protected/history dependencies do not merge; occupied-name collision resolution remains open
+echo                                    emptied identity folders retire AUTOMATICALLY inside the apply transaction ^(same in library.cmd intake^): preview lists them, apply moves them intact to _retired
+echo                                    after the photos move; --check verifies them, --recover-apply restores them; an emptied Sisters/Angels folder stops preview/apply with a report
+echo    retire-empty.cmd --root ABS_SANDBOX_WORKING --receipt APPLIED-SIMPLE-RECEIPT --run-id ID [--dry-run ^| --apply ^| --check ^| --recover ^| --recover-apply] [--folder CATEGORY/Name ...]
+echo                                    manual catch-up for folders emptied by an older rebase; recoverable, journalled; preview saves a new plan+digest, apply needs that exact unstale plan
+echo                                    an emptied Sisters/Angels folder stops with a report ^(never retired here^); existing plan/journal never overwritten; pruning _retired stays manual
+echo    library-backup.cmd [--apply ^| --full ^| --verify SNAPSHOT]  preview, create, or verify a dated snapshot (^--full keeps generated browser files; proven derivatives omitted)
 echo    library-backup.cmd --restore SNAPSHOT --destination NEW_DIR [--apply]  preview/materialize exact recovery with regenerated derivatives; never overwrites a live tree
+echo    library-backup.cmd --benchmark SNAPSHOT [--limit 24] [--max-mib 32] [--out REPO_TMP_DIR] [--dry-run ^| --apply ^| --check]  bounded directory/ZIP64 stored/deflate1 measurements; never changes library or backup defaults
+echo    backup-archive.cmd SNAPSHOT --out "ABS_REPO_TMP_NEW" [--format hybrid ^| stored] [--dry-run ^| --apply]  bounded lossless cold-backup packing with exact-content reuse; no source deletion
+echo    backup-archive.cmd --check BUNDLE   verify independently; --restore BUNDLE --destination ABS_REPO_TMP_NEW [--apply] materializes the original snapshot for ordinary library-backup restore
+echo                                    --library-root ABS_LIBRARY opts into durable _backup\_packed bundles and 100k-file/64-GiB bounds; original manifests remain exact
+echo                                    --prune-source SNAPSHOT --library-root ROOT --bundle BUNDLE --materialized SNAPSHOT_PROOF --recovered ORDINARY_PROOF [--dry-run ^| --apply] explicitly deletes ONLY verified older backup copies; newest stays
+echo    backup-retire.cmd --check RECEIPT  synthetic tmp\retire-proof Recycle Bin proof only; recover --receipt RECEIPT [--dry-run ^| --apply]; no production deletion or purge
 echo    people-gallery.cmd [--dry-run ^| --check ^| --apply] [--root DIR] [--cache FILE] [--out DIR] [--policy FILE]  preview/check local housekeeping; apply backs up, normalizes originals, maintains padded/head/chest and both viewers; NO matching
+echo                                    --reports-only previews/checks/refreshes Overview, Review and history from existing photos/derivatives; no renames, derivative maintenance, pruning or backups
 echo                                    active action undo blocks apply; undo first or explicitly --settle-actions to close undo with full recovery snapshot
 echo                                    --preserve-action-undo leaves active-action identity trees untouched and maintains others; held files remain diagnostic, no settlement
 echo    people-gallery-review.cmd [--root DIR] [--cache FILE] [--out DIR] [--policy FILE] [--keep SCORE]  local Gallery + Review audit; filters, rankings and staged actions
+echo                                    --history-only [--dry-run ^| --check ^| --apply] verifies/repairs only intake history; previews by default, no photo-viewer rebuild
 echo    artists-gallery.cmd [--root DIR] [--cache FILE] [--dry-run ^| --check ^| --apply]  separate Artist overview/photo review; shared small thumbnails in _reports\artists, NO matching or source changes
 echo    prepare-images.cmd --root "SANDBOX\Working" --out "Working\_reports\preparation\RUN" [--limit 28] [--dry-run ^| --apply ^| --check]  sidecar original/control/geometry/denoise/tone, larger pages and padded examples; NO source or identity changes
+echo                                    new v23 runs default to LEAN: exact-byte role reuse and recommended padding only; --storage-mode full keeps richer diagnostics; saved/interrupted modes persist. NOT FAST
+echo    originals.cmd --root DIR --only Various [--apply ^| --check]  independent framing maintenance; does not assign identities
+echo    originals.cmd --root DIR --photo-id ID --no-repoint [--dry-run ^| --apply ^| --check]  selected framing only; no native rename/cleanup, unrelated pruning or reassignment
+echo    preparation-history.cmd --root "SANDBOX\Working" --report "REPORT" --out "Working\_reports\preparation-history\NEW" --mode compact [--dry-run ^| --apply ^| --check]
+echo                                    compact downsizes diagnostics; collage makes labelled sheets; both retain exact originals/selected native/padded bytes once per photo. Independent new bundle, NO source PRUNE
 echo                                    --source-folder "Various\gallery" --limit 0 compares ALL direct incoming images; v22 overlay-first, guarded crop/erase/residual/reconstruct/compose BEFORE filters; NO live moves
 echo                                    no detected proposal skips person segmentation and composition-only suggestions, NOT a clean-pixel guarantee; denoise/tone comparisons remain
 echo                                    confirmed-pattern reconstruction is synthetic; final recommended pixels feed sandbox matching. --apply may download pinned CPU models once; --check verifies evidence.
@@ -45,16 +172,10 @@ echo                                    --sequence --enhancements compares nativ
 echo    overlay-review.cmd --report DIR --sources LIST.json --out "Working\_reports\eraser-compare\NEW" [--dry-run ^| --apply ^| --check]
 echo                                    unconfirmed logo/pill reference proposals anywhere in the image; no source repainting or automatic confirmation
 echo                                    comparison only: no selection, assignment, model load or source change; --check verifies every hash read-only
-echo    sandbox-rebase.cmd "SANDBOX\Working" "RUN-DIR" --dry-run  inventory ALL immutable inputs; no models, reports or matching
-echo                                    --baseline working freezes current galleries plus Various for a fresh Production-like rehearsal; historical Source stays untouched
-echo                                    --include-current-various adds current Working\Various inputs via a hash-bound run-local recovery overlay
-echo                                    --intake-only --apply prepares all images and stops for review; --check verifies without writes
-echo                                    --workers N sets parallel intake processes ^(default: up to 3 by free memory; ST_INTAKE_WORKERS overrides^); matching stays single-process
-echo                                    same command with no flags prepares/resumes then previews fresh-cache matching; --apply installs only a saved preview
-echo                                    originals + all kept variants follow assigned photos; --cast-seeds all retains cast membership ^(default^); Artists prepared separately; --undo restores exact pre-run bytes
-echo                                    --cast-seeds core retains protected/core/workflow-selected cast photos and previews non-core release with existing thresholds; inspect moves before apply
-echo                                    --replan reuses only this run's prepared measurements, including a failed matching preview with verified intake; never installs
-echo                                    no matcher-only legacy preview can be installed
+echo    rebase-recap.cmd "SIMPLE-RECEIPT.json" [--dry-run ^| --apply ^| --check] [--compare OTHER.json] [--bind-red-natives]  saved-run audit; optionally hash and bind red/native core evidence; no scoring or membership changes
+echo                                    --inspect-workflow-selections binds current base/flow configuration only, not live workspace consumers; repeat flag on --check
+echo                                    --workflow-configuration FILE inspects an alternate configuration with that flag; this does not isolate or modify workflows
+echo                                    "Looks like" picks and expected placements: SANDBOX\rebase-expectations.json beside Working ^(kept by resets^), scored on every run
 echo    storage-retention.cmd --root "SANDBOX\Working" preview       read-only inventory; unknown, incomplete, latest accepted and report-linked runs stay
 echo    storage-retention.cmd --root "SANDBOX\Working" register --all --apply  register receipt-backed runs as review/keep; unsupported directories stay unregistered
 echo                                    accept RUN --reason TEXT --review-cleared --audit-cleared --apply; supersede RUN --reason TEXT --review-cleared --undo-cleared --audit-cleared --apply
@@ -64,89 +185,70 @@ echo    likeness-actions.cmd validate FILE.json  check staged actions against cu
 echo    likeness-actions.cmd preview FILE.json   show intended destinations; never moves photos or edits metadata
 echo    likeness-actions.cmd apply FILE.json --apply  verified backup, then apply staged moves and metadata decisions
 echo    likeness-actions.cmd undo [BATCH_ID] --apply  verified backup, then undo the newest action batch
-echo    likeness.cmd crops              one web page with every cropped photo, the uncropped original beside it ^(likeness.cmd crop --undo --apply reverses the last batch^)
 echo    likeness.cmd                    general roots ONLY: Angels, Sisters, Models, Prospects, Potentials, Various; Artists are excluded
-echo    likeness-artists.cmd --root "SANDBOX\Working" --dry-run group --singles  shared engine, artist-only preview; --check scans without cache/history writes
-echo                                    artist scan, junk, crop, group, folder inspection, diagnostics and index reuse the same code; artist state lives in Working\_likeness\artists
-echo                                    general state lives in Working\_likeness\general; default post-move originals stays scoped and does not retarget selected workflows
+echo                                    general state lives in Working\_likeness\general; transfer moves whole identities between cast slots with exact undo
 echo    duplicates.cmd [--apply]        the same picture kept twice anywhere in the library ^(any folder, any name^)
+echo    duplicates.cmd tree --root DIR --destination DIR --output TMP-DIR [--check]
+echo                                    recursive duplicate preview / read-only recheck; writes review evidence under repository tmp
+echo    duplicates.cmd tree --root DIR --destination DIR --output TMP-DIR --apply-sha256 HASH --run-id ID
+echo                                    apply reviewed proposals on the same Windows volume; verify with --verify-run ID; holds remain
 echo    originals.cmd --check           are the scaled copies and headshots in step with every gallery?
 echo.
 echo  WORKSPACES
-echo    render-reference.cmd preview BATCH.json --root DIR --dry-run   validate exact source-bound reference/character requests offline
-echo    render-reference.cmd prepare BATCH.json --root DIR [--apply]   freeze inputs only under _generation; NO workflows, deploy or queue
-echo    render-reference.cmd check BATCH-ID --root DIR --check         verify frozen evidence without reading current source or contacting ComfyUI
-echo    render-reference.cmd probe URL --input-root DIR --output-root DIR [--require-node CLASS]  read-only GET diagnostics; NO upload or queue
-echo    render-reference.cmd catalog                                  list provisional supported and disabled recipes by stage
-echo    render-reference.cmd compile BATCH --root DIR --endpoint URL --input-root DIR --output-root DIR [--apply]  bind/copy isolated pilot inputs and graphs; no queue
-echo    render-reference.cmd submit BATCH --root DIR --job ID [--apply] one explicit job; never silently retries uncertain submissions
-echo    render-reference.cmd run BATCH --root DIR [--limit 4] [--timeout 3600] [--queue-depth 1] [--apply]  bounded selected batch (limit up to 64); waits existing queue, no interrupt
-echo                                    --queue-depth N keeps up to N owned jobs queued at the tail (2..16); every submit refuses at the 200-job server queue capacity
-echo                                    --timeout accepts 1..21600 seconds (six hours), including waiting behind existing jobs; default 3600
-echo                                    --allow-busy-queue explicitly appends owned jobs at normal tail behind other callers; no priority or cancellation
-echo    render-reference.cmd status BATCH --root DIR [--refresh]        local receipts; refresh explicitly reads server history
-echo    render-reference.cmd reconcile BATCH --root DIR --job ID [--apply]  find one exact uncertain prompt in recent scoped history; NO resubmit
-echo    render-reference.cmd retain BATCH --root DIR --job ID --output-sha SHA [--apply]  copy ONE reviewed synthetic result outside ComfyUI
-echo    render-reference.cmd manual-prefixes --root DIR [--apply]       preview/back up clone manual save-prefix correction; no prompts/settings changed
-echo    render-reference.cmd cleanup-batch --root DIR [--hint H] [--sources SCAN.json] [--recipe R] [--samples 2] [--id ID] [--apply]  requests for intake photos flagged for ComfyUI cleanup; never queues
-echo                                    --per-person N samples assigned original gallery photos by resolution instead of cleanup hints; exact duplicates only, no outfit elimination
-echo    render-reference.cmd compare BATCH --root DIR [--batch OTHER] [--dry-run ^| --check ^| --apply]  frozen sources beside outputs by person/recipe/seed; human review, never identity assignment
-echo    render-reference.cmd overlay-scan --root DIR --inputs RAW-DIR [--id ID] [--apply]  rescan raw intake images for overlays and map hits to Gallery sources
-echo    render-reference.cmd outputs --root DIR [--workspace WS] [--dry-run ^| --check ^| --apply]  browse ALL ComfyUI outputs: filters, full view, pull-manifest export
-echo    render-reference.cmd pull MANIFEST.json --root DIR [--apply]   copy chosen outputs to _generation\library with standard names, 944x1104 copy and sidecar
-echo    render-gallery.cmd --root DIR [--dry-run ^| --check ^| --apply]  stage-grouped request export and server-output result browser
-echo    setup-workspace.cmd "WS" [--apply]   the whole job for one workspace: deploy its sets, tidy, cleanup, status (preview unless --apply)
-echo    status.cmd [filters]            repo against every workspace
-echo    workspaces.cmd                  workspaces, homes, what each accepts and what the repo holds
-echo    publish.cmd HERO "WS" [STAGE]   a TEMPORARY copy in a workspace that accepts the set (Sovereign Territories takes any set: reels, feeds)
-echo    cleanup.cmd "WS" [--apply]      remove what that workspace is not home for (clone leftovers, finished temporary copies)
-echo    tidy.cmd "WS"^|all [--apply]     sort loose workflows into folders, remove empty folders
+echo    deploy.cmd --all -w "WS" [--dry-run]   reconcile home sets and templates, restore missing customs; preserve local custom edits
+echo    status.cmd [filters] [--check]  workspace/home overview plus repo-vs-workspace comparison; --check exits nonzero on generated drift
+echo    status.cmd --workspace "WS" --backup RUN  verify a workspace-local backup receipt and hashes, read-only
 echo.
 echo  DEPLOY AND PULL, FINER CONTROL
-echo    deploy.cmd HERO [STAGE]         repo to the hero's home workspace(s)
-echo    deploy-group.cmd GROUP          repo to a whole set's home workspace
-echo    make.cmd HERO [STAGE]           create or refresh that hero's workflows from the prompts (repo only)
-echo    update.cmd [filters]            refresh prompt text in every existing repo workflow
-echo    fork.cmd WORKFLOW TAG           copy a generated workflow to hand-edit it (curated), and put it in the home workspace
-echo    deploy-curated.cmd HERO         copy hand-curated workflows to a workspace that lacks them  ^(= deploy --include curated^)
-echo    pull-shots.cmd HERO / deploy-shots.cmd HERO   keep / copy what you saved under zz_Shots  ^(= pull --only shots / deploy --include shots^)
-echo    backdrop.cmd --repo ^| -w "WS" ^| --workspaces [--dry-run ^| --check]   swap the old cream studio-backdrop wording for light grey in hand-made workflows ^(zz_Shots, curated, captured^); backs up first
-echo    finals.cmd ACTION "WS"          candidates and finals: status, sort ^(files them where their name says; never deletes^), promote, pull, deploy, reclassify ^(repo cleanup^)
-echo    deploy-templates.cmd / pull-templates.cmd     the ST stage templates, to and from Sovereign Territories
-echo    inputs.cmd [status ^| pull -w WS ^| reset --hero H ^| photos ^| set HERO --photo F ...]  which images each hero's workflows read; pull keeps the default images you chose in ComfyUI in workspaces.json (do it before reset); photos re-points a chosen photo that was renamed
-echo    compare-primes.cmd [HERO ...]   Prime renders side by side, Qwen and FireRed, normal and configured alternate flows, with a face score against the photo each started from  ^(docs\art\prime-flows.md^)
-echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
-echo    likeness.cmd diagnostics --out DIR [--policy FILE]  one-pass calibration + active-person folder checks; writes CSVs and a Markdown report ^(read only; explicit --root and --cache for sandbox^)
-echo    likeness.cmd family-preview [--policy FILE] [--out DIR]  direct reference scores, surname reuse and naming collisions ^(JSON + HTML; suggestions only, no library changes^)
-echo    likeness.cmd sandbox-reset       preview restoring only Models, Prospects, Potentials from the verified sandbox Source snapshot; --apply to restore ^(requires --root ...\Working^)
-echo    likeness.cmd sandbox-reset --full  read-only exact Working reset preview against current Production; --apply stages and verifies the baseline, preserves unique active photos and review metadata
-echo    likeness.cmd audit-core ^| calibrate ^| folder ^| clean ^| sisters ^| pairs ^| alike ^| compare ^| like ^| sort --singles ^| reconcile ^| singles ^| junk ^| review --out ^| loosen ^| lookalikes ^| names ^| index ^| profile ^| who ^| merge ^| retire ^| retire-empty ^| archive-list ^| promote ^| rename ^| undo   general faces: read-only core/outlier audit, combined Review + Various preview, one-person checks, sisters as a family, angel-to-sister pairing, empty Various, unusable photos to _junk, look-alike guard, names, who-could-play-what table ^(previews; --apply moves; --sheet F.png^)  ^(docs\art\likeness.md^)
-echo    likeness.cmd policy                 show the validated draft shared likeness thresholds; rebaseline remains gated pending review
-echo    likeness.cmd reconcile [--out FILE.json] [--apply]  incoming, Review, outliers, identity merges and category moves; verified backup, journal and read-only final-core check; production requires approved policy
-echo                                    also previews evidence-based identity/photo protection, original-name provenance and virtual family naming; manual unprotect persists until explicitly protected again
-echo    likeness.cmd rebaseline              read-only category, routing, and cast-similarity preview; sandbox category moves require --apply-categories and a verified Working backup
-echo    denoise.cmd [--reset]; sync-inputs.cmd; organize-outputs.cmd
+echo    deploy.cmd HERO [STAGE] [options]   repo to the hero's home workspace(s); applies unless --dry-run. Within its filters it also moves
+echo                                    misplaced workflows to their standard folder and backs up, then removes, stale generated names
+echo    deploy.cmd [options]            options pass through: --group G ^(a whole set^), -w "WS" ^(a temporary copy in a workspace that accepts the set^), --include custom^|staged, --templates, --mode new^|existing, --match TEXT, --dry-run
+echo    deploy.cmd --all -w "WS" --prune-customs [--dry-run]   also move _custom files the repo mirror no longer has to WS\.sovereign\retired
+echo    image size:                     workspaces.json standardSize ^(global, or per workspace^) sets each workspace's size; deploy points its resize nodes and
+echo                                    loaders ^(generated and _custom, never zz_^) at that size when the image exists there; revert = remove the setting, deploy,
+echo                                    sync-inputs.cmd. ST_STANDARD_SIZE is only for one-off trial Universes and runs, never workspaces.
+echo                                    A workspace may only use Universes of its own size ^(root .standard-size.json, none = 944x1104^): deploy and
+echo                                    sync-inputs refuse a mismatch and name the Universe. New Universes and derivatives follow the global standardSize.
+echo                                    A machine's own size ^(machine-tuning.cmd size^) replaces every workspace size and image library on that machine only.
+echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
+echo    pull.cmd [-w "WS"] [--match TEXT] [--dry-run]   mirror the workspace's _custom folder, retain filenames; zz_ folders are left alone
+echo    pull.cmd --only templates [--force] [-w "WS"] [--dry-run]   pull ST templates separately; never pull generated edits
+echo                                    "pushOnly" workspaces ^(the private Viper installs^) are skipped and refused by name: push-only, never pulled
+echo                                    a workspace's own "installsRoot"/"inputsRoot" ^(workspaces.json^) place its install and inputs outside the shared roots
+echo    inputs.cmd [set HERO --photo F ... ^| reset --hero H ^| photos]  set writes a hero's default images into workspaces.json; reset points the workflows back at them; photos re-points a chosen photo that was renamed
+echo    originals.cmd [--dry-run] [--only NAME] [--no-headshots] [--archive-old]   the photo library: name originals after their folder, scale to 944x1104 into PERSON\944x1104\gallery\full,head,chest ^(Review copies: PERSON\944x1104\review\full only; the Nov-2 944x1104\full,head,chest and former gallery_/headshot_944x1104 folders are moved in^) ^(reel screenshots cut to the picture^), make face headshots, move old copies to _archive, re-point chosen photos  ^(docs\art\original-photos.md^)
+echo    likeness.cmd diagnostics --out DIR [--policy FILE]  active standalone report utility: one-pass calibration + active-person folder checks; CSV/Markdown; no identity or photo changes
+echo                                    --root, --cache, and --out are required; sandbox paths stay under Working; report output is new and cache reads/writes are separate
+echo    likeness.cmd scan ^| audit-core ^| calibrate ^| compare ^| like ^| index ^| profile ^| who ^| transfer   read-only reports plus cast maintenance; transfer/index --import preview before --apply; renames use Review  ^(docs\art\likeness.md^)
+echo                                    old-engine library commands ^(folder, clean, seed, crop, junk, review, retire, retire-empty, undo...^) are retired: use retire-empty.cmd after a SIMPLE rebase
+echo    likeness.cmd policy                 show the validated draft shared likeness thresholds
+echo    sync-inputs.cmd   copy the images deployed workflows load into each workspace's input folder (preview; --apply copies)
+echo                      also copies each identity's workflow image set (workspaces.json workflowImages/imageSets) at the workspace's standardSize;
+echo                      lists unloaded root files, unlisted and unassigned folders; -w WS --apply --prune moves them to the workspace backups
+echo    comfy-nodes.cmd [-w "WS"] [--apply]  install or update the filename-naming custom node ^(default: workspaces with "v2": true^); preview unless --apply; restart ComfyUI after
+echo                                    "v2" workspaces get V2 workflows at the root; "static" adds the standard-node _static mirror ^(never pulled^)  ^(workflows\README.md^)
+echo    batch-queue.cmd -w "WS" --list ^| --images Models Angels --workflows Female/0_Edit/background [more folders] [--engines qwen21] [--cap N] [--runs N] [--apply [--yes]]
+echo                      queue every chosen workflow x image in the running workspace; preview unless --apply, which
+echo                      the open browser's ST Batch panel confirms and queues ^(same as its sidebar tab^); --url for another port
+echo                      --yes skips that confirmation for unattended runs ^(a large batch still asks^)
+echo                      engines default to those workspaces.json engineChoices pre-selects; unoffered ones are refused
+echo                      an offered engine with no installed copy of a Qwen workflow is composed at queue time ^(marked * ; workflows\README.md^)
+echo                      the ST Jobs sidebar tab shows the queue by engine, stage, person and batch, with a finish estimate
+echo                      the ST Queue sidebar tab queues the open workflow ^(unsaved edits included^) or workflows picked from a folder x engines x images
+echo    prune-backups.cmd [-w "WS"] [--keep-days N]  delete workspace-local workflow backup runs older than N days (default 7), keeping each newest run (preview; --apply deletes)
 echo.
 echo  ART DATA
-echo    prompts.cmd [filters]           regenerate prompts from data\art (all, or gen_prompt.py filters such as --group G --slug S)
-echo    videoprompts.cmd [card.json]    regenerate video prompts from data\animation cards
-echo    scaffold-angels.cmd [SLUG^|--alpha]  write the standard card set for the angels (--alpha: the two alpha test heroes); --coverage reports library use
-echo    scaffold-sister.cmd SLUG        write a sister's studio kit cards
-echo    scaffold-characters.cmd         write the character scenes (angels: Lineup, duty, quiet, domain, celebration; sisters: domain, craft, celebration) from scene-recipes.json
+echo    prompts.cmd [filters] [--dry-run]  regenerate art and video prompts; filters include --group, --slug, --stage, --family, --art-only, --video-only
 echo    art-refs.cmd where-used^|move^|regroup   find or safely move an art piece and every reference to it
 echo    extract-literals.cmd [--apply]  find text pasted into several cards and turn it into pieces (preview unless --apply)
-echo    audit.cmd NAME                  one front door for the audits below: identity, negation, library, style, codex, all (the cheap checks validate runs); changes nothing
-echo    style-audit.cmd [--prompts]     rank art wording by how illustrated (vs photographic) it reads; changes nothing
+echo    audit.cmd NAME [options]        one front door for the audits: identity [--check], negation [--review; advisory], library [--scope S], style [--prompts], codex [--check], all (the cheap checks validate runs); changes nothing
 echo    library-audit.cmd [--scope S]   find thin ART piece folders that many cards lean on, and pieces no card uses ^(not the photo library: that is library.cmd^); changes nothing
-echo    negation-audit.cmd [--review]   find negations (do not, never, no X) in the positive prompts, which a model reads as the thing named; changes nothing
-echo    identity-audit.cmd [--check]    check each angel, sister and bound hero: colours defined and in the Prime prompt, build in the Bare prompt, no bulky wording on female angels
-echo    todo.cmd [--print]              write docs\todo.md: where every top-tier card stands (finals and candidates in the repo) and the open work of the active plans; run pull first
-echo    codex-drift.cmd [--check]       compare the roster pages in docs\codex\heroes with the cards and identity JSON (the JSON wins); changes nothing
+echo    todo.cmd [--print]              write docs\todo.md: the open work of the active plans
 echo.
 echo  CHECKS
 echo    validate.cmd [--quick^|--full]   schema and link checks + tool tests; --quick adds a short validator self-test (under 2 min), --full all of it (about 6 min)
 echo    test.cmd                        workflow, rendering, gallery, retained-preparation and prompt tests
 echo    check.cmd                       every commit hook (or the same checks directly when pre-commit is not installed)
 echo.
-echo  See workflows\README.md for the model: one home workspace per set, temporary copies where a workspace accepts them, zz_ items mastered in the workspace.
+echo  See workflows\README.md for the model: one home workspace per set, temporary copies where a workspace accepts them, _custom items mastered in the workspace.
 echo.

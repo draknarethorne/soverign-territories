@@ -1,0 +1,13 @@
+{
+  "domain": {
+    "background": "data/art/backgrounds/fantasy/elemental/grounded/venom-mire-realm.json"
+  },
+  "reckoning": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/plate-sabatons.json",
+    "background": "data/art/backgrounds/fantasy/battlefield/siege-wall-assault.json"
+  },
+  "watch-fire": {
+    "legs_feet": "data/art/wardrobe/footwear/boots/plate-sabatons.json",
+    "background": "data/art/backgrounds/fantasy/mountains/dwarven-gate-halls.json"
+  }
+}

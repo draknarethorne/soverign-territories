@@ -1,0 +1,14 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Steppe Horde",
+  "aesthetic": "a clean studio presentation of the steppe horde outfit",
+  "components": {
+    "wearing": "data/art/themes/eastern/steppe/wardrobe/clothing/sets/steppe-male-outfit.json",
+    "arms": "bare arms",
+    "legs_feet": "data/art/themes/eastern/steppe/wardrobe/footwear/boots/felt-lined-riding-boots.json",
+    "jewelry": "data/art/wardrobe/jewelry/studio/simple-chain-with-pendant.json"
+  },
+  "notes": "THEME CATALOGUE: the steppe theme for every male hero (BS5a item 4)."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/jewelry/earrings/tassel-statement-earrings",
+  "kind": "jewelry",
+  "name": "Tassel Statement Earrings",
+  "description": "long {{METAL}} tassel statement earrings that swing with movement",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "jewelry",
+    "portfolio",
+    "earrings"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-pose-camera",
+  "kind": "custom-policy",
+  "name": "Pose Custom: camera",
+  "target": "camera",
+  "mode": "replace",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "A low three-quarter camera at hip height, angled slightly upward, with the full figure in frame.",
+  "negatives": ["high-angle shot"]
+}

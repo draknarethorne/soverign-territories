@@ -1,0 +1,24 @@
+{
+  "kind": "base-set",
+  "stage": "showcase",
+  "name": "Portfolio: DateNight",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/dresses/date-night-dress.json",
+    "pose": "data/art/motion/romantic/sultry-over-shoulder.json",
+    "background": "data/art/backgrounds/modern/dining/candlelit-fine-dining.json",
+    "framing": "data/art/studio/shots/three-quarter.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "holding": "data/art/wardrobe/props/modern/red-wine-glass.json",
+    "jewelry": "data/art/wardrobe/jewelry/necklaces/lariat-y-necklace.json",
+    "makeup": "data/art/cosmetics/makeup/dramatic/smoky-eye.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "notes": "MODEL PORTFOLIO (evening): a posed outfit check in a real location to test the identity; not a character.",
+  "overrides": {
+    "palette": {
+      "primaryColor": "Wine Red",
+      "metal": "gold"
+    }
+  }
+}

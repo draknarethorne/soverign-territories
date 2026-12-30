@@ -1,0 +1,6 @@
+{
+  "kind": "base-set",
+  "stage": "hair",
+  "component": "data/art/themes/seasonal/thanksgiving/cosmetics/hair/braided/harvest-braid-with-leaves.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
+}

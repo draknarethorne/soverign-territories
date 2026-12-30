@@ -3,6 +3,7 @@
 import argparse
 import copy
 import datetime
+import hashlib
 import json
 import os
 import pathlib
@@ -26,7 +27,6 @@ MANIFEST_SCHEMA = ROOT / "data/art/_schema/likeness-action-manifest.schema.json"
 PHOTO_ROOTS = ("Angels", "Sisters", "Prospects", "Potentials", "Artists", "Models", "Various")
 IGNORED_PARTS = {"_archive", "_junk", "_retired"}
 MOVE_ACTIONS = {"sent-to-review", "rejected-to-various", "match-rejected", "review-approved", "match-accepted", "photo-retired", "photo-junked"}
-ANCHOR_ACTIONS = {"anchor-added", "anchor-removed"}
 PROTECTION_ACTIONS = {"photo-protected", "photo-unprotected"}
 WORKFLOW_ACTIONS = {"workflow-photo-selected"}
 
@@ -84,19 +84,9 @@ def _catalog_people_by_folder(catalog):
     return people, duplicates
 
 
-def _catalog_anchor_owners(catalog):
-    owners = {}
-    for person_id, person in catalog["people"].items():
-        for photo_id in person["identityAnchors"]:
-            owners[photo_id] = person_id
-    return owners
-
-
 def _category_for_action(action_type):
     if action_type in MOVE_ACTIONS:
         return "move"
-    if action_type in ANCHOR_ACTIONS:
-        return "anchor"
     if action_type in PROTECTION_ACTIONS:
         return "protection"
     if action_type in WORKFLOW_ACTIONS:
@@ -143,9 +133,8 @@ def _workflow_photo_plan(action, source, root, cfg):
     width, height = cfg.get("standardSize") or (944, 1104)
 
     def scaled_path(original):
-        return (
-            original.parent.parent / f"gallery_{width}x{height}"
-            / f"{original.stem}_{width}x{height}.png"
+        return originals.cw.gallery_derivative(
+            original.parent.parent, "full", f"{original.stem}_{width}x{height}.png", (width, height)
         )
 
     current_id = metadata.photo_id_from_name(current_name)
@@ -174,12 +163,134 @@ def _workflow_photo_plan(action, source, root, cfg):
     }
 
 
+def selected_photo_bindings(cfg):
+    """Describe configured base and flow selections, including unidentifiable filenames."""
+    bindings = []
+    for hero, name in cfg.get("photos", {}).items():
+        bindings.append({"hero": hero, "flow": None, "filename": name,
+                         "photoId": metadata.photo_id_from_name(name)})
+    for flow_name, flow in cfg.get("flows", {}).items():
+        for hero, name in flow.get("photos", {}).items():
+            bindings.append({"hero": hero, "flow": flow_name, "filename": name,
+                             "photoId": metadata.photo_id_from_name(name)})
+    return bindings
+
+
 def selected_photo_ids(cfg):
     """Return source IDs currently selected by a base or flow-specific workspace."""
-    names = list(cfg.get("photos", {}).values())
-    for flow in cfg.get("flows", {}).values():
-        names.extend(flow.get("photos", {}).values())
-    return {photo_id for name in names if (photo_id := metadata.photo_id_from_name(name))}
+    return {item["photoId"] for item in selected_photo_bindings(cfg) if item["photoId"]}
+
+
+def workflow_photo_references(workflow, tokens):
+    """Find matching strings anywhere in a parsed workflow, without changing it."""
+    if not isinstance(workflow, dict):
+        raise ValueError("workflow must be a JSON object")
+    if isinstance(tokens, (str, bytes)):
+        raise ValueError("workflow reference search requires an iterable of string tokens")
+    try:
+        tokens = tuple(tokens)
+    except TypeError as exc:
+        raise ValueError("workflow reference search requires an iterable of string tokens") from exc
+    if not tokens or any(not isinstance(token, str) or not token for token in tokens):
+        raise ValueError("workflow reference search requires nonempty string tokens")
+    needles = [token.casefold() for token in tokens]
+    matches = []
+
+    def visit(value, pointer):
+        if isinstance(value, str):
+            if any(needle in value.casefold() for needle in needles):
+                matches.append({"pointer": pointer, "value": value})
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                visit(item, f"{pointer}/{index}")
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                if not isinstance(key, str):
+                    raise ValueError("workflow JSON object keys must be strings")
+                escaped = key.replace("~", "~0").replace("/", "~1")
+                child = f"{pointer}/{escaped}"
+                if any(needle in key.casefold() for needle in needles):
+                    matches.append({"pointer": child, "value": key, "objectKey": True})
+                visit(item, child)
+    visit(workflow, "")
+    return matches
+
+
+# STPOCLoadImage is the filename-naming loader that V2 workspaces use in place of LoadImage.
+IMAGE_LOADERS = ("LoadImage", "STPOCLoadImage")
+
+
+def plan_workflow_photo_retarget(workflow, before, after):
+    """Plan exact LoadImage changes, refusing other references to the old photo."""
+    for name in (before, after):
+        if (not isinstance(name, str) or not name or "/" in name or "\\" in name
+                or ":" in name or not metadata.photo_id_from_name(name)):
+            raise ValueError("workflow retarget requires identifiable simple filenames")
+    old_id = metadata.photo_id_from_name(before)
+    if old_id == metadata.photo_id_from_name(after):
+        raise ValueError("workflow retarget requires distinct photos")
+    references = workflow_photo_references(workflow, [before, old_id.split(":", 1)[1]])
+    planned = copy.deepcopy(workflow)
+    changed = set()
+
+    def visit(value, pointer):
+        if isinstance(value, dict):
+            if value.get("type") in IMAGE_LOADERS or value.get("class_type") in IMAGE_LOADERS:
+                slots = []
+                values = value.get("widgets_values")
+                if isinstance(values, list) and values and isinstance(values[0], str):
+                    slots.append((values, 0, f"{pointer}/widgets_values/0"))
+                for field in ("widgets_values_named", "inputs"):
+                    mapping = value.get(field)
+                    if isinstance(mapping, dict) and isinstance(mapping.get("image"), str):
+                        slots.append((mapping, "image", f"{pointer}/{field}/image"))
+                if any(container[key].casefold() == before.casefold() for container, key, _ in slots):
+                    if any(container[key].casefold() != before.casefold() for container, key, _ in slots):
+                        raise ValueError("LoadImage contains conflicting photo bindings")
+                    for container, key, location in slots:
+                        container[key] = after
+                        changed.add(location)
+            for key, item in value.items():
+                escaped = key.replace("~", "~0").replace("/", "~1")
+                visit(item, f"{pointer}/{escaped}")
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                visit(item, f"{pointer}/{index}")
+
+    visit(planned, "")
+    if not changed:
+        raise ValueError("workflow contains no matching LoadImage binding")
+    if any(item.get("objectKey") or item["pointer"] not in changed
+           or item["value"].casefold() != before.casefold() for item in references):
+        raise ValueError("workflow contains an unclassified or ambiguous old-photo reference")
+    return planned, sorted(changed)
+
+
+def workflow_replacement_bindings(cfg, photo_id, hero, replacement_name, *, allow_same_photo=False):
+    """Plan configured selection changes only; do not modify workflows or configuration."""
+    if (not isinstance(hero, str) or not hero or not isinstance(replacement_name, str)
+            or not replacement_name or "/" in replacement_name or "\\" in replacement_name
+            or ":" in replacement_name):
+        raise ValueError("workflow replacement requires an owner and a simple image filename")
+    replacement_id = metadata.photo_id_from_name(replacement_name)
+    if not photo_id or not replacement_id or (replacement_id == photo_id and not allow_same_photo):
+        raise ValueError("workflow replacement requires distinct, identifiable photo IDs")
+    bindings = selected_photo_bindings(cfg)
+    if any(item["photoId"] is None and item["hero"].casefold() == hero.casefold() for item in bindings):
+        raise ValueError("workflow owner has an unidentified configured selection")
+    matches = [item for item in bindings if item["photoId"] == photo_id]
+    if not matches:
+        raise ValueError("photo is not selected in current workflow configuration")
+    if any(item["hero"].casefold() != hero.casefold() for item in matches):
+        raise ValueError("workflow selection is shared with another owner")
+    scopes = [(item["hero"].casefold(), item["flow"].casefold() if item["flow"] is not None else None)
+              for item in matches]
+    if len(scopes) != len(set(scopes)):
+        raise ValueError("workflow selection has ambiguous duplicate bindings")
+    return [
+        {"hero": item["hero"], "flow": item["flow"], "before": item["filename"], "after": replacement_name}
+        for item in matches
+    ]
 
 
 def _require_configured_work_root(root, cfg):
@@ -193,7 +304,11 @@ def _require_configured_work_root(root, cfg):
 
 def validate_manifest(document, root, catalog, pool_folder="Prospects/Various", chosen_ids=(), cfg=None):
     """Return structural/current-library errors and safe preview records; perform no writes."""
+    from likeness_library import cast_workflow
+
     root = pathlib.Path(root).resolve()
+    cfg = cast_workflow.effective_for_root(cfg or {}, root)
+    chosen_ids = set(chosen_ids) | selected_photo_ids(cfg)
     schema = json.loads(MANIFEST_SCHEMA.read_text(encoding="utf-8"))
     validator = Draft7Validator(schema, format_checker=FormatChecker())
     errors = [
@@ -214,7 +329,6 @@ def validate_manifest(document, root, catalog, pool_folder="Prospects/Various", 
         action["type"] not in person_actions.PROTECTION_ACTIONS for action in document["actions"]
     ) else {}
     people_by_folder, duplicate_folders = _catalog_people_by_folder(catalog)
-    anchor_owners = _catalog_anchor_owners(catalog)
     pool_key = pathlib.PurePosixPath(pool_folder).as_posix().casefold()
     occupied = {}
     workflow_targets = {}
@@ -244,12 +358,6 @@ def validate_manifest(document, root, catalog, pool_folder="Prospects/Various", 
             errors.append(f"{label}: personId does not own folder {action['personFolder']}")
         if action.get("personId") and not person_record:
             errors.append(f"{label}: personId is not registered to {action['personFolder']}")
-        if (
-            action["type"] == "anchor-added"
-            and photo_id in anchor_owners
-            and (not person_record or anchor_owners[photo_id] != person_record[0])
-        ):
-            errors.append(f"{label}: {photo_id} is already anchored to another person")
 
         current_paths = photo_index.get(photo_id, [])
         if not current_paths:
@@ -285,10 +393,6 @@ def validate_manifest(document, root, catalog, pool_folder="Prospects/Various", 
             errors.append(
                 f"{label}: conflicts with actions/{photo_actions[category]} for {photo_id} ({category} action)"
             )
-        if category == "move" and "anchor" in photo_actions:
-            errors.append(f"{label}: a photo cannot change identity anchor state and move in the same manifest")
-        if category == "anchor" and "move" in photo_actions:
-            errors.append(f"{label}: a photo cannot move and change identity anchor state in the same manifest")
         if category == "workflow" and "move" in photo_actions:
             errors.append(f"{label}: a workflow photo cannot move in the same manifest")
         if category == "move" and "workflow" in photo_actions:
@@ -300,11 +404,7 @@ def validate_manifest(document, root, catalog, pool_folder="Prospects/Various", 
             workflow_targets[folder_key] = index
         photo_actions[category] = index
 
-        if person_record:
-            person_id = person_record[0]
-            anchored = photo_id in person_record[1]["identityAnchors"]
-        else:
-            person_id, anchored = action.get("personId"), False
+        person_id = person_record[0] if person_record else action.get("personId")
         stored_photo = catalog["photos"].get(photo_id)
         if (
             stored_photo and stored_photo.get("rejectedPersonIds")
@@ -321,8 +421,8 @@ def validate_manifest(document, root, catalog, pool_folder="Prospects/Various", 
             if not person_record or person_record[1].get("mergedInto"):
                 errors.append(f"{label}: persistent rejection requires an active registered identity")
                 continue
-            if photo_id in anchor_owners or protected:
-                errors.append(f"{label}: remove photo protection or anchor before persistent rejection")
+            if protected:
+                errors.append(f"{label}: remove photo protection before persistent rejection")
                 continue
             if stored_photo and stored_photo["contentSha256"] != actual_hash:
                 errors.append(f"{label}: photo metadata is stale; resolve changed photo bytes first")
@@ -340,8 +440,8 @@ def validate_manifest(document, root, catalog, pool_folder="Prospects/Various", 
                     continue
         if action["type"] in ("photo-retired", "photo-junked"):
             operation = "retirement" if action["type"] == "photo-retired" else "junking"
-            if protected or photo_id in anchor_owners:
-                errors.append(f"{label}: remove photo protection or identity anchor before {operation}")
+            if protected:
+                errors.append(f"{label}: remove photo protection before {operation}")
                 continue
             if any(
                 other["photoId"] == photo_id and other["type"] in PROTECTION_ACTIONS
@@ -367,14 +467,10 @@ def validate_manifest(document, root, catalog, pool_folder="Prospects/Various", 
             ):
                 errors.append(f"{label}: destination must be a distinct, existing, unambiguous identity with its current stable ID")
                 continue
-            if protected or photo_id in anchor_owners:
-                errors.append(f"{label}: remove photo protection or identity anchor before reassignment")
+            if protected:
+                errors.append(f"{label}: remove photo protection before reassignment")
                 continue
-        if action["type"] == "anchor-added" and anchored:
-            errors.append(f"{label}: {photo_id} is already an identity anchor")
-        elif action["type"] == "anchor-removed" and not anchored:
-            errors.append(f"{label}: {photo_id} is not a registered identity anchor")
-        elif action["type"] == "photo-protected" and protected:
+        if action["type"] == "photo-protected" and protected:
             errors.append(f"{label}: {photo_id} is already protected")
         elif action["type"] == "photo-unprotected" and not protected:
             errors.append(f"{label}: {photo_id} is not currently protected")
@@ -466,7 +562,6 @@ def _ensure_person(catalog, action, root):
         "displayName": display_name,
         "folder": folder,
         "folderHistory": [],
-        "identityAnchors": [],
     }
     catalog["people"][person_id] = person
     return person_id, person
@@ -494,9 +589,9 @@ def _apply_catalog_action(catalog, plan, root, batch_id):
     before_person_id, _ = _person_record(catalog, action["personFolder"])
     before_state = _catalog_state(catalog, before_person_id, photo_id)
     if action["type"] in ("photo-junked", "photo-retired"):
-        person_id, person = _person_record(catalog, action["personFolder"])
+        person_id, _person = _person_record(catalog, action["personFolder"])
     else:
-        person_id, person = _ensure_person(catalog, action, root)
+        person_id, _person = _ensure_person(catalog, action, root)
     old_photo = catalog["photos"].get(photo_id)
     protected = bool(
         old_photo
@@ -507,11 +602,7 @@ def _apply_catalog_action(catalog, plan, root, batch_id):
     photo.update({"contentSha256": actual_hash, "protected": protected})
 
     action_type = action["type"]
-    if action_type == "anchor-added":
-        person["identityAnchors"].append(photo_id)
-    elif action_type == "anchor-removed":
-        person["identityAnchors"].remove(photo_id)
-    elif action_type == "photo-protected":
+    if action_type == "photo-protected":
         photo["protected"] = True
         photo["automaticProtectionOverride"] = "enabled"
         photo.pop("protectionProvenance", None)
@@ -519,12 +610,20 @@ def _apply_catalog_action(catalog, plan, root, batch_id):
         photo["protected"] = False
         photo["automaticProtectionOverride"] = "disabled"
         photo.pop("protectionProvenance", None)
-    elif action_type in ("sent-to-review", "rejected-to-various", "match-rejected"):
-        person["identityAnchors"] = [
-            anchor for anchor in person["identityAnchors"] if anchor != photo_id
-        ]
     if action_type == "match-rejected":
         photo["rejectedPersonIds"] = sorted(set(photo.get("rejectedPersonIds", [])) | {person_id})
+    membership = photo.get("membership")
+    if membership:
+        if action_type in MOVE_ACTIONS:
+            target_id = action.get("destinationPersonId", person_id)
+            if action_type in ("rejected-to-various", "match-rejected", "photo-junked", "photo-retired"):
+                target_id = None
+            membership.update(
+                personId=target_id, coreUse=False,
+                status="supported" if action_type == "review-approved" else "tentative" if target_id else "unresolved",
+                reason=f"explicit user action: {action_type}; automatic references require reassessment",
+            )
+            membership["referenceVersion"] = hashlib.sha256(batch_id.encode()).hexdigest()
     catalog["photos"][photo_id] = photo
     after_state = _catalog_state(catalog, person_id, photo_id)
     source_relative = _relative_file(root, source)
@@ -623,11 +722,11 @@ def _restore_workflow_photos(plans, cfg):
         cw.repoint_photos(cfg, selections, False)
 
 
-def _create_action_backup(root, cfg, batch_id, *, rename_plan=None, reverse=False):
+def _create_action_backup(root, cfg, batch_id, *, rename_plan=None, reverse=False, scoped_rename=False):
     catalogue = metadata.path_for_root(root)
     if (
         rename_plan is not None and catalogue.is_file()
-        and (rename_plan.get("partner") or (
+        and (scoped_rename or rename_plan.get("partner") or (
             rename_plan["source"] == rename_plan["destination"]
             and rename_plan["source"].parent.name in person_rename.CAST_CATEGORIES
         ))
@@ -659,6 +758,8 @@ def _create_action_backup(root, cfg, batch_id, *, rename_plan=None, reverse=Fals
             "note": (
                 "Both identity trees move intact via private staging; only histories and catalogue bytes change."
                 if swap else "Fixed cast slot: only history and catalogue bytes change; images are guarded, not copied."
+                if rename_plan["source"] == rename_plan["destination"] else
+                "The identity tree is renamed intact; only history and catalogue bytes change."
             ),
         }
         if swap:
@@ -765,9 +866,8 @@ def _retained_plans(root, plans):
     for plan in plans:
         if plan.get("type") == person_rename.ACTION:
             for member in (plan, plan.get("partner")):
-                if member and member["source"] != member["destination"] and any(
-                        path.exists() for name in ("gallery_intake", "gallery_org")
-                        for path in [member["source"] / name]):
+                if member and member["source"] != member["destination"] and retained_preparation.has_sets(
+                        root, member["source"]):
                     raise ValueError("retained preparation holds whole-person folder actions; photo actions remain available")
         source, destination = plan.get("source"), plan.get("destination")
         if source is None or destination is None or source == destination or plan.get("type") == person_rename.ACTION:
@@ -825,12 +925,14 @@ def _undo_retained(root, batch, reverse_plans, cfg=None):
     return transfers, (journal, data)
 
 
-def apply_actions(document, root, catalog, cfg, pool_folder, *, backup_fn=None, save_fn=None):
+def apply_actions(document, root, catalog, cfg, pool_folder, *, backup_fn=None, save_fn=None, scoped_rename=False):
     """Back up, revalidate, apply staged actions transactionally, and save an audit history."""
+    from likeness_library import cast_workflow
+
     root = pathlib.Path(root).resolve()
     if any(action["type"] in WORKFLOW_ACTIONS for action in document["actions"]):
         _require_configured_work_root(root, cfg)
-    chosen_ids = selected_photo_ids(cfg)
+    chosen_ids = selected_photo_ids(cast_workflow.effective_for_root(cfg, root))
     errors, plans = validate_manifest(document, root, catalog, pool_folder, chosen_ids, cfg)
     if errors:
         raise ValueError("cannot apply invalid manifest:\n  " + "\n  ".join(errors))
@@ -853,7 +955,7 @@ def apply_actions(document, root, catalog, cfg, pool_folder, *, backup_fn=None, 
     rename_plan = next((plan for plan in plans if plan["type"] == person_rename.ACTION), None)
     backup = (
         backup_fn(root, cfg, batch_id) if backup_fn else
-        _create_action_backup(root, cfg, batch_id, rename_plan=rename_plan)
+        _create_action_backup(root, cfg, batch_id, rename_plan=rename_plan, scoped_rename=scoped_rename)
     )
     _revalidate_catalog(catalog_guard, catalog)
     retained_preparation.validate_transfers(root, transfers)
@@ -952,6 +1054,10 @@ def _safe_relative_path(root, relative):
 
 def plan_undo(catalog, root, batch_id=None, chosen_ids=(), cfg=None):
     """Plan undo of the newest non-undone action batch and detect later state changes."""
+    from likeness_library import cast_workflow
+
+    cfg = cast_workflow.effective_for_root(cfg or {}, root)
+    chosen_ids = set(chosen_ids) | selected_photo_ids(cfg)
     action_records = catalog["actions"]
     undone = {
         action["undoes"]
@@ -969,6 +1075,11 @@ def plan_undo(catalog, root, batch_id=None, chosen_ids=(), cfg=None):
     if not active_batches:
         return ["there is no applied action batch to undo"], None, []
     selected_batch = active_batches[-1]
+    if any(action["type"] == "person-transferred" for action in groups[selected_batch]):
+        return [
+            f"batch {selected_batch} is an identity transfer; preview its undo with "
+            f"bin\\likeness.cmd transfer --undo {selected_batch}"
+        ], None, []
     from gallery_maintenance import settled
     settlement = settled(root).get(selected_batch)
     if settlement:
@@ -1077,7 +1188,6 @@ def plan_undo(catalog, root, batch_id=None, chosen_ids=(), cfg=None):
                     "displayName": after_person["displayName"],
                     "folder": after_person["folder"],
                     "folderHistory": [],
-                    "identityAnchors": [],
                 }
             elif person_id:
                 simulated["people"][person_id] = copy.deepcopy(before["person"])
@@ -1106,8 +1216,10 @@ def plan_undo(catalog, root, batch_id=None, chosen_ids=(), cfg=None):
 
 def undo_actions(catalog, root, cfg, pool_folder, *, batch_id=None, backup_fn=None, save_fn=None):
     """Back up and transactionally undo the newest action batch."""
+    from likeness_library import cast_workflow
+
     root = pathlib.Path(root).resolve()
-    chosen_ids = selected_photo_ids(cfg)
+    chosen_ids = selected_photo_ids(cast_workflow.effective_for_root(cfg, root))
     errors, selected_batch, reverse_plans = plan_undo(catalog, root, batch_id, chosen_ids, cfg)
     if errors:
         raise ValueError("cannot undo action batch:\n  " + "\n  ".join(errors))
@@ -1161,7 +1273,6 @@ def undo_actions(catalog, root, cfg, pool_folder, *, batch_id=None, backup_fn=No
                     "displayName": after_person["displayName"],
                     "folder": after_person["folder"],
                     "folderHistory": [],
-                    "identityAnchors": [],
                 }
             elif person_id:
                 updated["people"][person_id] = copy.deepcopy(before["person"])
@@ -1264,8 +1375,10 @@ def main(argv=None):
         catalog = metadata.load_catalog(catalog_path)
         save_catalog = lambda data: metadata.save_catalog(data, catalog_path)
         pool_folder = likeness.pool_home(likeness.settings(cfg))
+        from likeness_library import cast_workflow
+
+        chosen_ids = selected_photo_ids(cast_workflow.effective_for_root(cfg, root))
         if args.command == "undo":
-            chosen_ids = selected_photo_ids(cfg)
             errors, batch_id, undo_plans = plan_undo(
                 catalog, root, args.batch_id, chosen_ids, cfg
             )
@@ -1301,7 +1414,7 @@ def main(argv=None):
 
         manifest = load_manifest(args.manifest)
         errors, plans = validate_manifest(
-            manifest, root, catalog, pool_folder, selected_photo_ids(cfg), cfg
+            manifest, root, catalog, pool_folder, chosen_ids, cfg
         )
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)

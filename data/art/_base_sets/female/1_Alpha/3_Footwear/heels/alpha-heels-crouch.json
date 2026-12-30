@@ -1,0 +1,17 @@
+{
+  "notes": "Crouch variant of 1_Alpha/3_Footwear/heels/{hero}-alpha-heels.json.",
+  "poseSource": "{hero}-alpha-heels",
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt",
+  "components": {
+    "footwear": [
+      "{HERO_DIR}/footwear/signature-heels.json",
+      "data/art/wardrobe/footwear/heels/stiletto-pumps.json"
+    ],
+    "view": "data/art/studio/views/body/crouched-forward-camera.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json"
+  }
+}

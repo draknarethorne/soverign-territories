@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Celtic",
+  "aesthetic": "a clean studio presentation of the celtic outfit",
+  "components": {
+    "wearing": "data/art/themes/northern/celtic/wardrobe/clothing/gowns/knotwork-celtic-gown.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/northern/celtic/wardrobe/jewelry/sets/triskele-silver-set.json",
+    "legs_feet": "data/art/themes/northern/celtic/wardrobe/footwear/boots/laced-moor-boots.json",
+    "headwear": "data/art/themes/northern/celtic/wardrobe/headwear/circlets/knotwork-silver-circlet.json"
+  },
+  "notes": "THEME CATALOGUE: the celtic theme for every female hero (BS5a item 4)."
+}

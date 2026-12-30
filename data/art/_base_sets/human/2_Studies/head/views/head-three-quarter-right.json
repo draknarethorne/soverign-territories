@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "head",
+  "name": "Three-Quarter Right",
+  "components": {
+    "view": "data/art/studio/views/head/three-quarter-right.json"
+  },
+  "template": "data/art/_templates/heroes/2_Studies/head-human.txt"
+}

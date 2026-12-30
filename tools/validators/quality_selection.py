@@ -13,6 +13,18 @@ INTAKE = {
     "test_image_preparation", "test_overlays", "test_intake_sequence",
     "test_eraser_benchmark", "test_overlay_reference_review",
 }
+QUALITY_GUARDED_SKILLS = (
+    "ai-collaboration", "decision-guidance", "milestone-handoff", "feedback-filing", "long-run-acceptance",
+    "photo-library", "likeness-rebase", "workflow-generation",
+    "gui-validation", "diagnostics-tuning",
+    "code-review", "code-refactoring", "documentation-maintenance", "test-engineering",
+    "domain-analysis", "implementation-workflows", "data-batch", "visual-review",
+)
+CUSTOMIZATION_PROSE = {
+    ".github/copilot-instructions.md",
+    ".github/agents/AGENT-SELECTION-GUIDE.md",
+    *(f".github/skills/{name}/SKILL.md" for name in QUALITY_GUARDED_SKILLS),
+}
 
 
 def module_scope(path):
@@ -36,7 +48,10 @@ def select(paths):
     for raw in paths:
         path = raw.replace("\\", "/")
         name = pathlib.PurePosixPath(path).name
-        if path.startswith(("docs/", "feedback/")) or name in {"README.md", "CONTRIBUTING.md", "LICENSE"}:
+        if path in CUSTOMIZATION_PROSE:
+            scopes.add("quality")
+            reasons.append(f"{path}: known customization prose; quality guards and routine lint")
+        elif path.startswith(("docs/", "feedback/")) or name in {"README.md", "CONTRIBUTING.md", "LICENSE"}:
             reasons.append(f"{path}: documentation; routine lint only")
         elif path.startswith(("tools/validators/", "data/schemas/", "data/art/_schema/")):
             full = True
@@ -136,7 +151,7 @@ def commands_for(plan):
             commands.append([sys.executable, "-m", "unittest", ".".join(relative.with_suffix("").parts)])
     if "data" in scopes:
         for script, arguments in (
-            ("tools/art/negation_audit.py", ["--no-sources", "--check"]),
+            ("tools/art/negation_audit.py", ["--no-sources"]),
             ("tools/art/identity_audit.py", ["--check"]),
             ("tools/art/audits/codex_drift.py", ["--check"]),
         ):

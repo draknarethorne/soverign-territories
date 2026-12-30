@@ -1,0 +1,44 @@
+=== Remiah Stormcrown · Scene (Outfit + Effects): Samurai (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Remiah Stormcrown (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Environment: a long path of red torii gates up a misty mountainside shrine, stone lanterns, crimson maple leaves falling and a distant pagoda in the clouds.
+
+Setting: a grounded, cinematic fantasy world photographed on location like a feature-film still - real weathered stone, timber, iron, fabric and foliage, natural and practical light with believable shadows and depth, true-to-life scale and atmosphere; any magic is subtle, a restrained glow or drifting particles that lights the subjects naturally.
+
+Critical details - these must be clearly visible:
+Hair: deep dark-brown hair with a subtle storm-violet highlight sheen.
+Bust: very large and full, firm augmented, high and compactly rounded bust with a tight pronounced inner curve and refined natural detail, lifted and pressed together at the centre; the inner curves meeting at the centre line in a deep, crisp, clearly defined cleavage, held firm and high; large and hard nipples; realistic skin texture and natural, anatomically accurate detail.
+Eyes: bright electric-blue irises with radiating white-gold striations and a deep indigo limbal ring.
+Skin: warm olive complexion, evenly toned and clear.
+
+Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre, any neckline or opening framing the cleavage with bare skin; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
+
+Wearing a set of a short Electric Gold kimono-style crop top crossed low in a deep V, with wide sleeves, a high-waisted violet half-length hakama skirt with pleats and a tied sash.
+
+Headwear: a lacquered Electric Gold kabuto helm with a swept neck guard and a large bright gold crescent crest, carried or worn tilted back above the forehead.
+
+Jewelry: a set of bright gold kanzashi hairpins with hanging topaz beads, a silk cord choker with a small bell, tassel earrings and a carved ring.
+Back: a pair of sharp, angular white wings edged with crackling electric blue-white light.
+Legs & feet: white split-toe tabi socks with tall lacquered Electric Gold geta sandals on two wooden blocks.
+
+A candid high-fashion editorial shot, refined seated glamour. Still air. seated elegantly, legs crossed at the knee, spine long and upright. tilted slightly, chin level. to camera. calm and resolute, steady unwavering eyes, lips closed, a stillness before action. one hand resting on the knee, the other draped gracefully at her side.
+
+Holding a long curved katana with a bright gold tsuba and Electric Gold silk-wrapped hilt held in one hand, a shorter wakizashi sheathed at the sash.
+
+A drift of crackling arcs of lightning and sparks circles her, electric blue-white light glinting within it.
+
+Eyes: irises softly aglow with electric blue-white light, brightest near the pupil and fading to the natural bright electric-blue irises at the rim, iris detail still visible, a gentle electric blue-white catchlight.
+
+Makeup: samurai makeup - a fine crimson flick on the outer lids, a pale luminous porcelain glow, subtle violet shading on the cheeks and a deep red lip.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, bald, shaved head, thinning hair, pale skin, washed-out skin, ruddy skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, cartoon, illustration, painterly, cel shading, game art, 3D render, oversaturated colours, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, text, wording, watermark, logo.

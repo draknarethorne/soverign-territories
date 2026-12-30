@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/scholar-robe",
   "kind": "wearing",
   "name": "Scholar's Robe",
-  "description": "a knee-to-ankle {{PRIMARY}} wool scholar's robe with a high buttoned collar and long sleeves, an {{ACCENT_SOFT}} leather strap across the chest, ink-stained cuffs",
+  "description": "a knee-to-ankle {{PRIMARY}} wool scholar's robe with a high collar framing a front left unbuttoned in a deep V to the sternum and long sleeves, an {{ACCENT_SOFT}} leather strap across the chest, ink-stained cuffs",
   "compatibleStages": [
     "clothing",
     "scene"

@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-full-wearing",
+  "kind": "custom-policy",
+  "name": "Full Custom: wearing",
+  "target": "wearing",
+  "compatibleStages": ["edit"],
+  "mode": "replace",
+  "extends": "data/art/policies/custom/edit-custom-full-wearing.json",
+  "description": "{{BASE}} Keep the lighting continuous across the original crop."
+}

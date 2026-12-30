@@ -1,0 +1,8 @@
+{
+  "artId": "aquaria-head",
+  "kind": "base-set",
+  "stage": "head",
+  "heroArt": "data/art/dragons/elder-dragons/aquaria.json",
+  "template": "data/art/_templates/dragons/head-dragon.txt",
+  "notes": "Text-to-image head/close-up, constructed entirely from the dragon's own description."
+}

@@ -63,21 +63,10 @@ def validation_errors(data):
     people = data["people"]
     photos = data["photos"]
     folder_owners = {}
-    anchor_owners = {}
     for person_id, person in people.items():
         names = person.get("names")
         if names and ((names["originalName"] is None) != (names["originalSource"] == "unavailable")):
             errors.append(f"people/{person_id}: unavailable original names require explicit unavailable provenance")
-        family = person.get("family")
-        if family:
-            reference = people.get(family["referencePersonId"])
-            if reference is None or reference.get("mergedInto"):
-                errors.append(f"people/{person_id}: family reference must be an active registered identity")
-            if "names" not in person:
-                errors.append(f"people/{person_id}: family membership requires name provenance")
-            reference_family = (reference or {}).get("family", {})
-            if reference_family.get("id") != family["id"] or reference_family.get("surname") != family["surname"]:
-                errors.append(f"people/{person_id}: family reference must belong to the same surname/group")
         if "mergedInto" in person:
             target = people.get(person["mergedInto"])
             if target is None or target["id"] == person_id or "mergedInto" in target:
@@ -85,21 +74,83 @@ def validation_errors(data):
         if person["id"] != person_id:
             errors.append(f"people/{person_id}: record id does not match its catalogue key")
         folder = person["folder"]
+        cast = person.get("cast")
+        if cast is not None:
+            category, _, character = folder.partition("/")
+            if (
+                category not in ("Angels", "Sisters")
+                or cast["category"] != category
+                or cast["character"] != character
+            ):
+                errors.append(f"people/{person_id}/cast: assignment does not match its character folder")
         if folder in folder_owners:
             errors.append(f"people/{person_id}: folder {folder} is already assigned to {folder_owners[folder]}")
         else:
             folder_owners[folder] = person_id
-        for photo_id in person["identityAnchors"]:
-            if photo_id not in photos:
-                errors.append(f"people/{person_id}: identity anchor {photo_id} has no photo record")
-            if photo_id in anchor_owners:
-                errors.append(
-                    f"people/{person_id}: identity anchor {photo_id} is also assigned to {anchor_owners[photo_id]}"
-                )
-            else:
-                anchor_owners[photo_id] = person_id
+        unformed = person.get("unformedNamed")
+        if unformed is not None and (
+            unformed["usablePhotos"] >= unformed["minimumUsablePhotos"]
+            or folder.split("/", 1)[0] in ("Angels", "Sisters", "Artists")
+            or "namedIntake" not in person
+        ):
+            errors.append(f"people/{person_id}/unformedNamed: requires a below-minimum named non-cast identity")
 
     action_ids = set()
+    for photo_id, photo in photos.items():
+        membership = photo.get("membership")
+        if not membership:
+            continue
+        person_id = membership["personId"]
+        if membership.get("manualIntakeOnly") and (
+            person_id is not None
+            or membership["status"] != "tentative" or membership["coreUse"]
+        ):
+            errors.append(f"photos/{photo_id}/membership: manual intake waiting must be unassigned and nonvoting")
+        trusted_vote = membership.get("assignmentEvidence", {}).get("trustedSourceVote")
+        entry = membership.get("assignmentEvidence", {}).get("entry")
+        if entry is not None and (
+            not isinstance(entry, dict)
+            or entry.get("origin") not in ("trustedFolder", "trustedRival", "nonTrusted")
+            or not isinstance(entry.get("sourcePath"), str)
+            or (entry["origin"] != "nonTrusted") != isinstance(entry.get("suppliedFolder"), str)
+        ):
+            errors.append(f"photos/{photo_id}/membership: entry provenance is invalid")
+        for key in ("trustedRivalMove", "trustedRivalFlag"):
+            rival = membership.get("assignmentEvidence", {}).get(key)
+            if rival is None:
+                continue
+            folder = people.get(person_id, {}).get("folder")
+            if (not isinstance(rival, dict) or not isinstance(rival.get("scores"), dict)
+                    or rival.get("homeFolder") not in rival["scores"]
+                    or (key == "trustedRivalMove") != (rival.get("homeFolder") != folder)
+                    or key == "trustedRivalMove" and folder not in rival["scores"]):
+                errors.append(f"photos/{photo_id}/membership: {key} evidence is inconsistent")
+        if trusted_vote is not None and (
+            membership["status"] != "supported" or not membership["coreUse"]
+            or membership.get("assignmentDisposition") != "supported"
+            or trusted_vote["measurementSha256"] != photo["contentSha256"]
+            or trusted_vote["referenceVersion"] != membership["referenceVersion"]
+            or person_id not in people
+            or people[person_id]["folder"].split("/", 1)[0] not in (
+                "Models", "Prospects", "Potentials", "Sisters", "Angels")
+        ):
+            errors.append(f"photos/{photo_id}/membership: trusted source vote lacks current supported binding")
+        if person_id is not None and (person_id not in people or people[person_id].get("mergedInto")):
+            errors.append(f"photos/{photo_id}/membership: unknown or merged current parent")
+        if membership["status"] != "supported" and membership["coreUse"]:
+            errors.append(f"photos/{photo_id}/membership: only supported members may contribute references")
+        if membership.get("assignmentDisposition") in ("tentative-parent", "provisional", "exception") \
+                and membership["coreUse"]:
+            errors.append(f"photos/{photo_id}/membership: assignment-only members cannot contribute references")
+        if person_id in people and people[person_id].get("identityStatus") == "provisional" \
+                and membership["coreUse"]:
+            errors.append(f"photos/{photo_id}/membership: provisional containers cannot contribute references")
+        if person_id in people and people[person_id].get("unformedNamed") and membership["coreUse"]:
+            errors.append(f"photos/{photo_id}/membership: unformed named identities cannot contribute references")
+        if any(pid not in people for pid in membership.get("sourcePersonIds", [])):
+            errors.append(f"photos/{photo_id}/membership: unknown source lineage identity")
+        if membership["status"] == "supported" and person_id is None:
+            errors.append(f"photos/{photo_id}/membership: supported membership requires a canonical parent")
     for photo_id, photo in photos.items():
         for person_id in photo.get("rejectedPersonIds", []):
             if person_id not in people:
@@ -147,6 +198,26 @@ def validate_catalog(data):
         raise ValueError("invalid likeness library metadata:\n  " + "\n  ".join(errors))
 
 
+def unformed_named_title(person):
+    """Viewer title for a flagged unformed named identity (Dec 11 step 2), or ``None``."""
+    unformed = (person or {}).get("unformedNamed")
+    if not unformed:
+        return None
+    return (
+        f'Below the formation minimum ({unformed["usablePhotos"]} of '
+        f'{unformed["minimumUsablePhotos"]} usable); nonvoting'
+    )
+
+
+def manual_waiting_review(catalog, photo_id, source):
+    """Keep marked unassigned Review photos out of automatic intake."""
+    parts = pathlib.PurePosixPath(source).parts
+    return (
+        len(parts) == 3 and parts[:2] == ("Various", "review")
+        and catalog.get("photos", {}).get(photo_id, {}).get("membership", {}).get("manualIntakeOnly") is True
+    )
+
+
 def load_catalog(path=CATALOG_PATH):
     """Load the catalogue and fail explicitly if JSON or its references are invalid."""
     data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
@@ -158,40 +229,6 @@ def path_for_root(root):
     """Use an isolated library's catalogue when it has one."""
     local = pathlib.Path(root) / ".likeness-library.json"
     return local if local.is_file() else CATALOG_PATH
-
-
-def with_configured_anchors(catalog, cfg, photos):
-    """Migrate legacy explicit anchor choices into a run-local catalogue view."""
-    result = json.loads(json.dumps(catalog))
-    folders = {}
-    for photo in photos:
-        folders.setdefault(photo.key, []).append(photo)
-    owned = {person["folder"] for person in result["people"].values()}
-    for folder, rows in folders.items():
-        if folder in owned:
-            continue
-        patterns = next((
-            values for name, values in cfg.get("likeness", {}).get("anchors", {}).items()
-            if name.casefold() == folder.split("/")[-1].casefold()
-        ), ())
-        anchors = [
-            photo for photo in rows
-            if any(pattern.casefold() in photo.name.casefold() for pattern in patterns)
-            and photo_id_from_name(photo.name)
-        ]
-        if not anchors:
-            continue
-        person_id = "person_" + uuid.uuid5(uuid.NAMESPACE_URL, "likeness:" + folder.casefold()).hex
-        result["people"][person_id] = {
-            "id": person_id, "folder": folder, "displayName": folder.split("/")[-1],
-            "folderHistory": [], "identityAnchors": [photo_id_from_name(photo.name) for photo in anchors],
-            "protected": False,
-        }
-        for photo in anchors:
-            result["photos"].setdefault(photo_id_from_name(photo.name), {
-                "contentSha256": content_sha256(photo.path), "protected": False,
-            })
-    return result
 
 
 def save_catalog(data, path=None):

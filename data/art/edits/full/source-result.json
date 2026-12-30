@@ -1,0 +1,8 @@
+{
+  "id": "edit-full-source-result",
+  "kind": "edit",
+  "name": "Source-consistent full-view result",
+  "compatibleStages": ["edit"],
+  "tags": ["full", "result", "preserve-source"],
+  "description": "A complete photographic view of the same person, with visible details and surroundings continued naturally into the extended image."
+}

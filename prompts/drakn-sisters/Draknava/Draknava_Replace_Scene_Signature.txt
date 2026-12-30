@@ -1,0 +1,38 @@
+=== Draknava Thorne - Scene: Signature replacement - Edit (img2img) ===
+Incoming image: a selected reference image of Draknava Thorne. Create the selected scene, pose and outfit while preserving the incoming identity. Denoise ~0.5-0.7.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: A candid high-fashion editorial shot, confident power stance. Light breeze. standing tall, weight on one leg, shoulders squared to the camera. level, facing the camera directly. direct, confident eyes to camera. bold, confident, a hint of a smirk. one hand firmly on the hip, elbow out; the other arm relaxed at her side.
+
+Environment: Replace the incoming background with a sunlit white marble terrace with gold-veined columns, strong low sun streaming between them in clear shafts with a little dust in the air, warm light across the worn stone.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
+Photo-realistic full-body scene, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Edit the incoming image: Replace the previous outfit, accessories and setting with the selected scene and wardrobe.
+
+Wearing: Windswept Jade-toned half-plate: a polished breastplate and backplate, pauldrons and a waist guard over a quilted silver arming doublet, the arms and legs in leather with plate vambraces.
+Jewelry: a simple polished nickel necklace and small matching earrings, the pendant and the earrings shaped as a tiny lyre wrapped in a windswept feather, each set with a small jade gem.
+Legs and feet: bare feet with fine polished nickel anklets.
+
+a faint pale silver-jade glow lingers softly, ambient and understated.
+
+Eyes: a subtle pale silver-jade glow near the pupils fades toward the incoming natural iris color, with the iris detail still visible.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, makeup, figure, proportions and bust size, and the hair colour, highlights, length and full volume, all exactly as shown.
+
+Critical details - these must be clearly visible:
+Hair: soft silvery ash hair, soft and sultry with a breezy, airy sheen, flowing, noticeable seafoam pearlescent streaks swept in one direction along the lengths as if carried by a breeze, bright against the base colour and catching the light, tone-on-tone dimension.
+Eyes: silver-grey irises with radiating pale jade striations and a deep slate limbal ring.
+Skin: light sun-kissed fair tan complexion, evenly tanned.
+
+Result: Preserve the person's recognizable face, figure, hair and colors. Show the selected scene and wardrobe without remnants of the previous outfit or background.
+
+----------------------------------------------------------------
+negative prompt:
+
+previous outfit, previous background, changed identity, changed hair color,
+extra people, extra limbs, extra digits, deformed hands, text, watermark, logo.

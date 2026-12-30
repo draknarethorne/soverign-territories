@@ -19,7 +19,7 @@ tool puts that prompt (and the length) into one of the two `ST6_MiniMax_*` templ
 
 | File | Where | What it is |
 | --- | --- | --- |
-| Card | `data/animation/_sets/<group>/<slug>/*.json` | One animation: source, look, actions |
+| Card | `data/animation/_sets/<group>/<slug>/7_Video/<family>/<slug>-video-<name>.json` | One animation: source, look, actions |
 | Motion | `data/animation/motions/<family>/*.json` | A reusable action (blow a kiss, eyes glow) |
 | Sequence | `data/animation/sequences/*.json` | A proven chain of actions you can drop into any card (kiss, toss, laugh) |
 | Transition | `data/animation/transitions/*.json` | How one action hands off to the next |
@@ -29,12 +29,18 @@ tool puts that prompt (and the length) into one of the two `ST6_MiniMax_*` templ
 
 ## The loop
 
-```bash
-bin\videoprompts.cmd                                                                # cards -> generated video prompts
-bin\animate.cmd Drakness                                                           # prompts -> MiniMax workflows -> home workspace
+```text
+bin\refresh.cmd Drakness --stage video --engine minimax --dry-run
+bin\refresh.cmd Drakness --stage video --engine minimax
 ```
 
-`bin\animate.cmd Drakness` runs the video prompt, workflow, and deployment steps. In ComfyUI: open the workflow, check the image in the loader (it must exist in the
+The first command runs prompt generation normally, then previews the workflow
+and deployment phases; prompt generation may write changed prompts. For a
+no-write prompt preview, use
+`bin\prompts.cmd --slug Drakness --stage video --dry-run`. Keep `--dry-run`
+on `refresh.cmd` to preview workflow and deployment after prompt generation;
+remove it only when ready to apply those later phases. In ComfyUI: open the
+workflow, check the image in the loader (it must exist in the
 shared `input` folder, so copy the render there from `output` if needed), and run it.
 
 ## What the prompt looks like
@@ -79,7 +85,9 @@ A motion is one reusable action. Real example, `data/animation/motions/magic/eye
 
 - **`beat`** is the action as one or two sentences: what starts, what changes, where it ends.
 - **Tokens:** hero colours (`{{MAGIC}}`, `{{PRIMARY}}`, `{{METAL}}`) and pronouns (`{{she}}`, `{{She}}`, `{{her}}`, `{{Her}}`,
-  `{{him}}`, `{{herself}}`) so the same motion works for any hero, female or male.
+  `{{him}}`, `{{herself}}`) so the same motion works for any hero, female or male. `{{her}}` is possessive (his) and
+  `{{him}}` is the object (him), so write "around {{him}}" and "{{her}} cheeks". Camera descriptions, card `world`,
+  `audio` and `constraints` take the same tokens.
 - **`seconds`** is its natural length; a card can override it per use.
 - **`audio`** is optional and is joined into the card's audio line.
 - Folders are families: `magic/`, `romantic/`, `candid/`. Add your own.
@@ -89,18 +97,17 @@ the camera).
 
 ## Recipe 2: add a card for art we made
 
-Real example, `drakness-anim-staged-enchanted-evening-awakening.json` (shortened). It takes the plain Enchanted Evening render
+Real example, `drakness/7_Video/glamour/drakness-video-staged-enchanted-evening.json` (shortened). It takes the plain Enchanted Evening render
 and adds the magic the still left out:
 
 ```json
 {
-  "animId": "drakness-anim-staged-enchanted-evening-awakening",
+  "animId": "drakness-video-staged-enchanted-evening",
   "kind": "animation",
   "name": "Awakening",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "source": {
-    "artCard": "data/art/_sets/drakn-sisters/drakness/5_Scenes/glamour/drakness-scene-staged-enchanted-evening.json",
-    "image": "Drakness_FireRed_Scene_Staged_EnchantedEvening_00001_.png"
+    "artCard": "drakness-scene-staged-enchanted-evening"
   },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "audio": "a low, rising shimmer, a soft swell of energy, then a gentle chime; no speech",
@@ -115,11 +122,16 @@ and adds the magic the still left out:
 }
 ```
 
-- **`source.artCard`** points at the art card the image came from. The generator reads it and writes the short "Scene:"
-  summary (outfit, setting, companion) from what we asked for, so you never retype it. **`source.image`** is only the file the
-  workflow opens first.
-- **`name`** is CamelCase and ends up in file names. The output is named after the scene it animates, automatically:
-  `Drakness_Video_Scene_Staged_EnchantedEvening_Awakening`. (You can still set `output` by hand to override.)
+- **`source.artCard`** is the filename stem of the art assembly under the same hero, without its folders or `.json`.
+  Moving that assembly to another valid folder keeps the link; renaming it requires updating the stem. The generator reads it and writes the short "Scene:"
+  summary (outfit, setting, companion) from what we asked for, so you never retype it. The card never names the image to
+  animate: you choose it in the workflow, and the prompt says so. The validator rejects `source.image`.
+- **Where the card sits names everything.** File it beside the art it animates: the same hero folder, then `7_Video/` and the
+  art's `5_Scenes` family (`poses` for an Alpha pose), named `<slug>-video-<the art card's name>`. The prompt follows that folder and name:
+  `prompts/drakn-sisters/Drakness/7_Video/glamour/Drakness_Video_StagedEnchantedEvening.txt`, and the workflow saves its video in a
+  subsection folder named the same way as the art (`7_Video/glamour/StagedEnchantedEvening/`). Add `-<motion>` to the file name only
+  when one picture has several videos (`drakness-video-glamour-kiss-toss-laugh`). Cards have no `output` field; the validator rejects one.
+- **`name`** is CamelCase; it fills the prompt's `{{NAME}}` token.
 - **`animId`** equals the file name; the validator checks it.
 - **`camera`** is optional: a camera piece (`"data/animation/cameras/orbit-reveal.json"`) or your own sentence. The default is a slow
   follow pan so the whole scene stays active; use `cameras/static.json` only when you want it locked off.
@@ -169,7 +181,7 @@ When there is no art card (a photo, an image from elsewhere), describe the first
   "kind": "animation",
   "name": "RooftopWave",
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
-  "source": { "describe": "{{HERO}} on a rooftop at sunset in a long black coat, hair blowing in the wind", "image": "rooftop_photo.png" },
+  "source": { "describe": "{{HERO}} on a rooftop at sunset in a long black coat, hair blowing in the wind" },
   "look": "data/animation/looks/cinematic-photoreal.json",
   "template": "data/animation/_templates/video-minimax.txt",
   "actions": [ "{{She}} turns toward the camera and lifts a hand in a slow wave.", { "motion": "data/animation/motions/candid/hair-toss.json" } ]
@@ -197,14 +209,16 @@ The video model **stretches** the first frame to whatever size it is given, so t
 - Both run **turbo** (the 8-step LoRA) for **8 seconds** by default; the length of a card is the sum of its actions (7 to 9 s in
   the examples), and the workflow takes that value. Turn turbo off in the workflow for a slower, higher-quality run.
 - Length and format are applied when a workflow is **created**. Changing them in a card later does not rewrite a workflow you
-  already have; delete it (or `fork` it) and run `make --engine minimax --create` again.
+  already have; keep a custom copy under `_custom/<Kind>/` first if needed, then delete
+  the generated copy and run `make --engine minimax --create` again.
 - Game animation (animated cards, PNG sequences in Unity) is a separate, later approach; these templates are for reels and cut-scenes.
 - The model also makes audio. Use the `audio` line (or the motions' audio) to say what you want, and `no speech` if you do not.
 
 ## Hand tuning without losing it
 
-- To tweak one clip freely in ComfyUI, run `bin\fork.cmd WORKFLOW Tag` (or `comfy_workflows.py fork NAME --as Tag`), edit it in
-  ComfyUI, save, then `bin\pull.cmd HERO` to keep your changes. It lives in `workflows/_curated/` and is never regenerated.
+- To tweak one clip freely, save it under the workspace's `_custom/<Kind>/` folder in ComfyUI,
+  then run `bin\pull.cmd -w "Workspace"` to mirror it without renaming.
+  It lives under `workflows/_custom/<Workspace>/` and is never regenerated.
 - If you keep making the same tweak, that is a motion, transition or look waiting to be written. Add it, regenerate, and retire
   the curated copy.
 
@@ -216,7 +230,8 @@ Rules: never edit prompts/ (generated). Reuse motions and transitions from data/
 only for an action we will reuse. Beats are one or two sentences, state where the action ends, and never change the camera.
 Use {{MAGIC}}-style tokens and {{she}}/{{her}} pronoun tokens, not names or fixed colours. Copy the shape of an existing card.
 Task: <e.g. "animate Draknora's Signature scene: she raises the sword, the flame wraps the blade, she looks to camera and smiles; 8 seconds">.
-Then run bin\validate.cmd and bin\videoprompts.cmd and show me the generated prompt.
+Then run `bin\validate.cmd --scope data --check` and
+`bin\prompts.cmd --slug drakness --video-only`; show me the generated prompt.
 ```
 
 Check the generated timeline reads in the order you want, that each action ends where the next begins, and that the intro line matches the image.
@@ -234,6 +249,6 @@ Check the generated timeline reads in the order you want, that each action ends 
 ## Checklist before you commit
 
 - [ ] `bin\validate.cmd` passes (it checks every file the card names and every transition).
-- [ ] `bin\videoprompts.cmd` ran and you read the generated prompt.
-- [ ] `source.image` exists in the ComfyUI `input` folder.
-- [ ] Workflows refreshed with `bin\animate.cmd` and committed; generated workflows are tracked in git.
+- [ ] `bin\prompts.cmd --slug drakness --video-only` ran and you read the generated prompt.
+- [ ] The image you will animate is in the ComfyUI `input` folder.
+- [ ] Workflows refreshed with `bin\refresh.cmd Drakness --stage video --engine minimax` and committed; generated workflows are tracked in git.

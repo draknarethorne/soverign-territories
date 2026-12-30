@@ -58,6 +58,10 @@ pair Angelica and Angelo; there are no Neutral Drakn sisters, Drakn Bound heroes
 | Paladin | Ranger | Rogue | Shadow Knight |
 | Shaman | Summoner | Warrior | Wizard |
 
+Angel Primes classes (proposed December 11; see [the Angel codex](angel_primes_codex.md#classes)): Battlemage, Crusader,
+Duelist, Exorcist, Guardian, Herald, Hunter, Inquisitor, Lancer, Oracle, Plague Warden, Sentinel, Sorcerer, Spellbreaker,
+Templar, Trickster, Vanguard, Warden and Warlock, plus the existing Paladin and Ranger.
+
 ## Troop archetypes
 
 | | | |

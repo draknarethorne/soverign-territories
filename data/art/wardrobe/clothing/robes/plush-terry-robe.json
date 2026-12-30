@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/plush-terry-robe",
   "kind": "wearing",
   "name": "Plush Terry Robe",
-  "description": "a thick, soft white terry-cloth robe with a shawl collar and a loosely tied belt, mid-calf length",
+  "description": "a thick, soft white terry-cloth robe with a shawl collar falling open in a deep V to the waist and a loosely tied belt, mid-calf length",
   "compatibleStages": [
     "clothing",
     "scene"

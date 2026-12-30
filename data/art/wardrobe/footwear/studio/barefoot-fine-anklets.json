@@ -1,10 +1,10 @@
 {
   "id": "wardrobe/footwear/studio/barefoot-fine-anklets",
   "kind": "legs_feet",
-  "name": "Barefoot fine anklets",
-  "description": "bare feet, fine {{METAL}} anklets",
+  "name": "Barefoot with fine anklets",
+  "description": "bare feet with fine {{METAL}} anklets",
   "compatibleStages": [
     "scene"
   ],
-  "notes": "Extracted from 30 cards that carried this sentence inline; edit it here and every one follows."
+  "notes": "SHARED: canonical bare-feet-with-fine-anklets wording, including references consolidated from the former near-duplicate component."
 }

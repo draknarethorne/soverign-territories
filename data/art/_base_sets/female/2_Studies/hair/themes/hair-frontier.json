@@ -1,0 +1,6 @@
+{
+  "kind": "base-set",
+  "stage": "hair",
+  "component": "data/art/themes/western/frontier/cosmetics/hair/braided/side-braid-under-hat.json",
+  "template": "data/art/_templates/heroes/2_Studies/hair-human.txt"
+}

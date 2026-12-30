@@ -1,0 +1,9 @@
+{
+  "id": "studio/views/body/standing-a-pose-relaxed",
+  "kind": "view",
+  "name": "Relaxed standing A-pose",
+  "extends": "data/art/studio/views/body/standing-a-pose.json",
+  "compatibleStages": ["edit", "alpha", "pose"],
+  "tags": ["standing", "a-pose", "full-body", "relaxed"],
+  "description": "{{BASE}} Shift weight naturally, with one foot slightly forward and a softly relaxed knee if comfortable."
+}

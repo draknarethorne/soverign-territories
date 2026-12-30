@@ -1,0 +1,54 @@
+=== Alpha Female - 0_Edit - Background Custom ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Preserve the facial identity and expression; makeup may be adjusted.
+
+Pose: Keep the person's overall stance while turning the upper body slightly toward the camera.
+Turn her head slightly toward the camera while keeping the pose relaxed.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure; preserve expression and eye color.
+
+Background: a plain neutral light-grey seamless studio backdrop
+Use a smooth light-grey gradient with no visible studio seams.
+Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
+Add a gentle warm side fill while keeping the main frontal light soft and neutral.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Use an eye-level, full-body camera with a slight three-quarter angle.
+
+Edit the incoming image: Remove all clothing, swimwear and jackets from the subject. Remove logos, icons and overlays. Remove props and non-jewelry accessories, including purses, cups, glasses and items held in the hands. Retain existing jewelry. Crop top and bottom borders that are not part of the background; extend the selected background as needed. Keep the outline clean against the new backdrop.
+
+Result:
+The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry. Keep both hands relaxed and visible.
+
+Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading Match the lighting to the new backdrop.
+
+Critical details - these must be clearly visible:
+Bust: very large voluptuous breasts, heavy natural volume, perky and hard nipples, aroused, deep cleavage, pushed up together center, soft curve, prominent silhouette, full profile, detailed anatomy.
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Body: Softly athletic silhouette with gently defined shoulders and a slim waist, long slender limbs, petite hips, editorial styling
+Keep the incoming skin tone and slightly improve it to be nicely tanned.
+
+Hair: Keep the incoming haircut, style and texture; add very subtle warm highlights to the hair around the face.
+Add light line of fine black eyeliner along the upper lids with a subtle wing.
+
+----------------------------------------------------------------
+negative prompt:
+
+orange skin tint,
+face hidden,
+colored studio backdrop, busy background,
+patterned backdrop,
+hard cast shadows,
+new or substituted props, cropped body, cropped feet, blurred,
+exaggerated musculature,
+changed identity, changed eye color,
+censored, mosaic,
+unnatural hair color,
+heavy eyeliner,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

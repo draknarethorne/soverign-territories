@@ -1,0 +1,7 @@
+{
+  "kind": "base-set",
+  "stage": "motion",
+  "template": "data/art/_templates/heroes/2_Studies/motion-preserve-reference-human.txt",
+  "name": "Hand-on-hip preservation",
+  "component": "data/art/motion/standing/hand-on-hip-power.json"
+}

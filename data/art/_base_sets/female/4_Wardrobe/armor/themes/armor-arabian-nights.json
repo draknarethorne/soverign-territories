@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Sultan's Guard Armor",
+  "aesthetic": "a clean studio presentation of sultan's guard armor",
+  "components": {
+    "wearing": "data/art/themes/southern/arabian-nights/wardrobe/armor/scale/sultans-guard-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/southern/arabian-nights/wardrobe/jewelry/sets/gold-coin-and-gem-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/southern/arabian-nights/wardrobe/footwear/sandals/curled-toe-slippers.json"
+  },
+  "notes": "THEME CATALOGUE: the arabian-nights theme for every female hero (BS5a item 4)."
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "base-set",
+  "stage": "showcase",
+  "name": "Celestial Rising",
+  "components": {
+    "jewelry": [
+      "{HERO_DIR}/jewelry/{hero}-signature-jewelry.json",
+      "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json"
+    ],
+    "legs_feet": "data/art/wardrobe/footwear/barefoot/barefoot-anklets.json",
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
+    "wearing": [
+      "{HERO_DIR}/armor/celestial-plate-armor.json",
+      "data/art/wardrobe/armor/celestial/angelic-plate-armor.json"
+    ],
+    "effects": "data/art/wardrobe/effects/shared/golden-light-motes-drifting.json",
+    "background": "data/art/backgrounds/studio/starfield-indigo.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-human.txt",
+  "notes": "Shared celestial showcase: start from an A-pose or the matching celestial Wardrobe result."
+}

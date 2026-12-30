@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Militia Gambeson Armor",
+  "aesthetic": "a clean studio presentation of militia gambeson armor",
+  "components": {
+    "wearing": "data/art/themes/adventure/peasant/wardrobe/armor/leather/militia-gambeson-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/adventure/peasant/wardrobe/jewelry/sets/wildflower-and-bead-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/adventure/peasant/wardrobe/footwear/boots/scuffed-leather-boots.json"
+  },
+  "notes": "THEME CATALOGUE: the peasant theme for every male hero (BS5a item 4)."
+}

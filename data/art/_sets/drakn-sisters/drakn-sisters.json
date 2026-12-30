@@ -1,0 +1,8 @@
+{
+  "kind": "set",
+  "bases": [
+    "human",
+    "{sex}",
+    "drakn-sisters/{sex}"
+  ]
+}

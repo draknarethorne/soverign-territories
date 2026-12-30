@@ -1,0 +1,49 @@
+=== Alpha Female - 0_Edit - Deluxe Custom: seated upright ===
+Incoming image: the user-selected source photo or selected generated image.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Pose: Show the person seated upright near the edge of the bed, torso comfortably straight, shoulders relaxed, feet resting naturally on the floor and hands resting neutrally on the lap. Keep the whole figure visible in a wide, level full-length view.
+Cross her ankles and turn her knees slightly toward the camera.
+
+Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
+
+Background: An elegant hotel suite with cream linen bedding, a carved wooden headboard and a brass bedside lamp.
+Lighting: Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable.
+Add a warm glow from the bedside lamp and soft window daylight from the left.
+Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
+
+Camera: Show the complete person from head to both feet with comfortable space around the silhouette. Keep the camera level and proportions natural.
+
+Edit the incoming image: The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry. Use the incoming light as a cue for the room.
+
+Result:
+The subject is wearing nothing but bare skin with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin. Hands free of held items; the person is free of purses and non-jewelry accessories. Retain existing jewelry.  She is seated in a relaxed pose, weight on one hip.  Legs crossed at the knee. Keep contact shadows consistent with the seated pose.
+
+Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading Let the fabric drape naturally over the seat.
+
+Critical details - these must be clearly visible:
+Eyes: the reference image's own eye colour, unchanged, in clear irises with crisp definition.
+Skin: natural skin tone exactly as in the reference image, evenly toned and tanned.
+Bust: very large voluptuous breasts, heavy natural volume, perky and hard nipples, aroused, deep cleavage, pushed up together center, soft curve, prominent silhouette, full profile, detailed anatomy.
+Body: Softly athletic silhouette with gently defined shoulders and a slim waist, long slender limbs, petite hips, editorial styling
+
+Footwear: high-heeled shoes
+Hair: Keep the incoming hair color; style it in loose, glossy waves swept over one shoulder.
+
+----------------------------------------------------------------
+negative prompt:
+
+standing pose, reclining pose, cropped feet, suggestive pose,
+stiff posture,
+cluttered room,
+harsh flash,
+cropped head, cropped hands, foreshortened legs,
+exaggerated musculature,
+changed identity, altered facial features,
+cropped body, censored, blurred, mosaic,
+frizzy hair,
+extra people, extra limbs, extra digits, deformed hands, text, watermark,
+logo.

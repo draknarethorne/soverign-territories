@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/clothing/costumes/belly-dance-costume",
+  "kind": "wearing",
+  "name": "Belly Dance Costume",
+  "description": "a {{PRIMARY}} belly-dance costume: a jewelled bra top with {{METAL}} coin fringe, a low-slung coin-edged hip scarf over a sheer split chiffon skirt",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "portfolio",
+    "female",
+    "costumes"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

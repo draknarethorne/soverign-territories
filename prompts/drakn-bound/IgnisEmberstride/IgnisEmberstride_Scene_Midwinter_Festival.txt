@@ -1,0 +1,36 @@
+=== Ignis Emberstride · Scene (Outfit + Effects): Midwinter Festival (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Ignis Emberstride (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+
+Maintain strict fidelity to the incoming image: the subject's face, eye colour, skin tone, figure and proportions, and the hair colour, length and full volume, all exactly as shown.
+
+Environment: a snowy market square at dusk with wooden stalls hung with lanterns and evergreen garlands, light snow falling and steam rising from a food stall.
+
+Setting: a high-fantasy, Dungeons & Dragons-style realm - medieval-fantasy architecture, stone, timber, torchlight, candlelight and natural light, living magic.
+
+Critical details - these must be clearly visible:
+Hair: dark auburn hair, short and windswept.
+Eyes: molten amber irises with faint ember striations and a dark charcoal limbal ring.
+Skin: warm sun-bronzed complexion, evenly tanned.
+
+Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, his bare chest, pectorals and abdominals showing through any opening, as a well-tailored fitted garment on his body would.
+
+Wearing a heavy Ember Red wool coat worn open with a fur collar and bronze embroidered cuffs over a knitted henley unbuttoned to mid-chest, dark trousers and winter boots.
+
+Jewelry: a simple bronze chain with a small pendant.
+Legs & feet: bare feet.
+
+A candid high-fashion editorial shot, dynamic natural movement, expressive glamour pose, mid-cast. Light breeze. standing tall, weight shifted onto one leg, chin lifted, commanding and composed as he channels a spell. level, chin lifted. focused forward, intense. a soft, wondering smile, eyes lifted and glowing. one arm raised and channeling energy, the other hand cupped at his side.
+
+Ribbons of fiery orange spirit-light and drifting fire salamanders and phoenix sparks rise around him.
+
+Eyes: irises softly aglow with fiery orange light, brightest near the pupil and fading to the natural molten amber irises at the rim, iris detail still visible, a gentle fiery orange catchlight.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, blue eyes, green eyes, grey eyes, violet eyes, bald, shaved head, thinning hair, pale skin, fair skin, washed-out skin, modern objects, modern buildings, skyscrapers, cars, power lines, electric street lights, neon, plastic, smartphones, contemporary clothing, sci-fi technology, text, wording, watermark, logo.

@@ -46,7 +46,7 @@ Candidate sizes that keep the still's aspect (all multiples of 32):
 
 ## What we built (Oct 9, you delegated V1 to V5; the clips are for Facebook reels)
 
-Facebook reels are **9:16** (1080x1920 at best), which the 0.855 stills are not, so one size cannot serve both a reel and a clip that keeps the whole picture. There are two templates, built from the earlier project template by `tools/workflows/video_templates.py`, which also checks every link. The current masters are listed in [`workflows/README.md`](../../workflows/README.md#stage-templates).
+Facebook reels are **9:16** (1080x1920 at best), which the 0.855 stills are not, so one size cannot serve both a reel and a clip that keeps the whole picture. There are two templates, built once from the earlier project template (git history keeps it; it was removed in December 2026). They are now the masters, and `tools/workflows/video_templates.py` checks every link. The current masters are listed in [`workflows/README.md`](../../workflows/README.md#stage-templates).
 
 | Template | Canvas | How | When |
 | --- | --- | --- | --- |

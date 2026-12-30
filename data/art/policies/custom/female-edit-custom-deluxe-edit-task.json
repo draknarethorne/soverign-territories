@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-deluxe-edit-task",
+  "kind": "custom-policy",
+  "name": "Deluxe Custom: edit task",
+  "target": "edit_task",
+  "mode": "replace",
+  "compatibleStages": ["edit"],
+  "extends": "data/art/policies/custom/edit-custom-deluxe-edit-task.json",
+  "description": "{{BASE}} Use the incoming light as a cue for the room."
+}

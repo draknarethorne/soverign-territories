@@ -1,0 +1,8 @@
+{
+  "id": "bedroom-source-informed",
+  "kind": "background",
+  "name": "Source-informed bedroom",
+  "compatibleStages": ["edit"],
+  "tags": ["bedroom", "source-informed"],
+  "description": "A comfortable bedroom informed by the incoming scene's visible colors, light, time of day and any view, where those cues are available. Choose a coherent setting for details not visible in the source."
+}

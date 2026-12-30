@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-background-edit-task",
+  "kind": "custom-policy",
+  "name": "Background Custom: edit task",
+  "target": "edit_task",
+  "mode": "replace",
+  "compatibleStages": ["edit"],
+  "extends": "data/art/policies/custom/edit-custom-background-edit-task.json",
+  "description": "{{BASE}} Keep the outline clean against the new backdrop."
+}

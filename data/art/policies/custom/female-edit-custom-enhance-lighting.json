@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-enhance-lighting",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: lighting",
+  "target": "lighting",
+  "mode": "replace",
+  "compatibleStages": ["edit", "alpha", "pose", "head", "hair", "motion", "armor", "clothing", "showcase", "scene", "polish", "final"],
+  "description": "Golden-hour sunlight from behind-left with a soft frontal fill, giving a gentle rim light on the hair.",
+  "negatives": ["flat lighting"]
+}

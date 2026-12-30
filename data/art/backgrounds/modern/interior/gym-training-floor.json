@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/interior/gym-training-floor",
+  "kind": "background",
+  "name": "Modern: gym training floor",
+  "description": "a modern gym training floor with racks of weights, rubber flooring, mirrors and large industrial windows",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "interior"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

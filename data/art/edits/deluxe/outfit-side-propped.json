@@ -1,0 +1,8 @@
+{
+  "id": "deluxe-outfit-side-propped",
+  "kind": "reference",
+  "name": "Relaxed indoor layers",
+  "extends": "data/art/edits/variants/source-fabric.json",
+  "compatibleStages": ["edit"],
+  "description": "Tailor relaxed indoor layers for the selected side-propped pose. {{BASE}}"
+}

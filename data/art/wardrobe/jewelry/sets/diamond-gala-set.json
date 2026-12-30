@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/jewelry/sets/diamond-gala-set",
+  "kind": "jewelry",
+  "name": "Diamond Gala Set",
+  "description": "a diamond gala set: a diamond riviere necklace, long diamond drop earrings and a slim diamond tennis bracelet in {{METAL}}",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "jewelry",
+    "portfolio",
+    "sets"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

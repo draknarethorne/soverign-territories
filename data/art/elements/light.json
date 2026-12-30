@@ -1,0 +1,12 @@
+{
+  "id": "elements/light",
+  "kind": "element",
+  "element": "Light",
+  "effects": {
+    "particles": "golden motes and drifting feathers of light",
+    "orbiters": "small orbs of light",
+    "spirits": "white doves and motes of light",
+    "floor": "pools of golden light spread",
+    "barrier": "panels of radiant light"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "motions/candid/celebrate-cheer",
+  "kind": "motion",
+  "name": "Celebrate",
+  "seconds": 2,
+  "beat": "{{She}} throws {{her}} head back in a joyful laugh and lifts one hand high in celebration.",
+  "audio": "a happy cheer",
+  "tags": [
+    "candid",
+    "portfolio"
+  ]
+}

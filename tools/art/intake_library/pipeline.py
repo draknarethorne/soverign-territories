@@ -1,4 +1,4 @@
-"""Recipe v22 sequence: overlay preflight -> guarded crop/erase/reconstruct/compose.
+"""Recipe v23 sequence: overlay preflight -> guarded crop/erase/reconstruct/compose.
 
 The eraser handles confirmed clutter before the residual subject-guarded crop. Confirmed patterns may use a
 separate masked reconstruction path; composition uses the repaired image and observed picture boundary.
@@ -11,14 +11,12 @@ from PIL import Image
 import preparation_geometry as geometry
 from intake_library import clutter, fill, overlays, subject as subjects
 
-STEPS = ("first-crop", "second-crop", "eraser", "composition", "denoise", "tone")
 PREPARED_STEPS = ("first-crop", "eraser", "residual-crop", "reconstruction", "composition", "denoise", "tone")
 BANDS = {"top": .25, "bottom": .4, "left": .3, "right": .3}
 MAX_CROP_LOSS = .5      # the second crop keeps at least half the image
 SUBJECT_LOSS = .005     # ... and at most 0.5% of the person plus a margin
 BODY_KEEP = 4.5         # bottom app UI may cut legs only below 4.5 face heights under the face top
 MAX_FILL = .2           # never repaint more than a fifth of the picture
-CARD_ON_BODY = .25      # a card lying this much on the person is not repainted (it would invent the body)
 TARGET = 944 / 1104
 LIMB_WIDTH = .2         # a mask ending wider than this share of its widest row was cut off mid-leg, not at the feet
 EXPERIMENT_POLICY = (
@@ -36,7 +34,9 @@ EXPERIMENT_POLICY = (
     "refuse unconfirmed glyphs on ordinary photos, face/body/unknown and >20% coverage; "
     "one clutter redetection only after successful fill; "
     "one residual crop; cumulative grown-subject loss <=0.5%, no screenshot app-bar exception; "
-    "composition proposals comparison-only, missing hair/feet completeness proof retains precomposition image; "
+    "no-proposal images still run person detection for a guarded composition recommendation, while skipping cleanup detectors; "
+    "no-proposal composition may be selected after the <=0.5% grown-subject mask-loss guard; other person "
+    "compositions on proposal paths remain comparison-only; visually review hair/feet; "
     "no second fill; detector misses never prove clean; comparison only"
 )
 
@@ -164,143 +164,6 @@ def shift(low, high, limit):
     return max(0, low), min(limit, high)
 
 
-def describe(items, offset=(0, 0)):
-    ox, oy = offset
-    return [{"kind": i["kind"], "box": [i["box"][0] - ox, i["box"][1] - oy, i["box"][2] - ox, i["box"][3] - oy],
-             "action": i.get("action", "kept")} for i in items]
-
-
-def processing_candidates(image, row):
-    """Yield (variant name, image) in trace order and record the v16 trace on `row`."""
-    step = geometry.step
-    geo = row["geometry"]
-    faces = row["eligibility"]["faces"]
-    assessment = row["eligibility"]["reason"]
-    base = tuple(geo["box"])
-    screenshot = geo["overlayDetected"]
-    if screenshot:
-        box, reason = geometry.panel_box(image, faces, base)
-        geo.update(box=list(box), changed=box != (0, 0, *image.size),
-                   method="reel-panels-and-solid-border-v2", reason=geo["reason"] + " " + reason)
-    else:
-        box = base
-    selected = "geometry" if geo["changed"] else "control"
-    prepared = image.crop(box)
-    offset = box[:2]
-    trace = [step("first-crop", "attempted-selected" if geo["changed"] else "skipped",
-                  "control", "geometry" if geo["changed"] else None, selected, geo["reason"])]
-    processing = row["processing"] = {"steps": trace, "cleanup": selected, "final": selected,
-                                      "faceAssessment": assessment}
-    yield "control", image
-    yield "geometry", prepared
-    if geo["uiCropBox"]:
-        yield "ui-crop-proposal", image.crop(geo["uiCropBox"])
-
-    person, method, person_note = find_subject(prepared, faces, offset)
-    processing["subject"] = {"method": method, "box": person["box"] if person else None,
-                             "people": person["people"] if person else 0, "note": person_note}
-    if person is None:
-        for name in ("second-crop", "eraser", "composition"):
-            trace.append(step(name, "skipped", selected, None, selected, person_note))
-        processing["clutter"] = []
-        return
-    try:
-        parts, refused = clutter.detect(prepared, faces, offset, person, screenshot=screenshot)
-    except cv2.error as exc:
-        parts, refused = [], []
-        person_note += f" Clutter detection failed: {exc}."
-    for item in refused:
-        item["action"] = "refused-face"
-
-    # Second crop: before any fill, so nothing a crop can remove is ever repainted.
-    frame, removed, notes = second_crop(prepared.size, parts, person, faces, offset, screenshot=screenshot)
-    current, origin = prepared, (0, 0)
-    if frame:
-        for item in removed:
-            item["action"] = "cropped"
-        current, origin = prepared.crop(frame), tuple(frame[:2])
-        trace.append(step("second-crop", "attempted-selected", selected, "second-crop", "second-crop",
-                          f"Trimmed {list(frame)} of the first crop: " + "; ".join(notes)
-                          + ". A pure crop: no pixels invented; the person and a margin are kept."))
-        selected = "second-crop"
-        yield "second-crop", current
-    else:
-        trace.append(step("second-crop", "skipped", selected, None, selected,
-                          "No side can be trimmed past its clutter without cutting the person"
-                          + (" (" + "; ".join(notes) + ")" if notes else "") + "." if parts else
-                          "No clutter found near the edges; a miss is not proof the image is clean."))
-
-    # Eraser: LaMa repaints what is left, on the image the crop produced.
-    x0, y0 = origin
-    x1, y1 = x0 + current.width, y0 + current.height
-    mask = np.zeros((current.height, current.width), dtype=bool)
-    body = person["mask"][y0:y1, x0:x1]
-    for item in parts:
-        if item.get("action") == "cropped":
-            continue
-        piece = item["mask"][y0:y1, x0:x1]
-        if not piece.any():
-            item["action"] = "cropped"
-            continue
-        if item["kind"] == "ui-card" and (piece & body).sum() > CARD_ON_BODY * piece.sum():
-            item["action"] = "refused-body"
-            continue
-        item["action"] = "filled"
-        mask |= piece
-    coverage = float(mask.mean())
-    filled = [i for i in parts if i.get("action") == "filled"]
-    if not filled:
-        trace.append(step("eraser", "skipped", selected, None, selected,
-                          "Nothing left to repaint after the crops." if parts else
-                          "No clutter detected; a miss is not proof the image is clean."))
-    elif coverage > MAX_FILL:
-        for item in filled:
-            item["action"] = "kept"
-        trace.append(step("eraser", "skipped", selected, None, selected,
-                          f"Clutter covers {coverage:.1%} of the image (over {MAX_FILL:.0%}); not repainted."))
-    else:
-        try:
-            erased = fill.fill(current, mask)
-        except (OSError, RuntimeError, cv2.error) as exc:
-            for item in filled:
-                item["action"] = "kept"
-            trace.append(step("eraser", "failed", selected, None, selected,
-                              f"LaMa fill failed; the last crop is kept: {exc}"))
-        else:
-            kinds = sorted({i["kind"] for i in filled})
-            yield "eraser-mask", mask_image(mask)
-            yield "eraser", erased
-            trace.append(step("eraser", "attempted-selected", selected, "eraser", "eraser",
-                              f"LaMa repainted {len(filled)} clutter shape(s) ({', '.join(kinds)}), "
-                              f"{coverage:.2%} of the image; face boxes are never repainted. "
-                              "Repainted areas are plausible, not recovered; compare with the original."))
-            selected, current = "eraser", erased
-    processing["clutter"] = describe(parts + refused)
-
-    # Composition: frame the person (whole body, hands, dress) for the downstream 944x1104 shape.
-    if method != "mask-rcnn":
-        trace.append(step("composition", "skipped", selected, None, selected,
-                          "No person mask, so no framing crop; " + person_note))
-    else:
-        sbox = [person["box"][0] - x0, person["box"][1] - y0, person["box"][2] - x0, person["box"][3] - y0]
-        sbox = [max(0, sbox[0]), max(0, sbox[1]), min(current.width, sbox[2]), min(current.height, sbox[3])]
-        limbs = sbox[3] < current.height and cut_off_below(person["mask"])
-        if limbs:
-            sbox[3] = current.height
-        frame = composition_box(current.size, sbox)
-        if frame is None:
-            trace.append(step("composition", "skipped", selected, None, selected,
-                              "The person already fills the picture; nothing to trim."))
-        else:
-            trace.append(step("composition", "attempted-selected", selected, "composition", "composition",
-                              f"Framed the person {sbox} with a small margin, widened toward 944x1104: {frame}. "
-                              + ("The person mask ends mid-limb, so the bottom is kept to the frame edge. " if limbs
-                                 else "") + "Pure crop of the cleaned image."))
-            selected = "composition"
-            yield "composition", current.crop(frame)
-    processing.update(cleanup=selected, final=selected)
-
-
 def mask_image(mask):
     return Image.fromarray((mask * 255).astype(np.uint8)).convert("RGB")
 
@@ -340,12 +203,14 @@ def recommended_candidates(image, row):
                            "masked pixels are synthetic, exact original and masks retained.")
     selected = "control"
     trace = []
+    composition_name = ("composition",) if evidence.get("preflight", {}).get("status") == "no-proposals" else (
+        "head-overlay-composition",)
     stages = (
-        ("first-crop", "first-crop"),
-        ("eraser", "eraser"),
-        ("residual-crop", "residual-crop"),
-        ("reconstruction", "head-overlay-reconstruction"),
-        ("composition", "head-overlay-composition"),
+        ("first-crop", ("first-crop",)),
+        ("eraser", ("eraser",)),
+        ("residual-crop", ("residual-crop",)),
+        ("reconstruction", ("head-overlay-reconstruction",)),
+        ("composition", composition_name),
     )
     final = evidence["final"]
     ancestors = set()
@@ -353,7 +218,8 @@ def recommended_candidates(image, row):
     while current is not None:
         ancestors.add(current)
         current = evidence["candidates"][current]["input"]
-    for stage, name in stages:
+    for stage, names in stages:
+        name = next((candidate for candidate in names if candidate in evidence["candidates"]), names[0])
         record = evidence["candidates"].get(name)
         used = name in ancestors
         reason = (record.get("reason") or "Selected verified prepared sequence output.") if record else (
@@ -378,7 +244,7 @@ def experimental_candidates(image, row, *, overlay_first=False):
 
     Exhaust the generator before reading final evidence. Boxes are xyxy; candidate boxes are in their
     input's coordinates, sourceBox is in original coordinates. Mask images are diagnostic, never selected.
-    Composition proposals are emitted for comparison only; final retains the precomposition image.
+    Composition crops must pass the cumulative grown-subject guard; human review remains necessary.
     No face/person model is rerun; at most one post-fill clutter detection and no second fill are allowed.
     """
     import time
@@ -442,9 +308,11 @@ def experimental_candidates(image, row, *, overlay_first=False):
         return loss <= SUBJECT_LOSS, loss, (
             f"Cumulative grown-subject loss {loss:.4%}; limit {SUBJECT_LOSS:.1%}; no app-bar exception.")
 
-    def select_crop(name, box):
+    def select_crop(name, box, *, note=None):
         nonlocal current, selected, source_box
         allowed, loss, reason = crop_guard(box)
+        if note:
+            reason = f"{note} {reason}"
         record(name, "attempted-selected" if allowed else "refused", reason,
                box=list(box), loss=loss, output=name if allowed else None)
         if not allowed:
@@ -496,19 +364,52 @@ def experimental_candidates(image, row, *, overlay_first=False):
                       "a detection miss is not proof of clean pixels.",
         }
         if not needs_subject:
-            reason = ("No detected overlay, border or UI proposal; retain unassessed pixels. "
-                      "Subject segmentation and composition-only suggestions skipped.")
-            evidence["subject"] = {"method": "not-requested", "box": None, "note": reason}
-            evidence["overlayParts"] = []
-            for name in ("first-crop", "eraser", "residual-crop", "composition"):
-                record(name, "skipped", reason)
-            evidence["stopReason"] = reason
-            evidence["elapsedSeconds"] = time.perf_counter() - started
-            return
+            evidence["preflight"]["subjectRequired"] = True
+            evidence["preflight"]["reason"] = (
+                "No overlay, border or UI proposal; person detection still runs for guarded composition selection. "
+                "Cleanup detectors and fill are skipped.")
     person, method, note = find_subject(image, faces, (0, 0), detector_errors=evidence["detectorErrors"])
     evidence["subject"] = {"method": method, "box": person["box"] if person else None, "note": note}
     if person is not None and method == "mask-rcnn":
         original_near = clutter.grow(person["mask"], max(4, round(min(image.size) * .01)))
+    if evidence.get("preflight", {}).get("status") == "no-proposals":
+        evidence["overlayParts"] = []
+        reason = "No overlay, border or UI proposal; cleanup detectors and fill skipped."
+        for name in ("first-crop", "eraser", "residual-crop"):
+            record(name, "skipped", reason)
+        if person is None:
+            record("composition", "skipped", "Person extent unavailable; retain the unassessed original.")
+        else:
+            sx, sy, _, _ = source_box
+            sbox = [max(0, person["box"][0] - sx), max(0, person["box"][1] - sy),
+                    min(current.width, person["box"][2] - sx),
+                    min(current.height, person["box"][3] - sy)]
+            if sbox[3] < current.height and cut_off_below(person["mask"]):
+                sbox[3] = current.height
+            frame = composition_box(current.size, sbox)
+            if frame:
+                proposed = current.crop(frame)
+                allowed, loss, guard_reason = crop_guard(frame)
+                reason = ("No overlay proposal; selected only after the subject-loss guard. "
+                          "Segmentation can omit hair or feet; visually review the crop. " + guard_reason)
+                if allowed:
+                    select_crop("composition", frame, note=reason)
+                    proposed.close()
+                    proposed = current.copy()
+                else:
+                    record("composition", "attempted-rejected", reason, box=list(frame), loss=loss)
+                    evidence["steps"][-1]["candidate"] = "composition"
+                    candidate("composition", proposed, selected, list(frame), comparison_only=True)
+                evidence["candidates"]["composition"].update(
+                    sourceBox=[sx + frame[0], sy + frame[1], sx + frame[2], sy + frame[3]],
+                    reason=reason)
+                yield "composition", proposed
+            else:
+                record("composition", "skipped", "No useful composition crop; retain the unassessed original.")
+        evidence["stopReason"] = (
+            "No overlay proposal; person detection assessed composition; cleanup detectors and fill skipped.")
+        evidence["elapsedSeconds"] = time.perf_counter() - started
+        return
     overlay_parts = []
     if geo.get("overlayDetected") or reel:
         panel, panel_note = geometry.panel_box(image, faces, first)
@@ -693,13 +594,13 @@ def experimental_candidates(image, row, *, overlay_first=False):
         sbox[3] = current.height
     frame = composition_box(current.size, sbox) if not evidence.get("screenshotLayout") else None
     if frame:
+        proposed = current.crop(frame)
         _, loss, guard_reason = crop_guard(frame)
-        reason = ("Missing hair/feet completeness proof: a segmentation mask can omit visible extremities "
-                  "even when calculated subject loss is zero. Composition is comparison-only; "
-                  "the precomposition cleaned image remains selected. " + guard_reason)
+        reason = ("Missing hair/feet completeness proof. Composition on a proposal path is comparison-only; "
+                  "visually review the crop because "
+                  "segmentation can omit hair or feet. " + guard_reason)
         record("composition", "attempted-rejected", reason, box=list(frame), loss=loss)
         evidence["steps"][-1]["candidate"] = "composition"
-        proposed = current.crop(frame)
         candidate("composition", proposed, selected, list(frame), comparison_only=True)
         evidence["candidates"]["composition"].update(
             sourceBox=[sx + frame[0], sy + frame[1], sx + frame[2], sy + frame[3]],

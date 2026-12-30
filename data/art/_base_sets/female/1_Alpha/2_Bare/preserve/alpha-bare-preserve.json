@@ -1,0 +1,9 @@
+{
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/bare-preserve-prime-human.txt",
+  "components": {
+    "wearing": "data/art/wardrobe/swimwear/base/edit/bare-skin-study-prime-match.json"
+  },
+  "name": "Bare edit: preserve Prime face and skin"
+}

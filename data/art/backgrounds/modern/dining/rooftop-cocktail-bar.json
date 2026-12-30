@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/dining/rooftop-cocktail-bar",
+  "kind": "background",
+  "name": "Modern: rooftop cocktail bar",
+  "description": "a chic rooftop cocktail bar at dusk, a marble bar with glowing bottles, lounge sofas, string lights and the skyline beyond",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "dining"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

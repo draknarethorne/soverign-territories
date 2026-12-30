@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-pose-result",
+  "kind": "custom-policy",
+  "name": "Pose Custom: result",
+  "target": "result",
+  "compatibleStages": ["edit"],
+  "mode": "replace",
+  "extends": "data/art/policies/custom/edit-custom-pose-result.json",
+  "description": "{{BASE}} Relax the fingers of the hand on the hip."
+}

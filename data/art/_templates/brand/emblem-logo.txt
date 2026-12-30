@@ -1,6 +1,7 @@
 === {{NAME}} · Emblem Logo — Text-to-Image ===
 Generate entirely from this description - no incoming reference image. The round emblem and the app icon.
 Size: {{SIZE}}
+Denoise ~1.0.
 
 ----------------------------------------------------------------
 prompt:

@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Celtic Scale Hauberk",
+  "aesthetic": "a clean studio presentation of a scale hauberk with Celtic accessories",
+  "components": {
+    "wearing": "data/art/wardrobe/armor/scale/scale-hauberk.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/northern/celtic/wardrobe/jewelry/sets/triskele-silver-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/northern/celtic/wardrobe/footwear/boots/laced-moor-boots.json"
+  },
+  "notes": "THEME CATALOGUE: initial male Celtic pairing of the unisex Scale Hauberk with the Celtic full theme kit (user decision, December 17)."
+}

@@ -1,5 +1,5 @@
 {
-  "_notes": "Image models read a negation as the thing it names: 'do not recolour' recolours, 'no squint' squints, 'not glowing' glows. State the positive instead (or leave it to the negative prompt, which the Qwen workflows have). tools/art/negation_audit.py scans every generated positive prompt with these rules. command = an instruction to not do something; flip = a known qualifier that names the unwanted thing; review = any other no/not/nothing/without, counted but not failing. allow = places where a negative is the only tool (a video model has no negative prompt) or the text is not ours to change.",
+  "_notes": "These phrase patterns group possible wording for contextual review; they are heuristic observations, not pass/fail criteria. Whether a negative or cleanup instruction is appropriate depends on the image task. tools/art/negation_audit.py reports command-like, potential flip-risk and generic patterns without blocking prompt generation. allow = paths excluded from those report counts.",
   "command": [
     "\\b(?:do not|does not|don't|doesn't|must not|should not|shall not|never|avoid)\\b"
   ],

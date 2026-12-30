@@ -1,0 +1,12 @@
+{
+  "id": "motions/ambient/bubbles-rise",
+  "kind": "motion",
+  "name": "Bubbles rise",
+  "seconds": 2,
+  "beat": "Streams of tiny bubbles rise and wobble upward while rippling light dances across everything.",
+  "audio": "a muffled underwater hush",
+  "tags": [
+    "ambient",
+    "portfolio"
+  ]
+}

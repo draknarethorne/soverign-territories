@@ -1,0 +1,27 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Roman",
+  "components": {
+    "pose": "data/art/motion/standing/over-the-shoulder-glance.json",
+    "expression": "a soft, wondering smile, eyes lifted and glowing.",
+    "wearing": "data/art/themes/ancient/roman/wardrobe/clothing/gowns/stola-and-palla.json",
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/ancient/roman/backgrounds/fantasy/ruins/forum-colonnade-dusk.json",
+    "headwear": "data/art/themes/ancient/roman/wardrobe/headwear/helms/crested-galea-helm.json",
+    "jewelry": "data/art/themes/ancient/roman/wardrobe/jewelry/sets/gold-fibula-set.json",
+    "legs_feet": "data/art/themes/ancient/roman/wardrobe/footwear/sandals/caligae-sandals.json",
+    "holding": "data/art/themes/ancient/roman/wardrobe/props/braziers/vestal-flame-brazier.json",
+    "makeup": "data/art/themes/ancient/roman/cosmetics/makeup/rouged/roman-kohl-and-rouge.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ]
+  },
+  "notes": "THEME CATALOGUE: the roman theme for every female hero (BS5a item 4)."
+}

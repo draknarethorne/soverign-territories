@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/takeaway-coffee",
+  "kind": "holding",
+  "name": "Takeaway Coffee",
+  "description": "a takeaway coffee cup with a sleeve held in one hand",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

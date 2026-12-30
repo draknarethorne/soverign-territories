@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/sets/leather-catsuit",
   "kind": "wearing",
   "name": "Leather Catsuit",
-  "description": "a skin-tight {{PRIMARY}} leather catsuit with a high collar and a {{METAL}} zip at the front, long sleeves and full-length legs, glossy and seamless",
+  "description": "a skin-tight {{PRIMARY}} leather catsuit with a high collar and a {{METAL}} front zip pulled down to the navel in a deep plunge, long sleeves and full-length legs, glossy and seamless",
   "compatibleStages": [
     "clothing",
     "scene"

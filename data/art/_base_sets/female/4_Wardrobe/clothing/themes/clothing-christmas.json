@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Midwinter Christmas",
+  "aesthetic": "a clean studio presentation of the midwinter christmas outfit",
+  "components": {
+    "wearing": "data/art/themes/seasonal/christmas/wardrobe/clothing/sets/ribbon-and-fur-set.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/seasonal/christmas/wardrobe/jewelry/sets/snowflake-and-bell-set.json",
+    "legs_feet": "data/art/themes/seasonal/christmas/wardrobe/footwear/boots/fur-cuffed-holiday-boots.json",
+    "headwear": "data/art/themes/seasonal/christmas/wardrobe/headwear/hats/fur-trimmed-santa-hat.json"
+  },
+  "notes": "THEME CATALOGUE: the christmas theme for every female hero (BS5a item 4)."
+}

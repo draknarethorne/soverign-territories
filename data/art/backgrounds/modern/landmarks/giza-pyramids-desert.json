@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/landmarks/giza-pyramids-desert",
+  "kind": "background",
+  "name": "Modern: giza pyramids desert",
+  "description": "the great pyramids of Giza on the golden desert at sunset, soft sand ripples and a hazy amber sky",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "landmarks"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

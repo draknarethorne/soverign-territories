@@ -1,0 +1,12 @@
+{
+  "id": "motions/candid/sign-off-to-camera",
+  "kind": "motion",
+  "name": "Sign-off to camera",
+  "seconds": 2,
+  "beat": "{{She}} squares {{her}} papers, looks straight into the camera and gives a poised nod and smile.",
+  "audio": "a short broadcast sting",
+  "tags": [
+    "candid",
+    "portfolio"
+  ]
+}

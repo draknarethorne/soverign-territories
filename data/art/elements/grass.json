@@ -1,0 +1,12 @@
+{
+  "id": "elements/grass",
+  "kind": "element",
+  "element": "Grass",
+  "effects": {
+    "particles": "living vines, leaves and petals",
+    "orbiters": "small blossoms",
+    "spirits": "fireflies and butterflies",
+    "floor": "roots and flowers unfurl",
+    "barrier": "walls of woven vines and flowers"
+  }
+}

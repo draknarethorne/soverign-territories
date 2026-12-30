@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/nightlife/casino-gaming-floor",
+  "kind": "background",
+  "name": "Modern: casino gaming floor",
+  "description": "an opulent casino floor, green-felt roulette and card tables, gold light, plush carpet and a glittering chandelier",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "nightlife"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

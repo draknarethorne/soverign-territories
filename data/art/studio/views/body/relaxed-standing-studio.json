@@ -1,0 +1,9 @@
+{
+  "id": "studio/views/body/relaxed-standing-studio",
+  "kind": "view",
+  "name": "Relaxed standing studio pose",
+  "compatibleStages": ["alpha"],
+  "tags": ["full-body", "standing", "relaxed", "studio"],
+  "description": "Standing naturally in a relaxed full-body studio pose, weight on one leg, head to feet.",
+  "negatives": ["seated pose", "cropped feet", "rigid A-pose", "hidden face", "unbalanced stance"]
+}

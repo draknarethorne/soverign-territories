@@ -1,0 +1,21 @@
+=== Aquaria · A-Pose (group: Pose) — Text-to-Image ===
+Generate entirely from this description — no incoming reference image to edit.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic, cinematic creature photography. Professional full-body shot of an Elder Dragon, head to tail, 85mm lens, razor-sharp optical focus, soft depth of field falloff, raw photographic capture.
+
+Background: a plain neutral light-grey seamless studio backdrop. Even soft neutral frontal studio lighting.
+
+Aquaria, an Elder Dragon of deep oceanic-blue and deep-teal scales, trailing streams of seawater, wings like rippling sheets of tide-glass edged in polished platinum.
+
+Silhouette: supple, serpentine dragon with finned limbs and a broad tail fluke. Scales: smooth, seamless fish-scale armour in oceanic blue and deep teal, catching rippling caustic light. Wings: flexible tide-glass that ripples like manta-ray fins, edged in polished platinum. Horns and crest: sweeping crown of curved, nautilus-like horns and translucent fin-frills. Element: streams of seawater, floating droplets and sea-spray trailing the body.
+
+Standing in a neutral three-quarter stance, all four legs grounded, wings folded loosely at its sides, head held level and facing the camera, tail curled gently to one side — a clear reference pose showing the full body, scale texture, and wing structure.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra limbs, extra heads, extra wings, deformed anatomy, mismatched scales, humanoid features, human face, text, wording, watermark, logo.

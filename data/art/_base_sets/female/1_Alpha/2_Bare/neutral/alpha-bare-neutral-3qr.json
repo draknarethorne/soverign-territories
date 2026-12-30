@@ -1,0 +1,13 @@
+{
+  "poseSource": "{hero}-alpha-bare-neutral",
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/experiments/bare-neutral-human.txt",
+  "figureProfile": "standard",
+  "components": {
+    "view": "data/art/studio/views/body/relaxed-three-quarter.json",
+    "background": "data/art/backgrounds/studio/light-grey-seamless.json",
+    "lighting": "data/art/studio/lighting/neutral-frontal.json",
+    "camera": "data/art/edits/policies/framing-full-length.json"
+  }
+}

@@ -2,6 +2,9 @@
 """Tests for the local photo-library people gallery."""
 import pathlib
 import copy
+import hashlib
+import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -18,12 +21,225 @@ from likeness_library.policy import validate_policy  # noqa: E402
 
 class PeopleGalleryTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        (ROOT / "tmp").mkdir(exist_ok=True)
+        self.tmp = pathlib.Path(tempfile.mkdtemp(dir=ROOT / "tmp", prefix="people-gallery-"))
         self.root = self.tmp / "library"
 
     def tearDown(self):
         import shutil
         shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_fictional_editor_is_label_only_receipted_and_source_preserving(self):
+        module = gallery.fictional_relationships
+        catalog = {
+            "people": {"person_a": {"displayName": "</script><img src=x>", "folder": "SECRET_FOLDER",
+                                     "embedding": "SECRET_EMBEDDING"},
+                       "person_b": {"displayName": "B"}},
+            "families": [{"secret": "INFERRED_FAMILY"}],
+            "photos": {"photo": {"score": "SECRET_SCORE"}},
+        }
+        before = copy.deepcopy(catalog)
+        output = self.tmp / "reports"
+        output.mkdir()
+        generated = module.publish(catalog, output, library_root=self.root)
+        self.assertEqual(list(generated), ["fictional_relationships.html"])
+        page = (output / module.PAGE).read_text(encoding="utf-8")
+        for secret in ("SECRET_FOLDER", "SECRET_EMBEDDING", "INFERRED_FAMILY", "SECRET_SCORE"):
+            self.assertNotIn(secret, page)
+        self.assertNotIn("<img", page)
+        self.assertIn("\\u003c/script\\u003e", page)
+        self.assertIn("not biological relationships", page)
+        self.assertIn("without an approval gate", page)
+        for control in ("connect", "reload", "search", "first", "second", "role", "note",
+                        "reason", "history", "import", "export"):
+            self.assertIn(f'id="{control}"', page)
+        self.assertIn('role="status" aria-live="polite"', page)
+        self.assertIn('aria-current="page">Fictional relationships', page)
+        gallery.report_assets.record(output, generated)
+        self.assertTrue(module.reports_current(output))
+        (output / module.PAGE).write_text("tampered", encoding="utf-8")
+        self.assertFalse(module.reports_current(output))
+        (output / module.PAGE).unlink()
+        self.assertFalse(module.reports_current(output))
+        self.assertEqual(catalog, before)
+        self.assertFalse(self.root.exists())
+        for name in ("fictional_relationships.py", "fictional_relationships.js"):
+            import gallery_maintenance
+            self.assertIn(name, [path.name for path in gallery_maintenance.REPORT_IMPLEMENTATION])
+
+    def test_fictional_editor_javascript_history_guards_and_persistence(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js is required for fictional relationship execution tests")
+        script = gallery.fictional_relationships.SCRIPT_PATH.read_text(encoding="utf-8")
+        program = script + r"""
+const assert = require("node:assert/strict");
+const f = globalThis.FictionalRelationships, people = new Set(["person_a", "person_b", "person_c"]);
+const id = "rel_00000000-0000-4000-8000-000000000001";
+const secondId = "rel_00000000-0000-4000-8000-000000000002";
+const create = {id, action:"create", first:"person_a", second:"person_b", role:"ally", note:"Fictional allies."};
+const initial = f.empty();
+let doc = f.change(initial, create, people);
+assert.equal(doc.revision, 1);
+assert.equal(f.validate(doc, people).states.get(id).status, "active");
+assert.deepEqual(initial, f.empty());
+const created = structuredClone(doc);
+doc = f.change(doc, {...create, action:"edit", note:"Edited fiction."}, people);
+assert.equal(f.validate(doc, people).states.get(id).note, "Edited fiction.");
+doc = f.change(doc, {id, action:"reject", reason:"Does not fit this story."}, people);
+assert.equal(f.validate(doc, people).states.get(id).status, "rejected");
+assert.equal(f.validate(doc, people).states.get(id).rejectionReason, "Does not fit this story.");
+const rejected = structuredClone(doc);
+assert.throws(() => f.change(doc, {...create, id:secondId}, people), /already exist/);
+doc = f.change(doc, {...create, action:"edit", note:"Still rejected."}, people);
+assert.equal(f.validate(doc, people).states.get(id).status, "rejected");
+doc = f.change(doc, {id, action:"undo"}, people);
+assert.deepEqual(f.validate(doc, people).states.get(id), f.validate(rejected, people).states.get(id));
+const rejectedEdit = structuredClone(doc);
+doc = f.change(doc, {id, action:"undo"}, people);
+assert.equal(f.validate(doc, people).states.get(id).note, "Still rejected."); // undo of undo
+assert.deepEqual(doc.history.slice(0, rejectedEdit.history.length), rejectedEdit.history);
+let undone = f.change(created, {id, action:"undo"}, people);
+assert.equal(f.validate(undone, people).states.size, 0);
+assert.throws(() => f.change(undone, create, people), /creation/);
+undone = f.change(undone, {id, action:"undo"}, people);
+assert.deepEqual(f.validate(undone, people).states.get(id), f.validate(created, people).states.get(id));
+const rejectionUndo = f.change(rejected, {id, action:"undo"}, people);
+assert.equal(f.validate(rejectionUndo, people).states.get(id).status, "active");
+for (const command of [
+  {...create, first:"unknown"}, {...create, second:"person_a"}, {...create, role:"inferred"},
+  {...create, note:""}, {...create, note:"x".repeat(2001)}, {...create, first:"x".repeat(161)},
+  {...create, note:"bad\u0000text"}, {...create, id:"../../catalog"},
+  {id, action:"reject", reason:""}, {id, action:"reject", reason:"x".repeat(1001)}
+]) assert.throws(() => f.change(command.action === "reject" ? created : initial, command, people));
+for (const alter of [
+  d => d.revision++, d => d.history[0].after.first = "missing",
+  d => d.history[0].after.status = "pending", d => d.history[0].before = d.history[0].after,
+  d => d.history[0].after.extra = "not allowed", d => d.history[0].at = "yesterday",
+  d => d.history[0].undoOf = 1, d => d.history[0].action = "approve"
+]) { const invalid = structuredClone(created); alter(invalid); assert.throws(() => f.validate(invalid, people)); }
+const invalidUndo = structuredClone(rejectionUndo);
+invalidUndo.history.at(-1).after.note = "not the exact preceding snapshot";
+assert.throws(() => f.validate(invalidUndo, people), /Undo/);
+assert.throws(() => f.parse("not json", people));
+assert.throws(() => f.parse(" ".repeat(8 * 1024 * 1024 + 1), people), /8 MiB/);
+assert.deepEqual(f.parse("", people), initial);
+assert.deepEqual(f.parse(JSON.stringify(doc), people), doc);
+function mockSession() {
+  let disk = "", buffered = "", aborted = 0, closed = 0, opened = 0, reads = 0;
+  const session = {people, raw:"", doc:f.empty()};
+  session.handle = {
+    async getFile() {
+      reads++;
+      if (session.conflictAt === reads) disk = JSON.stringify(created);
+      return {size:Buffer.byteLength(disk), text:async () => disk};
+    },
+    async createWritable(options) {
+      opened++; assert.equal(options.mode, "exclusive");
+      if (session.openFailure) throw Error("permission denied");
+      return {
+        async write(value) { if (session.writeFailure) throw Error("disk full"); buffered = value; },
+        async close() { if (session.closeFailure) throw Error("close failed"); disk = buffered; closed++;
+          if (session.verifyFailure) disk = "{}"; },
+        async abort() { aborted++; }
+      };
+    }
+  };
+  return {session, get disk() {return disk;}, set disk(value) {disk = value;},
+    get aborted() {return aborted;}, get closed() {return closed;}, get opened() {return opened;}};
+}
+(async () => {
+  const fixture = mockSession();
+  await f.persist(fixture.session, create);
+  assert.equal(fixture.closed, 1);
+  assert.equal(fixture.session.raw, fixture.disk);
+  assert.deepEqual(f.parse(fixture.disk, people), fixture.session.doc);
+  await f.persist(fixture.session, {...create, action:"edit", note:"Persisted edit."});
+  await f.persist(fixture.session, {id, action:"reject", reason:"Persisted rejection."});
+  const savedRejection = f.parse(fixture.disk, people);
+  await f.persist(fixture.session, {id, action:"undo"});
+  const reopened = f.parse(fixture.disk, people);
+  assert.equal(f.validate(reopened, people).states.get(id).status, "active");
+  assert.deepEqual(reopened.history.slice(0, 3), savedRejection.history);
+  fixture.disk = JSON.stringify({...reopened, revision:123});
+  await assert.rejects(() => f.persist(fixture.session, {id, action:"undo"}), /Stale/);
+  assert.equal(fixture.session.doc.revision, 4);
+  const staleSameRevision = mockSession();
+  await f.persist(staleSameRevision.session, create);
+  const external = JSON.parse(staleSameRevision.disk); external.history[0].after.note = "External edit";
+  staleSameRevision.disk = JSON.stringify(external);
+  await assert.rejects(() => f.persist(staleSameRevision.session, {id, action:"undo"}), /Stale/);
+  for (const [failure, message] of [
+    ["openFailure", /permission/], ["writeFailure", /disk full/], ["closeFailure", /close failed/],
+    ["verifyFailure", /verification/]
+  ]) {
+    const broken = mockSession(); broken.session[failure] = true;
+    await assert.rejects(() => f.persist(broken.session, create), message);
+    assert.deepEqual(broken.session.doc, f.empty());
+    assert.equal(broken.session.raw, "");
+    if (failure === "writeFailure" || failure === "closeFailure") assert.equal(broken.aborted, 1);
+  }
+  for (const conflictAt of [1, 2, 3]) {
+    const conflict = mockSession(); conflict.session.conflictAt = conflictAt;
+    await assert.rejects(() => f.persist(conflict.session, create), /Stale/);
+    assert.equal(conflict.closed, 0);
+    assert.equal(conflict.session.raw, "");
+    if (conflictAt > 1) assert.equal(conflict.aborted, 1);
+  }
+  await assert.rejects(() => f.persist({people, raw:null, doc:initial}, create), /Connect/);
+  const invalid = mockSession();
+  await assert.rejects(() => f.persist(invalid.session, {...create, second:"unknown"}), /Unknown/);
+  assert.equal(invalid.opened, 0);
+  console.log("fictional relationship execution passed");
+})().catch(error => {console.error(error); process.exitCode = 1;});
+"""
+        result = subprocess.run([node, "-e", program], cwd=self.tmp, capture_output=True,
+                                text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("execution passed", result.stdout)
+
+    def test_overview_shows_photo_assignment_without_retired_group_navigation(self):
+        folder = self.root / "Angels" / "Draknara"
+        row = {"status": "Angels", "folder": "Draknara", "key": "Angels/Draknara", "photos": 1,
+               "review": 0, "chosen": False, "score": None, "source": "image_7500642296988890059.jpg",
+               "tags": {}, "gallery_path": folder / "gallery", "z_path": None,
+               "gallery_photos": [{"name": "image_7500642296988890059.jpg",
+                                   "path": folder / "gallery" / "image_7500642296988890059.jpg",
+                                   "thumb": b"thumb", "membership": {
+                                       "personId": "person_a", "status": "supported", "coreUse": False,
+                                   }}]}
+        page = gallery.render_html([row], "now", {"Angels": 1})
+        self.assertIn("Assigned to identity · supported · core use False", page)
+        self.assertNotIn("photo-groups/", page)
+
+    def test_overview_names_above_and_below_captionless_photo_grid(self):
+        for category in ("Sisters", "Angels", "Models", "Prospects"):
+            for profile in ("fast", "lean", "full"):
+                with self.subTest(category=category, profile=profile):
+                    folder = self.root / category / "Example & Name"
+                    row = {
+                        "status": category, "folder": "Example & Name", "photos": 9,
+                        "review": 0, "chosen": False, "score": None, "tags": {},
+                        "source": None, "gallery_path": folder / "gallery", "z_path": None,
+                        "gallery_photos": [
+                            {"name": f"image_{index}.jpg",
+                             "path": folder / "gallery" / f"image_{index}.jpg",
+                             "thumb": b"thumb", "processing_profile": profile,
+                             "membership": {"personId": "person_a", "status": "supported", "coreUse": True}}
+                            for index in range(9)
+                        ],
+                    }
+                    page = gallery.render_html([row], "now", {category: 1})
+                    card = page.split('<figure class="card"', 1)[1].split("</figure>", 1)[0]
+                    above, rest = card.split('<div class="photos">', 1)
+                    grid, below = rest.split("</div><figcaption>", 1)
+                    self.assertIn("Example &amp; Name</a>", above)
+                    self.assertIn("Example &amp; Name</a>", below)
+                    self.assertEqual(grid.count("<img "), 9)
+                    self.assertNotIn("<span", grid)
+                    self.assertEqual(grid.count('"></a>'), 9)
+                    self.assertIn('data-photo-name="image_0.jpg"', grid)
+                    self.assertIn("Assigned to identity · supported", grid)
 
     def test_explicit_report_output_refuses_source_or_external_paths_before_collecting(self):
         cfg = {"storageRoots": {"reports": "operations/reports"}}
@@ -49,6 +265,44 @@ class PeopleGalleryTests(unittest.TestCase):
     def test_models_are_a_distinct_active_category_not_a_sister_alias(self):
         self.assertEqual(gallery.likeness.status_of("Models/Freya"), "Models")
         self.assertFalse(gallery.likeness.is_sister("Models/Freya"))
+
+    def test_overview_reuses_reads_then_seals_before_publishing(self):
+        self.root.mkdir(parents=True)
+        source = self.root / "image_123456.jpg"
+        source.write_bytes(b"original")
+        space = types.SimpleNamespace(cfg={}, st={}, work=self.root)
+        reads = gallery.verification_reads
+        rows = [{"status": "Angels", "gallery_photos": [{"path": source, "name": source.name}]}]
+
+        def collect(*args, **kwargs):
+            reads.sha256(source)
+            return rows
+
+        for tamper in (False, True):
+            source.write_bytes(b"original")
+
+            def evidence(*args):
+                reads.sha256(source)
+                if tamper:
+                    source.write_bytes(b"modified")
+                return {"state": "verified"}
+
+            index = types.SimpleNamespace(history_html=lambda: "", evidence=evidence)
+            with self.subTest(tamper=tamper), \
+                    mock.patch.object(gallery, "collect", side_effect=collect), \
+                    mock.patch.object(gallery.preparation_provenance, "build_index", return_value=index), \
+                    mock.patch.object(reads, "_digest", wraps=reads._digest) as digest, \
+                    mock.patch.object(gallery, "render_pairing_report", side_effect=RuntimeError("publication boundary")) as publish:
+                error = ValueError if tamper else RuntimeError
+                message = "content changed" if tamper else "publication boundary"
+                with self.assertRaisesRegex(error, message):
+                    gallery.main(["--no-renders"], space=space)
+                self.assertEqual(digest.call_count, 2)
+                self.assertIsNone(reads.active())
+                if tamper:
+                    publish.assert_not_called()
+                else:
+                    publish.assert_called_once()
 
     def test_identity_rankings_follow_library_hierarchy_then_similarity(self):
         vectors = {
@@ -142,7 +396,6 @@ class PeopleGalleryTests(unittest.TestCase):
         with (
             mock.patch.object(gallery.likeness, "library_people", return_value=people),
             mock.patch.object(gallery.likeness, "status_of", side_effect=lambda key: key.split("/", 1)[0]),
-            mock.patch.object(gallery, "thumb_bytes", return_value=b"thumbnail"),
         ):
             rows = gallery.collect(
                 {}, None, self.root, types.SimpleNamespace(by_key={}),
@@ -165,7 +418,7 @@ class PeopleGalleryTests(unittest.TestCase):
         scores = {photo.name: index / 10 for index, photo in enumerate(photos)}
         identity_scores = {photo.name: index / 20 for index, photo in enumerate(photos)}
         priorities = {
-            photo.name: gallery.identity_order_key(index < 2, 2 <= index < 5, identity_scores[photo.name], photo.name)
+            photo.name: gallery.identity_order_key(index < 5, identity_scores[photo.name], photo.name)
             for index, photo in enumerate(photos)
         }
         ranked = gallery.top_gallery_photos(
@@ -176,7 +429,7 @@ class PeopleGalleryTests(unittest.TestCase):
         )
         self.assertEqual(
             [photo.name for photo in ranked],
-            ["photo_01.jpg", "photo_00.jpg", "photo_04.jpg", "photo_03.jpg", "photo_02.jpg",
+            ["photo_04.jpg", "photo_03.jpg", "photo_02.jpg", "photo_01.jpg", "photo_00.jpg",
              "photo_11.jpg", "photo_10.jpg", "photo_09.jpg", "photo_08.jpg"],
         )
         self.assertEqual(
@@ -223,7 +476,6 @@ class PeopleGalleryTests(unittest.TestCase):
         cfg = {"photos": {"Example": chosen.stem + "_944x1104.png"}}
         with (
             mock.patch.object(gallery.likeness, "library_people", return_value=[(key, folder)]),
-            mock.patch.object(gallery, "thumb_bytes", return_value=b"thumbnail"),
             mock.patch.object(gallery, "inspect", return_value=(True, False)),
         ):
             rows = gallery.collect(cfg, st, self.root, space, ["Angels"], catalog={
@@ -265,6 +517,47 @@ class PeopleGalleryTests(unittest.TestCase):
             self.assertFalse(pinned)
         self.assertEqual(gallery.arrange_workflow_photo([], "none"), ([], False))
 
+    def test_sandbox_overview_uses_local_workflow_selection(self):
+        from tools.art.likeness_library import cast_workflow
+
+        self.root = self.tmp / "Sovereign Territories Sandbox" / "Working"
+        key, folder = self.add_person("Angels", "Example", 2)
+        paths = sorted((folder / "gallery").glob("*.jpg"))
+        for index, path in enumerate(paths, start=1):
+            path.rename(path.with_name(f"example_image_{index}.jpg"))
+        paths = sorted((folder / "gallery").glob("*.jpg"))
+        cfg = {"photos": {"Example": "example_image_1_944x1104.png"},
+               "paths": {"sandboxWorkingRoot": str(self.root)}}
+        stage = self.root / "reports" / "stage"
+        stage.mkdir(parents=True)
+        proposal = {
+            "identity": "Angels/Example", "photoId": "photo:image_1",
+            "replacement": {"photoId": "photo:image_2",
+                            "finalPath": paths[1].relative_to(self.root).as_posix()},
+        }
+        relative = cast_workflow.stage_local_selection(
+            cfg, self.root, stage, cast_workflow.local_replacement_plan(cfg, [proposal]),
+        )
+        store = self.root / pathlib.PurePosixPath(relative)
+        store.parent.mkdir(parents=True, exist_ok=True)
+        store.write_bytes((stage / pathlib.PurePosixPath(relative)).read_bytes())
+        photos = [
+            gallery.likeness.Photo(path, "Angels", "Example", path.stem, {
+                "v": [1., 0.], "faces": 1, "px": 200, "box": [.2, .2, .4, .4], "s": .95,
+            }) for path in paths
+        ]
+        st = gallery.likeness.settings({})
+        space = gallery.likeness.Space(photos, st, mean=[0., 0.])
+        with (
+            mock.patch.object(gallery.likeness, "library_people", return_value=[(key, folder)]),
+            mock.patch.object(gallery, "inspect", return_value=(True, False)),
+        ):
+            rows = gallery.collect(cfg, st, self.root, space, ["Angels"], catalog={
+                "schemaVersion": 1, "people": {}, "photos": {}, "actions": [],
+            })
+        self.assertEqual(rows[0]["source"], paths[1].name)
+        self.assertEqual(cfg["photos"]["Example"], "example_image_1_944x1104.png")
+
     def test_html_and_markdown_show_person_name_after_chosen_label(self):
         folder = self.root / "Angels" / "Nyxene"
         gallery_dir = folder / "gallery"
@@ -300,7 +593,7 @@ class PeopleGalleryTests(unittest.TestCase):
         visible_row = dict(row)
         visible_row["gallery_photos"] = [{
             "name": "nyxene.jpg", "path": source_path, "score": 0.8,
-            "identity_score": 0.4, "identity_priority": 1, "identity_anchor": False,
+            "identity_score": 0.4, "identity_priority": 1,
             "thumbnail": None, "thumbnail_head": None,
             "thumb": b"thumbnail", "thumb_head": b"thumbnail",
         }]
@@ -322,6 +615,9 @@ class PeopleGalleryTests(unittest.TestCase):
                                 "thumbnail": "people_gallery_review_files/one_chest_abc.jpg"}],
         }
         output = gallery.render_html([row], "now", {"Prospects": 1})
+        self.assertIn("?person=Various", output)
+        self.assertNotIn("?person=Various&amp;bucket=Review", output)
+        self.assertIn("Unassigned Various holds (all locations)", output)
 
         self.assertIn(gallery.gallery_chrome.CARD_USE_GUIDANCE["Prospects"], output)
         self.assertIn("Not a rarity rule or automatic assignment.", output)
@@ -359,6 +655,28 @@ class PeopleGalleryTests(unittest.TestCase):
         )
         self.assertIn("people_gallery_review_files/one_chest_abc.jpg", markdown)
         self.assertIn("[history](", markdown)
+
+    def test_html_shows_photo_protection_badge_and_rule(self):
+        folder = self.root / "Prospects" / "Sydney Sky"
+        photo = folder / "gallery" / "one.jpg"
+        row = {
+            "status": "Prospects", "folder": "Sydney Sky", "key": "Prospects/Sydney Sky",
+            "photos": 1, "review": 0, "chosen": False, "score": 0.8, "source": "one.jpg",
+            "tags": {}, "gallery_path": folder / "gallery", "z_path": None,
+            "gallery_photos": [{
+                "name": "one.jpg", "path": photo, "score": 0.8, "thumb": b"chest",
+                "thumbnail": None, "photoProtected": True,
+                "photoProtectionInfo": (
+                    "Protected · trusted named intake · Prospects/Sydney Sky · "
+                    "green (0.620) · run c6b-test"
+                ),
+            }],
+        }
+
+        output = gallery.render_html([row], "now", {"Prospects": 1})
+
+        self.assertIn("Protected · trusted named intake · Prospects/Sydney Sky", output)
+        self.assertIn('class="photo-protection-badge protected"', output)
 
     def test_pairing_navigation_links_prospects_and_sorts_them_by_photo_count(self):
         sister = {"status": "Sisters", "folder": "Draknora", "photos": 0}
@@ -558,7 +876,23 @@ class PeopleGalleryTests(unittest.TestCase):
         self.assertIn("1 photo", output)
         self.assertIn('class="category-badge photo-count">1 photo</span>', output)
         self.assertIn('class="category-badge protected-badge">Protected identity</span>', output)
+        self.assertNotIn("final-audit-warning-badge\"", output)
+        row["finalAuditWarning"] = {"runId": "run-<7>", "reason": "no qualifying core after the final audit"}
+        warned = gallery.render_html([row], "now", {"Prospects": 1})
+        self.assertIn(
+            '<span class="category-badge final-audit-warning-badge" '
+            'title="no qualifying core after the final audit (run run-&lt;7&gt;)">Core warning</span>',
+            warned,
+        )
         self.assertIn('href="' + history.resolve().as_uri() + '"', output)
+        self.assertNotIn('class="card unformed-named"', output)
+        row["unformedNamedTitle"] = gallery.unformed_named_title(
+            {"unformedNamed": {"usablePhotos": 2, "minimumUsablePhotos": 3}})
+        unformed = gallery.render_html([row], "now", {"Prospects": 1})
+        self.assertIn('<figure class="card unformed-named" id=', unformed)
+        self.assertIn('title="Below the formation minimum (2 of 3 usable); nonvoting"', unformed)
+        self.assertIn('class="category-badge unformed-named-badge"', unformed)
+        self.assertIn(".card.unformed-named{border:3px solid #c0392b}", unformed)
         self.assertIn("Prime-start photo score 0.76", output)
         self.assertIn('class="score-badge score-green">≥0.55</span>', output)
         self.assertNotIn("best guess", output)
@@ -583,7 +917,6 @@ class PeopleGalleryTests(unittest.TestCase):
         with (
             mock.patch.object(gallery.likeness, "library_people", return_value=[("Prospects/Dara Ives", folder)]),
             mock.patch.object(gallery.likeness, "status_of", return_value="Prospects"),
-            mock.patch.object(gallery, "thumb_bytes", return_value=b"thumbnail"),
         ):
             rows = gallery.collect({}, {}, self.root, space, ["Prospects"])
 

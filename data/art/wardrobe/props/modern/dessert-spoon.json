@@ -1,0 +1,16 @@
+{
+  "id": "wardrobe/props/modern/dessert-spoon",
+  "kind": "holding",
+  "name": "Dessert Spoon",
+  "description": "a small spoon lifted from a plated chocolate dessert toward her smile",
+  "compatibleStages": [
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "prop",
+    "portfolio",
+    "modern"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

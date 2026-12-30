@@ -1,0 +1,7 @@
+{
+  "extends": "data/art/_base_sets/male/1_Alpha/1_Prime/ordered/alpha-prime-ordered.json",
+  "components": {
+    "wearing": "data/art/wardrobe/swimwear/trunks/studio-pastel-trunks.json"
+  },
+  "notes": "Repository-only ordered Prime audition selects Angelo's fixed Prime appearance, individual male frame, identity hairstyle and pastel trunks. It is not a replacement for the existing Prime; visual acceptance remains open."
+}

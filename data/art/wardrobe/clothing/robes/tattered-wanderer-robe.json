@@ -2,7 +2,7 @@
   "id": "wardrobe/clothing/robes/tattered-wanderer-robe",
   "kind": "wearing",
   "name": "Tattered Wanderer Robe",
-  "description": "a long, weathered {{PRIMARY}} linen robe with a frayed, ragged hem and torn sleeves, patched in places, belted with a length of rope",
+  "description": "a long, weathered {{PRIMARY}} linen robe with a frayed, ragged hem and torn sleeves, patched in places, loosely belted with a length of rope, the front falling open in a deep V to the waist",
   "compatibleStages": [
     "clothing",
     "scene"

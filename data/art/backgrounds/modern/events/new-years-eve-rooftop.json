@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/events/new-years-eve-rooftop",
+  "kind": "background",
+  "name": "Modern: new years eve rooftop",
+  "description": "a rooftop party on New Year's Eve at midnight, fireworks bursting over the city skyline, string lights and champagne glasses on a high table",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "events"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

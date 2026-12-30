@@ -1,6 +1,7 @@
 === {{NAME}} · Title Lockup — Text-to-Image ===
 Generate entirely from this description - no incoming reference image. The title lettering for the title screen, the store page and the reel.
 Size: {{SIZE}}
+Denoise ~1.0.
 
 ----------------------------------------------------------------
 prompt:

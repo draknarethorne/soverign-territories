@@ -1,0 +1,8 @@
+{
+  "craft": {
+    "background": "data/art/backgrounds/fantasy/haunts/summoner/chalk-circle-stone-hall.json"
+  },
+  "domain": {
+    "background": "data/art/heroes/drakn-sisters/drakneta/backgrounds/fantasy/dawn/thunderhead-plateau-strike-crater.json"
+  }
+}

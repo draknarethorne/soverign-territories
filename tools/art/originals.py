@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Keep the original-photo library in step with what you drop in it (preview unless --apply).
 
-The library is <work root>/<Root>/<Name>/gallery (your originals) and <Name>/gallery_944x1104 (what this makes), for the roots
+The library is <work root>/<Root>/<Name>/gallery (your originals) and <Name>/944x1104/gallery/full and /head (what this makes; copies of
+Review photos are under 944x1104/review/), for the roots
 Angels, Sisters, Prospects, Artists and Various (workspaces.json paths.photoRoots; the old name Models is still read). For every <Name> folder that has a gallery:
 
+  0. MOVE    the scaled copies still in a former layout into layout A: the Nov-2 944x1104/full, head and chest folders, and the older
+             gallery_944x1104, headshot_944x1104 and chest_944x1104 folders, into 944x1104/gallery/full, head and chest (the older review_
+             twins into 944x1104/review/...). Renames only; a byte-identical copy already there is dropped, a different one is kept in the
+             old folder and reported; the derivative manifest's keys follow their files and emptied old folders are removed.
   1. RENAME  each original after the FOLDER it is in. Whatever it was called before (another angel, a sister, a prospect, an artist, a facebook
              download, a phone screenshot), its id is kept and only the prefix changes. Rename the folder itself and every name follows.
              The convention is  <name>_image_<facebook id>,  <name>_shot_<yyyymmddhhmmss>  (a screenshot) and  <name>_pic_<8 hex>  (anything with
@@ -16,7 +21,7 @@ Angels, Sisters, Prospects, Artists and Various (workspaces.json paths.photoRoot
              probable duplicates.
   2. SCALE   each original onto a light-grey 944x1104 canvas (shape kept, EXIF rotation applied) as <name>_..._944x1104.png.
              A copy that is already newer than its original is left alone (--force makes them all again).
-  3. PRUNE   every image in gallery_944x1104 that no original in that folder's gallery makes any more (you deleted or moved the
+  3. PRUNE   every image in 944x1104/gallery/full that no original in that folder's gallery makes any more (you deleted or moved the
              original, or it has an old name). They are moved into <work root>/_archive/<the folder's path>/gallery_944x1104_org, never
              deleted, so the person folders hold only what is live; other files are never touched.
   4. REPOINT (with --apply) a photo you chose in workspaces.json ("photos") that was renamed or moved is pointed at its new name in
@@ -30,6 +35,7 @@ The routine: drop or move originals, delete the ones that did not work out, run 
   python tools/art/originals.py --archive-old      # move the *_org folders already in the library into _archive (--apply; --undo-archive reverses it)
 """
 import argparse
+import collections
 import datetime
 import fnmatch
 import json
@@ -41,7 +47,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/workflows"))
+sys.path.insert(0, str(ROOT / "tools/art"))
 import comfy_workflows as cw  # noqa: E402
+import people  # noqa: E402
 import screens  # noqa: E402
 
 # Neutral light grey, the studio backdrop the 0_Edit renders and studio prompts use (was cream until Oct 26, 2026).
@@ -64,6 +72,24 @@ SLUG_MAX = 24
 
 def prefix_of(folder):
     return re.sub(r"\s+", "_", folder.lower().strip())
+
+
+def person_prefix(folder):
+    """The photo-name prefix of a library folder: the person in its z_ file, or the folder name when it has none.
+
+    Photos carry the person, never the character: Sisters/Draknoxa with z_zara_lane.txt names its photos zara_lane_image_<id>, so filling
+    or emptying a cast slot renames no photo. Without a z_ file the folder name is taken as the person's name."""
+    folder = pathlib.Path(folder)
+    return prefix_of(people.name_of(folder) or folder.name)
+
+
+def library_prefixes(folders):
+    """Every prefix a library photo may carry (each folder's name and its z_ person), longest first, for `standard_name`'s `known`."""
+    out = set()
+    for folder in folders:
+        folder = pathlib.Path(folder)
+        out |= {prefix_of(folder.name), person_prefix(folder)}
+    return sorted(out, key=lambda item: (-len(item), item))
 
 
 def content_id(path):
@@ -221,6 +247,40 @@ def is_fresh(src, dest, size):
 
 FACE_SPAN = 2.5  # the crop is this many face heights tall: head, hair and shoulders
 MIN_FACE_PX = 60  # a smaller face (in the original's pixels) would only be blown up into a blur
+# A head crop needs 30% of the standard height in source pixels. Above 944x1104 that bar would drop heads that were
+# fine there, so a crop between the 944x1104 bar and 30% of the larger height is kept only when it has enough real detail
+# to survive the extra enlargement (motion blur and heavy JPEG blocking do not).
+MAX_HEAD_CROP_FLOOR_PX = 1104 * 0.3
+HEAD_DETAIL_HEIGHT = 552  # crops are compared at this height so the measure does not depend on the standard size
+MIN_ENLARGED_HEAD_DETAIL = 30.0  # Laplacian variance; Duvals trial: blurred/blocky heads 6-17, usable ones 44+
+
+
+def min_head_crop_px(size):
+    return min(size[1] * 0.3, MAX_HEAD_CROP_FLOOR_PX)
+
+
+def head_detail(image):
+    """Edge detail of a crop: the Laplacian variance of its grey version at HEAD_DETAIL_HEIGHT."""
+    import numpy as np
+    from PIL import Image
+    width = max(3, round(image.width * HEAD_DETAIL_HEIGHT / image.height))
+    grey = np.asarray(image.convert("L").resize((width, HEAD_DETAIL_HEIGHT), Image.LANCZOS), dtype=np.float64)
+    lap = 4 * grey[1:-1, 1:-1] - grey[:-2, 1:-1] - grey[2:, 1:-1] - grey[1:-1, :-2] - grey[1:-1, 2:]
+    return float(lap.var())
+
+
+def head_crop_problem(image, crop, size):
+    """Why the head crop (left, top, right, bottom) of image is unusable at size, or None when it is usable."""
+    height = crop[3] - crop[1]
+    minimum = min_head_crop_px(size)
+    if height < minimum:
+        return f"head crop is {height}px high, below the {minimum:.1f}px minimum"
+    if height < size[1] * 0.3:
+        detail = head_detail(image.crop(crop))
+        if detail < MIN_ENLARGED_HEAD_DETAIL:
+            return (f"head crop is {height}px high and would be enlarged {size[1] / height:.1f}x, but its detail "
+                    f"{detail:.1f} is below the {MIN_ENLARGED_HEAD_DETAIL:g} needed for that")
+    return None
 
 
 def headshot_box(img_size, box, size):
@@ -251,7 +311,7 @@ def headshot(src, dest, size, box, *, cleanup=True):
         box = [(box[0] * W - x0) / (x1 - x0), (box[1] * H - y0) / (y1 - y0), box[2] * W / (x1 - x0), box[3] * H / (y1 - y0)]
         im = im.crop((x0, y0, x1, y1))
     crop = headshot_box(im.size, box, size)
-    if crop[3] - crop[1] < size[1] * 0.3:
+    if head_crop_problem(im, crop, size):
         return False
     if dest is None:
         return True  # a check only
@@ -272,61 +332,160 @@ def headshot(src, dest, size, box, *, cleanup=True):
 class Faces:
     """Where the main face is in each photo: the likeness tool's cache (by file content), asking its detector only for photos it has not seen."""
 
-    def __init__(self):
+    def __init__(self, root=None, *, read_only=False):
         import likeness
         self.likeness = likeness
-        self.cache = likeness.Cache(likeness.DATA / "likeness_cache.json")
+        self.root = pathlib.Path(root).resolve() if root is not None else None
+        self.read_only = read_only
+        self.cache = likeness.Cache(
+            likeness.cache_path(argparse.Namespace(cache=None), self.root)
+            if self.root is not None else likeness.DATA / "likeness_cache.json"
+        )
         self.embed = None
 
     def of(self, path):
         """(box, face size in pixels), or (None, 0) when there is no face."""
-        sha = self.cache.sha(path)
+        if self.root is not None:
+            import hashlib
+
+            sha = hashlib.sha1(pathlib.Path(path).read_bytes()).hexdigest()
+        else:
+            sha = self.cache.sha(path)
         data = self.cache.emb.get(sha)
         if data is None:
             self.embed = self.embed or self.likeness.Embedder()
             try:
-                data = self.embed(path) or {"faces": -1}
+                if self.root is not None:
+                    with self.likeness.domains.activate("general", read_only=True):
+                        data = self.embed(path) or {"faces": -1}
+                else:
+                    data = self.embed(path) or {"faces": -1}
             except Exception:  # noqa: BLE001 - one unreadable photo must not stop the rest
+                if self.root is not None:
+                    raise
                 data = {"faces": -1}
             self.cache.emb[sha] = data
         return data.get("box"), data.get("px", 0)
 
     def save(self):
-        self.cache.save()
+        if not self.read_only:
+            self.cache.save()
+
+
+def same_bytes(a, b):
+    import filecmp
+    return filecmp.cmp(a, b, shallow=False)
+
+
+def migrate_layout(folder, size, apply):
+    """Move the scaled copies of a former layout into layout A by rename only: the Nov-2 <W>x<H>/{full,head,chest} folders of
+    Gallery copies into <W>x<H>/gallery/{full,head,chest}, and the older gallery_/headshot_/chest_<W>x<H> folders (and review_ ones)
+    into <W>x<H>/gallery/... (<W>x<H>/review/...). The derivative manifest's keys follow their files (a manifest still in the person
+    folder is carried into <W>x<H>/). A file already at the new place is dropped when byte-identical and otherwise kept where it
+    is (with its manifest key) and reported; an emptied old folder is removed. Returns (moved, conflicts)."""
+    from likeness_library import derivatives
+    moved, conflicts, kept, planned = 0, [], set(), {}  # planned: a preview's destination -> the file that would land there
+    for old, new in cw.legacy_derivative_dirs(folder, size):
+        if not old.is_dir():
+            continue
+        for p in sorted(old.iterdir()):
+            dest = new / p.name
+            there = planned.get(dest, dest if dest.exists() else None)
+            if not p.is_file() or (there is not None and not (there.is_file() and same_bytes(p, there))):
+                conflicts.append(f"{p} (differs from {dest})" if there is not None else f"{p} (not a file)")
+                kept.add(p)
+                continue
+            moved += 1
+            if not apply:
+                planned.setdefault(dest, p)
+            else:
+                if dest.exists():
+                    p.unlink()
+                else:
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(p, dest)
+        if apply and not any(old.iterdir()):
+            old.rmdir()
+
+    def follow(key):
+        """The key a manifest entry has after the move: unchanged while its file stays in the old folder (a conflict)."""
+        new = derivatives.legacy_key(key)
+        return key if new is None or pathlib.Path(folder) / key in kept else new
+
+    legacy = pathlib.Path(folder) / derivatives.MANIFEST
+    current = derivatives.load(folder)
+    entries, rekeyed = {}, False
+    for key, record in current.get("entries", {}).items():
+        new = follow(key)
+        if new != key and new in current["entries"] and current["entries"][new] != record:
+            conflicts.append(f"{derivatives.manifest_path(folder)}: {key} differs from {new}")
+            new = key
+        rekeyed |= new != key
+        entries.setdefault(new, record)
+    if rekeyed:
+        moved += 1
+        if apply:
+            current = {**current, "entries": entries}
+            derivatives.save(folder, current)
+    if legacy.is_file():
+        data = json.loads(legacy.read_text(encoding="utf-8"))
+        entries = dict(entries)
+        clash = False
+        for key, record in data.get("entries", {}).items():
+            key = follow(key)
+            if key in entries and entries[key] != record:
+                conflicts.append(f"{legacy}: {key} differs from {derivatives.manifest_path(folder)}")
+                clash = True
+            entries.setdefault(key, record)
+        moved += 1
+        if apply and not clash:
+            derivatives.save(folder, {**data, **current, "entries": entries})
+            legacy.unlink()
+    return moved, conflicts
 
 
 def make_headshots(sources, folder, size, args, tally, faces):
-    """headshot_<W>x<H>/<name>_<W>x<H>.png for every original with a usable face (not made again while newer than the original); copies whose original is gone, or has no face, are moved to the _archive copy of headshot_<W>x<H>_org."""
-    out_dir, archive = folder / f"headshot_{size[0]}x{size[1]}", archive_dir(folder, args.work, f"headshot_{size[0]}x{size[1]}_org")
+    """<W>x<H>/gallery/head/<name>_head_<W>x<H>.png for every original with a usable face (not made again while newer than the original); copies whose original is gone, or has no face, are moved to the _archive copy of headshot_<W>x<H>_org."""
+    out_dir, archive = cw.derivative_dir(folder, "head", size), archive_dir(folder, args.work, f"headshot_{size[0]}x{size[1]}_org")
     wanted, made, skipped = set(), 0, 0
     for path, final in sources:
         name = f"{re.sub(r'_[0-9]+x[0-9]+$', '', os.path.splitext(final)[0])}_head_{size[0]}x{size[1]}.png"  # _head_ keeps it apart from the full photo's copy in a ComfyUI input folder
+        from likeness_library import fast_preparation
+
+        if fast_preparation.deferred(path) and not getattr(args, "photo_id", None):
+            wanted.add(name.lower())
+            print(f"  FAST deferred headshot: {final}")
+            continue
         box, px = faces.of(path)
         if not box or px < MIN_FACE_PX:
             skipped += 1
             continue
         wanted.add(name.lower())
         dest = out_dir / name
-        if not args.force and is_fresh(path, dest, size):
+        if not args.force and is_fresh(path, current_copy(dest, folder, size), size):
             continue
         if not args.apply:
-            if headshot(path, None, size, box):
+            if headshot(path, None, size, box, cleanup=not bool(getattr(args, "photo_id", None))):
                 made += 1
             else:
                 skipped += 1
                 wanted.discard(name.lower())
             continue
-        out_dir.mkdir(exist_ok=True)
+        out_dir.mkdir(parents=True, exist_ok=True)
         try:
-            ok = headshot(path, dest, size, box)
+            ok = headshot(path, dest, size, box, cleanup=not bool(getattr(args, "photo_id", None)))
         except Exception as e:  # noqa: BLE001
+            if getattr(args, "photo_id", None):
+                raise OSError(f"selected head framing failed for {final}: {e}") from e
             print(f"  WARNING no headshot for {final}: {e}")
             ok = False
         made += ok
         skipped += not ok
         if not ok:
             wanted.discard(name.lower())
-    stale = [p for p in images(out_dir) if p.name.lower() not in wanted]
+    stale = [] if getattr(args, "photo_id", None) else [
+        p for p in images(out_dir) if p.name.lower() not in wanted
+    ]
     for p in stale:
         print(f"  {'PRUNED' if args.apply else 'prune  '} headshot {p.name}  (original gone or no usable face; kept in {archive.name})")
         if args.apply:
@@ -341,17 +500,38 @@ def make_headshots(sources, folder, size, args, tally, faces):
     tally["headshots_pruned"] = tally.get("headshots_pruned", 0) + len(stale)
 
 
+def current_copy(dest, folder, size):
+    """dest, or where it still is in a former layout's folder (a preview runs before the layout move)."""
+    if dest.exists():
+        return dest
+    for old, new in cw.legacy_derivative_dirs(folder, size):
+        if new == dest.parent and (old / dest.name).exists():
+            return old / dest.name
+    return dest
+
+
 def process_folder(folder, label, size, args, tally):
-    gallery, out_dir = folder / "gallery", folder / f"gallery_{size[0]}x{size[1]}"
-    prefix = prefix_of(folder.name)
+    gallery, out_dir = folder / "gallery", cw.derivative_dir(folder, "full", size)
+    prefix = person_prefix(folder)
     print(f"----------------------------------------------------------\n>>> {label}   (prefix: {prefix})")
+    scoped = bool(getattr(args, "photo_id", None))
+    moved, conflicts = (0, []) if scoped else migrate_layout(folder, size, args.apply)
+    if moved:
+        print(f"  {'MOVED' if args.apply else 'move '} {moved} scaled cop{'y' if moved == 1 else 'ies'} into {cw.derivative_root(folder, size).name}/")
+    for conflict in conflicts:
+        print(f"  WARNING kept in the old folder: {conflict}")
+    tally["layout"] = tally.get("layout", 0) + (0 if args.apply else moved) + len(conflicts)
     files = images(gallery)
+    if scoped:
+        from likeness_library.metadata import photo_id_from_name
+
+        files = [path for path in files if photo_id_from_name(path.name) in args.photo_id]
     taken = {p.name.lower() for p in files}
     # prefixes these files still carry (the folder was renamed, or they came from another one) are swapped like any other folder's
     known = sorted(set(args.known) | folder_prefixes([p.name for p in files], prefix), key=len, reverse=True)
     sources = []
     for p in files:
-        new = standard_name(p.name, prefix, known, lambda p=p: content_id(p))
+        new = p.name if scoped else standard_name(p.name, prefix, known, lambda p=p: content_id(p))
         path, final = p, p.name
         if p.name != new:
             case_only = p.name.lower() == new.lower()
@@ -362,8 +542,7 @@ def process_folder(folder, label, size, args, tally):
             if args.apply:
                 from likeness_library import retained_preparation
 
-                retained = folder / "gallery_intake"
-                if retained.exists():
+                if retained_preparation.has_sets(args.work, folder):
                     retained_preparation.rename_photo(args.work, p, gallery / new)
                 elif case_only:
                     hop = p.with_name(p.name + ".rename_tmp")
@@ -396,22 +575,32 @@ def process_folder(folder, label, size, args, tally):
             tally["skipped"] += 1
             continue
         wanted[out_name.lower()] = out_name  # kept even if it cannot be read now, so its old copy is not pruned
+        from likeness_library import fast_preparation
+
+        if fast_preparation.deferred(path) and not scoped:
+            print(f"  FAST deferred 944x1104 output: {final}")
+            continue
         dest = out_dir / out_name
         if not args.apply:
-            if args.force or not is_fresh(path, dest, size):
+            if args.force or not is_fresh(path, current_copy(dest, folder, size), size):
                 print(f"  convert {final} -> {out_name}")
                 made += 1
             continue
         if not args.force and is_fresh(path, dest, size):
             continue
-        out_dir.mkdir(exist_ok=True)
+        out_dir.mkdir(parents=True, exist_ok=True)
         try:
-            fit(path, dest, size, args.faces.of(path)[0] if getattr(args, "faces", None) else None)
+            fit(
+                path, dest, size, args.faces.of(path)[0] if getattr(args, "faces", None) else None,
+                cleanup=not scoped,
+            )
             made += 1
         except Exception as e:  # noqa: BLE001 - an unreadable image must not stop the rest
+            if scoped:
+                raise OSError(f"selected framing failed for {final}: {e}") from e
             print(f"  WARNING cannot read {final}: {e}")
             tally["skipped"] += 1
-    stale = [p for p in images(out_dir) if p.name.lower() not in wanted]
+    stale = [] if scoped else [p for p in images(out_dir) if p.name.lower() not in wanted]
     archive = archive_dir(folder, args.work, f"gallery_{size[0]}x{size[1]}_org")
     for p in stale:
         why = "original gone" if p.name.lower().startswith(prefix + "_") else "old name or another folder"
@@ -434,19 +623,29 @@ def main(argv=None, faces=None, *, configuration=None):
     ap.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
     ap.add_argument("--dry-run", action="store_true", help="preview (the bin launcher adds --apply itself)")
     ap.add_argument("--only", action="append", help="a folder name or pattern, e.g. Angelica or 'Drakn*' (repeatable)")
+    ap.add_argument("--photo-id", action="append", help="frame only these stable Gallery photo IDs; no rename, layout migration or unrelated pruning (repeatable)")
     ap.add_argument("--root", help="the folder that holds Angels, Sisters, Prospects, Artists and Various (default: workspaces.json paths.productionRoot)")
     ap.add_argument("--force", action="store_true", help="make every copy again, even ones newer than their original")
     ap.add_argument("--no-repoint", action="store_true", help="do not re-point chosen photos in workspaces.json and the workflows")
-    ap.add_argument("--no-headshots", action="store_true", help="do not make the headshot_944x1104 copies (the face, cropped and scaled up)")
+    ap.add_argument("--no-headshots", action="store_true", help="do not make the 944x1104/gallery/head copies (the face, cropped and scaled up)")
     ap.add_argument("--check", action="store_true", help="preview only, then say IN SYNC or OUT OF SYNC (exit 1): is every gallery's scaled copy and headshot there, and nothing left over? Run it after moving photos about")
     ap.add_argument("--archive-old", action="store_true", help="move the *_org folders already in the library into <work root>/_archive (mirrored paths, with a manifest)")
     ap.add_argument("--undo-archive", action="store_true", help="put the files of the last --archive-old back")
     args = ap.parse_args(argv)
+    if args.photo_id and (args.archive_old or args.undo_archive):
+        ap.error("--photo-id is a framing scope, not an archive operation")
+    if args.photo_id and not args.no_repoint:
+        ap.error("selected framing requires --no-repoint; it never changes identity or workflow selection")
     if configuration is not None and args.apply and not (args.no_repoint or args.dry_run or args.check):
         ap.error("scoped originals requires --no-repoint; refresh selected inputs explicitly")
-    args.faces = None if args.no_headshots or args.archive_old or args.undo_archive else (faces or Faces())
     if args.dry_run or args.check:
         args.apply = False
+    args.faces = None
+    if not (args.no_headshots or args.archive_old or args.undo_archive):
+        args.faces = faces or (
+            Faces(args.root or cw.work_root(cw.load_cfg()), read_only=not args.apply)
+            if args.photo_id else Faces()
+        )
     try:
         import PIL  # noqa: F401
     except ImportError:
@@ -462,8 +661,23 @@ def main(argv=None, faces=None, *, configuration=None):
         return
     print(f"library: {', '.join(r.name for r in roots)}   size {size[0]}x{size[1]}   " + ("" if args.apply else "(preview; use --apply)"))
     folders = cw.photo_folders(cfg, args.root)
+    if args.photo_id:
+        from likeness_library.metadata import photo_id_from_name
+
+        counts = collections.Counter(
+            photo_id_from_name(path.name)
+            for _group, name, folder in folders
+            if not args.only or any(
+                fnmatch.fnmatch(folder.name.lower(), pattern.lower())
+                or fnmatch.fnmatch(name.lower(), pattern.lower()) for pattern in args.only
+            )
+            for path in images(folder / "gallery")
+        )
+        invalid = sorted(photo_id for photo_id in set(args.photo_id) if counts[photo_id] != 1)
+        if invalid:
+            ap.error("selected framing needs exactly one Gallery source per photo ID: " + ", ".join(invalid))
     # every folder's prefix, longest first: an original that still carries another folder's prefix gets this folder's instead
-    args.known = sorted({prefix_of(d.name) for _, _, d in folders} | {"various"}, key=len, reverse=True)
+    args.known = sorted(set(library_prefixes(d for _, _, d in folders)) | {"various"}, key=len, reverse=True)
     tally = {"renamed": 0, "made": 0, "pruned": 0, "skipped": 0}
     for group, name, folder in folders:
         if args.only and not any(fnmatch.fnmatch(folder.name.lower(), pat.lower()) or fnmatch.fnmatch(name.lower(), pat.lower()) for pat in args.only):
@@ -476,9 +690,14 @@ def main(argv=None, faces=None, *, configuration=None):
           + (f", {tally.get('headshots', 0)} headshot(s) {'made' if args.apply else 'to make'}" if args.faces else ""))
     if args.check:
         todo = {"renamed": tally["renamed"], "scaled copies to make": tally["made"], "scaled copies to prune": tally["pruned"], "headshots to make": tally.get("headshots", 0),
-                "headshots to prune": tally.get("headshots_pruned", 0)}
+                "headshots to prune": tally.get("headshots_pruned", 0), f"scaled copies to move into {size[0]}x{size[1]}/ (or kept back by a conflict)": tally.get("layout", 0)}
         todo = {k: v for k, v in todo.items() if v}
-        print("IN SYNC: every gallery has its scaled copy and headshot, and nothing is left over." if not todo
+        synced = (
+            "IN SYNC: selected Gallery photos have their requested scaled copies/headshots; unrelated products were not checked."
+            if args.photo_id else
+            "IN SYNC: every gallery has its scaled copy and headshot, and nothing is left over."
+        )
+        print(synced if not todo
               else "OUT OF SYNC: " + ", ".join(f"{v} {k}" for k, v in todo.items()) + ".  Run bin\\originals.cmd to bring them in step.")
         return 1 if todo else 0
     if args.no_repoint:

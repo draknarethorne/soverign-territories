@@ -1,0 +1,12 @@
+{
+  "kind": "base-set",
+  "stage": "alpha",
+  "template": "data/art/_templates/heroes/1_Alpha/footwear-preserve-reference-human.txt",
+  "notes": "HEELED A-POSE, Alpha step 3: fed the Bare image, so it carries her individual build; her signature heels, for glamour work.",
+  "components": {
+    "footwear": [
+      "{HERO_DIR}/footwear/signature-heels.json",
+      "data/art/wardrobe/footwear/heels/stiletto-pumps.json"
+    ]
+  }
+}

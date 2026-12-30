@@ -1,0 +1,8 @@
+{
+  "id": "edit-enhance-source-outfit",
+  "kind": "edit",
+  "name": "Enhance with an adapted source outfit",
+  "compatibleStages": ["edit"],
+  "tags": ["enhance", "preserve-source"],
+  "description": "Extend the incoming image and scenery as needed while continuing the visible pose and camera angle. Adapt the outfit using the selected wardrobe direction."
+}

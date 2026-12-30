@@ -1,0 +1,21 @@
+=== Glaciora · A-Pose (group: Pose) — Text-to-Image ===
+Generate entirely from this description — no incoming reference image to edit.
+Denoise ~1.0.
+
+----------------------------------------------------------------
+prompt:
+
+Photo-realistic, cinematic creature photography. Professional full-body shot of an Elder Dragon, head to tail, 85mm lens, razor-sharp optical focus, soft depth of field falloff, raw photographic capture.
+
+Background: a plain neutral light-grey seamless studio backdrop. Even soft neutral frontal studio lighting.
+
+Glaciora, an Elder Dragon of glacial-cyan and frost-white scales, wreathed in drifting ice crystals, wings like panes of frosted crystal edged in brushed chrome.
+
+Silhouette: statuesque, razor-edged dragon with a long, elegant neck and a needle-tipped tail. Scales: faceted, crystalline scales in frost-white and glacial cyan. Wings: rigid panes of translucent frosted crystal edged in brushed chrome, scattering light into prisms. Horns and crest: symmetrical crown of needle-sharp ice spires like a frozen diadem. Element: drifting ice crystals and cold mist from the jaw and wing claws.
+
+Standing in a neutral three-quarter stance, all four legs grounded, wings folded loosely at its sides, head held level and facing the camera, tail curled gently to one side — a clear reference pose showing the full body, scale texture, and wing structure.
+
+----------------------------------------------------------------
+negative prompt:
+
+extra limbs, extra heads, extra wings, deformed anatomy, mismatched scales, humanoid features, human face, text, wording, watermark, logo.

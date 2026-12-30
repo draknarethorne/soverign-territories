@@ -1,0 +1,18 @@
+{
+  "artId": "torvald-stonebreaker-armor-default",
+  "kind": "base-set",
+  "stage": "armor",
+  "heroArt": "data/art/heroes/drakn-bound/torvald-stonebreaker.json",
+  "name": "Default",
+  "aesthetic": "fierce berserker aesthetic",
+  "components": {
+    "wearing": "data/art/heroes/drakn-bound/torvald-stonebreaker/clothing/armor-default-wearing.json",
+    "arms": "bare forearms",
+    "jewelry": "none, unadorned",
+    "back": "the bare back of the armor in full view",
+    "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
+    "holding": "data/art/heroes/drakn-bound/torvald-stonebreaker/weapons/stone-greataxe.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "notes": "Default Melee/Striker archetype armor set — first-pass minimal scaffold, reusing wardrobe/armor/leather-striker.json + wardrobe/weapons/greatsword.json (shared across the striker-group male heroes)."
+}

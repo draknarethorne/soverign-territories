@@ -12,21 +12,16 @@
     "categoryOrder",
     "scoreBands",
     "categoryAssignmentRules",
-    "highCastSimilarityMinimum",
-    "castReviewMinimum",
-    "smallGroupCastReviewMinimum",
     "photoRouting",
     "identityActions",
-    "lookalikeGroups",
     "categoryPolicies",
     "protection"
   ],
   "properties": {
-    "smallGroupMaximumUsablePhotos": {"type": "integer", "minimum": 1},
     "runtimeSettings": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["mixed", "pool", "minCluster", "odd", "alike", "minFace", "multiFace", "singles", "rematch", "rematchCast", "different", "castMerge"],
+      "required": ["mixed", "pool", "minCluster", "odd", "alike", "minFace", "multiFace"],
       "properties": {
         "mixed": {"$ref": "#/definitions/pathPatterns"},
         "pool": {"$ref": "#/definitions/pathPatterns"},
@@ -35,14 +30,7 @@
         "alike": {"$ref": "#/definitions/score"},
         "minFace": {"type": "integer", "minimum": 1},
         "multiFace": {"$ref": "#/definitions/score"},
-        "singles": {"$ref": "#/definitions/score"},
-        "rematch": {"$ref": "#/definitions/score"},
-        "rematchCast": {"$ref": "#/definitions/score"},
-        "different": {
-          "type": "array",
-          "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "minLength": 1}}
-        },
-        "castMerge": {"$ref": "#/definitions/score"}
+        "dominantFaceSecondaryMaximum": {"$ref": "#/definitions/score", "description": "Matching-only gate: a photo may be matched when every other detected face is below this fraction of the main face area; such photos never vote as references. multiFace keeps its reference-eligibility meaning."}
       }
     },
     "schemaVersion": {
@@ -98,6 +86,19 @@
               "$ref": "#/definitions/score"
             }
           }
+        },
+        "purple": {
+          "description": "Optional very-low subset of red (score strictly below this bound). Purple is display and conservative release evidence, not identity proof or permission to override protection.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maximumExclusive"
+          ],
+          "properties": {
+            "maximumExclusive": {
+              "$ref": "#/definitions/score"
+            }
+          }
         }
       }
     },
@@ -108,14 +109,17 @@
         "$ref": "#/definitions/categoryAssignmentRule"
       }
     },
-    "highCastSimilarityMinimum": {
-      "$ref": "#/definitions/score"
-    },
-    "castReviewMinimum": {
-      "$ref": "#/definitions/score"
-    },
-    "smallGroupCastReviewMinimum": {
-      "$ref": "#/definitions/score"
+    "unformedNamedIdentity": {
+      "description": "Dec 11 step 2: where a trusted named folder below every categoryAssignmentRules minimum forms its own nonvoting identity. The category must be a configured, non-cast, non-Artists category with automatic Gallery routing.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category"],
+      "properties": {
+        "category": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     },
     "photoRouting": {
       "type": "object",
@@ -142,6 +146,19 @@
           "type": "number",
           "minimum": 0,
           "maximum": 2
+        },
+        "namedReviewMinimum": {
+          "$ref": "#/definitions/score",
+          "description": "Lower Review floor for an arrival whose best match is a user-named intake identity (with the photo-route margin); Review only, never a reference vote."
+        },
+        "lowerCategory": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reviewMaximumLead"],
+          "properties": {
+            "reviewMaximumLead": {"type": "number", "minimum": 0, "maximum": 2}
+          },
+          "description": "Individual photo placement only for Models, Prospects and Potentials; does not change identity formation or merge thresholds."
         }
       }
     },
@@ -161,7 +178,8 @@
       ],
       "properties": {
         "identityClusterMinimumSimilarity": {
-          "$ref": "#/definitions/score"
+          "$ref": "#/definitions/score",
+          "description": "Legacy/experimental linkage only. SIMPLE new-identity formation is gated by scoreBands (yellow for Potentials, green for five-plus identities); keep this equal to the yellow minimum."
         },
         "independentEvidenceMaximumSimilarity": {
           "$ref": "#/definitions/score"
@@ -195,26 +213,18 @@
         "splitMinimumIndependentPhotos": {
           "type": "integer",
           "minimum": 2
-        }
-      }
-    },
-    "lookalikeGroups": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "suggestionMinimumSimilarity",
-        "automaticAssociationEnabled"
-      ],
-      "properties": {
-        "associationMaximumSimilarityExclusive": {"$ref": "#/definitions/score"},
-        "associationMinimumSimilarity": {"$ref": "#/definitions/score"},
-        "minimumIndependentPhotos": {"type": "integer", "minimum": 2},
-        "minimumReferenceMargin": {"type": "number", "minimum": 0, "maximum": 1},
-        "suggestionMinimumSimilarity": {
-          "$ref": "#/definitions/score"
         },
-        "automaticAssociationEnabled": {
-          "type": "boolean"
+        "finalAuditEnabled": {
+          "type": "boolean", "default": true,
+          "description": "Run the nonmoving final audit before publication: rescore planned Gallery members leave-one-out and flag red/orange members with their best rival. It never moves photos or reduces core membership."
+        },
+        "intakeReleasePotentialMaxPhotos": {
+          "type": "integer", "minimum": 0, "default": 1,
+          "description": "Normal intake releases existing Potentials with at most this many Gallery photos so they are rescored with the incoming batch and can move upward or merge. 0 disables."
+        },
+        "formationLinkage": {
+          "enum": ["average", "centroid"], "default": "average",
+          "description": "New-identity formation merge rule at the yellow minimum: average pairwise similarity (default) or group-centroid similarity (IU10 trial)."
         }
       }
     },
@@ -238,19 +248,6 @@
         "protectedPhotoMayBeExcludedFromCore"
       ],
       "properties": {
-        "automatic": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["enabled", "recipeVersion", "minimumOwnCoreSimilarity", "minimumRivalMargin", "minimumIndependentReferences", "minimumEstablishedPhotos"],
-          "properties": {
-            "enabled": {"type": "boolean"},
-            "recipeVersion": {"const": "independent-gallery-loo-v1"},
-            "minimumOwnCoreSimilarity": {"type": "number", "minimum": 0, "maximum": 1},
-            "minimumRivalMargin": {"type": "number", "minimum": 0, "maximum": 2},
-            "minimumIndependentReferences": {"type": "integer", "minimum": 2},
-            "minimumEstablishedPhotos": {"type": "integer", "minimum": 3}
-          }
-        },
         "identityBlocksAutomaticMoves": {
           "const": true
         },
@@ -309,6 +306,8 @@
         "photoRouteMinimum": {"$ref": "#/definitions/score"},
         "unmatchedOutlierSplitEnabled": {"type": "boolean"},
         "photoRouteMargin": {"type": "number", "minimum": 0, "maximum": 2},
+        "reviewRouteMinimum": {"$ref": "#/definitions/score"},
+        "reviewRouteMargin": {"type": "number", "minimum": 0, "maximum": 2},
         "reviewAdmissionEnabled": {"type": "boolean"},
         "mergeMinimum": {"$ref": "#/definitions/score"},
         "identityProtectedByDefault": {

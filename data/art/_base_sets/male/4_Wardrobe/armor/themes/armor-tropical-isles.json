@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "armor",
+  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "name": "Reef Warrior Armor",
+  "aesthetic": "a clean studio presentation of reef warrior armor",
+  "components": {
+    "wearing": "data/art/themes/southern/tropical-isles/wardrobe/armor/hide/reef-warrior-armor.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/southern/tropical-isles/wardrobe/jewelry/sets/pearl-and-shell-set.json",
+    "back": "the back of the armor fully visible",
+    "holding": "empty hands relaxed at the sides",
+    "legs_feet": "data/art/themes/southern/tropical-isles/wardrobe/footwear/sandals/barefoot-anklet-beads.json"
+  },
+  "notes": "THEME CATALOGUE: the tropical-isles theme for every male hero (BS5a item 4)."
+}

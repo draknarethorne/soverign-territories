@@ -1,0 +1,14 @@
+{
+  "id": "heroes/drakn-sisters/drakniss/jewelry/drakniss-signature-jewelry",
+  "kind": "jewelry",
+  "name": "Drakniss's signature jewelry",
+  "extends": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
+  "description": "+, the pendant and the earrings shaped as a radiant sunburst, each set with a small {{GEM}} gem",
+  "compatibleStages": [
+    "armor",
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "notes": "Signature item of Drakniss (Light Cleric): the library simple necklace and earrings plus her motif. Base showcase and scene recipes pick it before the library piece."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "edit-custom-male-wearing",
+  "kind": "custom-policy",
+  "name": "Male Custom: preserve input outfit",
+  "target": "wearing",
+  "mode": "replace",
+  "compatibleStages": ["edit"],
+  "extends": "data/art/reference/wardrobe/existing-outfit.json",
+  "description": "{{BASE}}"
+}

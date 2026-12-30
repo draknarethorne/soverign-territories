@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/pirate/ship-deck-sunset",
+  "kind": "background",
+  "name": "Genre: ship deck sunset",
+  "description": "the deck of a tall pirate ship at sunset, billowing sails, coiled ropes, a ship's wheel and a fiery sky over the sea",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "pirate",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

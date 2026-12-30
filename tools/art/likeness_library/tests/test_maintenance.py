@@ -47,6 +47,109 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(metadata.content_sha256(self.root / row["source"]), row["sha256"])
         self.assertEqual(json.loads(journal.read_text())["status"], "undone")
 
+    def test_only_normal_admission_may_enter_a_cast_gallery(self):
+        # Sisters and Angels receive like Models (L3, Dec 17); outgoing cast Gallery stays fixed.
+        row = self.move()
+        row["destination"] = "Sisters/Slot/gallery/" + pathlib.PurePosixPath(row["source"]).name
+        with self.assertRaisesRegex(ValueError, "protected Gallery cannot change membership"):
+            maintenance._validate_permissions(self.root, [row], self.policy, {})
+        row["normalAdmission"] = True
+        maintenance._validate_permissions(self.root, [row], self.policy, {})
+        outgoing = {**row, "source": row["destination"], "destination": row["source"]}
+        with self.assertRaisesRegex(ValueError, "protected Gallery cannot change membership"):
+            maintenance._validate_permissions(self.root, [outgoing], self.policy, {})
+
+    def test_trusted_named_protection_is_saved_with_its_rule_provenance(self):
+        row = self.move()
+        row.update({
+            "normalAdmission": True,
+            "trustedNamedIntake": True,
+            "referenceVersion": "a" * 64,
+            "referenceEligible": True,
+            "photoProtectionProvenance": {
+                "rule": "trustedNamedIntake",
+                "runId": "c6b-test",
+                "homeFolder": "Potentials/New",
+                "band": "green",
+                "ownScore": 0.62,
+            },
+        })
+
+        updated = maintenance._updated_catalog(
+            {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []},
+            [row],
+            self.policy,
+        )
+
+        photo = updated["photos"][row["photoId"]]
+        self.assertTrue(photo["protected"])
+        self.assertEqual(photo["protectionProvenance"], row["photoProtectionProvenance"])
+        metadata.validate_catalog(updated)
+
+        wrong_band = dict(row)
+        wrong_band["photoProtectionProvenance"] = {
+            **row["photoProtectionProvenance"], "band": "orange",
+        }
+        with self.assertRaisesRegex(ValueError, "invalid trusted photo protection"):
+            maintenance._updated_catalog(
+                {"schemaVersion": 1, "people": {}, "photos": {}, "actions": []},
+                [wrong_band],
+                self.policy,
+            )
+
+    def test_trusted_auto_protection_does_not_override_manual_opt_out(self):
+        row = self.move()
+        row.update({
+            "normalAdmission": True,
+            "trustedNamedIntake": True,
+            "referenceVersion": "a" * 64,
+            "referenceEligible": True,
+            "photoProtectionProvenance": {
+                "rule": "trustedNamedIntake",
+                "runId": "c6b-test",
+                "homeFolder": "Potentials/New",
+                "band": "green",
+                "ownScore": 0.62,
+            },
+        })
+        catalog = {
+            "schemaVersion": 1,
+            "people": {},
+            "photos": {row["photoId"]: {
+                "contentSha256": row["sha256"],
+                "protected": False,
+                "automaticProtectionOverride": "disabled",
+            }},
+            "actions": [],
+        }
+
+        with self.assertRaisesRegex(ValueError, "manual opt-out"):
+            maintenance._updated_catalog(catalog, [row], self.policy)
+
+    def test_pool_gallery_normalization_remains_unassigned_and_recoverable(self):
+        row = self.move()
+        row["destination"] = "Various/gallery/various_image_123456.jpg"
+        original = (self.root / row["source"]).read_bytes()
+        journal = maintenance.apply_moves(
+            self.root, [row], self.policy, {}, backup_fn=lambda *_: "verified",
+        )
+        self.assertEqual((self.root / row["destination"]).read_bytes(), original)
+        self.assertEqual(metadata.load_catalog(self.root / ".likeness-library.json")["people"], {})
+        maintenance.undo_moves(self.root, journal, {}, apply=True, backup_fn=lambda *_: "verified")
+        self.assertEqual((self.root / row["source"]).read_bytes(), original)
+        catalog = metadata.load_catalog(self.root / ".likeness-library.json")
+        catalog["photos"][row["photoId"]] = {"contentSha256": row["sha256"], "protected": True}
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        with self.assertRaisesRegex(ValueError, "protected or workflow-selected"):
+            maintenance._validate_permissions(self.root, [row], self.policy, {})
+        catalog["photos"][row["photoId"]]["protected"] = False
+        metadata.save_catalog(catalog, self.root / ".likeness-library.json")
+        selected = {"photos": {"hero": pathlib.PurePosixPath(row["destination"]).name}}
+        with self.assertRaisesRegex(ValueError, "protected or workflow-selected"):
+            maintenance._validate_permissions(self.root, [row], self.policy, selected)
+        # IU7: SIMPLE rebases move workflow selections and only propose replacements.
+        maintenance._validate_permissions(self.root, [row], self.policy, selected, workflow_selections_movable=True)
+
     def test_journal_uses_configured_reports_root(self):
         row = self.move()
         cfg = {"storageRoots": {"reports": "operations/reports"}}
@@ -74,6 +177,24 @@ class MaintenanceTests(unittest.TestCase):
             )
         backup.assert_not_called()
         self.assertFalse((self.root / "_reports").exists())
+
+    def test_draft_override_is_limited_to_explicit_normal_flow_proof_roots(self):
+        self.policy["status"] = "draft"
+        proof_root = pathlib.Path(
+            "B:/Sovereign Territories Sandbox/Working/_sandbox-state/normal-flow-proof-fixture",
+        )
+        maintenance.require_authorization(
+            proof_root, self.policy, sandbox_override=True, allow_isolated_proof=True,
+        )
+        with self.assertRaisesRegex(ValueError, "restricted to sandbox"):
+            maintenance.require_authorization(
+                proof_root, self.policy, sandbox_override=True,
+            )
+        with self.assertRaisesRegex(ValueError, "restricted to sandbox"):
+            maintenance.require_authorization(
+                proof_root.parent / "other-proof", self.policy,
+                sandbox_override=True, allow_isolated_proof=True,
+            )
 
     def test_failed_move_rolls_back_completed_moves(self):
         rows = [self.move(), self.move(654321)]

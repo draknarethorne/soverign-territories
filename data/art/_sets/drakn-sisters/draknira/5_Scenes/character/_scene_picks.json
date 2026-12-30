@@ -1,0 +1,8 @@
+{
+  "craft": {
+    "background": "data/art/backgrounds/fantasy/haunts/wizard/rooftop-observatory-wizard.json"
+  },
+  "domain": {
+    "background": "data/art/heroes/drakn-sisters/draknira/backgrounds/fantasy/dawn/shattering-ice-shelf-polar-sea.json"
+  }
+}

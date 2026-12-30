@@ -1,0 +1,8 @@
+{
+  "craft": {
+    "background": "data/art/backgrounds/fantasy/haunts/alchemist/alchemy-laboratory-benches.json"
+  },
+  "domain": {
+    "background": "data/art/heroes/drakn-sisters/draknoxa/backgrounds/fantasy/dawn/bioluminescent-mire-bog.json"
+  }
+}

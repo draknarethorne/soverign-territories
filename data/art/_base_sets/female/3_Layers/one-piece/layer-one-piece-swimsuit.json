@@ -1,0 +1,8 @@
+{
+  "kind": "base-set",
+  "stage": "pose",
+  "template": "data/art/_templates/heroes/1_Alpha/pose-female-human.txt",
+  "components": {
+    "underlayer": "data/art/wardrobe/swimwear/one-piece/one-piece-swimsuit.json"
+  }
+}

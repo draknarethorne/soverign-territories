@@ -1,0 +1,30 @@
+{
+  "animId": "female-video-modern-morning-coffee",
+  "kind": "animation",
+  "name": "CandidMoment",
+  "heroArt": "data/art/heroes/sovereign-females/female.json",
+  "source": {
+    "artCard": "female-scene-modern-morning-coffee"
+  },
+  "look": "data/animation/looks/cinematic-photoreal.json",
+  "camera": "data/animation/cameras/follow-pan.json",
+  "audio": "soft acoustic guitar and the quiet hum of a cafe; no speech",
+  "world": "The setting is alive around {{him}}: a soft breeze moves {{her}} hair and clothing and natural light shifts over the scene.",
+  "actions": [
+    {
+      "motion": "data/animation/motions/candid/sip-and-smile.json",
+      "transition": "flow",
+      "with": [
+        {
+          "motion": "data/animation/motions/ambient/dust-motes-glow.json"
+        }
+      ]
+    },
+    {
+      "motion": "data/animation/motions/candid/break-pose-laugh.json",
+      "transition": "settle"
+    }
+  ],
+  "template": "data/animation/_templates/video-minimax.txt",
+  "notes": "Model Portfolio scene in motion, built only from reusable pieces; not canon."
+}

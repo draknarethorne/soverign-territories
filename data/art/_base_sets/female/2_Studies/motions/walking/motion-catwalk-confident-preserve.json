@@ -1,0 +1,7 @@
+{
+  "kind": "base-set",
+  "stage": "motion",
+  "template": "data/art/_templates/heroes/2_Studies/motion-preserve-reference-human.txt",
+  "name": "Catwalk preservation",
+  "component": "data/art/motion/walking/catwalk-confident.json"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/dining/retro-diner-counter",
+  "kind": "background",
+  "name": "Modern: retro diner counter",
+  "description": "a 1950s retro diner with a chrome-edged counter, red vinyl stools, a checkerboard floor, a jukebox and pie under glass domes",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "dining"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

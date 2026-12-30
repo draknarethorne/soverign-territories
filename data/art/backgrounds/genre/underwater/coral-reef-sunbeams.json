@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/underwater/coral-reef-sunbeams",
+  "kind": "background",
+  "name": "Genre: coral reef sunbeams",
+  "description": "a clear tropical coral reef underwater, sunbeams slanting down through turquoise water over colourful corals, drifting bubbles and small bright fish",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "underwater",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

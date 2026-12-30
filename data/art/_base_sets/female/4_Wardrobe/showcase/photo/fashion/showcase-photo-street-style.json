@@ -1,0 +1,16 @@
+{
+  "kind": "base-set",
+  "stage": "showcase",
+  "name": "Portfolio: StreetStyle",
+  "components": {
+    "wearing": "data/art/wardrobe/clothing/sets/leather-pants-and-crop-top.json",
+    "pose": "data/art/motion/walking/high-energy-stride.json",
+    "background": "data/art/backgrounds/modern/urban/city-street-daytime.json",
+    "framing": "data/art/studio/shots/full-length.json",
+    "realm": "data/art/realms/modern.json",
+    "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
+    "legs_feet": "data/art/wardrobe/footwear/boots/ankle-boots.json"
+  },
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
+  "notes": "MODEL PORTFOLIO (fashion): a real-world photo to test how the identity holds up in this look; not a character."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "edit-custom-enhance-wearing",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: wearing",
+  "target": "wearing",
+  "mode": "replace",
+  "compatibleStages": [
+    "edit"
+  ],
+  "extends": "data/art/wardrobe/swimwear/base/edit/bare-skin-study.json",
+  "description": "{{BASE}}  Add open toe stiletto high heels with simple straps in color of incoming outfit.",
+  "negatives": []
+}

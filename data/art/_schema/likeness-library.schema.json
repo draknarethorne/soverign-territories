@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Likeness Library Metadata",
-  "description": "Git-tracked user decisions about person identity anchors, protected photos, and recoverable likeness actions. ComfyUI photo selection remains in workflows/workspaces.json.",
+  "description": "Git-tracked user decisions about person identities, protected photos, and recoverable likeness actions. ComfyUI photo selection remains in workflows/workspaces.json.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "people", "photos", "actions"],
@@ -23,45 +23,189 @@
     }
   },
   "definitions": {
-    "protectionProvenance": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["recipeVersion", "policyVersion", "model", "coreVersion", "reason", "independentSupport"],
+    "trustedRivalEvidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["homeFolder", "scores", "referenceVersion", "rule", "reason"],
       "properties": {
-        "recipeVersion": {"type": "string", "minLength": 1},
-        "policyVersion": {"type": "string", "minLength": 1},
-        "model": {"type": "string", "minLength": 1},
-        "coreVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "reason": {"type": "string", "minLength": 1},
-        "independentSupport": {"type": "integer", "minimum": 0},
-        "score": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
-        "rivalMargin": {"type": ["number", "null"], "minimum": -2, "maximum": 2},
-        "contentSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "frozenCorePhotoIds": {
-          "type": "array", "uniqueItems": true,
-          "items": {"$ref": "#/definitions/photoId"}
+        "homeFolder": {"type": "string", "minLength": 1},
+        "scores": {
+          "type": "object", "minProperties": 2,
+          "additionalProperties": {"type": "number", "minimum": -1, "maximum": 1}
         },
-        "sources": {
-          "type": "array",
-          "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["photoId", "path", "sha256"],
-            "properties": {
-              "photoId": {"$ref": "#/definitions/photoId"},
-              "path": {"type": "string", "minLength": 1},
-              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
-            }
+        "referenceVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "rule": {"enum": ["green-rival-lead", "two-band-rival"]},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "membership": {
+      "type": "object", "additionalProperties": false,
+      "required": ["personId", "status", "coreUse", "reason", "referenceVersion"],
+      "properties": {
+        "personId": {"type": ["string", "null"], "pattern": "^person_[0-9a-f]{32}$"},
+        "status": {"enum": ["supported", "tentative", "unresolved", "quality-hold"]},
+        "coreUse": {"type": "boolean"},
+        "manualIntakeOnly": {"const": true},
+        "reason": {"type": "string", "minLength": 1},
+        "referenceVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "assignmentDisposition": {"enum": ["supported", "tentative-parent", "provisional", "exception"]},
+        "sourcePersonIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"}},
+        "assignmentEvidence": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "trustedSourceVote": {
+              "type": "object", "additionalProperties": false,
+              "required": ["sourceSha256", "measurementSha256", "referenceVersion"],
+              "properties": {
+                "sourceSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "measurementSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "referenceVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+              }
+            },
+            "trustedRivalMove": {"$ref": "#/definitions/trustedRivalEvidence"},
+            "trustedRivalFlag": {"$ref": "#/definitions/trustedRivalEvidence"},
+            "entry": {
+              "type": "object", "additionalProperties": false,
+              "required": ["origin", "sourcePath"],
+              "properties": {
+                "origin": {"enum": ["trustedFolder", "trustedRival", "nonTrusted"]},
+                "suppliedFolder": {"type": "string", "minLength": 1},
+                "sourcePath": {"type": "string", "minLength": 1},
+                "runId": {"type": "string", "minLength": 1},
+                "rule": {"enum": ["green-rival-lead"]}
+              }
+            },
+            "score": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
+            "margin": {"type": ["number", "null"], "minimum": -2, "maximum": 2},
+            "supportPhotoIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/photoId"}},
+            "blockers": {"type": "array", "items": {"type": "string"}},
+            "qualityReason": {"type": ["string", "null"]},
+            "candidateMemberPhotoIds": {
+              "type": "array", "uniqueItems": true,
+              "items": {"$ref": "#/definitions/photoId"}
+            },
+            "sourceIncompatibility": {
+              "type": "object", "additionalProperties": false,
+              "required": [
+                "qualified", "basis", "exactDifferentWitnesses",
+                "frozenSourceScore", "independentSourceReferenceIds"
+              ],
+              "properties": {
+                "qualified": {"type": "boolean"},
+                "basis": {"type": ["string", "null"]},
+                "exactDifferentWitnesses": {
+                  "type": "array", "uniqueItems": true,
+                  "items": {"$ref": "#/definitions/photoId"}
+                },
+                "frozenSourceScore": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
+                "independentSourceReferenceIds": {
+                  "type": "array", "uniqueItems": true,
+                  "items": {"$ref": "#/definitions/photoId"}
+                }
+              }
+            },
+            "sourceReferenceEvidence": {
+              "type": ["object", "null"], "additionalProperties": false,
+              "properties": {
+                "sourceFolder": {"type": ["string", "null"]},
+                "sourceAppearanceId": {"type": ["string", "null"]},
+                "candidateReferenceCount": {"type": "integer", "minimum": 0},
+                "startingSelectedReferenceCount": {"type": "integer", "minimum": 0},
+                "qualifiedReferenceCount": {"type": "integer", "minimum": 0},
+                "frozenOwnScore": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
+                "startingSelectionMinimum": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+                "referenceCoreMinimum": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+                "requiredIndependentPairSupport": {"type": ["integer", "null"], "minimum": 0},
+                "actualIndependentPairSupport": {"type": ["integer", "null"], "minimum": 0},
+                "eligibleMeasurement": {"type": ["boolean", "null"]},
+                "qualityAndInputReasons": {"type": "array", "items": {"type": "string"}},
+                "blockers": {"type": "array", "items": {"type": "string"}},
+                "qualified": {"type": "boolean"},
+                "reason": {"type": ["string", "null"]},
+                "scoreBasis": {"type": ["string", "null"]}
+              }
+            },
+            "dominantFace": {
+              "type": "object", "additionalProperties": false,
+              "required": ["faces", "secondaryFaceRatio", "exclusiveMaximum", "measurementBasis"],
+              "properties": {
+                "faces": {"type": "integer", "minimum": 2},
+                "secondaryFaceRatio": {"type": "number", "minimum": 0, "maximum": 1},
+                "exclusiveMaximum": {"type": "number", "minimum": 0, "maximum": 1},
+                "measurementBasis": {"const": "existing-largest-human-face"}
+              }
+            },
+            "source": {"type": "string"},
+            "sourceSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
           }
         }
       }
     },
+    "protectionProvenance": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rule", "runId", "homeFolder", "band", "ownScore"],
+          "properties": {
+            "rule": {"const": "trustedNamedIntake"},
+            "runId": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"},
+            "homeFolder": {"type": "string", "minLength": 1},
+            "band": {"enum": ["green", "yellow", "orange"]},
+            "ownScore": {"type": "number", "minimum": -1, "maximum": 1},
+            "movedFromFolder": {"type": "string", "minLength": 1}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["recipeVersion", "policyVersion", "model", "coreVersion", "reason", "independentSupport"],
+          "properties": {
+            "recipeVersion": {"type": "string", "minLength": 1},
+            "policyVersion": {"type": "string", "minLength": 1},
+            "model": {"type": "string", "minLength": 1},
+            "coreVersion": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "reason": {"type": "string", "minLength": 1},
+            "independentSupport": {"type": "integer", "minimum": 0},
+            "score": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
+            "rivalMargin": {"type": ["number", "null"], "minimum": -2, "maximum": 2},
+            "contentSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "frozenCorePhotoIds": {
+              "type": "array", "uniqueItems": true,
+              "items": {"$ref": "#/definitions/photoId"}
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["photoId", "path", "sha256"],
+                "properties": {
+                  "photoId": {"$ref": "#/definitions/photoId"},
+                  "path": {"type": "string", "minLength": 1},
+                  "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "person": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "displayName", "folder", "folderHistory", "identityAnchors"],
+      "required": ["id", "displayName", "folder", "folderHistory"],
       "properties": {
         "id": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"},
         "displayName": {"type": "string", "minLength": 1},
+        "namedIntake": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["recordedAt", "sourceFolder"],
+          "description": "User-named identity (Various/<Name> intake); retained across rebases unless a category release is forced.",
+          "properties": {
+            "recordedAt": {"type": "string", "format": "date-time"},
+            "sourceFolder": {"type": "string", "pattern": "^Various/[^/]+$"}
+          }
+        },
         "names": {
           "type": "object",
           "additionalProperties": false,
@@ -69,21 +213,34 @@
           "properties": {
             "originalName": {"type": ["string", "null"], "minLength": 1},
             "currentName": {"type": "string", "minLength": 1},
-            "originalSource": {"enum": ["recorded-history", "rename-history", "catalogue-registration", "unavailable"]}
+            "originalSource": {"enum": ["recorded-history", "rename-history", "catalogue-registration", "unavailable", "named-intake", "named-intake-swap", "generated"]},
+            "previousNames": {
+              "type": "array",
+              "description": "Names replaced by named-intake corrections, oldest first.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["originalName", "currentName", "originalSource", "replacedAt", "reason"],
+                "properties": {
+                  "originalName": {"type": ["string", "null"]},
+                  "currentName": {"type": "string", "minLength": 1},
+                  "originalSource": {"type": "string", "minLength": 1},
+                  "replacedAt": {"type": "string", "format": "date"},
+                  "reason": {"type": "string", "minLength": 1}
+                }
+              }
+            }
           }
         },
-        "family": {
+        "cast": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "referencePersonId", "surname", "score", "policyVersion", "previousPersonName", "reason"],
+          "required": ["category", "character", "markerSHA256", "runId"],
           "properties": {
-            "id": {"type": "string", "pattern": "^family_[0-9a-f]{32}$"},
-            "referencePersonId": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"},
-            "surname": {"type": "string", "minLength": 1},
-            "score": {"type": "number", "minimum": -1, "maximum": 1},
-            "policyVersion": {"type": "string", "minLength": 1},
-            "previousPersonName": {"type": "string", "minLength": 1},
-            "reason": {"type": "string", "minLength": 1}
+            "category": {"enum": ["Angels", "Sisters"]},
+            "character": {"type": "string", "minLength": 1},
+            "markerSHA256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "runId": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$"}
           }
         },
         "folder": {"$ref": "#/definitions/personFolder"},
@@ -91,14 +248,30 @@
           "type": "array",
           "items": {"$ref": "#/definitions/personFolder"}
         },
-        "identityAnchors": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {"$ref": "#/definitions/photoId"}
-        },
         "protected": {"type": "boolean"},
+        "identityStatus": {"enum": ["confirmed", "provisional"]},
         "automaticProtectionOverride": {"enum": ["disabled", "enabled"]},
         "protectionProvenance": {"$ref": "#/definitions/protectionProvenance"},
+        "finalAuditWarning": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["runId", "reason"],
+          "description": "Set by the latest normal rebase when the final audit left this folder without a qualifying core; replaced by each rebase. Review only; it never blocks publication.",
+          "properties": {
+            "runId": {"type": "string", "minLength": 1},
+            "reason": {"type": "string", "minLength": 1}
+          }
+        },
+        "unformedNamed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["usablePhotos", "minimumUsablePhotos"],
+          "description": "Dec 11 step 2: a trusted named folder below every category formation minimum, published as its own nonvoting identity. It is never a reference, core, rival or vote; trusted named intake clears it once the identity reaches the minimum.",
+          "properties": {
+            "usablePhotos": {"type": "integer", "minimum": 0},
+            "minimumUsablePhotos": {"type": "integer", "minimum": 1}
+          }
+        },
         "mergedInto": {"type": "string", "pattern": "^person_[0-9a-f]{32}$"}
       }
     },
@@ -107,6 +280,7 @@
       "additionalProperties": false,
       "required": ["contentSha256", "protected"],
       "properties": {
+        "membership": {"$ref": "#/definitions/membership"},
         "contentSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "protected": {"type": "boolean"},
         "automaticProtectionOverride": {"enum": ["disabled", "enabled"]},
@@ -130,8 +304,6 @@
         "type": {
           "type": "string",
           "enum": [
-            "anchor-added",
-            "anchor-removed",
             "photo-protected",
             "photo-unprotected",
             "sent-to-review",
@@ -145,6 +317,7 @@
             "person-renamed",
             "person-protected",
             "person-unprotected",
+            "person-transferred",
             "action-undone",
             "workflow-photo-selected"
           ]
@@ -189,9 +362,43 @@
             "newHistoryPath": {"type": "string"},
             "newHistoryBase64": {"type": "string"}
           }
+        },
+        "transferState": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["beforeTreeSha256", "afterTreeSha256", "edits", "retainedTransfers"],
+          "description": "Exact reversible record of a manual identity transfer (promote, demote or slot swap).",
+          "properties": {
+            "beforeTreeSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "afterTreeSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "edits": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "beforeBase64", "afterBase64"],
+                "properties": {
+                  "path": {"type": "string", "minLength": 1},
+                  "beforeBase64": {"type": ["string", "null"]},
+                  "afterBase64": {"type": ["string", "null"]}
+                }
+              }
+            },
+            "retainedTransfers": {"type": "integer", "minimum": 0},
+            "workflow": {
+              "type": "object",
+              "required": ["mode"],
+              "properties": {"mode": {"enum": ["shared", "local"]}}
+            }
+          }
         }
       },
       "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "person-transferred"}}, "required": ["type"]},
+          "then": {"required": ["source", "destination", "transferState"]},
+          "else": {"not": {"required": ["transferState"]}}
+        },
         {
           "if": {"required": ["swapPartner"]},
           "then": {"properties": {"type": {"const": "person-renamed"}}}
@@ -202,7 +409,7 @@
         },
         {
           "if": {
-            "properties": {"type": {"enum": ["person-protected", "person-unprotected", "person-renamed"]}},
+            "properties": {"type": {"enum": ["person-protected", "person-unprotected", "person-renamed", "person-transferred"]}},
             "required": ["type"]
           },
           "then": {

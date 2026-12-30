@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-enhance-result",
+  "kind": "custom-policy",
+  "name": "Enhance Custom: result",
+  "target": "result",
+  "compatibleStages": ["edit"],
+  "mode": "replace",
+  "extends": "data/art/policies/custom/edit-custom-enhance-result.json",
+  "description": "{{BASE}} Keep the hands relaxed with neatly manicured nails."
+}

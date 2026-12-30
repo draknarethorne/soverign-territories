@@ -1,0 +1,9 @@
+{
+  "id": "deluxe-task-relaxed-edge",
+  "kind": "edit",
+  "name": "Deluxe relaxed edge",
+  "extends": "data/art/edits/deluxe/bedroom-pose.json",
+  "compatibleStages": ["edit"],
+  "tags": ["deluxe"],
+  "description": "{{BASE}} Arrange the selected summer-weight outfit naturally for the relaxed-edge pose."
+}

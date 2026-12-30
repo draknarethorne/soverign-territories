@@ -1,0 +1,14 @@
+{
+  "id": "heroes/drakn-sisters/drakniya/jewelry/drakniya-signature-jewelry",
+  "kind": "jewelry",
+  "name": "Drakniya's signature jewelry",
+  "extends": "data/art/wardrobe/jewelry/studio/simple-necklace-and-earrings.json",
+  "description": "+, the pendant and the earrings shaped as an unfurling leaf, each set with a small {{GEM}} gem",
+  "compatibleStages": [
+    "armor",
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "notes": "Signature item of Drakniya (Grass Druid): the library simple necklace and earrings plus her motif. Base showcase and scene recipes pick it before the library piece."
+}

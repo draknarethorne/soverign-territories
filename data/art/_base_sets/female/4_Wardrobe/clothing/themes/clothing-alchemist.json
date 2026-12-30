@@ -1,0 +1,15 @@
+{
+  "kind": "base-set",
+  "stage": "clothing",
+  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "name": "Alchemist's Guild",
+  "aesthetic": "a clean studio presentation of the alchemist's guild outfit",
+  "components": {
+    "wearing": "data/art/themes/adventure/alchemist/wardrobe/clothing/dresses/lab-coat-corset-dress.json",
+    "arms": "bare arms",
+    "jewelry": "data/art/themes/adventure/alchemist/wardrobe/jewelry/sets/vial-pendant-set.json",
+    "legs_feet": "data/art/themes/adventure/alchemist/wardrobe/footwear/boots/acid-proof-lab-boots.json",
+    "headwear": "data/art/themes/adventure/alchemist/wardrobe/headwear/goggles/brass-lens-goggles.json"
+  },
+  "notes": "THEME CATALOGUE: the alchemist theme for every female hero (BS5a item 4)."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/modern/nightlife/jazz-club-stage",
+  "kind": "background",
+  "name": "Modern: jazz club stage",
+  "description": "the small stage of a smoky jazz club, a vintage microphone stand, a grand piano and candlelit tables in the dark",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "modern",
+    "real-world",
+    "nightlife"
+  ],
+  "notes": "Not canon. Real-world location; pair with components.realm = realms/modern.json."
+}

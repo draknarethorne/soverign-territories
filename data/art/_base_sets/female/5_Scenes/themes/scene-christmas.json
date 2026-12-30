@@ -1,0 +1,27 @@
+{
+  "kind": "base-set",
+  "stage": "scene",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "name": "Midwinter Christmas",
+  "components": {
+    "pose": "data/art/motion/standing/commanding-cast.json",
+    "expression": "a playful, knowing smile, eyes bright with mischief.",
+    "wearing": "data/art/themes/seasonal/christmas/wardrobe/clothing/sets/ribbon-and-fur-set.json",
+    "back": [
+      "{HERO_DIR}/wings/{hero}-wings.json",
+      null
+    ],
+    "effects": [
+      "{HERO_DIR}/effects/{hero}-elemental-drift.json",
+      "{HERO_DIR}/effects/elemental-aura.json",
+      "data/art/wardrobe/effects/elemental/elemental-aura.json"
+    ],
+    "background": "data/art/themes/seasonal/christmas/backgrounds/fantasy/frozen/snowy-christmas-market.json",
+    "headwear": "data/art/themes/seasonal/christmas/wardrobe/headwear/hats/fur-trimmed-santa-hat.json",
+    "jewelry": "data/art/themes/seasonal/christmas/wardrobe/jewelry/sets/snowflake-and-bell-set.json",
+    "legs_feet": "data/art/themes/seasonal/christmas/wardrobe/footwear/boots/fur-cuffed-holiday-boots.json",
+    "makeup": "data/art/themes/seasonal/christmas/cosmetics/makeup/festive/frosted-berry-glow.json",
+    "holding": "data/art/themes/seasonal/christmas/wardrobe/weapons/staves/candy-cane-staff.json"
+  },
+  "notes": "THEME CATALOGUE: the christmas theme for every female hero (BS5a item 4)."
+}

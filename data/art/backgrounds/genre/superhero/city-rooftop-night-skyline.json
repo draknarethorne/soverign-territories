@@ -1,0 +1,16 @@
+{
+  "id": "backgrounds/genre/superhero/city-rooftop-night-skyline",
+  "kind": "background",
+  "name": "Genre: city rooftop night skyline",
+  "description": "a city rooftop at night high above a glittering skyline, a water tower and rooftop vents, steam drifting from a vent and the city lights stretching to the horizon under a moody sky",
+  "compatibleStages": [
+    "scene",
+    "showcase"
+  ],
+  "tags": [
+    "genre",
+    "superhero",
+    "not-canon"
+  ],
+  "notes": "Not canon. Genre photoshoot location; pair with components.realm = realms/genre.json."
+}

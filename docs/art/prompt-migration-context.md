@@ -1,7 +1,8 @@
 # Prompt migration: retained rationale and evidence
 
 **Reviewed:** 2026-10-22. This is context, not another execution plan.
-The [manual migration plan](../plans/2026-10-22-manual-prompts-to-art-library.md)
+The [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
+is archived; the [art base sets plan](../plans/2026-12-22-art-base-sets-phase-1a.md)
 owns pending decisions and work. Existing generated outputs are unchanged.
 
 ## Pipeline and boundaries
@@ -93,9 +94,9 @@ Keeping an original note does not approve every phrase in it.
 ## Documentation ownership
 
 Current work: the migration plan; source/input picks and missing renders:
-[finals plan](../plans/2026-10-09-finals-and-mvp.md); conditional two-image pass:
-[classification/tidy plan](../plans/2026-10-11-tidy-junk-organise.md);
+[finals plan](../plans/_archive/superseded-prompts/2026-10-09-finals-and-mvp.md); conditional two-image pass:
+[historical classification/tidy plan](../plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md);
 library refresh/near-duplicate decisions:
-[upkeep plan](../plans/2026-10-22-library-upkeep.md).
+[upkeep plan](../plans/_archive/superseded-library/2026-10-22-library-upkeep.md).
 The retired source records retain complete original discussions and historical
 test instructions, but no longer compete as active migration checklists.

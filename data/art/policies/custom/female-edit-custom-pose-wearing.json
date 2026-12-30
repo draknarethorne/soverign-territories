@@ -1,0 +1,10 @@
+{
+  "id": "female-edit-custom-pose-wearing",
+  "kind": "custom-policy",
+  "name": "Pose Custom: wearing",
+  "target": "wearing",
+  "mode": "replace",
+  "compatibleStages": ["edit"],
+  "extends": "data/art/policies/custom/edit-custom-pose-wearing.json",
+  "description": "{{BASE}} Match the terrace lighting across the figure."
+}

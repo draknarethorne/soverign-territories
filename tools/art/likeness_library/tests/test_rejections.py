@@ -1,6 +1,5 @@
 """Persistent negative matches survive scoring, moves, aliases and undo."""
 import copy
-import json
 import pathlib
 import tempfile
 import unittest
@@ -8,7 +7,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from tools.art.likeness_library import actions, clean_rebase, maintenance, metadata, rejections, review_gallery
+from tools.art.likeness_library import actions, maintenance, metadata, rejections, review_gallery
 from tools.art.likeness_library.policy import load_policy
 from tools.art.likeness_library.reconciliation import plan_reconciliation
 
@@ -23,7 +22,7 @@ class RejectionTests(unittest.TestCase):
             "schemaVersion": 1, "photos": {}, "actions": [],
             "people": {
                 person_id: {"id": person_id, "folder": f"Prospects/{name}",
-                            "displayName": name, "folderHistory": [], "identityAnchors": []}
+                            "displayName": name, "folderHistory": []}
                 for person_id, name in zip(self.ids, ("Alice", "Beth", "Former"))
             },
         }
@@ -99,9 +98,13 @@ class RejectionTests(unittest.TestCase):
         self.reject()
         for count in (1, 2, 5):
             result = self.plan(cast=True, group=count)
-            for row in result["assignments"] + result["held"]:
-                self.assertNotEqual(row.get("destination"), "Angels/Alice")
-                self.assertNotEqual(row.get("reviewDestination"), "Angels/Alice/review")
+            rejected = next(
+                row for row in result["assignments"] + result["held"]
+                if row["photoId"] == self.photo_id
+            )
+            self.assertEqual(rejected["excludedIdentityIds"], [self.ids[0]])
+            self.assertNotEqual(rejected.get("destination"), "Angels/Alice")
+            self.assertNotEqual(rejected.get("reviewDestination"), "Angels/Alice/review")
 
     def test_merged_successors_and_stable_category_rename_cannot_bypass_exclusion(self):
         self.catalog["people"][self.ids[2]]["mergedInto"] = self.ids[0]
@@ -180,7 +183,7 @@ class RejectionTests(unittest.TestCase):
         self.assertNotIn("match-rejected", dict(review_gallery.action_options(
             "Review", self.photo_id, registered=True, protected=True,
         )))
-        with self.assertRaisesRegex(ValueError, "policy-driven planner"):
+        with self.assertRaisesRegex(ValueError, "requires a likeness policy"):
             plan_reconciliation([{
                 "photoId": self.photo_id, "sourceFolder": "Various", "sourceBucket": "Pool",
                 "side": "Prospects", "vector": np.array([1., 0.]), "rejectedPersonIds": [self.ids[0]],
@@ -214,34 +217,6 @@ class RejectionTests(unittest.TestCase):
             )
         self.assertTrue(self.source.is_file())
 
-    def test_rebuild_install_cannot_overwrite_rejections_added_after_preview(self):
-        path = self.root / ".likeness-library.json"
-        metadata.save_catalog(self.catalog, path)
-        plan = {"sourceCatalogSHA256": metadata.content_sha256(path)}
-        self.catalog["photos"][self.photo_id] = {
-            "contentSha256": self.digest, "protected": False, "rejectedPersonIds": [self.ids[0]],
-        }
-        metadata.save_catalog(self.catalog, path)
-        with self.assertRaisesRegex(ValueError, "catalogue changed since"):
-            clean_rebase.install_plan(
-                {"working_root": self.root, "source_root": self.root}, self.root, plan,
-            )
-        with self.assertRaisesRegex(ValueError, "predates persistent rejections"):
-            clean_rebase.install_plan(
-                {"working_root": self.root, "source_root": self.root}, self.root, {},
-            )
-
-    def test_rebuild_refuses_to_discard_noncast_rejection_before_measuring(self):
-        self.catalog["photos"][self.photo_id] = {
-            "contentSha256": self.digest, "protected": False, "rejectedPersonIds": [self.ids[0]],
-        }
-        metadata.save_catalog(self.catalog, self.root / ".likeness-library.json")
-        api = SimpleNamespace(cw=SimpleNamespace(load_cfg=lambda: {}))
-        with self.assertRaisesRegex(ValueError, "stable-ID migration"):
-            clean_rebase.create_plan(
-                {"working_root": self.root, "source_root": self.root}, self.root, self.policy, api,
-            )
-
     def test_photo_hash_check_uses_sha256_not_embedding_cache_sha1(self):
         self.catalog["photos"][self.photo_id] = {
             "contentSha256": self.digest, "protected": False, "rejectedPersonIds": [self.ids[0]],
@@ -268,50 +243,6 @@ class RejectionTests(unittest.TestCase):
         self.manifest["actions"][0]["type"] = "rejected-to-various"
         self.reject()
         self.assertNotIn("rejectedPersonIds", self.catalog["photos"][self.photo_id])
-
-    def test_legacy_mutation_boundary_refuses_persistent_rejections_before_moving(self):
-        from tools.art import likeness
-
-        self.catalog["photos"][self.photo_id] = {
-            "contentSha256": self.digest, "protected": False, "rejectedPersonIds": [self.ids[0]],
-        }
-        metadata.save_catalog(self.catalog, self.root / ".likeness-library.json")
-        photo = SimpleNamespace(name=self.source.name, path=self.source)
-        with self.assertRaisesRegex(ValueError, "policy-driven reconcile"):
-            likeness.execute(
-                [likeness.Move(photo, "Prospects/Beth", "legacy")], self.root, True, None,
-            )
-        self.assertTrue(self.source.is_file())
-
-    def test_full_reconcile_command_loads_content_bound_exclusions(self):
-        from tools.art import test_likeness as legacy
-
-        fixture = legacy.LikenessTests()
-        fixture.setUp()
-        try:
-            fixture.add("Prospects", "Alice", "ann", 4)
-            fixture.add("Prospects", "Beth", "bob", 4)
-            fixture.add("Prospects", "Various", "ann", 1)
-            incoming = next((fixture.lib / "Prospects" / "Various" / "gallery").glob("*.jpg"))
-            photo_id = metadata.photo_id_from_name(incoming.name)
-            catalog = copy.deepcopy(self.catalog)
-            catalog["photos"][photo_id] = {
-                "contentSha256": metadata.content_sha256(incoming), "protected": False,
-                "rejectedPersonIds": [self.ids[0]],
-            }
-            metadata.save_catalog(catalog, fixture.lib / ".likeness-library.json")
-            output = fixture.tmp / "preview.json"
-            before = incoming.read_bytes()
-            result = fixture.run_tool("reconcile", "--out", str(output))
-            self.assertNotIn("EXIT", result)
-            report = json.loads(output.read_text(encoding="utf-8"))
-            row = next(row for row in report["assignments"] + report["held"] if row["photoId"] == photo_id)
-            self.assertNotEqual(row.get("destination"), "Prospects/Alice")
-            self.assertNotEqual(row.get("reviewDestination"), "Prospects/Alice/review")
-            self.assertEqual(row["excludedIdentityIds"], [self.ids[0]])
-            self.assertEqual(incoming.read_bytes(), before)
-        finally:
-            fixture.tearDown()
 
 
 if __name__ == "__main__":

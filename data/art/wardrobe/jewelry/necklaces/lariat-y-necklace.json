@@ -1,0 +1,17 @@
+{
+  "id": "wardrobe/jewelry/necklaces/lariat-y-necklace",
+  "kind": "jewelry",
+  "name": "Lariat Y Necklace",
+  "description": "a fine {{METAL}} lariat necklace with a single drop falling into the neckline",
+  "compatibleStages": [
+    "clothing",
+    "showcase",
+    "scene"
+  ],
+  "tags": [
+    "jewelry",
+    "portfolio",
+    "necklaces"
+  ],
+  "notes": "Model Portfolio library piece; reusable by any set."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "edit-full-source-extension-selected-outfit",
+  "kind": "edit",
+  "name": "Extend the source with a selected outfit",
+  "compatibleStages": ["edit"],
+  "tags": ["full", "extension", "outfit"],
+  "description": "Extend the incoming image to show the person from head to toe, continuing the visible posture and background naturally with the selected outfit. If only the head is visible, infer a pose that fits the visible head, camera angle and setting. Newly visible regions are synthesized, not recovered from the original."
+}

@@ -1,10 +1,19 @@
 # 2026-10-12: tooling debt from the day
 
-**Status:** active (what the day showed about our tools; none of it blocks the photo work)
+**Status:** holding (Oct 30 scheduling; independent tooling debt, current queue/lifecycle slice delivered)
+
+**Stream placement:** holding unless a demonstrated blocker or setup requirement
+is selected/transferred through the
+[execution spine](2026-11-05-priority-reset.md#execution-spine).
+Do not reactivate all tooling debt alongside current delivery.
+
+**Resume gate:** a demonstrated blocker or an explicitly selected tooling
+slice through the spine. Existing guardrails still apply while this
+plan is on hold; do not reopen broad CI/refactoring work merely to install.
 
 ## Oct 25: Python processing runtime
 
-The launchers already run Python 3.14.3. No global interpreter replacement or
+At the Oct 25 checkpoint the launchers ran Python 3.14.3. No global interpreter replacement or
 ComfyUI environment change is needed to use the installed modern image stack.
 D14 records repeatable dependency setup and expanded CI, not an unmeasured
 performance claim. Python 3.12 compatibility remains; new 3.12/3.13 CI jobs
@@ -24,10 +33,57 @@ Structure owns package moves; engine E3/E6 owns settings/calibration; manual
 actions own individual-photo handling. D2/D3/D12 are transfers, not old work
 to reimplement. Historical counts and line counts below are dated evidence.
 
-Found while building and running the artists reset, the crop and the routine, written up in [../recap/2026-10-12-1722-recap.md](../recap/2026-10-12-1722-recap.md). Each box is small and independent.
+Found while building and running the artists reset, the crop and the routine, written up in the [tooling-debt plan](2026-10-12-tooling-debt.md#steps). Each box is small and independent.
 
 ## Steps
 
+- [ ] **P2 ai** D24 Review the broader active codebase in bounded,
+  revision-identified slices for correctness, maintainability, duplication,
+  oversized modules and missing tests. Inventory active code, supported
+  launchers and relevant tests first; track actual review coverage and prioritize
+  evidence-backed findings with existing owners, risks and next steps.
+  Propose cohesive, behavior-preserving extractions and add focused tests
+  before moving code. Reuse the [structure plan](2026-10-20-art-tools-structure.md)
+  E4/D1/E2 owners for its art pipeline and D13 below for the remaining
+  documentation review; do not duplicate or mark them complete. Size alone
+  is a review signal, not proof of a defect. This is holding work, not a
+  new execution lane or permission to interrupt frozen runs.
+  **Nov 21 starting inventory, not a review:** at `aaeef4f75`, representative
+  active Python files include `clean_rebase.py` (4,819 lines), `likeness.py`
+  (3,647) and `comfy_workflows.py` (3,338). These counts identify candidates
+  for responsibility/caller analysis; they do not prove defects or select
+  an extraction.
+
+- [ ] **P2 either** D23 Review/select bounded implementation from the
+  [Copilot efficiency proposal](../audits/2026-11-05-copilot-efficiency/proposal.md).
+  Reuse D4's mechanical guard owner, package on-demand handoff/feedback/
+  run-acceptance procedures, and measure equal-quality model/tool/context
+  overhead. Keep instruction/tool/model changes separate from report approval;
+  no automatic new agents, pricing claims, log deletion or runtime rollout.
+  Select/transfer one accepted slice through the reset spine, not a second
+  active milestone. PR5 in the spine preserves raw feedback and coverage.
+  **Nov 5 18:54 partial selection:** three on-demand procedures and narrow
+  customization quality checks transfer to spine PR6, with its bounded
+  implementation/validation/stop contract. D23 stays open for remaining
+  proposals; D4 remains the mechanical day-close checker owner. This is not
+  permission to activate the rest of the tooling backlog.
+
+- [x] **P2 ai** D22 Before the next specialized-agent use, reconcile the seven
+  repository agent files against current scope and canonical rules: replace
+  game-bible-first authority, automatic-publication recipes, assumed existing
+  Unity/Nakama architecture and stale tool/model guidance. Preserve genuinely
+  useful domain expertise; do not activate future-phase work or choose new
+  models without an explicit decision. Validate frontmatter, supported tool
+  references and local links per agent. This is separate from the completed
+  main Copilot entry-point alignment and not a prerequisite for the blocked
+  sandbox install.
+  **Result (Oct 30):** all seven agent bodies and the selection guide now use
+  canonical scope/authority, bounded roles and validated publication rules.
+  Removed stale API/code/numeric examples and tool IDs; kept useful review,
+  implementation and mathematical expertise. Existing model pins are unchanged;
+  no runtime availability or invocation acceptance is claimed. Frontmatter,
+  documented aliases, shared-contract bindings and 59 local links/fragments
+  were independently checked; Visual Analyst has read-only tools.
 - [x] **P1 ai** D21 Make local/CI regression selection change-aware, retain
   explicit full acceptance coverage and conservative shared/unknown-path
   fallback, and fix repository-root test scratch instead of masking it with
@@ -44,7 +100,7 @@ Found while building and running the artists reset, the crop and the routine, wr
   twice, and enable remote checks for working-branch pushes. Keep routine
   commit checks fast and push duplication disabled. Verify the consolidated
   launcher and distinguish local evidence from remote CI status.
-- [ ] **P1 either** D20 Inspect the first expanded remote CI matrix run and
+- [x] **P1 either** D20 Inspect the first expanded remote CI matrix run and
   resolve any clean-runner/Python 3.12 or 3.13 failures before claiming those
   runtimes pass. Local Python 3.14 validation is not remote matrix acceptance.
   CLI GitHub authentication needs repair; the authenticated GitHub integration
@@ -52,34 +108,57 @@ Found while building and running the artists reset, the crop and the routine, wr
   Latest result: the three-version PR run failed on three machine-dependent
   cleanup-batch fixtures, not a Python-version difference. Login is repaired.
   Fixtures are isolated; routine CI is now 3.14 only with explicit optional
-  compatibility dispatch. Verify the corrected PR before merge; do not
-  require the retired automatic matrix or call older runtimes accepted.
+  compatibility dispatch. **Result (Oct 30 evidence check):** PR #2 merged
+  Oct 29 at `3b7016a58bcc0ac4e5e073a0577bab38c394cb7c`; `gh pr view 2`
+  confirms `quality (3.14)` SUCCESS. This closes the corrected routine-PR
+  gate, not optional Python 3.12/3.13 compatibility acceptance; those remain
+  explicit dispatch only. Authentication is working.
 
 - [x] **P2 ai** D14 Audit the actual Python/image stack; recommend regular 64-bit
   3.14, declare tested direct core/CPU-intake requirements and extend Windows CI
   beyond 3.12 without dropping the compatibility baseline. Validate the existing
   3.14 runtime and native CPU operators; do not upgrade ComfyUI or invent speedups.
-- [ ] **P2 ai** D1 `likeness status`: for every root and every artist, what is left loose and why (no usable face, a second person, an animal, bars over her head, held for clean-up), plus the pool, the review folders and `_junk`. The question "why are there still photos in this gallery" took a diagnostic script today; it should be one command.
+- **[dropped 2026-12-16 by user decision: the old likeness status report is retired]** **P2 ai** D1 `likeness status`: for every root and every artist, what is left loose and why (no usable face, a second person, an animal, bars over her head, held for clean-up), plus the pool, the review folders and `_junk`. The question "why are there still photos in this gallery" took a diagnostic script today; it should be one command.
 - [x] **P2 ai** D2 Transferred, not implemented by this checkbox: behavior-preserving modularization belongs to the [structure plan](2026-10-20-art-tools-structure.md), including former self-healing H2. Keep existing tests as the behavior contract.
-- [x] **P2 ai** D3 Transferred: one effective settings inventory and action-specific calibration belong to [engine E3/E6](2026-10-22-likeness-engine-acceptance.md). Do not change production thresholds without measured results and a documented decision.
+- [x] **P2 ai** D3 Transferred: one effective settings inventory and action-specific calibration belong to [engine E3/E6](_archive/superseded-library/2026-10-22-likeness-engine-acceptance.md). Do not change production thresholds without measured results and a documented decision.
 - [ ] **P2 ai** D4 `bin\day-close.cmd`: the day's hygiene as one read-only check (feedback coverage, plan status/index consistency, tagged tasks, explicit transfer owners, current queue, lint, tests and validators). Run automated verification first and report its evidence separately from the remaining manual reviews or decisions. Flag competing owners for review; never auto-archive a plan, clear notes or require an empty feedback/tmp directory.
 - [x] **P3 ai** D5 Transferred, not a new legacy-crop implementation: v16 now
   has person-mask framing. Remaining limb/overlay acceptance and cutover belong
   to intake I27/I29/I12 and upkeep U7. Do not add a second person detector to
   the legacy crop route being retired.
-- [ ] **P3 ai** D6 Write every file the tools change whole and swap it in (a temporary name, then a rename), and log each change as it is made, as `crop` now does: scaled copies, headshots, `workspaces.json` writes and the move log. A killed process must never leave half a file or an unlogged change.
-- [ ] **P3 ai** D7 One line-ending rule in `.gitattributes`: the repo mixes CRLF and LF files, which turns a one-line edit into a whole-file diff and git warns on every command.
-- [ ] **P3 either** D8 Background processes were suspended by Windows after about a minute (every thread "Suspended"; resuming them with `NtResumeProcess` finished the job). Find out why (power or efficiency mode, a security tool) and, if it recurs, have `library.cmd` say so instead of hanging.
-- [ ] **P2 either** D9 Calibrate a report-only prospect-readiness ranking from face quality, usable-photo quantity and distinct framing; validate a pose-diversity signal and compare rankings against human review before using the score to recommend replacements.
-- [ ] **P2 you** D10 Review the refreshed gallery and Angel-to-Prospect rankings; confirm candidate ordering, fit-score explanation and preview-only promotion command are useful.
+- **[moved 2026-12-16 to [tooling ideas](ideas/tooling.md)]** **P3 ai** D6 Write every file the tools change whole and swap it in (a temporary name, then a rename), and log each change as it is made, as `crop` now does: scaled copies, headshots, `workspaces.json` writes and the move log. A killed process must never leave half a file or an unlogged change.
+- **[moved 2026-12-16 to [tooling ideas](ideas/tooling.md)]** **P3 ai** D7 One line-ending rule in `.gitattributes`: the repo mixes CRLF and LF files, which turns a one-line edit into a whole-file diff and git warns on every command.
+- **[moved 2026-12-16 to [tooling ideas](ideas/tooling.md)]** **P3 either** D8 Background processes were suspended by Windows after about a minute (every thread "Suspended"; resuming them with `NtResumeProcess` finished the job). Find out why (power or efficiency mode, a security tool) and, if it recurs, have `library.cmd` say so instead of hanging.
+- **[moved 2026-12-16 to [likeness ideas](ideas/likeness-and-library.md)]** **P2 either** D9 Calibrate a report-only prospect-readiness ranking from face quality, usable-photo quantity and distinct framing; validate a pose-diversity signal and compare rankings against human review before using the score to recommend replacements.
+- **[moved 2026-12-16 to [likeness ideas](ideas/likeness-and-library.md)]** **P2 you** D10 Review the refreshed gallery and Angel-to-Prospect rankings; confirm candidate ordering, fit-score explanation and preview-only promotion command are useful.
   The four current Angel choices were made manually: Aria Muse → Gavrielle, Ruby Eden → Camaris, Amethyst Montgomery → Ravaelle, and Sabine Vale → Nyxene. Do not revisit the superseded Dara Ives suggestion or infer that photo count establishes identity.
-- [ ] **P3 either** D11 Design a safe, archive-first way to deactivate an entire Prospect or Artist folder identified as a false face match. Keep the HTML static unless a trusted local action flow is approved; never delete source files.
-- [x] **P2 either** D12 Transferred to the [manual-action owner](2026-10-22-review-actions.md): staged Review/Reject-to-Various, versioned manifest, validated CLI, backup, history and undo cover individual-photo reprocessing. Retain recoverability and actual-user scenario acceptance.
-- [ ] **P2 ai** D13 Continue the non-archive documentation review outside
+- **[moved 2026-12-16 to [likeness ideas](ideas/likeness-and-library.md)]** **P3 either** D11 Design a safe, archive-first way to deactivate an entire Prospect or Artist folder identified as a false face match. Keep the HTML static unless a trusted local action flow is approved; never delete source files.
+- [x] **P2 either** D12 Transferred to the [manual-action owner](_archive/superseded-library/2026-10-22-review-actions.md): staged Review/Reject-to-Various, versioned manifest, validated CLI, backup, history and undo cover individual-photo reprocessing. Retain recoverability and actual-user scenario acceptance.
+- **[dropped 2026-12-16 by user decision: RA2o and the final documentation pass own the review]** **P2 ai** D13 Continue the non-archive documentation review outside
   `docs/art`, using current-guide/proposal/evidence/superseded classifications.
   The complete art-directory slice is D15 below, not an unfinished reread.
+  Also owns the remaining non-decision findings and launcher check
+  transferred from [roadmap R14](2026-10-12-roadmap-and-mvp-data.md#related-art-and-transferred-work):
+  review the dated audit against current code and tutorials before resolving
+  each item; transfer does not mean the findings or check are complete.
   Preserve unique context and incoming references before any further archival;
   a repository-wide inventory is not proof each other document was read.
+  Select bounded slices through the spine and record reviewed files and
+  dispositions, not another whole-repository reorganization. Respect
+  applicable storage gates before a future run.
+  Use the remaining D13 findings to scope D4's read-only automation separately.
+  **Dec 2 partial workflow-plan inspection:** manual migration P14-P16/P21
+  retain source fidelity and reusable prompt ownership; P11/P12 coordinate
+  stage/lineage interfaces with rendering R16, and rendering R44 owns new-job
+  source-category routing while old receipts retain their paths. Older source
+  inventories, pilots and Reference-root examples are historical where
+  superseded.   Both plans retain independent open work. A subsequent complete read of
+  both plans, including their raw-source sections, confirmed the ownership
+  boundaries; it did not audit every linked external plan or establish
+  implementation acceptance. Rendering R34 remains a proposal needing an
+  explicit non-authoritative review contract. The source-retirement task
+  formerly duplicated pilot P10 and is now P22; it remains conditional on
+  coverage and user confirmation.
 - [x] **P2 ai** D15 Read every active `docs/art` document in full before the
   review-first recap; reconcile current commands/authority, classify all 21,
   combine enduring reorganisation rationale into curation and archive only
@@ -192,19 +271,25 @@ The user's Oct 27 recap feedback is preserved verbatim below. Coverage:
   is recorded in D4's day-close verification summary. Passing automated checks
   must remain distinct from visual acceptance, user decisions, and unresolved
   cases.
-- The request to keep important recaps accessible and archive older recaps is
-  not implemented. No recap or source feedback is archived by this update.
-  D16 tracks the still-open recap pin/archive policy and its safe review flow.
+- At the Oct 29 follow-up, the request to keep important recaps accessible and
+  archive older recaps was not implemented, and no recap or source feedback
+  was archived by that update. The later D16 result below records the manual
+  pin/archive policy and reviewed moves.
 
-- [ ] **P2 either** D16 Define and implement recap index lifecycle behavior:
+- [x] **P2 either** D16 Define and implement recap index lifecycle behavior:
   make important recaps visibly pinned/current and provide a clear archive
   path for superseded recaps, with explicit criteria and a reviewable list
   before any move. Preserve chronological links and historical access; do not
   automatically archive or delete recaps or raw feedback. Coordinate the
   review-first recap's verification summary with D4 so automated evidence is
   completed first and only unresolved manual checks or decisions are handed to
-  the user. Keep this task open until the policy and behavior are agreed and
-  implemented; existing recaps and `feedback/recap_10_27.md` remain in place.
+  the user. **Result (Oct 30):** explicit manual pinned/current/archive policy
+  and a per-file transfer ledger are implemented in the recap index. Twenty
+  reviewed recaps were moved with historical prose preserved and relative
+  links repaired; two current handoffs remain pinned. All 13 current feedback
+  notes, including this source, were independently preserved/covered/hash-
+  checked before individual archival. This delivers the manual lifecycle,
+  not D4's future day-close automation or image-quality acceptance.
 
 ### Raw feedback: recap and verification follow-up (Oct 27)
 
@@ -233,22 +318,50 @@ Basically just document management hygeine. We want to make sure that our recaps
 
 ## Oct 29: finish-first priority feedback
 
-The next operational milestone is the fresh sandbox rebase and its actual
+**Oct 30 superseding schedule:** the user's consolidation request replaces
+D17's earlier decision to keep every independent plan active. Four owners
+remain active with eight focused queue tasks; fourteen are holding with
+explicit reactivation conditions, one CLI inventory stays proposed. No
+unfinished plan was archived or moved. The
+[plan index](README.md#now-next-and-holding) owns now/next/holding; the
+generated queue shows linked deferred counts. This completes the bounded
+priority/lifecycle review, not D4's future day-close automation or D13's
+repository-wide non-art documentation audit.
+
+At that Oct 30 checkpoint the next operational milestone was the fresh sandbox rebase and its actual
 Gallery/Overview/Review history and face-evidence acceptance, not another
 unrelated tooling expansion. Storage reset is verified; remaining storage
 lifecycle gaps are explicitly open under S1/S4/S5/S11, not presumed finished.
 
-- [ ] **P1 ai** D17 Triage active plans against the rebase/GUI acceptance
+- [x] **P1 ai** D17 Triage active plans against the rebase/GUI acceptance
   milestone. Identify real prerequisites, defer independent work with an
   explicit reason and resume condition, and update the plan index/queue.
   Evaluate `_holding` and status handling before moving anything; preserve
   each plan's independent context and unfinished tasks. Do not start that
   broader reorganization merely to complete the requested commit/push.
-  Oct 29 closeout decision: perform that bounded triage in the fresh chat,
-  before implementation on the continuation branch. Start with T6 recovery,
-  then fresh sandbox rebase and viewer acceptance; independent work may be
-  deferred only with a recorded reason/resume condition. Do not equate
-  merging this branch with completing these plans or all storage work.
+  **Result (Oct 29):** T6 recovery is implemented and tested. T12's final v22
+  performance-decision review still gates S15's exact preview and the fresh
+  sandbox rebase; S20 and the named intake/rebase/gallery checks own
+  measurement and acceptance. No plans moved to `_holding` and no independent
+  plan status changed. The plan index records reasons and resume conditions
+  for T8/T10/T11, S1/S4/S5/S11/S22, L18/L20, and the conditional L19
+  follow-up. Resume these after acceptance, unless evidence shows a direct
+  blocker. T12 is required because the user clarified that the 128-image
+  comparison was not final decision sign-off. Merging the branch does not
+  complete these plans or all storage work.
+
+  **Follow-up (Oct 29):** the user prioritized useful person composition
+  over speculative speedups; only the recommendation and denoise/tone
+  alternatives should be padded. v23 now adds guarded no-proposal composition
+  and selective padding. Rerun/visual review and v23 performance evidence
+  remain prerequisites for S15, the fresh rebase and full intake.
+
+  **Measured disposition (Oct 29):** T12 now records the verified 128-image
+  v23 sample, unprofiled 30-image repeat, selective-padding recovery tests and
+  AI first pass. The slower throughput is explicit; existing nested-phone/UI
+  cleanup remains I60, not a new storage redesign gate. Proceed with the
+  authorized intake-only sandbox iteration, then audit changed outputs,
+  matching, moves and actual viewers before installation/acceptance.
 
 Source: `feedback/chasing_my_tail.md`; retained unchanged. Full wording:
 
@@ -276,7 +389,7 @@ Ordinary tracked Git status took 0.18 seconds during that wait.
 Decision: retain routine hygiene/data checks, move unit and mutation hooks
 to explicit `manual` execution, and keep both stages in CI. No success cache,
 silent skip-on-error, weakening of data validity, or permanent bypass.
-The [quality contract](../QUALITY-GATES.md) owns commands and exact policy.
+The [quality contract](../guidelines/QUALITY-GATES.md) owns commands and exact policy.
 Targeted development testing remains required. Main/PR CI coverage does not
 mean a feature-branch push automatically ran CI.
 
@@ -361,7 +474,7 @@ Production acceptance is claimed by CI wiring.
 D21 supersedes D19's unconditional full branch-CI execution, not its complete
 offline inventory or D18's fast routine commit checks. Local changed-work
 selection and CI use the same selector; the
-[quality contract](../QUALITY-GATES.md) owns commands and routing policy.
+[quality contract](../guidelines/QUALITY-GATES.md) owns commands and routing policy.
 Full acceptance remains explicit, on main/manual CI, and for schema,
 validator or unknown infrastructure dependencies. Shared art/library changes
 include workflow consumers because report assets and temporary storage are
@@ -430,12 +543,11 @@ history with a merge commit rather than rewriting it. Merge only after the
 PR's actual CI checks succeed; a successful local suite is not remote matrix
 acceptance. CLI login and API access are now verified working.
 
-The branch is an accumulated art/workflow/library baseline, not a declaration
-that all active plans are complete. D17 plan-wide reconciliation is deliberately
-left to the fresh chat: first identify real rebase/GUI prerequisites and explicit
-deferrals, without discarding independent tasks or raw context. T6 recovery
-remains the first known implementation prerequisite. No new full intake starts
-during branch closeout; Production and immutable Source remain untouched.
+At this closeout checkpoint the branch was an accumulated art/workflow/library
+baseline, not a declaration that all active plans were complete. D17 triage was
+left for the fresh chat; its later result is recorded in the D17 item above and
+the plan index. No new full intake started during branch closeout; Production
+and immutable Source remained untouched.
 
 Local pruning is limited to branches already reachable from merged main;
 retain unrelated remote branches. Removing a branch pointer does not remove
@@ -533,3 +645,145 @@ User words (chat, Oct 29), word for word:
 Coverage: D21 owns fast-versus-explicit policy; PR closeout owns the pending
 merge/branch operation; D17 still owns fresh-chat plan triage. The raw
 `feedback/chasing_my_tail.md` remains preserved and unchanged.
+
+
+## Oct 30 source snapshot: chasing_my_tail.md
+
+Source: `feedback/chasing_my_tail.md`. Coverage: D17. SHA-256: `859f7e773ab56272ada73353ef4f8e462cfdbcf8126dfe637e98bd3245cebaa0`.
+Captured for planning; open tasks are not implementation acceptance.
+
+<!-- markdownlint-disable MD013 MD009 -->
+````text
+And we also have automation to automatically invoke jobs in comfyui for rendering using out workflows in the _sets directory - which we sill need to build out properly for the 0_Edit and 1_Prime workflows.  Which is an entirely other thread we have when we get to that point in the image processing and likeness process.  Hope this makes sense in how I am thinking and you can see from chasing_my_tail.md that we have so many open threads that all connect together that we need to close out to get to get out of the sandbox testing and into production runs.
+
+Don't lose track of what you are doing - but as we work on performance to address any optimizations so we aren't taking so long to get the rebase run.  We do also need to handle the chasing my tail feedback in conjunction with getting ready to start.  There's likely questions to ask me about the chasing my tail and what everything is we do need to focus on as we are going.  There are also things to consider about the backup strategy using .zip files or something else to reduce the file-framementation in the FAT (or wherever) windows keep the files - when we have large volumes of files in directories.  Also the directory structure and where to flatten vs. keep deep with only a small number of files in each directory.  Also about just how many files are created and when to remove them.  Maybe more iterative removals of the image intake for temp files during processing instead of letting things build up.  Not all of that made that into the documentation as we didn't have enough conversation and questions about where to apply updates and how to address the potential file sprawl.
+
+I feel like I've been chasing my tail these past few days and haven't made progress that I thought I would and keep finding things that need fixing or reworking, which makes it hard to feel like I'm moving forward.  We've been making things work, like I love the updates to the intake process - then we run into either diskspace/directory structure or some issue that is causing us to jump to our storage work.  That's been the pattern of most days - I don't actually finish the work of the previous day entirely and get pulled into a new issue that seems like it needs to be fixed to get back to previous day and not I am at least since 10-09 that I have open and unfinished plans.  Some mostly done, others not even touched.  Some overlap eachother and get superceeded because we move on to the next pressing issue before fully resolving the previous one.  It's a cycle that makes it hard to feel a sense of completion or progress.
+
+How can we figure out which plans need priority vs. which ones can wait and maybe we move them into _holding until we have the bandwidth to address them properly?  If they are critical to be done they must stay in the plans and active.  But if we truly think they can wait, we should update their status accordingly and ensure that we leave proper notes/reason for the decision.
+
+The README.md needs to reflect that and the decision.  Then I need to figure out which if the plans comes next.  For me, it'll be critical to get back to the rebase and see it working, then validate the GUI and how it can see all the features from intake, overview, review and seeing all the details of how it worked (or didn't work right and we need to address those issues).  So the questions - does that make sense given all the plans or is there necessary work to finish ahead of that - and I'm assuming you addressed all the storage issues.
+
+I guess that's what I am thinking as I prepare to go to bed!
+````
+<!-- markdownlint-enable MD013 MD009 -->
+
+## Oct 30 documentation consolidation direction (verbatim)
+
+Coverage: D17 and the plan index own scheduling/primary-owner transfer rules;
+storage S21/S23 owns manual feedback/recap consolidation. D4 automation and
+D13 broader non-art document review remain unfinished. No further image
+processing or reboot is authorized by this documentation interval.
+
+<!-- markdownlint-disable MD013 -->
+```text
+While we're waiting on the reboot - can we pivot over to the to doing a review of the feedback directory and archive items that are included in plans already.  That was part of chasing_my_tail.md as we do continue to pivot and switch around all over the place.  I don't know what plans are prioritized and where we have items easily and while we do know what we need to do today - we have so many outstanding items I am getting lost in all the noise.  So can you take a few minutes and iterate on feedback and docs/plans and really all the documentation we have to get things aligned.  I can't reboot for another hour or so- so you have time.  We just need to make sure that our recap for today explains where we need to pick back up when I return and clean-up older recaps and archive them.  Only keeping recaps that are still relevent for work outstanding.  Basically it's time to step back and get our docs all in order in those directories.  Make sense?  Think deeply and stop to ask questions if you run into difficult things.  Some feedback can be captured into plans and put on hold as mentioned in chasing my tail thoughts.  So - starting with that one .md and then branching out into meaningful updates and how we need to work ongoing with all this work piling up.
+
+As we do this - if it makes sense do combine multiple plans together into a newer plan an archive older ones with explanation that's fine.  Additionally if we need to split other plans up and put them in their own or portions of existing plans, we can keep a more cohesive view on the docs/plans instead of just being date oriented and sometimes duplicating items or potentially causing re-work.  So you are free to think about how to organize the plans and re-organize them and update instructions if we have a better model based on how things have been working.  Don't shift focus based on this directly, but adapt how you're doing this work to include this feedback.  Then resume what you're doing.
+```
+<!-- markdownlint-enable MD013 -->
+
+## Oct 30 archive navigation and parallel-lane follow-up
+
+**Result:** D17's finish-first model now has a linked archive topic guide,
+domain archive indexes, and a local ignored raw-feedback archive index.
+History stays in place. The queue retains one source of truth, improves
+multiline task summaries, ignores quoted fenced checkboxes, and collapses
+deferred/history/card inventories rather than creating duplicate priority
+files. Archived `dropped` records are no longer mislabelled completed.
+The plan index owns bounded parallel-analysis and small-improvement lanes;
+mask/erase I68/I69, enhancements I70 and storage S24/S25 remain their existing
+implementation/decision owners. D4 and broader D13 remain open, not fulfilled
+by adding indexes. No new image run or storage cleanup is part of this pass.
+
+User words (chat, Oct 30, 13:27), word for word:
+
+<!-- markdownlint-disable MD013 -->
+```text
+My bad - I didn't realize the way you have organized it.  We might want to better organize that _archive even - and maybe all _archives in docs so that they make more sense.  Let's do that as part of documentation clean-up and organization overall. If we also need to work more on the todo.md automation to split that file up into different priorities we can - but I guess I want to know what you think we could do to improve that.  We'll reboot shortly, but still want to get my docs and thoughts cleaned up and easy to see what we're doing and in what sequence it matters.  We can do analysis in parallel with implementation on areas where more analysis is required to get to decisions on the implementation as well as implementing both small improvements and major priorities.  I'd always like to sprinkle in low-hanging fruit for quality improvements along with the major things - like masking and erasing and storage as key items to address.
+```
+<!-- markdownlint-enable MD013 -->
+
+## Oct 30, 14:05: physical archive organization correction
+
+The index-only approach was insufficient. All 24 archived feedback notes now
+live in seven topic folders with byte/hash checks; 46 archived documentation
+records are physically grouped to match their indexes: project topics, art
+library operations, completed versus superseded plan topics, and recap months.
+Historical prose/fenced source is preserved; references are rebased, and
+the todo generator now discovers nested plan archives. The canonical
+[ongoing filing model](../guidelines/ARCHIVE-GUIDE.md#physical-layout-and-ongoing-filing)
+requires folder, index, references and generated consumers to change together.
+This closes the requested organization correction, not D4's general automated
+day-close audit or D13's broader content review. Active plans remain in place.
+
+User words (chat, Oct 30), word for word:
+
+<!-- markdownlint-disable MD013 -->
+```text
+Seems like the feedback _archive still isn't organized well
+
+I'd want both the index and the actual files in all places organized properly.  So we'd have to do that ongoing as well - following the new process.
+```
+<!-- markdownlint-enable MD013 -->
+
+## Oct 30, 14:24: instruction alignment and readiness
+
+The main Copilot entry point now follows canonical queue focus/holding,
+pinned recap selection, physical archive filing, independent analysis/quality
+lanes and launcher-based validation. It distinguishes manual prompt sources
+from generated outputs and guards against legacy agent examples overriding
+current scope. Specialized-agent modernization remains explicitly D22,
+before their next use; D4 automation and D13 broader content review remain
+deferred. No broad content-audit or specialized-agent rewrite is claimed.
+Operational documentation is ready to resume the pinned reboot/install
+milestone without starting another documentation reorganization.
+
+User words (chat, Oct 30), word for word:
+
+<!-- markdownlint-disable MD013 -->
+```text
+Are there any other documentation updates, agent instructions, copilot instructions or any forms of documentation you feel we should clean-up and address at this time or are we good from a documentation perspective?
+```
+<!-- markdownlint-enable MD013 -->
+
+## Oct 30, 14:28: specialized-agent refresh and documentation return
+
+D22 is delivered in all seven agents plus their shared selection guide.
+The main entry point links the common contract rather than duplicating a
+second agent policy. Domain roles remain distinct; fabricated samples,
+future-stack assumptions, automatic publication and claimed model advantages
+are removed. Model choices are retained, not upgraded. Actual model/tool
+availability is an invocation-time gate, not a result of Markdown validation.
+
+The next planning checkpoint after installed-baseline review must revisit
+D13 and select a bounded documentation slice; D4 remains the separate
+read-only day-close automation task informed by that review. Neither blocks
+reboot/install or overrides storage S24/S25 before another expensive run.
+This request covers D22 implementation and the explicit return gate for
+D13/D4; it does not claim either remaining task is implemented.
+
+User words (chat, Oct 30), word for word:
+
+<!-- markdownlint-disable MD013 -->
+```text
+Do the recommended things and I'll plan to reboot and get back to the key priority as long as we have plans to circle back on documentation as well
+```
+<!-- markdownlint-enable MD013 -->
+
+## Nov 21: ongoing code quality and broader review
+
+D24 owns the wider code review, coverage map and prioritized findings;
+structure E4/D1/E2 retains art-pipeline review and extraction; D13 retains
+the remaining documentation review. The requested on-demand skills cover
+code review, safe on-touch cleanup/refactoring, documentation and testing;
+their implementation and validation are separate from completing D24.
+Current Queue focus is unchanged.
+
+User words (chat, Nov 21), word for word:
+
+<!-- markdownlint-disable MD013 -->
+```text
+Since you're working on skills we need to write some for code cleanup, code refactoring, documentation and testing aspects as well.  Ideally as we're working on code we're organizing things a bit better and dealing with tech debt, logging it and just cleaning things up. If files are large, they need to be broken down and organized in directory structure properly.  We did some if it with likeness, but the broader code-base needs a code review (skill as well) so we can iterate on the code and improve it - not just write new code piled on top of existing code and bloat a single .py file.  Hope that also aligns with work you can do.
+```
+<!-- markdownlint-enable MD013 -->
