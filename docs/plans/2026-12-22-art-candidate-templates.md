@@ -41,7 +41,7 @@ Nothing here changes the supported set until the user adopts a candidate.
 | Template deployment | The new STx and `_V2` templates may deploy to every workspace's `_templates`; they are few files |
 | Generated test workflows | Only in Sovereign Test, for the Female `0_Edit` series. A small code change is acceptable, a large one is not, to avoid collisions with the V2 and prompt work |
 | Sampling | A candidate engine in the generator, so the sampled workflows carry generated prompts and refresh with the data |
-| Sample size | Two or three per `0_Edit` group plus the `_Custom` versions, about 20–25 per candidate |
+| Sample size | Two or three per `0_Edit` group plus the `_Custom` versions, about 20â€“25 per candidate |
 | Ideogram licence | Acceptable for testing; revisit only if Ideogram is adopted for commercial use |
 
 ### Optional candidates
@@ -156,8 +156,8 @@ Nothing here changes the supported set until the user adopts a candidate.
     the comparison baseline until then, and are retired only if 2511
     does not prove better than 2.1. Sizing note: 2511 cannot follow
     the standard size. Its subgraph's `FluxKontextImageScale` has no
-    settings and snaps to about 1 MP Kontext presets: a 1248×1664
-    input comes out at 880×1184. Its encoder also scales its reference
+    settings and snaps to about 1 MP Kontext presets: a 1248Ã—1664
+    input comes out at 880Ã—1184. Its encoder also scales its reference
     image to about 1 MP internally.
 - [ ] **P1 ai+you** NT7 Re-assess image sizes for likeness and each phase.
   Today one standard size, `standardSize` 944x1104 in `workspaces.json`,
@@ -193,15 +193,15 @@ Nothing here changes the supported set until the user adopts a candidate.
     - **Working**, the generation size: sets the detail inside a scene.
     - **Master and delivery**: what the app ships for each device.
 
-    One 944×1104 size now does all three jobs.
+    One 944Ã—1104 size now does all three jobs.
   - *Display targets.* Approximate panel resolutions:
 
     | Device and orientation | Card layout | Card size |
     | --- | --- | --- |
-    | Phone, portrait | Card fills the screen width | About 1080–1290 px wide; at 3:4 that is 1440–1720 px tall, leaving about 40% of a 19.5:9 screen below |
-    | Phone, landscape | Card on the left, sized by the screen height | About 1080–1290 px tall, roughly 810–970 px wide at 3:4 |
-    | Tablet, portrait (iPad class) | Card fills the screen width | About 1640–2048 px wide |
-    | Tablet, landscape | Card on one side | About 1640–2048 px tall |
+    | Phone, portrait | Card fills the screen width | About 1080â€“1290 px wide; at 3:4 that is 1440â€“1720 px tall, leaving about 40% of a 19.5:9 screen below |
+    | Phone, landscape | Card on the left, sized by the screen height | About 1080â€“1290 px tall, roughly 810â€“970 px wide at 3:4 |
+    | Tablet, portrait (iPad class) | Card fills the screen width | About 1640â€“2048 px wide |
+    | Tablet, landscape | Card on one side | About 1640â€“2048 px tall |
 
     Filling a whole phone screen in portrait (about 0.46 aspect) would
     mean cropping or extending the art. Treat that as a layout choice
@@ -227,8 +227,8 @@ Nothing here changes the supported set until the user adopts a candidate.
     trained resolution, models start duplicating limbs and making
     anatomy errors, so find each engine's ceiling by test, not by
     assumption. About 2 MP is the likely sweet spot to confirm.
-  - *Aspect.* 1248×1644 is about 0.76, close to 3:4, not the current
-    0.855. 1644 is not a multiple of 16; 1248×1664 is the exact 3:4 size
+  - *Aspect.* 1248Ã—1644 is about 0.76, close to 3:4, not the current
+    0.855. 1644 is not a multiple of 16; 1248Ã—1664 is the exact 3:4 size
     on that grid. Settle the card art window's aspect first. Then
     generate slightly beyond it, so the final crop keeps the safe zone
     from the mobile spec (face and upper body in the top 60%).
@@ -241,14 +241,14 @@ Nothing here changes the supported set until the user adopts a candidate.
 
     | Role | Size |
     | --- | --- |
-    | Source and working | 1248×1664 (3:4, 2.08 MP) |
-    | Master | 2× upscale to 2496×3328 |
+    | Source and working | 1248Ã—1664 (3:4, 2.08 MP) |
+    | Master | 2Ã— upscale to 2496Ã—3328 |
     | Delivery tiers | 2048, 1536 and 512 px on the long side |
 
-    Alternative: keep 0.855 at about 1248×1456. Compare both against
-    944×1104 with the steps above.
+    Alternative: keep 0.855 at about 1248Ã—1456. Compare both against
+    944Ã—1104 with the steps above.
 
-  **User direction (December 24).** 944×1104 came from early, fragmented
+  **User direction (December 24).** 944Ã—1104 came from early, fragmented
   analysis: originals were cropped and padded to the size Qwen produced.
   The user accepts the following, if they are the right call:
   - rebuilding likeness and the Universes at a new size;
@@ -259,7 +259,7 @@ Nothing here changes the supported set until the user adopts a candidate.
   **Harbor recommendation and order of work:**
 
   1. **Card art aspect (the user decides first).** Recommend 3:4:
-     - it is close to the 1248×1644 that looked best;
+     - it is close to the 1248Ã—1644 that looked best;
      - it suits both phone layouts (in portrait, about 40% of the screen
        stays free below the card);
      - it is a common native shape for these models.
@@ -267,10 +267,10 @@ Nothing here changes the supported set until the user adopts a candidate.
      The card frame then crops slightly inside it.
   2. **Engine size test (no Universe needed).** Pad and resize a few
      current Female and Sister inputs into ignored `tmp` at:
-     - 944×1104;
-     - 1248×1456;
-     - 1248×1664;
-     - one larger probe, such as 1440×1920 (2.76 MP), to find each
+     - 944Ã—1104;
+     - 1248Ã—1456;
+     - 1248Ã—1664;
+     - one larger probe, such as 1440Ã—1920 (2.76 MP), to find each
        engine's ceiling.
 
      Run the same-seed `0_Edit` and one wide or crouching scene on Qwen
@@ -293,7 +293,7 @@ Nothing here changes the supported set until the user adopts a candidate.
      - the hero codex "Master Canvas" lines.
 
      Retire the conflicting 2:3 and 4:5 notes.
-  5. **Code change (its own task).** Code currently assumes 944×1104 in
+  5. **Code change (its own task).** Code currently assumes 944Ã—1104 in
      several places. Make the derived size come only from
      `standardSize`:
      - the `944x1104` folder and file-name suffix;
@@ -306,7 +306,7 @@ Nothing here changes the supported set until the user adopts a candidate.
      Keep reading old-size names until the rebuild is accepted.
   6. **Rebuild.** Build a fresh Sandbox Universe at the new size through
      the likeness rebuild. Then regenerate the inputs, re-deploy and
-     compare with the 944×1104 baseline. Production follows the existing
+     compare with the 944Ã—1104 baseline. Production follows the existing
      whole-library rebuild plan.
 
   **Likeness size trial (December 24, Harbor).** The user asked to make
@@ -316,29 +316,29 @@ Nothing here changes the supported set until the user adopts a candidate.
     16); `derivatives.SIZE` follows it. A Universe built with a
     non-default size gets a root `.standard-size.json` marker, and the
     derivative writer refuses to write a size that differs from its
-    library's marker (no marker means 944×1104), so sizes never mix.
+    library's marker (no marker means 944Ã—1104), so sizes never mix.
     Any `<W>x<H>` folder is treated as a derivative folder, never a seed
     or identity folder. `bin\likeness-perf.cmd run --standard-size WxH`
     sets the override for every step. Workflow generation, templates and
     `filename_node` are not changed yet.
   - Side effect, resolved: the head-crop minimum was 30% of the
-    standard height, so 1248×1664 dropped 18 of the Duvals' 130 heads
-    (source crops of 375–497 px, which 944×1104 enlarged 2.2–2.9× and
-    1664 would enlarge 3.4–4.4×). The user wants head crops kept at the
+    standard height, so 1248Ã—1664 dropped 18 of the Duvals' 130 heads
+    (source crops of 375â€“497 px, which 944Ã—1104 enlarged 2.2â€“2.9Ã— and
+    1664 would enlarge 3.4â€“4.4Ã—). The user wants head crops kept at the
     larger size when they are usable. `originals.head_crop_problem` now
-    decides it: a crop below the 944×1104 bar of 331.2 source pixels is
+    decides it: a crop below the 944Ã—1104 bar of 331.2 source pixels is
     still refused. A crop between that bar and 30% of the larger
     height is kept only when its detail (Laplacian variance at 552 px
     high, `originals.head_detail`) is at least 30; otherwise the reason
-    names the enlargement and detail. Every size up to 944×1104 behaves
+    names the enlargement and detail. Every size up to 944Ã—1104 behaves
     as before. Measured read-only on the Duvals trial's originals: of the
-    18 dropped heads, 11 pass (detail 56–658) and 7 stay refused
-    (7.3–27.5: motion blur or JPEG blocking at 3.4–4.4×). A 1:1 visual
+    18 dropped heads, 11 pass (detail 56â€“658) and 7 stay refused
+    (7.3â€“27.5: motion blur or JPEG blocking at 3.4â€“4.4Ã—). A 1:1 visual
     check of the 27.5 and 56 cases agreed. A fresh Duvals run with the
     gate has not been made.
   - Overnight run (December 24, user request):
     `sovfem-1209-s1248-20261224-01` builds the Sovereign Females at
-    1248×1664 for the user to compare. Its preview started with the
+    1248Ã—1664 for the user to compare. Its preview started with the
     capped-minimum code; apply, receipt check and Gallery check start
     new processes after the detail gate, which decides head crops when
     they are written and checked. Compare
@@ -349,44 +349,44 @@ Nothing here changes the supported set until the user adopts a candidate.
     `tmp\likeness-perf\overnight\sovfem-1209-s1248-20261224-01.console.log`.
     Result: every step exited 0 (preview 4,299 s, apply 5,175 s,
     receipt check 184 s, Gallery check 405 s). 3,610 originals; full
-    3,527, chest 3,527, head 3,364 (3,396 in the 944×1104 Universe).
-  - Sovereign Test on 1248×1664 (December 25, user request): its 389
-    workflows that loaded the 944×1104 photos now load the 1248×1664
+    3,527, chest 3,527, head 3,364 (3,396 in the 944Ã—1104 Universe).
+  - Sovereign Test on 1248Ã—1664 (December 25, user request): its 389
+    workflows that loaded the 944Ã—1104 photos now load the 1248Ã—1664
     versions from that Universe (Victorya Vale 344, Petra Cole 42, and
-    Drakniss 3, whose photo is now named `maisie_savannah_…`). The 944
+    Drakniss 3, whose photo is now named `maisie_savannah_â€¦`). The 944
     inputs were removed from that workspace's input folder. A deploy with
     `ST_STANDARD_SIZE=1248x1664` set the total-pixel resize nodes of its
     1,786 FireRed, SenseNova and similar workflows to 1.98 MP; changed
     files were backed up first. Every image in the Sovereign Females
     input folders (`Angels`, `Models`, `Sisters`) was matched by image ID
-    to its 1248×1664 full image and copied into the same folders under
+    to its 1248Ã—1664 full image and copied into the same folders under
     Sovereign Test (117 of 120). The three `catalina_moreno` images have
-    no 1248×1664 version: she is in neither Universe. The global `photos` map and the other
+    no 1248Ã—1664 version: she is in neither Universe. The global `photos` map and the other
     workspaces are unchanged. Caveats: the old Qwen templates'
     `FluxKontextImageScale` still snaps to about 1 MP, and a later
     Sovereign Test deploy without the override sets the resize nodes back
-    to the 944×1104 size.
+    to the 944Ã—1104 size.
   - GUI wording (December 25): the Gallery and Review messages say
-    "standard-size" instead of naming 944x1104, and the unused 176×220
+    "standard-size" instead of naming 944x1104, and the unused 176Ã—220
     `people_gallery` thumbnail helper was removed (Gallery and Review
-    thumbnails are 320×400 from `derivatives.thumbnail`).
-  - Trial: `duvals-1205-s1248-20261224-02` at 1248×1664 with 3 workers
+    thumbnails are 320Ã—400 from `derivatives.thumbnail`).
+  - Trial: `duvals-1205-s1248-20261224-02` at 1248Ã—1664 with 3 workers
     (memory), so its timing is not comparable with the 4-worker
-    944×1104 baseline `duvals-1205-l3-20261219-01`. All six steps passed
+    944Ã—1104 baseline `duvals-1205-l3-20261219-01`. All six steps passed
     (Universe build and check, preview, apply, receipt check, Gallery
     check). Results against the baseline:
     - the same 134 originals in the same folders (Nyxene 30, Drakness
       103, Review 1); equal retained sets;
-    - every derivative is 1248×1664, in `1248x1664` folders with
+    - every derivative is 1248Ã—1664, in `1248x1664` folders with
       `_1248x1664` names;
     - full 134/134 and chest 133/133, but head 112 against 130;
     - sum of apply steps 224 s against 108 s (product staging 86 s
-      against 62 s; fewer workers and 1.99× the pixels).
+      against 62 s; fewer workers and 1.99Ã— the pixels).
   - Fixed on the way: since `317ea3a683` (December 20), a rebase whose
     intake carries person markers stopped in the launcher on a relative
     import in `normal_rebase.py`. Run `-01` preserves that failure.
   - Workflow image sets (December 25, user request): beside the root photo
-    the workflows load, each identity's input folder holds the 4–6 images
+    the workflows load, each identity's input folder holds the 4â€“6 images
     the user works with. They are recorded in `workflows/workspaces.json`
     `workflowImages.sets` as size-free image IDs (seeded from the
     Sovereign Females input folders: 27 identities, 119 IDs), searched in
@@ -394,25 +394,25 @@ Nothing here changes the supported set until the user adopts a candidate.
     People). A workspace picks sets with `imageSets`: Sovereign Test and
     Sovereign Females get Angels, Sisters and Models; Angel Primes Angels;
     Drakn Sisters Sisters; Drakness only `Sisters/Drakness`. Sovereign
-    Test has its own `standardSize` (1248×1664) and `imageLibraries`, so
+    Test has its own `standardSize` (1248Ã—1664) and `imageLibraries`, so
     deploy and `sync-inputs` use that size without `ST_STANDARD_SIZE`.
     `sync-inputs` copies the sets and lists root files no workflow loads,
     files a set no longer lists and folders no set covers (Sovereign
     Females: `3d/`); only `-w WS --apply --prune` removes them, into the
     workspace backups. Residual: the global `photos` map still names the
-    944×1104 root photos (and the old Drakniss name); deploy points a
+    944Ã—1104 root photos (and the old Drakniss name); deploy points a
     workspace's loaders at its own size when the image is there (NT7e).
-  - [x] **P2 ai** NT7c Rebuild the People Universe at 1248×1664 (user's
+  - [x] **P2 ai** NT7c Rebuild the People Universe at 1248Ã—1664 (user's
     choice of when). Until then Catalina Moreno, who comes from People,
-    has no 1248×1664 images in Sovereign Test.
+    has no 1248Ã—1664 images in Sovereign Test.
     - Done (December 27): `people-1208-s1248-20261227-01`, 4 workers
       (`likeness-perf.cmd run ... --standard-size 1248x1664 --apply`).
       All six steps exited 0 (preview 926 s, apply 963 s). Against
       `people-1208-l3-20261219-01`: the same 991 originals in the same
       folders; full 879/879, chest 872/872, head 800 against 804 (the
       larger head minimum).
-  - [ ] **P2 you** NT7d After testing, make 1248×1664 the global standard
-    size and remove the 944×1104 inputs (preview of removals first).
+  - [ ] **P2 you** NT7d After testing, make 1248Ã—1664 the global standard
+    size and remove the 944Ã—1104 inputs (preview of removals first).
   - [x] **P1 ai** NT7e Make the size switch configuration-only and
     reversible (December 25, user request). Derivative names end in
     `_<W>x<H>.png`, so "standard-size alignment" also points each loader
@@ -420,8 +420,8 @@ Nothing here changes the supported set until the user adopts a candidate.
     the global size; deploy aligns each workspace (generated, static and
     `_custom` workflows, never `zz_` folders) to its own size, only when
     that file is in its input folder or libraries, and reports the rest.
-    No hard-coded 944×1104 defaults outside `DEFAULT_STANDARD_SIZE` and
-    the configuration. Exit: a fixture workspace deploys 944 → 1248 →
+    No hard-coded 944Ã—1104 defaults outside `DEFAULT_STANDARD_SIZE` and
+    the configuration. Exit: a fixture workspace deploys 944 â†’ 1248 â†’
     944 back to identical loaders and resize values; reverting Sovereign
     Test is deleting its `standardSize` and deploying.
     - Done (December 25): `align_size` also calls `align_input`
@@ -430,7 +430,7 @@ Nothing here changes the supported set until the user adopts a candidate.
       probed, static and `_custom` copies with an availability check (the
       repository `_custom` mirror follows only a file it already matched;
       otherwise "pull to save"). `image_preparation.py` uses the same
-      size as derivatives. `SizeSwitchTests` covers the 944 → 1248 → 944
+      size as derivatives. `SizeSwitchTests` covers the 944 â†’ 1248 â†’ 944
       round trip; 152 workflow and 174 preparation tests pass. Previews:
       `make` 0 changes (62,105 unchanged); Sovereign Test 5,046 aligned;
       Sovereign Females only 34 pending prompt refreshes, no size changes.
@@ -440,7 +440,7 @@ Nothing here changes the supported set until the user adopts a candidate.
   - [x] **P1 ai** NT7f Tie each workspace to Universes of its own size
     (December 25, user request). A workspace's size is its own
     `standardSize` or the global one; a Universe's size is its root
-    `.standard-size.json` (none means 944×1104) and new Universes take
+    `.standard-size.json` (none means 944Ã—1104) and new Universes take
     the global `standardSize` (or `ST_STANDARD_SIZE` for a trial). Exit:
     deploy and `sync-inputs` refuse a workspace whose existing libraries
     were built at another size and name the Universe; derivatives and
@@ -448,8 +448,8 @@ Nothing here changes the supported set until the user adopts a candidate.
     - Done (December 25): `workflow_images.require_matching_sizes` runs
       before any deploy or `sync-inputs` write; `cw.likeness_size()`
       drives `derivatives.SIZE` and `image_preparation.SIZE`. Sovereign
-      Test no longer lists the 944×1104 People Universe (it was refused);
-      add the 1248×1664 People Universe after NT7c.
+      Test no longer lists the 944Ã—1104 People Universe (it was refused);
+      add the 1248Ã—1664 People Universe after NT7c.
   - [ ] **P2 you** NT7a Decide whether to keep the head and chest crops.
     They are not used for workflows; Gallery thumbnails use them, so
     they stay until this is decided.
@@ -534,20 +534,20 @@ Nothing here changes the supported set until the user adopts a candidate.
       removes that limit.
 - [ ] **P2 ai+you** NT9 Remaining follow-ups (December 27, user request
   to list them as open tasks).
-  - [x] **P1 ai** NT9a After NT7c, add the 1248×1664 People Universe to
+  - [x] **P1 ai** NT9a After NT7c, add the 1248Ã—1664 People Universe to
     Sovereign Test's `imageLibraries`, then deploy and `sync-inputs`, so
-    Catalina Moreno gets her 1248×1664 images.
+    Catalina Moreno gets her 1248Ã—1664 images.
     - Done (December 27): `sync-inputs --apply` copied her 3 set images
-      (116 present, none missing at 1248×1664; nothing pruned). Deploy
+      (116 present, none missing at 1248Ã—1664; nothing pruned). Deploy
       preview: 5,046 aligned, nothing to change. The live
       `ST2_Qwen_Edit_V2` template differs only in its subgraph
       definitions (ComfyUI re-save slot numbering); its nodes match.
   - [x] **P2 ai** NT9b Beacon confirms the regenerate and redeploy at
     `bfd2e257d4` (collaboration question Q-9ef732fda074-5). The user
-    copies the 1248×1664 Sovereign Females Universe to Beacon by hand.
+    copies the 1248Ã—1664 Sovereign Females Universe to Beacon by hand.
     - Done (December 28, Beacon's answer merged in `6c60c0dd92`): 0
       rebuilt, no size refusal (both Universes already copied), 0 stale
-      after deploying. Beacon runs Sovereign Test at 944×1104 through a
+      after deploying. Beacon runs Sovereign Test at 944Ã—1104 through a
       per-machine size setting.
     - Branch close (December 28, user): this branch now closes only
       after NT10's in-place upgrade, NT11 and NT12 bring every
@@ -567,7 +567,7 @@ Nothing here changes the supported set until the user adopts a candidate.
     (`sync-inputs -w "Sovereign Females" --apply --prune` moves it into
     the workspace backups).
   - [ ] **P3 ai** NT9h With NT7d, point the global `photos` map at the
-    1248×1664 root photos and the current Drakniss photo name.
+    1248Ã—1664 root photos and the current Drakniss photo name.
   - [ ] **P3 you** NT9i Confirm deleting the scratch folder
     `tmp\harbor-test-1248`.
 - [x] **P2 ai+you** NT10 Convert older workflows to the candidate engines
@@ -667,7 +667,7 @@ Nothing here changes the supported set until the user adopts a candidate.
 - [ ] **P2 ai+you** NT11 Batch-queue GUI for a running workspace
   (December 27, user idea). Read the install's workflow tree and its
   input folders, then queue a chosen set: input images (for example
-  4 from `Models`) × workflows (for example `0_Edit/0b_Background`) ×
+  4 from `Models`) Ã— workflows (for example `0_Edit/0b_Background`) Ã—
   engines (Qwen, Qwen 2.1, SenseNova, Ideogram). Show the job count
   and an estimated time (from NT5's timings) and ask for confirmation
   before queueing.
@@ -710,7 +710,7 @@ Nothing here changes the supported set until the user adopts a candidate.
     Installed in all 8 V2 workspaces with `bin\comfy-nodes.cmd --apply`.
     Live check (Sovereign Test, read-only): the tab appears, and Preview
     for use case (1) with images from Models, Angels and Sisters gives
-    8 workflows × 119 images = 952 jobs; nothing was queued.
+    8 workflows Ã— 119 images = 952 jobs; nothing was queued.
   - Command-line entry implemented and installed (December 27):
     `bin\batch-queue.cmd -w "WS" --images Models Angels Sisters
     --workflows Female/0_Edit/background --engines qwen21` (`--list`
@@ -730,8 +730,8 @@ Nothing here changes the supported set until the user adopts a candidate.
     (selection, Python/JS parity through Node, the batch board and the
     command line against a stub server; in `bin\test.cmd`). Live preview
     (Sovereign Test, read-only): use case (1) gives 952 jobs, as the
-    panel does; use case (2), Models × `Female/0_Edit`, gives
-    180 workflows × 23 images = 4,140 jobs. `--apply` has not been run
+    panel does; use case (2), Models Ã— `Female/0_Edit`, gives
+    180 workflows Ã— 23 images = 4,140 jobs. `--apply` has not been run
     against a live workspace; the routes need a ComfyUI restart.
   - Queue statistics and panel upgrades implemented and installed
     (December 28; user: build all, engine-aware). A new **ST Jobs**
@@ -751,10 +751,10 @@ Nothing here changes the supported set until the user adopts a candidate.
     to Preview. Tests: `JobsTests` in `test_batch_queue.py`,
     `tests/jobs_view.test.mjs` and `tests/batch_queue.test.mjs`.
     Installed in all 8 V2 workspaces. Performance (Sovereign Test,
-    Angelica Qwen 2.1 queue, December 28): 33–37 s per job from 08:45
+    Angelica Qwen 2.1 queue, December 28): 33â€“37 s per job from 08:45
     to 11:30, GPU-bound (RTX 5080 at 100%, 13.8 of 16.3 GB); closing
     VS Code made no measurable difference; later deluxe "Seated" jobs
-    took 47–56 s. Live light summary read-only: 1,160 waiting in
+    took 47â€“56 s. Live light summary read-only: 1,160 waiting in
     3 batches, in 127 ms.
   - Remaining: a real queue run accepted by the user (panel and
     command line); the full ST Jobs route, ST Batch estimates and
@@ -788,11 +788,11 @@ Nothing here changes the supported set until the user adopts a candidate.
     2. A convert command: a source folder or subfolders, any template
        files (repository or Viper `_templates`, video included) and an
        output folder. Preview by default; `--apply` writes; the sources
-       are never changed (about 1–1.5 days).
-    3. A sample local web GUI over slices 1–2 (about 1–2 days).
+       are never changed (about 1â€“1.5 days).
+    3. A sample local web GUI over slices 1â€“2 (about 1â€“2 days).
     4. A batch queue through the ST extension (NT11 option a), from
        the command line and the GUI (about 2 days).
-  - First testable cut: slices 1–3. Video converts only where a matching
+  - First testable cut: slices 1â€“3. Video converts only where a matching
     video template exists.
 - [ ] **P2 ai+you** NT12 Choose the engine when queueing, in any install
   (December 28, user direction; not built). Target: a prompt plus an
@@ -867,7 +867,7 @@ Nothing here changes the supported set until the user adopts a candidate.
          When no pre-selected engine has workflows under the chosen
          folders, Qwen is ticked (JS and Python, tested).
     3. Queue-time composition in ST Batch: workflows or prompt sources
-       × images × engines, falling back as in the rule above.
+       Ã— images Ã— engines, falling back as in the rule above.
        - Built December 28 (user: "Go ahead with slice 3"): composition
          from the workspace's **Qwen workflows** (prompt sources need
          no workflow and are left for slice 4/V3). An image engine
@@ -983,7 +983,7 @@ Nothing here changes the supported set until the user adopts a candidate.
     Female Alpha 2 Bare and Footwear Prime workflows still loaded a
     stale `Female_Qwen_Alpha_1_Prime_00020_.png` that exists nowhere;
     they were reset to the standard `Female_Qwen_Alpha_2_Bare_00001_.png`
-    placeholder in the repository (40) and every Female home (40–42
+    placeholder in the repository (40) and every Female home (40â€“42
     each, generated files only, installed copies backed up). Every
     Female home now reports 0 not found.
     - [ ] Parking (not an NT12 exit criterion): older workspaces
@@ -1314,7 +1314,7 @@ Nothing here changes the supported set until the user adopts a candidate.
       SenseNova or Ideogram can serve an "effects" or "polish" stage
       without distorting the person, as they often do now.
     - December 29 (user, after the Fire Dragon five-engine comparison):
-      why keepers matter — a card is built by a staged series of
+      why keepers matter â€” a card is built by a staged series of
       workflows, each using the engine that is strongest at that step,
       not by one engine doing everything:
       1. Each hero's original photos go through `0_Edit` in that hero's
@@ -1384,7 +1384,7 @@ Nothing here changes the supported set until the user adopts a candidate.
         of workflows where each stage takes some or all of the previous
         stage's outputs (or its keepers) as inputs, instead of
         hand-picking images between stages. The Drakness chain test
-        (`0_Edit` → `1_Alpha` → `4_Wardrobe` → `5_Scenes`, scored per
+        (`0_Edit` â†’ `1_Alpha` â†’ `4_Wardrobe` â†’ `5_Scenes`, scored per
         stage) is the first manual run of that idea. The user will run
         this kind of chain for every hero, so a repeatable, mostly
         automated chain is the goal. Tonight's test is exploratory and
@@ -1400,9 +1400,9 @@ Nothing here changes the supported set until the user adopts a candidate.
           - Hand-pick: interactive, when the user has dedicated time.
           Start simple: no pausing for hand-picks. Auto-pick needs
           measurement before it can be trusted.
-          - First measurement (December 29, scratch, stages 1–2): face
+          - First measurement (December 29, scratch, stages 1â€“2): face
             similarity to the traced source photo (followed through the
-            keepers' saved prompts) ranged 0.50–1.00. It did not agree
+            keepers' saved prompts) ranged 0.50â€“1.00. It did not agree
             with the visual picks on its own: an Ideogram edit that
             barely changed the photo scored highest. Repeat runs of the
             same engine and pose differed by up to 0.1. So face
@@ -1413,11 +1413,11 @@ Nothing here changes the supported set until the user adopts a candidate.
           - Stage 2 (`1_Alpha`, 48 jobs, December 29): Qwen21 was the
             most consistent across runs and kept the hairstyle (the
             selfie's bun). Plain Qwen let the bun down (face similarity
-            0.60–0.68 caught that) but is the only engine whose `3QG`
+            0.60â€“0.68 caught that) but is the only engine whose `3QG`
             pose actually turns the body; Qwen21's and FireRed's `3QG`
             stay nearly front-on. No hands went missing at this stage.
             The face score mostly agreed with the visual picks here.
-            One false second-face detection scored −0.10, so scoring
+            One false second-face detection scored âˆ’0.10, so scoring
             should use the most confident face, not the largest.
             Keepers: Qwen21 Prime, Qwen21 Bare, and plain Qwen Bare
             `3QG` (padded to 1248x1664), all from the garden photo.
@@ -1435,9 +1435,9 @@ Nothing here changes the supported set until the user adopts a candidate.
             firmer turn wording, on Qwen21, 3 runs, with no data change.
             Result (December 29, 6 jobs from the Qwen21 Prime `3QG`
             prompt):
-            - TurnA, a firmer turn sentence ("whole body – feet, hips
-              and shoulders – rotated about 45 degrees to her left,
-              away from the camera … head turns back toward the
+            - TurnA, a firmer turn sentence ("whole body â€“ feet, hips
+              and shoulders â€“ rotated about 45 degrees to her left,
+              away from the camera â€¦ head turns back toward the
               camera"), gave a partial turn.
             - TurnB, which also replaced the wearing line's "toes
               pointing forward" with "toes angled the same way as her
@@ -1516,7 +1516,7 @@ Nothing here changes the supported set until the user adopts a candidate.
               (0.73).
             - Staged_Eclipse (Qwen) kept the outfit and pose exactly but
               left the grey studio, adding only amethyst mist, despite
-              the template's `Environment:` line (0.52–0.66). The
+              the template's `Environment:` line (0.52â€“0.66). The
               template's opening "preserve ... exactly" wins over the
               environment on a studio input.
             - Order to test: a scene first, then a staged effects pass.
@@ -1530,10 +1530,10 @@ Nothing here changes the supported set until the user adopts a candidate.
             - FireRed kept the Raven armour most faithfully (face up to
               0.77), but Elegant_2 left one render on the grey studio.
             - Qwen21 kept the armour and added dark arches and smoke
-              (0.66–0.74). Kept: Qwen21 Translucent on the Raven keeper,
+              (0.66â€“0.74). Kept: Qwen21 Translucent on the Raven keeper,
               in `Keepers\5_Scenes\`.
             - Plain Qwen restyled the outfit most (gowns, swirl
-              backdrops) and scored lowest (0.63–0.69).
+              backdrops) and scored lowest (0.63â€“0.69).
             - Sheet: `tmp\chain\s4b\sheet.jpg` (scratch).
           - Staged pass on a scene (batch `4fa675ece579`, Staged_Eclipse
             on the kept Signature scene): it kept the graveyard, armour
@@ -1608,6 +1608,38 @@ Nothing here changes the supported set until the user adopts a candidate.
     literal folders. Covered by `test_batch_queue.py` and checked
     against the live queue (no `?` left); installed, effective after
     each ComfyUI restart.
+  - [x] Design and analysis documents (December 30, user: the knowledge
+    from this work belongs in designs, not only in this plan). Written:
+    [ST ComfyUI panels](../design/st-comfyui-panels.md) (as built),
+    [ST chain](../design/st-chain.md) (proposed),
+    [art prompts and engines](../design/art-prompt-engines.md)
+    (direction) and the [art engine trials](../analysis/art-engines/README.md)
+    with the [Drakness chain report](../analysis/art-engines/2026-12-29-drakness-chain.md)
+    and timings. The [runner skeleton](../design/comfyui-workflow-runner.md)
+    now records that it was realized as the CLI plus the sidebars. The
+    chain and staged-scene notes above remain the history; the designs
+    are the current description.
+  - [ ] Qwen21 prompt trimming analysis (December 30, user): find cues
+    in the KEY workflows that were added only to steer plain Qwen and
+    that Qwen21 follows too literally, then trim them one proven cue at
+    a time. Direction:
+    [art prompts and engines](../design/art-prompt-engines.md#direction).
+  - [ ] Bare-feet cue (December 30, user): bare feet come out on tiptoe,
+    which looks better than flat feet, but by accident. Add a deliberate
+    cue, especially in the KEY workflows, after a scratch test on Qwen21
+    and Qwen.
+  - [ ] Hide workflows from generation but keep them (December 30, user):
+    a data or config switch so weaker workflows stop being generated
+    while staying in the sources to bring back.
+  - [ ] Persistent job timings (December 30, user): ComfyUI forgets its
+    job history on restart, so ST Jobs loses every timing. Log each
+    finished job (engine, stage, workflow, input, output, start, end,
+    outcome, size) under the install's `.sovereign\` folder for ST Jobs
+    and the engine trials. Design note:
+    [ST ComfyUI panels](../design/st-comfyui-panels.md#next).
+  - [ ] Parking (later, user: "not get distracted by it right at the
+    moment"): test plain Qwen without turbo (no 4-step Lightning LoRA,
+    20â€“40 steps) against Qwen21 for quality and time.
 
 ## Source (verbatim)
 
@@ -2108,4 +2140,20 @@ So we'd get a scene and maybe the effects were not as good - so we came up with 
 
 ```text
 I had to restart VS Cod and Comfy UI - so it's all restarted - sorry for interruption.  I have other outstanding data art changes that haven't landed - so we can just worry about Sovereign Test for now and regenerate that completely.  Once we get this done - we'll refresh the others and we'll eventually do the real chain testing in the workspace for Drakness and other Angels and Sisters ... but in Sovereign Test we can mix-match things and just observe how things happen.
+```
+
+```text
+You have a lot of knowledge you gained in this process and what I'm wondering is if we need to write up a docs/design on how the chain would work - and consequently we should have written up design for how all the side-bars would work, but we just did it all on the fly as we went.  I want to make sure that your knowledge isn't just captured in a docs/plan - which is for the execution of a plan that ideally should be based on a docs/design or some other document that outlines the goals.  I did get a little sloppy in how we're working as I was just trying to close out the work on this branch - but keep getting side tracked with all these things we do need to do before we can get to the V3 and more dynamic prompts and this is KEY FOUNDATIONAL learning for me.  It might be a few documents, one on the analysis we did to figure out which engines did what and how we rated them - I think that's likely in the template analysis document (which there are more workflow templates I want to use) and we'll need to build on this work as we want to test some other templates.  But what I have learned is Qwen21 pickup up on more queue's that Qwen ignored so the prompt trimming is going to be necessary ... which might also explain why in bare feet they are still on tippy toes - which actually is fine as it looks better than flat feet -but that might mean we should have a better cue in the prompts - especially our KEY ones ... which as we continue the journey, we'll "hide" some of those workflows from being generated - but still keep them in case I need to bring them back.  All part of the concepts of learning and eventually trimming down on all the pre-generated prompts and getting things more dynamic - which then serves the purpose of all sorts of various prompts in some stages.
+```
+
+```text
+What we're building now is essentially the comfyui runner at the CLI and we found a creative way to use the UI sidebars instead of an independent running GUI - but ultimately we could build that if we find out that we hit the limits on what we can do in ComfyUI natively.
+```
+
+```text
+You can also add run timings from our work since we started to track that as we're working.  But for some reason Qwen21 seems to be taking longer than I recalled, but maybe it was always 40s runs ... which with Qwen is super fast in Turbo mode and useful for playing around and it's "decent" but not the best ... which reminds me, we could always test Qwen in non-turbo mode to see how that performs as something to do later on and not get distracted by it right at the moment.
+```
+
+```text
+Are the timings for all the previous runs saved or lost when we restart things?  That could also be an additional feature to consider in all this.
 ```

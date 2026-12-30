@@ -16,6 +16,12 @@ Models are shared from `B:\Comfy-Desktop\ComfyUI-Shared\models`. The top
 level holds the templates our STx masters came from and the candidates still
 worth testing. `_archive\` holds those we know we do not need to test.
 
+**Measured results (added December 30):** the candidates tested on Harbor
+became the `ST2_Qwen21`, `ST2_Ideogram` and `ST2_SenseNova` templates. Their
+stage-by-stage results, timings and the scoring method are in the
+[engine trials](../analysis/art-engines/README.md). Further templates to
+test are added there as new dated reports.
+
 ## 1. Templates our STx masters are based on (keep)
 
 | Stock template | STx master | Model | Fast mode |

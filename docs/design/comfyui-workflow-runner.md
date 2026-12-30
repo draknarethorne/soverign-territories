@@ -1,6 +1,7 @@
 # ComfyUI workflow runner: design skeleton
 
-**Status:** skeleton (December 8, 2026). Vision and open questions only;
+**Status:** skeleton (December 8, 2026); largely realized as the CLI plus
+ComfyUI sidebars (see [GUI vision](#gui-vision)). Vision and open questions only;
 nothing here is selected, scheduled or authorized. The holding
 [execution plan](../plans/2026-12-07-comfyui-execution.md) owns the work
 (EX1), the lessons from the retired pilot and its
@@ -99,7 +100,17 @@ One launcher with subcommands, each with a read-only preview:
 
 ## GUI vision
 
-A local page (loopback only) for:
+**Realized differently (December 27–30, 2026).** What was built is this
+runner as the command line (`bin\batch-queue.cmd`, deploy and the generator)
+plus sidebar tabs inside ComfyUI (ST Batch, ST Queue, ST Jobs, ST Live and
+ST Upgrade). The tabs queue through the ComfyUI editor itself, so open
+decisions 2–4 below did not need answering. See the
+[ST ComfyUI panels design](st-comfyui-panels.md). The standalone local GUI
+below stays a fallback, to build only if ComfyUI's native limits are reached
+(user, December 29). Chained stages and keepers are in the
+[chain design](st-chain.md).
+
+The original vision was a local page (loopback only) for:
 
 - browsing library images by category or person, with the derivative sizes
   each workflow needs;

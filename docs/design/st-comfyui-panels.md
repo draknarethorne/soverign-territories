@@ -1,0 +1,109 @@
+# ST ComfyUI panels: design
+
+**Status:** as built (December 27–30, 2026), written down afterwards from the
+[art candidate templates plan](../plans/2026-12-22-art-candidate-templates.md)
+(NT10–NT12 and the ST tab items) and the code. The plan holds the
+build history and the user's decisions word for word; this document
+describes the resulting design. Operating details for the filename node
+are in its [README](../../prototypes/comfy-filename-naming/README.md); the
+commands are in [workflows/README.md](../../workflows/README.md).
+
+## Why sidebars instead of a separate GUI
+
+The [workflow runner skeleton](comfyui-workflow-runner.md) (December 8)
+pictured a standalone local GUI over a CLI backbone. What was built is that
+runner, split between:
+
+- **the command line** (`bin\batch-queue.cmd`, `bin\deploy.cmd`,
+  `bin\comfy-nodes.cmd` and the generator); and
+- **sidebar tabs inside ComfyUI** (the ST custom-node extension).
+
+The tabs run in the install's own browser page. They load a workflow into
+the editor and queue it exactly as a hand run does, so subgraphs, custom
+nodes, progress, previews and the image compare all work unchanged. No
+conversion to ComfyUI's API format is needed. A standalone GUI stays a
+fallback, to build only if ComfyUI's native limits are reached
+(December 29, user).
+
+## Principles
+
+1. **One engine registry.** Engines are defined once, in
+   `workflows/workspaces.json` `engines` (label, model-name parts,
+   standard, folder, video, phases, workspaces). `bin\comfy-nodes.cmd`
+   generates `filename_node/web/engines.js` from it, and
+   `source_naming.engine_registry` reads it for the generator. A test fails
+   when the two drift apart. Adding an engine means an `engines` entry plus
+   its `_templates` file.
+2. **The browser queues; the server describes.** Jobs are built and queued
+   in the browser (independent of the active tab: each job is built with its
+   image already set). Python routes in the node provide read-only
+   summaries (`/sovereign/jobs`, `/sovereign/running_workflow`) and
+   hand-offs (`/sovereign/batch`, `/sovereign/upgrade`).
+3. **Pre-generated where curated, composed otherwise.** If an installed
+   workflow exists for the chosen engine it is used as it is. Otherwise the
+   job is composed at queue time from the Qwen workflow and the install's
+   `_templates` template for that engine (`compose.js`, mirroring the
+   generator's `build_from_master` and V2 conversion, with a parity test).
+   A source whose prompt or image cannot be read reliably is reported, never
+   guessed.
+4. **Every output names its engine and traces its input.** The filename
+   prefix node fills `{engine}` and `{variant}`; the ST loader records the
+   real input path, so any output can be followed back to the source photo
+   through its PNG metadata.
+5. **Preview first; protected folders stay protected.** Every tab previews
+   jobs or writes before acting. Large batches (more than 500 jobs or
+   8 hours) need a second confirmation. `_raw`, `_templates` and `_archive`
+   are never rewritten, upgraded or pulled.
+6. **Install-independent.** Tabs work from the install they run in (its
+   workflows, inputs, outputs and `_templates`), so ST and push-only Viper
+   installs share the same nodes and tabs.
+
+## Components
+
+| Component | Files (`tools/workflows/filename_node/`) | Role |
+| --- | --- | --- |
+| ST Batch tab | `web/batch_queue_panel.js`, `web/batch_queue.js`; CLI `tools/workflows/batch_queue.py`, route `batch.py` | Workflow folders × input folders × engines (and templates), with a per-character cap, runs per image, a job count and a time estimate. Queues every job in one reused "ST Batch" editor tab. The CLI previews the same selection and, with `--apply`, posts the plan to the route for the open browser to claim (withdrawn after 60 s); `--yes` skips the panel's confirmation. |
+| ST Queue tab | `web/single_queue_panel.js`, `web/single_queue.js` | The open workflow (unsaved edits included) or chosen workflows × inputs × engines, with the same composition rules. |
+| Shared queueing | `web/queue_common.js`, `web/st_ui.js` | Loading, image setting, queueing, the shared busy lock, the large-batch confirmation, the view framing, and shared header, marker, progress and thumbnail widgets. |
+| Composition | `web/compose.js`, `web/templates.js`, `web/engines.js` | Builds engine copies at queue time, injects `{engine}`/`{variant}` into hand-made prefixes, and lists `_templates` templates (`ST<n>_<Engine>_<Stage>[_V<k>]`; a non-V2 version becomes part of the engine name, for example `Qwen_V3`). |
+| ST Jobs tab | `web/jobs_panel.js`, `web/jobs_view.js`; route `jobs.py` | Next up, running, last finished with thumbnails, batches, and timings by engine and by stage and engine. Estimates use only matching stage and engine timings (3+ jobs), never borrowed. A light summary from ComfyUI's `/api/jobs` is used before the route is loaded. A sidebar badge counts the queued jobs. |
+| ST Live tab | follower in `web/queue_common.js`; route `/sovereign/running_workflow` (`__init__.py`) | Loads the newest finished job (with its outputs, compare and resolved prefix) into an "ST Live" editor tab. It follows only while an ST tab is open, so it never replaces a workflow being edited. ComfyUI sends progress events only to the queueing session, so "last finished" is the reliable view. |
+| ST Upgrade tab | `web/upgrade_panel.js`, `web/upgrade.js`; route `upgrade.py` | Rebuilds older `_` workflows on the standard template, keeping the prompt, image and naming. Upgrades in place after a backup to `<install>/.sovereign/workflow-backups/<run>/`, moves other engines into `<folder>/<engine>/`, and optionally writes engine copies. |
+| Folder Queue button | `web/folder_queue*.js` | The original node button: queues the loader's folder one image at a time (capped at 10 per character). |
+| Filename prefix node | `naming.py`, `STPOCFilenamePrefix` | Ten fields; layouts such as `{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}`; a read-only resolved-values summary. |
+| ST loader | `STPOCLoadImage`, `folders.py` | Lists category and keeper subfolders and records the real input path for the trace. |
+
+The installed engine choices (`st-engine-choices.json`, written by deploy
+from `engineChoices`) decide which engines each stage offers and pre-ticks.
+Qwen is pre-ticked everywhere; Qwen21 is pre-ticked for Sovereign Test's
+`edit` stage.
+
+## Known limits
+
+- Every job is built in one reused editor tab, so after queueing the canvas
+  shows only the last job. ST Live covers this.
+- ComfyUI's history keeps about 200 jobs, and the server forgets it on
+  restart. ST Jobs timings therefore cover only the current session.
+  Longer-term timings come from output timestamps; see the
+  [engine trials](../analysis/art-engines/README.md).
+- New routes and node fields take effect only after a ComfyUI restart; the
+  tabs detect an old server and say so instead of failing.
+- Older `_` workflow shapes (stock 2511 subgraph, flat
+  `TextEncodeQwenImageEditPlus`, `CLIPTextEncode`) cannot be composed yet;
+  they are reported.
+
+## Next
+
+- **ST Chain** sidebar: see the [chain design](st-chain.md).
+- **Keeper picker**: an image selector in the ST tabs that saves a chosen
+  output as a keeper and offers keepers as inputs (chain design).
+- **Persistent job timings** (proposed, December 30, user): today a restart
+  loses every timing, because ST Jobs reads ComfyUI's in-memory history.
+  The node's server side could append each finished job (prompt ID, engine,
+  stage, workflow, input, output, start, end, outcome and image size) to a
+  log under the install's `.sovereign\` folder. ST Jobs estimates and the
+  engine trials would then use real durations across restarts and machines
+  instead of output timestamps.
+- **V3 templates**: injectable poses, backgrounds and other pieces chosen
+  at queue time; see [prompt and engine direction](art-prompt-engines.md).
+- Polish and parking items stay in the plan.
