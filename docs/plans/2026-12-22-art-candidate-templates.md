@@ -519,8 +519,9 @@ Nothing here changes the supported set until the user adopts a candidate.
     rebuild` to both workspaces (inputs kept, backups under each
     `.sovereign\workflow-backups\20261227-01*`); templates went to all
     workspaces. Other groups keep their layout until their next rebuild.
-  - [ ] **P1 you** NT8c Confirm in ComfyUI (after a refresh) that a
+  - [x] **P1 you** NT8c Confirm in ComfyUI (after a refresh) that a
     Qwen 2.1 folder queue compares each run against its own image.
+    Confirmed by the user in the BC2 live checks (December 30).
   - [x] **P1 ai** NT8d Outputs from a root photo no longer go to
     `Unsorted` (December 27, user report). Sovereign Test held 440
     outputs under `sovereign-females\Unsorted\victorya_vale\...`: the
@@ -545,7 +546,7 @@ Nothing here changes the supported set until the user adopts a candidate.
       `Models\petra_cole\0_Edit\background\...`). The top-level
       `Unknown` and `molly_duval` folders are from the December 29
       engine tests on uploaded and chain images, not root photos.
-  - [ ] **P1 ai** NT8e The folder queue no longer queues the wrong tab
+  - [x] **P1 ai** NT8e The folder queue no longer queues the wrong tab
     (December 27). Batches were started in several Qwen 2.1 background
     tabs within seconds of each other. ComfyUI queues whichever tab is
     active, so the remaining images of each batch were queued as the
@@ -556,6 +557,7 @@ Nothing here changes the supported set until the user adopts a candidate.
       notice once another tab becomes active, and only one folder queue
       runs at a time. Batches still need their tab kept open; NT11
       removes that limit.
+    - Confirmed by the user in the BC2 live checks (December 30).
 - [x] **P2 ai+you** NT9 *Closed December 30: NT9a and NT9b done; NT9c
   moved to PV5, NT9d and NT9e to the branch-close workspace refresh
   below, NT9f, NT9g and NT9i to
@@ -1748,7 +1750,7 @@ gates the branch:
       Dragons; it now reports a missing install as a failure only for
       an active workspace (test
       `test_check_fails_on_a_missing_install_only_when_the_workspace_is_active`).
-- [ ] **P1 you** BC2 Restart ComfyUI and both Viper installs, then the live
+- [x] **P1 you** BC2 Restart ComfyUI and both Viper installs, then the live
   checks pending a restart (NT11's real queue run and the full ST Jobs
   route; NT12's composed jobs and a `_custom` workflow on Qwen 2.1; the
   framed ST Batch and ST Queue and "Follow running job"; NT8c and NT8e
@@ -1761,11 +1763,18 @@ gates the branch:
     `single_queue.js`, test in `single_queue.test.mjs`) and shows any copy
     error in the summary; installed with `comfy-nodes.cmd --apply` (11
     installs). Retest after a hard refresh is part of BC2.
-- BC3: NT8c, NT8d and NT8e confirmed in use (their own boxes above).
-  NT8d is confirmed (December 30). NT8c and NT8e need a live folder
-  queue, so they are part of BC2: the Sovereign Test job history was
-  reset by its 23:18 restart (8 jobs left), which is too little to show
-  whether a batch ever switched tabs.
+  - Done (December 30, user: "I have completed BC2 in sovereign test, and
+    all things look good other than the few we discussed and I did verify
+    the open folder fix"). The remaining issues discussed are already
+    owned by the V3 plans (PV1 to PV6, SC1 to SC11). The Celestial
+    workflow the user edited while testing
+    (`Female_Qwen_Showcase_Celestial_Skin_Ascended.json`, the only stale
+    file) was reset from the repository with `deploy.cmd --group
+    sovereign-females -w "Sovereign Test" --match Celestial_Skin_Ascended
+    --mode overwrite` (backup `20261230-094845-643174`); Sovereign Test
+    then reported 3,393 aligned, 0 stale.
+- BC3 (done December 30): NT8c, NT8d and NT8e confirmed in use (their own
+  boxes above); NT8c and NT8e in the BC2 live checks.
 - BC4 (done December 30): the older workspaces' missing chosen images
   (under NT12).
 - [ ] **P1 either** BC5 Last step before the merge: Beacon's final review of
@@ -2342,4 +2351,8 @@ I tested with open workflow and it previews but won't queue the jobs with that o
 
 ```text
 Add into the ST Queue thought - we might also want one that if I pick the open workflow it can also just use the selected photo - so works more like the standard "run" but it uses the engines chosen instead of whatever template was open.  This would be cooler if that was also able to have a floating bar like the standard "run" bar or an adaptation to that as well.
+```
+
+```text
+I have completed BC2 in sovereign test, and all things look good other than the few we discussed and I did verify the open folder fix.  So, I think we're good to close at this point.  I did manually update a workflow that I would like reset as well.  One of the celestial ones I was messing around with prompt while testing the open workflow queue.
 ```
