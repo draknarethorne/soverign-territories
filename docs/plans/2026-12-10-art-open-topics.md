@@ -328,6 +328,14 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   `0b_Background/`): no hero or engine, with the path and model supplying
   them (ST tools plan sources, December 30). **Gate:** SC13 is
   delivered and the user decides.
+- [ ] **P3 you** AT31 Output folders for swappable selections. As
+  dynamic workflows replace some pre-generated ones, the output path may
+  need to follow the selections made at run time (pose, background and
+  other swappable slots) instead of the workflow name; Beacon's PV
+  decision 5 already maps a chosen pose to `{variant}`. The user wants to
+  see the combinations and their output first (ST tools plan sources,
+  December 30). **Gate:** PV1 or PV8 output is reviewed and the user
+  chooses an organization.
 
 ## Not carried
 

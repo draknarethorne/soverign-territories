@@ -171,13 +171,15 @@ generated one) keeps its saved naming and gains no variant from its path.
 ## Shared naming module
 
 The naming functions live in one neutral module,
-`tools/naming/st_naming.py`: name words, the engine registry, the
+`tools/naming/prefix_naming.py`: name words, the engine registry, the
 sub-phase rule, path derivation and the neighbour rule. The generator
 (`source_naming.py`), `v2_workflows.py` and the node all import it.
 `comfy-nodes` copies it into each install's node package, as it already
 writes `web/engines.js` from `workspaces.json`. It is not edited in the
 node package. Only Python needs it: the front end sends just the path
-stamp.
+stamp. Python module names say what they hold (`prefix_naming`, not
+`st_naming`); the `st_` shorthand belongs to the ComfyUI panels and
+front end only.
 
 ## Hand-made and converted workflows
 
