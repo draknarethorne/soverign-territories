@@ -315,6 +315,19 @@ class JobsTests(unittest.TestCase):
         self.assertEqual(custom("{name}/9_Heroes/{engine}/{name}_{id}")["stage"], "9_Heroes")
         self.assertEqual(custom("{name}_{id}")["stage"], jobs.UNKNOWN)
 
+    def test_a_blank_prefix_is_named_from_the_queued_workflows_path(self):
+        nodes = prompt("Sisters/Drakness/a.png", model="qwen_image_2.1_int8.safetensors")
+        nodes["2"] = {"class_type": "STPOCFilenamePrefix", "inputs": {"layout": "Category and character folders",
+                                                                     "stage": "", "label": "", "engine": "", "variant": ""}}
+        stamp = {"extra_pnginfo": {"workflow": {"extra": {
+            "st_source": "_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json"}}}}
+        job = jobs.queued_job([3, "id", nodes, stamp, []])
+        self.assertEqual({k: job[k] for k in ("person", "stage", "engine", "variant", "label")},
+                         {"person": "Sisters/Drakness", "stage": "0_Edit/0b_Background", "engine": "qwen21",
+                          "variant": "Basic", "label": "Edit_0b_Background_Basic"})
+        finished = jobs.finished_job({"prompt": [3, "id", nodes, stamp, []], "status": {}, "outputs": {}})
+        self.assertEqual((finished["stage"], finished["variant"]), ("0_Edit/0b_Background", "Basic"))
+
     def test_the_running_workflow_is_the_graph_the_browser_queued(self):
         graph = {"nodes": [], "links": []}
         running = [[1, "a", {}, {"extra_pnginfo": {"workflow": graph}}, []], [2, "b", {}, {}, []]]

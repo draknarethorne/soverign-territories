@@ -77,20 +77,28 @@ Prefix tokens:
 | `{source_stem}` | The input basename without its extension, sanitized |
 | `{category}` | The first `Sisters`, `Angels`, `Models`, `Prospects`, `Potentials`, `Artists` or `Various` folder in the path (`Unsorted`, with a warning, when absent) |
 | `{character}` | The `character` field if filled; else the folder after the category (`Angels/Angelica/...` gives `Angelica`; a Model's person folder such as `petra_cole`); else the leading name of a generated output; else the person name |
-| `{group}`, `{stage}`, `{label}` | The node's text fields, for example `sovereign-females`, `0_Edit/background` and `Edit_Background`. A template that uses an empty one fails. |
-| `{engine}`, `{Engine}` | The `engine` field (`Qwen21`): `{Engine}` as written, `{engine}` lowercased (`qwen21`), so every engine, Qwen included, gets an output folder of its own and a new engine needs no code change. A template that uses it needs the field (or a legacy label starting with the engine word). Without an engine token in the template, the engine goes in front of the label. |
-| `{variant}` | The `variant` field: a render subsection such as a scene's `Beach`. An empty variant drops `/{variant}`, `{variant}/` or `_{variant}`; a template without `{variant}` appends it to `{stage}`. |
+| `{group}` | The `group` field, else the install's workspace name as a lowercase slug (`Sovereign Test` gives `sovereign-test`; published per install as `user/default/st-workspace.json`, else the install folder's name, with a status note). |
+| `{stage}`, `{label}` | The advanced fields when filled (overrides). Blank: derived from the workflow's path stamped at queue time (`workflow.extra.st_source`): `_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json` gives stage `0_Edit/0b_Background` and label `Edit_0b_Background_Basic`. With no stamp, the prompt is named by `{category}/{character}/{name}_{Engine}_{id}` with a status note. |
+| `{engine}`, `{Engine}` | The advanced `engine` field (`Qwen21`): `{Engine}` as written, `{engine}` lowercased (`qwen21`), so every engine, Qwen included, gets an output folder of its own and a new engine needs no code change. Blank: an engine word leading a filled label, else the model the prompt loads, else the path's engine folder or word. Without an engine token in the template, the engine goes in front of the label. |
+| `{variant}` | The advanced `variant` field, else the path's file-name suffix (`Basic`, `Relaxed-Front`). An empty variant drops `/{variant}`, `{variant}/` or `_{variant}`; `{stage}` never holds it, and a template without `{variant}` gets one straight after `{stage}`. |
+
+Any other empty value is left out of the path with a status note instead of
+failing the run. Status (SC13 in the
+[ST ComfyUI tools plan](../../docs/plans/2026-12-30-st-comfyui-tools.md)):
+the node side is implemented. The queue-time path stamp (SC13e) and the
+published workspace file (SC13d) are not yet in place, so until they land a
+blank workflow uses the no-path layout and the install folder's name.
 
 | Layout | Prefix template |
 | --- | --- |
-| Custom (default) | The editable `custom_template` field; it starts as `{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}`. Editing it never changes a named preset |
-| Character folder, person file | `{group}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}` |
-| Character folder and file | `{group}/{character}/{stage}/{engine}/{character}_{Engine}_{label}_{name}_{id}` |
-| Category and character folders | `{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}` |
-| Person folder | `{group}/{character}/{name}/{stage}/{engine}/{Engine}_{label}_{id}` |
+| Custom | The editable `custom_template` field; it starts as the default preset's pattern. Editing it never changes a named preset |
+| Character folder, person file | `{group}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}` |
+| Character folder and file | `{group}/{character}/{stage}/{variant}/{engine}/{character}_{Engine}_{label}_{name}_{id}` |
+| Category and character folders (default) | `{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}` |
+| Person folder | `{group}/{character}/{name}/{stage}/{variant}/{engine}/{Engine}_{label}_{id}` |
 | Variant below engine | `{group}/{category}/{character}/{stage}/{engine}/{variant}/{name}_{Engine}_{label}_{id}` |
-| Engine before stage | `{group}/{category}/{character}/{engine}/{stage}/{name}_{Engine}_{label}_{id}` |
-| Engine first | `{group}/{engine}/{category}/{character}/{stage}/{name}_{Engine}_{label}_{id}` |
+| Engine before stage | `{group}/{category}/{character}/{engine}/{stage}/{variant}/{name}_{Engine}_{label}_{id}` |
+| Engine first | `{group}/{engine}/{category}/{character}/{stage}/{variant}/{name}_{Engine}_{label}_{id}` |
 
 The exact preset patterns live in `LAYOUTS` in [naming.py](../../tools/workflows/filename_node/naming.py).
 

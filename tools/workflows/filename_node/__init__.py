@@ -10,7 +10,7 @@ from nodes import LoadImage
 from .batch import EVENT, BatchBoard, batch_request
 from .folders import ALL, CAP, MAX_CAP, folder_images, person_category, queue_folders
 from .jobs import finished_job, queued_job, running_workflow, summarize
-from .naming import CUSTOM, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, resolve_prefix, summary, trace_source
+from .naming import DEFAULT_LAYOUT, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, resolve_prefix, source_stamp, summary, trace_source
 from .upgrade import UpgradeError, new_run
 from .upgrade import apply as upgrade_workflows
 
@@ -32,6 +32,31 @@ def input_category(*names: str) -> str:
         return person_category(input_root(), *names)
     except (ImportError, OSError):
         return ""
+
+
+WORKSPACE_FILE = "st-workspace.json"  # {"workspace": "Sovereign Test"}, published per install by comfy-nodes and deploy
+
+
+def workspace_name(user_dir: Path, base: Path) -> tuple[str, bool]:
+    """(the install's workspace name, whether it was published): the published name, else the install folder's name
+    (the folder holding ComfyUI)."""
+    try:
+        name = json.loads((Path(user_dir) / "default" / WORKSPACE_FILE).read_text(encoding="utf-8")).get("workspace")
+        if isinstance(name, str) and name.strip():
+            return name.strip(), True
+    except (OSError, ValueError, AttributeError):
+        pass
+    base = Path(base)
+    return (base.parent.name if base.name.casefold() == "comfyui" else base.name), False
+
+
+def install_workspace() -> tuple[str, bool]:
+    try:
+        import folder_paths
+
+        return workspace_name(folder_paths.get_user_directory(), folder_paths.base_path)
+    except (ImportError, AttributeError, TypeError):
+        return "", False
 
 
 def read_prompt(image: str):
@@ -119,11 +144,13 @@ class STPOCFilenamePrefix:
                     "name", "label", "id", "source_stem", "status")
     RETURN_TYPES = ("STRING",) * len(RETURN_NAMES)
     FUNCTION = "make_prefix"
-    DESCRIPTION = ("Build a safe SaveImage prefix. From the input: {name} {id} {source_stem}, {category} and {character} "
+    DESCRIPTION = ("Build a safe SaveImage prefix. Group is the only field you might set; leave the rest blank. "
+                   "From the input: {name} {id} {source_stem}, {category} and {character} "
                    "(the <Category>/<Folder>/ the image sits in, or for a root photo the one category holding its person's "
-                   "folder; the character field wins when filled). From this workflow: "
-                   "{group} {stage} {engine}/{Engine} {variant} {label}, filled in when the workflow is made and editable "
-                   "here. The summary output lists every tag's value after a run.")
+                   "folder). From this workflow: {group} (blank: the workspace name, e.g. sovereign-test), and "
+                   "{stage} {variant} {label} from the workflow's saved path and {engine}/{Engine} from the model it "
+                   "loads. The advanced inputs override any of these when filled. The summary output lists every tag's "
+                   "value after a run.")
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -133,7 +160,7 @@ class STPOCFilenamePrefix:
                 "filename": ("STRING", {"forceInput": True}),
                 # web/presets.js reads "presets" to show the chosen pattern in custom_template.
                 "layout": (LAYOUT_CHOICES, {
-                    "default": CUSTOM,
+                    "default": DEFAULT_LAYOUT,
                     "presets": dict(LAYOUTS),
                     "tooltip": "Picking a preset copies its pattern into custom_template; editing that text switches to Custom.",
                 }),
@@ -142,28 +169,43 @@ class STPOCFilenamePrefix:
                 "fallback_id": ("STRING", {"default": ""}),
             },
             "optional": {
-                "group": ("STRING", {"default": "", "tooltip": "{group}: the output group folder, e.g. sovereign-females"}),
-                "stage": ("STRING", {"default": "", "tooltip": "{stage}: the stage folders, e.g. 0_Edit/background"}),
-                "label": ("STRING", {"default": "", "tooltip": "{label}: the workflow label, e.g. Qwen_Edit_Background"}),
-                "character": ("STRING", {"default": "", "tooltip": "{character}: leave blank to use the input's folder (Angels/Angelica -> Angelica)"}),
-                "engine": ("STRING", {"default": "", "tooltip": (
-                    "{Engine} as written (Qwen21) and {engine} in lower case (qwen21). Blank on an older workflow: "
-                    "taken from the label's first word.")}),
-                "variant": ("STRING", {"default": "", "tooltip": (
-                    "{variant}: the render variant, e.g. Alchemist. A template without {variant} keeps it as the "
-                    "last stage folder.")}),
+                "group": ("STRING", {"default": "", "tooltip": (
+                    "{group}: the output group folder. Blank: the workspace name, e.g. sovereign-test")}),
+                "stage": ("STRING", {"default": "", "advanced": True, "tooltip": (
+                    "{stage}: the stage folders, e.g. 0_Edit/0b_Background. Blank: from the workflow's saved path")}),
+                "label": ("STRING", {"default": "", "advanced": True, "tooltip": (
+                    "{label}: the workflow label, e.g. Edit_0b_Background_Basic. Blank: from the workflow's file name")}),
+                "character": ("STRING", {"default": "", "advanced": True, "tooltip": (
+                    "{character}: leave blank to use the input's folder (Angels/Angelica -> Angelica)")}),
+                "engine": ("STRING", {"default": "", "advanced": True, "tooltip": (
+                    "{Engine} as written (Qwen21) and {engine} in lower case (qwen21). Blank: the model the workflow "
+                    "loads")}),
+                "variant": ("STRING", {"default": "", "advanced": True, "tooltip": (
+                    "{variant}: the render variant, e.g. Basic. Blank: from the workflow's file name; none leaves no "
+                    "folder")}),
             },
+            "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
         }
+
+    @classmethod
+    def IS_CHANGED(cls, **_):
+        # The prefix depends on hidden inputs (the path stamp, the prompt's model) that ComfyUI's cache never sees.
+        return float("nan")
 
     def make_prefix(self, filename: str, layout: str, custom_template: str, fallback_name: str, fallback_id: str,
                     group: str = "", stage: str = "", label: str = "", character: str = "", engine: str = "",
-                    variant: str = ""):
+                    variant: str = "", prompt=None, extra_pnginfo=None):
+        workspace, published = ("", True) if group.strip() else install_workspace()
         prefix, identity, values = resolve_prefix(filename, layout, custom_template, fallback_name, fallback_id,
                                                   group, stage, label, character, engine, variant,
-                                                  find_category=input_category)
-        for warning in identity.warnings:
+                                                  find_category=input_category, source=source_stamp(extra_pnginfo),
+                                                  prompt=prompt, workspace=workspace)
+        warnings = identity.warnings
+        if not published and workspace:
+            warnings += (f"No published workspace name ({WORKSPACE_FILE}); group from the install folder {workspace!r}.",)
+        for warning in warnings:
             LOGGER.warning("Sovereign filename POC: %s", warning)
-        status = "\n".join(identity.warnings) if identity.warnings else "Name and image ID recognized."
+        status = "\n".join(warnings) if warnings else "Name and image ID recognized."
         return (prefix, summary(values, prefix), values["group"], values["category"], values["character"],
                 values["stage"], values["Engine"], values["variant"], values["name"], values["label"], values["id"],
                 values["source_stem"], status)

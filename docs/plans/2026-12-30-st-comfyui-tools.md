@@ -196,12 +196,17 @@ accepted by the user, and the migration has run in every install.
   [filename prefix design](../design/st-filename-prefix.md), and answer
   SC13-D8 to SC13-D10. Done December 30: approved, with the three
   recommendations accepted.
-- [ ] **P1 ai** SC13b Node inputs: the default preset as the `layout`
+- [x] **P1 ai** SC13b Node inputs: the default preset as the `layout`
   default; stage, label, character, engine and variant marked advanced
   (first check that the installed frontend supports an `advanced` input
   option; otherwise the web extension groups them); the node description;
   hidden `PROMPT` and `EXTRA_PNGINFO` inputs; the input and
-  `widgets_values` order unchanged.
+  `widgets_values` order unchanged. Done December 30 (code and fixture
+  tests; not yet installed): every install runs frontend 1.61.21 except
+  Sovereign Territories (1.59.6), and both have the "show advanced inputs"
+  toggle, so no fallback grouping was needed. `IS_CHANGED` returns NaN,
+  because ComfyUI's cache cannot see the hidden inputs; re-queueing an
+  identical prompt now saves again. The live check is SC13i.
 - [ ] **P1 ai** SC13c Run-time derivation in `naming.py`: stage, label
   and variant from `st_source`; engine from the prompt's model loader (a
   Python port of `graphEngine`); group from the per-install workspace
@@ -210,6 +215,16 @@ accepted by the user, and the migration has run in every install.
   `workflow_values` is retired, a trailing variant folder is stripped from
   the stage, and an older Custom template gets `/{variant}` after
   `{stage}`. Also update `jobs.py`, which checks for layout `Custom`.
+  Progress December 30: implemented and fixture-tested (`derive_source`,
+  `prompt_engine`, `workspace_group`, `with_variant`, `without_variant`;
+  `jobs.describe` reads the stamp). The "Fill in the node's ... field(s)"
+  error is gone: a value still empty is left out of the path with a status
+  note. The default template constant also changed in `v2_workflows.py`
+  and `web/compose.js`, and the nine `_V2` templates were updated to it
+  (the eight twins regenerated with `v2_workflows.py templates --apply`,
+  `ST2_Qwen_Edit_V2` by hand). Open: the rule for generated workflows
+  (`Hero_Engine_label` names, label without a stage word) waits for the
+  SC13h parity report.
 - [ ] **P1 ai** SC13d Publish the workspace name per install from
   `comfy-nodes --apply` and deploy (push-only installs included), beside
   `st-engine-choices.json`, with the slug rule and the missing-file
@@ -236,6 +251,9 @@ accepted by the user, and the migration has run in every install.
   root-level file, no stamp); the stamp on each queue route. Update
   `test_engine_and_variant_are_fields_of_their_own_and_appear_once` to the
   new presets.
+  Progress December 30: in `test_naming.py` and `test_batch_queue.py`,
+  every case above except the conversion, the generated group and the
+  queue routes (those wait for SC13d to SC13f); the named test is updated.
 - [ ] **P1 ai** SC13h Read-only parity report: for every deployed
   workflow in a workspace, the full resolved output path today against
   the path under the new rules, with every difference listed (counts and

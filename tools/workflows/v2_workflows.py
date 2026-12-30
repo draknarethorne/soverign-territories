@@ -45,7 +45,7 @@ V2_TEMPLATES = ("ST1_Qwen_A_Pose", "ST3_FireRed_Final", "ST4_Qwen_Polish", "ST6_
                 "ST2_Ideogram_Edit", "ST2_Qwen21_Edit", "ST2_SenseNova_Edit")  # last three: candidate models (art candidate-templates plan)
 # Every master with an arranged V2 twin; the twin's arrangement is the layout for the master and everything built from it.
 V2_MASTERS = ("ST2_Qwen_Edit",) + V2_TEMPLATES
-DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}"  # same as filename_node/naming.py
+DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}"  # same as filename_node/naming.py
 # The default before the engine field; an upgraded node still holding it takes the new default (a hand edit stays).
 OLD_DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"
 GENERIC_HEROES = {"female", "male"}

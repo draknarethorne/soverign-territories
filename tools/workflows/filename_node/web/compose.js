@@ -12,7 +12,7 @@ const SAVERS = ["SaveImage", "SaveImageAdvanced", "SaveVideo"];  // first found 
 const PREFIX_WIDGETS = ["layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character",
   "engine", "variant"];
 // v2_workflows.DEFAULT_TEMPLATE and the default before the engine field.
-const DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}";
+const DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}";
 const OLD_DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}";
 const SAMPLERS = ["KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced"];
 const isDict = (v) => v !== null && typeof v === "object" && !Array.isArray(v);

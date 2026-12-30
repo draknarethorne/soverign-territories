@@ -58,8 +58,9 @@ never reorders it.
 
 The node runs in the ComfyUI server and cannot read
 `workflows/workspaces.json`. `comfy-nodes --apply` and deploy publish the
-workspace name into a small per-install file next to the node, as deploy
-already publishes `st-engine-choices.json`. Push-only (Viper) installs get
+workspace name into a small per-install file,
+`ComfyUI/user/default/st-workspace.json` (`{"workspace": "Sovereign Test"}`),
+beside the `st-engine-choices.json` deploy already publishes. Push-only (Viper) installs get
 it too. If the file is missing, the node uses the install folder's name,
 slugged the same way, and says so in its status output. This is install
 configuration, not a workflow field.
@@ -100,7 +101,10 @@ outputs move to `sovereign-test`.
    | Engine before stage | `{engine}/{stage}/{variant}/...` |
    | Engine first | `{character}/{stage}/{variant}/...` |
 
-   An empty variant leaves no folder or separator (`EMPTY_VARIANT`).
+   An empty variant leaves no folder or separator (`drop_field` in
+   `naming.py`). Any other value still empty after derivation (group,
+   stage, engine or label) is left out of the path the same way, with a
+   note in the node's status output, instead of failing the run.
 3. **Older Custom templates** without `{variant}` get `/{variant}` inserted
    after `{stage}`, at run time and when ST Upgrade or deploy `convert`
    saves the workflow.
@@ -109,14 +113,16 @@ outputs move to `sovereign-test`.
 
 ## Run-time derivation
 
-Whenever a field is blank, the node derives it:
+Whenever a field is blank, the node derives it. The path is read only when
+the stage or the label is blank, so a workflow that fills both (an older
+generated one) keeps its saved naming and gains no variant from its path.
 
 | Value | From |
 | --- | --- |
 | `stage` | The folders between the set or `_` folder root and the workflow file, without an engine folder or a trailing variant folder (`_custom/Curated/0_Edit/0b_Background/x.json` gives `0_Edit/0b_Background`) |
-| `label` | The file stem without the stage code and the engine (`0b_Background_Basic` gives `Edit_0b_Background_Basic`) |
+| `label` | The file stem without the stage code and the engine (`0b_Background_Basic` gives `Edit_0b_Background_Basic`); a generated `Hero_Engine_label` stem gives just its label (`Sarazin_Qwen_Alpha_1_Prime` gives `Alpha_1_Prime`) |
 | `variant` | The file-name suffix parse that ST Upgrade already uses (`Basic`, `Bust`, `Relaxed-Front`) |
-| `engine` | The queued prompt's model loader (hidden `PROMPT` input; a Python port of `graphEngine`), else the label's first word as today |
+| `engine` | An engine word leading a filled label (`Qwen21_Edit`); else the queued prompt's model loader (hidden `PROMPT` input; a Python port of `graphEngine`), only when the template names the engine; else the path's engine folder or file-name word; else a filled label's first word as today |
 | `group` | The per-install workspace name (above) |
 | name, id, character, category | The input image, as today |
 
