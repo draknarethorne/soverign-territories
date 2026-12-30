@@ -10,7 +10,7 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
    or every domain's old checklist. The two streams have separate owners: the library
    stream's [execution spine](2026-11-05-priority-reset.md#execution-spine)
    (on hold after the fresh-rebase closeout) and the workflow stream's
-   [art base sets plan](2026-12-10-art-base-sets.md).
+   [Phase 1a and Phase 2 plan](2026-12-22-art-base-sets-phase-1a.md).
 2. Work one milestone or phase to an explicit finish line. Each active plan
    declares its own **Queue focus**; later tasks are not current work.
 3. Keep technical rules and detailed contracts in their established homes.
@@ -51,11 +51,11 @@ Where to look: **what needs you, by priority, is [../todo.md](../todo.md)** (gen
 | --- | --- | --- |
 | Library checkpoint | [Fresh rebase accepted](_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout) | Harbor's library queue is paused; preserve the Dec 19 baseline, run15, run13 and frozen Source. |
 | Later library work | [Execution spine](2026-11-05-priority-reset.md#execution-spine) and [likeness open topics](2026-12-11-likeness-open-topics.md) | Daily intake belongs to a later branch. GUI, performance, first official library and independent acceptance/recovery gates are not activated by this closeout. |
-| Workflow stream | [Art base sets plan](2026-12-10-art-base-sets.md) (Phase 1 since Dec 22), Queue focus BS5a, BS8c, BS0b, BS0; successor [Phase 1a and Phase 2 plan](2026-12-22-art-base-sets-phase-1a.md), [V2 prompts prototype](2026-12-22-art-workflow-v2-prompts-prototype.md) and Harbor's [candidate templates](2026-12-22-art-candidate-templates.md) and [ST ComfyUI tools](2026-12-30-st-comfyui-tools.md) are holding | Beacon leads. Took over on December 10 from the [source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md), archived that day (WFP0-WFP6 closed; WFP7, WFI1 and WFC1 moved to BS0, BS0b and BS2d; the remaining follow-ups to the holding [art open topics](2026-12-10-art-open-topics.md)). The archived plan keeps the Dec 3 transfer ledger. Spelling/new-PC track stays with the spine. |
+| Workflow stream | [Phase 1a and Phase 2 plan](2026-12-22-art-base-sets-phase-1a.md) (active since Dec 30), Queue focus BS1e, BS1d; [V2 prompts prototype](2026-12-22-art-workflow-v2-prompts-prototype.md) (V3, PV1-PV6) and Harbor's [ST ComfyUI tools](2026-12-30-st-comfyui-tools.md) (SC1-SC12) are holding | Beacon leads. The [art base sets plan](_archive/completed/2026-12-10-art-base-sets.md) closed Phase 1 and was archived with Harbor's [candidate templates plan](_archive/completed/2026-12-22-art-candidate-templates.md) at the [Dec 30 branch close](#retired-in-the-dec-30-branch-close). Earlier history: the [source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md) handed over on Dec 10 and keeps the Dec 3 transfer ledger. Spelling/new-PC track stays with the spine. |
 | Holding | Remaining open domain tasks in the [inventory](#plans) | Deferred, not completed; select/transfer only needed tasks at a milestone gate |
 
-The spine owns the library stream, now on hold. The art base sets plan owns
-the independent workflow stream. Deferred plans use `holding` and
+The spine owns the library stream, now on hold. The art base sets Phase 1a and Phase 2
+plan owns the independent workflow stream. Deferred plans use `holding` and
 explicit resume gates; a contract may be consulted without reactivating its
 backlog. The completed likeness delivery plan stays linked as evidence.
 Ideas that no milestone exit needs live in the undated
@@ -428,7 +428,7 @@ Root migration/`_Intake` S17-S19 remains proposed, not installed behavior.
 | Kind of document | Where | Rule |
 | --- | --- | --- |
 | Raw feedback and draft thinking | `feedback/<topic>.md` (git-ignored), or directly in chat | Brain-dumps, review notes and drafts, free-form. Preserve each file until its complete text is captured word for word in the owning plan and coverage is verified. Never bulk-clear this directory |
-| Active stream plans | [Priority reset](2026-11-05-priority-reset.md#execution-spine) (library); [art base sets](2026-12-10-art-base-sets.md) (workflow) | Current ordered milestone or phase tasks, transfers, gates and closeouts; one active plan per stream, each with its own Queue focus |
+| Active stream plans | [Priority reset](2026-11-05-priority-reset.md#execution-spine) (library); [art base sets Phase 1a](2026-12-22-art-base-sets-phase-1a.md) (workflow) | Current ordered milestone or phase tasks, transfers, gates and closeouts; one active plan per stream, each with its own Queue focus |
 | Domain reference/backlog | `docs/plans/YYYY-MM-DD-<slug>.md` (this folder, tracked) | Contracts, detailed evidence/source coverage and deferred tasks; select/transfer work before execution, preserve raw words at the end |
 | A finished plan | `docs/plans/_archive/` | `Status: done` or `dropped`, with a `Result` section; it stays as history and is ignored when reading |
 | Current state | [../STATUS.md](../STATUS.md) | Decisions and open questions only. It does not list the plans: this README does |
@@ -724,13 +724,10 @@ filing does not complete the underlying design and implementation.
 | Plan | Status | What it is |
 | --- | --- | --- |
 | [2026-11-05-priority-reset.md](2026-11-05-priority-reset.md) | holding | Library stream execution spine: fresh rebase accepted, successor work waits for explicit selection |
-| [2026-12-10-art-base-sets.md](2026-12-10-art-base-sets.md) | active | Workflow stream plan, Phase 1 only since the Dec 22 rescope: kits and scaffolder retirement (BS2c, BS3c), table-driven scenes (BS1g), Drakn Bound repository migration (BS5a), Workflow V2 naming/queue/templates (BS8c), missing default photos (BS0b) and workspace acceptance on the Dec 22 layout (BS0) |
-| [2026-12-22-art-base-sets-phase-1a.md](2026-12-22-art-base-sets-phase-1a.md) | holding | Workflow stream successor, active when base-set Phase 1 closes: BS1e entry review, unified generator model (BS1d, BS6d), input layout (BS0c), analysis, bindings and refresh speed; later BS6 arrival coverage and Phase 2 (BS7, BS2f) |
-| [2026-12-22-art-workflow-v2-prompts-prototype.md](2026-12-22-art-workflow-v2-prompts-prototype.md) | holding | Workflow V2 runtime prompt prototype and the V3 home (AT20, BS8a, BS8b, BS8d; PV1-PV6 from the candidate templates plan, injected poses first); gate: base-set Phase 1 exit and Harbor's independent check |
-| [2026-12-22-art-candidate-templates.md](2026-12-22-art-candidate-templates.md) | holding | Harbor-led candidate image-edit models (Ideogram 4.6, Qwen 2.1 and Turbo, SenseNova, Qwen action LoRA): STx and `_V2` masters, a sampled Female `0_Edit` candidate engine in Sovereign Test, measured comparison (NT1-NT6), then the ST sidebars (NT10-NT12); gate: V2 rollout and Harbor's handoff acceptance; runs on the shared next-phase branch; Dec 30 branch-close list in the plan |
-| [2026-12-30-st-comfyui-tools.md](2026-12-30-st-comfyui-tools.md) | holding | Harbor-led next series for the ST sidebars and command line (SC1-SC10: keepers, ST Chain, persistent timings, quicker regeneration, sizes per machine, polish, engine trial measurements); gate: the candidate templates branch closes |
+| [2026-12-22-art-base-sets-phase-1a.md](2026-12-22-art-base-sets-phase-1a.md) | active | Workflow stream plan since the Dec 30 close of base-set Phase 1: BS1e entry review, unified generator model (BS1d, BS6d), input layout (BS0c), analysis and bindings; later BS6 arrival coverage and the remaining set migrations, and Phase 2 (BS7, BS2f); refresh speed moved to SC4 |
+| [2026-12-22-art-workflow-v2-prompts-prototype.md](2026-12-22-art-workflow-v2-prompts-prototype.md) | holding | Workflow V2 runtime prompt prototype and the V3 home (AT20, BS8a, BS8b, BS8d; PV1-PV6 from the candidate templates plan, injected poses first); gate (base-set Phase 1 exit and Harbor's independent check) met Dec 30; starts on a new branch when the user chooses |
+| [2026-12-30-st-comfyui-tools.md](2026-12-30-st-comfyui-tools.md) | holding | Harbor-led next series for the ST sidebars and command line (SC1-SC12: one ST Queue tab, keepers, ST Chain, persistent timings, quicker regeneration (with BS4a and AT24), sizes per machine, polish, engine trial measurements, library-driven execution (was EX1)); its gate, the candidate templates branch close, was met Dec 30 and the user chooses what starts |
 | [2026-12-10-art-open-topics.md](2026-12-10-art-open-topics.md) | holding | Workflow stream backlog from the source-driven closeout: template/tag rationalization, small data decisions, review of existing output and later capabilities (AT1-AT9, including the JSON editor, was WFC2), plus base-set standardisation follow-ups (AT10-AT13) |
-| [2026-12-07-comfyui-execution.md](2026-12-07-comfyui-execution.md) | holding | Analysis-only lessons from the retired execution code and principles for a separate execution layer; EX1 (was WFP8) waits for BS0 workspace acceptance (was WFP7) and the user's execution contract |
 | [2026-12-11-likeness-open-topics.md](2026-12-11-likeness-open-topics.md) | holding | Likeness backlog: next-branch daily intake (IU19), measured performance/storage (T29/T30), GUI and other deferred topics (LT1-LT12) |
 | [2026-10-12-roadmap-and-mvp-data.md](2026-10-12-roadmap-and-mvp-data.md) | holding | Explicitly select the independent Darkness/Light data or game-design track after this milestone |
 | [2026-10-12-tooling-debt.md](2026-10-12-tooling-debt.md) | holding | Resume selected tooling slice or demonstrated blocker; day-close automation/non-art audit remain separate |
@@ -742,6 +739,21 @@ also record the Oct 23 foundation-first scheduling pivot. The
 [full reconciliation audit](../audits/2026-10-22-plan-feedback-audit.md)
 records scope/task/context coverage. Revisit those questions one at a time;
 historical counts are not new runtime acceptance.
+
+### Retired in the Dec 30 branch close
+
+The final review of the `work/sandbox-rebase-acceptance` branch (user,
+Dec 30) archived three workflow plans. Each carries a Result or status
+record mapping its open items; transfers are not completion.
+
+| Plan | Status | Disposition |
+| --- | --- | --- |
+| [Art base sets, Phase 1](_archive/completed/2026-12-10-art-base-sets.md) | done | Phase 1 exit met and accepted by the user (BS0, BS0b, BS5a, BS8c); BS8c9 to AT28; the [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md) became active |
+| [Candidate templates](_archive/completed/2026-12-22-art-candidate-templates.md) | done | NT1-NT12 and BC1-BC5 closed; V3 items to PV1-PV6 in the [prototype](2026-12-22-art-workflow-v2-prompts-prototype.md), the rest to SC1-SC11 in the [ST ComfyUI tools](2026-12-30-st-comfyui-tools.md) |
+| [ComfyUI execution](_archive/superseded-prompts/2026-12-07-comfyui-execution.md) | dropped | EX1 to SC12; lessons and requirements kept for it |
+
+The same review moved Phase 1a's BS4a and the open topics' AT24 to SC4,
+so regeneration speed and ergonomics have one owner.
 
 ### Retired in the Dec 16 likeness cleanup
 
@@ -773,10 +785,10 @@ The [source-driven art pipeline plan](_archive/completed/2026-12-03-source-drive
 as completed (WFP0-WFP6 closed). Its
 [December 10 closeout](_archive/completed/2026-12-03-source-driven-art-pipeline.md#december-10-closeout)
 maps every open task and follow-up: WFP7, WFI1 and WFC1 to the
-[art base sets plan](2026-12-10-art-base-sets.md) (BS0, BS0b, BS2d), WFC2
+[art base sets plan](_archive/completed/2026-12-10-art-base-sets.md) (BS0, BS0b, BS2d), WFC2
 and the follow-ups to the [art open topics](2026-12-10-art-open-topics.md)
 (AT1-AT9), and WFC3 superseded by base-set catalogs. WFP8 had already moved
-to EX1 in the [ComfyUI execution plan](2026-12-07-comfyui-execution.md).
+to EX1 in the [ComfyUI execution plan](_archive/superseded-prompts/2026-12-07-comfyui-execution.md).
 
 ### Retired in the Dec 3 workflow consolidation
 

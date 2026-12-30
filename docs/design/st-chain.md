@@ -4,7 +4,7 @@
 manual chain test (Drakness, December 29–30; evidence in the
 [engine trials](../analysis/art-engines/2026-12-29-drakness-chain.md))
 and the user's direction recorded in the
-[art candidate templates plan](../plans/2026-12-22-art-candidate-templates.md).
+[art candidate templates plan](../plans/_archive/completed/2026-12-22-art-candidate-templates.md).
 It builds on the [ST ComfyUI panels](st-comfyui-panels.md). Prompt and
 engine choices per stage are in
 [prompt and engine direction](art-prompt-engines.md).

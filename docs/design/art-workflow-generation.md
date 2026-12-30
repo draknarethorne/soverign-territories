@@ -8,7 +8,7 @@ The [art-data reference](../../data/art/README.md) and
 [workflow runbook](../../workflows/README.md) describe current behavior.
 The archived [source-driven art pipeline plan](../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
 recorded the direction, ordered work and gates; current workflow work is in
-the [art base sets plan](../plans/2026-12-10-art-base-sets.md). The
+the [art base sets plan](../plans/2026-12-22-art-base-sets-phase-1a.md). The
 [Angel Primes audit](../audits/2026-12-02-deployed-workflow-structure.md)
 owns the observed snapshot.
 
@@ -256,7 +256,8 @@ elder-dragon `X_Pose` cards then moved to `1_Alpha/1_Prime/<hero>-alpha-prime`
 input inference, placeholder and workflow branch are removed. `prime_compare`, `organize_outputs` (with `isolatedOutputGroups`)
 and `rename_inputs` are retired. The reference-render pilot and
 `reference_prompt_bindings` were retired (December 7); execution is owned by
-the separate [execution plan](../plans/2026-12-07-comfyui-execution.md). All scaffolders,
+SC12 in the [ST ComfyUI tools plan](../plans/2026-12-30-st-comfyui-tools.md)
+(was EX1 in the retired [execution plan](../plans/_archive/superseded-prompts/2026-12-07-comfyui-execution.md)). All scaffolders,
 their shared libraries and launchers were retired with the `_kits` on
 December 23, 2026, once the base sets supplied their cards
 ([art base sets](art-base-sets.md)); the deprecated or one-time `heroines`,
@@ -307,8 +308,8 @@ gates. December 10 closeout: WFP0-WFP6 are closed. The user accepted
 WFP0's workflow behavior on December 7, but no renders were run, so
 rendered results are still unaccepted; the WFP2 residual inventory is
 superseded (see the archived plan's December 10 closeout). Workspace
-acceptance, including the user's testing, continues as BS0 in the
-[art base sets plan](../plans/2026-12-10-art-base-sets.md).
+acceptance, including the user's testing, closed as BS0 in the
+[art base sets plan](../plans/_archive/completed/2026-12-10-art-base-sets.md) on December 30.
 
 ## Desired outcome
 

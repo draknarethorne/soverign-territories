@@ -21,7 +21,8 @@ Name folders for the topic and time, adding a unique suffix on collision;
 never overwrite an existing handoff. The handoff README can be tracked only
 after review for sensitive content. Keep payload files under `payload/`,
 not next to the tracked README. The repository ignore rule protects that
-specific directory at this depth; verify it with `git check-ignore` before
+specific directory at this depth and at
+`_archive/<group>/<handoff-id>/payload/`; verify it with `git check-ignore` before
 copying anything and use `git ls-files` to ensure nothing under the payload
 is already tracked. Never force-add a private payload. An ignore rule is not
 encryption, access control, a backup or a transfer mechanism.
@@ -89,23 +90,33 @@ read a pushed revision.
 
 ## Handoff index
 
+Every handoff has one state:
+
+| State | Meaning | Where it lives |
+| --- | --- | --- |
+| Current | The resume point a new session should read | `docs/handoffs/<handoff-id>/` |
+| Awaiting acknowledgement | Published, but the recipient has not confirmed receipt or acted on it | `docs/handoffs/<handoff-id>/` |
+| Completed | The recipient carried it out; any remaining work has a canonical owner | [`_archive/completed/`](_archive/README.md) |
+| Superseded | A later handoff replaced it before or instead of completion | [`_archive/superseded/`](_archive/README.md) |
+
+Only Current and Awaiting acknowledgement handoffs stay in this folder:
+
 | Handoff | State |
 | --- | --- |
-| [Art and prototype continuation](2026-12-22-art-workflow-vnext/README.md) | Local draft for the next Beacon chat: finish the current BS1e → BS1d → BS5a order, coordinate Harbor's independent generation/deploy check, then start AT20 on a separate branch. Not published or acknowledged. |
-| [Beacon: art continuation](2026-12-20-beacon-art-continuation/README.md) | Superseded as the current resume point on December 22; retained as historical context. The new handoff owns the current order and prototype gate. |
-| [Harbor: regenerate workflows and align workspaces](2026-12-22-harbor-workflow-regeneration/README.md) | Current Harbor execution handoff and the branch's final acceptance: deterministic regeneration, V2 node, preview/apply every active workspace with workspace-local backups, tmp/`_local` inventory. Recipient acknowledgment pending. |
-| [Harbor: workspace sync and cleanup](2026-12-20-harbor-workspace-sync/README.md) | Superseded for execution by the December 22 regeneration handoff; retained as history. |
-| [Base-set deployment baseline](2026-12-15-base-set-baseline/README.md) | Superseded as the resume point by the December 20 Beacon continuation; keeps the BS5a history. |
+| [Art and prototype continuation](2026-12-22-art-workflow-vnext/README.md) | Current resume point for the next Beacon session, refreshed December 30 at the branch close: the Phase 1a plan is active (BS1e, then BS1d, then set migrations under BS6); V3 (PV1-PV6) and Harbor's SC1-SC12 are holding until the user chooses. |
 | [Base sets: independent review (BS1e)](2026-12-11-base-sets-review/README.md) | Beacon to the user-chosen independent reviewer (Harbor or a fresh Beacon): read-only review of the trait-driven design and standardisation prototype v2, answered in the review brief. Not yet acknowledged. |
-| [Base sets: start BS0 and BS1a](2026-12-10-base-sets/README.md) | Beacon same-machine continuation after the source-driven closeout; the validation pass and BS1a walkthrough were done December 10-11, and the work moved to the BS1e design review. Superseded by the base sets review handoff. |
-| [Likeness L1: trusted rebase correct](2026-12-08-likeness-l1-trusted-rebase/README.md) | Harbor same-machine continuation after the Dec 8 step-back. Completed Dec 21: the fresh trusted rebase (L1-L3) was approved; see the [completed delivery plan](../plans/_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout). Daily intake is held for a later branch. |
-| [Source-driven pipeline: start WFP1](2026-12-06-source-driven-pipeline-start/README.md) | Beacon same-machine continuation for WFP1 decisions and WFP2 inventory; completed (the plan closed December 10). Superseded by the base sets handoff. |
-| [Likeness current-state analysis](2026-12-05-likeness-current-state-analysis/README.md) | Completed on Harbor Dec 6-8: trusted protection, C1-C3, C5, C17, rival-review placement and layout A. Superseded by the L1 handoff. Run evidence is in [likeness runs](../analysis/likeness-runs/README.md). |
-| [Pull, reconcile and push](2026-12-04-pull-reconcile-push/README.md) | Local Harbor continuation; merge of Beacon's 16 commits pending, push needs user confirmation. |
-| [Beacon art and workflow continuation](2026-11-23-beacon-workflow-continuation/README.md) | Same-machine successor acknowledged; source-first workflow work is waiting for the user's curated files. |
-| [Library, studio and Gallery planning](2026-11-23-library-studio-planning/README.md) | Harbor acknowledged the handoff; shared interface and other decisions remain open. |
-| [Cleaned SIMPLE rehearsal](2026-11-21-cleaned-simple-rehearsal/README.md) | Historical cleanup-plan evidence; both rehearsals completed, no new replay authorized. |
 
-Keep an active or transfer-pending handoff in place. Archiving or deletion
-requires explicit disposition of every needed payload, recipient and
-canonical owner; an archive is not permission to discard private evidence.
+Completed and superseded handoffs, with why each was filed and its current
+owner, are listed in the [handoff archive](_archive/README.md).
+
+## Archiving a handoff
+
+Keep a Current, Awaiting acknowledgement or transfer-pending handoff in place.
+When a handoff becomes Completed or Superseded, follow the
+[archive guide](../guidelines/ARCHIVE-GUIDE.md): confirm every needed
+payload, recipient and canonical owner, `git mv` the whole folder to
+`_archive/completed/` or `_archive/superseded/`, verify that any ignored
+`payload/` moved intact and is still ignored, repair incoming and internal
+links, and move its row from the index above to the
+[archive index](_archive/README.md). An archive is not permission to
+discard private evidence or close separately owned work.

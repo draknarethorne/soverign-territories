@@ -1,23 +1,52 @@
 # 2026-12-22: candidate image-edit templates
 
-**Status:** holding (workflow stream; the branch-close gates BC1–BC5 are
-tracked here, not in the generated queue, by the user's choice on
-December 30). **Gate:** Beacon's V2 rollout to
+**Status:** done (archived December 30 at the close of
+`work/sandbox-rebase-acceptance`. NT1 to NT12 and the branch-close gates
+BC1 to BC5 are closed; the remaining prompt, pose and template items moved
+to PV1 to PV6 in the
+[V2 prompts prototype plan](../../2026-12-22-art-workflow-v2-prompts-prototype.md)
+and the sidebar and tool items to SC1 to SC11 in the
+[ST ComfyUI tools plan](../../2026-12-30-st-comfyui-tools.md). See the
+[Result](#result). This is a historical record; do not execute it as a
+backlog.) **Former gate:** Beacon's V2 rollout to
 every workspace and Harbor's acceptance of the
-[December 22 regeneration handoff](../handoffs/2026-12-22-harbor-workflow-regeneration/README.md).
+[December 22 regeneration handoff](../../../handoffs/_archive/completed/2026-12-22-harbor-workflow-regeneration/README.md).
 Implementation runs on the shared next-phase branch, alongside the
-[V2 prompts prototype](2026-12-22-art-workflow-v2-prompts-prototype.md).
+[V2 prompts prototype](../../2026-12-22-art-workflow-v2-prompts-prototype.md).
 
 **Stream:** the workflow stream. Harbor leads this plan (new models and
 templates); Beacon leads the prompt prototype. The machine is Harbor's
 (RTX 5080, 16 GB), which is faster than Beacon's.
 
 **Evidence:** the dated
-[template analysis](../art/template-analysis-findings.md) holds the
+[template analysis](../../../art/template-analysis-findings.md) holds the
 candidate list, model sizes, turbo options, licences and external
 benchmarks. This plan orders the work; it does not restate that analysis.
 The stage-template rules are in
-[workflows/README.md](../../workflows/README.md#stage-templates).
+[workflows/README.md](../../../../workflows/README.md#stage-templates).
+
+## Result
+
+Archived December 30 by the user's choice in the final branch review
+(BC5). No open checkboxes remain. Dispositions:
+
+- **Delivered:** the candidate masters and `_V2` twins, the sampled Female
+  `0_Edit` candidate engines, the measured comparison (the
+  [art engine trials](../../../analysis/art-engines/README.md)), ST Upgrade
+  (NT10), the ST Batch, ST Jobs and ST Live tabs (NT11) and queue-time
+  engine composition with the ST Queue tab (NT12), installed in every
+  install and checked live by the user (BC2).
+- **Moved:** prompt, pose and template items to PV1 to PV6 in the
+  [V2 prompts prototype plan](../../2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30);
+  sidebar and tool items to SC1 to SC11 in the
+  [ST ComfyUI tools plan](../../2026-12-30-st-comfyui-tools.md).
+  Transfers are not completion.
+- **Design and evidence homes:** the
+  [ST ComfyUI panels](../../../design/st-comfyui-panels.md),
+  [ST Chain](../../../design/st-chain.md) and
+  [art prompts and engines](../../../design/art-prompt-engines.md)
+  designs, and the dated
+  [template analysis](../../../art/template-analysis-findings.md).
 
 ## Outcome
 
@@ -50,7 +79,7 @@ Nothing here changes the supported set until the user adopts a candidate.
 
 | Candidate | Why it might be added | Harbor's view |
 | --- | --- | --- |
-| Mage-Flow Edit Turbo | 4B model, 4 steps: the fastest candidate. An STx wrapper (`ST2_MageFlow_Edit`) already exists in [`_archive/templates`](../../workflows/_archive/templates). 13.4 GB. | The best optional pick if speed matters; likely a lower quality ceiling |
+| Mage-Flow Edit Turbo | 4B model, 4 steps: the fastest candidate. An STx wrapper (`ST2_MageFlow_Edit`) already exists in [`_archive/templates`](../../../../workflows/_archive/templates). 13.4 GB. | The best optional pick if speed matters; likely a lower quality ceiling |
 | MiniMax H3 reference to video | Nothing to download; several reference images into one clip | A separate video test, not an image edit; it does not fit the one-loader V2 conversion |
 | FLUX 3 Klein | A different look from the Qwen family | Gated download, 50 steps, no turbo; low priority |
 | LongCat Image Edit | Shares our text encoder | 50 steps, no turbo; skip unless the others disappoint |
@@ -87,7 +116,7 @@ Nothing here changes the supported set until the user adopts a candidate.
 - [x] **P2 ai** NT2 *Closed December 30: Qwen 2.1, Ideogram and
   SenseNova masters and `_V2` twins are built, deployed and in use; turbo
   against full quality moved to
-  [SC10](2026-12-30-st-comfyui-tools.md#tasks).* Build an STx master for each candidate that passes
+  [SC10](../../2026-12-30-st-comfyui-tools.md#tasks).* Build an STx master for each candidate that passes
   NT1, starting with Ideogram 4.6. Follow the current masters: sampling in
   a subgraph, a turbo switch where the model has one, the standard size
   node, one `LoadImage`, one save node and a positive prompt node that the
@@ -139,13 +168,13 @@ Nothing here changes the supported set until the user adopts a candidate.
   FireRed engine folders, commit `9526f07d45`), and a new candidate
   workflow starts from its Qwen twin's input image. Focused tests cover the
   hero, phase and workspace limits and the twin input. Usage is in
-  [workflows/README.md](../../workflows/README.md).
+  [workflows/README.md](../../../../workflows/README.md).
 - [x] **P2 ai** NT4 Choose the sample. *Superseded (Dec 24, user):* the
   whole Female `0_Edit` series (45 workflows per candidate) instead of a
   sample, as the place to test how the existing prompts work with each
   model.
 - *Moved December 30: the remaining measurements are
-  [SC10](2026-12-30-st-comfyui-tools.md#tasks).* NT5 Generate, deploy to Sovereign Test and run the
+  [SC10](../../2026-12-30-st-comfyui-tools.md#tasks).* NT5 Generate, deploy to Sovereign Test and run the
   comparison. For each candidate, run the sample with the same inputs and
   seeds as the Qwen twins, in turbo and full quality where available.
   Record seconds per image, peak VRAM and the identity score from the
@@ -155,14 +184,14 @@ Nothing here changes the supported set until the user adopts a candidate.
   comparison are the user's next step.
   *Progress (Dec 30, Harbor):* the December 28–29 renders, the user's
   judgements and the timing estimates are in the
-  [`0_Edit` engine report](../analysis/art-engines/2026-12-28-0-edit-engines.md).
+  [`0_Edit` engine report](../../../analysis/art-engines/2026-12-28-0-edit-engines.md).
   Still open: the whole-series VRAM and identity scores, and turbo
   against full-quality runs.
 - *Moved December 30 to
-  [PV5](2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30)
+  [PV5](../../2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30)
   (revisit in V3; keep plain Qwen).* NT6 Judge the results: adopt, keep testing or archive each
   candidate. An adopted model becomes a supported engine through its own
-  change. Update the [template analysis](../art/template-analysis-findings.md)
+  change. Update the [template analysis](../../../art/template-analysis-findings.md)
   with the measured results.
   - Working direction (December 25, user; decided only after testing):
     Qwen 2.1 is expected to become the standard Qwen engine, renamed
@@ -175,7 +204,7 @@ Nothing here changes the supported set until the user adopts a candidate.
     input comes out at 880×1184. Its encoder also scales its reference
     image to about 1 MP internally.
 - *Moved December 30, with NT7a, NT7b, NT7d and NT9h, to
-  [SC5](2026-12-30-st-comfyui-tools.md#tasks) (sizes per machine,
+  [SC5](../../2026-12-30-st-comfyui-tools.md#tasks) (sizes per machine,
   1248x1664 as the shared default).* NT7 Re-assess image sizes for likeness and each phase.
   Today one standard size, `standardSize` 944x1104 in `workspaces.json`,
   drives everything up to the final upscale:
@@ -200,7 +229,7 @@ Nothing here changes the supported set until the user adopts a candidate.
   **Stop and ask** before changing `standardSize` or the likeness size.
   Either change affects the derivative folders, input names, the video
   templates and the likeness design. The size decision itself belongs in
-  the [likeness](../design/likeness-processing-future-state.md) and art
+  the [likeness](../../../design/likeness-processing-future-state.md) and art
   design documents.
 
   **Sizing guidance (Harbor, December 24; input to the decision):**
@@ -304,9 +333,9 @@ Nothing here changes the supported set until the user adopts a candidate.
      Prefer the safe method unless the score holds.
   4. **Decide and write it down.** Record the standards (source,
      working, master and delivery tiers) in:
-     - [likeness-processing-future-state.md](../design/likeness-processing-future-state.md);
+     - [likeness-processing-future-state.md](../../../design/likeness-processing-future-state.md);
      - the mobile spec in
-       [comfyui-art-pipeline.md](../art/comfyui-art-pipeline.md);
+       [comfyui-art-pipeline.md](../../../art/comfyui-art-pipeline.md);
      - the hero codex "Master Canvas" lines.
 
      Retire the conflicting 2:3 and 4:5 notes.
@@ -492,7 +521,7 @@ Nothing here changes the supported set until the user adopts a candidate.
     rebuilt the 135 repository workflows. Deployed with `--mode rebuild`
     to Sovereign Test (135, inputs kept, workspace prompt edits backed
     up) and the six templates to Sovereign Test and Sovereign Females.
-  - *Moved December 30 to [SC6](2026-12-30-st-comfyui-tools.md#tasks).*
+  - *Moved December 30 to [SC6](../../2026-12-30-st-comfyui-tools.md#tasks).*
     NT8a Partial denoise on Qwen 2.1 (user wants it at
     times). It needs an image-to-image start: a template option that
     feeds `VAEEncode(image_1)` to the sampler instead of the empty
@@ -561,7 +590,7 @@ Nothing here changes the supported set until the user adopts a candidate.
 - [x] **P2 ai+you** NT9 *Closed December 30: NT9a and NT9b done; NT9c
   moved to PV5, NT9d and NT9e to the branch-close workspace refresh
   below, NT9f, NT9g and NT9i to
-  [SC9](2026-12-30-st-comfyui-tools.md#tasks), NT9h to SC5.* Remaining follow-ups (December 27, user request
+  [SC9](../../2026-12-30-st-comfyui-tools.md#tasks), NT9h to SC5.* Remaining follow-ups (December 27, user request
   to list them as open tasks).
   - [x] **P1 ai** NT9a After NT7c, add the 1248×1664 People Universe to
     Sovereign Test's `imageLibraries`, then deploy and `sync-inputs`, so
@@ -693,13 +722,17 @@ Nothing here changes the supported set until the user adopts a candidate.
       upgraded heroes ran on engines that had no upgraded copy. Further
       testing is the user's, as they use it; V3 templates use the same
       tool later.
-- [ ] **P2 ai+you** NT11 Batch-queue GUI for a running workspace
+- [x] **P2 ai+you** NT11 Batch-queue GUI for a running workspace
   (December 27, user idea). Read the install's workflow tree and its
   input folders, then queue a chosen set: input images (for example
   4 from `Models`) × workflows (for example `0_Edit/0b_Background`) ×
   engines (Qwen, Qwen 2.1, SenseNova, Ideogram). Show the job count
   and an estimated time (from NT5's timings) and ask for confirmation
   before queueing.
+  - Closed December 30 (Beacon, BC5; user choice): the remaining live
+    checks below (a real queue run, the full ST Jobs route, large-batch
+    confirmation) were completed in BC2; follow-ups are SC1 to SC11 in
+    the [ST ComfyUI tools plan](../../2026-12-30-st-comfyui-tools.md).
   - Builds on the ST Folder Queue button
     (`filename_node/web/folder_queue.js`). It sets the loader to each
     image and queues, so each job records its real input path; it is
@@ -823,10 +856,18 @@ Nothing here changes the supported set until the user adopts a candidate.
        the command line and the GUI (about 2 days).
   - First testable cut: slices 1–3. Video converts only where a matching
     video template exists.
-- [ ] **P2 ai+you** NT12 Choose the engine when queueing, in any install
+- [x] **P2 ai+you** NT12 Choose the engine when queueing, in any install
   (December 28, user direction; not built). Target: a prompt plus an
   image plus an engine template makes a job at queue time, so
   per-engine workflow copies need not be generated in advance.
+  - Closed December 30 (Beacon, BC5; user choice): slices 1 to 4 are
+    built and installed in every install; the live composed-job and
+    `_custom` Qwen 2.1 checks were completed in BC2, and BC4 closed the
+    older workspaces' missing images. Follow-ups are in the
+    [ST ComfyUI tools plan](../../2026-12-30-st-comfyui-tools.md) (SC11, one
+    ST Queue tab) and the
+    [V2 prompts prototype plan](../../2026-12-22-art-workflow-v2-prompts-prototype.md)
+    (PV1 to PV6).
   - ViperUI's role. `B:\Viper-Desktop\Viper-Installs` holds the user's
     private, multi-purpose installs: older workflows copied from ST
     workspaces and hand-curated variants. Tools may process them
@@ -1053,7 +1094,7 @@ Nothing here changes the supported set until the user adopts a candidate.
     "Resolved filename values" preview), seven layouts, deploy upgrades
     8-value nodes and remaps links by output name; an engine word must be
     in `source_naming.ENGINES`. Details: the
-    [node README](../../prototypes/comfy-filename-naming/README.md).
+    [node README](../../../../prototypes/comfy-filename-naming/README.md).
     Today Qwen renders sit directly in the stage
     folder while other engines add a folder (`themes/qwen21/Alchemist`),
     a mixed structure. Design agreed:
@@ -1129,7 +1170,7 @@ Nothing here changes the supported set until the user adopts a candidate.
     - Thumbnails need a ComfyUI restart. Until then the light summary
       shows them from ComfyUI's own job list.
   - [x] **P3 ai** *Closed December 30; the remainder moved to
-    [SC7](2026-12-30-st-comfyui-tools.md#tasks).* Polish the ST tabs so they look finished, not alpha
+    [SC7](../../2026-12-30-st-comfyui-tools.md#tasks).* Polish the ST tabs so they look finished, not alpha
     (December 30, user: borrow the small things that work in ComfyUI's
     job history, without clutter; simple ones now, complex ones later).
     Candidates:
@@ -1195,7 +1236,7 @@ Nothing here changes the supported set until the user adopts a candidate.
       queue changes, using ComfyUI's websocket events (the same events
       its own queue and history panels use), with a slow poll kept only
       as a fallback.
-  - *Moved December 30 to [SC8](2026-12-30-st-comfyui-tools.md#tasks).*
+  - *Moved December 30 to [SC8](../../2026-12-30-st-comfyui-tools.md#tasks).*
     An "ST Assets"
     panel like ComfyUI's Assets where choosing an output shows the
     image, its source input image and an image compare of the two.
@@ -1244,7 +1285,7 @@ Nothing here changes the supported set until the user adopts a candidate.
   - [x] *Closed December 30: ST Upgrade (NT10) converts the `_`
     workflows, so composing onto older shapes is not needed; its two
     reported gaps (text-to-image, two loaders) moved to
-    [PV6](2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30).*
+    [PV6](../../2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30).*
     Compose from the user's `_curated` and `_custom` workflows
     (December 29, user): when the prompt and image can be read from the
     selected workflow, any engine can be applied to it. Reuse NT10's
@@ -1319,7 +1360,7 @@ Nothing here changes the supported set until the user adopts a candidate.
   - Converting `_` workflows to templates in place (generate or update
     rather than queue and discard) is NT10's "Upgrade to the standard
     template", already required before this branch closes.
-  - *Moved December 30 to [SC4](2026-12-30-st-comfyui-tools.md#tasks).*
+  - *Moved December 30 to [SC4](../../2026-12-30-st-comfyui-tools.md#tasks).*
     Quicker regeneration for data tweaks (December 29, user; after
     the trim). Deploy already writes only changed workflows, but `make`
     rebuilds everything and deploy compares every workflow in every
@@ -1341,7 +1382,7 @@ Nothing here changes the supported set until the user adopts a candidate.
       "deploy pending" record cleared only by a successful deploy and
       check; build it when the regeneration time matters again after
       the FireRed cleanup.
-  - *Moved December 30 to [SC1](2026-12-30-st-comfyui-tools.md#tasks).*
+  - *Moved December 30 to [SC1](../../2026-12-30-st-comfyui-tools.md#tasks).*
     Parking (next series, after this branch closes; December 29,
     user): pick chosen source images, not just folders and counts, in
     ST Batch and ST Queue. Review earlier outputs and save chosen
@@ -1672,22 +1713,22 @@ Nothing here changes the supported set until the user adopts a candidate.
     each ComfyUI restart.
   - [x] Design and analysis documents (December 30, user: the knowledge
     from this work belongs in designs, not only in this plan). Written:
-    [ST ComfyUI panels](../design/st-comfyui-panels.md) (as built),
-    [ST chain](../design/st-chain.md) (proposed),
-    [art prompts and engines](../design/art-prompt-engines.md)
-    (direction) and the [art engine trials](../analysis/art-engines/README.md)
-    with the [Drakness chain report](../analysis/art-engines/2026-12-29-drakness-chain.md)
-    and timings. The [runner skeleton](../design/comfyui-workflow-runner.md)
+    [ST ComfyUI panels](../../../design/st-comfyui-panels.md) (as built),
+    [ST chain](../../../design/st-chain.md) (proposed),
+    [art prompts and engines](../../../design/art-prompt-engines.md)
+    (direction) and the [art engine trials](../../../analysis/art-engines/README.md)
+    with the [Drakness chain report](../../../analysis/art-engines/2026-12-29-drakness-chain.md)
+    and timings. The [runner skeleton](../../../design/comfyui-workflow-runner.md)
     now records that it was realized as the CLI plus the sidebars. The
     chain and staged-scene notes above remain the history; the designs
     are the current description.
   - *Moved December 30 to
-    [PV2](2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30).*
+    [PV2](../../2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30).*
     Qwen21 prompt trimming analysis (December 30, user): find cues
     in the KEY workflows that were added only to steer plain Qwen and
     that Qwen21 follows too literally, then trim them one proven cue at
     a time. Direction:
-    [art prompts and engines](../design/art-prompt-engines.md#direction).
+    [art prompts and engines](../../../design/art-prompt-engines.md#direction).
   - *Moved to PV3.* Bare-feet cue (December 30, user): bare feet come out on tiptoe,
     which looks better than flat feet, but by accident. Add a deliberate
     cue, especially in the KEY workflows, after a scratch test on Qwen21
@@ -1695,12 +1736,12 @@ Nothing here changes the supported set until the user adopts a candidate.
   - *Moved to PV4.* Hide workflows from generation but keep them (December 30, user):
     a data or config switch so weaker workflows stop being generated
     while staying in the sources to bring back.
-  - *Moved to [SC3](2026-12-30-st-comfyui-tools.md#tasks).* Persistent job timings (December 30, user): ComfyUI forgets its
+  - *Moved to [SC3](../../2026-12-30-st-comfyui-tools.md#tasks).* Persistent job timings (December 30, user): ComfyUI forgets its
     job history on restart, so ST Jobs loses every timing. Log each
     finished job (engine, stage, workflow, input, output, start, end,
     outcome, size) under the install's `.sovereign\` folder for ST Jobs
     and the engine trials. Design note:
-    [ST ComfyUI panels](../design/st-comfyui-panels.md#next).
+    [ST ComfyUI panels](../../../design/st-comfyui-panels.md#next).
   - *Moved to SC10.* Parking (later, user: "not get distracted by it right at the
     moment"): test plain Qwen without turbo (no 4-step Lightning LoRA,
     20–40 steps) against Qwen21 for quality and time.
@@ -1708,9 +1749,9 @@ Nothing here changes the supported set until the user adopts a candidate.
 ## Branch close (December 30)
 
 The user reviewed every open item (December 30): most moved to the
-[V2 prompts prototype plan](2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30)
+[V2 prompts prototype plan](../../2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30)
 (PV1 to PV6, poses first) or the
-[ST ComfyUI tools plan](2026-12-30-st-comfyui-tools.md) (SC1 to SC10).
+[ST ComfyUI tools plan](../../2026-12-30-st-comfyui-tools.md) (SC1 to SC10).
 A read-only `comfy-nodes.cmd` preview (December 30) found the filename
 node and its ST tabs current in all 11 `"v2"` installs, the Viper installs
 and plain ComfyUI included. Sovereign Dawn Series (active, not `"v2"`) had
@@ -1777,11 +1818,17 @@ gates the branch:
   boxes above); NT8c and NT8e in the BC2 live checks.
 - BC4 (done December 30): the older workspaces' missing chosen images
   (under NT12).
-- [ ] **P1 either** BC5 Last step before the merge: Beacon's final review of
+- [x] **P1 either** BC5 Last step before the merge: Beacon's final review of
   all open plans and documents, archiving what is complete by the
-  [archive guide](../guidelines/ARCHIVE-GUIDE.md) (December 30, user;
+  [archive guide](../../../guidelines/ARCHIVE-GUIDE.md) (December 30, user;
   asked as Q-9ef732fda074-6 in the
-  [Harbor and Beacon thread](../collab/2026-12-22-harbor-beacon-sync/README.md)).
+  [Harbor and Beacon thread](../../../collab/2026-12-22-harbor-beacon-sync/README.md)).
+  - Done December 30 (Beacon). With the user's choices: NT11 and NT12
+    closed on the BC2 evidence and this plan archived (see
+    [Result](#result)); BS8c9 moved to the art open topics; STATUS
+    refreshed; the long-open collaboration questions noted for Harbor.
+    The answer below Q-9ef732fda074-6 lists what changed and what was
+    left for the user.
 
 ## Source (verbatim)
 

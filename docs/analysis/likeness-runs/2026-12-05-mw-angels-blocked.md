@@ -16,7 +16,7 @@ unchanged from the current-state document on Dec 7.
 ## A1: trusted assessment traced on Harbor, Dec 6
 
 This answers A1 and A2 from the
-[current-state handoff](../../handoffs/2026-12-05-likeness-current-state-analysis/README.md).
+[current-state handoff](../../handoffs/_archive/completed/2026-12-05-likeness-current-state-analysis/README.md).
 No likeness writer was running when resumed. The only Python processes
 were the unrelated port-18791 viewer server and its child (PIDs 9948 and
 32152). Branch `work/sandbox-rebase-acceptance`, full revision above, and

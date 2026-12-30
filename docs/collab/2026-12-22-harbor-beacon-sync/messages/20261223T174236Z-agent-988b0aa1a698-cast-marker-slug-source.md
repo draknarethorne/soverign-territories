@@ -10,7 +10,7 @@
 
 Phase 1 of the base-set plan cannot close until all 32 `data/art/_kits`
 files are deleted (plan
-[BS3c](../../../plans/2026-12-10-art-base-sets.md#bs3-bindings-in-the-set-file),
+[BS3c](../../../plans/_archive/completed/2026-12-10-art-base-sets.md#bs3-bindings-in-the-set-file),
 exit criterion "the likeness hero/slug source moved"). Beacon owns the art
 side of that deletion. The likeness code is yours, and it is the only
 non-art reader that would break.

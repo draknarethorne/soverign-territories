@@ -21,23 +21,23 @@ documents linked below; the old chat holds nothing that is not recorded.
 
 Read only these. Older documents contain retired ideas; the milestones plan
 lists them under
-[current sources and retired concepts](../../plans/_archive/completed/2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts).
+[current sources and retired concepts](../../../../plans/_archive/completed/2026-12-02-likeness-delivery.md#current-sources-and-retired-concepts).
 Do not use anything else as instructions; on any conflict these win.
 
-1. [Likeness milestones](../../plans/_archive/completed/2026-12-02-likeness-delivery.md): L1-L5,
+1. [Likeness milestones](../../../../plans/_archive/completed/2026-12-02-likeness-delivery.md): L1-L5,
    how we work, current sources, retired concepts, the concern and task
    map, the parking list and the step-back log.
-2. [Current state](../../design/likeness-processing.md), especially
-   [areas of concern](../../design/likeness-processing.md#areas-of-concern)
+2. [Current state](../../../../design/likeness-processing.md), especially
+   [areas of concern](../../../../design/likeness-processing.md#areas-of-concern)
    C6 and C7, and the trusted auto-protection section.
-3. The [processing contract](../../art/likeness-processing-contract.md#latest-precedence-and-ownership)'s
+3. The [processing contract](../../../../art/likeness-processing-contract.md#latest-precedence-and-ownership)'s
    Dec 8 reading guide and its bullets from Dec 1 onward, for the selected
    trusted-folder rules.
 4. The verbatim sections at the end of the
-   [spine](../../plans/2026-11-05-priority-reset.md) from "Dec 6 Harbor
+   [spine](../../../../plans/2026-11-05-priority-reset.md) from "Dec 6 Harbor
    trusted-protection refinement" onward, for the user's own words.
-5. [Future state](../../design/likeness-processing-future-state.md) and
-   [cast markers and rebuild](../../plans/_archive/superseded-library/likeness-cast-and-rebuild.md)
+5. [Future state](../../../../design/likeness-processing-future-state.md) and
+   [cast markers and rebuild](../../../../plans/_archive/superseded-library/likeness-cast-and-rebuild.md)
    for direction only; cast is L3, not L1.
 
 ## Work: L1 trusted rebase correct
@@ -54,7 +54,7 @@ Queue focus: IU16, IU19, IU12, IU14 (plus RA2o for documents).
 
 **Entry step:** write the baseline run report for `mw-20261208-01` from its
 existing receipts (no rerun) under
-[likeness runs](../../analysis/likeness-runs/README.md). Then take the
+[likeness runs](../../../../analysis/likeness-runs/README.md). Then take the
 items above in order, one question or slice at a time.
 
 **Exit:** a fresh Universe from
@@ -105,7 +105,7 @@ are harmless and can be stopped by PID.
 
 ## Resume commands
 
-See [launcher help](../../../bin/help.cmd). A fresh Universe and rebase:
+See [launcher help](../../../../../bin/help.cmd). A fresh Universe and rebase:
 
 ```text
 bin\universe-sandbox.cmd --name ID --mode empty --source-various "B:\Sovereign Territories Intake\Most Wanted 2026-12-08" --disposable-no-backup --apply

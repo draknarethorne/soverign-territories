@@ -2,7 +2,7 @@
 
 **Status:** done (archived December 10. WFP0-WFP6 are closed; WFP7 moved
 to BS0 and WFI1/WFC1 to BS0b/BS2d in the
-[art base sets plan](../../2026-12-10-art-base-sets.md), WFC2 and the
+[art base sets plan](2026-12-10-art-base-sets.md), WFC2 and the
 remaining follow-ups to the holding
 [art open topics](../../2026-12-10-art-open-topics.md), and WFC3 is
 superseded by base-set catalogs. See the
@@ -79,7 +79,7 @@ still requires the relevant user approval.
 | 5. Automation and removal | WFP5 | Implement the approved enabled trigger, catch-up and dependency handling; retire obsolete placement-only branches, configuration and files after consumer migration. Update help/runbooks and verify the removal ledger and focused regressions. |
 | 6. Migration review | WFP6 | Preview prompt migration, adoption and exact per-workspace changes, collisions, prefix differences, recovery and known orphan candidates. Obtain separate approval for each migration/publication scope; retain protected/manual work. |
 | 7. Rollout and acceptance | WFP7 | Apply only separately approved batches, verify actual paths, logs, receipts, backups and no-op reruns, then obtain the user's visual/operational review. Record unresolved exceptions and measured results without claiming unmeasured speedups. |
-| 8. Inputs | WFI1 | Hero input photo selection follows organized workspaces. On-demand rendering (was WFP8) moved to the [execution plan](../../2026-12-07-comfyui-execution.md). |
+| 8. Inputs | WFI1 | Hero input photo selection follows organized workspaces. On-demand rendering (was WFP8) moved to the [execution plan](../superseded-prompts/2026-12-07-comfyui-execution.md). |
 
 WFP4 and WFP5 span phases because each owns a coherent existing task; the
 phase gates separate their generation, reconciliation and automation slices.
@@ -649,7 +649,7 @@ Open options, measured cost first; none is scheduled:
     It retired the reference pilot (`render-reference`, `render-gallery`,
     five modules and tests, the request schema, menu F/D/O/E, hook and the
     `comfyui-rendering` skill) and created the holding
-    [execution plan](../../2026-12-07-comfyui-execution.md), which takes WFP8.
+    [execution plan](../superseded-prompts/2026-12-07-comfyui-execution.md), which takes WFP8.
     `comfy_workflows.py` 2,898 -> 2,893 lines (the pilot lived in its own
     modules). 137 other `0_Edit` `-audition` sources (9 Female, 88
     angel-primes, 40 drakn-sisters) carry the same band-aid suffix; no plain
@@ -845,17 +845,17 @@ Open options, measured cost first; none is scheduled:
       A re-preview found 0 to delete, and Drakness `status --check` was
       clean afterwards.
 - WFP7 Workspace acceptance: **transferred December 10** unchanged to BS0
-  in the active [art base sets plan](../../2026-12-10-art-base-sets.md). Transfer
+  in the active [art base sets plan](2026-12-10-art-base-sets.md). Transfer
   is not completion; the acceptance remains open there.
 - WFP8 On-demand rendering: **transferred December 7** unchanged, with its
   consolidated reference-rendering requirements, to EX1 in the holding
-  [ComfyUI execution plan](../../2026-12-07-comfyui-execution.md). Execution is
+  [ComfyUI execution plan](../superseded-prompts/2026-12-07-comfyui-execution.md). Execution is
   a separate capability over deployed workflows, not part of this plan.
 - WFI1 Hero input photos: **transferred December 10** unchanged to BS0b in
-  the [art base sets plan](../../2026-12-10-art-base-sets.md); its gate is
+  the [art base sets plan](2026-12-10-art-base-sets.md); its gate is
   now BS0 and the library stream's selections. Transfer is not completion.
 - WFC1 Edit-series tuning and shared face policy: **transferred December 10**
-  to BS2d in the [art base sets plan](../../2026-12-10-art-base-sets.md),
+  to BS2d in the [art base sets plan](2026-12-10-art-base-sets.md),
   because the Edit recipes now live in base sets.
 - WFC2 Schema-aware JSON editor: **transferred December 10** to AT6 in the
   holding [art open topics](../../2026-12-10-art-open-topics.md).
@@ -872,7 +872,7 @@ acceptance remain separate gates even if development is selected later.
 ## December 10 closeout
 
 The user closed this plan on December 10 when the workflow stream moved to
-the [art base sets plan](../../2026-12-10-art-base-sets.md): "close out the
+the [art base sets plan](2026-12-10-art-base-sets.md): "close out the
 source-driven-art-pipeline.md work now since we're branching off to the base
 sets work". WFP0-WFP6 are closed with the evidence below; WFP7 and WFP8
 were transferred, not completed. Dispositions of the open tasks are in
@@ -1205,7 +1205,7 @@ above; `textGroups` remains explicitly owned by WFP3.
 **ComfyUI workflow execution plan.** The user asked for a separate future
 plan covering automatic execution of ComfyUI workflows, distinct from
 generation and deployment. December 7: the analysis-only, holding
-[execution plan](../../2026-12-07-comfyui-execution.md) records lessons from the
+[execution plan](../superseded-prompts/2026-12-07-comfyui-execution.md) records lessons from the
 retired finals, input/denoise and reference-pilot code and owns WFP8 as EX1.
 
 ### December 8 step-back review
@@ -1214,7 +1214,7 @@ After R2 step 1 and the letter-case fix the user asked for a re-assessment
 of everything from generation through storage, deploy and pull, keeping
 the goal: names drive behavior, and mappings or special kinds that only
 existed to make things work are removed. Execution stays in the
-[execution plan](../../2026-12-07-comfyui-execution.md). Topics are decided in
+[execution plan](../superseded-prompts/2026-12-07-comfyui-execution.md). Topics are decided in
 sequence; implementation follows as WFP2.L3 in small, previewed commits.
 
 **A+B. Two workflow classes and a simpler pull (decided).** Today the code

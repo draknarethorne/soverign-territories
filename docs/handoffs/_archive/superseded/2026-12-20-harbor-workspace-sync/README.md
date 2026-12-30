@@ -17,7 +17,7 @@ layout and V2 templates have changed since this handoff. The user reports
 Harbor's rebase-acceptance goals are met and his documentation cleanup is in
 progress, but this workspace-sync handoff has no independent execution
 confirmation. Do not use its old counts or steps for the next sync; use the
-[December 22 regeneration handoff](../2026-12-22-harbor-workflow-regeneration/README.md)
+[December 22 regeneration handoff](../../completed/2026-12-22-harbor-workflow-regeneration/README.md)
 instead.
 
 ## Work
@@ -87,7 +87,7 @@ Defaults come from `workflows/workspaces.json`:
 If your machine differs, set `SOVEREIGN_TERRITORIES_INSTALLS_ROOT`,
 `SOVEREIGN_TERRITORIES_INPUTS_ROOT` and
 `SOVEREIGN_TERRITORIES_PRODUCTION_ROOT` for the session. See the
-[original photos runbook](../../art/original-photos.md) for the full list.
+[original photos runbook](../../../../art/original-photos.md) for the full list.
 
 ### 2. Preview each workspace
 
@@ -165,8 +165,8 @@ Do not delete anything until the user has approved each class.
    references. Report candidates only.
 
 Record the outcome in
-[open topic AT18](../../plans/2026-12-10-art-open-topics.md). The
-[workflow runbook](../../../workflows/README.md) is the command reference.
+[open topic AT18](../../../../plans/2026-12-10-art-open-topics.md). The
+[workflow runbook](../../../../../workflows/README.md) is the command reference.
 
 ## Evidence and exceptions
 

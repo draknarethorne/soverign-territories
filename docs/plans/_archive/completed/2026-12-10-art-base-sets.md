@@ -1,22 +1,47 @@
 # 2026-12-10: shared base sets for art sources
 
-**Status:** active (the workflow stream's active plan since the December 10
-transfer from the
-[source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md),
-archived on December 10 once its open items were transferred here or to
-the holding [art open topics](2026-12-10-art-open-topics.md)). Phase 1
-only since the December 22
-[rescope](#phase-1-rescope-and-exit-december-22); when it closes, the
-holding [Phase 1a and Phase 2 plan](2026-12-22-art-base-sets-phase-1a.md) becomes the
-stream's active plan.
-
-**Queue focus:** BS5a, BS8c, BS0b, BS0
+**Status:** done (archived December 30, 2026 at the
+`work/sandbox-rebase-acceptance` branch close; historical record; do not
+execute as backlog). It was the workflow stream's active plan from the
+December 10 transfer from the
+[source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md)
+and Phase 1 only after the December 22
+[rescope](#phase-1-rescope-and-exit-december-22). The
+[Phase 1a and Phase 2 plan](../../2026-12-22-art-base-sets-phase-1a.md) is now
+the stream's active plan.
 
 **Stream:** the workflow stream (Beacon leads).
 
-**Design:** the [art base sets design](../design/art-base-sets.md) owns the
+**Design:** the [art base sets design](../../../design/art-base-sets.md) owns the
 evidence, mechanism, bindings, selected decisions and open questions. This
 plan orders the work; it does not restate the design.
+
+## Result
+
+Phase 1 closed on December 30, 2026 (user, final branch review: close
+Phase 1 and archive this plan). Every
+[exit criterion](#phase-1-rescope-and-exit-december-22) is met:
+
+- kits, scaffolders and their launchers retired (BS2c, BS3c, December 23);
+- character scenes table-driven (BS1g);
+- Drakn Bound migrated in the repository (BS5a, December 22) and later
+  deployed to its workspace;
+- the default photos re-pointed to each hero's configured photo on both
+  machines (BS0b, December 23) and accepted by the user;
+- every active workspace on the December 22 layout, Harbor's independent
+  run reproduced the output byte for byte (December 23), and the user
+  accepted the workspaces in ComfyUI (BS0, BS8c).
+
+Transfers (transfers are not completion):
+
+| Item | Destination |
+| --- | --- |
+| BS8c9 ST Folder Queue node | AT28 in the [art open topics](../../2026-12-10-art-open-topics.md#branch-close-transfers-december-30) |
+| Remaining migrations (Sovereign Dawn, Elder Dragons, brand set) | BS6 in the [Phase 1a plan](../../2026-12-22-art-base-sets-phase-1a.md#later-arrival-and-non-human-coverage) (since December 22) |
+| EX1 execution, which waited for BS0 | SC12 in the [ST ComfyUI tools plan](../../2026-12-30-st-comfyui-tools.md) |
+| Runtime prompts (BS8a, BS8b, BS8d, AT20) | The [V2 prompts prototype](../../2026-12-22-art-workflow-v2-prompts-prototype.md) (since December 22) |
+
+The December 22 transfer ledger below still maps every earlier transfer.
 
 ## Outcome
 
@@ -26,27 +51,27 @@ heroes) and keeps its character-specific cards, which replace or extend
 base recipes or stand alone. Generation discovers new shared files and
 applies their compatibility rules to every composing hero; scaffolds are
 retired in Phase 1.
-The [governing principle](../design/art-base-sets.md#governing-principle-add-once-generate-where-it-belongs)
+The [governing principle](../../../design/art-base-sets.md#governing-principle-add-once-generate-where-it-belongs)
 now applies across the workflow system: shared sources select characters
 by workflow/folder traits, while character-local sources remain local.
 No per-character recipe subscription lists. Component compatibility is
 advisory and cannot veto an eligible workflow.
 
-The work runs in [two phases](../design/art-base-sets.md#two-phases-december-12)
+The work runs in [two phases](../../../design/art-base-sets.md#two-phases-december-12)
 (December 12):
 
 - **Phase 1** (this plan, rescoped December 22) changes the mechanism,
   not the content. It retires all kits and scaffolding with table-driven
   scenes, migrates Drakn Bound in the repository, and gets every active
   workspace deployed and accepted on the December 22 layout.
-- **Phase 1a** (the [successor plan](2026-12-22-art-base-sets-phase-1a.md)) completes the
+- **Phase 1a** (the [successor plan](../../2026-12-22-art-base-sets-phase-1a.md)) completes the
   unified trait model: the BS1e entry review, the remaining generator
   changes (BS1d), analysis, bindings, refresh speed and the input layout.
 - **Phase 2** (BS7, in the successor plan) changes content deliberately:
   layer ownership, names and tags, and named character looks.
 - **Workflow V2** has a deployed naming and folder-queue foundation (BS8c),
   with `_templates` and `_static` support. Runtime prompt choices are the
-  holding [Workflow V2 prompts prototype](2026-12-22-art-workflow-v2-prompts-prototype.md).
+  holding [Workflow V2 prompts prototype](../../2026-12-22-art-workflow-v2-prompts-prototype.md).
 
 Phase 1 closes at its [exit](#phase-1-rescope-and-exit-december-22). The
 remaining family migrations (Sovereign Dawn, Elder Dragons and the brand
@@ -60,7 +85,7 @@ set) go with BS6 in the successor plan.
   losing their git history on December 10 ("losing git history is fine when
   they are deleted").
 - No renders. Workspace deploys follow the
-  [workflow runbook](../../workflows/README.md)'s refresh and
+  [workflow runbook](../../../../workflows/README.md)'s refresh and
   input-preservation rules (a default deploy keeps selected inputs).
 - Preserve hand-curated hero values: a field that differs because of the
   character stays in the hero's card; drift is normalized to the newest style
@@ -70,9 +95,9 @@ set) go with BS6 in the successor plan.
 
 The user narrowed Phase 1 on December 22 to what the current generator needs
 to be complete and supported, with no loose threads; the rest moved to the
-[Phase 1a and Phase 2 plan](2026-12-22-art-base-sets-phase-1a.md), the
-[Workflow V2 prompts prototype](2026-12-22-art-workflow-v2-prompts-prototype.md) or the
-[art open topics](2026-12-10-art-open-topics.md#base-set-transfers-december-22).
+[Phase 1a and Phase 2 plan](../../2026-12-22-art-base-sets-phase-1a.md), the
+[Workflow V2 prompts prototype](../../2026-12-22-art-workflow-v2-prompts-prototype.md) or the
+[art open topics](../../2026-12-10-art-open-topics.md#base-set-transfers-december-22).
 
 What the generator does today (`tools/generators/base_sets.py`): a set file
 lists its bases (`{sex}` is substituted and each hero's sex base is added);
@@ -116,22 +141,22 @@ record:
 
 | Source | Destination |
 | --- | --- |
-| BS1d (except G16 and its G12 part) | [Phase 1a](2026-12-22-art-base-sets-phase-1a.md#bs1d-generator-and-trait-validation) BS1d |
+| BS1d (except G16 and its G12 part) | [Phase 1a](../../2026-12-22-art-base-sets-phase-1a.md#bs1d-generator-and-trait-validation) BS1d |
 | G16 and its G12 part | BS1g (this plan) |
-| BS1e | [Phase 1a](2026-12-22-art-base-sets-phase-1a.md#bs1e-entry-review) BS1e |
-| BS0b (layout, males, originals) | [Phase 1a](2026-12-22-art-base-sets-phase-1a.md#bs0c-input-layout-and-remaining-photos) BS0c |
-| BS2a, BS2b, BS2e, BS3a, BS3b, BS4a | [Phase 1a](2026-12-22-art-base-sets-phase-1a.md) |
-| BS2d, BS3d | [Art open topics](2026-12-10-art-open-topics.md#base-set-transfers-december-22) |
-| BS2f, BS7 | [Phase 1a](2026-12-22-art-base-sets-phase-1a.md#phase-2-optimize-standardize-and-reduce), Phase 2 section |
-| BS6 (BS6d to Phase 1a tasks) | [Phase 1a](2026-12-22-art-base-sets-phase-1a.md#later-arrival-and-non-human-coverage), later section |
-| BS8a, BS8b, BS8d | [Workflow V2 prompts prototype](2026-12-22-art-workflow-v2-prompts-prototype.md) |
-| AT20 (open topics) | [Workflow V2 prompts prototype](2026-12-22-art-workflow-v2-prompts-prototype.md) |
+| BS1e | [Phase 1a](../../2026-12-22-art-base-sets-phase-1a.md#bs1e-entry-review) BS1e |
+| BS0b (layout, males, originals) | [Phase 1a](../../2026-12-22-art-base-sets-phase-1a.md#bs0c-input-layout-and-remaining-photos) BS0c |
+| BS2a, BS2b, BS2e, BS3a, BS3b, BS4a | [Phase 1a](../../2026-12-22-art-base-sets-phase-1a.md) |
+| BS2d, BS3d | [Art open topics](../../2026-12-10-art-open-topics.md#base-set-transfers-december-22) |
+| BS2f, BS7 | [Phase 1a](../../2026-12-22-art-base-sets-phase-1a.md#phase-2-optimize-standardize-and-reduce), Phase 2 section |
+| BS6 (BS6d to Phase 1a tasks) | [Phase 1a](../../2026-12-22-art-base-sets-phase-1a.md#later-arrival-and-non-human-coverage), later section |
+| BS8a, BS8b, BS8d | [Workflow V2 prompts prototype](../../2026-12-22-art-workflow-v2-prompts-prototype.md) |
+| AT20 (open topics) | [Workflow V2 prompts prototype](../../2026-12-22-art-workflow-v2-prompts-prototype.md) |
 
 ## Tasks
 
 ### BS0 Carried from the source-driven plan
 
-- [ ] **P1 either** BS0 Workspace acceptance, transferred unchanged from
+- [x] **P1 either** BS0 Workspace acceptance, transferred unchanged from
   WFP7 on December 10: verify actual physical paths, graph inputs, image
   prefixes, backups and idempotent rerun in each selected workspace; the
   user then inspects and tests the organized workspaces. Record actual
@@ -142,7 +167,7 @@ record:
     moves to the December 22 layout (`_templates`, `_custom\<Kind>`, V2
     where enabled), deployed with `--prune-customs`. Harbor's independent
     regeneration
-    ([handoff](../handoffs/2026-12-22-harbor-workflow-regeneration/README.md))
+    ([handoff](../../../handoffs/_archive/completed/2026-12-22-harbor-workflow-regeneration/README.md))
     must run clean, and the user reviews in ComfyUI and accepts Drakn
     Sisters, Angel Primes and BS8c.
   - December 15: the user authorized activating Sovereign Test and adding
@@ -200,16 +225,20 @@ record:
       `workflows\_custom\_archive\zz-pilot-prior\Sovereign Test`. Deploy and
       pull dry runs report 218 aligned.
       No render or visual acceptance is claimed.
-- [ ] **P2 you** BS0b Hero input photos, Phase 1 part (December 22): put
+  - Closed December 30 (user, final branch review): the user accepted the
+    workspaces in ComfyUI, including Drakn Sisters, Angel Primes and
+    BS8c. Before closing, every workspace on Beacon's machine was rebuilt
+    from Harbor's final templates (`deploy --all --mode rebuild`).
+- [x] **P2 you** BS0b Hero input photos, Phase 1 part (December 22): put
   the 15 missing default photos (six Sisters, nine Angels) in their home
   input folders and choose Female's new photo, using the supported
   `inputs` commands and the
-  [original photos runbook](../art/original-photos.md). Runs alongside
+  [original photos runbook](../../../art/original-photos.md). Runs alongside
   BS0. Transferred from WFI1 on December 10; the rest of that scope (Angel
   Primes inputs beyond the defaults, male placeholders, top-tier
   originals, `inputs-changed` resolution, settled Primes and the flat
   input layout) moved to BS0c in the
-  [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md#bs0c-input-layout-and-remaining-photos).
+  [Phase 1a plan](../../2026-12-22-art-base-sets-phase-1a.md#bs0c-input-layout-and-remaining-photos).
   The original WFI1 wording: choose and set hero input photos from the
   Gallery selections once workspaces are organized; settle identity JSON
   before re-running Prime/Bare; replaces finals I1, I2, 5b and the
@@ -282,7 +311,7 @@ record:
     workflows were reset. A repeat dry run finds nothing left and
     `inputs photos` reports every chosen photo in place. Beacon's machine
     is asked to check the same
-    ([Q-9ef732fda074-4](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T233635Z-agent-9ef732fda074-interim-photo-repoint.md)).
+    ([Q-9ef732fda074-4](../../../collab/2026-12-22-harbor-beacon-sync/messages/20261223T233635Z-agent-9ef732fda074-interim-photo-repoint.md)).
     `sync-inputs` does not search the Universe library, so its "not found"
     counts are not evidence here (BS0c debt). Remaining for BS0b: the
     user's ComfyUI check.
@@ -291,6 +320,9 @@ record:
     Sisters 474, Sovereign Females 239, Sovereign Test 228, Drakness 19),
     each backed up first; no hero has interim names left. Two hand-made
     `_custom` workflows and one Drakness `0_Test` workflow keep theirs.
+  - Closed December 30 (user, final branch review): the photos as
+    re-pointed are accepted; the flat input layout and the remaining
+    photos stay with BS0c in Phase 1a.
 
 ### BS1 Prototype in Sovereign Test (in progress)
 
@@ -302,13 +334,13 @@ record:
   set migrates. Confirmed December 10 as the hero-level override.
 - [x] **P1 you** BS1c Review the proposed unified recipe model (sex
   sections, cascading defaults, pose catalog, item lists, kits as hero
-  values) in the [design](../design/art-base-sets.md#proposed-unified-recipe-model-review-draft-december-10)
+  values) in the [design](../../../design/art-base-sets.md#proposed-unified-recipe-model-review-draft-december-10)
   and answer its questions before BS2 or any migration. Rule 2 (eligibility)
   would also settle BS1b. Answered December 10; see the
-  [review decisions](../design/art-base-sets.md#review-decisions-qa-december-10).
+  [review decisions](../../../design/art-base-sets.md#review-decisions-qa-december-10).
 - [x] **P1 either** BS1g Table-driven character scenes, split from BS1d on
   December 22 so the scaffolders can retire in Phase 1 (design
-  [G16](../design/art-base-sets.md#generator-changes-required-before-migration-december-12)):
+  [G16](../../../design/art-base-sets.md#generator-changes-required-before-migration-december-12)):
   base or set scene recipes look up their rule-driven fields in
   `_settings/scene-recipes.json` at generation, keyed by `element`, `class`
   and identity `profile.alignmentRank`, keeping today's reach per set. Add
@@ -330,29 +362,29 @@ record:
     character scenes (32 files); element materials (the scaffold's
     `ELEMENT_MAT`) are a standalone `_settings/materials.json`; a hero no
     row covers is a `validate_data` error and blocks prompt generation. See
-    the [BS1g homes decision](../design/art-base-sets.md#independent-review-decisions-december-11).
+    the [BS1g homes decision](../../../design/art-base-sets.md#independent-review-decisions-december-11).
     Evidence: all 86 expanded cards equal the deleted files (fields and
     ordered components); prompts 0 created, 0 updated (19,267 Angel, 901
     Sister scene); scene `make --create --rebuild --engine both` previews 0
     changes; `validate_data` OK with no warnings; `test_base_sets` 22/22,
     `test_gen_prompt_extends` 185/185, `bin\check.cmd` passed. Follow-up
     discussion is AT25 in the
-    [art open topics](2026-12-10-art-open-topics.md#base-set-follow-ups-december-23).
+    [art open topics](../../2026-12-10-art-open-topics.md#base-set-follow-ups-december-23).
 - BS1d transferred December 22 to the
-  [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md#bs1d-generator-and-trait-validation)
+  [Phase 1a plan](../../2026-12-22-art-base-sets-phase-1a.md#bs1d-generator-and-trait-validation)
   (all generator changes except BS1g).
 - [x] **P2 either** BS1b Decide exclusion (how a set or hero declines a base
   recipe). Selected in round 9: `when` filters plus `include` and `exclude`
   lists. Superseded December 11 by workflow/folder trait selection and
   owner-local recipes, without subscription lists. The test is part of BS1d.
 - BS1e transferred December 22 to the
-  [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md#bs1e-entry-review) as its entry review;
+  [Phase 1a plan](../../2026-12-22-art-base-sets-phase-1a.md#bs1e-entry-review) as its entry review;
   its Angel WARDROBE TEST item closed (resolved by BS5a).
 
 ### BS2 Remaining analysis
 
 - BS2a and BS2b transferred December 22 to the
-  [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md).
+  [Phase 1a plan](../../2026-12-22-art-base-sets-phase-1a.md).
 - [x] **P1 either** BS2c Inventory the remaining physical-file consumers:
   scaffolds (`scaffold_angel_library`, `scaffold_alpha_poses` and others
   that scan `_sets/<group>`), audits and `check_kits`. Known scaffold debt:
@@ -390,19 +422,19 @@ record:
     the committed base-set variants (`-a`, `-3qr`, `-3qg`, `-crouch`)
     instead of building them with `scaffold_alpha_poses`. `library_audit`
     still counts physical card files only; its base-set view is
-    [AT26](2026-12-10-art-open-topics.md). Evidence:
+    [AT26](../../2026-12-10-art-open-topics.md). Evidence:
     `test_gen_prompt_extends` 182 OK, `test_base_sets` 23 OK,
     `test_cli_surface` 23 OK, `bin\check.cmd` passed.
 - BS2d transferred December 22 to the
-  [art open topics](2026-12-10-art-open-topics.md#base-set-transfers-december-22).
+  [art open topics](../../2026-12-10-art-open-topics.md#base-set-transfers-december-22).
 
-- BS2e transferred December 22 to the [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md);
+- BS2e transferred December 22 to the [Phase 1a plan](../../2026-12-22-art-base-sets-phase-1a.md);
   BS2f to its Phase 2 section.
 
 ### BS3 Bindings in the set file
 
 - BS3a and BS3b transferred December 22 to the
-  [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md).
+  [Phase 1a plan](../../2026-12-22-art-base-sets-phase-1a.md).
 - [x] **P1 either** BS3c Retire `_kits` with their scaffolds in Phase 1
   step 1f. The user decided on December 12 to delete all 32 kit files,
   after BS1e v3 shows every kit value is in the identity or the converted
@@ -419,7 +451,7 @@ record:
     heroes or the identity), coordinated with Harbor in the collaboration
     thread.
   - December 23: Beacon asked Harbor
-    ([Q-988b0aa1a698-13](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T174236Z-agent-988b0aa1a698-cast-marker-slug-source.md))
+    ([Q-988b0aa1a698-13](../../../collab/2026-12-22-harbor-beacon-sync/messages/20261223T174236Z-agent-988b0aa1a698-cast-marker-slug-source.md))
     to move `cast_markers` and `identity_transfer` to the set files'
     `heroes` maps. All 32 kit slugs match a set-file key, and the
     capitalized slug equals the kit's `hero`. `normal_rebase` re-hashes the
@@ -446,15 +478,15 @@ record:
     saving; all 32 kit files were deleted (git history keeps them). The
     prototypes README notes that the v3b and v3e kit checks predate this.
 - BS3d transferred December 22 to the
-  [art open topics](2026-12-10-art-open-topics.md#base-set-transfers-december-22).
+  [art open topics](../../2026-12-10-art-open-topics.md#base-set-transfers-december-22).
 
 ### BS4 Refresh-speed prerequisites
 
-- BS4a transferred December 22 to the [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md).
+- BS4a transferred December 22 to the [Phase 1a plan](../../2026-12-22-art-base-sets-phase-1a.md).
 
 ### BS5 Migrate set by set
 
-- [ ] **P1 either** BS5a For each set in the agreed order: add its set file,
+- [x] **P1 either** BS5a For each set in the agreed order: add its set file,
   preview the prompt changes against current output, review drift
   normalization, delete per-hero copies that bases now provide, refresh and
   deploy with inputs preserved, then record the user's acceptance. Drakness
@@ -540,7 +572,7 @@ record:
     pending. The user deferred male custom outfit work.
   - December 16 comparison (no source changes): all 40 Sister ordered
     Primes specify identity colours, preserving hair length, not colour.
-    [Design direction 8](../design/art-base-sets.md) identifies the 50 older
+    [Design direction 8](../../../design/art-base-sets.md) identifies the 50 older
     female overrides as incomplete rollout. Inherit instead of retiring
     the workflows. Ten male Angels inherit the older settings directly;
     align the male base before simplifying Angelo's overrides, preserving
@@ -595,7 +627,7 @@ record:
     `Alpha_1_Prime_Custom` workflows; their prompts changed in `a9c9461bcf`,
     but only Qwen had been regenerated then.
   - Group C (December 16): applies the December 11 standardisation in the
-    [design](../design/art-base-sets.md). `base_sets.py` gained the
+    [design](../../../design/art-base-sets.md). `base_sets.py` gained the
     `{HERO_DIR}` token and list fallback. A list-valued component resolves
     to its first existing file, and an error is raised if none exists
     (tests in `test_base_sets.py`). Added 24 female base recipes. The 4
@@ -866,7 +898,7 @@ record:
     no deploy until its workspace is active) and the user's acceptance of
     the deployed Drakn Sisters and Angel Primes through BS0. Sovereign
     Dawn, Elder Dragons and the brand set migrate with BS6 in the
-    [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md). The `scaffold_angel_library.py`
+    [Phase 1a plan](../../2026-12-22-art-base-sets-phase-1a.md). The `scaffold_angel_library.py`
     debt above retires with the scaffolders (BS3c).
   - Drakn Bound repository migration (December 22, user: "one sweep to
     update all _sets to use the _base_sets where we have them
@@ -894,11 +926,14 @@ record:
     (its own subject). Every human set (Drakn Sisters, Angel Primes,
     Drakn Bound, Sovereign Females, Sovereign Males and Sovereign Test)
     now composes from `_base_sets`.
+  - Closed December 30 (user, final branch review). The Drakn Bound
+    workspace was deployed December 23 and rebuilt December 30 with the
+    rest; the remaining sets migrate with BS6 in Phase 1a.
 
 ### BS6 and BS7 (transferred)
 
 - BS6 (arrival and non-human coverage) and BS7 (Phase 2) transferred
-  December 22 to the [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md); BS6d joined its
+  December 22 to the [Phase 1a plan](../../2026-12-22-art-base-sets-phase-1a.md); BS6d joined its
   Phase 1a tasks.
 
 ### BS8 Workflow V2: naming, folder queue and templates
@@ -907,13 +942,13 @@ The original filename loader and naming-node slice, folder-queue node,
 dual-output workspace path, and selected V2 stage templates now exist under
 BS8c. They do not compose prompt text. The runtime prompt work (BS8a, BS8b,
 BS8d and AT20) moved on December 22 to the holding
-[Workflow V2 prompts prototype](2026-12-22-art-workflow-v2-prompts-prototype.md); the canonical
-[Workflow V2 design](../design/art-base-sets.md#prompt-realization-and-runtime-choice-prototype-december-22)
+[Workflow V2 prompts prototype](../../2026-12-22-art-workflow-v2-prompts-prototype.md); the canonical
+[Workflow V2 design](../../../design/art-base-sets.md#prompt-realization-and-runtime-choice-prototype-december-22)
 owns its requirements.
 
 - BS8a and BS8b transferred December 22 to the
-  [prototype plan](2026-12-22-art-workflow-v2-prompts-prototype.md).
-- [ ] **P3 either** BS8c Dynamic naming for the generic workspaces first
+  [prototype plan](../../2026-12-22-art-workflow-v2-prompts-prototype.md).
+- [x] **P3 either** BS8c Dynamic naming for the generic workspaces first
   (`sovereign-females`, `sovereign-males`): the person-neutral workflows
   file each output under the loaded person (`{name}`) and source ID. The
   hand-converted `zz_Workflows` pilot copies are frozen and are replaced
@@ -925,10 +960,10 @@ owns its requirements.
   first. The longer-term runtime path (character, person, ID and workflow
   name; Sovereign Females as the general-purpose workspace) is recorded in
   the prototype's
-  [design notes](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md#december-21-models-trial-and-the-runtime-path-direction).
+  [design notes](../../../../prototypes/comfy-filename-naming/DESIGN-NOTES.md#december-21-models-trial-and-the-runtime-path-direction).
   - Dec 21, user-activated: dual-output adoption, one workspace at a time,
     starting with Sovereign Test
-    ([design](../design/art-base-sets.md#dual-output-workspaces-v2-at-the-root-static-back-door-december-21)).
+    ([design](../../../design/art-base-sets.md#dual-output-workspaces-v2-at-the-root-static-back-door-december-21)).
     The user chose: deploy derives V2 from the standard-node repository
     workflows; the back door is a generated `_static\` mirror; `pull` skips
     it; Sovereign Test `zz_V2` is retired after the swap.
@@ -970,7 +1005,10 @@ owns its requirements.
       covers a real video workflow and a new-style still). Remaining: the
       user renders a video from a new-named still and checks the name.
       Closed Dec 22 (user): "Video check was fine and naming worked".
-    - [ ] BS8c9 Folder queue (user, Dec 21-22; opt-in, not a new format):
+    - BS8c9 Folder queue moved to AT28 in the
+      [art open topics](../../2026-12-10-art-open-topics.md) (December 30, user,
+      final branch review; the record below is kept as history).
+      Folder queue (user, Dec 21-22; opt-in, not a new format):
       a separate **ST Folder Queue** node (user, Dec 22: cleaner than
       batch fields on the image loader) whose **Queue folder** button
       queues the open workflow once per image in a chosen input folder (all
@@ -1045,7 +1083,7 @@ owns its requirements.
       Sovereign Test is now a permanent second home of `sovereign-females`
       (user, Dec 22) instead of accepting it, so `--all` keeps the Female
       copies. The `static` switch remains for a workspace that needs it.
-    - [ ] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the
+    - [x] BS8c7 `zz_` cleanup (user, Dec 21): retire `zz_Workflows` (the
       original experiment) in each workspace as part of its V2 conversion:
       Sovereign Test now, Sovereign Females (with its `workflows\_custom`
       mirror) and Sovereign Males at their turn, plus related backups.
@@ -1072,27 +1110,29 @@ owns its requirements.
       closeout, refresh the Harbor handoff for independent prompt generation
       and deployment; run deploy with `--prune-customs` before Harbor's first
       pull. Dec 22: the Harbor handoff
-      ([workflow regeneration](../handoffs/2026-12-22-harbor-workflow-regeneration/README.md))
+      ([workflow regeneration](../../../handoffs/_archive/completed/2026-12-22-harbor-workflow-regeneration/README.md))
       now carries the flash commands; Harbor's independent run remains.
       Dec 23: Harbor's run is done. His
-      [report](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T082056Z-agent-9ef732fda074-regeneration-report.md)
+      [report](../../../collab/2026-12-22-harbor-beacon-sync/messages/20261223T082056Z-agent-9ef732fda074-regeneration-report.md)
       reproduced Beacon's output byte for byte and deployed all 9
       workspaces. On Beacon's machine, Sovereign Males (401 workflows) and
       Drakn Bound (3,840) were then deployed with the flash form, and their
       previews show them aligned. Remaining: the user's ComfyUI load check,
-      which is part of BS0.
+      which is part of BS0. Closed December 30: no `zz_` folder is left in
+      any install on Beacon's machine, and the user accepted the
+      workspaces (BS0).
     - The next prototype phase may add runtime prompt choices to custom
       nodes. It starts on a separate branch after Phase 1 closes, including
       Harbor's independent generation/deploy check; the
-      [prototype plan](2026-12-22-art-workflow-v2-prompts-prototype.md) owns the open design and
+      [prototype plan](../../2026-12-22-art-workflow-v2-prompts-prototype.md) owns the open design and
       entry gate.
 - BS8d transferred December 22 to the
-  [prototype plan](2026-12-22-art-workflow-v2-prompts-prototype.md).
+  [prototype plan](../../2026-12-22-art-workflow-v2-prompts-prototype.md).
 
 ## Transfers in (December 10)
 
 From the archived
-[source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md),
+[source-driven art pipeline plan](2026-12-03-source-driven-art-pipeline.md),
 which keeps the original records:
 
 | Source | Destination | Note |
@@ -1100,12 +1140,12 @@ which keeps the original records:
 | WFP7 workspace acceptance | BS0 | Unchanged |
 | WFI1 hero input photos | BS0b | Unchanged; gate now BS0 |
 | WFC1 Edit-series tuning | BS2d | Recipes now live in base sets |
-| WFC2 JSON editor | [AT6](2026-12-10-art-open-topics.md) | Backlog |
+| WFC2 JSON editor | [AT6](../../2026-12-10-art-open-topics.md) | Backlog |
 | WFC3 per-hero outfit rollout | BS2a, BS5a | Superseded by base-set catalogs |
 | Refresh-speed options | BS4a | Options copied with baseline |
 | Celestial and makeup drift | BS2a | From the WFP4 outfit proof |
 | `scaffold_hero_core` footwear template | BS2c | Retires with the scaffold (December 12) |
-| Other follow-ups | [AT1-AT9](2026-12-10-art-open-topics.md) | Tokens, silk-crouch, denoise, reviews, git, watcher, codex |
+| Other follow-ups | [AT1-AT9](../../2026-12-10-art-open-topics.md) | Tokens, silk-crouch, denoise, reviews, git, watcher, codex |
 
 ## User source (verbatim, December 10)
 
@@ -1197,9 +1237,9 @@ I think it could be declared within a _set and at any level within the character
 
 ## User source (verbatim, December 11: standardisation)
 
-Coverage: the [standardisation prototype](../design/art-base-sets.md#standardisation-prototype-v2-december-11)
+Coverage: the [standardisation prototype](../../../design/art-base-sets.md#standardisation-prototype-v2-december-11)
 records every decision below and its measured result; open items are in
-BS1e and the [art open topics](2026-12-10-art-open-topics.md) (AT10 to
+BS1e and the [art open topics](../../2026-12-10-art-open-topics.md) (AT10 to
 AT13). The ask_user form answer is preserved as returned by the tool.
 No production implementation or migration is authorized here.
 

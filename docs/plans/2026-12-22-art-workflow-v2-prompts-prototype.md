@@ -1,8 +1,8 @@
 # 2026-12-22: Workflow V2 runtime prompts prototype
 
 **Status:** holding (workflow stream). **Gate:** the
-[art base sets plan](2026-12-10-art-base-sets.md)'s
-[Phase 1 exit](2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22),
+[art base sets plan](_archive/completed/2026-12-10-art-base-sets.md)'s
+[Phase 1 exit](_archive/completed/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22),
 including Harbor's independent generation and deploy check. Its order
 relative to the [Phase 1a plan](2026-12-22-art-base-sets-phase-1a.md) is chosen at that gate.
 Implementation runs on a separate branch.
@@ -171,12 +171,12 @@ exists today.
 | Source | Destination | Note |
 | --- | --- | --- |
 | [AT20](2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22) | AT20 | Gate updated to the Phase 1 exit |
-| BS8a, BS8b, BS8d ([base-set plan](2026-12-10-art-base-sets.md#bs8-workflow-v2-naming-folder-queue-and-templates)) | BS8a, BS8b, BS8d | Unchanged |
+| BS8a, BS8b, BS8d ([base-set plan](_archive/completed/2026-12-10-art-base-sets.md#bs8-workflow-v2-naming-folder-queue-and-templates)) | BS8a, BS8b, BS8d | Unchanged |
 
 ## Transfers from the candidate templates plan (December 30)
 
 Harbor moved the prompt, pose and template items from the
-[candidate templates plan](2026-12-22-art-candidate-templates.md) here, so
+[candidate templates plan](_archive/completed/2026-12-22-art-candidate-templates.md) here, so
 V3 has one home (user choice, December 30: split, with poses leading).
 The ST sidebar and tool items went to the
 [ST ComfyUI tools plan](2026-12-30-st-comfyui-tools.md). The user wants V3

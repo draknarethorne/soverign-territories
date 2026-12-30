@@ -2161,7 +2161,7 @@ This already has owners, so no new structure is invented here:
   [gallery review layout](2026-10-22-gallery-review-layout.md) (safe run
   inventory and pruning with dependency checks). The preparation history links
   into these runs, so nothing can be deleted until L20 defines the keep rules.
-- ComfyUI outputs: **EX1** (was WFP8, formerly R9) in the [ComfyUI execution plan](../../2026-12-07-comfyui-execution.md)
+- ComfyUI outputs: **EX1** (was WFP8, formerly R9) in the [ComfyUI execution plan](../superseded-prompts/2026-12-07-comfyui-execution.md)
   (storage, backup and retention limits, safe run filing).
 
 - [x] **P2 you** T4 Sandbox retention is now owned by storage S10: keep the

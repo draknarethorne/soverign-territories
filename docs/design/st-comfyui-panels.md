@@ -1,7 +1,7 @@
 # ST ComfyUI panels: design
 
 **Status:** as built (December 27–30, 2026), written down afterwards from the
-[art candidate templates plan](../plans/2026-12-22-art-candidate-templates.md)
+[art candidate templates plan](../plans/_archive/completed/2026-12-22-art-candidate-templates.md)
 (NT10–NT12 and the ST tab items) and the code. The plan holds the
 build history and the user's decisions word for word; this document
 describes the resulting design. Operating details for the filename node

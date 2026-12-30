@@ -15,10 +15,10 @@ works. It mostly does, and the runs exposed exactly where it breaks. The
 focus now returns to the work they were meant to support:
 
 1. An **in-depth current-state analysis**. Extend the
-   [current state](../../design/likeness-processing.md) until it explains,
+   [current state](../../../../design/likeness-processing.md) until it explains,
    with evidence, why each decision and each minute happens.
 2. **Future-state work** on the
-   [future state](../../design/likeness-processing-future-state.md),
+   [future state](../../../../design/likeness-processing-future-state.md),
    starting with the user's stated priorities below.
 
 The direction is unchanged: measure and incrementally simplify the existing
@@ -35,7 +35,7 @@ issues below. Work them in this order:
    identities.** This is the #1 priority, and its rules still need
    refining with the user. The contract already selects a target that is
    **not implemented**. See the
-   [Dec 2 trusted-folder rules](../../art/likeness-processing-contract.md),
+   [Dec 2 trusted-folder rules](../../../../art/likeness-processing-contract.md),
    around "Trusted named arrivals with an initial green, yellow or orange
    score receive automatic photo protection".
 
@@ -259,8 +259,8 @@ No reset, intake or rerun is needed to begin.
 
 1. Confirm that no likeness process is running and that the worktree
    matches the branch and revision above.
-2. Read the [current state](../../design/likeness-processing.md), the
-   [future state](../../design/likeness-processing-future-state.md) and
+2. Read the [current state](../../../../design/likeness-processing.md), the
+   [future state](../../../../design/likeness-processing-future-state.md) and
    the contract's Dec 2 trusted-folder bullets.
 3. Answer A1 and A2 first. Trace trusted assessment in code, and use the
    MW Angels preview receipt as the worked example. Record the answers in

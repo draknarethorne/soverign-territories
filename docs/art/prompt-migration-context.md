@@ -2,7 +2,7 @@
 
 **Reviewed:** 2026-10-22. This is context, not another execution plan.
 The [manual migration plan](../plans/_archive/completed/2026-10-22-manual-prompts-to-art-library.md)
-is archived; the [art base sets plan](../plans/2026-12-10-art-base-sets.md)
+is archived; the [art base sets plan](../plans/2026-12-22-art-base-sets-phase-1a.md)
 owns pending decisions and work. Existing generated outputs are unchanged.
 
 ## Pipeline and boundaries

@@ -5,7 +5,7 @@ for every hero or stage. The active manual prompt migration is still in progress
 cue against the current card, generated prompt, and intended keep/reset behavior before changing
 data. Check values against the hero's identity rather than assuming the Drakness-specific examples
 below apply universally. Companion context: [`prompt-pattern.md`](prompt-pattern.md) and the
-[art base sets plan](../plans/2026-12-10-art-base-sets.md).
+[art base sets plan](../plans/2026-12-22-art-base-sets-phase-1a.md).
 
 ## Identity & consistency
 

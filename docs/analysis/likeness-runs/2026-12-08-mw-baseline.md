@@ -21,7 +21,7 @@ not test daily `library.cmd` intake or cast.
 
 | Evidence | Binding |
 | --- | --- |
-| Universe manifest | SHA-256 `7af2e13e2625e851cf9616d67f31c417f09149182e178b21e85f3fbd6b847ccb`, as recorded in the [L1 handoff](../../handoffs/2026-12-08-likeness-l1-trusted-rebase/README.md#evidence); not re-hashed for this report |
+| Universe manifest | SHA-256 `7af2e13e2625e851cf9616d67f31c417f09149182e178b21e85f3fbd6b847ccb`, as recorded in the [L1 handoff](../../handoffs/_archive/completed/2026-12-08-likeness-l1-trusted-rebase/README.md#evidence); not re-hashed for this report |
 | Preview receipt | `_reports\runs\normal-rebase-mw-20261208-01-preview.json`; SHA-256 `48888e94243f1e82a01afb0856aeec8b98fb63cef0399b68ea633309b10f7c0e` |
 | Applied receipt | `_reports\runs\normal-rebase-mw-20261208-01.json`; SHA-256 `5318d3833ab21c28be5785d6db74689c2e7cdf461442f4a6bcf5497e6aa36c88` |
 | Installed catalogue | `.likeness-library.json`; SHA-256 `fc2a53f37411d8c69cf2be71a55160e11d6648ed29d081a3f74c1aefa80ff963` |

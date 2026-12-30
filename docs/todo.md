@@ -10,18 +10,13 @@
 
 **P2 (normal)**
 
-- [ ] BS0b Hero input photos, Phase 1 part (December 22): put the 15 missing default photos (six Sisters, nine Angels) in their home input folders and choose Female's new photo, using the supported `inputs` commands and the ... ([art base sets](plans/2026-12-10-art-base-sets.md))
+- [ ] BS1e Complete the remaining review gates before BS1d, checking the whole model, including the [landscape review](design/art-base-sets.md#landscape-review-round-10-december-10) decisions, for over-complication or ... ([art base sets phase 1a](plans/2026-12-22-art-base-sets-phase-1a.md))
 
-### Either of us (3)
+### Either of us (1)
 
 **P1 (blocks other work, or cheap and valuable)**
 
-- [ ] BS5a For each set in the agreed order: add its set file, preview the prompt changes against current output, review drift normalization, delete per-hero copies that bases now provide, refresh and deploy with inputs preserved, ... ([art base sets](plans/2026-12-10-art-base-sets.md))
-- [ ] BS0 Workspace acceptance, transferred unchanged from WFP7 on December 10: verify actual physical paths, graph inputs, image prefixes, backups and idempotent rerun in each selected workspace; the user then inspects and tests ... ([art base sets](plans/2026-12-10-art-base-sets.md))
-
-**P3 (later, or ideas)**
-
-- [ ] BS8c Dynamic naming for the generic workspaces first (`sovereign-females`, `sovereign-males`): the person-neutral workflows file each output under the loaded person (`{name}`) and source ID. The hand-converted `zz_Workflows` ... ([art base sets](plans/2026-12-10-art-base-sets.md))
+- [ ] BS1d Implement the unified model in the generator (Phase 1a since December 22). Table-driven scenes (G16) and the G12 diagnostics they need moved to BS1g in the [Phase 1 ... ([art base sets phase 1a](plans/2026-12-22-art-base-sets-phase-1a.md))
 
 <details>
 <summary>Deferred work by owning plan</summary>
@@ -37,19 +32,16 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-10-20-art-tools-structure.md](plans/2026-10-20-art-tools-structure.md) | holding | 10 |
 | [2026-11-02-sovereign-spelling-rename.md](plans/2026-11-02-sovereign-spelling-rename.md) | holding | 6 |
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | holding | 3 |
-| [2026-12-07-comfyui-execution.md](plans/2026-12-07-comfyui-execution.md) | holding | 1 |
-| [2026-12-10-art-base-sets.md](plans/2026-12-10-art-base-sets.md) | active | 2 |
 | [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 23 |
 | [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 15 |
-| [2026-12-22-art-base-sets-phase-1a.md](plans/2026-12-22-art-base-sets-phase-1a.md) | holding | 29 |
-| [2026-12-22-art-candidate-templates.md](plans/2026-12-22-art-candidate-templates.md) | holding | 3 |
+| [2026-12-22-art-base-sets-phase-1a.md](plans/2026-12-22-art-base-sets-phase-1a.md) | active | 26 |
 | [2026-12-22-art-workflow-v2-prompts-prototype.md](plans/2026-12-22-art-workflow-v2-prompts-prototype.md) | holding | 10 |
-| [2026-12-30-st-comfyui-tools.md](plans/2026-12-30-st-comfyui-tools.md) | holding | 11 |
+| [2026-12-30-st-comfyui-tools.md](plans/2026-12-30-st-comfyui-tools.md) | holding | 12 |
 
 </details>
 
 <details>
-<summary>Archived plans (34 historical records, not all completed)</summary>
+<summary>Archived plans (37 historical records, not all completed)</summary>
 
 ### Archived plans
 
@@ -60,6 +52,8 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 - **done**: [2026-10-22: preservation-first plan reconciliation](plans/_archive/completed/2026-10-22-plan-reconciliation.md)
 - **done**: [Likeness delivery: milestones](plans/_archive/completed/2026-12-02-likeness-delivery.md)
 - **done**: [2026-12-03: source-driven art and animation pipeline](plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md)
+- **done**: [2026-12-10: shared base sets for art sources](plans/_archive/completed/2026-12-10-art-base-sets.md)
+- **done**: [2026-12-22: candidate image-edit templates](plans/_archive/completed/2026-12-22-art-candidate-templates.md)
 - **dropped**: [Plan: tidy the library, junk and screenshots, organise people for the lower tiers](plans/_archive/superseded-library/2026-10-11-tidy-junk-organise.md)
 - **dropped**: [2026-10-12: Artists reset, auto-crop, one ingest routine](plans/_archive/superseded-library/2026-10-12-artists-reset-and-auto-crop.md)
 - **dropped**: [2026-10-19: library management rebaseline](plans/_archive/superseded-library/2026-10-19-library-management-rebaseline.md)
@@ -89,6 +83,7 @@ Use the [archive guide](guidelines/ARCHIVE-GUIDE.md) for topic navigation. `drop
 - **dropped**: [2026-10-15: likeness reports and manual edit prompts](plans/_archive/superseded-prompts/2026-10-15-likeness-and-edit-prompts.md)
 - **dropped**: [2026-10-25: gallery-driven reference rendering](plans/_archive/superseded-prompts/2026-10-25-reference-rendering.md)
 - **dropped**: [Source-driven generation and workspace placement plan](plans/_archive/superseded-prompts/2026-12-02-workflow-placement.md)
+- **dropped**: [2026-12-07: ComfyUI workflow execution](plans/_archive/superseded-prompts/2026-12-07-comfyui-execution.md)
 
 </details>
 

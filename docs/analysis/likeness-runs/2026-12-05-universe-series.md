@@ -2,7 +2,7 @@
 
 Fresh LEAN runs in empty Universes on Harbor with the machine-default 4
 preparation workers. The full table, findings F1-F8 and phase times are in
-the [Dec 5 handoff](../../handoffs/2026-12-05-likeness-current-state-analysis/README.md#run-results-dec-46).
+the [Dec 5 handoff](../../handoffs/_archive/completed/2026-12-05-likeness-current-state-analysis/README.md#run-results-dec-46).
 This document keeps the measurements the current state relies on.
 
 | Universe | Photos (folders) | Preview (s) | Apply (s) | Outcome |

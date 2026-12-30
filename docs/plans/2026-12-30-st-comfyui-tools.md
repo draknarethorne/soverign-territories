@@ -1,9 +1,10 @@
 # 2026-12-30: ST ComfyUI tools, next series
 
 **Status:** holding (workflow stream). **Gate:** the
-[candidate templates plan](2026-12-22-art-candidate-templates.md) closes
-with its branch (`work/sandbox-rebase-acceptance`); the user then chooses
-which tasks start, alongside the V3 work.
+[candidate templates plan](_archive/completed/2026-12-22-art-candidate-templates.md) closed
+with its branch (`work/sandbox-rebase-acceptance`) on December 30, so the
+gate is met; the user chooses which tasks start, alongside the V3 work.
+Nothing here is active until then.
 
 **Stream:** the workflow stream. Harbor leads this plan (the ST sidebars,
 the command line and the engine trials).
@@ -60,6 +61,14 @@ task links its source, which keeps the detail.
   the candidate plan's "Quicker regeneration" entry. The FireRed cleanup
   already removed about half of the December 29 writes; measure the next
   full refresh before building.
+  December 30 (user, final branch review): SC4 is the one owner for
+  regeneration speed and ergonomics. It also carries Phase 1a's
+  [BS4a](2026-12-22-art-base-sets-phase-1a.md#bs4-refresh-speed-prerequisites)
+  (the 8.6-minute no-change baseline and the measured options) and the
+  open topics' AT24 (byte-compared prompt writes, one read-only drift
+  check usable in CI, one deploy over all workspaces with a summary
+  table, and `status --backup` on a run with no backup). Their records
+  keep the detail.
 - [ ] **P2 ai+you** SC5 Image sizes per machine (candidate NT7, NT7a,
   NT7b, NT7d, NT9h). User direction (December 30): make 1248x1664 the
   shared default and let each machine set its own size, as Beacon does
@@ -99,3 +108,17 @@ task links its source, which keeps the detail.
   (December 30, user). Do it before SC1 and SC7, so picked images, keepers
   and the layout polish are built once. Design:
   [one ST Queue tab](../design/st-comfyui-panels.md#one-st-queue-tab-proposed).
+- [ ] **P3 ai+you** SC12 Library-driven execution (was EX1 in the
+  [ComfyUI execution plan](_archive/superseded-prompts/2026-12-07-comfyui-execution.md#holding-item),
+  archived December 30, user, final branch review): pick a batch of
+  library images and a batch of workflows and run them from a GUI or the
+  command line, for characters and non-characters alike, with frozen
+  requests, receipts instead of automatic retries, a read-only server
+  probe and polite queue sharing. Build it on the ST Queue (SC11) and
+  keepers (SC1) rather than as a separate runner. Start with the user's
+  review of the
+  [runner design skeleton](../design/comfyui-workflow-runner.md) and the
+  rendering naming and folder contract; the archived plan keeps the
+  lessons, the carried requirements (R44, R2/R4, R5, R7/R10/R33, R16,
+  R9/R1c, output roots) and the user's words. Its BS0 gate was met on
+  December 30.

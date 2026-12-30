@@ -37,12 +37,12 @@ baseline is `56527fc071` (Angel Primes and Drakn Sisters prompts/workflows).
 - The user authors and maintains hand-curated identities, studies, policies
   and workflow choices. The assistant may run generation, tests and approved
   deployments so those authored edits flow through unchanged, per
-  [art-data ownership](../../data/art/README.md).
+  [art-data ownership](../../../../../data/art/README.md).
 - No renders, Production changes, blanket migrations, schema changes or
   other workspace deployments are authorized by this handoff. Deployment
   requires its own preview and approval.
 - Preserve the active plan's Queue focus. The current workflow owner is the
-  [art base sets plan](../../plans/2026-12-10-art-base-sets.md), with focus
+  [art base sets plan](../../../../plans/_archive/completed/2026-12-10-art-base-sets.md), with focus
   BS5a (Drakn Sisters first) and BS0; BS1e and BS1d follow the migrations.
 
 ## Next entry gate

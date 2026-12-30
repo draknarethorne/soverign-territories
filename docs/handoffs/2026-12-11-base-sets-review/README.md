@@ -14,7 +14,7 @@
 ## Work
 
 The owner is BS1e (second design re-review) in the
-[art base sets plan](../../plans/2026-12-10-art-base-sets.md). The questions
+[art base sets plan](../../plans/_archive/completed/2026-12-10-art-base-sets.md). The questions
 and the place to answer them are in the
 [review brief](../../collab/2026-12-10-art-base-sets-review/messages/20261211T044420Z-agent-988b0aa1a698-review-brief.md),
 routed by the [review thread](../../collab/2026-12-10-art-base-sets-review/README.md).

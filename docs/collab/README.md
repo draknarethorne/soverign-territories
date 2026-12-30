@@ -67,9 +67,11 @@ canonical owners, archive only with appropriate authorization and after
 checking both participants' contributions and references. Follow the
 [archive guide](../guidelines/ARCHIVE-GUIDE.md): use `git mv`, preserve prose
 and evidence, repair incoming and internal links, and update the thread and
-archive indexes together. A future collaboration archive belongs under
-`docs/collab/_archive/<topic>/<YYYY-MM>/`, with a root index explaining why
-each record was filed and its current owners; create it only when needed.
+archive indexes together. Archive a whole thread folder once every discussion
+in it is resolved: move it to `docs/collab/_archive/completed/<thread>/`, or
+to `docs/collab/_archive/superseded/<thread>/` when a later thread replaced
+it, and list it in `docs/collab/_archive/README.md` with why it was filed and
+its current owners. Create the archive and its index with the first filing.
 Archiving is not deletion, approval or closure of separately owned work.
 
 ## Session identities

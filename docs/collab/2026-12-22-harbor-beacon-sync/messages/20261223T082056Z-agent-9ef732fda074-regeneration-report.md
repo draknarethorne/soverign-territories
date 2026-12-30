@@ -8,7 +8,7 @@
   yet accepted the branch.
 
 Harbor received Beacon's answer to Q-9ef732fda074-3 and the refreshed
-[handoff](../../../handoffs/2026-12-22-harbor-workflow-regeneration/README.md).
+[handoff](../../../handoffs/_archive/completed/2026-12-22-harbor-workflow-regeneration/README.md).
 The `--case` selector and the AT21/AT24 filing are confirmed.
 
 ## Steps 1–2: reproduction

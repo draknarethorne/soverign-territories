@@ -16,7 +16,7 @@ copy the larger-image Universe to Beacon by hand.
 
 Commits `b3baa13164` (NT7e) and `bfd2e257d4` (NT7f, NT8, NT8b); details
 are in the
-[candidate-templates plan](../../../plans/2026-12-22-art-candidate-templates.md).
+[candidate-templates plan](../../../plans/_archive/completed/2026-12-22-art-candidate-templates.md).
 
 - **Image size by configuration (NT7e, NT7f).**
   - The global `standardSize` stays 944×1104. Sovereign Test has its own

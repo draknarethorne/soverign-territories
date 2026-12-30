@@ -66,6 +66,7 @@ tmp/
 
 # Private handoff payloads are copied separately; Git shares only reviewed metadata.
 /docs/handoffs/*/payload/
+/docs/handoffs/_archive/*/*/payload/
 
 # Local likeness caches and aligned face evidence
 _likeness/

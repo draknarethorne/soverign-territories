@@ -3113,7 +3113,7 @@ The user assigns Harbor the likeness, Gallery, studio, intake and image
 processing continuation, including unresolved library-planning questions.
 Beacon focuses on ComfyUI workflow generation/integration and assists
 Harbor's library work only when he directly requests a bounded task. The
-[handoff](../../../handoffs/2026-11-23-library-studio-planning/README.md)
+[handoff](../../../handoffs/_archive/superseded/2026-11-23-library-studio-planning/README.md)
 retains the library owners and exceptions. This is a division of work,
 not acceptance of pending results or permission to change shared workspaces.
 
@@ -3818,7 +3818,7 @@ Hope this helps and please make sure to ask me questions where we have conflicts
 ## Nov 23 machine split and workflow direction - verbatim chat
 
 Coverage: machine ownership and deferred library decisions -> the
-[Harbor handoff](../../../handoffs/2026-11-23-library-studio-planning/README.md);
+[Harbor handoff](../../../handoffs/_archive/superseded/2026-11-23-library-studio-planning/README.md);
 Beacon's bounded workflow-planning lane -> spine WF1 and the Nov 23
 companion section above. Implementation remains in its existing owners.
 

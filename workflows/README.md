@@ -90,7 +90,7 @@ explicitly before using it as a downstream input.
 
 Rendering is not automated. The reference-render pilot (`render-reference`,
 `render-gallery`) is retired; the
-[execution plan](../docs/plans/2026-12-07-comfyui-execution.md) records its
+[execution plan](../docs/plans/_archive/superseded-prompts/2026-12-07-comfyui-execution.md) records its
 lessons for a separate future execution capability.
 
 ### Validation while preparation is running
@@ -235,7 +235,7 @@ filenames match the normal `ST` template glob.
 
 The three candidate masters wrap their model graph in one subgraph that
 exposes the prompt and the main switches; the
-[candidate-templates plan](../docs/plans/2026-12-22-art-candidate-templates.md)
+[candidate-templates plan](../docs/plans/_archive/completed/2026-12-22-art-candidate-templates.md)
 owns their testing. `ST2_Qwen21_Edit` is the revived `ST1_Qwen_B_Pose`.
 `ST1_Qwen_B_Pose` (Qwen 2.1 A-pose) and `ST2_MageFlow_Edit` were retired to
 [`_archive/templates`](_archive/templates) on Dec 22, 2026, followed the same

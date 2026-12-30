@@ -1,10 +1,11 @@
 # 2026-12-22: art base sets Phase 1a and Phase 2
 
-**Status:** holding (workflow stream successor to the
-[art base sets plan](2026-12-10-art-base-sets.md). It becomes the stream's
-active plan, with its own Queue focus, when that plan's
-[Phase 1 exit](2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
-is met.)
+**Status:** active (the workflow stream's active plan since December 30,
+when the [art base sets plan](_archive/completed/2026-12-10-art-base-sets.md) met its
+[Phase 1 exit](_archive/completed/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
+and was archived at the `work/sandbox-rebase-acceptance` branch close.)
+
+**Queue focus:** BS1e, BS1d
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -18,7 +19,7 @@ plan orders the work; it does not restate the design.
 On December 22 the user narrowed Phase 1 to what the current generator
 needs to be complete, with no loose threads, and deferred the rest of the
 unified trait model here. The decisions and the transfer ledger are in the
-[Phase 1 rescope](2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22).
+[Phase 1 rescope](_archive/completed/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22).
 Task IDs, wording and history moved unchanged except for dated transfer
 notes. The Workflow V2 runtime-prompt work has its own holding
 [prototype plan](2026-12-22-art-workflow-v2-prompts-prototype.md).
@@ -421,7 +422,7 @@ December 22; scaffolding removal and deploys stayed in Phase 1):
 - [ ] **P1 either** BS1d Implement the unified model in the generator
   (Phase 1a since December 22). Table-driven scenes (G16) and the G12
   diagnostics they need moved to BS1g in the
-  [Phase 1 plan](2026-12-10-art-base-sets.md#bs1-prototype-in-sovereign-test-in-progress);
+  [Phase 1 plan](_archive/completed/2026-12-10-art-base-sets.md#bs1-prototype-in-sovereign-test-in-progress);
   scaffold retirement (step 1f, G15) is BS3c there, and the Drakn Bound
   migration and workspace deploys are BS5a and BS0 there. The remaining
   G changes, parity, proofs, provenance and the candidate report are
@@ -488,7 +489,7 @@ December 22; scaffolding removal and deploys stayed in Phase 1):
   `Angels\<character>\`, `Models\<person>\`) with relative `photos` paths
   and LoadImage values, replacing the hero-prefixed copies. History and the
   re-pointing order are under
-  [BS0b](2026-12-10-art-base-sets.md#bs0-carried-from-the-source-driven-plan);
+  [BS0b](_archive/completed/2026-12-10-art-base-sets.md#bs0-carried-from-the-source-driven-plan);
   use the supported `inputs` commands and the
   [original photos runbook](../art/original-photos.md).
   December 23 (user): add a supported `inputs` option that re-points
@@ -554,7 +555,11 @@ December 22; scaffolding removal and deploys stayed in Phase 1):
 
 ### BS4 Refresh-speed prerequisites
 
-- [ ] **P2 either** BS4a Speed up refresh before full catalogs multiply
+- BS4a moved to SC4 in the
+  [ST ComfyUI tools plan](2026-12-30-st-comfyui-tools.md) (December 30,
+  user, final branch review: one owner for regeneration speed and
+  ergonomics); the record below is kept as history.
+  Speed up refresh before full catalogs multiply
   sources about 3.9 times. Decided December 14: each workspace installs
   the full eligible static catalogue (no allowlist or cap), so refresh
   speed carries the growth until V2. Baseline: a no-change full refresh
@@ -674,7 +679,7 @@ Phase 2 exit criteria:
 
 ## Transfers in (December 22)
 
-From the [art base sets plan](2026-12-10-art-base-sets.md), which keeps
+From the [art base sets plan](_archive/completed/2026-12-10-art-base-sets.md), which keeps
 plain-text transfer records:
 
 | Source | Destination | Note |

@@ -1,14 +1,20 @@
 # 2026-12-07: ComfyUI workflow execution
 
-**Status:** holding (analysis only; no tasks are active)
+**Status:** dropped (archived December 30, 2026 at the
+`work/sandbox-rebase-acceptance` branch close; historical record; do not
+execute as backlog). The user retired this plan in the final branch
+review: Harbor's ST sidebars now queue and track jobs inside ComfyUI, so
+EX1 moved to SC12 in the
+[ST ComfyUI tools plan](../../2026-12-30-st-comfyui-tools.md). The lessons,
+requirements and the user's words below are kept for SC12.
 
 **Stream:** a future execution stream, separate from the workflow
-stream's [art base sets plan](2026-12-10-art-base-sets.md), which generates
+stream's [art base sets plan](../completed/2026-12-10-art-base-sets.md), which generates
 prompts and workflows and deploys them to workspaces. This plan owns running
 the deployed workflows in ComfyUI and bringing the chosen results back. It
 took over WFP8 from the archived
-[source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md). The target shape and open decisions are sketched in
-the [workflow runner design skeleton](../design/comfyui-workflow-runner.md).
+[source-driven art pipeline plan](../completed/2026-12-03-source-driven-art-pipeline.md). The target shape and open decisions are sketched in
+the [workflow runner design skeleton](../../../design/comfyui-workflow-runner.md).
 
 ## Why a separate plan
 
@@ -48,7 +54,7 @@ its own layer, not patched back onto generation or deployment.
 
 The removed code is in git history before the R1e commit; its earlier
 history is in the archived
-[reference rendering plan](_archive/superseded-prompts/2026-10-25-reference-rendering.md).
+[reference rendering plan](2026-10-25-reference-rendering.md).
 
 ## Technical reference (retired integration)
 
@@ -153,9 +159,12 @@ avoids.
 
 ## Holding item
 
-- [ ] **P2 either** EX1 Design and build on-demand execution (was WFP8).
+- EX1 moved to SC12 in the
+  [ST ComfyUI tools plan](../../2026-12-30-st-comfyui-tools.md) on December 30;
+  the record below is kept as history.
+  Design and build on-demand execution (was WFP8).
   Begin with a user review of the
-  [runner design skeleton](../design/comfyui-workflow-runner.md) and the
+  [runner design skeleton](../../../design/comfyui-workflow-runner.md) and the
   rendering naming and folder contract:
   workflows and outputs follow the shared naming structure under a separate
   top-level rendering folder, instead of photo IDs embedded in names. Then

@@ -1,7 +1,7 @@
 # Art base sets: authoring reference (draft)
 
 **Status:** draft, December 14, 2026. The BS1d entry gate in the
-[art base sets plan](../plans/2026-12-10-art-base-sets.md): the target
+[art base sets plan](../plans/2026-12-22-art-base-sets-phase-1a.md): the target
 authoring contract for Phase 1. Production generators and schemas do not
 implement it yet; each new schema key is approved when it is added. The
 [design](art-base-sets.md#phase-1-decisions-december-14) owns the

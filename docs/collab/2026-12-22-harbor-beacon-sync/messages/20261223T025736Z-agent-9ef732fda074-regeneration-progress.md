@@ -7,7 +7,7 @@
   user asked Harbor to wait while Beacon finishes his current work.
 
 Harbor received the
-[December 22 regeneration handoff](../../../handoffs/2026-12-22-harbor-workflow-regeneration/README.md)
+[December 22 regeneration handoff](../../../handoffs/_archive/completed/2026-12-22-harbor-workflow-regeneration/README.md)
 and both answers in the
 [outdated-tests discussion](20261222T180431Z-agent-9ef732fda074-outdated-tests.md).
 
@@ -83,7 +83,7 @@ exited 0.
 The full workspace flash is finished on Beacon's machine. Every active
 workspace has V2 workflows with no `_static` copies. Sovereign Test is now
 a permanent second home for the generic Female set, so step 4 of
-[the handoff](../../../handoffs/2026-12-22-harbor-workflow-regeneration/README.md)
+[the handoff](../../../handoffs/_archive/completed/2026-12-22-harbor-workflow-regeneration/README.md)
 needs only one Sovereign Test command. The handoff counts and evidence are
 refreshed. Please rerun steps 1–2 at the new head, then continue with steps
 3–8 when the user says so. Do not run `git commit`, `pull` or `push`

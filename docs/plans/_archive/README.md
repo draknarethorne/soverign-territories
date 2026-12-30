@@ -19,10 +19,10 @@ appropriate group and update this index and the live transfer ledger together.
   archived December 10: WFP0-WFP6 closed. Its
   [December 10 closeout](completed/2026-12-03-source-driven-art-pipeline.md#december-10-closeout)
   moved WFP7, WFI1 and WFC1 to the
-  [art base sets plan](../2026-12-10-art-base-sets.md) (BS0, BS0b, BS2d),
+  [art base sets plan](completed/2026-12-10-art-base-sets.md) (BS0, BS0b, BS2d),
   WFC2 and the remaining follow-ups to the
   [art open topics](../2026-12-10-art-open-topics.md), and WFP8 to the
-  [ComfyUI execution plan](../2026-12-07-comfyui-execution.md); WFC3 is
+  [ComfyUI execution plan](superseded-prompts/2026-12-07-comfyui-execution.md); WFC3 is
   superseded by base-set catalogs. Transfers are not completion.
 - [Likeness delivery](completed/2026-12-02-likeness-delivery.md), archived
   December 21 after the fresh trusted rebase (L1-L3) was approved. Its
@@ -33,12 +33,27 @@ appropriate group and update this index and the live transfer ledger together.
   and [likeness open topics](../2026-12-11-likeness-open-topics.md),
   including daily intake (IU19). Transfers are not completion.
 
+- [Art base sets, Phase 1](completed/2026-12-10-art-base-sets.md),
+  archived December 30 at the `work/sandbox-rebase-acceptance` branch
+  close: the user accepted the Phase 1 exit (BS0, BS0b, BS5a, BS8c). Its
+  [Result](completed/2026-12-10-art-base-sets.md#result) moved BS8c9 to
+  AT28 in the [art open topics](../2026-12-10-art-open-topics.md); the
+  [Phase 1a plan](../2026-12-22-art-base-sets-phase-1a.md) is now active.
+- [Candidate templates](completed/2026-12-22-art-candidate-templates.md),
+  archived December 30 with the same branch close: NT1-NT12 and BC1-BC5
+  closed. Its [Result](completed/2026-12-22-art-candidate-templates.md#result)
+  moved the V3 items to PV1-PV6 in the
+  [V2 prompts prototype](../2026-12-22-art-workflow-v2-prompts-prototype.md)
+  and the rest to SC1-SC11 in the
+  [ST ComfyUI tools plan](../2026-12-30-st-comfyui-tools.md). Transfers are
+  not completion.
+
 ## Superseded prompt and workflow plans
 
 These have `Status: dropped`, not completed. Their dispositions are in the
 archived [source-driven art pipeline plan](completed/2026-12-03-source-driven-art-pipeline.md)'s
 transfer ledger; current workflow work belongs to the
-[art base sets plan](../2026-12-10-art-base-sets.md).
+[Phase 1a and Phase 2 plan](../2026-12-22-art-base-sets-phase-1a.md).
 
 - [First-shot flows](superseded-prompts/2026-10-11-first-shot-flows.md).
 - [Prime, frames and inputs](superseded-prompts/2026-10-12-prime-prompts-frames-and-inputs.md).
@@ -51,6 +66,9 @@ transfer ledger; current workflow work belongs to the
 - [Finals and MVP](superseded-prompts/2026-10-09-finals-and-mvp.md).
 - [Reference rendering](superseded-prompts/2026-10-25-reference-rendering.md).
 - [Workflow placement sheet](superseded-prompts/2026-12-02-workflow-placement.md).
+- [ComfyUI execution](superseded-prompts/2026-12-07-comfyui-execution.md):
+  analysis-only execution lessons, archived December 30; EX1 moved to SC12
+  in the [ST ComfyUI tools plan](../2026-12-30-st-comfyui-tools.md).
 
 ## Superseded library and identity plans
 

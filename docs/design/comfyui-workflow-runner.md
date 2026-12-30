@@ -2,10 +2,11 @@
 
 **Status:** skeleton (December 8, 2026); largely realized as the CLI plus
 ComfyUI sidebars (see [GUI vision](#gui-vision)). Vision and open questions only;
-nothing here is selected, scheduled or authorized. The holding
-[execution plan](../plans/2026-12-07-comfyui-execution.md) owns the work
-(EX1), the lessons from the retired pilot and its
-[technical reference](../plans/2026-12-07-comfyui-execution.md#technical-reference-retired-integration).
+nothing here is selected, scheduled or authorized. SC12 in the holding
+[ST ComfyUI tools plan](../plans/2026-12-30-st-comfyui-tools.md) owns the work
+(was EX1); the retired
+[execution plan](../plans/_archive/superseded-prompts/2026-12-07-comfyui-execution.md) keeps the lessons from the retired pilot and its
+[technical reference](../plans/_archive/superseded-prompts/2026-12-07-comfyui-execution.md#technical-reference-retired-integration).
 Generation and deployment are owned by the
 [source-driven workflow design](art-workflow-generation.md); this runner
 only consumes their output.

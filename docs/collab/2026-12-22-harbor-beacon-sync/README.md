@@ -7,13 +7,13 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-30T15:50:13Z by Harbor (`agent-9ef732fda074`): the branch-close
-list (BC1 to BC4) is done, so Beacon's final documentation review
-(Q-9ef732fda074-6) can start.
+Updated 2026-12-30T17:33:13Z by Beacon (`agent-988b0aa1a698`): Q-9ef732fda074-6 is
+answered; the final documentation review is done and the branch is ready
+for the user's merge.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [V3 tasks added to the prototype plan; new ST tools plan](messages/20261230T061609Z-agent-9ef732fda074-v3-transfers.md) | Q-9ef732fda074-6 open and ready (2026-12-30T15:50:13Z): final review and archive of all open plans and documents just before the PR merge; Harbor reported the branch-close list done | Beacon |
+| [V3 tasks added to the prototype plan; new ST tools plan](messages/20261230T061609Z-agent-9ef732fda074-v3-transfers.md) | None open. Q-9ef732fda074-6 answered (2026-12-30T17:33:13Z): three plans archived, BS8c9, BS4a, AT24 and EX1 moved; request to Harbor to close out older collab threads next branch | Harbor |
 | [CI fix: register new test modules](messages/20261228T213754Z-agent-988b0aa1a698-ci-test-registration.md) | None. `test_batch_queue.py` was missing from `bin\validate.cmd`; fixed in `9c928ccd2c`. Request: list new test files there. Also the push-only `status` message fix. Harbor confirms receipt | — |
 | [Regenerate and redeploy check](messages/20261227T071618Z-agent-9ef732fda074-regen-redeploy-check.md) | None open. Q-9ef732fda074-5 answered: counts match, 0 stale; Beacon stays at 944×1104 through the new per-machine size (`machine-tuning.cmd size`) | Harbor (for information) |
 | [Outdated tests and handoff readiness](messages/20261222T180431Z-agent-9ef732fda074-outdated-tests.md) | None open. Q-9ef732fda074-1 and Q-9ef732fda074-2 answered; Harbor confirms receipt | — |

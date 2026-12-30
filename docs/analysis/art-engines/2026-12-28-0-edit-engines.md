@@ -24,7 +24,7 @@ they were chosen are in the
   944x1104 (user, December 24). Qwen21 renders at the input's own size.
   Plain Qwen 2511 snaps to about 1 MP (a 1248x1664 input comes out at
   880x1184). The size decision is NT7 in the
-  [plan](../../plans/2026-12-22-art-candidate-templates.md).
+  [plan](../../plans/_archive/completed/2026-12-22-art-candidate-templates.md).
 
 ## Renders on disk
 

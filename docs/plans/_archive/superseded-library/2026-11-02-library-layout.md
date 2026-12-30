@@ -43,7 +43,7 @@ Earlier scheduling is dated context, overridden by the spine.
 
 **Nov 23 handoff:** Harbor leads the remaining likeness, named-intake,
 studio, Gallery and image-processing planning/implementation on the new
-machine. The [explicit continuation](../../../handoffs/2026-11-23-library-studio-planning/README.md)
+machine. The [explicit continuation](../../../handoffs/_archive/superseded/2026-11-23-library-studio-planning/README.md)
 retains LY16-LY21 and the open questions below; neither a handoff nor
 deferring a question marks an answer or task complete. Beacon's separate
 workflow-planning lane coordinates the studio/Gallery interface with Harbor
@@ -363,7 +363,7 @@ independent engines merely to draw this chart.
   archived [source-driven art pipeline plan](../completed/2026-12-03-source-driven-art-pipeline.md)
   delivered workspace mapping, source binding and deployment (WFP2-WFP6,
   formerly P19/P20); on-demand rendering (WFP8, formerly R44) is EX1 in the
-  [ComfyUI execution plan](../../2026-12-07-comfyui-execution.md), whose gates
+  [ComfyUI execution plan](../superseded-prompts/2026-12-07-comfyui-execution.md), whose gates
   apply. The generic Females reference pilot is bounded, not a
   complete arbitrary-image runner.
 

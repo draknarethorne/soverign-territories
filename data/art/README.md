@@ -1248,7 +1248,7 @@ remains open. The agreed series rules follow.
 
 User decisions from the Dec 1 Edit series review, moved here from the archived
 manual prompts plan. Selection is not proof of rendered results; visual
-acceptance is tracked in the [art base sets plan](../../docs/plans/2026-12-10-art-base-sets.md) (BS0).
+acceptance was tracked in the [art base sets plan](../../docs/plans/_archive/completed/2026-12-10-art-base-sets.md) (BS0, closed December 30).
 
 - **Basic:** focus on the character's hair color, eyes, skin and bust without
   applying the broader body/figure aspects intended for `1_Prime`. Edit

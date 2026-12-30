@@ -2,7 +2,7 @@
 
 **Status:** the base-set generator, table-driven scenes and Workflow V2 are
 in place and verified. Phase 1 of the
-[base-set plan](../plans/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
+[base-set plan](../plans/_archive/completed/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
 cannot close yet: the user's ComfyUI review and photos remain. The last
 code task, retiring the kits and scaffolders, was done December 23. Tasks are owned by that plan; this recap is a snapshot.
 

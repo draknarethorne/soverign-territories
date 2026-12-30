@@ -7,7 +7,7 @@
 | Created | 2026-12-22 |
 | Branch | `work/sandbox-rebase-acceptance`, published with this handoff |
 | Status | Draft until published; recipient acknowledgment pending |
-| Supersedes | The [December 20 workspace sync](../2026-12-20-harbor-workspace-sync/README.md) for execution |
+| Supersedes | The [December 20 workspace sync](../../superseded/2026-12-20-harbor-workspace-sync/README.md) for execution |
 
 This is a communication handoff and an independent proof. Harbor rebuilds the
 generated prompts and workflows from the repository, confirms they match what
@@ -15,7 +15,7 @@ Beacon committed, and then aligns his own ComfyUI workspaces with the
 December 22 layout. Do not copy files from Beacon's machine. Report any step
 that does not behave as written; that is a finding, not a failure on your
 part. The user treats a clean run as this branch's final acceptance (see the
-[Dec 22 spine entry](../../plans/2026-11-05-priority-reset.md#dec-22-universes-are-the-library)).
+[Dec 22 spine entry](../../../../plans/2026-11-05-priority-reset.md#dec-22-universes-are-the-library)).
 
 ## Work
 
@@ -52,7 +52,7 @@ The repository changed after the December 20 handoff:
 
 Runtime prompt composition is **not** part of this handoff. It is the next
 prototype, after this acceptance, on its own branch
-([prototype plan](../../plans/2026-12-22-art-workflow-v2-prompts-prototype.md),
+([prototype plan](../../../../plans/2026-12-22-art-workflow-v2-prompts-prototype.md),
 AT20).
 
 ## Authority
@@ -109,7 +109,7 @@ Defaults come from `workflows/workspaces.json`
 (`installsRoot` `B:/Comfy-Desktop/ComfyUI-Installs`; inputs under
 `B:/Comfy-Desktop/ComfyUI-Inputs`). Override them for the session with the
 environment variables in the
-[original photos runbook](../../art/original-photos.md) if your machine
+[original photos runbook](../../../../art/original-photos.md) if your machine
 differs.
 
 `productionRoot` there still names `B:/Sovereign Territories`, which you
@@ -206,7 +206,7 @@ cmd /c bin\status.cmd --workspace "Angel Primes" --backup RUN
 - `cmd /c bin\pull.cmd --dry-run` should find no `_custom` differences
   from the repository mirror and no legacy `zz_` folders.
 - Avoid the unfiltered `bin\status.cmd` scan; it ran past six minutes on
-  Beacon's machine ([AT19](../../plans/2026-12-10-art-open-topics.md#cleanup-follow-ups-december-19)).
+  Beacon's machine ([AT19](../../../../plans/2026-12-10-art-open-topics.md#cleanup-follow-ups-december-19)).
 - In ComfyUI, open one V2 workflow per engine (Qwen, FireRed, MiniMax) and
   check that the loader, the naming node and the ST Folder Queue node load
   without missing-node errors and that the layout matches its `_V2`
@@ -230,7 +230,7 @@ Follow Beacon's December 22 example:
 ### 8. Report
 
 Answer in the
-[Harbor and Beacon sync thread](../../collab/2026-12-22-harbor-beacon-sync/README.md)
+[Harbor and Beacon sync thread](../../../../collab/2026-12-22-harbor-beacon-sync/README.md)
 with the head commit, the step 2 result, the per-workspace preview and apply
 counts, backup run IDs, step 6 results and the tmp inventory summary.
 

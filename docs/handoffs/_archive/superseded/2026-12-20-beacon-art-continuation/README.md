@@ -8,14 +8,14 @@
 | Branch | `work/sandbox-rebase-acceptance`, published with this handoff |
 | Status | Published; recipient acknowledgment pending |
 
-Read the [art base sets plan](../../plans/2026-12-10-art-base-sets.md)
-(Queue focus) and the [design](../../design/art-base-sets.md). This file
+Read the [art base sets plan](../../../../plans/_archive/completed/2026-12-10-art-base-sets.md)
+(Queue focus) and the [design](../../../../design/art-base-sets.md). This file
 points to them; it does not restate them. The earlier
 [base-set baseline handoff](../2026-12-15-base-set-baseline/README.md)
 holds the BS5a history.
 
 **Superseded December 22:** use the
-[art and prototype continuation](../2026-12-22-art-workflow-vnext/README.md)
+[art and prototype continuation](../../../2026-12-22-art-workflow-vnext/README.md)
 for the current BS1e → BS1d → BS5a order, the Harbor branch-closeout gate
 and the separate-branch AT20 prototype direction. This document preserves
 the December 20 snapshot only.

@@ -159,7 +159,7 @@ canonical home, or a link change to historical evidence, before archival:
 
 Historical evidence (rollout receipts, 24-file inventory, verbatim user
 sources) stays in the archived plan. The
-[Beacon continuation handoff](../handoffs/2026-11-23-beacon-workflow-continuation/README.md)
+[Beacon continuation handoff](../handoffs/_archive/superseded/2026-11-23-beacon-workflow-continuation/README.md)
 should point to the successor.
 
 ## Decisions for the user

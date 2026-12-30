@@ -29,7 +29,7 @@ repository auditions as Bound coverage. The Sister and male Angel auditions
 remain repository-only, not installed or visually accepted. Source selection,
 workspace publication and the planned-home transition remain separate gates,
 owned by the
-[art base sets plan](../plans/2026-12-10-art-base-sets.md).
+[art base sets plan](../plans/2026-12-22-art-base-sets-phase-1a.md).
 
 ## Known differences: Edit
 

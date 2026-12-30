@@ -414,7 +414,7 @@ named-intake and image-processing work on the new machine, including the
 open questions and existing spine/domain task IDs. Beacon does not run or
 implement those slices on this machine unless Harbor directly requests a
 specific validation or other bounded help. The
-[library planning handoff](../handoffs/2026-11-23-library-studio-planning/README.md)
+[library planning handoff](../handoffs/_archive/superseded/2026-11-23-library-studio-planning/README.md)
 preserves its open decisions, dependencies and machine-specific evidence;
 it is not their completion or authorization to mutate Production. Harbor
 remains responsible for selecting holding tasks through this spine.
@@ -422,7 +422,8 @@ remains responsible for selecting holding tasks through this spine.
 **Dec 3 workflow consolidation:** Beacon's workflow stream now has its own
 active plan, the [source-driven art pipeline plan](_archive/completed/2026-12-03-source-driven-art-pipeline.md)
 (archived December 10; its successor is the
-[art base sets plan](2026-12-10-art-base-sets.md)), with its own Queue
+[art base sets plan](_archive/completed/2026-12-10-art-base-sets.md), archived December 30; now the
+[Phase 1a and Phase 2 plan](2026-12-22-art-base-sets-phase-1a.md)), with its own Queue
 focus; the WF tasks below are records only. This spine
 keeps the library stream.
 

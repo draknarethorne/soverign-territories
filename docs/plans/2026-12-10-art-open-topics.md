@@ -2,7 +2,8 @@
 
 **Status:** holding (workflow stream backlog; none of these items is Queue
 focus. Select or transfer an item into the
-[art base sets plan](2026-12-10-art-base-sets.md) at a workflow-stream gate.)
+workflow stream's active
+[Phase 1a and Phase 2 plan](2026-12-22-art-base-sets-phase-1a.md) at a workflow-stream gate.)
 
 **Stream:** the workflow stream (Beacon leads). This file holds open art and
 workflow questions, debt and later ideas that are not part of the base-sets
@@ -81,7 +82,7 @@ no base-sets exit criterion depends on them. Evidence comes from the
 and naming check (local scratch).
 
 - AT10 Angel "WARDROBE TEST" cards: transferred December 11 to BS1e in
-  the [art base sets plan](2026-12-10-art-base-sets.md), because the
+  the [art base sets plan](_archive/completed/2026-12-10-art-base-sets.md), because the
   decision changes coverage and gating.
 - AT11 Angel intent per character: transferred and resolved December 11
   in BS1e; each Angel counters her or his same-element rival's class, as
@@ -93,7 +94,7 @@ and naming check (local scratch).
   rename). For each item, move it to Sovereign
   Test, retire it or keep it as generic-hero content.
 - AT13 output subsections moved to BS1e in the
-  [base sets plan](2026-12-10-art-base-sets.md) on December 12: Harbor
+  [base sets plan](_archive/completed/2026-12-10-art-base-sets.md) on December 12: Harbor
   showed that 83 outputs re-file only because a base sibling appeared, so
   the rule must be decided before migration.
 
@@ -102,7 +103,7 @@ and naming check (local scratch).
 Placeholders from the
 [comfy-filename-naming prototype](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md)
 that Workflow V2 (BS8 in the
-[base sets plan](2026-12-10-art-base-sets.md)) does not need first. They
+[base sets plan](_archive/completed/2026-12-10-art-base-sets.md)) does not need first. They
 keep the off-topic ideas visible without pulling them into Phase 1.
 
 - [ ] **P3 either** AT14 Embedded identity record (`st_identity` in each
@@ -185,7 +186,7 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   `productionRoot` named the archived `B:/Sovereign Territories`
   ([Universes are the library](2026-11-05-priority-reset.md#dec-22-universes-are-the-library)),
   so the
-  [Harbor regeneration handoff](../handoffs/2026-12-22-harbor-workflow-regeneration/README.md)
+  [Harbor regeneration handoff](../handoffs/_archive/completed/2026-12-22-harbor-workflow-regeneration/README.md)
   required `--workspace-backups`. It now names the Universes folder with
   `paths.currentLibrary` selecting the active Universe
   ([library roots](../design/likeness-processing-future-state.md#library-lifecycle-scenarios-dec-10-direction)),
@@ -212,7 +213,11 @@ keep the off-topic ideas visible without pulling them into Phase 1.
   Cut at a clause boundary (comma) instead, and add a structural prompt test.
   Raised by Beacon on December 22 while regenerating 395 MiniMax workflows;
   no exit criterion depends on it.
-- [ ] **P3 either** AT24 Regeneration and deploy ergonomics (Harbor,
+- AT24 moved to SC4 in the
+  [ST ComfyUI tools plan](2026-12-30-st-comfyui-tools.md) (December 30,
+  user, final branch review: one owner for regeneration speed and
+  ergonomics); the record below is kept as history.
+  Regeneration and deploy ergonomics (Harbor,
   December 23,
   [regeneration progress](../collab/2026-12-22-harbor-beacon-sync/messages/20261223T025736Z-agent-9ef732fda074-regeneration-progress.md)):
   (1) `bin\prompts.cmd` writes and reports every prompt file; compare bytes
@@ -238,7 +243,7 @@ keep the off-topic ideas visible without pulling them into Phase 1.
 
 ## Base-set transfers (December 22)
 
-Moved from the [art base sets plan](2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
+Moved from the [art base sets plan](_archive/completed/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
 when the user rescoped Phase 1; no exit criterion depends on them.
 
 - [ ] **P3 either** BS2d Edit-series tuning, transferred from WFC1 on
@@ -291,6 +296,20 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   `pip-install`) is used, run `pre-commit autoupdate` for the hooks, and
   match the local Node version on both machines. Found on PR #3
   (December 28). **Gate:** the next branch; one passing CI run.
+
+## Branch-close transfers (December 30)
+
+- [ ] **P3 you** AT28 ST Folder Queue node (was BS8c9 in the
+  [art base sets plan](_archive/completed/2026-12-10-art-base-sets.md), moved by the user in
+  the December 30 branch review). The node's **Queue folder** button
+  queues the open workflow once per image in a chosen input folder; it is
+  installed in every active workspace and every V2 workflow carries it,
+  but the user's ComfyUI try never happened. Harbor's ST Batch and ST
+  Queue tabs now also choose images and queue across them (see the
+  [ST ComfyUI panels](../design/st-comfyui-panels.md)). Decide whether to
+  keep, merge into the tabs or retire the node (retiring it also drops it
+  from the V2 template and converted workflows). **Gate:** the user tries
+  both, or the ST tools plan touches image selection again.
 
 ## Not carried
 

@@ -9,8 +9,9 @@ By December 19, Sovereign Females, Sovereign Males, Sovereign Test, Drakn
 Sisters and Angel Primes had moved to set files (`bases`, `extends` and
 `replace`) on the current generator (plan BS0 and BS5a). Drakn Bound and
 the non-human sets have not. The
-[art base sets plan](../plans/2026-12-10-art-base-sets.md) is the workflow
-stream's active plan and orders the work; this design is not approval to
+[Phase 1a and Phase 2 plan](../plans/2026-12-22-art-base-sets-phase-1a.md) is the workflow
+stream's active plan (since the December 30 close of the
+[Phase 1 plan](../plans/_archive/completed/2026-12-10-art-base-sets.md)) and orders the work; this design is not approval to
 migrate a set. The [art-data reference](../../data/art/README.md) and
 [workflow runbook](../../workflows/README.md) describe current behavior.
 The naming/folder-queue V2 foundation and selected V2 templates have since
@@ -1903,4 +1904,4 @@ question with the real files in front of the user. Deferred this way:
 5. Return to design review with the results, then draft the plan. The plan's
    later gates decide migration order, file deletion, scaffold retirement and
    the `_kits` redesign. Drafted December 10 as the
-   [base sets plan](../plans/2026-12-10-art-base-sets.md), now active.
+   [base sets plan](../plans/_archive/completed/2026-12-10-art-base-sets.md), archived December 30 when Phase 1 closed.

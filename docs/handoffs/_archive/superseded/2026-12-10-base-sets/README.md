@@ -10,9 +10,9 @@
 
 ## Work
 
-The active owner is the [art base sets plan](../../plans/2026-12-10-art-base-sets.md),
+The active owner is the [art base sets plan](../../../../plans/_archive/completed/2026-12-10-art-base-sets.md),
 Queue focus **BS0, BS1a**. Mechanism, evidence, bindings and open questions
-live in the [art base sets design](../../design/art-base-sets.md). Do not
+live in the [art base sets design](../../../../design/art-base-sets.md). Do not
 copy them here; read them.
 
 | Task | State | Next entry gate |
@@ -22,10 +22,10 @@ copy them here; read them.
 | BS1b-BS5a | Not started. | BS1a confirmation; BS4a (refresh speed) before full catalogs. |
 
 The source-driven plan is **closed and archived** at
-[completed/2026-12-03-source-driven-art-pipeline.md](../../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md);
-its [December 10 closeout](../../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#december-10-closeout)
+[completed/2026-12-03-source-driven-art-pipeline.md](../../../../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md);
+its [December 10 closeout](../../../../plans/_archive/completed/2026-12-03-source-driven-art-pipeline.md#december-10-closeout)
 maps every open item. Non-base-set follow-ups are in the holding
-[art open topics](../../plans/2026-12-10-art-open-topics.md) (AT1-AT9); none
+[art open topics](../../../../plans/2026-12-10-art-open-topics.md) (AT1-AT9); none
 is Queue focus.
 
 ## First task: validate the closeout documentation
@@ -44,7 +44,7 @@ check, read-only unless something is wrong:
    STATUS). Historical records (recaps, audits, collab, older handoffs)
    keep their prose with relinked targets only.
 3. Look for anything the closeout did not cover. In particular,
-   [art workflow generation](../../design/art-workflow-generation.md) is
+   [art workflow generation](../../../../design/art-workflow-generation.md) is
    now a historical selected design, with the base sets design as the
    current direction; decide with the user whether it needs a status note
    beyond its December 10 gate sentence.

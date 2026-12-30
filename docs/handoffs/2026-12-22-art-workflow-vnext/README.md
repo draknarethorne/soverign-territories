@@ -6,15 +6,30 @@
 - **Created:** 2026-12-22T17:45:48Z
 - **Branch/revision:** `work/sandbox-rebase-acceptance` at
   `2ff1b4b74488f44c9e202c8d46c538a5375cb2e5` (same as origin at creation)
-- **Status:** Committed locally (`cdac3cd513`), not pushed or acknowledged.
-  The order below was updated on 2026-12-22 for the user's Phase 1 rescope.
+- **Status:** Refreshed 2026-12-30 at the branch close (draft PR #3); the
+  December 30 section below is current and the rest is the December 22
+  record.
 
-## Current work and next order
+## December 30 refresh (current)
+
+| Field | Content |
+| --- | --- |
+| Work | Base-set Phase 1 closed and its plan is archived with its [Result](../../plans/_archive/completed/2026-12-10-art-base-sets.md#result). The active plan is the [Phase 1a and Phase 2 plan](../../plans/2026-12-22-art-base-sets-phase-1a.md), Queue focus BS1e (v3f audit, 41-piece variety, `fill`, entry checklists) then BS1d. Then migrate the remaining sets (Sovereign Dawn, Elder Dragons, brand set) one at a time under BS6. |
+| Holding | V3 prompts and poses (PV1-PV6) in the [V2 prompts prototype](../../plans/2026-12-22-art-workflow-v2-prompts-prototype.md), on a new branch when the user chooses. Harbor's [ST ComfyUI tools](../../plans/2026-12-30-st-comfyui-tools.md) (SC1-SC12, Harbor leads). |
+| Authority | No renders, no Production. Preview every deploy before applying. User-only: the BS1e review decisions, which PV and SC tasks start, and any shared size change (SC5). |
+| Evidence | Every workspace on Beacon's machine was rebuilt December 30 from Harbor's final templates (`deploy --all --mode rebuild`), with 944x1104 from the git-ignored `machine-tuning.local.json`; the [STATUS](../../STATUS.md) checkpoint has the state. |
+| Processes | None left running after the branch close. |
+| Exceptions | Older collab threads still have open questions; Harbor closes them out next branch (see the [Q-9ef732fda074-6 answer](../../collab/2026-12-22-harbor-beacon-sync/messages/20261230T061609Z-agent-9ef732fda074-v3-transfers.md)). |
+| Resume | Read this table, the [STATUS](../../STATUS.md) checkpoint and the active plan. No reset or intake is needed. |
+
+## December 22 record
+
+### Current work and next order (December 22)
 
 The workflow stream is owned by the
-[active art base sets plan](../../plans/2026-12-10-art-base-sets.md), now
+[active art base sets plan](../../plans/_archive/completed/2026-12-10-art-base-sets.md), now
 limited to Phase 1. Its
-[rescope and exit](../../plans/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
+[rescope and exit](../../plans/_archive/completed/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
 and Queue focus (BS2c, BS1g, BS3c, BS5a, BS8c, BS0b, BS0) set the order:
 
 1. Retire all `_kits` and scaffolders (BS2c, BS3c), after table-driven
@@ -31,7 +46,7 @@ The earlier BS1e, BS1d sequence is now the entry of the holding
 holding [prototype plan](../../plans/2026-12-22-art-workflow-v2-prompts-prototype.md)
 owns AT20; neither is part of this active sequence.
 
-## Verified state at handoff
+### Verified state at handoff (December 22)
 
 - The branch is at the revision above and has no associated pull request.
   The worktree contains the ongoing documentation/prototype changes from this
@@ -65,7 +80,7 @@ owns AT20; neither is part of this active sequence.
   Markdown lint and workflow regression tests were not run; no workflow
   generation or deployment was invoked.
 
-## Harbor validation gate
+### Harbor validation gate (December 22)
 
 Do not refresh Harbor's older workspace-sync instructions until this branch
 is closed out. Then have Harbor validate from his own clone and workspace
@@ -84,7 +99,7 @@ Use `bin\prompts.cmd --dry-run` for a no-write prompt preview,
 Run `bin\prompts.cmd` to generate only after approval; apply a deployment only
 after its separate approval. This handoff grants no deployment permission.
 
-## AT20 and authority
+### AT20 and authority (December 22)
 
 After Phase 1 closes, including Harbor's independent generation/deploy check,
 start AT20 on a separate branch. Begin with the open design decisions in the

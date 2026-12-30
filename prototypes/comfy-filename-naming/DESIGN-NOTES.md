@@ -55,7 +55,7 @@ word. Points to settle before it becomes official:
 - **Generic hero.** Decided December 14: the generic `female` and `male`
   heroes keep their names, and dynamic naming supplies the person at run
   time. Workflow V2 is now plan item BS8 in the
-  [base sets plan](../../docs/plans/2026-12-10-art-base-sets.md).
+  [base sets plan](../../docs/plans/_archive/completed/2026-12-10-art-base-sets.md).
 
 ## Why this matters
 

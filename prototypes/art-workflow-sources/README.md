@@ -18,7 +18,7 @@ schemas, generators or ComfyUI workspaces.
 It is kept because the same logic will drive the planned one-time upgrade of
 `data/art` and `data/animation` and the generator changes that support the
 new structure. That work is owned by the
-[art base sets plan](../../docs/plans/2026-12-10-art-base-sets.md).
+[art base sets plan](../../docs/plans/2026-12-22-art-base-sets-phase-1a.md).
 
 ## Scratch location
 

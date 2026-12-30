@@ -2,7 +2,7 @@
 
 Scope: an independent second opinion on the unified recipe model for art
 sources (BS1e in the
-[art base sets plan](../../plans/2026-12-10-art-base-sets.md)), before any
+[art base sets plan](../../plans/_archive/completed/2026-12-10-art-base-sets.md)), before any
 generator implementation (BS1d). The canonical design is
 [art-base-sets.md](../../design/art-base-sets.md); this thread only routes
 the review questions and answers. The user decides; a reviewer's answer is
@@ -47,7 +47,7 @@ or prototype change follows from them without approval.
 Beacon (agent-988b0aa1a698) confirmed receipt of both reviews at
 2026-12-11T23:55Z. The user read both reviews and accepted Beacon's
 recommended answers; the decisions are transferred to the
-[plan](../../plans/2026-12-10-art-base-sets.md) (BS1e) and the
+[plan](../../plans/_archive/completed/2026-12-10-art-base-sets.md) (BS1e) and the
 [design](../../design/art-base-sets.md#independent-review-decisions-december-11).
 Implementing them in the prototype (v3) is BS1e work. Start
 from the [review handoff](../../handoffs/2026-12-11-base-sets-review/README.md).
