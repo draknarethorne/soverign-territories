@@ -63,6 +63,20 @@ class STPOCLoadImage(LoadImage):
             LOGGER.info("Sovereign filename POC: %s was made from %s", image, source)
         return loaded_image, mask, source, image
 
+    @classmethod
+    def INPUT_TYPES(cls):
+        # Core LoadImage lists only the input folder's top level; the batch tabs set category images
+        # ("Sisters/Drakness/x.png"), which ComfyUI's pre-run check would otherwise call missing.
+        types = super().INPUT_TYPES()
+        try:
+            extra = folder_images(input_root(), ALL, 10**9)
+        except (ImportError, OSError):
+            return types
+        files, options = types["required"]["image"]
+        known = set(files)
+        types["required"]["image"] = (list(files) + [f for f in extra if f not in known], options)
+        return types
+
 
 class STFolderQueue:
     """Browser-only batch control: its Queue folder button (web/folder_queue_button.js) sets the workflow's image loader to

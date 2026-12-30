@@ -212,6 +212,14 @@ class FilenameNamingTests(unittest.TestCase):
         self.assertEqual(trace_source(prime, loop.get), bare)
         self.assertEqual(trace_source(prime, lambda image: None), prime)
 
+    def test_trace_and_identity_read_qwen21_renders_kept_as_inputs(self):
+        original = "Sisters/Drakness/molly_duval_image_7500527121164427158_1248x1664.png"
+        keeper = "Sisters/Drakness/Keepers/1_Alpha/molly_duval_Qwen21_Alpha_2_Bare_Figure_file-11930f4f90a8_00001.png"
+        saved = {keeper: {"5": {"class_type": "STPOCLoadImage", "inputs": {"image": original}}}}
+        self.assertEqual(trace_source(keeper, saved.get), original)
+        identity = parse_identity(keeper)
+        self.assertEqual((identity.name, identity.image_id), ("molly_duval", "file-11930f4f90a8"))
+
 
 class FakeLoadImage:
     RETURN_TYPES = ("IMAGE", "MASK")
@@ -257,6 +265,17 @@ class NodeIntegrationTests(unittest.TestCase):
         load.assert_called_once_with("Jane_image_123.png")
         self.assertEqual(result, ("pixels", "mask", "Jane_image_123.png", "Jane_image_123.png"))
         self.assertEqual(self.module.STPOCLoadImage.INPUT_TYPES(), FakeLoadImage.INPUT_TYPES())
+
+    def test_loader_also_lists_category_images_so_batch_selections_are_not_missing(self):
+        with tempfile.TemporaryDirectory() as root, patch.object(self.module, "input_root", return_value=root):
+            keepers = Path(root) / "Sisters" / "Drakness" / "Keepers"
+            keepers.mkdir(parents=True)
+            (keepers / "a.png").write_bytes(b"")
+            (Path(root) / "clipspace").mkdir()
+            (Path(root) / "clipspace" / "b.png").write_bytes(b"")
+            files, options = self.module.STPOCLoadImage.INPUT_TYPES()["required"]["image"]
+        self.assertEqual(files, ["example.png", "Sisters/Drakness/Keepers/a.png"])
+        self.assertEqual(options, {"image_upload": True})
 
     def test_folder_queue_node_offers_the_input_folders_and_never_runs(self):
         queue = self.module.STFolderQueue

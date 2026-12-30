@@ -943,6 +943,11 @@ Nothing here changes the supported set until the user adopts a candidate.
     workflows where needed, and parameter-driven composition otherwise.
     V3 template work is the next stream; this is its starting brief,
     not an NT12 exit criterion.
+    - Poses injected at queue time also make pose wording tunable per
+      engine (December 29, user): the `3QG` wording, tuned for plain
+      Qwen, barely turns Qwen21. With injected poses, one wording edit
+      reaches every workflow, and any pose can be used in any workflow
+      rather than only where a pose file was pre-generated.
   - V3 image templates all carry Compare Images (December 29, user):
     the older Qwen image templates (`ST1_Qwen_A_Pose`, `ST2_Qwen_Edit`,
     `ST3_FireRed_Final`, `ST4_Qwen_Polish` and their `_V2`) predate a
@@ -1351,6 +1356,9 @@ Nothing here changes the supported set until the user adopts a candidate.
           background and adapting clothing, though not always. Any
           engine can produce a good image now and then. The chain test
           should measure this consistency rather than assume it.
+        - Plain Qwen is the fast, generally reliable engine for early
+          prompt testing, but its output is well below Qwen21's. It may
+          eventually be retired if needed.
         - FireRed is the user's next favourite for backgrounds, but when
           a prompt asks it to do too much it misses many aspects. It has
           its own best uses and stages.
@@ -1359,6 +1367,231 @@ Nothing here changes the supported set until the user adopts a candidate.
           So the Bare input feeds clothing bleed into later stages, and
           the input image, prompt and engine have to be chosen together
           for each stage.
+      - Open `1_Alpha` questions (December 29, user; test after the
+        first chain reaches a scene):
+        - Which pose or poses suit `1_Alpha`: the straight-on pose does
+          not show the body and figure well, so either adjust its prompt
+          or prefer the three-quarter (`3Q*`) poses. There are too many
+          `1_Alpha` workflows to generate them all; tests pick the base
+          `1_Prime` and `2_Bare` flows and perhaps a `3Q` pose.
+        - Which `1_Alpha` images carry best into clothing and armour.
+          Celestial armour is key: it should look painted onto a bare
+          figure, not like a bikini.
+        - Whether a scene redefines the armour or gown when given a much
+          cleaner input image; later, the staged scenes that only say
+          "use what exists".
+      - Chained flows (much later; name to be decided): queue a series
+        of workflows where each stage takes some or all of the previous
+        stage's outputs (or its keepers) as inputs, instead of
+        hand-picking images between stages. The Drakness chain test
+        (`0_Edit` → `1_Alpha` → `4_Wardrobe` → `5_Scenes`, scored per
+        stage) is the first manual run of that idea. The user will run
+        this kind of chain for every hero, so a repeatable, mostly
+        automated chain is the goal. Tonight's test is exploratory and
+        will be re-run in full once the chain is automated.
+        - Keeper selection per chain run (December 29, user): a run
+          setting with three options.
+          - Auto-pick: the most useful, if reliable. For example, face
+            similarity to the source photo, using the existing likeness
+            face embeddings (`tools/art/likeness_library`), plus checks
+            for missing hands or a changed background.
+          - Run everything through: no picking; with 2 or 3 runs per
+            stage, every output feeds the next stage.
+          - Hand-pick: interactive, when the user has dedicated time.
+          Start simple: no pausing for hand-picks. Auto-pick needs
+          measurement before it can be trusted.
+          - First measurement (December 29, scratch, stages 1–2): face
+            similarity to the traced source photo (followed through the
+            keepers' saved prompts) ranged 0.50–1.00. It did not agree
+            with the visual picks on its own: an Ideogram edit that
+            barely changed the photo scored highest. Repeat runs of the
+            same engine and pose differed by up to 0.1. So face
+            similarity can reject failures (wrong or distorted face) but
+            cannot pick a keeper alone. Auto-pick also needs an "edit
+            happened" check (background or outfit changed) and
+            missing-hands and leftover-clothing checks.
+          - Stage 2 (`1_Alpha`, 48 jobs, December 29): Qwen21 was the
+            most consistent across runs and kept the hairstyle (the
+            selfie's bun). Plain Qwen let the bun down (face similarity
+            0.60–0.68 caught that) but is the only engine whose `3QG`
+            pose actually turns the body; Qwen21's and FireRed's `3QG`
+            stay nearly front-on. No hands went missing at this stage.
+            The face score mostly agreed with the visual picks here.
+            One false second-face detection scored −0.10, so scoring
+            should use the most confident face, not the largest.
+            Keepers: Qwen21 Prime, Qwen21 Bare, and plain Qwen Bare
+            `3QG` (padded to 1248x1664), all from the garden photo.
+          - Prompts were tuned for plain Qwen (December 29, user).
+            Qwen21 should turn the body too, so the `3QG` wording needs
+            revisiting for Qwen21 and the other engines. Likely causes:
+            the view `data/art/studio/views/body/three-quarter-studio.json`
+            only asks for "turned slightly toward the camera", while
+            the same set also asks for a barefoot A-pose
+            (`barefoot-a-pose.json`) and frontal lighting. Qwen21
+            follows the reference image's front-on stance more closely
+            than plain Qwen does. The user's decision is needed before
+            any wording change, since the data is hand-curated.
+            The user chose a scratch test: a copy of the workflow with
+            firmer turn wording, on Qwen21, 3 runs, with no data change.
+            Result (December 29, 6 jobs from the Qwen21 Prime `3QG`
+            prompt):
+            - TurnA, a firmer turn sentence ("whole body – feet, hips
+              and shoulders – rotated about 45 degrees to her left,
+              away from the camera … head turns back toward the
+              camera"), gave a partial turn.
+            - TurnB, which also replaced the wearing line's "toes
+              pointing forward" with "toes angled the same way as her
+              turned hips", gave a clear three-quarter turn in all
+              3 runs, with likeness kept.
+            Two cues held Qwen21 front-on: the weak view sentence and
+            the outfit's forward-facing feet. Candidate data change
+            (user decision): firm up `three-quarter-studio.json`. Feet
+            direction belongs in the pose, not in the wardrobe text.
+            This argues for injected poses that own the feet wording.
+            Sheet: `tmp\chain\s2\turn_test.jpg` (scratch).
+          - Kept Qwen21 renders were named `Unknown_...` in stage 3
+            (fixed December 29). The trace only recognised plain Qwen
+            and FireRed names ending in `_`. Qwen21 saves without the
+            trailing underscore, so the walk back to the photo stopped
+            at the keeper. Generated names now match every engine in the
+            shipped `web/engines.js` (from `workflows/workspaces.json`),
+            with an optional trailing `_`. Test: `test_naming.py`.
+            Installed; effective after a ComfyUI restart. The Curated
+            Raven Stance workflow saves under a fixed prefix
+            (`_custom/Drakness/Curated/...`), so its outputs are told
+            apart only by their metadata.
+          - Prompt wording for Qwen21 (December 29, user): the existing
+            `data/art` wording was tuned for plain Qwen, and Qwen21 is now
+            the target engine. Changing that wording is approved once a
+            cue is shown to trouble Qwen21. A later analysis should trim
+            prompts that grew long only to steer plain Qwen.
+            - First change: the TurnB wording went into
+              `studio/views/body/three-quarter-studio.json` (used by
+              196 sets) and `barefoot-a-pose.json` ("toes pointing the
+              same way as the hips"). 3QG is this grounded view, which
+              turns slightly. 3QR (`relaxed-three-quarter.json`) is
+              the relaxed view: about 45 degrees with a hand on the hip.
+              Regenerated for Sovereign Test only (user, December 29):
+              prompts and workflows for `sovereign-test` and
+              `sovereign-females` (244 each), deployed to Sovereign Test
+              (488 updated). The other workspaces refresh later with the
+              user's pending `data/art` changes. Sovereign Test stays the
+              mix-and-match observation bed; the real chain testing
+              happens later in each hero's workspace (Drakness, then
+              other Angels and Sisters). Verification batch
+              `a480a21be804` (Prime front and 3QG on Qwen and Qwen21,
+              garden keeper, 2 runs each): Qwen21 3QG now gives a clear
+              three-quarter turn in both runs, barefoot. Front Primes on
+              both engines are unchanged, facing forward and barefoot.
+              Plain Qwen 3QG also turns but added black heels in both
+              runs, probably from "feet balanced for the selected
+              footwear" with no footwear cue. To watch in the trimming
+              pass. Sheet: `tmp\chain\s6\sheet.jpg` (scratch).
+            - Carry-over observed: hair colouring from earlier stages
+              shows up in later images. Scenes also re-describe armour
+              (for example Fire Dragon's) that differs from the Raven
+              keeper.
+          - Scene roles (December 29, user):
+            - Ordinary scenes were built to start from an original,
+              bare or prime image and create the whole scene, outfit
+              included.
+            - "Staged" scenes came later, as a pass that pushes effects
+              onto an image that already has its scene. Ideally a staged
+              pass adds effects to the existing armour rather than
+              describing it again.
+            - Drakness's scenes are necromancer scenes. Fire Dragon is
+              Draknora's (`_originals/9_Heroes/Draknora_*_Fire_Dragon`),
+              so it pushes fire colours over her. Sovereign Test prompts
+              lack the hero palette; her own workflows include it
+              ("Palette: Midnight Violet dominant ... amethyst"). Her
+              hero scenes are `_originals/9_Heroes/Drakness_*_{Elegant,
+              Elegant_2,Translucent}` (Qwen, Qwen21, FireRed).
+          - Stage 4 result (batch `6c026e9f5725`, 20 jobs, on the two
+            Raven keepers):
+            - Fire Dragon on all three engines turned her outfit red and
+              gold. Qwen21 restyled the armour the most. The best face
+              score was 0.77.
+            - Signature (Qwen) gave her a purple necromancer graveyard
+              and kept the Raven armour. It is the best Drakness fit
+              (0.73).
+            - Staged_Eclipse (Qwen) kept the outfit and pose exactly but
+              left the grey studio, adding only amethyst mist, despite
+              the template's `Environment:` line (0.52–0.66). The
+              template's opening "preserve ... exactly" wins over the
+              environment on a studio input.
+            - Order to test: a scene first, then a staged effects pass.
+              Batch `8442d59d23e6` (18 jobs) runs the three Drakness
+              hero scenes on the Raven keepers.
+            - Sheet: `tmp\chain\s4\sheet.jpg` (scratch).
+          - Drakness hero scenes (batch `8442d59d23e6`, 18 jobs, Elegant,
+            Elegant_2 and Translucent on the two Raven keepers): every
+            engine gave purple necromancer staffs, smoke and amethyst
+            glow, so her own palette carries the colours.
+            - FireRed kept the Raven armour most faithfully (face up to
+              0.77), but Elegant_2 left one render on the grey studio.
+            - Qwen21 kept the armour and added dark arches and smoke
+              (0.66–0.74). Kept: Qwen21 Translucent on the Raven keeper,
+              in `Keepers\5_Scenes\`.
+            - Plain Qwen restyled the outfit most (gowns, swirl
+              backdrops) and scored lowest (0.63–0.69).
+            - Sheet: `tmp\chain\s4b\sheet.jpg` (scratch).
+          - Staged pass on a scene (batch `4fa675ece579`, Staged_Eclipse
+            on the kept Signature scene): it kept the graveyard, armour
+            and pose and added the eclipse sun and mist. A staged scene
+            works as an effects pass once a scene exists, confirming
+            the scene-then-staged order. Sheet: `tmp\chain\s5\sheet.jpg`.
+        - ST Chain sidebar (December 29, user vision, later phase): once
+          testing shows which workflows and engines suit each stage, a
+          chain runs only those by default, like pre-ticked batch
+          checkboxes. In interactive use the user can tick others to
+          test them. The sidebar offers preconfigured chains the heroes
+          need, a custom chain builder, and a choice of existing
+          keepers (hand-picked or auto-picked) as a chain's starting
+          inputs. Design waits for the chain test's engine-per-stage
+          results.
+          - A chain can start at any stage (December 29, user). A solid
+            `1_Prime` or `2_Bare` keeper can be reused for good, with
+            only later stages varied:
+            - hair changes in `2_Studies`;
+            - pose changes or try-ons in `3_Layers`, for example
+              motion with hair flying, or a blowing kiss posed before
+              the armour goes on (or after; the order is open).
+            - The goal is that the image reaching a scene already has
+              the hero, outfit and pose right, so the scene stage only
+              handles background and effects. Open question: is the
+              stage order (pose before or after wardrobe) right? The
+              chain test should compare both orders.
+          - The existing workflow selection in the batch tabs was the
+            start of this (December 29, user). Chains extend it so the
+            user no longer walks images up and down the stages by hand.
+      - Keeper storage (December 29, user decisions):
+        - Location: inside the workspace's input folder, under the
+          person, as if uploaded by hand:
+          `ComfyUI-Inputs\<workspace>\<Category>\<Person>\Keepers\<stage>\`.
+          Not a separate root: ComfyUI reads one input folder per
+          install. The batch tabs, the picker and the `{category}`,
+          `{character}` and `{name}` tags then work unchanged.
+        - Copy unchanged: keep the generated filename and its PNG
+          metadata (no resize or rename), so the ST loader still traces
+          the original photo and the name keeps the engine and stage.
+          Metadata is required, since image-to-image traceability is the
+          point (user, December 29). An output not at the workspace's
+          standard size (plain Qwen's 880x1184) is scaled and padded to
+          it, keeping its name and with its PNG text (`prompt`,
+          `workflow`) carried over.
+        - Open: keeping should be an explicit choice, not clutter. A run
+          may keep its outputs (a `--keep`-style option or a UI
+          checkbox) or not (just experimenting). A chain could load
+          un-kept generated images directly from the output folder
+          (ComfyUI's `name.png [output]` form) and copy only the good
+          ones as keepers. Still to decide: how to "pick" a keeper
+          inside this process, and whether a person-folder batch skips
+          `Keepers` unless it is chosen.
+        - The loader lists category subfolder images (December 29)
+          because ComfyUI's pre-run check flagged batch selections such
+          as `Sisters/Drakness/Keepers/...` as "Missing Inputs" (the
+          jobs themselves ran). Installed; takes effect after a ComfyUI
+          restart. Test: `test_naming.py`.
       - Prompts currently rebuild everything; the earlier "staged
         scenes" work was the start of testing this staged flow.
       - The observed engine strengths (five engines, two reference
@@ -1791,4 +2024,88 @@ I like keepers - those are the ones that eventually will make our Shiny or Holo 
 
 ```text
 FireRed is my next favorite for backgrounds, but if there's too much for FireRed to do it missing many aspects - so it's also got purposes and points where it is better.
+```
+
+```text
+I'm also not sure which pose or poses is right for 1_Alpha and hence the barrage of them available.  The straight-on pose just doesn't seem to show the body well enough so it's probably looking at that prompt or going with the quarter poses or something.  I was experimenting with that just to get a little side profile of the body and figure, but maybe there's a simple way to adjust some prompts that already feed those 1_Alpha images and trying to figure out what images from that phase move best into the next series to put on the clothing, armor, etc... and celestial is a key one to have so it's just painted on a bare figure and not having it look like a bikini.  But we can test all that out later after you sort this part out to get to a scene.  I'm even curious of the scene re-defines the armor or gown she's wearing and what it looks like if we send in a much cleaner image.  Later on we can get to the staged ones that don't say anything except use what's existing.  Anyway, lots of things to think about as we do this.  We're just working on the first aspects and your feedback on what works well and what doesn't will be important as it can help build a pipeline where with what we have now we could queue up series of workflows and the subsequent ones could actually take some or all of the ones generated into the next set of workflows.  Meaning, if we setup an automation flow (giving it some name we can figure out how to chaing the flows together when needed, vs. me always having to run things by handselecting items.  That's much farther down the road, but I'm sure you can understand how it should potentially work after you do things like this.
+```
+
+```text
+Yes, we can't generate all of 1_Alpha if that's what you were doing, there are far too many there - so we have to pick from 1_Prime and 2_Bare for the base flows and maybe 3q pose.  Just trying to figure out what you were doing with your selections.
+```
+
+```text
+I do see images being output, so seems to work - just a UI warning while running.  So that means we need to work on where we store the keepers and how you use them?  Like maybe we need a new location under the ComfyUI-Desktop/ComfyUI-Keepers and follow a structure like the inputs per workspace and directory naming?  I guess I don't know where to put them so we can use them properl.  Or we put them into the ComfyUI-Inputs somewhere, which maybe make sense like we "uploaded" them, but put into a proper location using same type of directory structure.  Because that's what I'd like do if I wanted to "keep" them manually.
+```
+
+```text
+location=person, unchanged=true, exclude=Yes - and No - meaning, if it's a good one we need a way to keep it as a Keeper and not have clutter.  But in runs like this maybe we just reference the generated image unless we keep it?  I guess I don't know exactly how to "pick" a keeper within this process.  If you follow.  For now, what we're doing is fine as it's "testing" a process and sometimes maybe we do --keep them in a run or I can check a box in the UI to do that automatically and sometimes I'm just playing around and don't want to keep them.  If that makes sense and isn't really an answer
+```
+
+```text
+Sorry - if they aren't the 1248x1664 or standard workspace size (since some machine have other sizes) we'd want to resize them and pad them, but I thought all the output was coming out properly from the runs.
+```
+
+```text
+I am also ok with discussing a rename if needed, but I probably wouldn't have renamed, just copied them in so the filename still tell me which workflow it came from directly.
+```
+
+```text
+We definitely need to keep the meta-data as well ... it's all about traceability of image to image
+```
+
+```text
+Yeah, we may eventually kill the original Qwen engine if needed - but it's useful as the early prompt testing tool since it's fast and generally reliable in how it work.  Just not nearly as good output as Qwen21
+```
+
+```text
+For this test - it's fine, we're still learning and inventing on the fly - we can re-run a full test again later - hence the desire for me to have this somewhat automated to be able to build a chain of workflows to execute in a manner like this.  As I will need to do this sort of thing for each hero.
+```
+
+```text
+I think for simplicity to start, we don't pause for me to pick right now and just run them all through - if we only generate 2 or 3 runs ... the auto pick would be more desirable if possible.  It could also be a selection made to specify which of the 3 options to use.  Sometimes, I might just want the entire run to run through and see what happens without picking any directly.  But auto-pick if reliable is the most useful.  Hand picking would be when I have more dedicated time and want it to be interactive.
+```
+
+```text
+What we can do after some of this testing is only include the right workflows at the right stage - avoiding running some ones we know aren't the "best" options to pick.  Kinda like the check-boxes pre-selected in a batch ... but if I am interactive, I could include others - to test.  If that makes sense.  I envision a new ST Chain sidebar that could have a pre-configured set of chains we know we need but I could also build a custom chain as well.  Or even pick from existing keepers that I do hand-pick or auto-pick as real keepers.  Lots to think about.
+```
+
+```text
+When starting with keeper - a chain could start at any stage.  Meaning if I do get a solid 2_Bare or 1_Prime I want to always use - I would just work with other phases - like if I wanted to change hair - we do that in 2_Studies or if I wanted to change Pose or try on certain things in 3_Layers ... so that's where those other ones come in ... we might put her in motion with hair flying about or pre-pose a blowing kiss so that when the armor is put on - the pose is already done - or maybe it's reverse.  Maybe my stages aren't the right order - but it all depends on how we get the right photo into a scene so that the scene can focus on background, effects, etc... and not on the hero or her outfit or even her pose.
+```
+
+```text
+That's what the existing "workflow" selection was about to start with - but we're turning it into so much more about how we can build the chains to make things more automated than me having to "hand walk" the images up and down the stages
+```
+
+```text
+I'll be very curious on which keepers you ended up picking at which stage to see if that matches my own eyes and visual appeal.  That's going to be a fun discussion.  I also had to hit "ok" to queue those - so something didn't automatically do that.
+```
+
+```text
+Qwen 21 should turn the body - so maybe the prompt needs more work on that one ... the existing prompt wording was tuned for the standard Qwen and hence the need to revisit some of the things with Qwen 21 and other engines as we go.
+```
+
+```text
+Which is also why I wanted to get Poses to be injected dynamically instead of statically generated files ... so we can work on the wording and apply the poses in any workflow - not just where they are pre-configured.
+```
+
+```text
+If you find wording to change in the actual data/art we can do that as well - once we figure out where some prompts have cue's that aren't right or cause Qwen21 some troubles.  That's also some analysis I want to do to trim down on prompts that might be excessive - but they ended up that way to get standard Qwen to work - but I feel like Qwen 21 is my target.  I also noticed that we have some of the hair coloring coming in to later photos and that the raven armor isn't the same armor that the scene describes, but that's fine for this test - in an ideal world we specifiy more effects on existing armor in the scene instead of describing the armor again ... if that makes sense.  The scenes were built to take an original or bare or prime image and construct the entire scene from that - the concept of having armor keepers came later so that's where a "staged" scene was going to come into play.  If that also makes sense.
+```
+
+```text
+The one other thing to say is that for the scenes for Drakness - they will be necromancer scenes and the fire dragon isn't really her's so when we see the purple outfit coming through - the scenes in Drakness are expected to use her effects.  In the Sovereign Test he colors aren't pushed into the prompts like they are for her actual character - that's something you might not know about.  So - that's where we'd need one of her actual scenes with her colors to get the scene to render with all the proper purple and necromancer effects and colors.  I think some of the early 9_Hero are necromancer based ones ... and it seems like you found at least one
+```
+
+```text
+I also think some staged were looking for the background to be there as well and just add effects ... not that I recall.
+```
+
+```text
+So we'd get a scene and maybe the effects were not as good - so we came up with that concept of having those staged ones to just push effects and such
+```
+
+```text
+I had to restart VS Cod and Comfy UI - so it's all restarted - sorry for interruption.  I have other outstanding data art changes that haven't landed - so we can just worry about Sovereign Test for now and regenerate that completely.  Once we get this done - we'll refresh the others and we'll eventually do the real chain testing in the workspace for Drakness and other Angels and Sisters ... but in Sovereign Test we can mix-match things and just observe how things happen.
 ```

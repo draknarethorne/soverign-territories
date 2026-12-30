@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass, replace
 import hashlib
+import json
+from pathlib import Path
 import re
 from string import Formatter
 
@@ -32,7 +34,22 @@ GENERIC_NAMES = {
     "photo", "pic", "shot", "unknown", "various",
 }
 MARKER = re.compile(r"^(.*?)_(image|shot|photo|pic)(?:_(.*))?$", re.IGNORECASE)
-QWEN_OUTPUT = re.compile(r"^(.+?)_(?:qwen|firered)_(.+)_[0-9]{5,}_$", re.IGNORECASE)
+
+
+def _engine_labels() -> list[str]:
+    """Engine name forms from the generated web/engines.js shipped beside this module (Qwen, Qwen21, FireRed, ...)."""
+    try:
+        text = (Path(__file__).with_name("web") / "engines.js").read_text(encoding="utf-8")
+        engines = json.loads(text[text.index("{"):text.rindex("}") + 1])["engines"]
+        return [e["label"] for e in engines.values()]
+    except (OSError, ValueError, KeyError, TypeError):
+        return ["Qwen", "FireRed"]
+
+
+# A saved render: <name>_<Engine>_<label>_<counter>; Qwen21 and later engines save without the trailing underscore.
+QWEN_OUTPUT = re.compile(
+    rf"^(.+?)_(?:{'|'.join(sorted(map(re.escape, _engine_labels()), key=len, reverse=True))})_(.+)_[0-9]{{5,}}_?$",
+    re.IGNORECASE)
 # pic_<8 hex> is the library's canonical content id for photos without a Facebook or screenshot id (originals.py writes <name>_pic_<8 hex>).
 OUTPUT_ID = re.compile(r"[0-9]{10,}|file-[0-9a-f]{12}|pic_[0-9a-f]{8}", re.IGNORECASE)
 TRAILING_ID = re.compile(rf"^(.*?)_({OUTPUT_ID.pattern})$", re.IGNORECASE)

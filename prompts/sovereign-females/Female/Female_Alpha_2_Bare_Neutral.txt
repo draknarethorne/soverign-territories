@@ -8,7 +8,7 @@ Likeness: Maintain strict fidelity to the reference person's facial features and
 
 Remove the source outfit and build the full figure from the reference image in the seamless skin-tone base layer described below.
 
-Wearing nothing but: a seamless, skin-tone-matched base layer that follows the body exactly, one smooth continuous surface in the wearer's own skin tone; bare feet planted flat on the floor, slightly apart with the toes pointing forward, natural relaxed toes.
+Wearing nothing but: a seamless, skin-tone-matched base layer that follows the body exactly, one smooth continuous surface in the wearer's own skin tone; bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes.
 
 Face: copied exactly from the reference image: the same bone structure, eye shape and spacing, brows, nose, lips and jawline.
 From the reference: her face and her skin tone. Everything else is built as described here.
