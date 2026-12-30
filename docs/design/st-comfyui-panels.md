@@ -186,6 +186,26 @@ tests keep covering it; new tests check that every source yields the same
 plan shape, that the command-line batch maps to the folders option, and
 that chosen workflows survive browsing another folder.
 
+**Run the open workflow on its own photo (proposed addition).** The user
+(December 30): "if I pick the open workflow it can also just use the
+selected photo - so works more like the standard "run" but it uses the
+engines chosen instead of whatever template was open". With *The open
+workflow* chosen, the input images gain one more choice, *The photo in
+the open workflow*: the image already selected in its Load Image node,
+so no image folder is needed. The jobs are then one per ticked engine
+(times runs per image), built exactly like today's open-workflow jobs
+(`withOwnEngine`, `composeFrom`, `composeWith`), so the open graph's own
+engine is swapped for each chosen engine rather than queued as it was
+opened. It is the standard Run, fanned out across engines.
+
+A small **floating run bar** offers the same action without opening the
+sidebar: next to (or adapted from) ComfyUI's own Run bar, with the engine
+ticks, runs, and a "Run on engines" button, sharing the sidebar's engine
+choices and busy lock. Whether it attaches to the frontend's action bar
+or floats as its own draggable element is decided when building it (the
+frontend's extension points for the action bar change between versions).
+Being a view of the same open-workflow source, it adds no job logic.
+
 **Alternatives considered.** Radio buttons or segmented buttons instead of
 the drop-down show all three options at once and suit a narrow sidebar;
 they are an easy swap because the options are data. Keeping two tabs was

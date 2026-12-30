@@ -2339,3 +2339,7 @@ One more thing to add to V3 - I'm considering whether we can combine the ST Queu
 ```text
 I tested with open workflow and it previews but won't queue the jobs with that option in current state.
 ```
+
+```text
+Add into the ST Queue thought - we might also want one that if I pick the open workflow it can also just use the selected photo - so works more like the standard "run" but it uses the engines chosen instead of whatever template was open.  This would be cooler if that was also able to have a floating bar like the standard "run" bar or an adaptation to that as well.
+```

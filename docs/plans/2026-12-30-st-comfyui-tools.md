@@ -93,6 +93,9 @@ task links its source, which keeps the detail.
   selections: the open workflow, chosen workflows (selected directly,
   now across folders) and folders (today's ST Batch). The command-line
   hand-off (`bin\batch-queue.cmd --apply`)
-  queues through it. Do it before SC1 and SC7, so picked images, keepers
+  queues through it. With the open workflow, the photo already in its
+  Load Image node can be the input (like the standard Run, but fanned out
+  across the chosen engines), also offered from a small floating run bar
+  (December 30, user). Do it before SC1 and SC7, so picked images, keepers
   and the layout polish are built once. Design:
   [one ST Queue tab](../design/st-comfyui-panels.md#one-st-queue-tab-proposed).
