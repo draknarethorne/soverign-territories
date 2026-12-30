@@ -1257,6 +1257,8 @@ class FirstShotTests(unittest.TestCase):
         self.assertTrue(sync_inputs.is_placeholder("Female_Qwen_Scene_Modern_Beach_00001_.png"))
         self.assertFalse(sync_inputs.is_placeholder("Female_Qwen_Scene_Modern_Beach_00002_.png"))
         self.assertFalse(sync_inputs.is_placeholder("Female_Qwen_Alpha_1_Prime_00020_.png"))
+        self.assertTrue(sync_inputs.is_placeholder("alpha_male_photo_944x1104.png"))
+        self.assertFalse(sync_inputs.is_placeholder("molly_duval_image_7500527121164427158_944x1104.png"))
 
 
 class WorkflowImageSetTests(unittest.TestCase):

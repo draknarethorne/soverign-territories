@@ -1,6 +1,8 @@
 # 2026-12-22: candidate image-edit templates
 
-**Status:** holding (workflow stream). **Gate:** Beacon's V2 rollout to
+**Status:** holding (workflow stream; the branch-close gates BC1–BC5 are
+tracked here, not in the generated queue, by the user's choice on
+December 30). **Gate:** Beacon's V2 rollout to
 every workspace and Harbor's acceptance of the
 [December 22 regeneration handoff](../handoffs/2026-12-22-harbor-workflow-regeneration/README.md).
 Implementation runs on the shared next-phase branch, alongside the
@@ -990,7 +992,7 @@ Nothing here changes the supported set until the user adopts a candidate.
     `ComfyUI-Inputs\ComfyUI` and `ComfyUI-Outputs\ComfyUI` (the original
     `installations.json` is backed up under the install's
     `.sovereign\desktop-config-backups`).
-    - [ ] User: restart the ComfyUI install (and both Viper installs) to
+    - *Part of BC2 (December 30).* User: restart the ComfyUI install (and both Viper installs) to
       load the ST nodes, tabs and folders; confirm the folders in its
       Desktop settings.
   - Female `NOT FOUND` inputs (December 28, user decision: report fix
@@ -1005,12 +1007,36 @@ Nothing here changes the supported set until the user adopts a candidate.
     placeholder in the repository (40) and every Female home (40â€“42
     each, generated files only, installed copies backed up). Every
     Female home now reports 0 not found.
-    - [ ] **P1 ai+you** Close on this branch (December 30, user: "Close
+    - [x] **P1 ai+you** BC4 Close on this branch (December 30, user: "Close
       here"; was parking): older workspaces
       (Drakness, Angel Primes, Drakn Sisters, Drakn Bound, Sovereign
       Females, Sovereign Males, Sovereign Territories) still load real
       chosen images that no longer exist anywhere searched (about 66
       names); decide per workspace whether to re-choose, reset or retire.
+      Done December 30 (Harbor; user: "I don't need to confirm the image
+      switches, just do it"). The `sync-inputs` preview found 77 names
+      in 1,166 loader references, and no older render survived under any
+      counter. Fix, by rule: a photo renamed since (same library ID)
+      points at its new name (`facebook_…7519498299365056847.jpg`,
+      `drakness_image_…7500527121164427158.jpg`, `angelica_image_…`,
+      `sophie_image_…`, `drakniss_image_…`); a generated workflow gets
+      its configured default (the stale dragon and Drakn Bound Primes,
+      still holding the template's sample photo, now load their own
+      placeholder); a hand-made workflow whose render is gone loads its
+      hero's `Alpha_1_Prime_00001_` placeholder; the brand stills, the
+      collage, a screenshot and an unmatched `various_image` get a
+      `CHOOSE_` or Prime placeholder. 232 installed copies were changed
+      (each backed up, run `20261230-004500-842376`) and 120 tracked
+      copies (`_custom`, `drakn-bound`, `elder-dragons`). Generated video
+      and brand workflows whose still comes from the prompt's `Source
+      image:` header or the configured collage keep that name in the
+      repository (make writes it back), so only their installed copies
+      changed. `sync_inputs` now also reports a `workspaces.json` photo
+      that was never chosen (`angelo_photo_944x1104.png`, the male angels
+      and Male; user: "if those workflows for Males are all placeholders
+      that's fine") as a placeholder (tested). Afterwards every
+      workspace reports 0 not found; the 5 renamed Angel Primes photos
+      were copied into its input folder.
   - [x] First-class `{engine}` and `{variant}` in the filename prefix
     node (December 29, user chose option b; build after the data
     regeneration commit). Implemented December 29 (Harbor; fixture
@@ -1686,21 +1712,21 @@ workspaces") they were installed with
 re-checked current. Each install loads them after a restart. What still
 gates the branch:
 
-- [ ] **P1 ai+you** Workspace consistency (December 30, user: "We're
+- [ ] **P1 ai+you** BC1 Workspace consistency (December 30, user: "We're
   leaving the workspaces in an inconsistent spot"): after the user's
   pending `data/art` edits land, refresh every workspace in one pass
   (prompts, `make --rebuild` of the other groups' layouts, deploy
   including the pending Sovereign Males refreshes), then a read-only
   check that no workspace has pending changes. Moved back from SC9
   (NT9d, NT9e).
-- [ ] **P1 you** Restart ComfyUI and both Viper installs, then the live
+- [ ] **P1 you** BC2 Restart ComfyUI and both Viper installs, then the live
   checks pending a restart (NT11's real queue run and the full ST Jobs
   route; NT12's composed jobs and a `_custom` workflow on Qwen 2.1; the
   framed ST Batch and ST Queue and "Follow running job").
-- NT8c, NT8d and NT8e confirmed in use (their own boxes above).
-- The older workspaces' missing chosen images (under NT12, "Close on this
-  branch").
-- [ ] **P1 either** Last step before the merge: Beacon's final review of
+- BC3: NT8c, NT8d and NT8e confirmed in use (their own boxes above).
+- BC4 (done December 30): the older workspaces' missing chosen images
+  (under NT12).
+- [ ] **P1 either** BC5 Last step before the merge: Beacon's final review of
   all open plans and documents, archiving what is complete by the
   [archive guide](../guidelines/ARCHIVE-GUIDE.md) (December 30, user;
   asked as Q-9ef732fda074-6 in the
@@ -2246,4 +2272,20 @@ other: I think most of them are V3 - we just need a few things completed and I t
 
 ```text
 We will want to follow the archive process for all our documents.  So, we should actually ask Beacon to do a final review of all open docs/plans after we're done to make sure that docs are archived that are completed and all our docs are clean just before going through the merge of the PR.  We're leaving the workspaces in an inconsistent spot - so that's something we do need to work on as well.  But I do want the custom panels deployed to all workspaces including Viper UI if they aren't there already.
+```
+
+```text
+(December 30 choice) route=none; user: I guess we leave them out - I'm confused how we were tracking this work before because the art work did transfer from Beacon over to you earlier as this machine is the one we needed to test with.
+```
+
+```text
+For anything not found - I guess we just handle it by selecting an image that does exist - or if does turn out to be a lot of work, we just deal with it later.  I was thinking it was a quick win - but maybe not since it takes so long for the process to figure things out.
+```
+
+```text
+I don't need to confirm the image switches, just do it and if we need to regen and refresh everything over night while I am sleeping you can do that.  I will put you on automatic so you have the power to get us to be closed out.
+```
+
+```text
+I need to start working on the Males and Dragons next ... but need to get the Females finalized and working properly.  But we are so close now.  I'm sure working on the Males will bring up it's own set of issues - but hopefully just focused on art or prompts and such.  So, if those workflows for Males are all placeholders that's fine.
 ```

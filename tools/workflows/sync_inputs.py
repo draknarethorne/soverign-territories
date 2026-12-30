@@ -30,12 +30,14 @@ import workflow_images  # noqa: E402
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 # A video's source still that its Scene workflow has not rendered yet, and an explicit "choose an image" name.
 NOT_YET_RENDERED = re.compile(r"_Qwen_Scene_\w+_00001_\.png$")
+# A workspaces.json photo for a hero none has been chosen for yet (angelo_photo_944x1104.png); a real photo carries its library ID.
+PHOTO_NOT_CHOSEN = re.compile(r"^[a-z_]+_photo_\d+x\d+\.png$")
 
 
 def is_placeholder(name):
     base = pathlib.PurePosixPath(name).name
     return base.endswith("_00000.png") or base.startswith("CHOOSE_") or bool(cw.PLACEHOLDER_WORKFLOW_INPUT.search(base)) \
-        or bool(NOT_YET_RENDERED.search(base))
+        or bool(NOT_YET_RENDERED.search(base)) or bool(PHOTO_NOT_CHOSEN.match(base))
 
 
 def referenced(wf):
