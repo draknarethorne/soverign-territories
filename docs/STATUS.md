@@ -31,6 +31,16 @@ Dec 30 every workspace on Beacon's machine was rebuilt from Harbor's final
 templates (`deploy --all --mode rebuild`). Still with the user: restarting
 the ComfyUI installs, marking PR #3 ready and merging it.
 
+**Dec 30 field-free prefix node (SC13):** the user decided that the
+filename prefix node should need no field filled in: the default preset
+instead of Custom, only the group kept (a generated workflow's set, else
+the workspace name), stage, label and variant derived from a queue-time
+path stamp, `{variant}` named in every preset, one conversion rule for ST
+Upgrade and deploy, and a regeneration with blank fields checked by a
+full-path parity report. Rules: [filename prefix design](design/st-filename-prefix.md);
+work: SC13 in the [ST ComfyUI tools plan](plans/2026-12-30-st-comfyui-tools.md#sc13-field-free-prefix-node),
+the most urgent next item; the user approved the plan on Dec 30.
+
 **Dec 21 fresh Universe rebase:** the user approved the Dec 19 Sovereign
 Females baseline `sovfem-1209-l3-20261219-01`, also the photo baseline for
 Beacon. The [likeness delivery plan](plans/_archive/completed/2026-12-02-likeness-delivery.md#dec-21-closeout)

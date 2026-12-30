@@ -4,15 +4,20 @@
 [candidate templates plan](_archive/completed/2026-12-22-art-candidate-templates.md) closed
 with its branch (`work/sandbox-rebase-acceptance`) on December 30, so the
 gate is met; the user chooses which tasks start, alongside the V3 work.
-Nothing here is active until then.
+Nothing here is active until then. December 30 (user): SC13, the
+field-free prefix node, is more urgent than the other next-phase
+priorities; its [plan](#sc13-field-free-prefix-node) was approved the
+same day and it starts next on Harbor.
 
 **Stream:** the workflow stream. Harbor leads this plan (the ST sidebars,
 the command line and the engine trials).
 
 **Design:** [ST ComfyUI panels](../design/st-comfyui-panels.md) (as built),
+[ST filename prefix](../design/st-filename-prefix.md) (proposed, SC13),
 [ST chain](../design/st-chain.md) (proposed) and
 [art prompts and engines](../design/art-prompt-engines.md).
-**Evidence:** the [art engine trials](../analysis/art-engines/README.md).
+**Evidence:** the [art engine trials](../analysis/art-engines/README.md)
+and the [prefix-field analysis](../analysis/st-comfyui/2026-12-30-prefix-fields.md).
 The candidate templates plan keeps the build history and the user's words.
 
 ## Outcome
@@ -122,3 +127,197 @@ task links its source, which keeps the detail.
   lessons, the carried requirements (R44, R2/R4, R5, R7/R10/R33, R16,
   R9/R1c, output roots) and the user's words. Its BS0 gate was met on
   December 30.
+- SC13, the field-free prefix node (December 30, user; most urgent), has
+  its own section [below](#sc13-field-free-prefix-node).
+
+## SC13 field-free prefix node
+
+Added December 30 from the
+[prefix-field analysis](../analysis/st-comfyui/2026-12-30-prefix-fields.md)
+(Harbor, read-only, kept from its git-ignored `tmp\` copy). The rules are
+in the [filename prefix design](../design/st-filename-prefix.md); this
+section holds the work, the decisions and the user's words. It is a task
+in this plan rather than a new plan because it belongs to the same stream,
+lead (Harbor) and code (the ST custom node, deploy and ST Upgrade).
+
+**Problem.** ST Upgrade and deploy `convert` write layout `Custom` with a
+hard-coded template and leave group, stage and label blank, so
+`resolve_prefix` (`tools/workflows/filename_node/naming.py`) stops with
+"Fill in the node's ... field(s)". Generated workflows work only because
+deploy pre-populates every field.
+
+**Outcome.** A prefix node that needs no field filled in. Generated
+workflows save only their set's group; converted and hand-made ones save
+every field blank; a filled field is an override.
+
+**Entry gate.** The user approves this section and the design. No code
+changes before that.
+
+**Exit.** Every SC13 box below is done: tests pass, the node is installed
+and checked after a ComfyUI restart, every workspace is regenerated and
+redeployed with blank fields, the parity report's differences are
+accepted by the user, and the migration has run in every install.
+
+### Decisions
+
+| ID | Question | Answer (user, December 30, unless marked) |
+| --- | --- | --- |
+| SC13-D1 | Where does the group come from? | Generated workflows keep their set's group (the `data/art/_sets/<group>` folder name), written at deploy. Converted, older or blank ones use the workspace name as a lower-case slug with dashes (`sovereign-test`, `viper-ui`), published per install by `comfy-nodes --apply` and deploy, with the install folder's name as the fallback. |
+| SC13-D2 | Which inputs are required? | Group is the only field kept, with the `Unknown` and ID fallbacks. Stage, label, character, engine and variant become advanced inputs behind "show advanced inputs", normally blank; a filled one is an override. Regenerated and converted workflows save them empty. The `widgets_values` order stays. |
+| SC13-D3 | Default layout? | The "Category and character folders" preset (`DEFAULT_TEMPLATE`), not Custom. Custom starts from it; the `preset_sync.js` edit-to-Custom logic stays. |
+| SC13-D4 | How are stage, label and variant known at run time? | From a `workflow.extra.st_source` path stamp added at queue time, on every route: Run, ST Queue, ST Batch and the command-line batch. Engine comes from the prompt's model loader (analysis). |
+| SC13-D5 | Where does the variant go? | `{stage}` never holds it; a trailing variant folder is removed from the stage; the hidden append in `workflow_values` is retired. All seven presets name `{variant}` straight after `{stage}` (Variant below engine unchanged), so paths stay the same. An older Custom layout without `{variant}` gets one after `{stage}`; ST Upgrade and convert save it, shown as a preset when it matches. Source: the advanced field, then the path stamp, then nothing. |
+| SC13-D6 | Conversion? | One shared rule for ST Upgrade and deploy `convert`. Migrate `_custom`, `_dynamic` and `_originals`; push-only to Viper; never pull workspace-only `_` folders; never touch `_raw`, `_templates` or `_archive`. |
+| SC13-D7 | Regeneration and output locations? | Regenerate and redeploy everything with blank fields; a parity check compares full output paths before and after. Locations may change; the user archives old images by hand. |
+| SC13-D8 | Should `custom_template` be advanced? | Keep it basic (user, December 30 plan review), because `preset_sync.js` shows the chosen preset's pattern there and editing it is how Custom starts (D3). |
+| SC13-D9 | Rename the default preset "Standard"? | No (user, December 30 plan review): keep the current name, which needs no alias for saved workflows. |
+| SC13-D10 | A queued prompt with no path stamp (the API or another tool), or a workflow whose path gives no stage (a file at the workflows root, such as `ST Live.json`)? | As recommended (user, December 30 plan review): no stamp falls back to `{category}/{character}/{name}_{Engine}_{id}` with a warning in the node's status output instead of an error; conversion previews list root-level files so the user fills in the stage or moves the file. |
+
+### Tasks
+
+- [x] **P1 you** SC13a Approve this section and the
+  [filename prefix design](../design/st-filename-prefix.md), and answer
+  SC13-D8 to SC13-D10. Done December 30: approved, with the three
+  recommendations accepted.
+- [ ] **P1 ai** SC13b Node inputs: the default preset as the `layout`
+  default; stage, label, character, engine and variant marked advanced
+  (first check that the installed frontend supports an `advanced` input
+  option; otherwise the web extension groups them); the node description;
+  hidden `PROMPT` and `EXTRA_PNGINFO` inputs; the input and
+  `widgets_values` order unchanged.
+- [ ] **P1 ai** SC13c Run-time derivation in `naming.py`: stage, label
+  and variant from `st_source`; engine from the prompt's model loader (a
+  Python port of `graphEngine`); group from the per-install workspace
+  file or the install folder; a filled field always wins. The variant
+  rule (SC13-D5): every preset names `{variant}`, the hidden append in
+  `workflow_values` is retired, a trailing variant folder is stripped from
+  the stage, and an older Custom template gets `/{variant}` after
+  `{stage}`. Also update `jobs.py`, which checks for layout `Custom`.
+- [ ] **P1 ai** SC13d Publish the workspace name per install from
+  `comfy-nodes --apply` and deploy (push-only installs included), beside
+  `st-engine-choices.json`, with the slug rule and the missing-file
+  fallback.
+- [ ] **P1 ai** SC13e Path stamp on every queue route: a Run hook for the
+  active workflow, ST Queue and ST Batch per job (the source workflow's
+  path), and the command-line batch hand-off. Stamp the queued copy only;
+  the `ST_TABS` scratch tabs and ST Live keep the job's own stamp.
+- [ ] **P1 ai** SC13f One conversion rule for JS (`upgradeWorkflow`,
+  compose's `setPrefixFields`) and Python (`v2_workflows.convert`,
+  `make_template`, `comfy_workflows.as_format`, `sync_fields`): the
+  preset or a normalized template, blank fields (deploy writes a
+  generated workflow's set group), 4- and 8-value nodes padded, a node
+  added where none exists, and a preview listing what is derived, each
+  replaced template and anything not derivable. JS and Python parity
+  fixtures.
+- [ ] **P1 ai** SC13g Tests (synthetic fixtures; list any new test file
+  in `bin\validate.cmd`): each preset with and without a variant; a stage
+  ending in the variant plus a filled variant field; a filled variant
+  beating a different derived one; an older Custom layout; a conversion
+  saving the updated layout; the group for a generated workflow (its
+  set), a converted one (the workspace name), an override and a missing
+  workspace file; derivation cases (Curated, `9_Heroes`, Drakness, a
+  root-level file, no stamp); the stamp on each queue route. Update
+  `test_engine_and_variant_are_fields_of_their_own_and_appear_once` to the
+  new presets.
+- [ ] **P1 ai** SC13h Read-only parity report: for every deployed
+  workflow in a workspace, the full resolved output path today against
+  the path under the new rules, with every difference listed (counts and
+  paths only, in ignored `tmp\`). Run it before regeneration as a preview
+  and again after; offer it through an existing launcher's read-only
+  option rather than a one-off script.
+- [ ] **P1 you** SC13i Restart the ComfyUI installs after `comfy-nodes
+  --apply` and check the node in Sovereign Test (blank fields resolve, the
+  advanced toggle hides the optional inputs). Never cancel the Sovereign
+  Test queue.
+- [ ] **P1 ai+you** SC13j Regenerate and redeploy every workspace with
+  blank fields (generated workflows keep their group), re-run the parity
+  report and have the user accept the differences. The user archives
+  older images by hand.
+- [ ] **P1 ai+you** SC13k One-off migration with the shared rule: preview,
+  back up, then convert `_custom`, `_dynamic` and `_originals` in place in
+  each install, including adding nodes to standard `_originals` workflows
+  and fixing the two Curated save-prefix slips (`0b_Background_Custom_Bare`
+  and `0c_Cleanup_Custom_Bare`). Viper is push-only; no workspace-only `_`
+  folder is pulled; `_custom` reaches the repository only through `pull`
+  for non-push-only workspaces; `_raw`, `_templates` and `_archive` are
+  never touched. Reports never copy prompts or workflows.
+- [ ] **P2 ai** SC13l Update the as-built documents once delivered: the
+  [filename node README](../../prototypes/comfy-filename-naming/README.md)
+  (fields, `{variant}`, layouts), [workflows/README.md](../../workflows/README.md)
+  (the `"v2"` row, "Fill in the prefix node's group, stage and label",
+  hand-made composition), the [panels design](../design/st-comfyui-panels.md)
+  and the [base sets design](../design/art-base-sets.md) (deploy derives
+  V2); mark the [filename prefix design](../design/st-filename-prefix.md)
+  as built.
+
+### Sources (verbatim)
+
+From the [prefix-field analysis](../analysis/st-comfyui/2026-12-30-prefix-fields.md),
+all December 30, 2026, in the order they were given:
+
+Target state:
+
+> Ideally an upgrade eliminates all hard-coding that might have existed if it's present and in the cases where the workflow was much older, we need to handle that as well.  Ideally non of the fields need to be pre-populated into the prefix node at either generation time, conversion time or run-time.  That's the ideal state - but I understand if there are exceptions and we'd need to handle that somehow in the conversion and require certain things to be populated there IF we mush pre-populate some things we can't determine at runtime of the custom node.
+
+Where the group comes from:
+
+> Let's think about where the group comes from today - during generation we do pull things like sovereign-female or sovereign-test or drakness as the group name when the generation happens - where does that come from?  Isn't it the name of the _set being deployed?  The other option with group is a fallback that uses the workspace name (lower case) with dashes instead of spaces - so in ViperUI workspace we'd fall back to viperui as the group name when converting older workflows?  At least it's something to derive from if we don't already know it - like at generation time.  So maybe there are times when it' ok to pre-populate it like when Sovereign Test has multiple deployments or Drakness only get's that character.  We'd want an approach that handles all 3 different cases.  How does that change the plans
+
+Group decision:
+
+> Yes, the curated is for females - but that workspace is sovereign test - so a conversion would use that.  Only the Female pre-generated ones would use sovereign-females since that's know when deploying them and they are pre-generated with that already.  So, it feels like maybe group does need to be pre-generated in some cases and if blank from an older one, we use the workspace name rule.
+
+Node layout: basic and advanced inputs:
+
+> Is group the only required field then now?  And potentially we need fallback things like Unknown and id ... but other values are optional.  We'll want to add in a note or something in the GUI to organize them by required fields and have the "show advanced inputs" where the optional fields would then be exposed.  So some additional work on the custom node.  That will make it more clear in how things are organized on the custom node and in reality, I likely never would use the advanced inputs and they'd always be blank - and in existing cases where we pre-generate and populate those items we'd remove that and go with all the dynamic parsing.  Make sense?
+
+Variant placed once:
+
+> Is there also logic to handle if the variant is inserted into the folder structure somewhere that it's not part of the {stage} so we don't double dip on that value?
+
+Variant always separate from stage:
+
+> Great - we'll just have to make sure we cover this when we re-generate everything and make all those fields blank so it's all handled dynamically and the rules are appropriate.  If that means we should always split out {variant} from the {stage} as the rule at runtime we can do that - but that may also mean we need to re-do all the pre-selected items to include {variant} where it would have shown up in {stage} already.  If that makes sense.  Then we eliminate the change of duplication consistently and that a conversion would also handle that as well.  If that makes sense.
+
+Output locations may change:
+
+> Yes, it's ok for new images to change locations - I'll be clearing our and archiving older images as we get started, so if things change locations based on these rules it's fine.  I'll deal with that manually.
+
+Default layout:
+
+> If you look at the drop-down selections I believe the current custom node aligns to one of the pre-selected items and I've tested many in sovereign test and what I was wanting was one that aligned to B:\Comfy-Desktop\ComfyUI-Outputs\Sovereign Test\sovereign-females\Models\lora_cross\4_Wardrobe\showcase\celestial\Skin-Ascended\firered as the default - and instead of pre-selecting custom, we should be using a standard one and custom should match that as a starting point for me to pick from.  I also think we have logic if I pre-select any and then update it, it becomes custom - but if that's not there, that's more work to add to the plan.
+
+Workspace-only folders:
+
+> Yes, I have many _ directories that are workspace only files to never be copied back to the repo ... that's all part of our agreement if I write things that I don't want stored back.  Only a few areas can be pulled back to the repo.
+
+The user's request to turn the analysis into this plan (chat, December 30,
+2026):
+
+> Resume on Harbor. Beacon merged work/sandbox-rebase-acceptance into main and started a new branch for the next phase (V3: PV1–PV6, SC1–SC11). Before doing anything:
+>
+> 1. Pull or fetch so you're up to date. Confirm the current branch and revision, that the worktree is clean apart from ignored files, and that no likeness or ComfyUI batch process is running.
+> 2. Read docs/STATUS.md, docs/plans/README.md (the planning agreement), docs/plans/2026-12-30-st-comfyui-tools.md, docs/design/st-comfyui-panels.md and the collab thread docs/collab/2026-12-22-harbor-beacon-sync/README.md. Wait for the Beacon prompt I'll paste next before starting any V3 work.
+>
+> First task: turn the prefix-field analysis into a plan. It's currently more urgent than the other next-phase priorities. Start from tmp\st-upgrade-prefix-fields-analysis.md. That file is git-ignored, only exists on Harbor, and is the full source. Follow the planning agreement to decide between a new dated plan in docs/plans and a task in the ST ComfyUI tools plan. Put durable design rules in docs/design/st-comfyui-panels.md, or in a design doc for the prefix node, rather than only in the plan. Keep all my verbatim quotes from the analysis in the plan's source section. Then run cmd /c bin\todo.cmd, and run cmd /c bin\check.cmd with .venv-processing\Scripts on PATH. Ask before committing or pushing. Don't change any code until I approve the plan.
+>
+> What the plan must cover (all of it was decided with me on 2026-12-30):
+>
+> - Problem: ST Upgrade and deploy convert write layout "Custom" with a hard-coded template, and they leave group, stage and label blank. resolve_prefix (filename_node/naming.py) then fails with "Fill in the node's … field(s)". Generated workflows pre-populate every field. Goal: a prefix node that needs no fields filled in.
+> - Group: generated workflows keep their set's group (the data/art/_sets/&lt;group&gt; folder name), written at deploy. Converted, older or blank workflows use the workspace name as a lowercase slug with dashes. For example, Curated in Sovereign Test gives sovereign-test, and Viper UI gives viper-ui. This is published per install by comfy-nodes --apply/deploy, with the install folder name as the fallback.
+> - Required versus optional inputs: group is the only field we keep, along with the "Unknown" and id fallbacks. Stage, label, character, engine and variant become advanced inputs behind "show advanced inputs", normally blank. A filled field is an override. Regenerated and converted workflows save them empty. Keep the widgets_values order.
+> - Default layout: use the "Category and character folders" preset (DEFAULT_TEMPLATE) instead of Custom. Custom starts from it. The existing preset_sync.js logic, where editing the pattern switches to Custom, stays.
+> - Run-time derivation: stage, label and variant are worked out from a workflow.extra.st_source path stamp added at queue time. Every queue route needs it: Run, ST Queue, ST Batch and the command-line batch.
+> - Variant rule: {stage} never holds the variant, and a trailing variant folder is removed from the stage. The hidden "add the variant to the stage" step in workflow_values is retired. All seven presets get an explicit {variant} right after {stage} (Variant below engine is unchanged), so output paths stay the same. An older Custom layout without {variant} gets one inserted after {stage}. ST Upgrade and convert save the updated layout, and it shows as the preset when it matches. The variant comes from the advanced field first, then the path stamp, then nothing (no folder).
+> - One shared conversion rule for ST Upgrade and deploy convert. Migrate _custom, _dynamic and _originals. Push-only to Viper. Never pull workspace-only _ folders, and never touch _raw, _templates or _archive.
+> - Regeneration: regenerate and redeploy everything with blank fields. A parity check compares full output paths before and after. Output locations may change; I'll archive old images by hand.
+> - Tests: each preset with and without a variant; a stage ending in the variant plus a filled variant field; a filled variant taking priority over the derived one; an older Custom layout; a conversion saving the updated layout. Update test_engine_and_variant_are_fields_of_their_own_and_appear_once.
+>
+> Standing rules: merge, never rebase. No Production changes. Never cancel the Sovereign Test queue. Record my messages verbatim in the owning plan.
+
+(`<group>` is written as an HTML entity so it renders; the text is
+otherwise as typed.)
+
+And the follow-up in the same session:
+
+> If we also need to update the main design documentation around the st comfyui documents for this plan we should do that as well.  If you haven't already considered that.  The tmp document was the analysis we did not commit to the repo so we should also get that into docs/analysis to keep it.

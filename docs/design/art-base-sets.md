@@ -1707,7 +1707,10 @@ standard-node "back door" until the user retires it.
   and `character` for a named hero (blank for Female and Male, so the input
   folder decides). Prompt, prefix, size, seed and denoise updates then
   patch V2 files exactly as they patch static ones, and the prefix node's
-  fields follow the patched prefix. An existing static root workflow is
+  fields follow the patched prefix. Proposed change (SC13, decided
+  December 30): generated workflows keep only their set's `group`; stage,
+  label, engine and variant are saved blank and derived at run time (see
+  the [filename prefix design](st-filename-prefix.md)). An existing static root workflow is
   converted in place after a backup, keeping its input and edits. Graphs
   without exactly one top-level loader and saver, such as text-to-image,
   stay standard at the root.
