@@ -173,6 +173,48 @@ exists today.
 | [AT20](2026-12-10-art-open-topics.md#workflow-v2-prototype-next-phase-december-22) | AT20 | Gate updated to the Phase 1 exit |
 | BS8a, BS8b, BS8d ([base-set plan](2026-12-10-art-base-sets.md#bs8-workflow-v2-naming-folder-queue-and-templates)) | BS8a, BS8b, BS8d | Unchanged |
 
+## Transfers from the candidate templates plan (December 30)
+
+Harbor moved the prompt, pose and template items from the
+[candidate templates plan](2026-12-22-art-candidate-templates.md) here, so
+V3 has one home (user choice, December 30: split, with poses leading).
+The ST sidebar and tool items went to the
+[ST ComfyUI tools plan](2026-12-30-st-comfyui-tools.md). The user wants V3
+to start officially once that branch closes; confirm this plan's gate
+then. Learning behind these tasks:
+[art prompts and engines](../design/art-prompt-engines.md) and the
+[art engine trials](../analysis/art-engines/README.md).
+
+- [ ] **P1 ai+you** PV1 Poses injected at queue time, the first V3 task
+  (ahead of the rest of AT20). One pose wording edit then reaches every
+  workflow, and any pose works in any workflow rather than only where a
+  pose file was pre-generated. Poses own the feet wording: Qwen21 follows
+  text literally, so an outfit's feet line overrode the three-quarter
+  turn until the December 29 wording change in
+  `data/art/studio/views/body/three-quarter-studio.json` and
+  `barefoot-a-pose.json`. Same pose data feeds the CLI generator
+  (the resolver library in Harbor's commentary above).
+- [ ] **P2 ai+you** PV2 Qwen21 prompt trimming: find cues in the KEY
+  workflows that were added only to steer plain Qwen and that Qwen21
+  follows too literally, then trim them one proven cue at a time
+  ([direction](../design/art-prompt-engines.md#direction)).
+- [ ] **P2 ai+you** PV3 A deliberate bare-feet cue: bare feet come out on
+  tiptoe, which the user prefers to flat feet, but by accident. Add a cue,
+  especially in the KEY workflows, after a scratch test on Qwen21 and
+  Qwen.
+- [ ] **P2 ai** PV4 Hide workflows from generation but keep them: a data
+  or configuration switch so weaker workflows stop being generated while
+  staying in the sources to bring back.
+- [ ] **P2 ai+you** PV5 Qwen21 as the standard engine (candidate NT6 and
+  NT9c). User direction (December 30): keep plain Qwen, upgraded with
+  Compare Images and the other nodes, so it stays available; a workflow
+  opened and run by hand should be the Qwen21 one; rethink how the
+  folders are organized. Every V3 image template carries Compare Images
+  (December 29).
+- [ ] **P3 ai** PV6 V3 template gaps found by the ST Upgrade survey
+  (December 30): text-to-image workflows (no V2 text template) and
+  workflows with two image loaders are reported but not upgraded.
+
 ## User source (verbatim, December 24)
 
 <!-- markdownlint-disable MD013 -->

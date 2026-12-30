@@ -75,12 +75,17 @@ Nothing here changes the supported set until the user adopts a candidate.
 
 ## Tasks
 
-- [ ] **P2 ai** NT1 Look at the raw stock templates first. Before
+- [x] **P2 ai** NT1 Look at the raw stock templates first. *Closed
+  December 30: the user ran the stock templates by hand and the candidates
+  are in daily use (see NT2's progress note).* Before
   wrapping anything, run each downloaded candidate's stock template in the
   base ComfyUI workspace on two or three identities and one edit prompt,
   and note obvious failures (identity, speed, VRAM). Download one model at
   a time, in candidate order. Write outputs only to a test folder.
-- [ ] **P2 ai** NT2 Build an STx master for each candidate that passes
+- [x] **P2 ai** NT2 *Closed December 30: Qwen 2.1, Ideogram and
+  SenseNova masters and `_V2` twins are built, deployed and in use; turbo
+  against full quality moved to
+  [SC10](2026-12-30-st-comfyui-tools.md#tasks).* Build an STx master for each candidate that passes
   NT1, starting with Ideogram 4.6. Follow the current masters: sampling in
   a subgraph, a turbo switch where the model has one, the standard size
   node, one `LoadImage`, one save node and a positive prompt node that the
@@ -114,7 +119,7 @@ Nothing here changes the supported set until the user adopts a candidate.
   workspace; the Qwen 2.1 Turbo switch waits for its download. Loaded in
   a ComfyUI frontend and converted to API prompts without errors; not yet
   rendered.
-- [ ] **P2 ai** NT3 Candidate engines in the generator (small change).
+- [x] **P2 ai** NT3 Candidate engines in the generator (small change).
   Read the engine list from `workspaces.json` instead of the fixed lists. A
   candidate engine declares its template, reuses the Qwen prompt of the
   same item, limits itself to a named sample of Female `0_Edit` workflows,
@@ -137,7 +142,8 @@ Nothing here changes the supported set until the user adopts a candidate.
   whole Female `0_Edit` series (45 workflows per candidate) instead of a
   sample, as the place to test how the existing prompts work with each
   model.
-- [ ] **P2 ai** NT5 Generate, deploy to Sovereign Test and run the
+- *Moved December 30: the remaining measurements are
+  [SC10](2026-12-30-st-comfyui-tools.md#tasks).* NT5 Generate, deploy to Sovereign Test and run the
   comparison. For each candidate, run the sample with the same inputs and
   seeds as the Qwen twins, in turbo and full quality where available.
   Record seconds per image, peak VRAM and the identity score from the
@@ -150,7 +156,9 @@ Nothing here changes the supported set until the user adopts a candidate.
   [`0_Edit` engine report](../analysis/art-engines/2026-12-28-0-edit-engines.md).
   Still open: the whole-series VRAM and identity scores, and turbo
   against full-quality runs.
-- [ ] **P1 you** NT6 Judge the results: adopt, keep testing or archive each
+- *Moved December 30 to
+  [PV5](2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30)
+  (revisit in V3; keep plain Qwen).* NT6 Judge the results: adopt, keep testing or archive each
   candidate. An adopted model becomes a supported engine through its own
   change. Update the [template analysis](../art/template-analysis-findings.md)
   with the measured results.
@@ -164,7 +172,9 @@ Nothing here changes the supported set until the user adopts a candidate.
     settings and snaps to about 1 MP Kontext presets: a 1248Ã—1664
     input comes out at 880Ã—1184. Its encoder also scales its reference
     image to about 1 MP internally.
-- [ ] **P1 ai+you** NT7 Re-assess image sizes for likeness and each phase.
+- *Moved December 30, with NT7a, NT7b, NT7d and NT9h, to
+  [SC5](2026-12-30-st-comfyui-tools.md#tasks) (sizes per machine,
+  1248x1664 as the shared default).* NT7 Re-assess image sizes for likeness and each phase.
   Today one standard size, `standardSize` 944x1104 in `workspaces.json`,
   drives everything up to the final upscale:
   - likeness pads originals to it;
@@ -416,7 +426,7 @@ Nothing here changes the supported set until the user adopts a candidate.
       `people-1208-l3-20261219-01`: the same 991 originals in the same
       folders; full 879/879, chest 872/872, head 800 against 804 (the
       larger head minimum).
-  - [ ] **P2 you** NT7d After testing, make 1248Ã—1664 the global standard
+  - *Moved to SC5.* NT7d After testing, make 1248Ã—1664 the global standard
     size and remove the 944Ã—1104 inputs (preview of removals first).
   - [x] **P1 ai** NT7e Make the size switch configuration-only and
     reversible (December 25, user request). Derivative names end in
@@ -455,10 +465,10 @@ Nothing here changes the supported set until the user adopts a candidate.
       drives `derivatives.SIZE` and `image_preparation.SIZE`. Sovereign
       Test no longer lists the 944Ã—1104 People Universe (it was refused);
       add the 1248Ã—1664 People Universe after NT7c.
-  - [ ] **P2 you** NT7a Decide whether to keep the head and chest crops.
+  - *Moved to SC5.* NT7a Decide whether to keep the head and chest crops.
     They are not used for workflows; Gallery thumbnails use them, so
     they stay until this is decided.
-  - [ ] **P2 ai** NT7b Judge each derived image's fitness, not just its
+  - *Moved to SC5.* NT7b Judge each derived image's fitness, not just its
     likeness score. First slice: a deterministic, read-only fit report
     per derivative (upscale factor, padding share of the canvas, face
     pixels at the target size, sharpness, clipping), which also serves
@@ -480,7 +490,8 @@ Nothing here changes the supported set until the user adopts a candidate.
     rebuilt the 135 repository workflows. Deployed with `--mode rebuild`
     to Sovereign Test (135, inputs kept, workspace prompt edits backed
     up) and the six templates to Sovereign Test and Sovereign Females.
-  - [ ] **P2 ai** NT8a Partial denoise on Qwen 2.1 (user wants it at
+  - *Moved December 30 to [SC6](2026-12-30-st-comfyui-tools.md#tasks).*
+    NT8a Partial denoise on Qwen 2.1 (user wants it at
     times). It needs an image-to-image start: a template option that
     feeds `VAEEncode(image_1)` to the sampler instead of the empty
     latent, then lets the header denoise apply. Design and test before
@@ -537,7 +548,10 @@ Nothing here changes the supported set until the user adopts a candidate.
       notice once another tab becomes active, and only one folder queue
       runs at a time. Batches still need their tab kept open; NT11
       removes that limit.
-- [ ] **P2 ai+you** NT9 Remaining follow-ups (December 27, user request
+- [x] **P2 ai+you** NT9 *Closed December 30: NT9a and NT9b done; NT9c
+  moved to PV5, NT9d and NT9e to the branch-close workspace refresh
+  below, NT9f, NT9g and NT9i to
+  [SC9](2026-12-30-st-comfyui-tools.md#tasks), NT9h to SC5.* Remaining follow-ups (December 27, user request
   to list them as open tasks).
   - [x] **P1 ai** NT9a After NT7c, add the 1248Ã—1664 People Universe to
     Sovereign Test's `imageLibraries`, then deploy and `sync-inputs`, so
@@ -558,22 +572,22 @@ Nothing here changes the supported set until the user adopts a candidate.
       after NT10's in-place upgrade, NT11 and NT12 bring every
       workspace, the two Viper installs included, onto the same nodes,
       tabs and ST templates.
-  - [ ] **P2 you** NT9c Rename Qwen 2.1 to plain `Qwen` with a `_V3`
+  - *Moved to PV5.* NT9c Rename Qwen 2.1 to plain `Qwen` with a `_V3`
     suffix when NT6 adopts it (the AI makes the change).
-  - [ ] **P2 ai** NT9d Rebuild the other groups' layouts when the user
+  - *Moved to the branch-close workspace refresh.* NT9d Rebuild the other groups' layouts when the user
     chooses (`make --rebuild`, then deploy). It touches about 39,500
     Qwen, 21,700 FireRed and 960 MiniMax workflows; the changes are
     layout only.
-  - [ ] **P2 ai** NT9e Deploy the 15 pending Sovereign Males prompt
+  - *Moved to the branch-close workspace refresh.* NT9e Deploy the 15 pending Sovereign Males prompt
     refreshes.
-  - [ ] **P2 you** NT9f Decide whether Sovereign Females also gets the
+  - *Moved to SC9.* NT9f Decide whether Sovereign Females also gets the
     candidate engine workflows (today only Sovereign Test has them).
-  - [ ] **P3 you** NT9g Decide whether to prune Sovereign Females `3d/`
+  - *Moved to SC9.* NT9g Decide whether to prune Sovereign Females `3d/`
     (`sync-inputs -w "Sovereign Females" --apply --prune` moves it into
     the workspace backups).
-  - [ ] **P3 ai** NT9h With NT7d, point the global `photos` map at the
+  - *Moved to SC5.* NT9h With NT7d, point the global `photos` map at the
     1248Ã—1664 root photos and the current Drakniss photo name.
-  - [ ] **P3 you** NT9i Confirm deleting the scratch folder
+  - *Moved to SC9.* NT9i Confirm deleting the scratch folder
     `tmp\harbor-test-1248`.
 - [x] **P2 ai+you** NT10 Convert older workflows to the candidate engines
   (December 27, user idea for the next branch). From any install's
@@ -991,7 +1005,8 @@ Nothing here changes the supported set until the user adopts a candidate.
     placeholder in the repository (40) and every Female home (40â€“42
     each, generated files only, installed copies backed up). Every
     Female home now reports 0 not found.
-    - [ ] Parking (not an NT12 exit criterion): older workspaces
+    - [ ] **P1 ai+you** Close on this branch (December 30, user: "Close
+      here"; was parking): older workspaces
       (Drakness, Angel Primes, Drakn Sisters, Drakn Bound, Sovereign
       Females, Sovereign Males, Sovereign Territories) still load real
       chosen images that no longer exist anywhere searched (about 66
@@ -1079,7 +1094,8 @@ Nothing here changes the supported set until the user adopts a candidate.
       `lightbox`); Python and Node tests pass.
     - Thumbnails need a ComfyUI restart. Until then the light summary
       shows them from ComfyUI's own job list.
-  - [ ] **P3 ai** Polish the ST tabs so they look finished, not alpha
+  - [x] **P3 ai** *Closed December 30; the remainder moved to
+    [SC7](2026-12-30-st-comfyui-tools.md#tasks).* Polish the ST tabs so they look finished, not alpha
     (December 30, user: borrow the small things that work in ComfyUI's
     job history, without clutter; simple ones now, complex ones later).
     Candidates:
@@ -1145,7 +1161,8 @@ Nothing here changes the supported set until the user adopts a candidate.
       queue changes, using ComfyUI's websocket events (the same events
       its own queue and history panels use), with a slow poll kept only
       as a fallback.
-  - [ ] Parking (later, not an NT12 exit criterion): an "ST Assets"
+  - *Moved December 30 to [SC8](2026-12-30-st-comfyui-tools.md#tasks).*
+    An "ST Assets"
     panel like ComfyUI's Assets where choosing an output shows the
     image, its source input image and an image compare of the two.
   - [x] Trim pre-generated engine copies (December 29, user decision;
@@ -1190,7 +1207,11 @@ Nothing here changes the supported set until the user adopts a candidate.
       of JSON input" (an empty 404). It now reads the running job from
       ComfyUI's own `/queue`, and a missing ST route reports that a
       restart is needed. Installed; a hard browser refresh picks it up.
-  - [ ] Compose from the user's `_curated` and `_custom` workflows
+  - [x] *Closed December 30: ST Upgrade (NT10) converts the `_`
+    workflows, so composing onto older shapes is not needed; its two
+    reported gaps (text-to-image, two loaders) moved to
+    [PV6](2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30).*
+    Compose from the user's `_curated` and `_custom` workflows
     (December 29, user): when the prompt and image can be read from the
     selected workflow, any engine can be applied to it. Reuse NT10's
     inspect slice for the older shapes (stock 2511 subgraph, flat
@@ -1264,7 +1285,8 @@ Nothing here changes the supported set until the user adopts a candidate.
   - Converting `_` workflows to templates in place (generate or update
     rather than queue and discard) is NT10's "Upgrade to the standard
     template", already required before this branch closes.
-  - [ ] Quicker regeneration for data tweaks (December 29, user; after
+  - *Moved December 30 to [SC4](2026-12-30-st-comfyui-tools.md#tasks).*
+    Quicker regeneration for data tweaks (December 29, user; after
     the trim). Deploy already writes only changed workflows, but `make`
     rebuilds everything and deploy compares every workflow in every
     install (the December 29 full refresh took about 2 hours, 52,134
@@ -1285,7 +1307,8 @@ Nothing here changes the supported set until the user adopts a candidate.
       "deploy pending" record cleared only by a successful deploy and
       check; build it when the regeneration time matters again after
       the FireRed cleanup.
-  - [ ] Parking (next series, after this branch closes; December 29,
+  - *Moved December 30 to [SC1](2026-12-30-st-comfyui-tools.md#tasks).*
+    Parking (next series, after this branch closes; December 29,
     user): pick chosen source images, not just folders and counts, in
     ST Batch and ST Queue. Review earlier outputs and save chosen
     renders into Inputs, in a subfolder belonging to that image, so a
@@ -1624,27 +1647,64 @@ Nothing here changes the supported set until the user adopts a candidate.
     now records that it was realized as the CLI plus the sidebars. The
     chain and staged-scene notes above remain the history; the designs
     are the current description.
-  - [ ] Qwen21 prompt trimming analysis (December 30, user): find cues
+  - *Moved December 30 to
+    [PV2](2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30).*
+    Qwen21 prompt trimming analysis (December 30, user): find cues
     in the KEY workflows that were added only to steer plain Qwen and
     that Qwen21 follows too literally, then trim them one proven cue at
     a time. Direction:
     [art prompts and engines](../design/art-prompt-engines.md#direction).
-  - [ ] Bare-feet cue (December 30, user): bare feet come out on tiptoe,
+  - *Moved to PV3.* Bare-feet cue (December 30, user): bare feet come out on tiptoe,
     which looks better than flat feet, but by accident. Add a deliberate
     cue, especially in the KEY workflows, after a scratch test on Qwen21
     and Qwen.
-  - [ ] Hide workflows from generation but keep them (December 30, user):
+  - *Moved to PV4.* Hide workflows from generation but keep them (December 30, user):
     a data or config switch so weaker workflows stop being generated
     while staying in the sources to bring back.
-  - [ ] Persistent job timings (December 30, user): ComfyUI forgets its
+  - *Moved to [SC3](2026-12-30-st-comfyui-tools.md#tasks).* Persistent job timings (December 30, user): ComfyUI forgets its
     job history on restart, so ST Jobs loses every timing. Log each
     finished job (engine, stage, workflow, input, output, start, end,
     outcome, size) under the install's `.sovereign\` folder for ST Jobs
     and the engine trials. Design note:
     [ST ComfyUI panels](../design/st-comfyui-panels.md#next).
-  - [ ] Parking (later, user: "not get distracted by it right at the
+  - *Moved to SC10.* Parking (later, user: "not get distracted by it right at the
     moment"): test plain Qwen without turbo (no 4-step Lightning LoRA,
     20â€“40 steps) against Qwen21 for quality and time.
+
+## Branch close (December 30)
+
+The user reviewed every open item (December 30): most moved to the
+[V2 prompts prototype plan](2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30)
+(PV1 to PV6, poses first) or the
+[ST ComfyUI tools plan](2026-12-30-st-comfyui-tools.md) (SC1 to SC10).
+A read-only `comfy-nodes.cmd` preview (December 30) found the filename
+node and its ST tabs current in all 11 `"v2"` installs, the Viper installs
+and plain ComfyUI included. Sovereign Dawn Series (active, not `"v2"`) had
+none; at the user's request ("I do want the custom panels deployed to all
+workspaces") they were installed with
+`comfy-nodes.cmd -w "Sovereign Dawn Series" --apply` (23 files) and
+re-checked current. Each install loads them after a restart. What still
+gates the branch:
+
+- [ ] **P1 ai+you** Workspace consistency (December 30, user: "We're
+  leaving the workspaces in an inconsistent spot"): after the user's
+  pending `data/art` edits land, refresh every workspace in one pass
+  (prompts, `make --rebuild` of the other groups' layouts, deploy
+  including the pending Sovereign Males refreshes), then a read-only
+  check that no workspace has pending changes. Moved back from SC9
+  (NT9d, NT9e).
+- [ ] **P1 you** Restart ComfyUI and both Viper installs, then the live
+  checks pending a restart (NT11's real queue run and the full ST Jobs
+  route; NT12's composed jobs and a `_custom` workflow on Qwen 2.1; the
+  framed ST Batch and ST Queue and "Follow running job").
+- NT8c, NT8d and NT8e confirmed in use (their own boxes above).
+- The older workspaces' missing chosen images (under NT12, "Close on this
+  branch").
+- [ ] **P1 either** Last step before the merge: Beacon's final review of
+  all open plans and documents, archiving what is complete by the
+  [archive guide](../guidelines/ARCHIVE-GUIDE.md) (December 30, user;
+  asked as Q-9ef732fda074-6 in the
+  [Harbor and Beacon thread](../collab/2026-12-22-harbor-beacon-sync/README.md)).
 
 ## Source (verbatim)
 
@@ -2161,4 +2221,29 @@ You can also add run timings from our work since we started to track that as we'
 
 ```text
 Are the timings for all the previous runs saved or lost when we restart things?  That could also be an additional feature to consider in all this.
+```
+
+```text
+We're definitely going to need to hit the poses work in V3 - assuming we can get enough of these items wrapped up to close out this branch and get started officially on the V3 work.
+```
+
+```text
+I agree that we can disucss which are non-gating items to move to V3 so we don't forget something I might find important still.  We got side tracked with chains - because I saw you doing them before we could design them - but that's fine as it lead to the concepts we have in the design.
+```
+
+```text
+regen: How complex is this - as it will aid in getting everything refreshed, which is an item we planned to do before we can close this.  All workspaces need all the tabs, including ViperUI and others.  So, if easy enough we do it sooner than later for performance.
+oldshapes: We did offer up the ST Upgrade that converts older ones - so isn't that what we did already?  Or did we skip or miss something.
+sizes: I think I'm more about having sizes per machine - given capacity.  Beacon's machine is setup workspaces for 944x1104 and this one for the 1248 size.  Default to 1248x1664 as the standard and let Beacon set his specifically - but it's also global for his machine.
+adopt: I think what we'll do is revisit this in V3 because I think I still want the standard Qwen around, but upgrade with all the additional nodes like compare images and such - so I still have it available.  I need to re-think how we organize the directory, but if I do pull up a workflow and run it by hand - it should be the Qwen21 version - not Qwen.  But again, can be V3 since the sidebars allow me to work there for Qwen21 and in 0_Edit we have them all available.
+other: I think most of them are V3 - we just need a few things completed and I think we're finally ready to close our this MAJOR PR
+(poses=V3 lead item, selector=V3, chain=V3, trim=V3, hide=V3, timings=V3, polish=V3, denoise=V3, rebuilds=V3, nt9misc=V3, missing=Close here, assets=V3)
+```
+
+```text
+(December 30 choices) agree=true, next=v3plan; layout=split, poses_lead=true
+```
+
+```text
+We will want to follow the archive process for all our documents.  So, we should actually ask Beacon to do a final review of all open docs/plans after we're done to make sure that docs are archived that are completed and all our docs are clean just before going through the merge of the PR.  We're leaving the workspaces in an inconsistent spot - so that's something we do need to work on as well.  But I do want the custom panels deployed to all workspaces including Viper UI if they aren't there already.
 ```

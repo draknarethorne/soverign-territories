@@ -128,3 +128,6 @@ weak can be **hidden from generation but kept**, so they can be brought back
 4. Whether a person-folder batch skips `Keepers` unless chosen.
 5. Where a chain definition lives (repository data, the install, or both)
    and its receipt (what ran, which picks, which keepers).
+
+Work is tracked as SC1 (keepers) and SC2 (the chain) in the
+[ST ComfyUI tools plan](../plans/2026-12-30-st-comfyui-tools.md).

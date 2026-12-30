@@ -107,3 +107,7 @@ Qwen is pre-ticked everywhere; Qwen21 is pre-ticked for Sovereign Test's
 - **V3 templates**: injectable poses, backgrounds and other pieces chosen
   at queue time; see [prompt and engine direction](art-prompt-engines.md).
 - Polish and parking items stay in the plan.
+- Tracking: the [ST ComfyUI tools plan](../plans/2026-12-30-st-comfyui-tools.md)
+  (keepers SC1, chain SC2, timings SC3, polish SC7, ST Assets SC8); V3
+  templates in the
+  [V2 prompts prototype plan](../plans/2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30).

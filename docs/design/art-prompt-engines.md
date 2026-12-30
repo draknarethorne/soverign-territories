@@ -67,6 +67,9 @@ LoRA) for quality against Qwen21 at its cost.
 
 ## Open work
 
-Tracked in the [plan](../plans/2026-12-22-art-candidate-templates.md):
-the Qwen21 trimming analysis, the bare-feet cue, the hide-but-keep
-mechanism, and the plain Qwen non-turbo test.
+Tracked as V3 tasks in the
+[V2 prompts prototype plan](../plans/2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30):
+injected poses (PV1, first), the Qwen21 trimming analysis (PV2), the
+bare-feet cue (PV3) and the hide-but-keep mechanism (PV4). The plain Qwen
+non-turbo test is SC10 in the
+[ST ComfyUI tools plan](../plans/2026-12-30-st-comfyui-tools.md).
