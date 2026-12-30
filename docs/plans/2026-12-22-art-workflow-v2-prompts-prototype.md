@@ -234,17 +234,39 @@ Nothing was changed. The user's answers follow the findings.
   exists only in the prototype (the BS1 target). Production cards are
   expanded files, and nothing publishes pose choices to ComfyUI.
 - **"Pose" spans two slots.** Cards use `view` (905 uses) and `pose`
-  (988 uses). Templates label `{{VIEW}}` as `Pose:` (`alpha-reference`,
-  `edit-cleanup`, `outfit-replace-reference`) or leave it unlabelled
-  (`pose-female/male-human`, `bare-*`, `head-human`, `pose-view-human`).
-  They render `{{POSE}}` unlabelled in the scene and showcase templates.
-  Some lines also carry expression or footwear wording.
-- **Labels drift per slot.** Background appears as `Background:`,
-  `Environment:`, `Studio backdrop:`, `Location:` and `Background and
-  lighting:`. Clothing appears as `Wearing:` or `Clothing:`.
-  The generator has no slot-to-label table: labels are template text, and
-  `gen_prompt.py` maps component keys to `{{TOKENS}}` (`SLOT_DEFAULTS`,
-  the `legs_feet` to `footwear` remap).
+  (988 uses). Verified against the templates and the rendered prompts in
+  `prompts/` (December 30):
+  - `Pose: {{VIEW}}` is labelled in `alpha-reference`, `edit-cleanup`,
+    `edit-reference`, `prime-outfit-reference` and
+    `outfit-replace-reference`. It is an optional `?Pose: {{VIEW}}` line in
+    `bare-*` and `footwear-preserve-reference`.
+  - `{{VIEW}}` sits on its own line in `pose-female/male-human`,
+    `head-human`, `head-direction-reference` and `pose-view-human`. The
+    view text supplies its own lead-in; for example, Angelica's Prime
+    renders `Standing A-pose: upright, feet apart, ...`.
+  - `Pose: {{POSE}}` is labelled in `motion-*` and
+    `scene-replace-reference`. `{{POSE}}` is bare text in the showcase
+    and other scene templates.
+  - A rendered scene pose can carry gaze and expression; for example,
+    Angelica's `Replace_Scene_Glamour` includes "eyes to camera. alluring,
+    confident; lips slightly parted". That bears on the Pose and
+    Expression boundary.
+  - `Figure:` is not a pose. It joins the body pieces (build, waist,
+    hips) and holds no pose, gesture or expression. A scan of every
+    rendered `Figure:` line in `prompts/` found one stance word:
+    Sandalyn's legs text ends "and a steady stance". It also renders in her
+    `Bare_Base_Crouch` prompt. This is curated data; it is left as is for
+    the user to judge.
+- **Labels drift per slot.**
+  - `{{BACKGROUND}}` is labelled `Background:`, `Environment:` (scenes),
+    `Studio backdrop:`, `Location:` (showcase), `Background and
+    lighting:` (reference edits) or `Lair:` (dragons).
+  - `{{WEARING}}` is labelled `Wearing:`, `Wearing` without a colon
+    (wardrobe, showcase and scenes) or `Clothing:`, or sits inline in
+    `Result: she is wearing {{WEARING}}` (`bare-*`).
+  - The generator has no slot-to-label table: labels are template text, and
+    `gen_prompt.py` maps component keys to `{{TOKENS}}` (`SLOT_DEFAULTS`,
+    the `legs_feet` to `footwear` remap).
 - **Engines already have one home.** `workflows/workspaces.json` feeds
   `source_naming.engine_registry()`, the generated `web/engines.js` and
   `st-engine-choices.json`. The Python node reads `engines.js`.
@@ -374,6 +396,10 @@ Scope: Record the finding, but I want to tackle the Poses first and then Wardrob
 
 ``````text
 Other: Ultimately, I think many, many things will be swappable after we prove a few - but the ones that offer most flexibility in the gui or reduce the vast number of pre-generated workflows in the lower stages are the targets.  Having a combination of pre-generated workflows with all the choices built in for repetative (low phases) or curated (scenes or character specific wardrobes and outfits) is important since many of those signature wardrobes and such will stay - and maybe this also indicates that in some cases, a workflow is "protected" and not swappable (that's just another concept to put into a definition of the data/art for key things) -- or it requires some other convention to specify which pieces are swappable and which are not.  That may complicate things - so for now we'll just leave any thing we consider swappable as public in all pre-generated workflows and have that as an open topic to discuss later IF we need to.  Maybe I won't care by the time I see it all working or maybe I do care.
+``````
+
+``````text
+Figure: is not a Pose:  It's just the concatenation of the Body, Hair, and other items in the art - so don't confuse Figure with a Pose in the analysis.  View, that's a different story.  So just make sure we don't have content in the analysis that isn't verified by reading the prompts output where there may be questions on what goes into that.  At least to my knowledge Figure: never includes a specific pose, gesture or expression.
 ``````
 
 <!-- markdownlint-enable MD013 -->
