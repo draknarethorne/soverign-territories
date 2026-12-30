@@ -398,6 +398,39 @@ concatenate.** This is a proposal for PV7, not a decision.
 Every change of label or line split is tested on Qwen21 before it
 becomes the standard.
 
+**Combined-tag decisions (user, December 30):**
+1. **Motion in scenes:** render a motion as `Body:`, `Head:`, `Gaze:`,
+   `Expression:` and `Pose:` lines, as `motion-human.txt` does, with
+   editorial and breeze on their own lines. This is the more standard
+   approach. Test it first, so that it does not complicate a scene's
+   underlying art.
+2. **Figure:** split it into the standard tags that already exist. Some
+   of the resulting lines will be swappable; which ones is decided as the
+   work proceeds.
+3. **Colour and nested tokens:** choice fragments keep `{{PRIMARY}}`,
+   `{{METAL}}`, `{{FOOTWEAR}}` and similar tokens. Each workflow carries
+   its character's token map, and the client fills the tokens after a
+   swap.
+4. **Pose wording in other slots:** Beacon proposes moving that wording
+   into the pose, expression and gaze slots, for user review. This covers
+   the 28 backstage `effects` values and the fixed gaze lines in
+   templates.
+
+**Option raised by the user: unwind the concatenation.** Fix every
+template and the `data/art` usage so that each tag is used in one
+consistent way.
+- It would simplify the generator and the list of tags, but it is a
+  larger task and may expose other gaps.
+- The joined strings existed as a shortcut, so older templates kept
+  working without template changes.
+- Do it where a swappable tag needs it.
+
+Beacon recommends unwinding one slot at a time, when that slot becomes
+swappable (poses first, then wardrobe). Each step is compared with the
+rendered output from before, and the joining code for that slot is
+retired once no template needs it. Unwinding everything at once is
+reconsidered only if this per-slot approach stalls.
+
 ### Decisions (user, December 30)
 
 1. **Swap mechanism: pre-rendered fragments.**
@@ -447,6 +480,10 @@ becomes the standard.
     deliberate.
   - Flag each combined tag that a swappable slot would touch, with its
     rendered text, and discuss each one with the user before splitting it.
+  - Propose moving the pose, gaze and expression wording found in other
+    slots (the survey's item 6) for user review.
+  - Unwind joined tags slot by slot, as each slot becomes swappable, and
+    check the result against the rendered prompts from before.
   - Check each proposed label and tag form on Qwen21 before standardising
     on it.
   - Propose it in the
@@ -522,6 +559,14 @@ I agree that sometimes we have tags {{POSE}} or any tag without a static "Pose:"
 
 ``````text
 Let's continue the deep analysis to uncover the areas where things are combined based on the current logic like Figure: and maybe there is a path to resolution that in the output including the standard "Body:", "Hair:" etc... it actually expands them into the various items instead of one long concatenated string.  Then those items could potentially be avaiable as things to swap out?  Just a thought that might be one path to resolution.
+``````
+
+``````text
+Combined-tag answers: Motion: I like option 1 - but that does need testing to make sure we don't complicate the underlying art for a scene, but it does get to more standard approach.  Figure: We should split into standard tags we already have and some will be swappable, but we need to figure out which ones as we go.  Palette: client-map.  Leaks: ai.  Notes: Good progress on planning
+``````
+
+``````text
+One other option is we unwind some or all of the concatenation and we fix all the templates and all the data/art to always have a single and consistent use of the TAGS and art - but that feels like a larger task to undergo - but if it's necessary for a swappable tag - then maybe we do just that.  It would reduce the complexity in the generator and simplify the enumeration of tags - but may tease out some other gaps in the process.  That said, sometimes the combined string was useful in the past, so that's why it existed as a short-cut to make older templates "work" without changing the templates.
 ``````
 
 <!-- markdownlint-enable MD013 -->
