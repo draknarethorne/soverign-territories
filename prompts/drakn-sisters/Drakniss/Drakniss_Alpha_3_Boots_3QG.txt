@@ -7,7 +7,7 @@ prompt:
 Edit the incoming image: Replace the footwear with the selected result and adopt the selected pose.
 Footwear: supple Radiant Rose Gold leather knee-high boots with gold buckles and a low heel
 
-Pose: Show a full-body grounded three-quarter standing pose with the body turned slightly toward the camera, weight shifted naturally, one foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
+Pose: Show a full-body grounded three-quarter standing pose: the whole body - feet, hips and shoulders - rotated about 45 degrees to one side, away from the camera, so the near side of the figure is seen in profile and the far shoulder and hip are partly hidden, with the head turned back toward the camera. Weight on the back leg, the front foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
 Show the complete figure from head to feet, adjusting the feet as needed for the selected footwear.
 
 Critical details - these must be clearly visible:

@@ -1478,6 +1478,16 @@ class DuplicateStatusTests(unittest.TestCase):
             self.assertIn(f"duplicate-generated ({name})", checked)
             self.assertIn("status check failed", code)
 
+    def test_check_fails_on_a_missing_install_only_when_the_workspace_is_active(self):
+        with World() as w:
+            shutil.rmtree(w.tmp / "installs" / "Planned")
+            out, code = w.run("status", "--workspace", "Planned", "--check")
+            self.assertIn("Planned: workspace not found", out)
+            self.assertIn("not checked until active", out)
+            self.assertIsNone(code)
+            _, code = w.run("status", "--workspace", "Ghost", "--check")
+            self.assertIn("status check failed", code)
+
 
 class StageClassTests(unittest.TestCase):
     def test_stage_classes_filter_folder_and_video_as_scene(self):

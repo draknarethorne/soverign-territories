@@ -17,7 +17,7 @@ Skin: fair, cool-toned complexion, evenly toned.
 
 Body: shape the figure to this individual build, keeping his height and facial identity: tall, aerodynamic high-elven swordsman; lithe, graceful athletic frame with long reach; smooth, lean pectoral contours; broad, flexible shoulders; long, slender arms; clean, flat athletic stomach with a natural narrow waist taper; slender hips; long, elegant duelist legs.
 
-Pose: Show a full-body grounded three-quarter standing pose with the body turned slightly toward the camera, weight shifted naturally, one foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
+Pose: Show a full-body grounded three-quarter standing pose: the whole body - feet, hips and shoulders - rotated about 45 degrees to one side, away from the camera, so the near side of the figure is seen in profile and the far shoulder and hip are partly hidden, with the head turned back toward the camera. Weight on the back leg, the front foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
 Background: a plain neutral light-grey seamless studio backdrop
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
