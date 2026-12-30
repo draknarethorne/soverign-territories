@@ -45,6 +45,40 @@ December 22; scaffolding removal and deploys stayed in Phase 1):
 
 ### BS1e Entry review
 
+**December 30 review checkpoint (Beacon, `42accd0ae0`).** The documented
+prototype chain stopped at `model.py` against the current library:
+1,348/1,348 female and 359/359 male cards resolved, but 126 comparisons
+failed (63 per sex). All 126 had equal field and component values but
+different component order. For example, `clothing-alchemist` moves `arms`
+and `legs_feet` ahead of `wearing`. Do not bypass this gate: component
+order can affect the prompt. After restoring ordered parity, reconcile
+the prototype's legacy scene/scaffold steps with the already-delivered
+G16 tables and retirement receipts (see the
+[prototype's known debt](../../prototypes/art-workflow-sources/README.md#known-debt)).
+Rerun the chain on the current library before calling the audit v3f.
+
+- **Variety, historical evidence only.** The retained v3e transform ledger
+  has 41 element-gated wardrobe pieces: Darkness 3, Grass and Water 5 each,
+  and 4 for each other Sister element. Those counts are not current
+  eligibility. Start the human review with gates that may protect a theme
+  rather than a unique piece (for example `ribbon-gown` for Wind and
+  `mourning-lace-gown` for Darkness); contrast them with explicitly
+  elemental pieces such as `forgefire-plate`. Keep all gates unchanged
+  until the refreshed per-piece and per-character review.
+- **`fill` decision to revisit.** Keeping the shared default and reporting
+  "should curate" is simpler than filtering the recipe out. The prototype
+  checks the merged field for absence, so a present shared default can hide
+  the missing character value. Review the intended distinction with the
+  user: an inherited default keeps the output and emits info; a supplied
+  character value keeps the output without that note. Prove both cases if
+  approved.
+- **BS1d preflight only.** The authoring reference already records the
+  new-character inputs, stable slots and static/single-choice path rule.
+  The entry checklist still needs the reviewed migration decisions,
+  diagnostics, rename map and current workspace counts, plus the
+  side-effect-free assembler and single template-selection boundary.
+  Do not start generator or schema changes before BS1e closes.
+
 - [ ] **P2 you** BS1e Complete the remaining review gates before BS1d,
   checking the whole model, including the
   [landscape review](../design/art-base-sets.md#landscape-review-round-10-december-10)
