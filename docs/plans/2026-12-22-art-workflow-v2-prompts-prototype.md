@@ -283,15 +283,8 @@ Nothing was changed. The user's answers follow the findings.
     adjustments are already known to be needed.
 - **Combined tags may resist swapping.** A single `{{TAG}}` can join
   several items, so swapping one choice can also replace or drop others.
-  These are checked examples, not a full survey:
-  - `{{FIGURE}}` joins up to six physique fields (see above).
-  - A card's `body` component can be the `{{FIGURE_FRAME}}` token, as in
-    `alpha-outfit-athletic-leggings-and-crop-top-3qg.json`. It renders on
-    the optional `?Body: {{BODY}}` line in `alpha-reference`.
-  - A view piece describes more than the stance. For example,
-    `three-quarter-studio.json` also sets the head turned back toward the
-    camera and feet "balanced for the selected footwear".
-  - A rendered scene pose can carry gaze and expression (see above).
+  The [combined-tag survey](#combined-tags-survey-december-30-beacon)
+  below covers every combining mechanism in the generator.
 - **Engines already have one home.** `workflows/workspaces.json` feeds
   `source_naming.engine_registry()`, the generated `web/engines.js` and
   `st-engine-choices.json`. The Python node reads `engines.js`.
@@ -312,6 +305,131 @@ Nothing was changed. The user's answers follow the findings.
 - **Nothing is swappable at runtime yet.** The panels swap engines and
   the prefix, never prompt lines. The generator bakes every slot into the
   prompt text and exports no choice lists.
+
+### Combined-tags survey (December 30, Beacon)
+
+This survey covers every place where `gen_prompt.py` joins several items
+into one token. Each mechanism was traced in the code, then counted across
+the 2,176 cards that have components, with each piece resolved by the
+generator's own `load_piece`. The rendered results were checked in
+`prompts/`. Only one template line holds two slot tokens:
+`card-art.txt` puts `{{FRAMING}}` and `{{BACKGROUND}}` together. Apart from
+that, the combining happens inside tokens, not on template lines.
+
+1. **A multi-field piece is joined into its slot.**
+   `resolve_components_tokens` joins all of a piece's content fields
+   with spaces, so each slot gets exactly one token. Today this affects
+   only motion pieces in the `pose` slot: 44 motions across 516 cards. The
+   joined fields, in order, are editorial, breeze, body, head, gaze,
+   expression, pose and extras.
+   - The same data is already expanded in another template.
+     `motion-human.txt` loads the motion as a whole `component` and
+     renders it as `Body:`, `Head:`, `Gaze:`, `Expression:` and `Pose:`
+     lines, with editorial and breeze on lines of their own.
+   - Angelica's `Motion_Arching_Twist` prompt shows those labelled lines.
+     Her `Replace_Scene_Glamour` prompt shows one 80-word `Pose:` line
+     that also carries the editorial style, "Light breeze", the gaze and
+     the expression.
+   - Partial swapping exists already. The fields marked `overridable` in
+     `_schema/field-vocabulary.json` (gaze and expression) are replaced
+     inside the joined text when a card sets `components.gaze` or
+     `components.expression`. A value starting with `+` extends the
+     default instead.
+2. **Character fields are joined.** `tokens_for` builds these tokens:
+   - `{{FIGURE}}` and `{{FIGURE_FRAME}}`: the physique fields. Cards use
+     them as a literal `body` value 716 times.
+   - `{{HAIR}}`: the hair colour plus a highlights piece.
+   - The hair line: hairstyle plus the hair piece's breeze.
+   - `{{FACE_STYLE}}`: eyeshadow, blush and brows from one phrase.
+   - `{{KEY_BLOCK}}`: already one labelled line per detail.
+
+   These are identity, not runtime choices. The exceptions are the
+   hairstyle, makeup, and the standard figure profile (`figureProfile`).
+3. **Set pieces are joined.** A piece with `includes` joins the
+   descriptions of the pieces it lists with "; ". This appears in 17
+   jewelry cards and 15 wearing cards. A set is one choice, so this is
+   probably fine as a unit.
+4. **Tokens nest inside piece text** (one slot depends on another).
+   - `wearing` contains `{{FOOTWEAR}}` (101 cards) and `{{SHEEN}}` (27).
+   - `underlayer` contains `{{FOOTWEAR}}` (46) and `{{SHEEN}}` (16).
+   - `body` contains `{{FIGURE_FRAME}}` (673) or `{{FIGURE}}` (43).
+   - `hair_policy` contains `{{HAIRSTYLE}}`, and literal `key_block`
+     values contain `{{HAIR}}`.
+
+   Swapping footwear therefore re-renders text inside Wearing.
+5. **Character palette tokens sit inside choices.** Wardrobe, jewelry,
+   headwear and props carry `{{PRIMARY}}` (1,581 wearing uses),
+   `{{METAL}}`, `{{ACCENT_SOFT}}`, `{{GEM}}` and `{{MAGIC}}`. Makeup
+   carries `{{LIP}}`, `{{EYESHADOW}}` and `{{LASH}}`. So a pre-rendered
+   outfit fragment is specific to one character, unless the client fills
+   in the palette.
+6. **Pose wording sits in other slots.**
+   - 28 literal `effects` values in the backstage scenes carry pose, gaze
+     or expression. One example: "laughing over the shoulder toward the
+     camera".
+   - Fixed template text sets a gaze too: the `Eyes:` line in
+     `pose-*-human` says "looking straight at the camera".
+   - View pieces set the head turn and the feet: `three-quarter-studio`
+     includes "feet balanced for the selected footwear".
+7. **Legacy aliases are remapped by code.**
+   - `legs_feet` becomes `{{FOOTWEAR}}` when the template has no
+     `{{LEGS_FEET}}` token.
+   - `clothing` and `clothing_policy` become `{{WEARING}}`.
+   - `makeup` becomes `{{MAKEUP_LINE}}` and `{{FACE_STYLE}}`.
+
+**Proposed resolution path (user idea, December 30): expand, don't
+concatenate.** This is a proposal for PV7, not a decision.
+- The generator renders each field of a piece on its own labelled line,
+  as `motion-human.txt` already does, instead of one joined string. Each
+  labelled line then becomes one swap span, and the fields become
+  candidate choices.
+- Scenes would render a motion as Body, Head, Gaze, Expression and Pose
+  lines. Pose and Expression then swap without conflict, and the existing
+  override registry stays the merge rule.
+- `Figure:` could be expanded the same way, into build, torso, bust,
+  arms, hips and legs lines. Whether those lines are ever swappable, or
+  are only split for clarity and Qwen21 tuning, is a user question.
+- Nested and palette tokens (items 4 and 5) need a rule. Either the
+  client fills them from a published per-character token map, or each
+  character gets its own fragment lists.
+- Pose wording in other slots (item 6) needs curated data or template
+  edits by the user.
+
+Every change of label or line split is tested on Qwen21 before it
+becomes the standard.
+
+**Combined-tag decisions (user, December 30):**
+1. **Motion in scenes:** render a motion as `Body:`, `Head:`, `Gaze:`,
+   `Expression:` and `Pose:` lines, as `motion-human.txt` does, with
+   editorial and breeze on their own lines. This is the more standard
+   approach. Test it first, so that it does not complicate a scene's
+   underlying art.
+2. **Figure:** split it into the standard tags that already exist. Some
+   of the resulting lines will be swappable; which ones is decided as the
+   work proceeds.
+3. **Colour and nested tokens:** choice fragments keep `{{PRIMARY}}`,
+   `{{METAL}}`, `{{FOOTWEAR}}` and similar tokens. Each workflow carries
+   its character's token map, and the client fills the tokens after a
+   swap.
+4. **Pose wording in other slots:** Beacon proposes moving that wording
+   into the pose, expression and gaze slots, for user review. This covers
+   the 28 backstage `effects` values and the fixed gaze lines in
+   templates.
+
+**Option raised by the user: unwind the concatenation.** Fix every
+template and the `data/art` usage so that each tag is used in one
+consistent way.
+- It would simplify the generator and the list of tags, but it is a
+  larger task and may expose other gaps.
+- The joined strings existed as a shortcut, so older templates kept
+  working without template changes.
+- Do it where a swappable tag needs it.
+
+Beacon recommends unwinding one slot at a time, when that slot becomes
+swappable (poses first, then wardrobe). Each step is compared with the
+rendered output from before, and the joining code for that slot is
+retired once no template needs it. Unwinding everything at once is
+reconsidered only if this per-slot approach stalls.
 
 ### Decisions (user, December 30)
 
@@ -362,6 +480,10 @@ Nothing was changed. The user's answers follow the findings.
     deliberate.
   - Flag each combined tag that a swappable slot would touch, with its
     rendered text, and discuss each one with the user before splitting it.
+  - Propose moving the pose, gaze and expression wording found in other
+    slots (the survey's item 6) for user review.
+  - Unwind joined tags slot by slot, as each slot becomes swappable, and
+    check the result against the rendered prompts from before.
   - Check each proposed label and tag form on Qwen21 before standardising
     on it.
   - Propose it in the
@@ -433,6 +555,18 @@ Figure: is not a Pose:  It's just the concatenation of the Body, Hair, and other
 
 ``````text
 I agree that sometimes we have tags {{POSE}} or any tag without a static "Pose:" in front of it - and that was also due to drift or hacking away at templates and some older and some newer.  I don't know for sure which one works best with Qwen21 as that will be the new standard and the templates and art files were tuned for older Qwen and I have found that we definitely need to make adjustments in the templates as well as art in certain cases.  But consistency is still a priority at the end outcome and being able to have certain tags as swappable is also important - but the flexible nature of things in the generator to concatenate various items into a single {{TAG}} in a template might come back to bite us when it comes to things being swappable - so we'll need to uncover those and discuss them when we see them in templates.
+``````
+
+``````text
+Let's continue the deep analysis to uncover the areas where things are combined based on the current logic like Figure: and maybe there is a path to resolution that in the output including the standard "Body:", "Hair:" etc... it actually expands them into the various items instead of one long concatenated string.  Then those items could potentially be avaiable as things to swap out?  Just a thought that might be one path to resolution.
+``````
+
+``````text
+Combined-tag answers: Motion: I like option 1 - but that does need testing to make sure we don't complicate the underlying art for a scene, but it does get to more standard approach.  Figure: We should split into standard tags we already have and some will be swappable, but we need to figure out which ones as we go.  Palette: client-map.  Leaks: ai.  Notes: Good progress on planning
+``````
+
+``````text
+One other option is we unwind some or all of the concatenation and we fix all the templates and all the data/art to always have a single and consistent use of the TAGS and art - but that feels like a larger task to undergo - but if it's necessary for a swappable tag - then maybe we do just that.  It would reduce the complexity in the generator and simplify the enumeration of tags - but may tease out some other gaps in the process.  That said, sometimes the combined string was useful in the past, so that's why it existed as a short-cut to make older templates "work" without changing the templates.
 ``````
 
 <!-- markdownlint-enable MD013 -->
