@@ -186,8 +186,9 @@ def same_folder(a: str, b) -> bool:
 
 
 def send(url: str, plan: dict, input_root, ws: str, claim_timeout: float, wait_timeout: float,
-         sleep=time.sleep, out=print) -> int:
-    """Hands the plan to the running workspace and waits for the browser's result; the exit code."""
+         sleep=time.sleep, out=print, approved: bool = False) -> int:
+    """Hands the plan to the running workspace and waits for the browser's result; the exit code. approved (--yes)
+    skips the browser's confirmation; a large batch still asks there."""
     base = f"{url.rstrip('/')}/sovereign/batch"
     try:
         status, info = call(base)
@@ -205,12 +206,14 @@ def send(url: str, plan: dict, input_root, ws: str, claim_timeout: float, wait_t
             "pass --url for that workspace.")
         return 2
     body = {k: plan[k] for k in ("workflows", "images", "runs", "source")}
+    body["approved"] = approved
     status, batch = call(base, "POST", body)
     if status != 200:
         out(f"Not sent: {batch.get('error', status)}")
         return 2
     batch_id = batch["id"]
-    out(f"Sent batch {batch_id} ({batch['jobs']} job(s)) to {batch['browsers']} open browser tab(s); confirm it there.")
+    out(f"Sent batch {batch_id} ({batch['jobs']} job(s)) to {batch['browsers']} open browser tab(s); "
+        + ("queued there without asking (--yes)." if approved else "confirm it there."))
     waited, state, last = 0.0, "pending", None
     while True:
         status, info = call(f"{base}/{batch_id}")
@@ -255,6 +258,8 @@ def main(argv=None) -> int:
     parser.add_argument("--cap", type=int, default=CAP, help=f"at most images per character (default {CAP})")
     parser.add_argument("--runs", type=int, default=1, help="runs per image (default 1)")
     parser.add_argument("--apply", action="store_true", help="send to the running workspace's ST Batch panel (default: preview)")
+    parser.add_argument("--yes", action="store_true",
+                        help="with --apply, queue without the browser's confirmation (unattended runs); a large batch still asks")
     parser.add_argument("--url", default=DEFAULT_URL, help=f"the workspace's ComfyUI (default {DEFAULT_URL})")
     parser.add_argument("--claim-timeout", type=float, default=60, help="seconds to wait for a browser to take it")
     parser.add_argument("--wait-timeout", type=float, default=3600, help="seconds to wait for the result")
@@ -287,7 +292,7 @@ def main(argv=None) -> int:
     if not args.apply:
         print("Preview only: add --apply to send it to the running workspace.")
         return 0
-    return send(args.url, plan, inputs, args.workspace, args.claim_timeout, args.wait_timeout)
+    return send(args.url, plan, inputs, args.workspace, args.claim_timeout, args.wait_timeout, approved=args.yes)
 
 
 if __name__ == "__main__":

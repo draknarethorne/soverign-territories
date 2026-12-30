@@ -227,9 +227,10 @@ echo                      also copies each identity's workflow image set (worksp
 echo                      lists unloaded root files, unlisted and unassigned folders; -w WS --apply --prune moves them to the workspace backups
 echo    comfy-nodes.cmd [-w "WS"] [--apply]  install or update the filename-naming custom node ^(default: workspaces with "v2": true^); preview unless --apply; restart ComfyUI after
 echo                                    "v2" workspaces get V2 workflows at the root; "static" adds the standard-node _static mirror ^(never pulled^)  ^(workflows\README.md^)
-echo    batch-queue.cmd -w "WS" --list ^| --images Models Angels --workflows Female/0_Edit/background [more folders] [--engines qwen21] [--cap N] [--runs N] [--apply]
+echo    batch-queue.cmd -w "WS" --list ^| --images Models Angels --workflows Female/0_Edit/background [more folders] [--engines qwen21] [--cap N] [--runs N] [--apply [--yes]]
 echo                      queue every chosen workflow x image in the running workspace; preview unless --apply, which
 echo                      the open browser's ST Batch panel confirms and queues ^(same as its sidebar tab^); --url for another port
+echo                      --yes skips that confirmation for unattended runs ^(a large batch still asks^)
 echo                      engines default to those workspaces.json engineChoices pre-selects; unoffered ones are refused
 echo                      an offered engine with no installed copy of a Qwen workflow is composed at queue time ^(marked * ; workflows\README.md^)
 echo                      the ST Jobs sidebar tab shows the queue by engine, stage, person and batch, with a finish estimate

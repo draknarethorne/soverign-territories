@@ -7,7 +7,7 @@ prompt:
 
 Keep the face, keep exact hairstyle, keep facial expression, makeup as in the incoming image.
 
-Pose: Re-pose the person: turn the body about three-quarters away from the camera and turn the head back to look over the near shoulder toward the lens, chin slightly lowered, back straight and shoulders relaxed.
+Pose: Re-pose the person: turn the body about three-quarters away from the camera and turn the head back to look over the near shoulder toward the lens, chin slightly lowered, back straight, shoulders relaxed with arms naturally at the sides and hands visible.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 

@@ -421,10 +421,22 @@ class SendTests(unittest.TestCase):
         self.plan = {**PLAN, "source": "test", "jobs": 4}
         self.lines = []
 
-    def send(self, comfy, inputs=None, claim_timeout=60):
+    def send(self, comfy, inputs=None, claim_timeout=60, approved=False):
         self.addCleanup(comfy.close)
         return bq.send(comfy.url, self.plan, inputs or self.inputs, "Sovereign Test", claim_timeout, 60,
-                       sleep=lambda _: None, out=self.lines.append)
+                       sleep=lambda _: None, out=self.lines.append, approved=approved)
+
+    def test_yes_tells_the_browser_the_batch_is_already_approved(self):
+        claimed = []
+
+        def browser(board, batch_id):
+            claimed.append(board.claim(batch_id)["approved"])
+            board.finish(batch_id, {"queued": 4, "skipped": [], "stopped": ""})
+
+        self.assertEqual(self.send(FakeComfy(self.inputs, browser=browser), approved=True), 0)
+        self.assertEqual(self.send(FakeComfy(self.inputs, browser=browser)), 0)
+        self.assertEqual(claimed, [True, False])
+        self.assertIn("without asking (--yes)", self.lines[0])
 
     def test_a_claimed_batch_reports_the_browsers_result(self):
         self.assertEqual(self.send(FakeComfy(self.inputs, browser=queues_everything)), 0)

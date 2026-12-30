@@ -722,7 +722,11 @@ Nothing here changes the supported set until the user adopts a candidate.
     browser's ST Batch panel confirms and queues it as above, then
     reports queued, skipped and stopped back to the command line. With
     no open browser it is refused; if no browser claims it within 60 s,
-    it is withdrawn. Tests: `tools/workflows/test_batch_queue.py`
+    it is withdrawn. `--yes` (December 29, for unattended runs) marks the
+    plan approved so the panel skips its confirmation; a batch over the
+    large-batch limit still asks. Installed; takes effect after a
+    ComfyUI restart and browser hard refresh, not yet verified live.
+    Tests: `tools/workflows/test_batch_queue.py`
     (selection, Python/JS parity through Node, the batch board and the
     command line against a stub server; in `bin\test.cmd`). Live preview
     (Sovereign Test, read-only): use case (1) gives 952 jobs, as the
@@ -1256,6 +1260,21 @@ Nothing here changes the supported set until the user adopts a candidate.
     install (the December 29 full refresh took about 2 hours, 52,134
     files, because a shared figure file touches every hero). Rebuild and
     deploy only the workflows whose source data changed.
+    - Measured December 29 (the December 29 09:55 refresh log, 7,439 s):
+      deploy 4,103 s over 54 scopes, post-check 1,763 s, make 1,256 s,
+      prompts 309 s. Deploy time follows what it writes (about 0.1 s per
+      changed workflow with its backup: 864 s for 8,234 in Angel
+      Primes); a scope with nothing to write still takes 50 to 70 s to
+      compare. Stale FireRed Alpha and Scene workflows (21,657, from
+      before the engine trim) made up about half of the writes.
+    - Not built (December 29; the user: only "if that's not a huge issue
+      or risk missing items"): skipping the deploy of scopes `make` left
+      unchanged would miss installs left behind by a failed or partial
+      deploy, by edits made in an install, or by a home change in
+      `workspaces.json`. A safe version needs a durable per-scope
+      "deploy pending" record cleared only by a successful deploy and
+      check; build it when the regeneration time matters again after
+      the FireRed cleanup.
   - [ ] Parking (next series, after this branch closes; December 29,
     user): pick chosen source images, not just folders and counts, in
     ST Batch and ST Queue. Review earlier outputs and save chosen
@@ -1279,9 +1298,76 @@ Nothing here changes the supported set until the user adopts a candidate.
     - December 29 (user; for V3 and the next branch, with poses as the
       other priority): an image selector opened from the ST tabs, like
       ComfyUI's own image picker with its All Images, Imported and
-      Generated views, but able to "snap" (save) a chosen generated
-      image into a kept location. Snapped images are then picked like
-      inputs, without searching through every generated image.
+      Generated views, but able to save a chosen generated image into a
+      kept location as a **keeper** (the user's chosen term, December 29,
+      for what was first called a "snap"; photography's word for the
+      frames worth keeping). Keepers are then picked like inputs,
+      without searching through every generated image. Keepers are the
+      images that eventually become Shiny or Holo cards, and the early
+      keepers (`0_Edit`, `1_Alpha`) matter most because every later
+      stage builds on them. The staged tests should also show whether
+      SenseNova or Ideogram can serve an "effects" or "polish" stage
+      without distorting the person, as they often do now.
+    - December 29 (user, after the Fire Dragon five-engine comparison):
+      why keepers matter — a card is built by a staged series of
+      workflows, each using the engine that is strongest at that step,
+      not by one engine doing everything:
+      1. Each hero's original photos go through `0_Edit` in that hero's
+         own workspace, to remove the background.
+      2. In `1_Alpha`, the clothing is adapted or changed to produce
+         the Prime and Bare images, with Qwen21 (possibly helped by
+         another engine) putting the character in armour while keeping
+         her likeness.
+      3. That keeper is the input to a scene such as Fire
+         Dragon.
+      4. A finishing pass (for example SenseNova) may then add flair
+         and effects while leaving the person alone, since SenseNova
+         tends to change the face and figure.
+
+      More notes:
+      - Plain Qwen output can serve game art or smaller, more card-like
+        pieces.
+      - Every engine stays available for every stage, without
+        pre-generating every engine for everything.
+      - The user will trim prompt "commentary" so each step does only
+        its job.
+      - Prompt-tuning observations from the user for the lower stages
+        (`0_Edit`, `1_Alpha`):
+        - FireRed often changes hair.
+        - Hands sometimes go missing or end up hidden behind the back,
+          probably because of the "remove objects from hands" wording.
+          Some Sisters and Angels originals need that wording.
+        - Background removal or expansion happens on some runs and not
+          others.
+        - Results vary between runs of the same workflow, so judge each
+          engine and pick keepers as the best of several runs, not from a
+          single image.
+        - SenseNova does poorly on these lower-stage edits; the user sees
+          it as an effects engine for finished scenes.
+        - Ideogram gives odd camera angles but suits some "more
+          realistic" poses.
+        - In the user's experience, Qwen21 is the most consistent at
+          keeping the original (likeness and pose) when removing the
+          background and adapting clothing, though not always. Any
+          engine can produce a good image now and then. The chain test
+          should measure this consistency rather than assume it.
+        - FireRed is the user's next favourite for backgrounds, but when
+          a prompt asks it to do too much it misses many aspects. It has
+          its own best uses and stages.
+        - Reducing to a bathing suit (Bare) can leave parts of the suit
+          showing through later armour (for example celestial armour).
+          So the Bare input feeds clothing bleed into later stages, and
+          the input image, prompt and engine have to be chosen together
+          for each stage.
+      - Prompts currently rebuild everything; the earlier "staged
+        scenes" work was the start of testing this staged flow.
+      - The observed engine strengths (five engines, two reference
+        photos each) were visual judgements, not measured scores:
+        Qwen21 kept likeness best; SenseNova had the strongest dragon
+        and effects but beautified the face; Qwen21, FireRed and
+        Ideogram let the reference outfit, scenery or padding leak
+        through; and plain Qwen gave the best illustrated look but the
+        weakest likeness.
   - [x] ST Jobs names hand-made and upgraded jobs (December 29, user).
     Their Custom prefix has no stage, so ST Jobs showed `?`. The stage
     now falls back to the template's literal file-name words
@@ -1673,4 +1759,36 @@ NT10 closed, safety prompt, polish, engines, regeneration and the V3 selector (D
 
 ```text
 I agree the upgrade seems to work and will test it out more later, but close that for now.  The safety prompt is fine - just so I am aware I don't make a mistake and queue so many items by mistake.  I have to step away so you can work on 3 and 4 in tandem while the remaining jobs run so I can see the output of them all against those original hero workflows.  It's a good comparison and contrast that was my initial inspiration to start with.  If you get that done we can work on 5 as well for faster regen (if that's not a huge issue or risk missing items).  AND if I am still not back, go ahead with the full redeploy and cleaning up FireRed except for in 0_Edit where all the engines will pre-generate (at least for now).  Eventually, I'll skip that as well ... but for now just keep them there as it's not that many extras.  Getting this branch closed and beginning the next phase is becoming more important.  Especially poses and also being able to choose generated images instead of just the ones in input - so we may need to build a more advanced selector from the sidebar - more like how the input image brings up a window where you can pick an image - but ours will be more complicated as we'll want to snap the selected image somewhere or choose to snap it so we can keep them and bring them up more like inputs.  So when I look at how the normal image selector works with All Images, Imported or Generated - we'd want to also support the concept of a generated image being saved back into another location so we don't have to search through all generated images to find ones we want to keep working with.  If that all makes sense and ensure it's all captured for V3 and next branch work.
+```
+
+```text
+So that's why the plan is to run the initial photos through the 0_Edit series for each hero in their own workspace to remove background and adapt or change their clothing in the 1_Alpha phase to get the primr and bare images and those are what I will take into a scene.  I think that needs to happen is for qwen 21 to do most of the work or to use another engine as well to get the character in their armor so that the input image into a scene like the fire dragon already has her in the armor and keeping her likeness.  Maybe we use SenseNova after a scene is generated to add more flare and flash and leave the person completely alone because it has a habit of changing the face and figure.  So that's where I need to build a mental model of how to use the strengths of each of the engines and stage a series of pictures to get things done.  I can also use the final Qwen pieces for game-art or smaller things that can look more card-art like.  So that's why I don't want to settle on a single engine and have each engine available for each stage in the workflow without them all being generated and I will tune my prompts to remove extra "commentary" so it will focus on doing what it needs to do.  For now, the prompts always rebuild everything, but we did have those "staged scenes" where we were getting ready to test how that will work.  Just hope this helps you understand how and why we need to be able to "snap" the generated images ack somewhere and we'll use them in series of workflows to get a final card together.
+```
+
+```text
+FireRed doesn't make the best images as it can change hair and other things the way the prompts are - so that's also things to work on as we figure this all out.  If we can improve prompts where hands are missing or hair changes in the lower phases.  There's things in the prompts that might need tweaks.
+```
+
+```text
+Sometimes hands are hidden behind the back - likely due to some or the prompts to remove objects from hands, which is needed in some Sisters and Angels originals. But sometimes the prompts work well if you generate multiple images using same workflows.  So that's the trick with these lower level edits and what they do.  Sometimes the background is removed and expanded, sometimes not.
+```
+
+```text
+Nova is terrible for these images - it's best used for effects, I think.  Ideo has odd camera angles, but is useful in certain "more realistic" poses.
+```
+
+```text
+It's amazing that sometimes any of them get a nice image, but consistency with qwen21 seems the best at keeping as much original when removing background and adapting clothing when keeping the pose - at least that's my human experience.  Maybe not always, but that's where trying to figure this out is key.
+```
+
+```text
+I've also found that reducing to a bathing suit sometimes even leaves part of the suit in place when making celestial armor so, it comes down to getting the right image and right prompt with the right engine - which you probably already knew anyway.
+```
+
+```text
+I like keepers - those are the ones that eventually will make our Shiny or Holo cards - it's those keepers especially at the beginning that will matter.  And in the process we'll figure out if Nova or Ideo can help in with "effects" or "polish" type stages without distorting the person so much as I see them do often.
+```
+
+```text
+FireRed is my next favorite for backgrounds, but if there's too much for FireRed to do it missing many aspects - so it's also got purposes and points where it is better.
 ```

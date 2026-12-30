@@ -30,7 +30,7 @@ def check_plan(plan) -> dict:
     if any(not w.endswith(".json") or ".." in w.split("/") for w in workflows):
         raise ValueError("workflows must be .json paths inside the workspace's workflows folder.")
     return {"workflows": workflows, "images": images, "runs": runs, "jobs": len(workflows) * len(images) * runs,
-            "source": str(plan.get("source", "command line"))[:200]}
+            "source": str(plan.get("source", "command line"))[:200], "approved": plan.get("approved") is True}
 
 
 def check_result(result) -> dict:

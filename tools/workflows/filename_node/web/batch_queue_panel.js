@@ -28,14 +28,15 @@ async function execute(p, byPath = new Map()) {
     (done, total, path) => show(`Queued ${done} of ${total}\n${path}`));
 }
 
-// A batch sent by tools/workflows/batch_queue.py: the first browser to claim it asks here, queues it and reports back.
+// A batch sent by tools/workflows/batch_queue.py: the first browser to claim it asks here (unless sent with --yes),
+// queues it and reports back. A large batch still asks.
 async function fromCommandLine({ id, jobs }) {
   if (busy.running) return;
   let p;
   try { p = await post(`/sovereign/batch/${id}/claim`); } catch { return; }  // another browser took it
   let result = { queued: 0, skipped: [], stopped: "" };
   try {
-    if (!window.confirm(`The command line asks to queue ${jobs} job(s):\n${p.workflows.length} workflow(s) × `
+    if (!p.approved && !window.confirm(`The command line asks to queue ${jobs} job(s):\n${p.workflows.length} workflow(s) × `
         + `${p.images.length} image(s) × ${p.runs} run(s).\nThe workflows load one by one in the "${TAB}" tab; `
         + "stay on it until queueing finishes.")) {
       result.stopped = "Declined in the browser.";
