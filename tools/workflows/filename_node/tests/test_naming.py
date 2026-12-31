@@ -248,6 +248,14 @@ class FilenameNamingTests(unittest.TestCase):
             prefix, _ = build_prefix(photo, DEFAULT_LAYOUT, group="g", variant="Bust", workspace="Sovereign Test",
                                      source=basic, prompt=qwen21)
             self.assertEqual(prefix, f"g/Sisters/Drakness/0_Edit/0b_Background/Bust/qwen21/{tail}")
+        # A path folder that only matches the variant in case (enhance, Enhance) stays: it is no older variant step.
+        enhance = ["Female_Qwen_Edit_Enhance.json", "Female_Qwen_Edit_Enhance_Basic.json",
+                   "Female_Qwen_Edit_Enhance_Enhance.json"]
+        with patch.object(naming, "neighbour_files", return_value=enhance):
+            prefix, _ = build_prefix(photo, DEFAULT_LAYOUT, group="g", source="Female/0_Edit/enhance/" + enhance[2],
+                                     prompt={"4": {"class_type": "UNETLoader", "inputs": {"unet_name": "qwen_edit.gguf"}}})
+        self.assertEqual(prefix, "g/Sisters/Drakness/0_Edit/enhance/Enhance/qwen/"
+                                 "drakness_Qwen_Edit_Enhance_Enhance_7500527121164427158")
         # Stripping a stage that is only the variant leaves the stage out, with a note.
         prefix, identity = build_prefix(photo, DEFAULT_LAYOUT, group="g", stage="Basic", label="l", engine="E",
                                         variant="Basic", source=basic)

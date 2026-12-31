@@ -241,7 +241,7 @@ echo  ART DATA
 echo    prompts.cmd [filters] [--dry-run]  regenerate art and video prompts; filters include --group, --slug, --stage, --family, --art-only, --video-only
 echo    art-refs.cmd where-used^|move^|regroup   find or safely move an art piece and every reference to it
 echo    extract-literals.cmd [--apply]  find text pasted into several cards and turn it into pieces (preview unless --apply)
-echo    audit.cmd NAME [options]        one front door for the audits: identity [--check], negation [--review; advisory], library [--scope S], style [--prompts], codex [--check], all (the cheap checks validate runs); changes nothing
+echo    audit.cmd NAME [options]        one front door for the audits: identity [--check], negation [--review; advisory], library [--scope S], style [--prompts], codex [--check], prefix -w WORKSPACE [--compare OLD.json], all (the cheap checks validate runs); changes nothing
 echo    library-audit.cmd [--scope S]   find thin ART piece folders that many cards lean on, and pieces no card uses ^(not the photo library: that is library.cmd^); changes nothing
 echo    todo.cmd [--print]              write docs\todo.md: the open work of the active plans
 echo.

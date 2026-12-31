@@ -16,6 +16,7 @@ if /i "%NAME%"=="negation" %PY% tools\art\negation_audit.py%REST% & goto done
 if /i "%NAME%"=="library"  %PY% tools\art\library_audit.py%REST% & goto done
 if /i "%NAME%"=="style"    %PY% tools\art\style_audit.py%REST% & goto done
 if /i "%NAME%"=="codex"    %PY% tools\art\audits\codex_drift.py%REST% & goto done
+if /i "%NAME%"=="prefix"   %PY% tools\workflows\prefix_audit.py%REST% & goto done
 if /i "%NAME%"=="all" goto all
 echo Unknown audit '%NAME%'.
 :usage
@@ -25,6 +26,7 @@ echo    negation   heuristic phrase matches in positive prompts for contextual r
 echo    library    thin library folders that many cards lean on, and pieces no card uses   ^(--scope S^)
 echo    style      wording and style checks across the art data
 echo    codex      the roster pages in docs\codex\heroes against the cards and identity JSON   ^(--check^)
+echo    prefix     every workflow in a ComfyUI install: output path from the installed prefix node against the repository one, shared folders, renames, AT30 short names   ^(-w WORKSPACE [--compare OLD.json]; report under tmp\prefix-audit^)
 echo    all        identity and codex checks plus an advisory negation report
 call "%HERE%_end.cmd" 1
 exit /b 1

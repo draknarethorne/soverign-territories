@@ -328,7 +328,7 @@ accepted by the user, and the migration has run in every install.
   source's path, its engine field and the group kept. The Run route and
   the cache key are in `tests/stamp.test.mjs`. The node test adds a filled
   group overriding the workspace name beside the missing-file fallback.
-- [ ] **P1 ai** SC13h Read-only parity report: for every deployed
+- [x] **P1 ai** SC13h Read-only parity report: for every deployed
   workflow in a workspace, the full resolved output path today against
   the path under the new rules, with every difference listed (counts and
   paths only, in ignored `tmp\`). It also lists every workflow where a
@@ -345,6 +345,30 @@ accepted by the user, and the migration has run in every install.
   with any duplicate. Run it before regeneration as a preview
   and again after; offer it through an existing launcher's read-only
   option rather than a one-off script.
+  Done December 31 as the preview run: `bin\audit.cmd prefix -w WORKSPACE
+  [--compare OLD.json]` (`tools/workflows/prefix_audit.py`, tested by
+  `test_prefix_audit.py` in `bin\validate.cmd`; report in
+  `tmp\prefix-audit\`; changes nothing). Before is the installed node's
+  `naming.py` on the saved fields, after is the repository node on the
+  converted blank fields with the path stamp. Sovereign Test (3,733
+  workflows, 19 skipped in protected folders or the `_static` mirror):
+  every generated workflow resolves to the same path as today; the 340
+  differences are all hand-made (`_dynamic` 220, `_originals` 73,
+  `_custom` 47). No failures, no values left out, no engine mismatches,
+  every workflow derivable from its path. For the user (SC13-D15/D16):
+  56 output folders are shared, mostly the same workflow copied into
+  `_custom/Curated`, `_dynamic` and `_originals`; one rename
+  (`Curated_Drakness_Qwen_Armor_Raven_Stance` drops `Curated`, no
+  duplicates); 300 hand-made workflows lose old SaveImage folders
+  (`_custom`, `Sovereign Females`, `zz_Workflows`); 27 `9_Heroes`, 6
+  flattened `_originals` copies, no old uncoded folders. AT30: 3,393 short
+  names, no duplicates, 1,359 output paths would change because the label
+  gains the stage word (`View_Back` becomes `Studies_View_Back`). The
+  audit found a bug, now fixed with a test: the variant strip compared
+  case-insensitively and removed a real path folder
+  (`0_Edit/enhance` with the variant `Enhance`); it now applies only to a
+  filled stage and compares exactly. The after-regeneration run is part of
+  SC13j.
 - [ ] **P1 you** SC13i Restart the ComfyUI installs after `comfy-nodes
   --apply` and check the node in Sovereign Test (blank fields resolve, the
   advanced toggle hides the optional inputs). Never cancel the Sovereign

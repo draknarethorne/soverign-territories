@@ -105,10 +105,12 @@ outputs move to `sovereign-test`.
 ## Variant
 
 1. **`{stage}` never holds the variant.** The variant is always a value of
-   its own. If the stage's last folder equals the variant
-   (case-insensitive), that folder is removed. The hidden rule that
-   appends the variant to the stage when the template has no `{variant}`
-   is retired.
+   its own. If a filled `stage` field's last folder equals the variant
+   exactly (same case), that folder is removed. A stage derived from the
+   path is never stripped: its folders are real path folders, so
+   `0_Edit/enhance` keeps `enhance` beside the variant `Enhance`. The hidden
+   rule that appends the variant to the stage when the template has no
+   `{variant}` is retired.
 2. **Every preset names `{variant}`.** It goes straight after `{stage}`,
    where the variant appears today, so output paths stay the same:
 

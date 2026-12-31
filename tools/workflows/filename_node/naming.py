@@ -223,10 +223,12 @@ def split_engine(stage: str, label: str, engine: str = "", variant: str = "",
 
 
 def without_variant(stage: str, variant: str) -> str:
-    """The stage without trailing folders that repeat the variant ({stage} never holds the variant)."""
+    """A filled stage without trailing folders that repeat the variant exactly ({stage} never holds the variant): the
+    older node added the variant to the stage as it was. A source folder that only differs in case (enhance beside the
+    Enhance variant) stays."""
     parts = [p for p in stage.split("/") if p]
-    tail = [p.casefold() for p in variant.split("/") if p]
-    if tail and len(parts) >= len(tail) and [p.casefold() for p in parts[len(parts) - len(tail):]] == tail:
+    tail = [p for p in variant.split("/") if p]
+    if tail and len(parts) >= len(tail) and parts[len(parts) - len(tail):] == tail:
         parts = parts[:len(parts) - len(tail)]
     return "/".join(parts)
 
@@ -238,10 +240,10 @@ def drop_field(template: str, field: str) -> str:
 
 
 def workflow_values(template: str, group: str, stage: str, label: str, engine: str = "", variant: str = "",
-                    engine_from_label: bool = True) -> dict:
+                    engine_from_label: bool = True, stage_filled: bool = True) -> dict:
     """The workflow's tags for a template: stage, engine, variant and label arranged so the engine and variant
-    appear once, wherever the template puts them. A template without an engine tag gets no engine folder; the stage
-    never ends with the variant's folders."""
+    appear once, wherever the template puts them. A template without an engine tag gets no engine folder; a filled
+    stage never ends with the variant's folders (one from the path never holds them)."""
     used = {field for _, field, _, _ in Formatter().parse(template) if field}
     stage = stage.strip().replace("\\", "/").strip("/")
     if used & {"engine", "Engine"}:
@@ -253,7 +255,7 @@ def workflow_values(template: str, group: str, stage: str, label: str, engine: s
     else:
         label = label.strip()
     variant = variant.strip().replace("\\", "/").strip("/")
-    stage = without_variant(stage, variant)
+    stage = without_variant(stage, variant) if stage_filled else stage
     return {"group": group.strip().strip("/\\"), "stage": stage, "engine": engine.strip().lower(),
             "Engine": engine.strip(), "variant": variant, "label": label}
 
@@ -389,7 +391,7 @@ def resolve_prefix(
     used = {field for _, field, _, _ in Formatter().parse(template) if field}
     notes = []
     group = group.strip() or workspace_group(workspace)
-    from_label = bool(label.strip())
+    from_label, stage_filled = bool(label.strip()), bool(stage.strip())
     derived = derive_source(source) if source.strip() and not (stage.strip() and label.strip()) else Derived()
     stage, label = stage.strip() or derived.stage, label.strip() or derived.label
     variant = variant.strip() or derived.variant
@@ -413,7 +415,7 @@ def resolve_prefix(
     values = {
         "name": identity.name, "id": identity.image_id, "source_stem": identity.source_stem,
         "character": identity.character, "category": identity.category or "Unsorted",
-        **workflow_values(template, group, stage, label, path_engine, variant, from_label),
+        **workflow_values(template, group, stage, label, path_engine, variant, from_label, stage_filled),
     }
     if not values["variant"]:
         template = drop_field(template, "variant")
