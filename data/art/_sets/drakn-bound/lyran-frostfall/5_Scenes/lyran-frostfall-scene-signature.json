@@ -4,9 +4,9 @@
   "stage": "scene",
   "heroArt": "data/art/heroes/drakn-bound/lyran-frostfall.json",
   "name": "Signature",
-  "pose": "He stands with weight grounded and even, shoulders squared to the camera, chin level, a focused and steady gaze — a disciplined, battle-ready stance, his expression calm and controlled, breath visible in the cold air.",
   "effects": "Fine snowflakes drift and swirl gently in the cold air around him, catching the torchlight.",
   "components": {
+    "pose": "data/art/heroes/drakn-bound/lyran-frostfall/motion/lyran-frostfall-signature-stance.json",
     "eye_effect": "off",
     "wearing": "data/art/heroes/drakn-bound/lyran-frostfall/clothing/armor-default-wearing.json",
     "jewelry": "none, unadorned",

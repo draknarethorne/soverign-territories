@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknoxa/motion/draknoxa-the-dawn",
+  "kind": "pose",
+  "name": "Slow languid emergence she rises upright",
+  "pose": "Slow, languid emergence: she rises upright from the bubbling bog with unhurried, almost lazy grace, one hand lifted with fingers spread and the other trailing at her side, head tilted, gaze to the camera with a slow, knowing smile; full figure from head to toe visible above the mire.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

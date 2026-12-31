@@ -688,10 +688,28 @@ its owner only when it is a theme's (it uses the theme's props, e.g.
 `themes/eastern/ninja/motion/`) or a hero's signature
 (`heroes/<group>/<hero>/motion/`); those publish as groups named after
 the owner. Choice ids are file stems, unique across all motion folders
-(the builder fails otherwise). Pose text written inline in cards (222
-uses in `_sets`, 8 in `_base_sets`, measured December 31) is not published
-until it moves into a motion file; Beacon decides each case (shared,
-theme or hero) and proves the move by unchanged generated prompts.
+(the builder fails otherwise). Pose text written inline is not published.
+
+**Inline poses moved (Beacon, December 31).** Every inline pose now has a
+home; the rule is in [data/art/README.md](../../data/art/README.md)
+("Every pose has one home"):
+
+| Source | Moved | Home |
+| --- | --- | --- |
+| `components.pose` text in `_sets` cards | 210 slots, 101 texts (2 matched existing pieces) | shared: `motion/scene/{story,realm,glamour}/`; one hero: `heroes/.../<slug>/motion/<slug>-<scene>` |
+| `scene-recipes.json` row poses (behind the `_base_sets` `{row.pose}` cards) | 37 rows (5 matched the realm pieces) | `motion/scene/{duty,quiet,domain,craft}/<section>-<id>` |
+| top-level `"pose"` card fields (drakn-bound and Drakneta signature scenes) | 12 cards | `heroes/.../<slug>/motion/<slug>-signature-stance` |
+
+Kept inline: the realm `nightfall` row, whose `{mat}` is filled per
+element. The drakn-bound texts were written "He ..."; their pieces use the
+library's feminine wording, and the generator's `masculine()` restores
+each one exactly. Proof: three full `bin\prompts.cmd` runs with zero
+changed files (40,448 art and 956 video prompts). The catalogue grew from
+111 poses in 28 groups to 253 in 63; the builder now expands a table
+card's `{row.pose}` to its recipe rows, and a test fails if any set
+still writes a pose inline. Shared poses sit one folder deeper, so
+groups such as `scene/story` appear (Harbor's picker shows them as
+`group ? name`).
 
 **Pose companions (user, December 31).** A motion file's default gaze
 and expression are not applied by a pose choice in 1a; they become their

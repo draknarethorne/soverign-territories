@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
   "name": "TheDawn",
   "components": {
-    "pose": "Fast, powerful ascent: she shoots up out of the sea standing upright on a towering column of water, arms swept wide and up, head thrown back then lifting, hair and gown streaming, caught at the moment the water is fully released; exultant expression with eyes on the camera; full figure from head to toe visible above the waterline.",
+    "pose": "data/art/heroes/drakn-sisters/draknisa/motion/draknisa-the-dawn.json",
     "wearing": "data/art/heroes/drakn-sisters/draknisa/clothing/dawn-regalia.json",
     "headwear": "data/art/heroes/drakn-sisters/draknisa/headwear/scene-lineup-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/draknisa/jewelry/scene-lineup-jewelry.json",

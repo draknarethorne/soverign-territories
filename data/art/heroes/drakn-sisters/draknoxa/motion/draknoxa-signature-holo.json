@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknoxa/motion/draknoxa-signature-holo",
+  "kind": "pose",
+  "name": "Stands with the staff in one",
+  "pose": "She stands with the staff in one hand and a glowing vial held up between two fingers of the other, her hair stirred by rising fumes, chin slightly lowered, a sly, knowing gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

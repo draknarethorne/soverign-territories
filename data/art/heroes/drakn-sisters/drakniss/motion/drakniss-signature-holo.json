@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakniss/motion/drakniss-signature-holo",
+  "kind": "pose",
+  "name": "Stands with the staff raised in",
+  "pose": "She stands with the staff raised in one hand and her other palm open to the light, rays pouring from behind her like a halo, chin lifted, a serene, radiant gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknira/motion/draknira-bond",
+  "kind": "pose",
+  "name": "Stands very still her breath misting",
+  "pose": "She stands very still, her breath misting in the cold before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "heroes/elder-dragons/venomis/motion/venomis-lair",
+  "kind": "pose",
+  "name": "Dragon coils among its glassware like",
+  "pose": "The dragon coils among its glassware like a collector guarding a laboratory, neck arched, head raised and turned toward the camera with a sly, appraising gaze, a thin curl of mist rising from its jaws.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

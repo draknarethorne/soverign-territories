@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/craft/craft-druid",
+  "kind": "pose",
+  "name": "Craft Druid",
+  "pose": "She stands barefoot in a forest clearing with one hand resting on a tree trunk and the other held out, palm up, with a few seeds in it, a small bird landing on her fingers as she looks to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'craft' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

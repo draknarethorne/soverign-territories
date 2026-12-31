@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknira/motion/draknira-battle",
+  "kind": "pose",
+  "name": "Stands braced against the storm with",
+  "pose": "She stands braced against the storm with her frost-crystal staff raised in one hand and the other palm held out, her cloak whipping, an icy, unshakable gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

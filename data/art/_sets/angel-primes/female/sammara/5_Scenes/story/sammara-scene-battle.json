@@ -6,7 +6,7 @@
   "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "name": "Battle",
   "components": {
-    "pose": "She leaps mid-air with her weapon swept behind her and her free hand flung forward, wings spread wide, a calm, fierce gaze straight to the camera; full figure visible.",
+    "pose": "data/art/motion/scene/battle-leap.json",
     "wearing": "data/art/heroes/angel-primes/female/sammara/armor/sammara-signature-armor.json",
     "headwear": "data/art/heroes/angel-primes/female/sammara/headwear/sammara-signature-circlet.json",
     "jewelry": "data/art/heroes/angel-primes/female/sammara/jewelry/sammara-signature-jewelry.json",

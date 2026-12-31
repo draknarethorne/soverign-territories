@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknira/motion/draknira-elegant-casting",
+  "kind": "pose",
+  "name": "Stands tall in a poised asymmetrical",
+  "pose": "She stands tall in a poised, asymmetrical stance, one hand raised with fingers fanned to scatter a storm of ice shards, the other sweeping low to freeze a spiral of frost across the ground, shoulders squared, a cold, imperious gaze to the camera. A biting wind streams her train, sleeves and hair. Casting with her bare hands only.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -87,13 +87,13 @@ The user confirmed the start on December 31.
 Pose slice progress (Beacon):
 
 - [x] Module stub `tools/prompts/` and sample `st-slot-choices.json`
-  (111 poses in 28 groups, tests in `bin\validate.cmd`); Harbor told in
+  (now 253 poses in 63 groups, tests in `bin\validate.cmd`); Harbor told in
   the [stub message](../collab/2026-12-22-harbor-beacon-sync/messages/20261231T204500Z-agent-3747a11e71cd-slot-module-stub.md).
-- [ ] Move inline pose text (222 uses in `_sets`, 8 in `_base_sets`) into
-  motion files: shared poses to `data/art/motion/<group>`, theme poses to
-  the theme, hero signatures to the hero (user, December 31: one home
-  unless set or signature specific; Beacon decides per pose). Proof:
-  unchanged generated prompts.
+- [x] Move inline pose text into motion files (user, December 31: one
+  home unless set or signature specific; Beacon decides per pose): 210
+  card slots, 37 recipe rows and 12 top-level card fields; zero changed
+  prompts in three full runs. Detail in the
+  [slot design](../design/art-prompt-slots.md#shared-slot-module-contract-phase-1a-agreed).
 - [ ] `Body:` to `Stance:` rename in pose data and templates (test render
   by the user); the bare-base `Head:` line clash.
 - [ ] Report-only slot checker (the BS1e direct audit).

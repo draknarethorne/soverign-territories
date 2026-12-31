@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-bound/dorian-stormstrike/motion/dorian-stormstrike-signature-stance",
+  "kind": "pose",
+  "name": "Dorian stormstrike signature stance",
+  "pose": "She stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, her expression calm and centered, utterly still despite the crackling energy around her.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "dorian-stormstrike's signature scene. Written for women like the rest of the library; he/his/him return at generation."
+}

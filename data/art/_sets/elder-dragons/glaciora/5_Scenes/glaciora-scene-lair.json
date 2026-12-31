@@ -5,7 +5,7 @@
   "heroArt": "data/art/dragons/elder-dragons/glaciora.json",
   "name": "Lair",
   "components": {
-    "pose": "The dragon lies curled on a shelf of blue ice, tail wrapped around its treasure, head raised and turned toward the camera with a cool, imperious gaze, frost-breath drifting from its nostrils.",
+    "pose": "data/art/heroes/elder-dragons/glaciora/motion/glaciora-lair.json",
     "background": "data/art/backgrounds/fantasy/lairs/ice-glacier-cavern.json",
     "hoard": "data/art/hoards/ice-hoard.json",
     "effects": "A few fine ice crystals glitter in the air above the hoard - understated."

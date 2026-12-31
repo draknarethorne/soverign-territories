@@ -4,9 +4,9 @@
   "stage": "scene",
   "heroArt": "data/art/heroes/drakn-bound/torvald-stonebreaker.json",
   "name": "Signature",
-  "pose": "He stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, his expression wild and eager, a berserker's grin baring his teeth.",
   "effects": "A fine haze of dust drifts around his feet.",
   "components": {
+    "pose": "data/art/heroes/drakn-bound/torvald-stonebreaker/motion/torvald-stonebreaker-signature-stance.json",
     "eye_effect": "off",
     "wearing": "data/art/heroes/drakn-bound/torvald-stonebreaker/clothing/armor-default-wearing.json",
     "jewelry": "none, unadorned",

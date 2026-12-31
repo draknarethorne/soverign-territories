@@ -5,7 +5,7 @@
   "heroArt": "data/art/dragons/elder-dragons/zephyros.json",
   "name": "Lair",
   "components": {
-    "pose": "The dragon perches on a wind-carved stone arch with wings half-spread, tail trailing in the breeze, head raised and turned toward the camera with a free, playful gaze.",
+    "pose": "data/art/heroes/elder-dragons/zephyros/motion/zephyros-lair.json",
     "background": "data/art/backgrounds/fantasy/lairs/wind-cloud-eyrie.json",
     "hoard": "data/art/hoards/wind-hoard.json",
     "effects": "A few feathers and wisps of cloud drift past on the breeze - understated."

@@ -11,7 +11,7 @@
     "companion": "data/art/heroes/drakn-sisters/drakneta/companion/drakneta-signature-holo-dragon.json",
     "background": "data/art/heroes/drakn-sisters/drakneta/backgrounds/fantasy/signature/storm-watch-sigil-hall.json",
     "wearing": "data/art/heroes/drakn-sisters/drakneta/clothing/scene-signature-holo-wearing.json",
-    "pose": "She stands with the staff planted and her free hand cupped around a fierce ball of lightning at chest height, her hair lifted by static, chin lifted, an intense, knowing gaze straight to the camera; full figure visible.",
+    "pose": "data/art/heroes/drakn-sisters/drakneta/motion/drakneta-signature-holo.json",
     "holding": "data/art/heroes/drakn-sisters/drakneta/weapons/storm-sigil-staff-ascended.json",
     "effects": "Forks of lightning strike through the tall windows and run along the copper coils, the floor sigil blazes with {{MAGIC}} light, arcs dance between her hands and the staff and loose sparks hang in the air.",
     "headwear": "data/art/heroes/drakn-sisters/drakneta/headwear/scene-signature-holo-headwear.json",

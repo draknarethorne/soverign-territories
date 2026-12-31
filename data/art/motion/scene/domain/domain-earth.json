@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-earth",
+  "kind": "pose",
+  "name": "Domain Earth",
+  "pose": "She stands braced with one hand pressed flat to a rock face and the other raised, loose stones lifting from the ground around her, her gaze steady on the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

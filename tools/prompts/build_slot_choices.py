@@ -1,8 +1,9 @@
 """Build st-slot-choices.json, the slot catalogue the ST Adaptations node and the panels read.
 
 Phase 1a publishes Pose only: every motion file with a pose (after `extends`): the shared library data/art/motion
-grouped by folder, then theme and hero motion folders grouped by owner; and per set the poses its cards reference. Cards that write pose text inline
-are counted, not published: that text has to move into data/art/motion first.
+grouped by folder, then theme and hero motion folders grouped by owner; and per set the poses its cards reference (a table
+card's {row.pose} counts every row of its scene recipe). Pose text written inline is counted, not published: it has to
+move into a motion folder first (tools/art/extract_literals.py --slot pose).
 
   python tools/prompts/build_slot_choices.py [--out PATH]
 """
@@ -22,6 +23,7 @@ REGISTRY = ROOT / "data/art/_settings/prompt-slots.json"
 MOTION = ROOT / "data/art/motion"
 SETS = ROOT / "data/art/_sets"
 BASE_SETS = ROOT / "data/art/_base_sets"
+RECIPES = ROOT / "data/art/_settings/scene-recipes.json"
 DEFAULT_OUT = ROOT / "tools/prompts/samples/st-slot-choices.json"
 # Motion file field -> pose slot line. `body` is the body angle; it becomes the Stance: line (Body: is the physique).
 POSE_FIELDS = {"stance": "body", "head": "head", "pose": "pose"}
@@ -90,8 +92,23 @@ def set_key(path: Path) -> str:
     return path.relative_to(SETS).parts[0]
 
 
+def _recipe_rows(section: str) -> list[dict]:
+    rows = _read(RECIPES).get(section, [])
+    return rows if isinstance(rows, list) else [rows] if "id" in rows else list(rows.values())
+
+
 def _pose_refs(card: dict) -> list[str]:
-    return [p for p in (card.get("pose"), (card.get("components") or {}).get("pose")) if isinstance(p, str) and p]
+    """The card's pose references; a table card's {row.<field>} stands for that field of every row of its recipe."""
+    refs = []
+    for ref in (card.get("pose"), (card.get("components") or {}).get("pose")):
+        if not (isinstance(ref, str) and ref):
+            continue
+        section = (card.get("tableRecipe") or {}).get("section")
+        if section and ref.startswith("{row.") and ref.endswith("}"):
+            refs += [row[ref[5:-1]] for row in _recipe_rows(section) if isinstance(row, dict) and row.get(ref[5:-1])]
+        else:
+            refs.append(ref)
+    return refs
 
 
 def set_poses(by_path: dict[str, str]) -> tuple[dict[str, dict], dict[str, Counter]]:

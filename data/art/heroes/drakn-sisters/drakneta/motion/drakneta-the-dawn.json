@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakneta/motion/drakneta-the-dawn",
+  "kind": "pose",
+  "name": "Fast snapping ascent she is hurled",
+  "pose": "Fast, snapping ascent: she is hurled upright out of the crater on a flash of lightning, one arm flung high, the other pulled in, hair and ribbons blasted upward, caught at the exact instant of the strike; sharp, startled-then-thrilled expression with eyes on the camera; full figure from head to toe visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -6,7 +6,7 @@
   "name": "Signature Holo",
   "finish": "holo",
   "components": {
-    "pose": "She rises on tiptoe with the staff raised in one hand and her other arm flung wide, her hair, ribbons and gown streaming in the gale, chin lifted, a joyful, radiant gaze straight to the camera; full figure visible.",
+    "pose": "data/art/heroes/drakn-sisters/draknava/motion/draknava-signature-holo.json",
     "expression": "data/art/motion/expressions/scene/playful-knowing-smile-eyes-bright-with.json",
     "wearing": "data/art/wardrobe/clothing/gowns/ethereal-sheer-gown.json",
     "jewelry": "data/art/wardrobe/jewelry/sets/metal-gem-set.json",

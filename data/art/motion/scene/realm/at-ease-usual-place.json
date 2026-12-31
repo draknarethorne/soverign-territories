@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/realm/at-ease-usual-place",
+  "kind": "pose",
+  "name": "At ease usual place",
+  "pose": "She stands at ease in her usual place, one hand resting on something familiar, a small, knowing smile toward the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 10 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -6,7 +6,7 @@
   "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "name": "TheDawn",
   "components": {
-    "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of flowing water and drifting spray with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible.",
+    "pose": "data/art/motion/scene/story/the-dawn-flowing-water-drifting.json",
     "wearing": "data/art/wardrobe/clothing/dresses/empire-waist-dress.json",
     "jewelry": "data/art/wardrobe/jewelry/necklaces/layered-chains.json",
     "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json",

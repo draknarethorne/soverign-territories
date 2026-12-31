@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakniya/motion/drakniya-the-dawn",
+  "kind": "pose",
+  "name": "Medium graceful ascent she rises upright",
+  "pose": "Medium, graceful ascent: she rises upright out of a huge opening blossom at a steady unhurried pace, arms open wide and slightly forward with palms up as if gathering the morning, head lifted and gaze to the camera, a gentle joyful smile; full figure from head to toe visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

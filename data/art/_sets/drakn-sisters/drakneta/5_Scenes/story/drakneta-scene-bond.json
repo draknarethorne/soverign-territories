@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "name": "Bond",
   "components": {
-    "pose": "She stands with her hair lifted by static before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame.",
+    "pose": "data/art/heroes/drakn-sisters/drakneta/motion/drakneta-bond.json",
     "wearing": "data/art/heroes/drakn-sisters/drakneta/clothing/dawn-regalia.json",
     "headwear": "data/art/heroes/drakn-sisters/drakneta/headwear/scene-lineup-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/drakneta/jewelry/scene-lineup-jewelry.json",

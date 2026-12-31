@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/craft/craft-bard",
+  "kind": "pose",
+  "name": "Craft Bard",
+  "pose": "She stands mid-song with one hand on her instrument and the other raised, her mouth slightly open and her head tilted, playing straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'craft' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/realm/old-road-walk",
+  "kind": "pose",
+  "name": "Old road walk",
+  "pose": "She walks along an old road through her homeland with a pack on one shoulder, glancing back at the camera mid-stride, dust and weather on her boots; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 10 cards that carried this sentence inline; edit it here and every one follows."
+}

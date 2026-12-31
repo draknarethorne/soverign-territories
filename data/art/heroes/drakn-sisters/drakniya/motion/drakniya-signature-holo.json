@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakniya/motion/drakniya-signature-holo",
+  "kind": "pose",
+  "name": "Stands with the staff planted and",
+  "pose": "She stands with the staff planted and her free hand open toward the sky, her gown and hair lifted by a rising wind of petals, chin lifted, a serene, radiant gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

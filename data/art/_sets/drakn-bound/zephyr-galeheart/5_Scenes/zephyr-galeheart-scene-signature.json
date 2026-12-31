@@ -4,9 +4,9 @@
   "stage": "scene",
   "heroArt": "data/art/heroes/drakn-bound/zephyr-galeheart.json",
   "name": "Signature",
-  "pose": "He stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, his expression bright and eager, hair whipping in the wind.",
   "effects": "A light wind catches his hair and cloak-edge.",
   "components": {
+    "pose": "data/art/heroes/drakn-bound/zephyr-galeheart/motion/zephyr-galeheart-signature-stance.json",
     "eye_effect": "off",
     "wearing": "data/art/heroes/drakn-bound/zephyr-galeheart/clothing/armor-default-wearing.json",
     "jewelry": "none, unadorned",

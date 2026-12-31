@@ -1,0 +1,10 @@
+{
+  "id": "heroes/elder-dragons/fulgora/motion/fulgora-lair",
+  "kind": "pose",
+  "name": "Dragon crouches on a broken pillar",
+  "pose": "The dragon crouches on a broken pillar above its treasure, wings half-spread against the storm, head raised and turned toward the camera with a fierce, electric gaze.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

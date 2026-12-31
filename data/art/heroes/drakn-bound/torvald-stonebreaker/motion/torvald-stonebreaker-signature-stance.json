@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-bound/torvald-stonebreaker/motion/torvald-stonebreaker-signature-stance",
+  "kind": "pose",
+  "name": "Torvald stonebreaker signature stance",
+  "pose": "She stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, her expression wild and eager, a berserker's grin baring her teeth.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "torvald-stonebreaker's signature scene. Written for women like the rest of the library; he/his/him return at generation."
+}

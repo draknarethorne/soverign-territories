@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "name": "TheDawn",
   "components": {
-    "pose": "Slow, solemn ascent: she hovers upright just above the cracked glass, weightless, rising gently with arms lowered slightly away from her sides and palms open, shadows unfurling from her shoulders like folded wings; the dawn light behind her; eyes opening and looking straight to the camera with a calm, newborn, commanding gaze; full figure from head to toe visible.",
+    "pose": "data/art/heroes/drakn-sisters/drakness/motion/drakness-the-dawn.json",
     "wearing": "data/art/heroes/drakn-sisters/drakness/clothing/dawn-regalia.json",
     "headwear": "data/art/heroes/drakn-sisters/drakness/headwear/scene-lineup-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/drakness/jewelry/scene-lineup-jewelry.json",

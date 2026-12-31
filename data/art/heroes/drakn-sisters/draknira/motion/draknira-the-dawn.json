@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknira/motion/draknira-the-dawn",
+  "kind": "pose",
+  "name": "Slow deliberate ascent she rises upright",
+  "pose": "Slow, deliberate ascent: she rises upright through the broken ice on a rising pillar of frozen water, arms lowered and slightly out, palms down as if holding the ice steady, chin lifted, gaze to the camera, calm and commanding; full figure from head to toe visible above the ice.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

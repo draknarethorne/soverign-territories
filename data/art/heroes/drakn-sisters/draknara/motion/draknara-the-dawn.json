@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknara/motion/draknara-the-dawn",
+  "kind": "pose",
+  "name": "Medium surging ascent she rises upright",
+  "pose": "Medium, surging ascent: she rises upright on a heaving pillar of stone and earth, one arm raised high and the other out to her side, weight planted, chin lifted and gaze to the camera, fierce and proud; full figure from head to toe visible above the rubble.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

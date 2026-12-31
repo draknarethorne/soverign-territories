@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknoxa/motion/draknoxa-elegant-casting",
+  "kind": "pose",
+  "name": "Stands in a slinking hip shifted",
+  "pose": "She stands in a slinking, hip-shifted stance, one hand held out with fingers delicately curled releasing a tendril of toxic mist, the other held at her chest rolling a glowing droplet between her fingertips, chin lowered, a sly, knowing gaze to the camera. A swirling breeze moves her skirt, the mist and her hair. Casting with her bare hands only.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

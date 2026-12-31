@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-water",
+  "kind": "pose",
+  "name": "Domain Water",
+  "pose": "She wades knee-deep through shallow water with one hand trailing across the surface and the other raised, a low wave curling around her legs, glancing back to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

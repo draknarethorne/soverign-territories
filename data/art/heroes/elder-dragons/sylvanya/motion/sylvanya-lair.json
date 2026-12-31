@@ -1,0 +1,10 @@
+{
+  "id": "heroes/elder-dragons/sylvanya/motion/sylvanya-lair",
+  "kind": "pose",
+  "name": "Dragon lies nested among enormous roots",
+  "pose": "The dragon lies nested among enormous roots, moss and flowers growing along its back, head raised and turned toward the camera with a gentle, ancient gaze.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

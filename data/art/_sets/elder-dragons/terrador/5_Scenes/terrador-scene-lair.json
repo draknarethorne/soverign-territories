@@ -5,7 +5,7 @@
   "heroArt": "data/art/dragons/elder-dragons/terrador.json",
   "name": "Lair",
   "components": {
-    "pose": "The dragon lies like a mountain on a bed of ore, heavy limbs folded beneath it, head raised and turned toward the camera with a slow, unshakable gaze.",
+    "pose": "data/art/heroes/elder-dragons/terrador/motion/terrador-lair.json",
     "background": "data/art/backgrounds/fantasy/lairs/earth-crystal-geode-cavern.json",
     "hoard": "data/art/hoards/earth-hoard.json",
     "effects": "A few fine motes of dust drift in the warm light - understated."

@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/drakneta-thorne.json",
   "name": "TheDawn",
   "components": {
-    "pose": "Fast, snapping ascent: she is hurled upright out of the crater on a flash of lightning, one arm flung high, the other pulled in, hair and ribbons blasted upward, caught at the exact instant of the strike; sharp, startled-then-thrilled expression with eyes on the camera; full figure from head to toe visible.",
+    "pose": "data/art/heroes/drakn-sisters/drakneta/motion/drakneta-the-dawn.json",
     "wearing": "data/art/heroes/drakn-sisters/drakneta/clothing/dawn-regalia.json",
     "headwear": "data/art/heroes/drakn-sisters/drakneta/headwear/scene-lineup-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/drakneta/jewelry/scene-lineup-jewelry.json",

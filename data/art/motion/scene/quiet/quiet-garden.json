@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/quiet/quiet-garden",
+  "kind": "pose",
+  "name": "Quiet garden",
+  "pose": "She kneels in a walled garden with one hand touching the leaves of a plant, her wings lowered, glancing up at the camera with a small, unguarded smile; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'quiet' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

@@ -33,10 +33,45 @@
       "photo",
       "romantic",
       "scene",
+      "scene/craft",
+      "scene/domain",
+      "scene/duty",
+      "scene/glamour",
+      "scene/quiet",
+      "scene/realm",
+      "scene/story",
       "standing",
       "walking",
+      "heroes/drakn-bound/corin-tidewalker",
+      "heroes/drakn-bound/dorian-stormstrike",
+      "heroes/drakn-bound/draknare-thorne",
+      "heroes/drakn-bound/hauk-hammerfell",
+      "heroes/drakn-bound/ignis-emberstride",
+      "heroes/drakn-bound/lyran-frostfall",
+      "heroes/drakn-bound/malakor-venomcaller",
+      "heroes/drakn-bound/nizaras-featherstone",
+      "heroes/drakn-bound/torvald-stonebreaker",
+      "heroes/drakn-bound/zephyr-galeheart",
+      "heroes/drakn-sisters/draknara",
+      "heroes/drakn-sisters/draknava",
       "heroes/drakn-sisters/drakness",
+      "heroes/drakn-sisters/drakneta",
       "heroes/drakn-sisters/draknira",
+      "heroes/drakn-sisters/draknisa",
+      "heroes/drakn-sisters/drakniss",
+      "heroes/drakn-sisters/drakniya",
+      "heroes/drakn-sisters/draknora",
+      "heroes/drakn-sisters/draknoxa",
+      "heroes/elder-dragons/aquaria",
+      "heroes/elder-dragons/fulgora",
+      "heroes/elder-dragons/glaciora",
+      "heroes/elder-dragons/lumira",
+      "heroes/elder-dragons/pyraxis",
+      "heroes/elder-dragons/sylvanya",
+      "heroes/elder-dragons/terrador",
+      "heroes/elder-dragons/umbrath",
+      "heroes/elder-dragons/venomis",
+      "heroes/elder-dragons/zephyros",
       "themes/adventure/alchemist",
       "themes/adventure/eclipse",
       "themes/adventure/peasant",
@@ -478,6 +513,537 @@
         }
       },
       {
+        "id": "craft-alchemist",
+        "name": "Craft Alchemist",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-alchemist.json",
+        "lines": {
+          "pose": "She stands at a workbench of glass vessels, pouring one glowing liquid into another with a steady hand, a fine cloud rising, glancing up at the camera over the glass; full figure visible."
+        }
+      },
+      {
+        "id": "craft-bard",
+        "name": "Craft Bard",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-bard.json",
+        "lines": {
+          "pose": "She stands mid-song with one hand on her instrument and the other raised, her mouth slightly open and her head tilted, playing straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "craft-cleric",
+        "name": "Craft Cleric",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-cleric.json",
+        "lines": {
+          "pose": "She kneels beside a sword planted in the ground, one hand resting on its hilt and her head bowed in prayer, then lifting her eyes to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "craft-druid",
+        "name": "Craft Druid",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-druid.json",
+        "lines": {
+          "pose": "She stands barefoot in a forest clearing with one hand resting on a tree trunk and the other held out, palm up, with a few seeds in it, a small bird landing on her fingers as she looks to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "craft-enchanter",
+        "name": "Craft Enchanter",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-enchanter.json",
+        "lines": {
+          "pose": "She holds a hand mirror up beside her face with one hand while the other weaves a thread of light that wraps around its glass, her eyes meeting the camera in the reflection; full figure visible."
+        }
+      },
+      {
+        "id": "craft-magician",
+        "name": "Craft Magician",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-magician.json",
+        "lines": {
+          "pose": "She stands with a coin of flame walking across her knuckles and the other hand raised, a showwoman's smile, her eyes bright and straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "craft-necromancer",
+        "name": "Craft Necromancer",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-necromancer.json",
+        "lines": {
+          "pose": "She stands before an open tomb door with one hand raised as pale light seeps out of the dark within, her other hand steady, looking to the camera calmly; full figure visible."
+        }
+      },
+      {
+        "id": "craft-shadow-knight",
+        "name": "Craft Shadow Knight",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-shadow-knight.json",
+        "lines": {
+          "pose": "She stands in a low guard with her dark blade held two-handed at her side, shadow pooling at her boots, her gaze level and unafraid toward the camera; full figure visible."
+        }
+      },
+      {
+        "id": "craft-shaman",
+        "name": "Craft Shaman",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-shaman.json",
+        "lines": {
+          "pose": "She kneels at a small stone altar, shaking a bundle of bone and feather charms with one hand and drawing a line of ash across her other palm, her eyes to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "craft-summoner",
+        "name": "Craft Summoner",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-summoner.json",
+        "lines": {
+          "pose": "She stands inside a drawn ring of chalk glyphs, her hands pressed together and then parting as a small shape of light forms between them, her eyes bright and on the camera; full figure visible."
+        }
+      },
+      {
+        "id": "craft-wizard",
+        "name": "Craft Wizard",
+        "group": "scene/craft",
+        "source": "data/art/motion/scene/craft/craft-wizard.json",
+        "lines": {
+          "pose": "She stands at a tall lectern turning a page of a large book with one hand while the other draws a rune in the air, glancing up to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "domain-darkness",
+        "name": "Domain Darkness",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-darkness.json",
+        "lines": {
+          "pose": "She stands at the edge of a deep shadow that pools around her feet and climbs her clothing, one hand lifted as the dark curls up it, her eyes calm and direct to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "domain-earth",
+        "name": "Domain Earth",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-earth.json",
+        "lines": {
+          "pose": "She stands braced with one hand pressed flat to a rock face and the other raised, loose stones lifting from the ground around her, her gaze steady on the camera; full figure visible."
+        }
+      },
+      {
+        "id": "domain-fire",
+        "name": "Domain Fire",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-fire.json",
+        "lines": {
+          "pose": "She stands before a forge-bright glow with a flame held in her open palm and the other hand raised, sparks flying around her, her face lit warm as she looks to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "domain-grass",
+        "name": "Domain Grass",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-grass.json",
+        "lines": {
+          "pose": "She crouches with one hand pressed into the soil while vines and flowers rise around it, the other hand lifting, looking up to the camera with calm delight; full figure visible."
+        }
+      },
+      {
+        "id": "domain-ice",
+        "name": "Domain Ice",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-ice.json",
+        "lines": {
+          "pose": "She stands in falling snow with one hand outstretched and frost spreading across the ground from her fingers, her breath misting as she looks to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "domain-light",
+        "name": "Domain Light",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-light.json",
+        "lines": {
+          "pose": "She stands on a high ledge with her arms swept wide and her head back, wings spread, as a burst of brightness pours out from her; her eyes find the camera; full figure visible."
+        }
+      },
+      {
+        "id": "domain-lightning",
+        "name": "Domain Lightning",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-lightning.json",
+        "lines": {
+          "pose": "She stands with one arm raised toward a storm sky and the other hand open at her side, lightning arcing between them, her eyes bright and fixed on the camera; full figure visible."
+        }
+      },
+      {
+        "id": "domain-neutral",
+        "name": "Domain Neutral",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-neutral.json",
+        "lines": {
+          "pose": "She stands in a still, open space with both hands held out level at her sides, palms up, feathers drifting slowly down around her as she looks quietly to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "domain-poison",
+        "name": "Domain Poison",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-poison.json",
+        "lines": {
+          "pose": "She stands among drifting green mist with a small vial held up in one hand and a curl of vapour trailing from the other, a measured smile as she looks to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "domain-water",
+        "name": "Domain Water",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-water.json",
+        "lines": {
+          "pose": "She wades knee-deep through shallow water with one hand trailing across the surface and the other raised, a low wave curling around her legs, glancing back to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "domain-wind",
+        "name": "Domain Wind",
+        "group": "scene/domain",
+        "source": "data/art/motion/scene/domain/domain-wind.json",
+        "lines": {
+          "pose": "She stands on a cliff edge with her arms out, hair and clothing streaming in a strong wind, leaning into it with her eyes to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "duty-blessing",
+        "name": "Duty blessing",
+        "group": "scene/duty",
+        "source": "data/art/motion/scene/duty/duty-blessing.json",
+        "lines": {
+          "pose": "She stands with both palms open and lifted in front of her, her wings half spread, her head bowed slightly and then lifting her eyes to the camera with a gentle, grave warmth; full figure visible."
+        }
+      },
+      {
+        "id": "duty-exile",
+        "name": "Duty exile",
+        "group": "scene/duty",
+        "source": "data/art/motion/scene/duty/duty-exile.json",
+        "lines": {
+          "pose": "She kneels alone among cold ash with her wings drooping and a few black feathers falling around her, one hand resting on the ground and her face lifted to the camera, weary and unrepentant; full figure visible."
+        }
+      },
+      {
+        "id": "duty-judgment",
+        "name": "Duty judgment",
+        "group": "scene/duty",
+        "source": "data/art/motion/scene/duty/duty-judgment.json",
+        "lines": {
+          "pose": "She stands on broad stone steps with her weapon held low in one hand, its point near the ground, the other hand raised flat as if halting someone below, wings arched back, an unyielding, level gaze to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "duty-reckoning",
+        "name": "Duty reckoning",
+        "group": "scene/duty",
+        "source": "data/art/motion/scene/duty/duty-reckoning.json",
+        "lines": {
+          "pose": "She walks out of smoke and wreckage toward the camera, her weapon dragging a line through the ash behind her, her wings scorched and ragged at the edges, her jaw set and her eyes direct; full figure visible."
+        }
+      },
+      {
+        "id": "duty-vigil",
+        "name": "Duty vigil",
+        "group": "scene/duty",
+        "source": "data/art/motion/scene/duty/duty-vigil.json",
+        "lines": {
+          "pose": "She stands upright on a high stone gatehouse at first light, her weapon planted point-down before her with both hands resting on it, wings folded behind her, her gaze steady and calm toward the camera; full figure visible."
+        }
+      },
+      {
+        "id": "elegant-casting-crackling-arcs-lightning",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-crackling-arcs-lightning.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of crackling arcs of lightning and sparks around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "elegant-casting-curling-green-venom",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-curling-green-venom.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of curling green venom mist and falling drops around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "elegant-casting-dancing-flame-embers",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-dancing-flame-embers.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of dancing flame, embers and sparks around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "elegant-casting-drifting-shadow-smoke",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-drifting-shadow-smoke.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of drifting shadow, smoke and pale starlight around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "elegant-casting-flowing-water-drifting",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-flowing-water-drifting.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of flowing water and drifting spray around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "elegant-casting-golden-light-drifting",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-golden-light-drifting.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of golden light and drifting motes around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "elegant-casting-living-vines-leaves",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-living-vines-leaves.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of living vines, leaves and petals around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "elegant-casting-racing-wind-feathers",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-racing-wind-feathers.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of racing wind, feathers and leaves around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "elegant-casting-soft-white-light",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-soft-white-light.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of soft white light, drifting pale feathers and motes around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "elegant-casting-stone-shards-dust",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-stone-shards-dust.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of stone shards, dust and glowing crystals around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "elegant-casting-swirling-frost-snowflakes",
+        "name": "Is caught mid turn in a",
+        "group": "scene/glamour",
+        "source": "data/art/motion/scene/glamour/elegant-casting-swirling-frost-snowflakes.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of swirling frost, snowflakes and ice crystals around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "quiet-cloister",
+        "name": "Quiet cloister",
+        "group": "scene/quiet",
+        "source": "data/art/motion/scene/quiet/quiet-cloister.json",
+        "lines": {
+          "pose": "She sits on a low stone bench in a sunlit cloister, her wings folded loosely, one hand resting in her lap and her face lifted toward the camera in quiet contentment; full figure visible."
+        }
+      },
+      {
+        "id": "quiet-garden",
+        "name": "Quiet garden",
+        "group": "scene/quiet",
+        "source": "data/art/motion/scene/quiet/quiet-garden.json",
+        "lines": {
+          "pose": "She kneels in a walled garden with one hand touching the leaves of a plant, her wings lowered, glancing up at the camera with a small, unguarded smile; full figure visible."
+        }
+      },
+      {
+        "id": "quiet-ruin",
+        "name": "Quiet ruin",
+        "group": "scene/quiet",
+        "source": "data/art/motion/scene/quiet/quiet-ruin.json",
+        "lines": {
+          "pose": "She sits alone on the broken steps of a ruined chapel, her wings hanging heavy, her chin resting on one hand as she looks toward the camera with a tired, knowing calm; full figure visible."
+        }
+      },
+      {
+        "id": "quiet-study",
+        "name": "Quiet study",
+        "group": "scene/quiet",
+        "source": "data/art/motion/scene/quiet/quiet-study.json",
+        "lines": {
+          "pose": "She sits at a heavy wooden desk by candlelight with a book open before her and a hand resting on the page, her wings drawn tight, looking up at the camera as if interrupted; full figure visible."
+        }
+      },
+      {
+        "id": "quiet-watch-fire",
+        "name": "Quiet watch-fire",
+        "group": "scene/quiet",
+        "source": "data/art/motion/scene/quiet/quiet-watch-fire.json",
+        "lines": {
+          "pose": "She sits on a rock beside a low camp fire at night with her weapon across her knees and her wings wrapped around her shoulders, staring into the flames and then toward the camera; full figure visible."
+        }
+      },
+      {
+        "id": "at-ease-usual-place",
+        "name": "At ease usual place",
+        "group": "scene/realm",
+        "source": "data/art/motion/scene/realm/at-ease-usual-place.json",
+        "lines": {
+          "pose": "She stands at ease in her usual place, one hand resting on something familiar, a small, knowing smile toward the camera; full figure visible."
+        }
+      },
+      {
+        "id": "high-vantage-over-homeland",
+        "name": "High vantage over homeland",
+        "group": "scene/realm",
+        "source": "data/art/motion/scene/realm/high-vantage-over-homeland.json",
+        "lines": {
+          "pose": "She stands on a high vantage with her homeland spread out behind her, one hand lifted slightly toward it, her face turned to the camera with quiet ownership; full figure visible, the land wide and clear behind her."
+        }
+      },
+      {
+        "id": "old-road-walk",
+        "name": "Old road walk",
+        "group": "scene/realm",
+        "source": "data/art/motion/scene/realm/old-road-walk.json",
+        "lines": {
+          "pose": "She walks along an old road through her homeland with a pack on one shoulder, glancing back at the camera mid-stride, dust and weather on her boots; full figure visible."
+        }
+      },
+      {
+        "id": "settlement-edge",
+        "name": "Settlement edge",
+        "group": "scene/realm",
+        "source": "data/art/motion/scene/realm/settlement-edge.json",
+        "lines": {
+          "pose": "She stands at the edge of a small settlement in her homeland with one hand resting on a weathered post or wall, homes and people as soft shapes behind her, a calm, assessing look to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "weather-closing-in",
+        "name": "Weather closing in",
+        "group": "scene/realm",
+        "source": "data/art/motion/scene/realm/weather-closing-in.json",
+        "lines": {
+          "pose": "She stands in the open as the weather of her homeland closes in, her clothing and hair lifting, one hand raised against it and her eyes narrowed and then turned to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "the-dawn-crackling-arcs-lightning",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-crackling-arcs-lightning.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of crackling arcs of lightning and sparks with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "the-dawn-curling-green-venom",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-curling-green-venom.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of curling green venom mist and falling drops with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "the-dawn-dancing-flame-embers",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-dancing-flame-embers.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of dancing flame, embers and sparks with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "the-dawn-drifting-shadow-smoke",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-drifting-shadow-smoke.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of drifting shadow, smoke and pale starlight with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "the-dawn-flowing-water-drifting",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-flowing-water-drifting.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of flowing water and drifting spray with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "the-dawn-golden-light-drifting",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-golden-light-drifting.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of golden light and drifting motes with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "the-dawn-living-vines-leaves",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-living-vines-leaves.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of living vines, leaves and petals with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "the-dawn-racing-wind-feathers",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-racing-wind-feathers.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of racing wind, feathers and leaves with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "the-dawn-soft-white-light",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-soft-white-light.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of soft white light, drifting pale feathers and motes with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "the-dawn-stone-shards-dust",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-stone-shards-dust.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of stone shards, dust and glowing crystals with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "the-dawn-swirling-frost-snowflakes",
+        "name": "Fast graceful ascent she rises upright",
+        "group": "scene/story",
+        "source": "data/art/motion/scene/story/the-dawn-swirling-frost-snowflakes.json",
+        "lines": {
+          "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of swirling frost, snowflakes and ice crystals with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
         "id": "commanding-cast",
         "name": "Commanding Cast",
         "group": "standing",
@@ -621,6 +1187,276 @@
         }
       },
       {
+        "id": "corin-tidewalker-glamour",
+        "name": "Stands relaxed but coiled weight on",
+        "group": "heroes/drakn-bound/corin-tidewalker",
+        "source": "data/art/heroes/drakn-bound/corin-tidewalker/motion/corin-tidewalker-glamour.json",
+        "lines": {
+          "pose": "He stands relaxed but coiled, weight on one leg, head tilted slightly, an intense, knowing gaze toward the camera and a sly half-smile, sea wind stirring his hair."
+        }
+      },
+      {
+        "id": "corin-tidewalker-signature-stance",
+        "name": "Corin tidewalker signature stance",
+        "group": "heroes/drakn-bound/corin-tidewalker",
+        "source": "data/art/heroes/drakn-bound/corin-tidewalker/motion/corin-tidewalker-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight shifted onto one leg, shoulders relaxed, a sharp, watchful gaze toward the camera — a coiled stance ready to move, her expression calm and weathered, eyes scanning like a hunter at sea."
+        }
+      },
+      {
+        "id": "dorian-stormstrike-signature-stance",
+        "name": "Dorian stormstrike signature stance",
+        "group": "heroes/drakn-bound/dorian-stormstrike",
+        "source": "data/art/heroes/drakn-bound/dorian-stormstrike/motion/dorian-stormstrike-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, her expression calm and centered, utterly still despite the crackling energy around her."
+        }
+      },
+      {
+        "id": "draknare-thorne-signature-stance",
+        "name": "Draknare thorne signature stance",
+        "group": "heroes/drakn-bound/draknare-thorne",
+        "source": "data/art/heroes/drakn-bound/draknare-thorne/motion/draknare-thorne-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight grounded and even, shoulders squared to the camera, chin level, a focused and steady gaze — a disciplined, battle-ready stance, her expression cold and unreadable, shadow pooling faintly at her feet."
+        }
+      },
+      {
+        "id": "hauk-hammerfell-signature-stance",
+        "name": "Hauk hammerfell signature stance",
+        "group": "heroes/drakn-bound/hauk-hammerfell",
+        "source": "data/art/heroes/drakn-bound/hauk-hammerfell/motion/hauk-hammerfell-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight grounded and even, shoulders squared to the camera, chin level, a focused and steady gaze — a disciplined, battle-ready stance, her expression resolute and warm, a faint righteous confidence in her eyes."
+        }
+      },
+      {
+        "id": "ignis-emberstride-signature-stance",
+        "name": "Ignis emberstride signature stance",
+        "group": "heroes/drakn-bound/ignis-emberstride",
+        "source": "data/art/heroes/drakn-bound/ignis-emberstride/motion/ignis-emberstride-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, a fierce grin breaking across her face, eager for the fight."
+        }
+      },
+      {
+        "id": "lyran-frostfall-signature-stance",
+        "name": "Lyran frostfall signature stance",
+        "group": "heroes/drakn-bound/lyran-frostfall",
+        "source": "data/art/heroes/drakn-bound/lyran-frostfall/motion/lyran-frostfall-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight grounded and even, shoulders squared to the camera, chin level, a focused and steady gaze — a disciplined, battle-ready stance, her expression calm and controlled, breath visible in the cold air."
+        }
+      },
+      {
+        "id": "malakor-venomcaller-signature-stance",
+        "name": "Malakor venomcaller signature stance",
+        "group": "heroes/drakn-bound/malakor-venomcaller",
+        "source": "data/art/heroes/drakn-bound/malakor-venomcaller/motion/malakor-venomcaller-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight shifted onto one leg, shoulders relaxed, a sharp, watchful gaze toward the camera — a coiled stance ready to move, her expression cold and calculating, a thin, predatory smile."
+        }
+      },
+      {
+        "id": "nizaras-featherstone-signature-stance",
+        "name": "Nizaras featherstone signature stance",
+        "group": "heroes/drakn-bound/nizaras-featherstone",
+        "source": "data/art/heroes/drakn-bound/nizaras-featherstone/motion/nizaras-featherstone-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight shifted onto one leg, shoulders relaxed, a sharp, watchful gaze toward the camera — a coiled stance ready to move, a faint, knowing smile, utterly at ease in the undergrowth."
+        }
+      },
+      {
+        "id": "torvald-stonebreaker-signature-stance",
+        "name": "Torvald stonebreaker signature stance",
+        "group": "heroes/drakn-bound/torvald-stonebreaker",
+        "source": "data/art/heroes/drakn-bound/torvald-stonebreaker/motion/torvald-stonebreaker-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, her expression wild and eager, a berserker's grin baring her teeth."
+        }
+      },
+      {
+        "id": "zephyr-galeheart-glamour",
+        "name": "Stands angled about 45 degrees to",
+        "group": "heroes/drakn-bound/zephyr-galeheart",
+        "source": "data/art/heroes/drakn-bound/zephyr-galeheart/motion/zephyr-galeheart-glamour.json",
+        "lines": {
+          "pose": "He stands angled about 45 degrees to the camera in a heroic three-quarter pose, weight on the back leg, one shoulder forward, glancing toward the camera with a bold, confident look and a slight smirk, the wind streaming through his hair."
+        }
+      },
+      {
+        "id": "zephyr-galeheart-signature-stance",
+        "name": "Zephyr galeheart signature stance",
+        "group": "heroes/drakn-bound/zephyr-galeheart",
+        "source": "data/art/heroes/drakn-bound/zephyr-galeheart/motion/zephyr-galeheart-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, her expression bright and eager, hair whipping in the wind."
+        }
+      },
+      {
+        "id": "draknara-battle",
+        "name": "Slams her totem staff down with",
+        "group": "heroes/drakn-sisters/draknara",
+        "source": "data/art/heroes/drakn-sisters/draknara/motion/draknara-battle.json",
+        "lines": {
+          "pose": "She slams her totem staff down with one hand and sweeps the other arm up, the ground heaving beneath her, hair and fringe flying, a fierce gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknara-bond",
+        "name": "Stands with her feet planted in",
+        "group": "heroes/drakn-sisters/draknara",
+        "source": "data/art/heroes/drakn-sisters/draknara/motion/draknara-bond.json",
+        "lines": {
+          "pose": "She stands with her feet planted in the warm sand before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame."
+        }
+      },
+      {
+        "id": "draknara-elegant-casting",
+        "name": "Stands grounded in a wide stance",
+        "group": "heroes/drakn-sisters/draknara",
+        "source": "data/art/heroes/drakn-sisters/draknara/motion/draknara-elegant-casting.json",
+        "lines": {
+          "pose": "She stands grounded in a wide stance, knees softly bent, both palms pressed down toward the earth as the ground ripples, then one hand sweeping up with fingers spread to lift a swirl of stones and dust around her, torso turned three-quarters, a calm, powerful gaze to the camera. A strong gust streams her fringe, sash and hair sideways. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "draknara-nightfall",
+        "name": "Stands at the edge of her",
+        "group": "heroes/drakn-sisters/draknara",
+        "source": "data/art/heroes/drakn-sisters/draknara/motion/draknara-nightfall.json",
+        "lines": {
+          "pose": "She stands at the edge of her homeland as the last light goes, with stone shards, dust and glowing crystals gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknara-signature-holo",
+        "name": "Stands with the staff planted and",
+        "group": "heroes/drakn-sisters/draknara",
+        "source": "data/art/heroes/drakn-sisters/draknara/motion/draknara-signature-holo.json",
+        "lines": {
+          "pose": "She stands with the staff planted and her free arm raised high, palm open to the sky, her hair and fringe lifted by a rising spirit-wind, chin lifted, a fierce, proud gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknara-the-dawn",
+        "name": "Medium surging ascent she rises upright",
+        "group": "heroes/drakn-sisters/draknara",
+        "source": "data/art/heroes/drakn-sisters/draknara/motion/draknara-the-dawn.json",
+        "lines": {
+          "pose": "Medium, surging ascent: she rises upright on a heaving pillar of stone and earth, one arm raised high and the other out to her side, weight planted, chin lifted and gaze to the camera, fierce and proud; full figure from head to toe visible above the rubble."
+        }
+      },
+      {
+        "id": "draknava-battle",
+        "name": "Leaps mid air with her windsong",
+        "group": "heroes/drakn-sisters/draknava",
+        "source": "data/art/heroes/drakn-sisters/draknava/motion/draknava-battle.json",
+        "lines": {
+          "pose": "She leaps mid-air with her windsong staff swept behind her and her free hand flung forward, scarves streaming, a joyful, fierce gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknava-bond",
+        "name": "Rises on tiptoe on the windy",
+        "group": "heroes/drakn-sisters/draknava",
+        "source": "data/art/heroes/drakn-sisters/draknava/motion/draknava-bond.json",
+        "lines": {
+          "pose": "She rises on tiptoe on the windy ledge before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame."
+        }
+      },
+      {
+        "id": "draknava-elegant-casting",
+        "name": "Is caught mid turn in a",
+        "group": "heroes/drakn-sisters/draknava",
+        "source": "data/art/heroes/drakn-sisters/draknava/motion/draknava-elegant-casting.json",
+        "lines": {
+          "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a cyclone of air around her, her head turned back to the camera with a bright, playful gaze. A strong wind lifts her gown, scarves and hair dramatically. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "draknava-nightfall",
+        "name": "Stands at the edge of her",
+        "group": "heroes/drakn-sisters/draknava",
+        "source": "data/art/heroes/drakn-sisters/draknava/motion/draknava-nightfall.json",
+        "lines": {
+          "pose": "She stands at the edge of her homeland as the last light goes, with racing wind, feathers and leaves gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknava-signature-holo",
+        "name": "Rises on tiptoe with the staff",
+        "group": "heroes/drakn-sisters/draknava",
+        "source": "data/art/heroes/drakn-sisters/draknava/motion/draknava-signature-holo.json",
+        "lines": {
+          "pose": "She rises on tiptoe with the staff raised in one hand and her other arm flung wide, her hair, ribbons and gown streaming in the gale, chin lifted, a joyful, radiant gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknava-the-dawn",
+        "name": "Fast spiralling ascent she rises upright",
+        "group": "heroes/drakn-sisters/draknava",
+        "source": "data/art/heroes/drakn-sisters/draknava/motion/draknava-the-dawn.json",
+        "lines": {
+          "pose": "Fast, spiralling ascent: she rises upright through the centre of a great updraft with her body turning gently in the spiral, arms out and lifted as if on the wind, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "drakness-battle",
+        "name": "Strides forward mid cast with her",
+        "group": "heroes/drakn-sisters/drakness",
+        "source": "data/art/heroes/drakn-sisters/drakness/motion/drakness-battle.json",
+        "lines": {
+          "pose": "She strides forward mid-cast with her reaper scythe in one hand and the other arm thrust out palm-first to command the dead, her cape streaming behind her, chin lifted, a fierce, commanding gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakness-bond",
+        "name": "Stands with her head bowed slightly",
+        "group": "heroes/drakn-sisters/drakness",
+        "source": "data/art/heroes/drakn-sisters/drakness/motion/drakness-bond.json",
+        "lines": {
+          "pose": "She stands with her head bowed slightly in respect before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame."
+        }
+      },
+      {
+        "id": "drakness-elegant-casting",
+        "name": "Stands in a wide sweeping casting",
+        "group": "heroes/drakn-sisters/drakness",
+        "source": "data/art/heroes/drakn-sisters/drakness/motion/drakness-elegant-casting.json",
+        "lines": {
+          "pose": "She stands in a wide, sweeping casting stance, front knee bent and back leg extended, torso twisting, one arm swept high with fingers spread as if drawing spirits up from the ground, the other hand curled low in front of her ribs weaving a slow spiral of mist, chin lifted, an imperious gaze locked on the camera. A strong breeze streams her gown, sleeves and hair sideways. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "drakness-nightfall",
+        "name": "Stands at the edge of her",
+        "group": "heroes/drakn-sisters/drakness",
+        "source": "data/art/heroes/drakn-sisters/drakness/motion/drakness-nightfall.json",
+        "lines": {
+          "pose": "She stands at the edge of her homeland as the last light goes, with drifting shadow, smoke and pale starlight gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakness-signature-holo",
+        "name": "Hovers a hand s breadth above",
+        "group": "heroes/drakn-sisters/drakness",
+        "source": "data/art/heroes/drakn-sisters/drakness/motion/drakness-signature-holo.json",
+        "lines": {
+          "pose": "She hovers a hand's breadth above the ground, the scythe raised overhead in both hands as a great arc of soul-light sweeps from the blade, her cape billowing upward, chin lifted, a regal, commanding gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakness-the-dawn",
+        "name": "Slow solemn ascent she hovers upright",
+        "group": "heroes/drakn-sisters/drakness",
+        "source": "data/art/heroes/drakn-sisters/drakness/motion/drakness-the-dawn.json",
+        "lines": {
+          "pose": "Slow, solemn ascent: she hovers upright just above the cracked glass, weightless, rising gently with arms lowered slightly away from her sides and palms open, shadows unfurling from her shoulders like folded wings; the dawn light behind her; eyes opening and looking straight to the camera with a calm, newborn, commanding gaze; full figure from head to toe visible."
+        }
+      },
+      {
         "id": "stands-mid-cast-commanding-and-composed",
         "name": "Stands mid cast commanding and composed",
         "group": "heroes/drakn-sisters/drakness",
@@ -630,12 +1466,489 @@
         }
       },
       {
+        "id": "drakneta-battle",
+        "name": "Stands with her storm conduit rod",
+        "group": "heroes/drakn-sisters/drakneta",
+        "source": "data/art/heroes/drakn-sisters/drakneta/motion/drakneta-battle.json",
+        "lines": {
+          "pose": "She stands with her storm conduit rod thrust skyward in one hand and the other arm flung out, hair lifted by static, a fierce, exhilarated gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakneta-bond",
+        "name": "Stands with her hair lifted by",
+        "group": "heroes/drakn-sisters/drakneta",
+        "source": "data/art/heroes/drakn-sisters/drakneta/motion/drakneta-bond.json",
+        "lines": {
+          "pose": "She stands with her hair lifted by static before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame."
+        }
+      },
+      {
+        "id": "drakneta-elegant-casting",
+        "name": "Stands in a sharp athletic stance",
+        "group": "heroes/drakn-sisters/drakneta",
+        "source": "data/art/heroes/drakn-sisters/drakneta/motion/drakneta-elegant-casting.json",
+        "lines": {
+          "pose": "She stands in a sharp, athletic stance, one arm thrust forward with fingers spread as bolts arc from her fingertips, the other hand held back at her hip gathering a crackling sphere, torso twisted and hips cocked, a bold, smirking gaze to the camera. A violent gust whips her hem, sleeves and hair. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "drakneta-nightfall",
+        "name": "Stands at the edge of her",
+        "group": "heroes/drakn-sisters/drakneta",
+        "source": "data/art/heroes/drakn-sisters/drakneta/motion/drakneta-nightfall.json",
+        "lines": {
+          "pose": "She stands at the edge of her homeland as the last light goes, with crackling arcs of lightning and sparks gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakneta-signature-holo",
+        "name": "Stands with the staff planted and",
+        "group": "heroes/drakn-sisters/drakneta",
+        "source": "data/art/heroes/drakn-sisters/drakneta/motion/drakneta-signature-holo.json",
+        "lines": {
+          "pose": "She stands with the staff planted and her free hand cupped around a fierce ball of lightning at chest height, her hair lifted by static, chin lifted, an intense, knowing gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakneta-signature-stance",
+        "name": "Drakneta signature stance",
+        "group": "heroes/drakn-sisters/drakneta",
+        "source": "data/art/heroes/drakn-sisters/drakneta/motion/drakneta-signature-stance.json",
+        "lines": {
+          "pose": "She stands with weight shifted, one arm bent at the elbow, her hand cupped with a ball of crackling {{MAGIC}} lightning fusing in her palm as she casts; her other hand rests on an ornate staff planted at her side. Her gaze is direct and focused on the camera, her expression composed with a quiet, knowing smile."
+        }
+      },
+      {
+        "id": "drakneta-the-dawn",
+        "name": "Fast snapping ascent she is hurled",
+        "group": "heroes/drakn-sisters/drakneta",
+        "source": "data/art/heroes/drakn-sisters/drakneta/motion/drakneta-the-dawn.json",
+        "lines": {
+          "pose": "Fast, snapping ascent: she is hurled upright out of the crater on a flash of lightning, one arm flung high, the other pulled in, hair and ribbons blasted upward, caught at the exact instant of the strike; sharp, startled-then-thrilled expression with eyes on the camera; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "draknira-battle",
+        "name": "Stands braced against the storm with",
+        "group": "heroes/drakn-sisters/draknira",
+        "source": "data/art/heroes/drakn-sisters/draknira/motion/draknira-battle.json",
+        "lines": {
+          "pose": "She stands braced against the storm with her frost-crystal staff raised in one hand and the other palm held out, her cloak whipping, an icy, unshakable gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknira-bond",
+        "name": "Stands very still her breath misting",
+        "group": "heroes/drakn-sisters/draknira",
+        "source": "data/art/heroes/drakn-sisters/draknira/motion/draknira-bond.json",
+        "lines": {
+          "pose": "She stands very still, her breath misting in the cold before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame."
+        }
+      },
+      {
+        "id": "draknira-elegant-casting",
+        "name": "Stands tall in a poised asymmetrical",
+        "group": "heroes/drakn-sisters/draknira",
+        "source": "data/art/heroes/drakn-sisters/draknira/motion/draknira-elegant-casting.json",
+        "lines": {
+          "pose": "She stands tall in a poised, asymmetrical stance, one hand raised with fingers fanned to scatter a storm of ice shards, the other sweeping low to freeze a spiral of frost across the ground, shoulders squared, a cold, imperious gaze to the camera. A biting wind streams her train, sleeves and hair. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "draknira-nightfall",
+        "name": "Stands at the edge of her",
+        "group": "heroes/drakn-sisters/draknira",
+        "source": "data/art/heroes/drakn-sisters/draknira/motion/draknira-nightfall.json",
+        "lines": {
+          "pose": "She stands at the edge of her homeland as the last light goes, with swirling frost, snowflakes and ice crystals gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknira-signature-holo",
+        "name": "Stands still and regal on the",
+        "group": "heroes/drakn-sisters/draknira",
+        "source": "data/art/heroes/drakn-sisters/draknira/motion/draknira-signature-holo.json",
+        "lines": {
+          "pose": "She stands still and regal on the dais with the staff raised in one hand and the other palm turned down over the frost spreading across the floor, her mantle lifted by a cold wind, a calm, absolute gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknira-the-dawn",
+        "name": "Slow deliberate ascent she rises upright",
+        "group": "heroes/drakn-sisters/draknira",
+        "source": "data/art/heroes/drakn-sisters/draknira/motion/draknira-the-dawn.json",
+        "lines": {
+          "pose": "Slow, deliberate ascent: she rises upright through the broken ice on a rising pillar of frozen water, arms lowered and slightly out, palms down as if holding the ice steady, chin lifted, gaze to the camera, calm and commanding; full figure from head to toe visible above the ice."
+        }
+      },
+      {
         "id": "stands-tall-and-serene-with-her",
         "name": "Stands tall and serene with her",
         "group": "heroes/drakn-sisters/draknira",
         "source": "data/art/heroes/drakn-sisters/draknira/motion/stands-tall-and-serene-with-her.json",
         "lines": {
           "pose": "She stands tall and serene with her sceptre held upright in one hand and the other hand resting lightly on the front of her gown, her mantle trailing behind her, chin lifted, a calm, regal gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknisa-battle",
+        "name": "Stands with her tidepearl staff held",
+        "group": "heroes/drakn-sisters/draknisa",
+        "source": "data/art/heroes/drakn-sisters/draknisa/motion/draknisa-battle.json",
+        "lines": {
+          "pose": "She stands with her tidepearl staff held high in one hand and her other arm sweeping out to command the water, cape and hair streaming, a calm, fierce gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknisa-bond",
+        "name": "Stands ankle deep in a glowing",
+        "group": "heroes/drakn-sisters/draknisa",
+        "source": "data/art/heroes/drakn-sisters/draknisa/motion/draknisa-bond.json",
+        "lines": {
+          "pose": "She stands ankle-deep in a glowing pool before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame."
+        }
+      },
+      {
+        "id": "draknisa-elegant-casting",
+        "name": "Balances on one leg with the",
+        "group": "heroes/drakn-sisters/draknisa",
+        "source": "data/art/heroes/drakn-sisters/draknisa/motion/draknisa-elegant-casting.json",
+        "lines": {
+          "pose": "She balances on one leg with the other extended behind her in a dancer's pose, both arms flowing in a wide arc as if guiding a tide, one hand palm-up lifting a ribbon of water that spirals around her body, the other trailing droplets, head tilted, a serene gaze to the camera. Sea wind billows her gown, train and hair. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "draknisa-nightfall",
+        "name": "Stands at the edge of her",
+        "group": "heroes/drakn-sisters/draknisa",
+        "source": "data/art/heroes/drakn-sisters/draknisa/motion/draknisa-nightfall.json",
+        "lines": {
+          "pose": "She stands at the edge of her homeland as the last light goes, with flowing water and drifting spray gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknisa-signature-holo",
+        "name": "Stands with the staff raised in",
+        "group": "heroes/drakn-sisters/draknisa",
+        "source": "data/art/heroes/drakn-sisters/draknisa/motion/draknisa-signature-holo.json",
+        "lines": {
+          "pose": "She stands with the staff raised in one hand and her other arm sweeping out to the side as the water answers, her gown and hair lifted as if underwater, chin lifted, a calm, sovereign gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknisa-the-dawn",
+        "name": "Fast powerful ascent she shoots up",
+        "group": "heroes/drakn-sisters/draknisa",
+        "source": "data/art/heroes/drakn-sisters/draknisa/motion/draknisa-the-dawn.json",
+        "lines": {
+          "pose": "Fast, powerful ascent: she shoots up out of the sea standing upright on a towering column of water, arms swept wide and up, head thrown back then lifting, hair and gown streaming, caught at the moment the water is fully released; exultant expression with eyes on the camera; full figure from head to toe visible above the waterline."
+        }
+      },
+      {
+        "id": "drakniss-battle",
+        "name": "Stands with her sunburst staff raised",
+        "group": "heroes/drakn-sisters/drakniss",
+        "source": "data/art/heroes/drakn-sisters/drakniss/motion/drakniss-battle.json",
+        "lines": {
+          "pose": "She stands with her sunburst staff raised to the sky in one hand and the other palm open, chin lifted, a calm, radiant gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakniss-bond",
+        "name": "Stands with her face tilted up",
+        "group": "heroes/drakn-sisters/drakniss",
+        "source": "data/art/heroes/drakn-sisters/drakniss/motion/drakniss-bond.json",
+        "lines": {
+          "pose": "She stands with her face tilted up toward the light before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame."
+        }
+      },
+      {
+        "id": "drakniss-elegant-casting",
+        "name": "Stands with her arms open and",
+        "group": "heroes/drakn-sisters/drakniss",
+        "source": "data/art/heroes/drakn-sisters/drakniss/motion/drakniss-elegant-casting.json",
+        "lines": {
+          "pose": "She stands with her arms open and raised in an invocation, palms turned up, back slightly arched and one foot lightly lifted, drawing a column of light down from above into her hands, a serene, luminous gaze to the camera. A warm rising wind lifts her train, sleeves and hair. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "drakniss-nightfall",
+        "name": "Stands at the edge of her",
+        "group": "heroes/drakn-sisters/drakniss",
+        "source": "data/art/heroes/drakn-sisters/drakniss/motion/drakniss-nightfall.json",
+        "lines": {
+          "pose": "She stands at the edge of her homeland as the last light goes, with golden light and drifting motes gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakniss-signature-holo",
+        "name": "Stands with the staff raised in",
+        "group": "heroes/drakn-sisters/drakniss",
+        "source": "data/art/heroes/drakn-sisters/drakniss/motion/drakniss-signature-holo.json",
+        "lines": {
+          "pose": "She stands with the staff raised in one hand and her other palm open to the light, rays pouring from behind her like a halo, chin lifted, a serene, radiant gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakniss-the-dawn",
+        "name": "Slow gentle ascent she floats upward",
+        "group": "heroes/drakn-sisters/drakniss",
+        "source": "data/art/heroes/drakn-sisters/drakniss/motion/drakniss-the-dawn.json",
+        "lines": {
+          "pose": "Slow, gentle ascent: she floats upward out of a column of golden light as the clouds part, arms lowered slightly away from her sides with palms open and turned up, head lifted and gaze to the camera, peaceful and radiant; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "drakniya-battle",
+        "name": "Plants her feet and drives her",
+        "group": "heroes/drakn-sisters/drakniya",
+        "source": "data/art/heroes/drakn-sisters/drakniya/motion/drakniya-battle.json",
+        "lines": {
+          "pose": "She plants her feet and drives her living-wood staff into the ground with both hands, chin lifted, a determined, fierce gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakniya-bond",
+        "name": "Kneels on one knee in the",
+        "group": "heroes/drakn-sisters/drakniya",
+        "source": "data/art/heroes/drakn-sisters/drakniya/motion/drakniya-bond.json",
+        "lines": {
+          "pose": "She kneels on one knee in the moss before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame."
+        }
+      },
+      {
+        "id": "drakniya-elegant-casting",
+        "name": "Stands barefoot with one leg stepping",
+        "group": "heroes/drakn-sisters/drakniya",
+        "source": "data/art/heroes/drakn-sisters/drakniya/motion/drakniya-elegant-casting.json",
+        "lines": {
+          "pose": "She stands barefoot with one leg stepping forward, both hands opening like blossoms as vines and flowers spiral up her arms and unfurl between her palms, head tilted, a warm, radiant gaze to the camera. A breeze streams her skirt, petals and hair. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "drakniya-nightfall",
+        "name": "Stands at the edge of her",
+        "group": "heroes/drakn-sisters/drakniya",
+        "source": "data/art/heroes/drakn-sisters/drakniya/motion/drakniya-nightfall.json",
+        "lines": {
+          "pose": "She stands at the edge of her homeland as the last light goes, with living vines, leaves and petals gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakniya-signature-holo",
+        "name": "Stands with the staff planted and",
+        "group": "heroes/drakn-sisters/drakniya",
+        "source": "data/art/heroes/drakn-sisters/drakniya/motion/drakniya-signature-holo.json",
+        "lines": {
+          "pose": "She stands with the staff planted and her free hand open toward the sky, her gown and hair lifted by a rising wind of petals, chin lifted, a serene, radiant gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "drakniya-the-dawn",
+        "name": "Medium graceful ascent she rises upright",
+        "group": "heroes/drakn-sisters/drakniya",
+        "source": "data/art/heroes/drakn-sisters/drakniya/motion/drakniya-the-dawn.json",
+        "lines": {
+          "pose": "Medium, graceful ascent: she rises upright out of a huge opening blossom at a steady unhurried pace, arms open wide and slightly forward with palms up as if gathering the morning, head lifted and gaze to the camera, a gentle joyful smile; full figure from head to toe visible."
+        }
+      },
+      {
+        "id": "draknora-battle",
+        "name": "Charges forward in a wide lunge",
+        "group": "heroes/drakn-sisters/draknora",
+        "source": "data/art/heroes/drakn-sisters/draknora/motion/draknora-battle.json",
+        "lines": {
+          "pose": "She charges forward in a wide lunge with her flame sword swept back in one hand and the other palm thrust forward, hair and cape streaming, a fierce, exhilarated gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknora-bond",
+        "name": "Stands with a bold delighted smile",
+        "group": "heroes/drakn-sisters/draknora",
+        "source": "data/art/heroes/drakn-sisters/draknora/motion/draknora-bond.json",
+        "lines": {
+          "pose": "She stands with a bold, delighted smile before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame."
+        }
+      },
+      {
+        "id": "draknora-elegant-casting",
+        "name": "Stands in a dramatic lunge weight",
+        "group": "heroes/drakn-sisters/draknora",
+        "source": "data/art/heroes/drakn-sisters/draknora/motion/draknora-elegant-casting.json",
+        "lines": {
+          "pose": "She stands in a dramatic lunge, weight over her front leg, one arm thrown out to the side with an open palm releasing a rolling wave of flame, the other hand drawn back at her shoulder shaping a bright ball of fire between her fingers, torso arched, chin lifted, a fierce, confident gaze to the camera. A hot, gusting wind whips her gown, hem and hair upward. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "draknora-nightfall",
+        "name": "Stands at the edge of her",
+        "group": "heroes/drakn-sisters/draknora",
+        "source": "data/art/heroes/drakn-sisters/draknora/motion/draknora-nightfall.json",
+        "lines": {
+          "pose": "She stands at the edge of her homeland as the last light goes, with dancing flame, embers and sparks gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknora-signature-holo",
+        "name": "Stands tall at the edge of",
+        "group": "heroes/drakn-sisters/draknora",
+        "source": "data/art/heroes/drakn-sisters/draknora/motion/draknora-signature-holo.json",
+        "lines": {
+          "pose": "She stands tall at the edge of the battlement with the sword raised overhead pointing at the sky and her other hand thrust out palm-forward, hair and cape streaming in the updraft, a fierce, triumphant gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknora-the-dawn",
+        "name": "Fast explosive ascent she bursts upward",
+        "group": "heroes/drakn-sisters/draknora",
+        "source": "data/art/heroes/drakn-sisters/draknora/motion/draknora-the-dawn.json",
+        "lines": {
+          "pose": "Fast, explosive ascent: she bursts upward out of the lava on a surging column of molten rock, arms flung wide and up, back arched, hair and ribbons streaming straight up behind her, caught at the peak of the rush; fierce, exhilarated expression with eyes locked on the camera; full figure from head to toe visible above the lava."
+        }
+      },
+      {
+        "id": "draknoxa-battle",
+        "name": "Stands with her alembic staff in",
+        "group": "heroes/drakn-sisters/draknoxa",
+        "source": "data/art/heroes/drakn-sisters/draknoxa/motion/draknoxa-battle.json",
+        "lines": {
+          "pose": "She stands with her alembic staff in one hand and flings a glowing flask with the other, her half-cape swirling, a sly, fierce gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknoxa-bond",
+        "name": "Stands with a slow knowing smile",
+        "group": "heroes/drakn-sisters/draknoxa",
+        "source": "data/art/heroes/drakn-sisters/draknoxa/motion/draknoxa-bond.json",
+        "lines": {
+          "pose": "She stands with a slow, knowing smile before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame."
+        }
+      },
+      {
+        "id": "draknoxa-elegant-casting",
+        "name": "Stands in a slinking hip shifted",
+        "group": "heroes/drakn-sisters/draknoxa",
+        "source": "data/art/heroes/drakn-sisters/draknoxa/motion/draknoxa-elegant-casting.json",
+        "lines": {
+          "pose": "She stands in a slinking, hip-shifted stance, one hand held out with fingers delicately curled releasing a tendril of toxic mist, the other held at her chest rolling a glowing droplet between her fingertips, chin lowered, a sly, knowing gaze to the camera. A swirling breeze moves her skirt, the mist and her hair. Casting with her bare hands only."
+        }
+      },
+      {
+        "id": "draknoxa-nightfall",
+        "name": "Stands at the edge of her",
+        "group": "heroes/drakn-sisters/draknoxa",
+        "source": "data/art/heroes/drakn-sisters/draknoxa/motion/draknoxa-nightfall.json",
+        "lines": {
+          "pose": "She stands at the edge of her homeland as the last light goes, with curling green venom mist and falling drops gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknoxa-signature-holo",
+        "name": "Stands with the staff in one",
+        "group": "heroes/drakn-sisters/draknoxa",
+        "source": "data/art/heroes/drakn-sisters/draknoxa/motion/draknoxa-signature-holo.json",
+        "lines": {
+          "pose": "She stands with the staff in one hand and a glowing vial held up between two fingers of the other, her hair stirred by rising fumes, chin slightly lowered, a sly, knowing gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "draknoxa-the-dawn",
+        "name": "Slow languid emergence she rises upright",
+        "group": "heroes/drakn-sisters/draknoxa",
+        "source": "data/art/heroes/drakn-sisters/draknoxa/motion/draknoxa-the-dawn.json",
+        "lines": {
+          "pose": "Slow, languid emergence: she rises upright from the bubbling bog with unhurried, almost lazy grace, one hand lifted with fingers spread and the other trailing at her side, head tilted, gaze to the camera with a slow, knowing smile; full figure from head to toe visible above the mire."
+        }
+      },
+      {
+        "id": "aquaria-lair",
+        "name": "Dragon rests half submerged in a",
+        "group": "heroes/elder-dragons/aquaria",
+        "source": "data/art/heroes/elder-dragons/aquaria/motion/aquaria-lair.json",
+        "lines": {
+          "pose": "The dragon rests half-submerged in a still tide pool, coils draped over a mound of treasure, head raised and turned toward the camera with a calm, regal gaze, water streaming from its wings."
+        }
+      },
+      {
+        "id": "fulgora-lair",
+        "name": "Dragon crouches on a broken pillar",
+        "group": "heroes/elder-dragons/fulgora",
+        "source": "data/art/heroes/elder-dragons/fulgora/motion/fulgora-lair.json",
+        "lines": {
+          "pose": "The dragon crouches on a broken pillar above its treasure, wings half-spread against the storm, head raised and turned toward the camera with a fierce, electric gaze."
+        }
+      },
+      {
+        "id": "glaciora-lair",
+        "name": "Dragon lies curled on a shelf",
+        "group": "heroes/elder-dragons/glaciora",
+        "source": "data/art/heroes/elder-dragons/glaciora/motion/glaciora-lair.json",
+        "lines": {
+          "pose": "The dragon lies curled on a shelf of blue ice, tail wrapped around its treasure, head raised and turned toward the camera with a cool, imperious gaze, frost-breath drifting from its nostrils."
+        }
+      },
+      {
+        "id": "lumira-lair",
+        "name": "Dragon rests on a dais of",
+        "group": "heroes/elder-dragons/lumira",
+        "source": "data/art/heroes/elder-dragons/lumira/motion/lumira-lair.json",
+        "lines": {
+          "pose": "The dragon rests on a dais of gold amid its treasure, wings partly unfurled to catch the light, head raised and turned toward the camera with a serene, luminous gaze."
+        }
+      },
+      {
+        "id": "pyraxis-lair",
+        "name": "Dragon lies coiled across its hoard",
+        "group": "heroes/elder-dragons/pyraxis",
+        "source": "data/art/heroes/elder-dragons/pyraxis/motion/pyraxis-lair.json",
+        "lines": {
+          "pose": "The dragon lies coiled across its hoard like a sleeping king, one wing half-spread, head raised and turned toward the camera with a proud, watchful gaze, smoke curling from its nostrils."
+        }
+      },
+      {
+        "id": "sylvanya-lair",
+        "name": "Dragon lies nested among enormous roots",
+        "group": "heroes/elder-dragons/sylvanya",
+        "source": "data/art/heroes/elder-dragons/sylvanya/motion/sylvanya-lair.json",
+        "lines": {
+          "pose": "The dragon lies nested among enormous roots, moss and flowers growing along its back, head raised and turned toward the camera with a gentle, ancient gaze."
+        }
+      },
+      {
+        "id": "terrador-lair",
+        "name": "Dragon lies like a mountain on",
+        "group": "heroes/elder-dragons/terrador",
+        "source": "data/art/heroes/elder-dragons/terrador/motion/terrador-lair.json",
+        "lines": {
+          "pose": "The dragon lies like a mountain on a bed of ore, heavy limbs folded beneath it, head raised and turned toward the camera with a slow, unshakable gaze."
+        }
+      },
+      {
+        "id": "umbrath-lair",
+        "name": "Dragon looms among its relics wings",
+        "group": "heroes/elder-dragons/umbrath",
+        "source": "data/art/heroes/elder-dragons/umbrath/motion/umbrath-lair.json",
+        "lines": {
+          "pose": "The dragon looms among its relics, wings half-folded like torn shadow, head lowered then raised toward the camera with a cold, knowing gaze, shadows pooling at its feet."
+        }
+      },
+      {
+        "id": "venomis-lair",
+        "name": "Dragon coils among its glassware like",
+        "group": "heroes/elder-dragons/venomis",
+        "source": "data/art/heroes/elder-dragons/venomis/motion/venomis-lair.json",
+        "lines": {
+          "pose": "The dragon coils among its glassware like a collector guarding a laboratory, neck arched, head raised and turned toward the camera with a sly, appraising gaze, a thin curl of mist rising from its jaws."
+        }
+      },
+      {
+        "id": "zephyros-lair",
+        "name": "Dragon perches on a wind carved",
+        "group": "heroes/elder-dragons/zephyros",
+        "source": "data/art/heroes/elder-dragons/zephyros/motion/zephyros-lair.json",
+        "lines": {
+          "pose": "The dragon perches on a wind-carved stone arch with wings half-spread, tail trailing in the breeze, head raised and turned toward the camera with a free, playful gaze."
         }
       },
       {
@@ -1270,15 +2583,58 @@
   "sets": {
     "_base_sets/angel-primes": {
       "pose": [
+        "domain-darkness",
+        "domain-earth",
+        "domain-fire",
+        "domain-grass",
+        "domain-ice",
+        "domain-light",
+        "domain-lightning",
+        "domain-neutral",
+        "domain-poison",
+        "domain-water",
+        "domain-wind",
+        "duty-blessing",
+        "duty-exile",
+        "duty-judgment",
+        "duty-reckoning",
+        "duty-vigil",
         "guard-stance",
         "lineup-square-stance",
         "over-the-shoulder-glance",
+        "quiet-cloister",
+        "quiet-garden",
+        "quiet-ruin",
+        "quiet-study",
+        "quiet-watch-fire",
         "seated-elegant",
         "side-profile-elegant"
       ]
     },
     "_base_sets/drakn-sisters": {
       "pose": [
+        "craft-alchemist",
+        "craft-bard",
+        "craft-cleric",
+        "craft-druid",
+        "craft-enchanter",
+        "craft-magician",
+        "craft-necromancer",
+        "craft-shadow-knight",
+        "craft-shaman",
+        "craft-summoner",
+        "craft-wizard",
+        "domain-darkness",
+        "domain-earth",
+        "domain-fire",
+        "domain-grass",
+        "domain-ice",
+        "domain-light",
+        "domain-lightning",
+        "domain-neutral",
+        "domain-poison",
+        "domain-water",
+        "domain-wind",
         "guard-stance",
         "lineup-square-stance",
         "over-the-shoulder-glance",
@@ -1337,9 +2693,22 @@
     },
     "angel-primes": {
       "pose": [
+        "battle-leap",
         "blowing-kiss-closeup",
         "blowing-kiss-full-body",
+        "bond-hand-on-companion",
         "commanding-cast",
+        "elegant-casting-crackling-arcs-lightning",
+        "elegant-casting-curling-green-venom",
+        "elegant-casting-dancing-flame-embers",
+        "elegant-casting-drifting-shadow-smoke",
+        "elegant-casting-flowing-water-drifting",
+        "elegant-casting-golden-light-drifting",
+        "elegant-casting-living-vines-leaves",
+        "elegant-casting-racing-wind-feathers",
+        "elegant-casting-soft-white-light",
+        "elegant-casting-stone-shards-dust",
+        "elegant-casting-swirling-frost-snowflakes",
         "hand-on-hip-power",
         "hand-to-collarbone",
         "lineup-square-stance",
@@ -1352,6 +2721,17 @@
         "strut-runway",
         "sultry-over-shoulder",
         "tender-embrace-self",
+        "the-dawn-crackling-arcs-lightning",
+        "the-dawn-curling-green-venom",
+        "the-dawn-dancing-flame-embers",
+        "the-dawn-drifting-shadow-smoke",
+        "the-dawn-flowing-water-drifting",
+        "the-dawn-golden-light-drifting",
+        "the-dawn-living-vines-leaves",
+        "the-dawn-racing-wind-feathers",
+        "the-dawn-soft-white-light",
+        "the-dawn-stone-shards-dust",
+        "the-dawn-swirling-frost-snowflakes",
         "three-quarter-glamour",
         "unpredictable-seductive",
         "windswept-dreamy"
@@ -1359,13 +2739,26 @@
     },
     "drakn-bound": {
       "pose": [
+        "corin-tidewalker-glamour",
+        "corin-tidewalker-signature-stance",
+        "dorian-stormstrike-signature-stance",
+        "draknare-thorne-signature-stance",
+        "hauk-hammerfell-signature-stance",
+        "ignis-emberstride-signature-stance",
+        "lyran-frostfall-signature-stance",
+        "malakor-venomcaller-signature-stance",
+        "nizaras-featherstone-signature-stance",
         "stands-angled-about-45-degrees-to",
         "stands-relaxed-but-coiled-weight-on",
-        "stands-tall-in-a-wide-grounded"
+        "stands-tall-in-a-wide-grounded",
+        "torvald-stonebreaker-signature-stance",
+        "zephyr-galeheart-glamour",
+        "zephyr-galeheart-signature-stance"
       ]
     },
     "drakn-sisters": {
       "pose": [
+        "at-ease-usual-place",
         "bow-draw-aim",
         "bread-basket-offer",
         "broom-sit",
@@ -1375,16 +2768,79 @@
         "corona-raise",
         "crouch-ready",
         "cutlass-flourish",
+        "draknara-battle",
+        "draknara-bond",
+        "draknara-elegant-casting",
+        "draknara-nightfall",
+        "draknara-signature-holo",
+        "draknara-the-dawn",
+        "draknava-battle",
+        "draknava-bond",
+        "draknava-elegant-casting",
+        "draknava-nightfall",
+        "draknava-signature-holo",
+        "draknava-the-dawn",
+        "drakness-battle",
+        "drakness-bond",
+        "drakness-elegant-casting",
+        "drakness-nightfall",
+        "drakness-signature-holo",
+        "drakness-the-dawn",
+        "drakneta-battle",
+        "drakneta-bond",
+        "drakneta-elegant-casting",
+        "drakneta-nightfall",
+        "drakneta-signature-holo",
+        "drakneta-signature-stance",
+        "drakneta-the-dawn",
+        "draknira-battle",
+        "draknira-bond",
+        "draknira-elegant-casting",
+        "draknira-nightfall",
+        "draknira-signature-holo",
+        "draknira-the-dawn",
+        "draknisa-battle",
+        "draknisa-bond",
+        "draknisa-elegant-casting",
+        "draknisa-nightfall",
+        "draknisa-signature-holo",
+        "draknisa-the-dawn",
+        "drakniss-battle",
+        "drakniss-bond",
+        "drakniss-elegant-casting",
+        "drakniss-nightfall",
+        "drakniss-signature-holo",
+        "drakniss-the-dawn",
+        "drakniya-battle",
+        "drakniya-bond",
+        "drakniya-elegant-casting",
+        "drakniya-nightfall",
+        "drakniya-signature-holo",
+        "drakniya-the-dawn",
+        "draknora-battle",
+        "draknora-bond",
+        "draknora-elegant-casting",
+        "draknora-nightfall",
+        "draknora-signature-holo",
+        "draknora-the-dawn",
+        "draknoxa-battle",
+        "draknoxa-bond",
+        "draknoxa-elegant-casting",
+        "draknoxa-nightfall",
+        "draknoxa-signature-holo",
+        "draknoxa-the-dawn",
         "draw-weapon",
         "gift-hold-out",
         "guard-stance",
         "hand-on-hip-power",
         "hand-to-collarbone",
+        "high-vantage-over-homeland",
         "iaido-draw",
         "kunai-throw-pose",
         "leaf-toss",
         "lineup-square-stance",
         "offering-bowl",
+        "old-road-walk",
         "over-the-shoulder-glance",
         "overhead-strike",
         "petal-cut",
@@ -1395,6 +2851,7 @@
         "relaxed-stroll",
         "rooftop-crouch",
         "seated-elegant",
+        "settlement-edge",
         "ship-rail-lean",
         "side-profile-elegant",
         "slow-sensual-walk",
@@ -1408,7 +2865,22 @@
         "unpredictable-seductive",
         "walking-away-glance-back",
         "warrior-crouch-strike",
+        "weather-closing-in",
         "windswept-dreamy"
+      ]
+    },
+    "elder-dragons": {
+      "pose": [
+        "aquaria-lair",
+        "fulgora-lair",
+        "glaciora-lair",
+        "lumira-lair",
+        "pyraxis-lair",
+        "sylvanya-lair",
+        "terrador-lair",
+        "umbrath-lair",
+        "venomis-lair",
+        "zephyros-lair"
       ]
     },
     "sovereign-females": {

@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-grass",
+  "kind": "pose",
+  "name": "Domain Grass",
+  "pose": "She crouches with one hand pressed into the soil while vines and flowers rise around it, the other hand lifting, looking up to the camera with calm delight; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

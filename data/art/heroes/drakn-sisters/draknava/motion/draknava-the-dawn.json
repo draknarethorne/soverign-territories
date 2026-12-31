@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknava/motion/draknava-the-dawn",
+  "kind": "pose",
+  "name": "Fast spiralling ascent she rises upright",
+  "pose": "Fast, spiralling ascent: she rises upright through the centre of a great updraft with her body turning gently in the spiral, arms out and lifted as if on the wind, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

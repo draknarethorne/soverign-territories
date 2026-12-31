@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/craft/craft-enchanter",
+  "kind": "pose",
+  "name": "Craft Enchanter",
+  "pose": "She holds a hand mirror up beside her face with one hand while the other weaves a thread of light that wraps around its glass, her eyes meeting the camera in the reflection; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'craft' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

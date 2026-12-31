@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/draknisa-thorne.json",
   "name": "Settlement",
   "components": {
-    "pose": "She stands at the edge of a small settlement in her homeland with one hand resting on a weathered post or wall, homes and people as soft shapes behind her, a calm, assessing look to the camera; full figure visible.",
+    "pose": "data/art/motion/scene/realm/settlement-edge.json",
     "wearing": "data/art/heroes/drakn-sisters/draknisa/clothing/signature-robe.json",
     "headwear": "data/art/heroes/drakn-sisters/draknisa/headwear/scene-robe-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/draknisa/jewelry/scene-robe-jewelry.json",

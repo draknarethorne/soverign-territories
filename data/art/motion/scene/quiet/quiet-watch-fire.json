@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/quiet/quiet-watch-fire",
+  "kind": "pose",
+  "name": "Quiet watch-fire",
+  "pose": "She sits on a rock beside a low camp fire at night with her weapon across her knees and her wings wrapped around her shoulders, staring into the flames and then toward the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'quiet' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

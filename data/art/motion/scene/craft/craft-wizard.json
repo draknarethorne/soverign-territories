@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/craft/craft-wizard",
+  "kind": "pose",
+  "name": "Craft Wizard",
+  "pose": "She stands at a tall lectern turning a page of a large book with one hand while the other draws a rune in the air, glancing up to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'craft' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

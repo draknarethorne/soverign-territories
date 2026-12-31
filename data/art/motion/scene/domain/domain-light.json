@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-light",
+  "kind": "pose",
+  "name": "Domain Light",
+  "pose": "She stands on a high ledge with her arms swept wide and her head back, wings spread, as a burst of brightness pours out from her; her eyes find the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

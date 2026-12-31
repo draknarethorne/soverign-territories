@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "name": "TheDawn",
   "components": {
-    "pose": "Slow, languid emergence: she rises upright from the bubbling bog with unhurried, almost lazy grace, one hand lifted with fingers spread and the other trailing at her side, head tilted, gaze to the camera with a slow, knowing smile; full figure from head to toe visible above the mire.",
+    "pose": "data/art/heroes/drakn-sisters/draknoxa/motion/draknoxa-the-dawn.json",
     "wearing": "data/art/heroes/drakn-sisters/draknoxa/clothing/dawn-regalia.json",
     "headwear": "data/art/heroes/drakn-sisters/draknoxa/headwear/scene-lineup-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/draknoxa/jewelry/scene-lineup-jewelry.json",

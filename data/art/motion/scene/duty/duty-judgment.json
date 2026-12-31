@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/duty/duty-judgment",
+  "kind": "pose",
+  "name": "Duty judgment",
+  "pose": "She stands on broad stone steps with her weapon held low in one hand, its point near the ground, the other hand raised flat as if halting someone below, wings arched back, an unyielding, level gaze to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'duty' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

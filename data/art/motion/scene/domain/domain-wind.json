@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-wind",
+  "kind": "pose",
+  "name": "Domain Wind",
+  "pose": "She stands on a cliff edge with her arms out, hair and clothing streaming in a strong wind, leaning into it with her eyes to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

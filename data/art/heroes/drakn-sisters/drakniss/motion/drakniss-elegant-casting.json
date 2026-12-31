@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakniss/motion/drakniss-elegant-casting",
+  "kind": "pose",
+  "name": "Stands with her arms open and",
+  "pose": "She stands with her arms open and raised in an invocation, palms turned up, back slightly arched and one foot lightly lifted, drawing a column of light down from above into her hands, a serene, luminous gaze to the camera. A warm rising wind lifts her train, sleeves and hair. Casting with her bare hands only.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

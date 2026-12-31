@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/quiet/quiet-cloister",
+  "kind": "pose",
+  "name": "Quiet cloister",
+  "pose": "She sits on a low stone bench in a sunlit cloister, her wings folded loosely, one hand resting in her lap and her face lifted toward the camera in quiet contentment; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'quiet' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

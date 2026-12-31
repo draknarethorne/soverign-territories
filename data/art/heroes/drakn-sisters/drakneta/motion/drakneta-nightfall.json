@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakneta/motion/drakneta-nightfall",
+  "kind": "pose",
+  "name": "Stands at the edge of her",
+  "pose": "She stands at the edge of her homeland as the last light goes, with crackling arcs of lightning and sparks gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

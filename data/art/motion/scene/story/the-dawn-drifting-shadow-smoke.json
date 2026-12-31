@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/story/the-dawn-drifting-shadow-smoke",
+  "kind": "pose",
+  "name": "Fast graceful ascent she rises upright",
+  "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of drifting shadow, smoke and pale starlight with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 2 cards that carried this sentence inline; edit it here and every one follows."
+}

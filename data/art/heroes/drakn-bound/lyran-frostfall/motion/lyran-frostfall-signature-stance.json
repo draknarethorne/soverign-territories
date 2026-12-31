@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-bound/lyran-frostfall/motion/lyran-frostfall-signature-stance",
+  "kind": "pose",
+  "name": "Lyran frostfall signature stance",
+  "pose": "She stands with weight grounded and even, shoulders squared to the camera, chin level, a focused and steady gaze — a disciplined, battle-ready stance, her expression calm and controlled, breath visible in the cold air.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "lyran-frostfall's signature scene. Written for women like the rest of the library; he/his/him return at generation."
+}

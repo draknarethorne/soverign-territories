@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-lightning",
+  "kind": "pose",
+  "name": "Domain Lightning",
+  "pose": "She stands with one arm raised toward a storm sky and the other hand open at her side, lightning arcing between them, her eyes bright and fixed on the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

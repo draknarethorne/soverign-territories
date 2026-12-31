@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakneta/motion/drakneta-signature-holo",
+  "kind": "pose",
+  "name": "Stands with the staff planted and",
+  "pose": "She stands with the staff planted and her free hand cupped around a fierce ball of lightning at chest height, her hair lifted by static, chin lifted, an intense, knowing gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -5,7 +5,7 @@
   "heroArt": "data/art/dragons/elder-dragons/pyraxis.json",
   "name": "Lair",
   "components": {
-    "pose": "The dragon lies coiled across its hoard like a sleeping king, one wing half-spread, head raised and turned toward the camera with a proud, watchful gaze, smoke curling from its nostrils.",
+    "pose": "data/art/heroes/elder-dragons/pyraxis/motion/pyraxis-lair.json",
     "background": "data/art/backgrounds/fantasy/lairs/fire-volcanic-cavern.json",
     "hoard": "data/art/hoards/fire-hoard.json",
     "effects": "A few drifting embers and a soft heat shimmer rise from the hoard - understated."

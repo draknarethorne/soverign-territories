@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/craft/craft-necromancer",
+  "kind": "pose",
+  "name": "Craft Necromancer",
+  "pose": "She stands before an open tomb door with one hand raised as pale light seeps out of the dark within, her other hand steady, looking to the camera calmly; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'craft' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

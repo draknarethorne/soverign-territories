@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/duty/duty-blessing",
+  "kind": "pose",
+  "name": "Duty blessing",
+  "pose": "She stands with both palms open and lifted in front of her, her wings half spread, her head bowed slightly and then lifting her eyes to the camera with a gentle, grave warmth; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'duty' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

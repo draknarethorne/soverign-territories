@@ -6,7 +6,7 @@
   "name": "Signature Holo",
   "finish": "holo",
   "components": {
-    "pose": "She stands with the staff planted and her free arm raised high, palm open to the sky, her hair and fringe lifted by a rising spirit-wind, chin lifted, a fierce, proud gaze straight to the camera; full figure visible.",
+    "pose": "data/art/heroes/drakn-sisters/draknara/motion/draknara-signature-holo.json",
     "expression": "data/art/heroes/drakn-sisters/draknara/expressions/grounded-intense-stare-the-weight-of.json",
     "wearing": "data/art/wardrobe/clothing/gowns/ethereal-sheer-gown.json",
     "jewelry": "data/art/wardrobe/jewelry/sets/metal-gem-set.json",

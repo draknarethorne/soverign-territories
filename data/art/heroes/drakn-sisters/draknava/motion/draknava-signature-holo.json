@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknava/motion/draknava-signature-holo",
+  "kind": "pose",
+  "name": "Rises on tiptoe with the staff",
+  "pose": "She rises on tiptoe with the staff raised in one hand and her other arm flung wide, her hair, ribbons and gown streaming in the gale, chin lifted, a joyful, radiant gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

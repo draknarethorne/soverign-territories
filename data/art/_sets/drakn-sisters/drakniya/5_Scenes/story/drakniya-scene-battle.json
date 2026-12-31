@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/drakniya-thorne.json",
   "name": "Battle",
   "components": {
-    "pose": "She plants her feet and drives her living-wood staff into the ground with both hands, chin lifted, a determined, fierce gaze straight to the camera; full figure visible.",
+    "pose": "data/art/heroes/drakn-sisters/drakniya/motion/drakniya-battle.json",
     "wearing": "data/art/heroes/drakn-sisters/drakniya/clothing/battle-gear.json",
     "headwear": "data/art/heroes/drakn-sisters/drakniya/headwear/scene-battle-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/drakniya/jewelry/scene-battle-jewelry.json",

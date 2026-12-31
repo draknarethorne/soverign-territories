@@ -4,9 +4,9 @@
   "stage": "scene",
   "heroArt": "data/art/heroes/drakn-bound/dorian-stormstrike.json",
   "name": "Signature",
-  "pose": "He stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, his expression calm and centered, utterly still despite the crackling energy around him.",
   "effects": "A faint arc of electric-gold static crackles around his hands.",
   "components": {
+    "pose": "data/art/heroes/drakn-bound/dorian-stormstrike/motion/dorian-stormstrike-signature-stance.json",
     "eye_effect": "off",
     "wearing": "data/art/heroes/drakn-bound/dorian-stormstrike/clothing/armor-default-wearing.json",
     "jewelry": "none, unadorned",

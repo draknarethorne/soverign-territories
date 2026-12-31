@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-fire",
+  "kind": "pose",
+  "name": "Domain Fire",
+  "pose": "She stands before a forge-bright glow with a flame held in her open palm and the other hand raised, sparks flying around her, her face lit warm as she looks to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

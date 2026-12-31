@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/drakness-thorne.json",
   "name": "Battle",
   "components": {
-    "pose": "She strides forward mid-cast with her reaper scythe in one hand and the other arm thrust out palm-first to command the dead, her cape streaming behind her, chin lifted, a fierce, commanding gaze straight to the camera; full figure visible.",
+    "pose": "data/art/heroes/drakn-sisters/drakness/motion/drakness-battle.json",
     "wearing": "data/art/heroes/drakn-sisters/drakness/clothing/battle-gear.json",
     "headwear": "data/art/heroes/drakn-sisters/drakness/headwear/scene-battle-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/drakness/jewelry/scene-battle-jewelry.json",

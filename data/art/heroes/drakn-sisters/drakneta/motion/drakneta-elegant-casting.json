@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakneta/motion/drakneta-elegant-casting",
+  "kind": "pose",
+  "name": "Stands in a sharp athletic stance",
+  "pose": "She stands in a sharp, athletic stance, one arm thrust forward with fingers spread as bolts arc from her fingertips, the other hand held back at her hip gathering a crackling sphere, torso twisted and hips cocked, a bold, smirking gaze to the camera. A violent gust whips her hem, sleeves and hair. Casting with her bare hands only.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

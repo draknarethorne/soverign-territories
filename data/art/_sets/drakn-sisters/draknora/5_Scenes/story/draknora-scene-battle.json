@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
   "name": "Battle",
   "components": {
-    "pose": "She charges forward in a wide lunge with her flame sword swept back in one hand and the other palm thrust forward, hair and cape streaming, a fierce, exhilarated gaze straight to the camera; full figure visible.",
+    "pose": "data/art/heroes/drakn-sisters/draknora/motion/draknora-battle.json",
     "wearing": "data/art/heroes/drakn-sisters/draknora/clothing/battle-gear.json",
     "headwear": "data/art/heroes/drakn-sisters/draknora/headwear/scene-battle-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/draknora/jewelry/scene-battle-jewelry.json",

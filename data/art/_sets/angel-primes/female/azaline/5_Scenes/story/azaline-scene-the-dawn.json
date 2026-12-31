@@ -6,7 +6,7 @@
   "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "name": "TheDawn",
   "components": {
-    "pose": "Fast, graceful ascent: she rises upright through the centre of a great column of swirling frost, snowflakes and ice crystals with her wings half open and her body turning gently, arms out and lifted, head lifted and gaze to the camera, joyful and free; full figure from head to toe visible.",
+    "pose": "data/art/motion/scene/story/the-dawn-swirling-frost-snowflakes.json",
     "wearing": "data/art/wardrobe/clothing/dresses/slip-dress.json",
     "jewelry": "data/art/wardrobe/jewelry/rings/signet-rings.json",
     "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json",

@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-ice",
+  "kind": "pose",
+  "name": "Domain Ice",
+  "pose": "She stands in falling snow with one hand outstretched and frost spreading across the ground from her fingers, her breath misting as she looks to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

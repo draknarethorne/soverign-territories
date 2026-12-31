@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/craft/craft-cleric",
+  "kind": "pose",
+  "name": "Craft Cleric",
+  "pose": "She kneels beside a sword planted in the ground, one hand resting on its hilt and her head bowed in prayer, then lifting her eyes to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'craft' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

@@ -5,7 +5,7 @@
   "heroArt": "data/art/dragons/elder-dragons/umbrath.json",
   "name": "Lair",
   "components": {
-    "pose": "The dragon looms among its relics, wings half-folded like torn shadow, head lowered then raised toward the camera with a cold, knowing gaze, shadows pooling at its feet.",
+    "pose": "data/art/heroes/elder-dragons/umbrath/motion/umbrath-lair.json",
     "background": "data/art/backgrounds/fantasy/lairs/darkness-crypt-vault.json",
     "hoard": "data/art/hoards/darkness-hoard.json",
     "effects": "A few soft wisps of shadow and a faint amethyst haze drift across the hoard - understated."

@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknara/motion/draknara-elegant-casting",
+  "kind": "pose",
+  "name": "Stands grounded in a wide stance",
+  "pose": "She stands grounded in a wide stance, knees softly bent, both palms pressed down toward the earth as the ground ripples, then one hand sweeping up with fingers spread to lift a swirl of stones and dust around her, torso turned three-quarters, a calm, powerful gaze to the camera. A strong gust streams her fringe, sash and hair sideways. Casting with her bare hands only.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

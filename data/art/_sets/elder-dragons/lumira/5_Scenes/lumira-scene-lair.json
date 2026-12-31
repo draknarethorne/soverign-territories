@@ -5,7 +5,7 @@
   "heroArt": "data/art/dragons/elder-dragons/lumira.json",
   "name": "Lair",
   "components": {
-    "pose": "The dragon rests on a dais of gold amid its treasure, wings partly unfurled to catch the light, head raised and turned toward the camera with a serene, luminous gaze.",
+    "pose": "data/art/heroes/elder-dragons/lumira/motion/lumira-lair.json",
     "background": "data/art/backgrounds/fantasy/lairs/light-ruined-cathedral-nave.json",
     "hoard": "data/art/hoards/light-hoard.json",
     "effects": "Soft golden motes drift through the shafts of light like dust in sunlight - understated."

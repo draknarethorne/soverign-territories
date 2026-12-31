@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknora/motion/draknora-signature-holo",
+  "kind": "pose",
+  "name": "Stands tall at the edge of",
+  "pose": "She stands tall at the edge of the battlement with the sword raised overhead pointing at the sky and her other hand thrust out palm-forward, hair and cape streaming in the updraft, a fierce, triumphant gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/quiet/quiet-study",
+  "kind": "pose",
+  "name": "Quiet study",
+  "pose": "She sits at a heavy wooden desk by candlelight with a book open before her and a hand resting on the page, her wings drawn tight, looking up at the camera as if interrupted; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'quiet' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

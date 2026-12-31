@@ -1,0 +1,10 @@
+{
+  "id": "heroes/elder-dragons/aquaria/motion/aquaria-lair",
+  "kind": "pose",
+  "name": "Dragon rests half submerged in a",
+  "pose": "The dragon rests half-submerged in a still tide pool, coils draped over a mound of treasure, head raised and turned toward the camera with a calm, regal gaze, water streaming from its wings.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

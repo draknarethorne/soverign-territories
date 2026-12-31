@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
   "name": "Battle",
   "components": {
-    "pose": "She stands braced against the storm with her frost-crystal staff raised in one hand and the other palm held out, her cloak whipping, an icy, unshakable gaze straight to the camera; full figure visible.",
+    "pose": "data/art/heroes/drakn-sisters/draknira/motion/draknira-battle.json",
     "wearing": "data/art/heroes/drakn-sisters/draknira/clothing/battle-gear.json",
     "headwear": "data/art/heroes/drakn-sisters/draknira/headwear/scene-battle-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/draknira/jewelry/scene-battle-jewelry.json",

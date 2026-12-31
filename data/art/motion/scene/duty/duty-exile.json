@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/duty/duty-exile",
+  "kind": "pose",
+  "name": "Duty exile",
+  "pose": "She kneels alone among cold ash with her wings drooping and a few black feathers falling around her, one hand resting on the ground and her face lifted to the camera, weary and unrepentant; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'duty' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

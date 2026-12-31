@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakneta/motion/drakneta-signature-stance",
+  "kind": "pose",
+  "name": "Drakneta signature stance",
+  "pose": "She stands with weight shifted, one arm bent at the elbow, her hand cupped with a ball of crackling {{MAGIC}} lightning fusing in her palm as she casts; her other hand rests on an ornate staff planted at her side. Her gaze is direct and focused on the camera, her expression composed with a quiet, knowing smile.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "drakneta's signature scenes (plain and shiny)."
+}

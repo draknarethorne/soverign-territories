@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknira/motion/draknira-signature-holo",
+  "kind": "pose",
+  "name": "Stands still and regal on the",
+  "pose": "She stands still and regal on the dais with the staff raised in one hand and the other palm turned down over the frost spreading across the floor, her mantle lifted by a cold wind, a calm, absolute gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

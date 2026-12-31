@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/drakniss-thorne.json",
   "name": "TheDawn",
   "components": {
-    "pose": "Slow, gentle ascent: she floats upward out of a column of golden light as the clouds part, arms lowered slightly away from her sides with palms open and turned up, head lifted and gaze to the camera, peaceful and radiant; full figure from head to toe visible.",
+    "pose": "data/art/heroes/drakn-sisters/drakniss/motion/drakniss-the-dawn.json",
     "wearing": "data/art/heroes/drakn-sisters/drakniss/clothing/dawn-regalia.json",
     "headwear": "data/art/heroes/drakn-sisters/drakniss/headwear/scene-lineup-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/drakniss/jewelry/scene-lineup-jewelry.json",

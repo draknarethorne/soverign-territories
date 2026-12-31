@@ -1,0 +1,10 @@
+{
+  "id": "heroes/elder-dragons/glaciora/motion/glaciora-lair",
+  "kind": "pose",
+  "name": "Dragon lies curled on a shelf",
+  "pose": "The dragon lies curled on a shelf of blue ice, tail wrapped around its treasure, head raised and turned toward the camera with a cool, imperious gaze, frost-breath drifting from its nostrils.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

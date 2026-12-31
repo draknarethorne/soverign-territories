@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-neutral",
+  "kind": "pose",
+  "name": "Domain Neutral",
+  "pose": "She stands in a still, open space with both hands held out level at her sides, palms up, feathers drifting slowly down around her as she looks quietly to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

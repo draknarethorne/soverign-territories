@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/duty/duty-reckoning",
+  "kind": "pose",
+  "name": "Duty reckoning",
+  "pose": "She walks out of smoke and wreckage toward the camera, her weapon dragging a line through the ash behind her, her wings scorched and ragged at the edges, her jaw set and her eyes direct; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'duty' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

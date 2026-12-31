@@ -1,0 +1,10 @@
+{
+  "id": "heroes/elder-dragons/zephyros/motion/zephyros-lair",
+  "kind": "pose",
+  "name": "Dragon perches on a wind carved",
+  "pose": "The dragon perches on a wind-carved stone arch with wings half-spread, tail trailing in the breeze, head raised and turned toward the camera with a free, playful gaze.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

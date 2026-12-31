@@ -1,0 +1,10 @@
+{
+  "id": "heroes/elder-dragons/lumira/motion/lumira-lair",
+  "kind": "pose",
+  "name": "Dragon rests on a dais of",
+  "pose": "The dragon rests on a dais of gold amid its treasure, wings partly unfurled to catch the light, head raised and turned toward the camera with a serene, luminous gaze.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

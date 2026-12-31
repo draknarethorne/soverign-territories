@@ -6,7 +6,7 @@
   "name": "Signature Holo",
   "finish": "holo",
   "components": {
-    "pose": "She hovers a hand's breadth above the ground, the scythe raised overhead in both hands as a great arc of soul-light sweeps from the blade, her cape billowing upward, chin lifted, a regal, commanding gaze straight to the camera; full figure visible.",
+    "pose": "data/art/heroes/drakn-sisters/drakness/motion/drakness-signature-holo.json",
     "wearing": "data/art/heroes/drakn-sisters/drakness/armor/bone-wearing.json",
     "arms": "data/art/heroes/drakn-sisters/drakness/armor/bone-arms.json",
     "jewelry": "data/art/wardrobe/jewelry/necklaces/bone-skull-pendant.json",

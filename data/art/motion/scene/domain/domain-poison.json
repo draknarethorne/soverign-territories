@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-poison",
+  "kind": "pose",
+  "name": "Domain Poison",
+  "pose": "She stands among drifting green mist with a small vial held up in one hand and a curl of vapour trailing from the other, a measured smile as she looks to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

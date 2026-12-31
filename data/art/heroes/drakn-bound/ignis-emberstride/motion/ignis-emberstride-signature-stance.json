@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-bound/ignis-emberstride/motion/ignis-emberstride-signature-stance",
+  "kind": "pose",
+  "name": "Ignis emberstride signature stance",
+  "pose": "She stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, a fierce grin breaking across her face, eager for the fight.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "ignis-emberstride's signature scene. Written for women like the rest of the library; he/his/him return at generation."
+}

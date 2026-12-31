@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/duty/duty-vigil",
+  "kind": "pose",
+  "name": "Duty vigil",
+  "pose": "She stands upright on a high stone gatehouse at first light, her weapon planted point-down before her with both hands resting on it, wings folded behind her, her gaze steady and calm toward the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'duty' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

@@ -344,6 +344,16 @@ The scopes above form a hierarchy: a hero's signature item should not re-describ
 - Change the base and every piece built on it follows; `art_refs.py where-used` and `move` see `extends` paths like any other reference.
 - Repeated inline sentences, poses and expressions are pulled into pieces by `tools/art/extract_literals.py` (preview first; a refactor must leave the prompts byte-identical).
   A pose or expression piece is small: kind `pose` needs only `pose`, kind `expression` only `expression` (shared ones live in `motion/scene/` and `motion/expressions/scene/`, a hero's own beside her).
+- **Every pose has one home (December 31).** No card, base-set recipe row or card field writes pose text inline any more; the ComfyUI pose picker
+  can only offer what lives in a motion folder (`tools/prompts/build_slot_choices.py`). Where a pose goes:
+  - used by several heroes: `motion/scene/<series>/`, the series being the cards' folder (`story`, `realm`, `glamour`) or the
+    `_settings/scene-recipes.json` section (`duty`, `quiet`, `domain`, `craft`); recipe rows point at the piece (`"pose": "data/art/motion/scene/duty/duty-vigil.json"`);
+  - used by one hero: `heroes/<group>/[<division>/]<slug>/motion/<slug>-<scene>.json`;
+  - a theme's poses stay in the theme's `motion/`.
+  File stems are the picker's ids, so they must be unique across every motion folder (the catalogue builder fails otherwise).
+  Pose text is written for women like the rest of the library; a male hero's prompt gets he/his/him at generation.
+  Only text that holds a fill token (the realm `nightfall` row's `{mat}`) stays inline. Move new inline text with
+  `python tools/art/extract_literals.py --slot pose --min-uses 1` (preview, then `--apply`) and prove it with unchanged `prompts/`.
 
 **Frames: one wording, many heroes.** When several heroes have the same piece with only a few values different (the ten sisters' celestial armor), write the shared wording once as a *frame* with named gaps
 and let each hero fill the gaps. The frame is a normal piece whose text holds `[[SLOT]]` markers; a piece extends it and supplies `vars`:
@@ -439,7 +449,7 @@ The core library is the D&D mass every theme and hero draws on; themes sit on to
 | `wardrobe/jewelry/`, `headwear/`, `accessories/`, `capes/` | 62, 24, 15 and 14 pieces (jewelry was 22: now 31 atomic items and nine sets that compose them; the angel editorial, glamour and city-street showcases wear an occasion set in their own metal and gem) | the older jewelry pieces are shortcuts (bundles, `matching-...` stand-ins, a hard-coded gold or silver): replace them with the real pieces as cards are moved over. Thin: `bracelets`, `earrings`, `circlets`, `hats`, `hoods` (3 each) |
 | `cosmetics/` | highlights 20, **makeup 50** (was 3): natural, glam, bold, dramatic, retro, editorial, eyes, lips and brows looks in palette tokens (glass skin, siren and fox eyes, chrome lids, blurred lips, laminated brows ...); the female angels' occasion showcases each wear one | more looks as trends move; one lip and nail colour per identity (no per-outfit colour); only showcase and scene templates render makeup |
 | `backgrounds/modern/` | 32 pieces: `coast` 8, `resort` 7, `rural` 8, `interior` 5, `urban` 4 (was 14; every angel shared one beach, one pool and one garden) | `urban` and `interior` are next if the daily-photo set needs more city and indoor settings |
-| `motion/` | 100 pieces; `gaze` 3, `expressions/playful` 3 | `expressions/scene` and `expressions/studio` (10 pieces) are unused |
+| `motion/` | 151 pieces (was 100; inline poses moved in December 31, 65 of them in `motion/scene/<series>/`); `gaze` 3, `expressions/playful` 3 | `expressions/scene` and `expressions/studio` (10 pieces) are unused |
 | `wardrobe/weapons/` | 45 pieces in 13 families (`staves` 8 and `wands` 7, up from 2 and 1, matched to the angels' elements) | two-handed swords and maces, spears; held items live in `props/` |
 | `wardrobe/props/` | 28 pieces (instruments, holy symbols, orbs, reagent kits, lanterns, banners, books ...) | grow with scenes |
 | `races/` | 8 race pieces (`races/<race>/race.json`: human, high, wood and dark elf, orc, dwarf, celestial, barbarian) plus human hair (46) | not yet wired into the templates; planned `{{RACE}}` slot in the Figure line for bound heroes and non-human units; per-race hair when needed |

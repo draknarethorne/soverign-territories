@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/glamour/elegant-casting-swirling-frost-snowflakes",
+  "kind": "pose",
+  "name": "Is caught mid turn in a",
+  "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of swirling frost, snowflakes and ice crystals around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 2 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -6,7 +6,7 @@
   "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "name": "Bond",
   "components": {
-    "pose": "She stands close to her bonded companion, one hand raised and gently resting against it, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the companion turns toward her and both are fully in frame.",
+    "pose": "data/art/motion/scene/bond-hand-on-companion.json",
     "wearing": "data/art/wardrobe/clothing/gowns/long-evening-gown.json",
     "jewelry": "data/art/wardrobe/jewelry/earrings/ear-cuffs.json",
     "legs_feet": "data/art/wardrobe/footwear/studio/barefoot-fine-anklets.json",

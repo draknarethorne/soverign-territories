@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-bound/zephyr-galeheart/motion/zephyr-galeheart-signature-stance",
+  "kind": "pose",
+  "name": "Zephyr galeheart signature stance",
+  "pose": "She stands with weight shifted onto one leg, shoulders loose and ready, a confident, determined gaze toward the camera — a battle-ready stance, her expression bright and eager, hair whipping in the wind.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "zephyr-galeheart's signature scene. Written for women like the rest of the library; he/his/him return at generation."
+}

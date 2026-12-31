@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknora/motion/draknora-elegant-casting",
+  "kind": "pose",
+  "name": "Stands in a dramatic lunge weight",
+  "pose": "She stands in a dramatic lunge, weight over her front leg, one arm thrown out to the side with an open palm releasing a rolling wave of flame, the other hand drawn back at her shoulder shaping a bright ball of fire between her fingers, torso arched, chin lifted, a fierce, confident gaze to the camera. A hot, gusting wind whips her gown, hem and hair upward. Casting with her bare hands only.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

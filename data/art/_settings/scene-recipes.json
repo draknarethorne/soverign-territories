@@ -16,7 +16,7 @@
         "highlands",
         "mountains"
       ],
-      "pose": "She stands upright on a high stone gatehouse at first light, her weapon planted point-down before her with both hands resting on it, wings folded behind her, her gaze steady and calm toward the camera; full figure visible.",
+      "pose": "data/art/motion/scene/duty/duty-vigil.json",
       "effects": "The first light of dawn lies along her wings and {mat} drift in the cold air around her, {{MAGIC}} light on the edge of her weapon."
     },
     {
@@ -34,7 +34,7 @@
         "interiors",
         "library"
       ],
-      "pose": "She stands with both palms open and lifted in front of her, her wings half spread, her head bowed slightly and then lifting her eyes to the camera with a gentle, grave warmth; full figure visible.",
+      "pose": "data/art/motion/scene/duty/duty-blessing.json",
       "effects": "Soft {mat} gather above her open palms and fall away like light rain, {{MAGIC}} motes drifting down through the air."
     },
     {
@@ -52,7 +52,7 @@
         "ruins",
         "castle"
       ],
-      "pose": "She stands on broad stone steps with her weapon held low in one hand, its point near the ground, the other hand raised flat as if halting someone below, wings arched back, an unyielding, level gaze to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/duty/duty-judgment.json",
       "effects": "A hard, cold light falls from above onto the steps and {mat} gather heavily at her feet, {{MAGIC}} light along the edge of her weapon."
     },
     {
@@ -70,7 +70,7 @@
         "ruins"
       ],
       "realm": "data/art/realms/fantasy-gothic.json",
-      "pose": "She walks out of smoke and wreckage toward the camera, her weapon dragging a line through the ash behind her, her wings scorched and ragged at the edges, her jaw set and her eyes direct; full figure visible.",
+      "pose": "data/art/motion/scene/duty/duty-reckoning.json",
       "effects": "Smoke and drifting ash roll past her and {mat} gutter around her like a dying fire, {{MAGIC}} light low and dull."
     },
     {
@@ -88,7 +88,7 @@
         "dungeons"
       ],
       "realm": "data/art/realms/fantasy-gothic.json",
-      "pose": "She kneels alone among cold ash with her wings drooping and a few black feathers falling around her, one hand resting on the ground and her face lifted to the camera, weary and unrepentant; full figure visible.",
+      "pose": "data/art/motion/scene/duty/duty-exile.json",
       "effects": "Black feathers and fine ash drift down around her and {mat} lie dim and low along the ground, a faint {{MAGIC}} ember in her open hand."
     }
   ],
@@ -108,7 +108,7 @@
         "interiors"
       ],
       "realm": "data/art/realms/fantasy-pastoral.json",
-      "pose": "She sits on a low stone bench in a sunlit cloister, her wings folded loosely, one hand resting in her lap and her face lifted toward the camera in quiet contentment; full figure visible.",
+      "pose": "data/art/motion/scene/quiet/quiet-cloister.json",
       "effects": "Sunlight falls through the arches in long bars and {mat} drift in it."
     },
     {
@@ -127,7 +127,7 @@
         "jungle"
       ],
       "realm": "data/art/realms/fantasy-pastoral.json",
-      "pose": "She kneels in a walled garden with one hand touching the leaves of a plant, her wings lowered, glancing up at the camera with a small, unguarded smile; full figure visible.",
+      "pose": "data/art/motion/scene/quiet/quiet-garden.json",
       "effects": "{mat} lie faintly on the leaves and soil around her, with the softest {{MAGIC}} light."
     },
     {
@@ -144,7 +144,7 @@
         "library",
         "interiors"
       ],
-      "pose": "She sits at a heavy wooden desk by candlelight with a book open before her and a hand resting on the page, her wings drawn tight, looking up at the camera as if interrupted; full figure visible.",
+      "pose": "data/art/motion/scene/quiet/quiet-study.json",
       "effects": "Candlelight and {mat} gather over the open page, {{MAGIC}} light faint on her fingers."
     },
     {
@@ -163,7 +163,7 @@
         "mountains"
       ],
       "realm": "data/art/realms/fantasy-gothic.json",
-      "pose": "She sits on a rock beside a low camp fire at night with her weapon across her knees and her wings wrapped around her shoulders, staring into the flames and then toward the camera; full figure visible.",
+      "pose": "data/art/motion/scene/quiet/quiet-watch-fire.json",
       "effects": "Firelight flickers along her wings while {mat} curl in the heat above the fire, {{MAGIC}} light low in her eyes."
     },
     {
@@ -181,7 +181,7 @@
         "dungeons"
       ],
       "realm": "data/art/realms/fantasy-gothic.json",
-      "pose": "She sits alone on the broken steps of a ruined chapel, her wings hanging heavy, her chin resting on one hand as she looks toward the camera with a tired, knowing calm; full figure visible.",
+      "pose": "data/art/motion/scene/quiet/quiet-ruin.json",
       "effects": "A few black feathers lie on the stone around her and {mat} hang faintly in the still air, {{MAGIC}} light almost gone."
     }
   ],
@@ -191,7 +191,7 @@
       "wearing": "armor",
       "holding": "none",
       "eyes": "full-glow",
-      "pose": "She stands on a high ledge with her arms swept wide and her head back, wings spread, as a burst of brightness pours out from her; her eyes find the camera; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-light.json",
       "effects": "{mat} fan out from her in every direction and {{MAGIC}} light washes across the ground and the air."
     },
     {
@@ -199,7 +199,7 @@
       "wearing": "gown",
       "holding": "none",
       "eyes": "iris-kindling",
-      "pose": "She wades knee-deep through shallow water with one hand trailing across the surface and the other raised, a low wave curling around her legs, glancing back to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-water.json",
       "effects": "{mat} rise in smooth ribbons around her arms and the water holds her reflection, {{MAGIC}} light moving under the surface."
     },
     {
@@ -207,7 +207,7 @@
       "wearing": "gown",
       "holding": "none",
       "eyes": "iris-kindling",
-      "pose": "She crouches with one hand pressed into the soil while vines and flowers rise around it, the other hand lifting, looking up to the camera with calm delight; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-grass.json",
       "effects": "{mat} unfurl around her hand and climb her arm, with {{MAGIC}} light at the tips of every new leaf."
     },
     {
@@ -215,7 +215,7 @@
       "wearing": "gown",
       "holding": "none",
       "eyes": "iris-kindling",
-      "pose": "She stands on a cliff edge with her arms out, hair and clothing streaming in a strong wind, leaning into it with her eyes to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-wind.json",
       "effects": "{mat} stream around her in long lines and {{MAGIC}} light traces the currents of the wind."
     },
     {
@@ -223,7 +223,7 @@
       "wearing": "armor",
       "holding": "none",
       "eyes": "partial-glow",
-      "pose": "She stands braced with one hand pressed flat to a rock face and the other raised, loose stones lifting from the ground around her, her gaze steady on the camera; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-earth.json",
       "effects": "{mat} rise from the ground in slow, heavy columns and {{MAGIC}} light runs through the cracks in the rock."
     },
     {
@@ -231,7 +231,7 @@
       "wearing": "armor",
       "holding": "none",
       "eyes": "full-glow",
-      "pose": "She stands with one arm raised toward a storm sky and the other hand open at her side, lightning arcing between them, her eyes bright and fixed on the camera; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-lightning.json",
       "effects": "{mat} crack in forks between her hands and the clouds, {{MAGIC}} light flashing across her armor and the wet ground."
     },
     {
@@ -239,7 +239,7 @@
       "wearing": "gown",
       "holding": "none",
       "eyes": "iris-kindling",
-      "pose": "She stands in falling snow with one hand outstretched and frost spreading across the ground from her fingers, her breath misting as she looks to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-ice.json",
       "effects": "{mat} spread outward in fine patterns and {{MAGIC}} light glints in every crystal."
     },
     {
@@ -247,7 +247,7 @@
       "wearing": "armor",
       "holding": "none",
       "eyes": "full-glow",
-      "pose": "She stands before a forge-bright glow with a flame held in her open palm and the other hand raised, sparks flying around her, her face lit warm as she looks to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-fire.json",
       "effects": "{mat} rise off her palm in a tall, steady flame, {{MAGIC}} light in the heat haze."
     },
     {
@@ -255,7 +255,7 @@
       "wearing": "gown",
       "holding": "none",
       "eyes": "partial-glow",
-      "pose": "She stands among drifting green mist with a small vial held up in one hand and a curl of vapour trailing from the other, a measured smile as she looks to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-poison.json",
       "effects": "{mat} coil slowly around her wrists and the vial, {{MAGIC}} light pale inside the mist."
     },
     {
@@ -263,7 +263,7 @@
       "wearing": "gown",
       "holding": "none",
       "eyes": "partial-glow",
-      "pose": "She stands at the edge of a deep shadow that pools around her feet and climbs her clothing, one hand lifted as the dark curls up it, her eyes calm and direct to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-darkness.json",
       "effects": "{mat} pool and roll along the ground and up her arm, a cold {{MAGIC}} light at the edges."
     },
     {
@@ -271,7 +271,7 @@
       "wearing": "gown",
       "holding": "none",
       "eyes": "natural",
-      "pose": "She stands in a still, open space with both hands held out level at her sides, palms up, feathers drifting slowly down around her as she looks quietly to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/domain/domain-neutral.json",
       "effects": "{mat} drift down in the still air and {{MAGIC}} light rests softly on every feather."
     }
   ],
@@ -286,7 +286,7 @@
         "forests",
         "highlands"
       ],
-      "pose": "She kneels at a small stone altar, shaking a bundle of bone and feather charms with one hand and drawing a line of ash across her other palm, her eyes to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-shaman.json",
       "effects": "Ash and {mat} lift from the altar in a thin spiral and {{MAGIC}} light gathers on the charms."
     },
     {
@@ -299,7 +299,7 @@
         "ruins",
         "dungeons"
       ],
-      "pose": "She stands in a low guard with her dark blade held two-handed at her side, shadow pooling at her boots, her gaze level and unafraid toward the camera; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-shadow-knight.json",
       "effects": "{mat} pool around her feet and cling to the blade, {{MAGIC}} light cold along its edge."
     },
     {
@@ -312,7 +312,7 @@
         "evening",
         "interiors"
       ],
-      "pose": "She stands mid-song with one hand on her instrument and the other raised, her mouth slightly open and her head tilted, playing straight to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-bard.json",
       "effects": "{mat} drift out from the strings in slow ribbons and {{MAGIC}} light glints in the air with each note."
     },
     {
@@ -324,7 +324,7 @@
         "dungeons",
         "ruins"
       ],
-      "pose": "She stands before an open tomb door with one hand raised as pale light seeps out of the dark within, her other hand steady, looking to the camera calmly; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-necromancer.json",
       "effects": "Cold {mat} seep out of the tomb along the floor and {{MAGIC}} light gathers pale around her fingers."
     },
     {
@@ -337,7 +337,7 @@
         "temple",
         "interiors"
       ],
-      "pose": "She stands inside a drawn ring of chalk glyphs, her hands pressed together and then parting as a small shape of light forms between them, her eyes bright and on the camera; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-summoner.json",
       "effects": "{mat} turn around the ring and gather between her palms, {{MAGIC}} light tracing the chalk lines."
     },
     {
@@ -350,7 +350,7 @@
         "interiors",
         "temple"
       ],
-      "pose": "She stands at a tall lectern turning a page of a large book with one hand while the other draws a rune in the air, glancing up to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-wizard.json",
       "effects": "The rune hangs glowing in the air where her finger passed and {mat} thread along the page, {{MAGIC}} light on her fingertips."
     },
     {
@@ -363,7 +363,7 @@
         "evening",
         "library"
       ],
-      "pose": "She holds a hand mirror up beside her face with one hand while the other weaves a thread of light that wraps around its glass, her eyes meeting the camera in the reflection; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-enchanter.json",
       "effects": "{mat} wind around the mirror's frame and {{MAGIC}} light shimmers on its surface."
     },
     {
@@ -376,7 +376,7 @@
         "battlefield",
         "ruins"
       ],
-      "pose": "She kneels beside a sword planted in the ground, one hand resting on its hilt and her head bowed in prayer, then lifting her eyes to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-cleric.json",
       "effects": "Soft {mat} gather around the sword and her hand, {{MAGIC}} light rising from the blade like a quiet flame."
     },
     {
@@ -389,7 +389,7 @@
         "farmland",
         "jungle"
       ],
-      "pose": "She stands barefoot in a forest clearing with one hand resting on a tree trunk and the other held out, palm up, with a few seeds in it, a small bird landing on her fingers as she looks to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-druid.json",
       "effects": "{mat} run faintly up the bark and over her hand, {{MAGIC}} light in the new leaves."
     },
     {
@@ -402,7 +402,7 @@
         "tavern",
         "interiors"
       ],
-      "pose": "She stands with a coin of flame walking across her knuckles and the other hand raised, a showwoman's smile, her eyes bright and straight to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-magician.json",
       "effects": "{mat} flicker along her knuckles and drift off, {{MAGIC}} light on her cheek."
     },
     {
@@ -415,7 +415,7 @@
         "library",
         "tavern"
       ],
-      "pose": "She stands at a workbench of glass vessels, pouring one glowing liquid into another with a steady hand, a fine cloud rising, glancing up at the camera over the glass; full figure visible.",
+      "pose": "data/art/motion/scene/craft/craft-alchemist.json",
       "effects": "{mat} rise from the flask in a thin cloud and {{MAGIC}} light glows through the glass."
     }
   ],
@@ -440,7 +440,7 @@
       "wearing": "robe",
       "holding": "none",
       "eyes": "natural",
-      "pose": "She stands on a high vantage with her homeland spread out behind her, one hand lifted slightly toward it, her face turned to the camera with quiet ownership; full figure visible, the land wide and clear behind her.",
+      "pose": "data/art/motion/scene/realm/high-vantage-over-homeland.json",
       "effects": "{mat} drift softly in the air around her, a trace of {{MAGIC}} light that belongs to this country."
     },
     {
@@ -450,7 +450,7 @@
       "wearing": "armor",
       "holding": "weapon",
       "eyes": "natural",
-      "pose": "She walks along an old road through her homeland with a pack on one shoulder, glancing back at the camera mid-stride, dust and weather on her boots; full figure visible.",
+      "pose": "data/art/motion/scene/realm/old-road-walk.json",
       "effects": "A little {mat} stirs at her heels and {{MAGIC}} light glints faintly along her gear."
     },
     {
@@ -460,7 +460,7 @@
       "wearing": "robe",
       "holding": "none",
       "eyes": "natural",
-      "pose": "She stands at the edge of a small settlement in her homeland with one hand resting on a weathered post or wall, homes and people as soft shapes behind her, a calm, assessing look to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/realm/settlement-edge.json",
       "effects": "{mat} gather faintly around her hand where it touches the wall, {{MAGIC}} light very soft."
     },
     {
@@ -470,7 +470,7 @@
       "wearing": "armor",
       "holding": "none",
       "eyes": "partial-glow",
-      "pose": "She stands in the open as the weather of her homeland closes in, her clothing and hair lifting, one hand raised against it and her eyes narrowed and then turned to the camera; full figure visible.",
+      "pose": "data/art/motion/scene/realm/weather-closing-in.json",
       "effects": "{mat} are caught up in the weather and stream around her, {{MAGIC}} light flickering in it."
     },
     {
@@ -490,7 +490,7 @@
     "wearing": "robe",
     "holding": "none",
     "eyes": "natural",
-    "pose": "She stands at ease in her usual place, one hand resting on something familiar, a small, knowing smile toward the camera; full figure visible.",
+    "pose": "data/art/motion/scene/realm/at-ease-usual-place.json",
     "effects": "{mat} gather faintly around her and {{MAGIC}} light stays low and warm."
   }
 }

@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknara/motion/draknara-signature-holo",
+  "kind": "pose",
+  "name": "Stands with the staff planted and",
+  "pose": "She stands with the staff planted and her free arm raised high, palm open to the sky, her hair and fringe lifted by a rising spirit-wind, chin lifted, a fierce, proud gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

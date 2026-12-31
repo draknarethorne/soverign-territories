@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakneta/motion/drakneta-battle",
+  "kind": "pose",
+  "name": "Stands with her storm conduit rod",
+  "pose": "She stands with her storm conduit rod thrust skyward in one hand and the other arm flung out, hair lifted by static, a fierce, exhilarated gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

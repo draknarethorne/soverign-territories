@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/quiet/quiet-ruin",
+  "kind": "pose",
+  "name": "Quiet ruin",
+  "pose": "She sits alone on the broken steps of a ruined chapel, her wings hanging heavy, her chin resting on one hand as she looks toward the camera with a tired, knowing calm; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'quiet' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

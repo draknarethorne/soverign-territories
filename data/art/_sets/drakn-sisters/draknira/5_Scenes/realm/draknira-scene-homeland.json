@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
   "name": "Homeland",
   "components": {
-    "pose": "She stands on a high vantage with her homeland spread out behind her, one hand lifted slightly toward it, her face turned to the camera with quiet ownership; full figure visible, the land wide and clear behind her.",
+    "pose": "data/art/motion/scene/realm/high-vantage-over-homeland.json",
     "wearing": "data/art/heroes/drakn-sisters/draknira/clothing/signature-robe.json",
     "headwear": "data/art/heroes/drakn-sisters/draknira/headwear/scene-robe-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/draknira/jewelry/scene-robe-jewelry.json",

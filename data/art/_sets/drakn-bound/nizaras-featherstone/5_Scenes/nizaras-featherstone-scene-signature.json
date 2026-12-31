@@ -4,9 +4,9 @@
   "stage": "scene",
   "heroArt": "data/art/heroes/drakn-bound/nizaras-featherstone.json",
   "name": "Signature",
-  "pose": "He stands with weight shifted onto one leg, shoulders relaxed, a sharp, watchful gaze toward the camera — a coiled stance ready to move, a faint, knowing smile, utterly at ease in the undergrowth.",
   "effects": "Loose leaves and faint pollen drift and swirl gently around him, stirred by the grove's living magic.",
   "components": {
+    "pose": "data/art/heroes/drakn-bound/nizaras-featherstone/motion/nizaras-featherstone-signature-stance.json",
     "eye_effect": "off",
     "wearing": "data/art/heroes/drakn-bound/nizaras-featherstone/clothing/armor-default-wearing.json",
     "jewelry": "none, unadorned",

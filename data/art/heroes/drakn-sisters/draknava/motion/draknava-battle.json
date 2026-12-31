@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknava/motion/draknava-battle",
+  "kind": "pose",
+  "name": "Leaps mid air with her windsong",
+  "pose": "She leaps mid-air with her windsong staff swept behind her and her free hand flung forward, scarves streaming, a joyful, fierce gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

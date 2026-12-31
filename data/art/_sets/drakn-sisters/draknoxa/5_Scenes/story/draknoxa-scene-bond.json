@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/draknoxa-thorne.json",
   "name": "Bond",
   "components": {
-    "pose": "She stands with a slow, knowing smile before the great dragon, one hand raised and gently resting her palm against its snout, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the dragon's head is lowered to her and its eyes are on her; both are fully in frame.",
+    "pose": "data/art/heroes/drakn-sisters/draknoxa/motion/draknoxa-bond.json",
     "wearing": "data/art/heroes/drakn-sisters/draknoxa/clothing/dawn-regalia.json",
     "headwear": "data/art/heroes/drakn-sisters/draknoxa/headwear/scene-lineup-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/draknoxa/jewelry/scene-lineup-jewelry.json",

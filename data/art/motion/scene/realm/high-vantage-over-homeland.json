@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/realm/high-vantage-over-homeland",
+  "kind": "pose",
+  "name": "High vantage over homeland",
+  "pose": "She stands on a high vantage with her homeland spread out behind her, one hand lifted slightly toward it, her face turned to the camera with quiet ownership; full figure visible, the land wide and clear behind her.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 10 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknara/motion/draknara-battle",
+  "kind": "pose",
+  "name": "Slams her totem staff down with",
+  "pose": "She slams her totem staff down with one hand and sweeps the other arm up, the ground heaving beneath her, hair and fringe flying, a fierce gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

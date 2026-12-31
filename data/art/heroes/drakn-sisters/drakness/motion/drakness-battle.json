@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakness/motion/drakness-battle",
+  "kind": "pose",
+  "name": "Strides forward mid cast with her",
+  "pose": "She strides forward mid-cast with her reaper scythe in one hand and the other arm thrust out palm-first to command the dead, her cape streaming behind her, chin lifted, a fierce, commanding gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

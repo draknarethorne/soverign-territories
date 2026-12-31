@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/glamour/elegant-casting-soft-white-light",
+  "kind": "pose",
+  "name": "Is caught mid turn in a",
+  "pose": "She is caught mid-turn in a spinning cast, one leg lifted behind her, both arms sweeping upward in a spiral gesture that draws a column of soft white light, drifting pale feathers and motes around her, her head turned back to the camera with a bright, serene gaze. Casting with her bare hands only.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 2 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -5,7 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/draknira-thorne.json",
   "name": "Nightfall",
   "components": {
-    "pose": "She stands at the edge of her homeland as the last light goes, with swirling frost, snowflakes and ice crystals gathered low in one open hand like a lantern that lights her face, looking to the camera; full figure visible.",
+    "pose": "data/art/heroes/drakn-sisters/draknira/motion/draknira-nightfall.json",
     "wearing": "data/art/heroes/drakn-sisters/draknira/clothing/signature-robe.json",
     "headwear": "data/art/heroes/drakn-sisters/draknira/headwear/scene-robe-headwear.json",
     "jewelry": "data/art/heroes/drakn-sisters/draknira/jewelry/scene-robe-jewelry.json",

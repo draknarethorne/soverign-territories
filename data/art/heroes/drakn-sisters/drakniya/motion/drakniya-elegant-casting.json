@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakniya/motion/drakniya-elegant-casting",
+  "kind": "pose",
+  "name": "Stands barefoot with one leg stepping",
+  "pose": "She stands barefoot with one leg stepping forward, both hands opening like blossoms as vines and flowers spiral up her arms and unfurl between her palms, head tilted, a warm, radiant gaze to the camera. A breeze streams her skirt, petals and hair. Casting with her bare hands only.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "heroes/elder-dragons/umbrath/motion/umbrath-lair",
+  "kind": "pose",
+  "name": "Dragon looms among its relics wings",
+  "pose": "The dragon looms among its relics, wings half-folded like torn shadow, head lowered then raised toward the camera with a cold, knowing gaze, shadows pooling at its feet.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

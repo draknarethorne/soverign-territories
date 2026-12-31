@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakness/motion/drakness-signature-holo",
+  "kind": "pose",
+  "name": "Hovers a hand s breadth above",
+  "pose": "She hovers a hand's breadth above the ground, the scythe raised overhead in both hands as a great arc of soul-light sweeps from the blade, her cape billowing upward, chin lifted, a regal, commanding gaze straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/realm/weather-closing-in",
+  "kind": "pose",
+  "name": "Weather closing in",
+  "pose": "She stands in the open as the weather of her homeland closes in, her clothing and hair lifting, one hand raised against it and her eyes narrowed and then turned to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 10 cards that carried this sentence inline; edit it here and every one follows."
+}

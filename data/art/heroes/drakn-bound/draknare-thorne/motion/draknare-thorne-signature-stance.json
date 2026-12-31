@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-bound/draknare-thorne/motion/draknare-thorne-signature-stance",
+  "kind": "pose",
+  "name": "Draknare thorne signature stance",
+  "pose": "She stands with weight grounded and even, shoulders squared to the camera, chin level, a focused and steady gaze — a disciplined, battle-ready stance, her expression cold and unreadable, shadow pooling faintly at her feet.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "draknare-thorne's signature scene. Written for women like the rest of the library; he/his/him return at generation."
+}

@@ -5,7 +5,7 @@
   "heroArt": "data/art/dragons/elder-dragons/venomis.json",
   "name": "Lair",
   "components": {
-    "pose": "The dragon coils among its glassware like a collector guarding a laboratory, neck arched, head raised and turned toward the camera with a sly, appraising gaze, a thin curl of mist rising from its jaws.",
+    "pose": "data/art/heroes/elder-dragons/venomis/motion/venomis-lair.json",
     "background": "data/art/backgrounds/fantasy/lairs/poison-fetid-fen-grotto.json",
     "hoard": "data/art/hoards/poison-hoard.json",
     "effects": "A few faint tendrils of toxic mist curl across the hoard, glowing softly - understated."

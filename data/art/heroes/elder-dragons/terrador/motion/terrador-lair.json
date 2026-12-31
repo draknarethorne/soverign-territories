@@ -1,0 +1,10 @@
+{
+  "id": "heroes/elder-dragons/terrador/motion/terrador-lair",
+  "kind": "pose",
+  "name": "Dragon lies like a mountain on",
+  "pose": "The dragon lies like a mountain on a bed of ore, heavy limbs folded beneath it, head raised and turned toward the camera with a slow, unshakable gaze.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

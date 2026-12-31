@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/craft/craft-shadow-knight",
+  "kind": "pose",
+  "name": "Craft Shadow Knight",
+  "pose": "She stands in a low guard with her dark blade held two-handed at her side, shadow pooling at her boots, her gaze level and unafraid toward the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'craft' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

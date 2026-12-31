@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/craft/craft-alchemist",
+  "kind": "pose",
+  "name": "Craft Alchemist",
+  "pose": "She stands at a workbench of glass vessels, pouring one glowing liquid into another with a steady hand, a fine cloud rising, glancing up at the camera over the glass; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'craft' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

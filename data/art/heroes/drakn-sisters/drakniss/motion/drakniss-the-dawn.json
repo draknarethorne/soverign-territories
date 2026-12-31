@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/drakniss/motion/drakniss-the-dawn",
+  "kind": "pose",
+  "name": "Slow gentle ascent she floats upward",
+  "pose": "Slow, gentle ascent: she floats upward out of a column of golden light as the clouds part, arms lowered slightly away from her sides with palms open and turned up, head lifted and gaze to the camera, peaceful and radiant; full figure from head to toe visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

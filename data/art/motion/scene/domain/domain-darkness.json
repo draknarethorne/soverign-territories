@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/domain/domain-darkness",
+  "kind": "pose",
+  "name": "Domain Darkness",
+  "pose": "She stands at the edge of a deep shadow that pools around her feet and climbs her clothing, one hand lifted as the dark curls up it, her eyes calm and direct to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'domain' recipe in _settings/scene-recipes.json; the recipe row points here."
+}

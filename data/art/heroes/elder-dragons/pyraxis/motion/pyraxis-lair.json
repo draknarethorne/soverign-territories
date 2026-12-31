@@ -1,0 +1,10 @@
+{
+  "id": "heroes/elder-dragons/pyraxis/motion/pyraxis-lair",
+  "kind": "pose",
+  "name": "Dragon lies coiled across its hoard",
+  "pose": "The dragon lies coiled across its hoard like a sleeping king, one wing half-spread, head raised and turned toward the camera with a proud, watchful gaze, smoke curling from its nostrils.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

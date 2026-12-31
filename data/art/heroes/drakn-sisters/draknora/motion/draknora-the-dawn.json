@@ -1,0 +1,10 @@
+{
+  "id": "heroes/drakn-sisters/draknora/motion/draknora-the-dawn",
+  "kind": "pose",
+  "name": "Fast explosive ascent she bursts upward",
+  "pose": "Fast, explosive ascent: she bursts upward out of the lava on a surging column of molten rock, arms flung wide and up, back arched, hair and ribbons streaming straight up behind her, caught at the peak of the rush; fierce, exhilarated expression with eyes locked on the camera; full figure from head to toe visible above the lava.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Extracted from 1 cards that carried this sentence inline; edit it here and every one follows."
+}

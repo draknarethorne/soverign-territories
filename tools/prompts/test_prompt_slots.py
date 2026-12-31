@@ -16,6 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "workflows"))
+sys.path.insert(0, str(HERE.parent / "art"))
 
 import build_slot_choices  # noqa: E402
 from engine_render import render  # noqa: E402
@@ -116,7 +117,8 @@ class CatalogueTests(unittest.TestCase):
             entry(self.CAT, "pose", "gone")
 
     def test_built_catalogue_is_consistent(self):
-        catalogue, _ = build_slot_choices.build()
+        catalogue, other = build_slot_choices.build()
+        self.assertEqual({s: dict(c) for s, c in other.items() if c}, {})  # every pose has one home; none written inline
         poses = catalogue["choices"]["pose"]
         ids = [e["id"] for e in poses]
         self.assertEqual(len(ids), len(set(ids)))
@@ -132,6 +134,15 @@ class CatalogueTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build_slot_choices.main(["--out", str(out)]), 0)
         self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["choices"]["pose"], poses)
+
+
+class PoseHomeTests(unittest.TestCase):
+    def test_clashing_names_take_the_scene_and_the_words_that_differ(self):
+        from extract_literals import distinct_names
+        texts = ["She rises through a great column of flowing water and spray.",
+                 "She rises through a great column of dancing flame and embers."]
+        self.assertEqual(distinct_names(texts, "the-dawn"),
+                         {texts[0]: "the-dawn-flowing-water-spray", texts[1]: "the-dawn-dancing-flame-embers"})
 
 
 class RenderTests(unittest.TestCase):

@@ -1,0 +1,10 @@
+{
+  "id": "motion/scene/craft/craft-magician",
+  "kind": "pose",
+  "name": "Craft Magician",
+  "pose": "She stands with a coin of flame walking across her knuckles and the other hand raised, a showwoman's smile, her eyes bright and straight to the camera; full figure visible.",
+  "compatibleStages": [
+    "scene"
+  ],
+  "notes": "Moved from the 'craft' recipe in _settings/scene-recipes.json; the recipe row points here."
+}
