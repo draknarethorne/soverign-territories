@@ -454,6 +454,19 @@ accepted by the user, and the migration has run in every install.
   folder is pulled; `_custom` reaches the repository only through `pull`
   for non-push-only workspaces; `_raw`, `_templates` and `_archive` are
   never touched. Reports never copy prompts or workflows.
+  Progress December 31 (Sovereign Test): `v2_workflows.py inplace` on
+  `_custom`, `_dynamic` and `_originals` (preview, then `--apply` with a
+  backup of all 340 files in the install's
+  `.sovereign\workflow-backups\20261230-233547-sc13k`): 41 standard
+  `_originals` workflows gained the nodes and 299 prefix nodes were
+  normalized (blank fields, the default layout, new types); every
+  literal Custom template was replaced, so the two Curated slips now
+  resolve from their paths (`…/0b_Background/Custom-Bare/qwen/`,
+  `…/0c_Cleanup/Custom-Bare/qwen/`). The audit's `--compare` lists 0
+  changed output paths: the new paths are the SC13h after-paths.
+  `pull -w "Sovereign Test"` brought the 47 converted `_custom` workflows
+  into the repository. Still to do: the other installs and the renames
+  after the user accepts the six-name list.
 - [ ] **P2 ai** SC13l Update the as-built documents once delivered: the
   [ST nodes README](../../tools/workflows/sovereign_territories_nodes/README.md)
   (fields, `{variant}`, layouts), [workflows/README.md](../../workflows/README.md)
