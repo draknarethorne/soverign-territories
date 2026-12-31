@@ -74,8 +74,8 @@ def parse_args(argv=None):
 
 
 def opt_in_engines(cfg):
-    """Configured image engines beyond Qwen and FireRed (engines.<engine> in workspaces.json); make builds only what they opt into."""
-    return tuple(e for e in cw.IMAGE_ENGINES if e not in ("qwen", "firered") and e in cfg.get("engines", {}))
+    """Configured image engines beyond the standard engine and FireRed (engines.<engine> in workspaces.json); make builds only what they opt into."""
+    return tuple(e for e in cw.IMAGE_ENGINES if e not in (cw.STANDARD, "firered") and e in cfg.get("engines", {}))
 
 
 def engine_groups(cfg, engines):
@@ -283,7 +283,7 @@ def main(argv=None):
 
     if args.engine == "all":
         engine_filters = ("minimax",) if args.stage == "video" else (
-            ("qwen", "firered", *extra) if args.stage and args.stage not in ("scene",) else ("qwen", "firered", *extra, "minimax")
+            (cw.STANDARD, "firered", *extra) if args.stage and args.stage not in ("scene",) else (cw.STANDARD, "firered", *extra, "minimax")
         )
     else:
         engine_filters = (args.engine,)

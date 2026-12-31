@@ -938,6 +938,7 @@ def hero_dir(hero):
     return f"{division}/{hero}" if division else hero
 
 
+STANDARD = source_naming.STANDARD  # the standard engine (workspaces.json engines.<key>.standard): the stored default every other engine copies
 ENGINE_LABELS = sorted(source_naming.ENGINES.items(), key=lambda kv: -len(kv[1]))  # the name word of each engine, longest first
 ENGINE_WORDS = "|".join(label for _engine, label in ENGINE_LABELS)
 
@@ -946,14 +947,14 @@ def engine_of(name):
     for engine, label in ENGINE_LABELS:
         if f"_{label}_" in name:
             return engine
-    return "qwen"
+    return STANDARD
 
 
 def engine_phase_ok(cfg, engine, stage, hero=None):
     """True when an engine builds a stage (engines.<engine>.phases) and, if the engine lists heroes, for this hero.
-    Qwen, FireRed and MiniMax build every stage when unconfigured; any other engine is opt-in and builds only once configured."""
+    The standard engine, FireRed and MiniMax build every stage when unconfigured; any other engine is opt-in and builds only once configured."""
     engines = cfg.get("engines", {})
-    if engine not in engines and engine not in ("qwen", "firered", "minimax"):
+    if engine not in engines and engine not in (STANDARD, "firered", "minimax"):
         return False
     conf = engines.get(engine, {})
     phases, heroes = conf.get("phases"), conf.get("heroes")
@@ -1021,8 +1022,8 @@ def validate_engine_choices(cfg):
                 bad = sorted(set(engines) - set(ENGINES))
                 if bad:
                     raise ValueError(f"{at}.{key}: unknown engine(s) {', '.join(bad)}")
-            if "qwen" not in choices["pregenerate"]:
-                raise ValueError(f"{at}: pregenerate must include qwen (Qwen stays the stored default)")
+            if STANDARD not in choices["pregenerate"]:
+                raise ValueError(f"{at}: pregenerate must include {STANDARD} ({ENGINES[STANDARD]} is the standard engine, the stored default)")
             extra = [e for e in choices["offer"] if e not in choices["pregenerate"] and e not in composable]
             if extra:
                 raise ValueError(f"{at}: offers {', '.join(extra)} without pre-generating it, and {ws} cannot compose it at queue time "
@@ -1036,7 +1037,7 @@ def composable_engines(cfg, ws):
     """Image engines a workspace's ST tabs may compose at queue time from its Qwen workflows (sovereign_territories_nodes/web/compose.js):
     those with one stage template (engines.<engine>.template). Templates go to every workspace, so composition is offered
     everywhere; engines.<engine>.workspaces limits only the pre-generated copies deploy installs."""
-    return [e for e in IMAGE_ENGINES if e != "qwen" and cfg.get("engines", {}).get(e, {}).get("template")]
+    return [e for e in IMAGE_ENGINES if e != STANDARD and cfg.get("engines", {}).get(e, {}).get("template")]
 
 
 def compose_rules(cfg, ws):
@@ -1585,7 +1586,7 @@ def _scan_source_prompts():
     return {name: PROMPTS.joinpath(*pathlib.PurePosixPath(name.prompt_path).parts[1:]) for name in source_naming.scan(SOURCES).values()}
 
 
-def prompt_index(cfg, engine="qwen"):
+def prompt_index(cfg, engine=STANDARD):
     """One item per workflow an engine builds: every source whose generated prompt exists, named and placed by source_naming."""
     out = []
     for name, path in sorted(source_prompts().items(), key=lambda kv: kv[1].as_posix()):
@@ -1612,9 +1613,9 @@ def engine_items(cfg, engine):
     return [i for i in prompt_index(cfg, engine) if engine_phase_ok(cfg, engine, i["stage"], i["hero"])]
 
 
-def qwen_twin(name):
-    """The Qwen workflow name for any engine's workflow name: Female_Ideogram_Edit_Cleanup -> Female_Qwen_Edit_Cleanup."""
-    return re.sub(rf"^([^_]+)_(?:{ENGINE_WORDS})_", r"\1_Qwen_", name, count=1)
+def standard_twin(name):
+    """The standard engine's workflow name for any engine's workflow name: Female_Ideogram_Edit_Cleanup -> Female_Qwen_Edit_Cleanup."""
+    return re.sub(rf"^([^_]+)_(?:{ENGINE_WORDS})_", rf"\1_{ENGINES[STANDARD]}_", name, count=1)
 
 
 def flow_index(cfg):
@@ -1627,7 +1628,7 @@ def flow_index(cfg):
 def placeholder_input(hero, bare_heroes=None):
     """A downstream placeholder: Alpha 2 Bare when available, otherwise Alpha 1 Prime."""
     stage = "Alpha_2_Bare" if bare_heroes and hero in bare_heroes else "Alpha_1_Prime"
-    return f"{hero}_Qwen_{stage}_00001_.png"
+    return f"{hero}_{ENGINES[STANDARD]}_{stage}_00001_.png"
 
 
 def has_bare_source(stage, family):
@@ -1848,7 +1849,7 @@ def lint(cfg, repo):
             ppos = engine_prompt(cfg, {**item, "engine": engine_of(name)}, ppos)
         except ValueError:
             continue
-        if pos.strip() != ppos or (engine_of(name) == "qwen" and neg.strip() != pneg):
+        if pos.strip() != ppos or (engine_of(name) == STANDARD and neg.strip() != pneg):
             out.append(f"{hero}/{name}: prompt is out of date (make --match {item['stem']})")
     return out
 
@@ -2732,7 +2733,7 @@ def cmd_pull(args):
 
 
 def is_text_item(item):
-    if item["engine"] != "qwen":
+    if item["engine"] != STANDARD:
         return False
     source = base_sets.read(SOURCES, item["source"])
     if "workflowMode" not in source:
@@ -2796,9 +2797,9 @@ def created_workflow(cfg, it, args, bare_heroes, prompt_text=None, pos=None, neg
         is_text = is_text_item(it)
         dn = None if is_text else denoise_for(cfg, prompt_text)
     wf = build_from_master(cfg, it, prompt_text, pos, neg, is_text, dn, args, bare_heroes)
-    twin = WF / it["group"] / it["hero"] / f"{qwen_twin(it['name'])}.json"
-    if not args.input and it["engine"] in IMAGE_ENGINES and it["engine"] != "qwen" and twin.exists():
-        keep_input(wf, read_wf(twin))  # another image engine starts from the same incoming image as its Qwen twin
+    twin = WF / it["group"] / it["hero"] / f"{standard_twin(it['name'])}.json"
+    if not args.input and it["engine"] in IMAGE_ENGINES and it["engine"] != STANDARD and twin.exists():
+        keep_input(wf, read_wf(twin))  # another image engine starts from the same incoming image as its standard twin
         align_input(wf, cfg)
     return wf
 
@@ -2826,13 +2827,13 @@ def prune_made(args, engines, built):
 
 def cmd_make(args):
     cfg = load_cfg()
-    engines = ["qwen", "firered"] if args.engine == "both" else [args.engine] if args.engine in ENGINES else ["qwen"]
+    engines = [STANDARD, "firered"] if args.engine == "both" else [args.engine] if args.engine in ENGINES else [STANDARD]
     items = []
-    # bare_heroes and the default inputs come from the Qwen/FireRed prompts, whichever engine is built
-    seed_items = prompt_index(cfg, "qwen") if not {"qwen", "firered"} & set(engines) else None
+    # bare_heroes and the default inputs come from the standard/FireRed prompts, whichever engine is built
+    seed_items = prompt_index(cfg, STANDARD) if not {STANDARD, "firered"} & set(engines) else None
     for engine in engines:
-        its = seed_items if engine == "qwen" and seed_items is not None else prompt_index(cfg, engine)
-        if seed_items is None and engine in ("qwen", "firered"):
+        its = seed_items if engine == STANDARD and seed_items is not None else prompt_index(cfg, engine)
+        if seed_items is None and engine in (STANDARD, "firered"):
             seed_items = its
         for i in its:
             i["engine"] = engine
@@ -3057,7 +3058,7 @@ def write_cfg(cfg):
 
 
 PLACEHOLDER_IMAGE = re.compile(r"_00001_\.png$")
-PLACEHOLDER_WORKFLOW_INPUT = re.compile(r"_Qwen_Alpha_(?:1_Prime|2_Bare)_00001_\.png$")
+PLACEHOLDER_WORKFLOW_INPUT = re.compile(rf"_{ENGINES[STANDARD]}_Alpha_(?:1_Prime|2_Bare)_00001_\.png$")
 
 
 def input_choices(cfg, workspaces=None, root=None, hero=None):
@@ -3074,7 +3075,7 @@ def input_choices(cfg, workspaces=None, root=None, hero=None):
         if not workspace_ready(cfg, ws, root)[0]:
             continue
         for name, p in install_files(cfg, ws, root).items():
-            if "_Qwen_" not in name:
+            if f"_{ENGINES[STANDARD]}_" not in name:
                 continue
             base = name[:-5] if name.endswith(".json") else name
             if base in idx and name in repo:
