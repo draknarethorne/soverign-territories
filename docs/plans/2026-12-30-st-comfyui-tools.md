@@ -221,7 +221,7 @@ accepted by the user, and the migration has run in every install.
   because ComfyUI's cache cannot see the hidden inputs; re-queueing an
   identical prompt now saves again. That is replaced under SC13-D12 (SC13e).
   The live check is SC13i.
-- [ ] **P1 ai** SC13c Run-time derivation in `naming.py`: stage, label
+- [x] **P1 ai** SC13c Run-time derivation in `naming.py`: stage, label
   and variant from `st_source`; engine from the prompt's model loader (a
   Python port of `graphEngine`); group from the per-install workspace
   file or the install folder; a filled field always wins. The variant
@@ -261,6 +261,9 @@ accepted by the user, and the migration has run in every install.
   `test_naming.py`, `test_prefix_naming.py` and `test_batch_queue.py`.
   Still to do: the hand-made rules (SC13-D16), which wait for the SC13h
   audit.
+  Done December 31: the hand-made rules are SC13-D17 (the `_` root and
+  every hand-made folder in the stage) and SC13-D18 (the last stage
+  folder in the label); the hand-made renames run in SC13k.
 - [x] **P1 ai** SC13d Publish the workspace name per install from
   `comfy-nodes --apply` and deploy (push-only installs included), beside
   `st-engine-choices.json`, with the slug rule and the missing-file
@@ -417,12 +420,31 @@ accepted by the user, and the migration has run in every install.
   (`v2_workflows.OLD_TYPES`, the `compose.js` copy); the shared `normalize`
   and every composed or upgraded job retype old nodes and titles; deploy
   refuses until `nodes --apply` has retired the old folder; the nine V2
-  templates were rebuilt (types and titles only). Install and browser check
-  pending.
+  templates were rebuilt (types and titles only). Installed in Sovereign
+  Test December 31 (old folder retired); the browser check after a
+  restart is pending.
 - [ ] **P1 ai+you** SC13j Regenerate and redeploy every workspace with
   blank fields (generated workflows keep their group), re-run the parity
   report and have the user accept the differences. The user archives
   older images by hand.
+  Progress December 31 (Sovereign Test): `bin\make.cmd --dry-run` found
+  nothing to regenerate (40,402 unchanged), so the step is the redeploy.
+  `comfy-nodes --apply` installed `sovereign_territories_nodes` and retired
+  `st_filename_naming_poc` (backed up); `deploy --all` converted 3,393
+  generated workflows to blank fields (group kept, new node types and
+  titles); the nine `_V2` templates were replaced after a backup (they held
+  the older Custom layout without `{variant}`). `_templates/ST0_Qwen_Text`
+  was left as installed: it differs from the repository (its prefix reads
+  `Draknara/scenes/Draknara_Qwen_Scene_Signature`), for the user to keep or
+  replace. Parity: `bin\audit.cmd prefix --compare` against the
+  before-deploy report lists 0 changed output paths; before the deploy
+  every generated workflow already resolved to its saved path, and the
+  340 hand-made differences are SC13-D17's (SC13k). The audit now compares
+  a blank-field generated workflow on its own hero's input (Sarazin,
+  Nizaras; Female and Male stay generic), as deploy's old character field
+  did; without it, 1,742 paths showed the sample's Drakness. Still to do:
+  the other installs (preview, close their ComfyUI tabs, apply) and the
+  user's acceptance.
 - [ ] **P1 ai+you** SC13k One-off migration with the shared rule: preview,
   back up, then convert `_custom`, `_dynamic` and `_originals` in place in
   each install, including adding nodes to standard `_originals` workflows

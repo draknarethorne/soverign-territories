@@ -90,6 +90,22 @@ def hand_made(rel):
     return rel.parts[0].startswith("_")
 
 
+GENERIC_HEROES = {"female", "male"}  # generic sets run on any character's input
+
+
+def run_character(rel, saved=""):
+    """The character whose input a workflow runs on: the saved field, else a generated workflow's own named hero (its
+    hero folder and name word, as deploy once wrote into the field), else blank (the sample input's character). With
+    blank fields after deploy, this keeps a before-and-after compare on the same input."""
+    if saved or hand_made(rel):
+        return saved
+    name = parse_workflow_name(rel.stem, engines())
+    hero = name.hero if name else ""
+    if not hero or hero.casefold() in GENERIC_HEROES or rel.parts[0].casefold() != hero.casefold():
+        return ""
+    return hero
+
+
 def proposed_name(rel, words_engines, collections_=()):
     """(new stem or None, reasons) for a hand-made workflow: every leading word repeating a folder name in its path or a
     hand-made collection folder (Curated) dropped, a hero included when its own folder is in the path
@@ -170,7 +186,7 @@ def audit(workflows_root, workspace, before_module, after_module, photo=PHOTO):
             listing[path.parent] = [p.name for p in path.parent.iterdir() if p.is_file()]
         if nodes:
             values = nodes[0].get("widgets_values") or []
-            character = str(values[7]).strip() if len(values) > 7 and values[7] else ""
+            character = run_character(rel, str(values[7]).strip() if len(values) > 7 and values[7] else "")
             sample = character_photo(photo, character)
             before, before_notes = resolve(before_module, values, photo=sample)
             try:
@@ -302,8 +318,8 @@ def markdown(report):
              f"| {len(rows)} | workflows resolved ({sum(r['hand_made'] for r in rows)} hand-made) |",
              *[f"| {n} | skipped: {why} |" for why, n in sorted(report["skipped"].items())],
              f"| {len(diff)} | before and after differ |",
-             f"| {sum(bool(r.get('character_field')) for r in rows)} | saved character field (blank after: the "
-             "input names the character; compared on that character's input) |",
+             f"| {sum(bool(r.get('character_field')) for r in rows)} | run on a named hero's input (the saved character "
+             "field, or a generated workflow's own hero; blank after: the input names the character) |",
              f"| {sum(r['before'] is None for r in rows)} | before fails (for example blank fields) |",
              f"| {len(left_out)} | after: a value left out of the path |",
              f"| {len(mismatch)} | after: engine mismatch (model against name or folder) |",
