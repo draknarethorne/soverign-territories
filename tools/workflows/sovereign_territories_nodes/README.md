@@ -32,7 +32,9 @@ prompt, sampler and resize settings are preserved from
 2. Create `ComfyUI\custom_nodes\sovereign_territories_nodes` inside that installation.
 3. Copy the package's Python files ([**init**.py](__init__.py),
    [naming.py](naming.py), [folders.py](folders.py), [jobs.py](jobs.py),
-   [batch.py](batch.py), [upgrade.py](upgrade.py)) and the [web](web)
+   [batch.py](batch.py), [upgrade.py](upgrade.py), [adaptations.py](adaptations.py),
+   [prompt_nodes.py](prompt_nodes.py), and the shared `prefix_naming.py` and
+   `tools/prompts` slot modules) and the [web](web)
    folder into that folder. Keep them together; no extra packages are
    required beyond ComfyUI.
 4. Restart that installation and open
@@ -50,6 +52,17 @@ Uninstall by removing only the installed `sovereign_territories_nodes` folder
 while that installation is stopped. Existing outputs are not removed.
 
 ## Nodes and controls
+
+- **ST Prompt** (`STPrompt`) and **ST Adaptations** (`STAdaptations`), the V3
+  prompt nodes (Phase 1a, Pose only). ST Prompt holds the complete prompt and
+  negative. ST Adaptations takes the prompt. With **Adaptations** off ("Use
+  current prompt") it passes the prompt unchanged. When it is on, a `pose`
+  choice replaces the prompt's Stance, Head and Pose lines. It then renders
+  the prompt for the engine the workflow runs, and outputs `prompt`,
+  `variant` (the swapped choice, for the prefix node) and `summary`. The
+  choices come from the install's `st-slot-choices.json`, which
+  `comfy-nodes --apply` and deploy publish. Design and rules:
+  [as built](../../../docs/design/st-comfyui-panels.md#as-built-st-prompt-and-st-adaptations).
 
 - **ST Load Image** (`STLoadImage`) subclasses core `LoadImage`, retaining its
   dropdown/upload, pixel/mask loading, validation and file-change caching.

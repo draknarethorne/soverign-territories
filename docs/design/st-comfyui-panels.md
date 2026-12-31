@@ -418,6 +418,41 @@ the floating run bar (SC11) is still needed beside the folder queue node.
 Which other workflow-run nodes V3 needs. How far back V3 upgrades reach.
 The option groups and their final names (Beacon's slot registry).
 
+### As built: ST Prompt and ST Adaptations
+
+Slice step 3, 2026-12-31. Installed and checked in Sovereign Test with no renders:
+the pose list shows `Action › Bow Draw and Aim`, and the
+`_base_sets/female` set narrows 112 values to 31.
+
+- **Modules.** `prompt_nodes.py` holds only the node classes.
+  `adaptations.py` holds the pure swap, render and summary logic, tested
+  outside ComfyUI. Beacon's `slot_registry.py`, `slot_text.py`,
+  `slot_choices.py` and `engine_render.py` are copied unchanged from
+  `tools/prompts/` by `comfy-nodes`. `web/adaptations.js` holds the pure
+  picker logic and `web/adaptations_hook.js` registers it.
+- **Published catalogue.** `comfy-nodes` and deploy write
+  `user/default/st-slot-choices.json` from Beacon's `build()`. The route
+  `/sovereign/slot_choices` serves it to the picker. Without it, the node
+  offers only `Use current`, and a chosen choice stops with "run
+  comfy-nodes --apply".
+- **Widgets.** In order, the widgets are `adaptations` (BOOLEAN, off
+  "Use current prompt") and `pose`. Advanced: `override`, `set` and
+  `engine` (blank means the engine of the model the workflow loads). The
+  saved values are choice ids. The picker narrows its list by `set` but
+  always keeps the saved value. `VALIDATE_INPUTS` accepts any value, so an
+  unpublished id is reported by name at run time.
+- **Cache.** `stamp.js` gives ST Adaptations the same `st_key` as the
+  prefix node (path stamp and model files), because it reads both through
+  hidden inputs.
+- **Stand-ins to refactor with Beacon** (not shims to keep):
+  1. `render` reads the scene from a workflow name, so the node strips a
+     trailing engine word from the stamped stem. Proposed instead: `render`
+     takes the scene, and one shared `scene_of(path)` reads it from the
+     folder layout, which AT30 short names also need.
+  2. The catalogue's groups are bare folder names, so the picker
+     title-cases them. Proposed instead: the catalogue publishes each
+     group's label.
+
 **Pose companions (decided December 31, user, with Beacon).** A pose
 choice replaces three lines together: `Stance:` (the body angle, renamed
 from `Body:` because 0_Edit prompts use `Body:` for the physique),

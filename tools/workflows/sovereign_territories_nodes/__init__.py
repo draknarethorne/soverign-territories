@@ -8,6 +8,8 @@ from pathlib import Path
 from nodes import LoadImage
 
 from .batch import EVENT, BatchBoard, batch_request
+from .adaptations import CATALOGUE_FILE
+from .prompt_nodes import STAdaptations, STPrompt, published
 from .folders import ALL, CAP, MAX_CAP, folder_images, person_category, queue_folders
 from .jobs import finished_job, queued_job, running_workflow, summarize
 from . import naming
@@ -233,11 +235,15 @@ NODE_CLASS_MAPPINGS = {
     "STLoadImage": STLoadImage,
     "STFilenamePrefix": STFilenamePrefix,
     "STFolderQueue": STFolderQueue,
+    "STPrompt": STPrompt,
+    "STAdaptations": STAdaptations,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "STLoadImage": "ST Load Image",
     "STFilenamePrefix": "ST Filename Prefix",
     "STFolderQueue": "ST Folder Queue",
+    "STPrompt": "ST Prompt",
+    "STAdaptations": "ST Adaptations",
 }
 
 
@@ -265,6 +271,13 @@ def register_routes():
     async def queue_folder(request):
         body, status = queue_folder_listing(request.query.get("folder", ALL), request.query.get("cap", CAP))
         return web.json_response(body, status=status)
+
+    @PromptServer.instance.routes.get("/sovereign/slot_choices")
+    async def slot_choices(request):
+        catalogue = published(CATALOGUE_FILE)
+        if catalogue is None:
+            return web.json_response({"error": f"No {CATALOGUE_FILE}; run bin\\comfy-nodes.cmd --apply."}, status=404)
+        return web.json_response(catalogue)
 
     board = BatchBoard()
 

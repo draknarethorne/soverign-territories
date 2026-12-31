@@ -193,6 +193,15 @@ task links its source, which keeps the detail.
   ([what the user sees](../design/st-comfyui-panels.md#what-the-user-sees-adaptations)).
   The swap node is shown as **ST Adaptations**. "Option" is a working
   word until Beacon's slot registry defines the groups and their names.
+  **Progress (2026-12-31, Harbor):** slice step 3 is built and
+  installed-verified in Sovereign Test, with no renders. It covers ST Prompt, ST Adaptations
+  (Pose only, `group › name` labels, set narrowing), the published
+  `st-slot-choices.json`, the `/sovereign/slot_choices` route and the
+  stamp cache key. The `compose.js` move and the prefix `variant` link are
+  next. Two stand-ins wait on a refactor agreed with Beacon (code rule
+  above, [SC15 source](#sc15-source-verbatim)): the engine-word strip
+  before `render`, and the group labels
+  ([as built](../design/st-comfyui-panels.md#as-built-st-prompt-and-st-adaptations)).
 - [ ] **P3 ai** SC18 Adaptations picker pop-ups (December 31, user:
   "That's not an immediate need", to add to the plan). Options with
   several choices open in a larger pop-up, like the Load Image node's
@@ -1050,6 +1059,18 @@ per-workflow quick run on the shared job builder, panel state kept across
 sidebar switches, the Phase 1a pose slice) is in
 [prompt slots in the nodes and panels](../design/st-comfyui-panels.md#prompt-slots-in-the-nodes-and-panels-phase-1a-poses).
 
+Then (December 31, chat, while Harbor built the nodes):
+
+> Since you're working together - just keep committing and pushing in small chunks to stay in sync - always communicate, ask questions back and forth and keep on rocking and rolling.
+
+and:
+
+> Also, I told him about making sure we build code in smaller modules than in monolithic pieces - and if you see mis-matches, don't shim them together just to make them work - discuss a refactor approach with Beacon so the code is clean as it can be as we build these new pieces.
+
+and:
+
+> You can re-iterate that to him in a commit as well.
+
 ## SC16 source (verbatim)
 
 The user, in chat on December 31, 2026, after the SC15 priorities answer:
@@ -1199,7 +1220,14 @@ deploy before then.
   version, and everything is driven from it: the generator, `engines.js`,
   `st-engine-choices.json` and the ST tabs. Split and registry shape are
   agreed with Beacon in the
-  [sync thread](../collab/2026-12-22-harbor-beacon-sync/README.md).
+  [sync thread](../collab/2026-12-22-harbor-beacon-sync/README.md)
+  (2026-12-31). Beacon (PV5) changes the generator's hard-coded `"qwen"`;
+  Harbor (SC17f) changes the readers. The shape is one top-level
+  `versions` block in `workspaces.json` (`baseline`, `active`, and each
+  version's `standard` engine). `engine_dirs(engine, version)` gives
+  folders per version, and the published registry adds
+  `standardByVersion`. Qwen is composed only in V3 unless `engineChoices`
+  pre-generates it, and the `Stance:` rename joins regeneration wave 2.
   Workflow names are considered together with the switch (user, December
   31): the open-topics plan's
   [AT30](2026-12-10-art-open-topics.md) short names (no hero or engine

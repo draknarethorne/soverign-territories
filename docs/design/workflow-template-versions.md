@@ -151,7 +151,7 @@ a code search on December 31; each must be covered:
 | ST Jobs | `ORIGINAL` is the engine shown without a folder | Per version. |
 | ST Upgrade | Offers `STANDARD` plus composed engines; rebuilds on `qwenTemplates` | Version-aware templates (`ST2_Qwen21_Edit_V3`); a hand-made workflow keeps its own model. |
 | `st-engine-choices.json` | `qwenTemplates` | Templates and standard engine per version. |
-| Path stamp and engine rendering | A composed copy is stamped with its Qwen source; `render` takes the Qwen-named stem | The standard workflow's path and stem (renamed in code and docs). |
+| Path stamp and engine rendering | A composed copy is stamped with its Qwen source; `render` takes the Qwen-named stem | The standard workflow's path and stem (renamed in code and docs). Proposed (Q-095bbee8af3a-11): `render` takes the scene name, read by one shared `scene_of(path)` that also handles short names. |
 | `batch_queue.py`, `jobs.py` | `ORIGINAL = STANDARD` | Per version. |
 | Tests | Fixtures name `Qwen` paths and `_Qwen_` stems | Cases for a V3 Qwen21-main folder beside V2. |
 | Workflow names | Generated names carry the engine word (`Female_Qwen_…`) | Considered with the switch (user, December 31): AT30 short names without an engine word would make V3's main-folder names engine-free, so a later default change renames nothing. Adoption waits on AT30's deeper audit and the user. |
@@ -171,5 +171,5 @@ a code search on December 31; each must be covered:
 | --- | --- | --- |
 | TV-Q1 | Where do archived templates go? The user said `_templates/_archive`; retired templates have so far gone to `workflows/_archive/templates/`. | Decided December 31 (user): the repo's `workflows/_archive/templates/`; deploy removes the install copies after a backup, so installs list only the active pair. |
 | TV-Q2 | How do side-by-side copies differ in name and output path: a version folder (`v3/`), a file suffix, or a field the prefix node shows? | Decide with the first candidate stage in Sovereign Test. |
-| TV-Q3 | Where is the active pair recorded: `workspaces.json`, a templates registry, or the published `st-engine-choices.json` for the ST tabs? | One record that the generator, deploy and the ST tabs read, with a test that at most two versions are active. |
+| TV-Q3 | Where is the active pair recorded: `workspaces.json`, a templates registry, or the published `st-engine-choices.json` for the ST tabs? | Agreed by Harbor and Beacon on December 31 (the [sync thread](../collab/2026-12-22-harbor-beacon-sync/README.md)): one top-level `versions` block in `workspaces.json`, for example `{"baseline": "V2", "active": ["V2", "V3"], "V2": {"standard": "qwen"}, "V3": {"standard": "qwen21"}}`. The generator, deploy and the ST tabs read it, and the published registry adds `standardByVersion`. Tests check that at most two versions are active and that each active version has exactly one standard engine. |
 | TV-Q4 | Does a candidate need every stage template, or only the stages under test? | Only the stages under test; a stage without a candidate template uses the baseline. |
