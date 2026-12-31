@@ -445,6 +445,18 @@ accepted by the user, and the migration has run in every install.
   did; without it, 1,742 paths showed the sample's Drakness. Still to do:
   the other installs (preview, close their ComfyUI tabs, apply) and the
   user's acceptance.
+  Previews December 31 (dry runs only, nothing applied): every other V2
+  install needs the 27 node changes (install the package, retire
+  `st_filename_naming_poc`), and in each the nine `_V2` templates show as
+  "differs" (replace after a backup). Deploy would update: Sovereign
+  Territories 3, Drakness 1,452, Angel Primes 20,288, Sovereign Females
+  1,516, Sovereign Males 390, Drakn Sisters 14,407, Drakn Bound 3,780,
+  Viper UI 1,516, Viper VUI 1,516, ComfyUI 1,516. Sovereign Dawn Series
+  (not V2) is aligned (174). Per install, after the user closes its
+  ComfyUI tabs: `bin\comfy-nodes.cmd -w WS --apply`,
+  `bin\deploy.cmd --all -w WS`, replace the `_V2` templates, run SC13k's
+  `inplace` on its `_` branches, then `pull` (not for push-only Viper),
+  the audit `--compare`, and a restart.
 - [ ] **P1 ai+you** SC13k One-off migration with the shared rule: preview,
   back up, then convert `_custom`, `_dynamic` and `_originals` in place in
   each install, including adding nodes to standard `_originals` workflows
