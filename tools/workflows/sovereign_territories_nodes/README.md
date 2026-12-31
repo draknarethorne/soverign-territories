@@ -61,7 +61,10 @@ while that installation is stopped. Existing outputs are not removed.
   the prompt for the engine the workflow runs, and outputs `prompt`,
   `variant` (the swapped choice, for the prefix node) and `summary`. The
   choices come from the install's `st-slot-choices.json`, which
-  `comfy-nodes --apply` and deploy publish. Design and rules:
+  `comfy-nodes --apply` and deploy publish. An engine copy built at queue
+  time carries both nodes with all their widgets, linked to that engine's
+  prompt subgraph (`web/prompt_link.js`), so the swap and the engine's
+  rendering run in the copy. Design and rules:
   [as built](../../../docs/design/st-comfyui-panels.md#as-built-st-prompt-and-st-adaptations).
 
 - **ST Load Image** (`STLoadImage`) subclasses core `LoadImage`, retaining its

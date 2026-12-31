@@ -444,6 +444,20 @@ the pose list shows `Action › Bow Draw and Aim`, and the
 - **Cache.** `stamp.js` gives ST Adaptations the same `st_key` as the
   prefix node (path stamp and model files), because it reads both through
   hidden inputs.
+- **Engine copies (slice step 4).** `web/prompt_link.js` is the one rule
+  for putting the two nodes in front of an engine's prompt subgraph:
+  - It refills them when the graph has them, or adds them otherwise.
+  - It links the text to the swap node and the swap node to the
+    subgraph's `prompt`. The negative goes to `prompt_1` only when the
+    engine has one.
+  - It links the swap node's `variant` to the prefix node's `variant`.
+  - It empties the subgraph's linked prompt widgets.
+
+  `compose.js` uses it for a V3 source instead of its queue-time
+  rendering. Every widget travels with the nodes, except that a filled
+  `engine` is cleared when the copy runs another engine.
+  ST Upgrade and convert are to use the same module, and the generator a
+  Python twin with a parity test.
 - **Stand-ins to refactor with Beacon** (not shims to keep):
   1. `render` reads the scene from a workflow name, so the node strips a
      trailing engine word from the stamped stem. Proposed instead: `render`

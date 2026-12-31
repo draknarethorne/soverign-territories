@@ -153,4 +153,33 @@ const q21 = composeWorkflow(custom, graph("x", ["t", "Unknown", "", "", "", "", 
   { label: "Qwen21", template: "ST2_Qwen21_Edit" }, 1, engines);
 assert.equal(q21.nodes[1].widgets_values[0], "_custom/T/Curated/0_Edit/0b_Background/qwen21/Female_Qwen21_Edit_Background_Basic");
 assert.deepEqual(q21.nodes[3].widgets_values, blank(), "a hand-made source's group is the workspace's");
+
+// A V3 source (ST Prompt and ST Adaptations) is not rendered at queue time: its nodes travel into the engine copy with
+// every widget, linked to the engine's prompt subgraph, and ST Adaptations renders for the engine at run time. The same
+// source without them (V2) is still rendered here.
+const fx = { ...info, fx: "FX" };
+const engineCopy = () => ({
+  last_node_id: 4, last_link_id: 0, definitions: { subgraphs: [{ id: "sg", nodes: [] }] },
+  nodes: [
+    { id: 1, type: "sg", pos: [0, 0], widgets_values: ["t", 1], outputs: [],
+      inputs: [{ name: "prompt", type: "STRING", widget: { name: "prompt" }, link: null }] },
+    { id: 2, type: "SaveImage", widgets_values: ["x"] }, { id: 3, type: "STLoadImage", widgets_values: ["b.png"] },
+    { id: 4, type: "STFilenamePrefix", widgets_values: ["t", "Unknown", "", "", "", "", "", "", ""],
+      inputs: [{ name: "variant", type: "STRING", widget: { name: "variant" }, link: null }] }],
+  links: [],
+});
+const poolPath = "5_Scenes/glamour/Female_Qwen_Scene_Pool.json";
+assert.equal(composeWorkflow(pool, engineCopy(), poolPath, "firered", fx, 1).nodes[0].widgets_values[0], "pos\n\nFX");
+const pool3 = structuredClone(pool);
+pool3.nodes.push({ type: "STPrompt", widgets_values: ["Pose: A.", "neg"] },
+  { type: "STAdaptations", widgets_values: [true, "kneeling", "Gaze: up.", "_base_sets/female", "Qwen"] });
+const job = composeWorkflow(pool3, engineCopy(), poolPath, "firered", fx, 1);
+const byType = (t) => job.nodes.find((n) => n.type === t);
+assert.deepEqual(byType("STPrompt").widgets_values, ["Pose: A.", "neg"]);
+assert.deepEqual(byType("STAdaptations").widgets_values, [true, "kneeling", "Gaze: up.", "_base_sets/female", ""],
+  "the selections travel; an engine named for the source is cleared for this one");
+assert.equal(job.nodes[0].widgets_values[0], "", "the engine's own prompt widget is linked, not written");
+assert.equal(job.nodes[0].inputs[0].link, job.links.find((l) => l[1] === byType("STAdaptations").id && l[2] === 0)[0]);
+assert.equal(job.nodes[3].inputs[0].link, job.links.find((l) => l[1] === byType("STAdaptations").id && l[2] === 1)[0]);
+assert.equal(job.nodes[1].widgets_values[0], "g/female/5_Scenes/glamour/firered/Pool/Female_FireRed_Scene_Pool");
 console.log("compose tests passed");

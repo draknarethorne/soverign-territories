@@ -197,11 +197,20 @@ task links its source, which keeps the detail.
   installed-verified in Sovereign Test, with no renders. It covers ST Prompt, ST Adaptations
   (Pose only, `group › name` labels, set narrowing), the published
   `st-slot-choices.json`, the `/sovereign/slot_choices` route and the
-  stamp cache key. The `compose.js` move and the prefix `variant` link are
-  next. Two stand-ins wait on a refactor agreed with Beacon (code rule
+  stamp cache key. Two stand-ins wait on a refactor agreed with Beacon (code rule
   above, [SC15 source](#sc15-source-verbatim)): the engine-word strip
   before `render`, and the group labels
   ([as built](../design/st-comfyui-panels.md#as-built-st-prompt-and-st-adaptations)).
+  **Slice step 4, compose (2026-12-31, Harbor):** an engine copy of a V3
+  workflow is no longer rendered at queue time. `compose.js` carries ST
+  Prompt and ST Adaptations into it with every widget and links them to
+  the engine's prompt subgraph, through the new shared `web/prompt_link.js`.
+  That module is also the insertion ST Upgrade and convert (step 6) will
+  use, and it links ST Adaptations' `variant` to the prefix node's.
+  Fixture-tested and installed in Sovereign Test (files served); there is
+  no V3 workflow to queue yet. The Python twin for the generator waits on
+  Beacon's V3 generator design. The folder queue button on the shared job
+  builder is still open.
 - [ ] **P3 ai** SC18 Adaptations picker pop-ups (December 31, user:
   "That's not an immediate need", to add to the plan). Options with
   several choices open in a larger pop-up, like the Load Image node's
