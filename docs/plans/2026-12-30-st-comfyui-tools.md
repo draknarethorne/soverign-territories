@@ -211,6 +211,15 @@ task links its source, which keeps the detail.
   no V3 workflow to queue yet. The Python twin for the generator waits on
   Beacon's V3 generator design. The folder queue button on the shared job
   builder is still open.
+  **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
+  shared `scene_of` and `render(text, rule, scene)` and published labelled
+  groups; Harbor added the JS twins (`web/scene_naming.js`,
+  `web/engine_render.js`, one fixture for both languages), made
+  `compose.js` delegate to them, and switched the picker to the published
+  labels. Beacon agreed the generator refills a V3 template's nodes
+  through a Python twin; Harbor built it as `tools/workflows/prompt_link.py`,
+  with one fixture of input and expected graphs both languages must
+  produce (`test_prompt_link.py`, run by `bin\validate.cmd`).
 - [ ] **P3 ai** SC18 Adaptations picker pop-ups (December 31, user:
   "That's not an immediate need", to add to the plan). Options with
   several choices open in a larger pop-up, like the Load Image node's
@@ -1192,6 +1201,14 @@ deploy before then.
   baseline and candidate per template stage, read by the generator,
   deploy and the ST tabs, with a test that at most two versions are
   active and that each active version's templates exist.
+  Progress (Harbor, December 31): the `versions` block is in
+  `workspaces.json` and its schema (the engine-level `standard` flag is
+  gone), `source_naming.engine_registry` checks it and publishes
+  `baseline`, `active` and `standardByVersion` in `engines.js`, and
+  `engine_dirs(engine, version)` answers per version, with tests. The
+  prefix audit compare on Sovereign Test shows 0 changed V2 output paths;
+  installed there. Open: the test that each active version's templates
+  exist waits for the first V3 template (TV-Q4).
 - [ ] **P1 ai+you** SC17c Generation by version: baseline by default, a
   workspace or stage may ask for the candidate or for both side by side
   (Sovereign Test `0_Edit` first), with distinct workflow files and
@@ -1246,6 +1263,10 @@ deploy before then.
   names while V2 keeps today's names, after AT30's deeper audit and the
   user's approval; `compose.js`'s `_Qwen_` name rewrite and the prefix
   audit must then handle names without an engine word.
+  Progress (Harbor, December 31): the registry side is done (SC17b
+  progress) and the generator's `engineChoices` check reads the standard
+  engine from it rather than a literal; the per-version readers in the
+  design table remain.
 
 ### SC17 source (verbatim)
 

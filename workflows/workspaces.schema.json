@@ -188,6 +188,24 @@
         "type": "object"
       }
     },
+    "versions": {
+      "type": "object",
+      "description": "Template versions (docs/design/workflow-template-versions.md, TV-Q3): the baseline every workspace runs, the one or two active versions, and each active version's standard engine, whose workflows sit in their stage folder with no engine folder.",
+      "required": ["baseline", "active"],
+      "properties": {
+        "baseline": {"type": "string", "pattern": "^V[0-9]+$"},
+        "active": {"type": "array", "items": {"type": "string", "pattern": "^V[0-9]+$"}, "minItems": 1, "maxItems": 2, "uniqueItems": true}
+      },
+      "patternProperties": {
+        "^V[0-9]+$": {
+          "type": "object",
+          "required": ["standard"],
+          "properties": {"standard": {"type": "string", "pattern": "^[a-z0-9]+$", "description": "The version's standard engine, a key of engines."}},
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "engines": {
       "type": "object",
       "description": "The one home of every engine: its name word, folder and how a workflow's model names it. bin\\comfy-nodes.cmd generates tools/workflows/sovereign_territories_nodes/web/engines.js from it for the ST nodes and tabs. Adding an engine is an entry here plus its _templates file.",
@@ -197,8 +215,7 @@
         "required": ["label", "models"],
         "properties": {
           "label": {"type": "string", "pattern": "^[A-Za-z0-9]+$", "description": "The engine's word in workflow and output names (Qwen21); the key is its lower-case folder form."},
-          "standard": {"type": "boolean", "description": "The standard engine (exactly one): its workflows sit in their stage folder, with no engine folder."},
-          "folder": {"type": "boolean", "description": "false: the engine's generated workflows add no engine folder (MiniMax video has its own phases). Default true."},
+          "folder": {"type": "boolean", "description": "false: the engine's generated workflows add no engine folder (MiniMax video has its own phases). Default true; the standard engine of a version (versions) has none either."},
           "video": {"type": "boolean", "description": "A video engine; image-only tools (composition, upgrade) leave it out."},
           "models": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "description": "Parts of model file names that identify the engine (the longest matching part wins)."}
         }

@@ -1,6 +1,15 @@
-// Generated from workflows/workspaces.json engines by bin\comfy-nodes.cmd: edit that, not this.
+// Generated from workflows/workspaces.json engines and versions by bin\comfy-nodes.cmd: edit that, not this.
 export default {
   "standard": "qwen",
+  "baseline": "V2",
+  "active": [
+    "V2",
+    "V3"
+  ],
+  "standardByVersion": {
+    "V2": "qwen",
+    "V3": "qwen21"
+  },
   "engines": {
     "qwen": {
       "label": "Qwen",

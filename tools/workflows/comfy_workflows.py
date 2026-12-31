@@ -634,7 +634,7 @@ NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "
               "web/queue_common.js", "web/single_queue.js", "web/single_queue_panel.js", "web/templates.js",
               "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js", "web/upgrade.js", "web/upgrade_panel.js", "web/engines.js",
               "web/stamp.js", "web/stamp_hook.js", "adaptations.py", "prompt_nodes.py", "web/adaptations.js",
-              "web/adaptations_hook.js", "web/prompt_link.js")
+              "web/adaptations_hook.js", "web/prompt_link.js", "web/scene_naming.js", "web/engine_render.js")
 # Node files no longer shipped; comfy-nodes removes installed copies (after a backup) so ComfyUI stops loading them.
 RETIRED_NODE_FILES = ("web/batch_queue_panel.js",)  # SC11: ST Batch merged into ST Queue
 ENGINES_MODULE = NODE_SOURCE / "web" / "engines.js"
@@ -653,8 +653,8 @@ def node_file_source(rel):
 def engines_module_text(cfg):
     """web/engines.js: workspaces.json `engines` (source_naming.engine_registry) as the ES module the ST tabs import and
     jobs.py parses (its object literal is plain JSON)."""
-    registry = source_naming.engine_registry(cfg["engines"])
-    return ("// Generated from workflows/workspaces.json engines by bin\\comfy-nodes.cmd: edit that, not this.\n"
+    registry = source_naming.engine_registry(cfg["engines"], cfg["versions"])
+    return ("// Generated from workflows/workspaces.json engines and versions by bin\\comfy-nodes.cmd: edit that, not this.\n"
             f"export default {json.dumps(registry, indent=2)};\n")
 
 
@@ -1023,7 +1023,7 @@ def validate_engine_choices(cfg):
                 if bad:
                     raise ValueError(f"{at}.{key}: unknown engine(s) {', '.join(bad)}")
             if STANDARD not in choices["pregenerate"]:
-                raise ValueError(f"{at}: pregenerate must include {STANDARD} ({ENGINES[STANDARD]} is the standard engine, the stored default)")
+                raise ValueError(f"{at}: pregenerate must include {STANDARD} (the baseline's standard engine, versions)")
             extra = [e for e in choices["offer"] if e not in choices["pregenerate"] and e not in composable]
             if extra:
                 raise ValueError(f"{at}: offers {', '.join(extra)} without pre-generating it, and {ws} cannot compose it at queue time "

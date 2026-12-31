@@ -5,11 +5,18 @@ export const USE_CURRENT = "Use current";
 export const NONE = "None";
 export const SLOTS = ["pose"];
 
+// The published group label (st-slot-choices.json groups, data not code); a group the catalogue does not label shows
+// as its folder id.
+export function groupLabel(catalogue, slot, group) {
+  if (!group) return "";
+  return catalogue?.groups?.[slot]?.find((g) => g.id === group)?.label ?? group;
+}
+
 export function choiceLabel(catalogue, slot, value) {
   if (value === USE_CURRENT || value === NONE) return value;
   const choice = catalogue?.choices?.[slot]?.find((c) => c.id === value);
   if (!choice) return value;
-  const group = choice.group ? choice.group.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase()) : "";
+  const group = groupLabel(catalogue, slot, choice.group);
   return group ? `${group} › ${choice.name ?? value}` : (choice.name ?? value);
 }
 

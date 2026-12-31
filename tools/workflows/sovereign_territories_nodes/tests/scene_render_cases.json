@@ -1,0 +1,25 @@
+{
+  "_comment": "Shared by test_adaptations.py (scene_naming.scene_of, engine_render.render) and scene_render.test.mjs (their JS twins) so both languages keep one rule.",
+  "words": ["Qwen", "FireRed", "Qwen21"],
+  "scene": [
+    ["Sovereign/0_Edit/Ava/Ava_Qwen_Scene_Garden.json", "Garden"],
+    ["a/Ava_Scene_Garden_FireRed.json", "Garden"],
+    ["a\\Ava_Scene_Garden_Qwen21.json", "Garden"],
+    ["a/Ava_Scene_Old_Road_Walk.JSON", "Old_Road_Walk"],
+    ["Female_Qwen_Scene_Pool", "Pool"],
+    ["a/Ava_Qwen_Alpha_1_Prime.json", ""],
+    ["", ""]
+  ],
+  "render": [
+    {"text": "P", "rule": null, "scene": "Pool", "expected": "P"},
+    {"text": "P", "rule": {"fx": "FX"}, "scene": "", "expected": "P"},
+    {"text": "P", "rule": {"fx": "FX"}, "scene": "Pool", "expected": "P\n\nFX"},
+    {"text": "P\n\nFX", "rule": {"fx": "FX"}, "scene": "Pool", "expected": "P\n\nFX"},
+    {"text": "P", "rule": {}, "scene": "Pool", "expected": "P"},
+    {"text": "Maintain strict fidelity.\n\nShe stands.\nEnvironment: a hall\n\nLight.", "rule": {"envFirst": ["Hall"], "fx": "FX"},
+     "scene": "Hall",
+     "expected": "Maintain strict fidelity.\n\nBackground: replace the plain studio backdrop of the incoming image completely with this environment: a hall\n\nShe stands.\nLight.\n\nFX"},
+    {"text": "Maintain strict fidelity.\n\nShe stands.\nEnvironment: a hall\n\nLight.", "rule": {"envFirst": ["Hall"]},
+     "scene": "Pool", "expected": "Maintain strict fidelity.\n\nShe stands.\nEnvironment: a hall\n\nLight."}
+  ]
+}

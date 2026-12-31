@@ -91,8 +91,9 @@ export function linkPromptNodes(wf, target, { prompt, negative = "", swap = SWAP
   const [x, y] = target.pos ?? [0, 0];
   if (text) text.widgets_values = [prompt, negative];
   else wf.nodes.push(text = textNode(ids.node++, [x - 900, y], prompt, negative));
-  if (swapper) swapper.widgets_values = SWAP_DEFAULTS.map((d, i) => (swap[i] !== undefined ? swap[i] : d));
-  else wf.nodes.push(swapper = swapNode(ids.node++, [x - 450, y], swap));
+  const values = SWAP_DEFAULTS.map((d, i) => (swap[i] !== undefined ? swap[i] : d));
+  if (swapper) swapper.widgets_values = values;
+  else wf.nodes.push(swapper = swapNode(ids.node++, [x - 450, y], values));
   connect(wf, ids, text, 0, swapper, "prompt");
   connect(wf, ids, swapper, 0, target, "prompt");
   const takesNegative = connect(wf, ids, text, 1, target, "prompt_1");
