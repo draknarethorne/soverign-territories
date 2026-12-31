@@ -5,9 +5,11 @@ The command line is for one-off folders (the SC13k migration of _custom, _dynami
 
 copy    SRC DEST          write converted copies of SRC's workflows under DEST, same relative paths
 inplace ROOT --backup-dir convert ROOT's workflows in place after backing each one up
-templates                 (re)build workflows/_templates/<name>_V2.json from each standard template in V2_TEMPLATES
+templates                 (re)build workflows/_templates/<name>_V2.json from each standard template in V2_TEMPLATES and
+                          V2_TEXT_TEMPLATES
 
-Only graphs with exactly one top-level LoadImage and one SaveImage, SaveImageAdvanced or SaveVideo are converted; a
+Only graphs with exactly one top-level LoadImage and one SaveImage, SaveImageAdvanced or SaveVideo, or text-to-image
+graphs with no image loader and one SaveImage, are converted; a
 V2 workflow's prefix node is normalized instead. Both follow the shared rule (prefix_naming.converted_prefix): the
 default layout or the node's preset, blank fields, the group left to the workspace. The preview lists what the node
 derives from each workflow's path (give --root, the install's workflows folder, when SRC is below it) and anything it
@@ -30,6 +32,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "naming"))
 from prefix_naming import (DEFAULT_LAYOUT, DEFAULT_TEMPLATE, OLD_DEFAULT_TEMPLATE,  # noqa: E402,F401  (the shared rule)
                            converted_prefix, derive_workflow, engine_words as registry_words)
 from prefix_naming import PREFIX_WIDGETS as WIDGETS  # noqa: E402
+from prefix_naming import folder_key  # noqa: E402
 
 LOADER = "STLoadImage"
 PREFIX = "STFilenamePrefix"
@@ -55,8 +58,10 @@ TEMPLATES = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templa
 # ST2_Qwen_Edit_V2 is the hand-arranged layout master, so it is not regenerated.
 V2_TEMPLATES = ("ST1_Qwen_A_Pose", "ST3_FireRed_Final", "ST4_Qwen_Polish", "ST6_MiniMax_Match", "ST6_MiniMax_Reel",
                 "ST2_Ideogram_Edit", "ST2_Qwen21_Edit", "ST2_SenseNova_Edit")  # last three: candidate models (art candidate-templates plan)
+# The text-to-image templates (no source image): their V2 twin's prefix node names the render from the workflow alone.
+V2_TEXT_TEMPLATES = ("ST0_Qwen_Text",)
 # Every master with an arranged V2 twin; the twin's arrangement is the layout for the master and everything built from it.
-V2_MASTERS = ("ST2_Qwen_Edit",) + V2_TEMPLATES
+V2_MASTERS = ("ST2_Qwen_Edit",) + V2_TEMPLATES + V2_TEXT_TEMPLATES
 # Optional stem -> number of source folders below the hero (deploy sets it), so a render variant after them (a scene's
 # Beach) becomes the variant even for an engine without a folder of its own (Qwen, MiniMax).
 source_depth = None
@@ -71,10 +76,11 @@ class Skip(Exception):
 
 def split_prefix(prefix, hero, depth=None):
     """(group, stage, label, engine, variant) of a generated prefix <group>/<hero folder>/<stage...>[/<engine>][/<variant>]/
-    <Hero>_<Engine>_<label>, or None for any other shape. depth: the number of stage folders, when known."""
+    <Hero>_<Engine>_<label>, or None for any other shape. depth: the number of stage folders, when known. The hero folder
+    matches loosely (folder_key: sovereign-territories for SovereignTerritories)."""
     *folders, filename = prefix.replace("\\", "/").split("/")
     head, _, label = filename.partition("_")
-    if not hero or len(folders) < 3 or folders[1].casefold() != hero.casefold() or head.casefold() != hero.casefold() or not label:
+    if not hero or len(folders) < 3 or folder_key(folders[1]) != folder_key(hero) or head.casefold() != hero.casefold() or not label:
         return None
     dirs = folders[2:]
     engine, _, rest = label.partition("_")
@@ -292,15 +298,17 @@ def revert(workflow):
     prefixes, loaders = top(workflow, PREFIX), top(workflow, LOADER)
     if not prefixes and not loaders:
         raise Skip("not converted")
-    if len(prefixes) != 1 or len(loaders) != 1:
+    text = not loaders and len(prefixes) == 1 and not top(workflow, "LoadImage") and not any(
+        item.get("name") == "filename" and item.get("link") is not None for item in prefixes[0].get("inputs") or [])
+    if not text and (len(prefixes) != 1 or len(loaders) != 1):
         raise Skip(f"needs one filename loader and one prefix node (found {len(loaders)} and {len(prefixes)})")
     result = copy.deepcopy(workflow)
-    loader, prefix = top(result, LOADER)[0], top(result, PREFIX)[0]
+    loader, prefix = (None if text else top(result, LOADER)[0]), top(result, PREFIX)[0]
     links = {link[0]: link for link in result.get("links", [])}
     prefix_out = {link_id for out in prefix.get("outputs", []) for link_id in (out.get("links") or [])}
     previews = {links[i][3] for i in prefix_out if i in links and next(
         (n for n in result["nodes"] if n["id"] == links[i][3] and n.get("type") == PREVIEW), None)}
-    added = [out for out in loader.get("outputs", []) if out.get("name") in ("filename", "selected")]
+    added = [out for out in (loader or {}).get("outputs", []) if out.get("name") in ("filename", "selected")]
     for out in added:
         for link_id in out.get("links") or []:
             if link_id in links and links[link_id][3] != prefix["id"]:
@@ -310,11 +318,12 @@ def revert(workflow):
     gone |= {link_id for out in added for link_id in (out.get("links") or [])}
     result["nodes"] = [n for n in result["nodes"] if n["id"] not in dropped]
     result["links"] = [link for link in result.get("links", []) if link[0] not in gone]
-    loader["type"] = "LoadImage"
-    loader.setdefault("properties", {})["Node name for S&R"] = "LoadImage"
-    if loader.get("title") == LOADER_TITLE:
-        del loader["title"]
-    loader["outputs"] = [out for out in loader.get("outputs", []) if out not in added]
+    if loader is not None:
+        loader["type"] = "LoadImage"
+        loader.setdefault("properties", {})["Node name for S&R"] = "LoadImage"
+        if loader.get("title") == LOADER_TITLE:
+            del loader["title"]
+        loader["outputs"] = [out for out in loader.get("outputs", []) if out not in added]
     for node in result["nodes"]:
         for item in node.get("inputs", []) or []:
             if item.get("link") in gone:
@@ -339,14 +348,20 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None, group=None
         raise Skip("already converted")
     twin = (arranged or {}).get(signature(workflow))
     loaders, found = top(workflow, "LoadImage"), savers(workflow)
-    if len(loaders) != 1 or len(found) != 1:
-        raise Skip(f"needs one top-level LoadImage and one SaveImage or SaveVideo (found {len(loaders)} and {len(found)})")
+    # A text-to-image graph (ST0_Qwen_Text): no image loader anywhere, one SaveImage; its prefix node's filename stays
+    # unlinked and it gets no folder queue (that queues input images).
+    text = not loaders and len(found) == 1 and found[0].get("type") == "SaveImage" and not any(
+        n.get("type") in ("LoadImage", LOADER) for g in ((workflow.get("definitions") or {}).get("subgraphs") or [])
+        for n in g.get("nodes") or [])
+    if not text and (len(loaders) != 1 or len(found) != 1):
+        raise Skip(f"needs one top-level LoadImage and one SaveImage or SaveVideo, or no image loader and one SaveImage "
+                   f"(found {len(loaders)} and {len(found)})")
     result = copy.deepcopy(workflow)
-    loader, saver = top(result, "LoadImage")[0], savers(result)[0]
+    loader, saver = (None if text else top(result, "LoadImage")[0]), savers(result)[0]
     prefix = (saver.get("widgets_values") or [None])[0]
     if not isinstance(prefix, str):
         raise Skip(f"unsupported {saver['type']} prefix")
-    if len(loader.get("outputs", [])) != 2:
+    if loader is not None and len(loader.get("outputs", [])) != 2:
         raise Skip("unexpected LoadImage outputs")
     slot = next((i for i, item in enumerate(saver.get("inputs", [])) if item.get("name") == "filename_prefix"), None)
     if slot is not None and saver["inputs"][slot].get("link") is not None:
@@ -364,12 +379,13 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None, group=None
     first_link = max([result.get("last_link_id", 0)] + link_ids) + 1
     to_prefix, to_saver, to_preview = first_link, first_link + 1, first_link + 2
 
-    loader["type"] = LOADER
-    loader.setdefault("properties", {})["Node name for S&R"] = LOADER
-    if loader.get("title") in (None, "Load Image"):
-        loader["title"] = LOADER_TITLE
-    loader["outputs"].append({"name": "filename", "type": "STRING", "links": [to_prefix]})
-    loader["outputs"].append({"name": "selected", "type": "STRING", "links": None})
+    if loader is not None:
+        loader["type"] = LOADER
+        loader.setdefault("properties", {})["Node name for S&R"] = LOADER
+        if loader.get("title") in (None, "Load Image"):
+            loader["title"] = LOADER_TITLE
+        loader["outputs"].append({"name": "filename", "type": "STRING", "links": [to_prefix]})
+        loader["outputs"].append({"name": "selected", "type": "STRING", "links": None})
 
     if slot is None:
         saver.setdefault("inputs", []).append({
@@ -379,11 +395,15 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None, group=None
         slot = len(saver["inputs"]) - 1
     saver["inputs"][slot]["link"] = to_saver
 
-    x, y = (loader.get("pos") or [0, 0])[:2]
-    height = (loader.get("size") or [0, 320])[1]
+    anchor = loader or saver
+    x, y = (anchor.get("pos") or [0, 0])[:2]
+    height = (anchor.get("size") or [0, 320])[1]
     pos, size = [x, y + height + 60], [480, 430]
     arranged = layout or {}
-    if arranged.get(LOADER, (None,))[0] == loader["id"] and arranged.get("SaveImage", (None,))[0] == saver["id"]:
+    if loader is None:
+        if arranged.get("SaveImage", (None,))[0] == saver["id"] and PREFIX in arranged:
+            pos, size = list(arranged[PREFIX][1]), list(arranged[PREFIX][2])
+    elif arranged.get(LOADER, (None,))[0] == loader["id"] and arranged.get("SaveImage", (None,))[0] == saver["id"]:
         for node, kind in ((loader, LOADER), (saver, "SaveImage")):
             node["pos"], node["size"] = list(arranged[kind][1]), list(arranged[kind][2])
         if PREFIX in arranged:
@@ -394,7 +414,7 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None, group=None
     nodes.append({
         "id": node_id, "type": PREFIX, "title": PREFIX_TITLE,
         "pos": pos, "size": size, "flags": {}, "order": len(nodes), "mode": 0,
-        "inputs": [{"name": "filename", "type": "STRING", "link": to_prefix}] + [
+        "inputs": [{"name": "filename", "type": "STRING", "link": None if loader is None else to_prefix}] + [
             {"name": name, "type": "COMBO" if name == "layout" else "STRING", "widget": {"name": name}, "link": None}
             for name in WIDGETS
         ],
@@ -414,7 +434,7 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None, group=None
         "widgets_values": [],
     })
     result.setdefault("links", []).extend([
-        [to_prefix, loader["id"], 2, node_id, 0, "STRING"],
+        *([] if loader is None else [[to_prefix, loader["id"], 2, node_id, 0, "STRING"]]),
         [to_saver, node_id, 0, saver["id"], slot, "STRING"],
         [to_preview, node_id, OUTPUTS.index("summary"), node_id + 1, 0, "STRING"],
     ])
@@ -422,7 +442,8 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None, group=None
     queue_pos, queue_size = [preview_pos[0], preview_pos[1] + preview_size[1] + 40], None
     if QUEUE in arranged:
         queue_pos, queue_size = arranged[QUEUE][1], arranged[QUEUE][2]
-    add_queue(result, queue_pos, queue_size)
+    if loader is not None:
+        add_queue(result, queue_pos, queue_size)
     if twin is not None:
         apply_layout(result, twin)
     return result, template, warnings
@@ -478,7 +499,7 @@ def build_templates(apply, folder=TEMPLATES):
             if apply:
                 template.write_text(master_text(hand, before), encoding="utf-8")
     layout = placement(json.loads(template.read_text(encoding="utf-8"))) if template.is_file() else None
-    for name in V2_TEMPLATES:
+    for name in V2_TEMPLATES + V2_TEXT_TEMPLATES:
         target = folder / f"{name}_V2.json"
         built = make_template(json.loads((folder / f"{name}.json").read_text(encoding="utf-8")), layout, f"{name}_V2")
         if target.is_file():

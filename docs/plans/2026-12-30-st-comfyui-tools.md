@@ -162,6 +162,29 @@ task links its source, which keeps the detail.
   (the storage approach agreed), Q-095bbee8af3a-1 (which slot names the
   variant) and SC11 (one ST Queue tab, so slot pickers are built once).
   The user's words are in the [SC15 source](#sc15-source-verbatim).
+- [ ] **P1 ai** SC16 Text-only V2 (December 31, user: "I agree we deal
+  with text-only V2 workflow and get one created and it should be aligned
+  and I think we have some art to deal with"). A text-to-image graph (no
+  image loader, one `SaveImage`) converts to V2 with an ST Filename
+  Prefix whose `filename` input stays unlinked, and no folder queue. The
+  node names the render from the workflow: the character field, else the
+  generated workflow's hero, else the fallback name, with no category or
+  image ID ([prefix design](../design/st-filename-prefix.md#text-to-image-workflows)).
+  `ST0_Qwen_Text_V2` is the text template (no Qwen21 text master exists,
+  so none is planned). The same pass fixed the hero-folder rule (SC13-D20).
+  Done December 31: code, tests and the template; the rollout (node
+  package to every install, a Sovereign Territories deploy so the 15
+  brand workflows convert, the new template pushed) is recorded below the
+  [SC16 source](#sc16-source-verbatim). ST Upgrade still refuses a text
+  workflow: rebuilding one on `ST0_Qwen_Text_V2` would replace its own
+  image size and graph, so hand-made text workflows convert in place
+  with `v2_workflows.py inplace` instead. Whether ST Upgrade should
+  rebuild them waits for the user.
+- [ ] **P1 ai+you** SC17 Template versions (December 31, user): support
+  at most two active template versions, a default baseline and one
+  candidate under test, as set out in the
+  [template versions design](../design/workflow-template-versions.md).
+  Section [below](#sc17-template-versions).
 
 ## SC13 field-free prefix node
 
@@ -214,6 +237,7 @@ accepted by the user, and the migration has run in every install.
 | SC13-D16 | Hand-made workflows (`_custom`, `_dynamic`, `_originals`)? | The path and name are the truth; old SaveImage prefixes are not trusted. Underscored name words make one `-` folder, path folders stay folders. A leading folder-name word (`Curated_`) is dropped and an out-of-place engine word moved, by renaming after an audit for duplicates; short names keep the path's stage word; ComfyUI counters are ignored; `9_Heroes`, flattened copies and old uncoded folders stay where they are with outputs following them. Rules in the [prefix design](../design/st-filename-prefix.md#hand-made-and-converted-workflows) (user, December 30). |
 | SC13-D18 | Which stage does a name show? | The last stage folder (user, December 30, form): a name need not repeat what its path shows, but the label always shows the LAST stage-coded folder, kept when the name holds its code or word (`0b_Background_Basic`, `Scene` for `5_Scenes`) and added when missing (`Armor_Raven` in `4_Wardrobe` gives `Wardrobe_Armor_Raven`). The SC13k rename drops every leading word the path already shows (`Curated_`, and a hero whose own folder is in the path: `_originals/Drakness/4_Wardrobe/Curated_Drakness_Qwen_Armor_Raven_Stance` gives `Qwen_Armor_Raven_Stance`, variant `Stance`), never the last stage name, and does not write a missing stage into the file name. Hero-style names elsewhere (`9_Heroes`, `_dynamic` copies of generated names) stay. The same principle is AT30's guide for generated short names, re-audited before adoption (`bin\audit.cmd prefix`, AT30 by folder shape). |
 | SC13-D19 | What are the ST nodes called? | No "POC" now that they are built for real (user, December 30, form): `STLoadImage` / "ST Load Image", `STFilenamePrefix` / "ST Filename Prefix", preview title "ST Resolved Filename", package and source folder `sovereign_territories_nodes`. Old `STPOC*` types loaded as hidden deprecated aliases until every workspace was migrated; on December 31 the user chose to remove them in the same single pass ("I don't want legacy paths"), so the aliases, the retyping and the old folder's retirement are gone. The floating text is two ComfyUI features, both on in Sovereign Test: the node source badge beside the title shows the package name (`sovereign_territories_nodes`; Settings, Lite Graph, "Node source badge", "Hide built-in"), and hovering the title shows the node's `DESCRIPTION` as a tooltip (Settings, "Enable tooltips"). |
+| SC13-D20 | Which folders of a generated workflow's path leave the stage? | Harbor, December 31 (a bug fix found while checking the video workflows): the hero's folder, matched loosely (`corin-tidewalker`, `Corin_Tidewalker` and `CorinTidewalker` are one name), and every deploy folder above it (Angel Primes' `female/Angelica`, Sovereign Territories' `sovereign-territories`). The old rule stripped only an exact first-folder match, so 20,288 Angel Primes, 3,780 Drakn Bound and 3 Sovereign Territories workflows wrote the extra folder into their stage. The fix is in the node only; no workflow is rewritten. Hand-made branches (`_custom`, `_dynamic`, `_originals`) still keep every folder (SC13-D17). |
 
 ### Tasks
 
@@ -866,3 +890,65 @@ The user, in chat on December 31, 2026, after the SC13 rollout:
 > Basically, we'll support swappable items even for older hand-crafted templates - similar to how prompt-rewriting happens with ideo and nova where we'll have a workflow that has toggle to enable swappable prompt and send to a node that offers the slot selections and it would output a new prompt that feeds into the current Image Edit prompts like we have today.  Obviously we'll need to figure out how that works so that the prompt being fed into the subgraph becomes a non-editable field so the only thing you can edit is the prompt in the ST Prompt node (one of our new nodes.)
 > We'll support both positive and negative prompts and feed in the negative when it can be used by the main engine.  I think it's a very, very cool approach - but I still am not sure how it all wires together with the panels also offering up the slot selections for ST Queue (which will include batch as well and also the swappable items based on the workflows chosen and what things).  So there's till some things will run into when we build a POC - but what I want to know are what are the other priorities we have ahead of getting to this point so we can work on all of that and get those out of the way and onto the V3 template POC work.
 > Beacon has a lot to do to generate the "catalogs" of items for each slot for each workflow (since it's going to filter out the selections based on the underlying _set, _base set and such - and that's where a custom or curated one will likely just have access to the entire catalog since it wasn't tied to any underlying _set)   ... so lots of edge cases we'll encounter I have not thought about.   When you do pull Beacon's updates you'll see his design and notes.
+
+## SC16 source (verbatim)
+
+The user, in chat on December 31, 2026, after the SC15 priorities answer:
+
+> I agree we deal with text-only V2 workflow and get one created and it should be aligned and I think we have some art to deal with.  We also need to make sure the Video workflows are updated as well - I think we did that, but I also tend to forget about video items, so just asking.  After this - I want more details about which items are next, not just the id's but what each is so we can tackle them in order.
+
+Video check (Harbor, December 31, read-only): the repo's
+`ST6_MiniMax_Match_V2` and `ST6_MiniMax_Reel_V2` and all 1,157 deployed
+video workflows in the nine V2 installs use ST Load Image and ST
+Filename Prefix (the unsuffixed ST6 masters in `_templates` aside, by
+design). The check found the SC13-D20 hero-folder bug.
+
+Rollout (Harbor, December 31): `comfy-nodes --apply` installed the SC13-D20
+fix and the no-input naming in all 11 V2 installs (3 files each). `deploy
+--all -w "Sovereign Territories"` added `ST0_Qwen_Text_V2` and converted the
+15 brand text workflows to V2 (3 video workflows updated). The read-only
+prefix audit for that install reports 0 failures and 0 output collisions;
+Angel Primes and Drakn Bound re-audits report no hero-folder leaks. ST
+Upgrade still refuses text workflows; `v2_workflows.py inplace` converts
+hand-made ones. Rebuilding them on the text template in ST Upgrade awaits
+the user. Next: restart ComfyUI, then a no-render GUI check of one brand
+text workflow.
+
+## SC17 template versions
+
+Added December 31 from the user's direction (source below). The pattern
+is in the [template versions design](../design/workflow-template-versions.md);
+this section holds the work. **Gate:** SC17a starts with the V3 work
+(SC15 and Beacon's PV7); nothing here changes the current V1-to-V2
+deploy before then.
+
+- [ ] **P1 ai** SC17a Make V2 the source. The generator clones the `_V2`
+  templates directly and deploy stops converting generated V1 workflows
+  (the `convert` path stays for hand-made and downloaded ones); then V1
+  (the unsuffixed masters) is archived with its deploy copies removed
+  after a backup, and `v2_workflows.py templates` stops building V2 from
+  V1. Includes the text master (`ST0_Qwen_Text`, SC16).
+- [ ] **P1 ai+you** SC17b Record the active pair once (design TV-Q3):
+  baseline and candidate per template stage, read by the generator,
+  deploy and the ST tabs, with a test that at most two versions are
+  active and that each active version's templates exist.
+- [ ] **P1 ai+you** SC17c Generation by version: baseline by default, a
+  workspace or stage may ask for the candidate or for both side by side
+  (Sovereign Test `0_Edit` first), with distinct workflow files and
+  output folders (TV-Q2).
+- [ ] **P1 ai** SC17d The ST tabs: a version choice beside the engine in
+  ST Queue and ST Upgrade, defaulting to the baseline and listing the
+  candidate only when installed.
+- [ ] **P2 ai** SC17e A promote-and-archive launcher with a preview and a
+  read-only check: promote the candidate, archive the version before the
+  baseline, regenerate and redeploy with a parity report. Documented in
+  the workflows README and `bin\help.cmd`.
+
+### SC17 source (verbatim)
+
+The user, in chat on December 31, 2026, while SC16 was being built:
+
+> What I also recommend is that we'll _templates/_archive the original versions (without V2) as we add the V3 versions that will support the nodes - so in theory there are only 2 "active/working" templates we support in any release and that generation CAN use either/or for pre-generating either V2 or V3 (for example) or both ... so I can test side-by-side in certain cases.  Same with the GUI, when we select "engine" we can also select "version".
+> So as we roll out and start testing V3, we still have V2 as the default and only use V3 for the things we're ready to test with.  Those details will come as we go - so that we don't explode the number of pre-generated workflows with having BOTH versions pre-generated - which I will likely ask for in 0_Edit as we start ... the testing of V3 work and all the new nodes we'll be adding.
+> Basically, keeping a baseline of V2 active while V3 is being tested in Sovereign Test - but all others remain on V2 if we do any deployed UNTIL we start to upgrade them all.  We definitely need a standard for this as we'll build V4 at some point and want to _archive V2 and still support V3 while V4 is being worked on.
+> Hope this makes sense in how I think about just how many "active" templates we support at a time.  So this can be written up as a docs/design or some other docs/art - depending on where it should reside.  I mean the pattern for how we support templates - and we also need tasks to handle this during the upcoming work.
