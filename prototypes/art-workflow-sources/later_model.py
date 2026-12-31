@@ -28,6 +28,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import later  # noqa: E402
 from model import dump  # noqa: E402
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools/generators"))
+import base_sets  # noqa: E402
+
 ROOT = later.ROOT
 OUT = SCRATCH / "out_later"
 AREAS = {"art": (ROOT / "data/art/_sets", ("4_Wardrobe", "5_Scenes", "6_Finish")),
@@ -117,9 +120,12 @@ def load_cards():
             slug = hdir.name
             for p in sorted(hdir.rglob("*.json")):
                 rel = p.relative_to(hdir)
-                if rel.parts[0] not in phases:
+                if rel.parts[0] not in phases or p.name.startswith("_"):
                     continue
                 d = load_json(p)
+                if area == "art" and "extends" in d:
+                    # Since BS5a most set cards extend a base recipe; compare their effective content.
+                    d = base_sets.resolve(ROOT, p, d)
                 idk = "artId" if "artId" in d else "animId"
                 assert d[idk] == p.stem, p
                 heroart = d["heroArt"]

@@ -57,6 +57,30 @@ G16 tables and retirement receipts (see the
 [prototype's known debt](../../prototypes/art-workflow-sources/README.md#known-debt)).
 Rerun the chain on the current library before calling the audit v3f.
 
+**December 31 rerun (Beacon).** Run in the scratch folder
+`tmp\prototype-v3f`; read-only on `data/`.
+
+- `model.py`: ordered parity restored, 0 mismatches over 1,348 female
+  and 359 male cards. When the sexes list a recipe's slots in
+  conflicting orders and no folder declares an order, every slot now
+  stays in its sex section, in that sex's order.
+- `items.py` passes.
+- `later_model.py`: parity over 2,368 cards (0 missing, extra or
+  mismatched). Since BS5a most set cards `extends` a base recipe, so it
+  now flattens them with the generator's `base_sets.resolve` and skips
+  `_`-prefixed data tables (`_scene_picks.json`).
+- `traits_model.py` stops at its early parity check: 308 female cards
+  differ, 237 in component order only and 71 in values. Example:
+  `armor-half-plate-replace` gains the other sex's `back` text. Its
+  conversion of sex sections into trait rules predates the BS5a recipes
+  that differ by sex, so this needs prototype rework, not a bypass.
+- `pipeline_model.py` and later steps were not run. They also carry the
+  retired-kit debt.
+- **Decision for the user:** rework `traits_model` and `pipeline_model`
+  for the current library, or replace the v3f audit with a direct audit
+  of the current library through the generator's resolver. Much of the
+  prototype's model has been delivered by BS5a and G16.
+
 - **Variety, historical evidence only.** The retained v3e transform ledger
   has 41 element-gated wardrobe pieces: Darkness 3, Grass and Water 5 each,
   and 4 for each other Sister element. Those counts are not current
