@@ -345,7 +345,10 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   dynamic workflows replace some pre-generated ones, the output path may
   need to follow the selections made at run time (pose, background and
   other swappable slots) instead of the workflow name; Beacon's PV
-  decision 5 already maps a chosen pose to `{variant}`. The user wants to
+  decision 5 already maps a chosen pose to `{variant}`. The SC13 node
+  already lets a filled variant override the path's (SC13-D9), so a
+  selection could set it without a new naming rule; the name and label
+  still follow SC13-D18. The user wants to
   see the combinations and their output first (ST tools plan sources,
   December 30). **Gate:** PV1 or PV8 output is reviewed and the user
   chooses an organization.
