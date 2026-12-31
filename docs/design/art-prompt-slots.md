@@ -524,7 +524,11 @@ tested on Qwen21; these set the direction for the build and the tests.
    a combination to reuse. Once it is brought into `data/art` and the
    generation rebuilds it everywhere, the `_snap` copy is removed from
    the workspace it was taken in. (`_snap` is this saved-combination
-   folder; generated images kept for reuse remain "keepers".)
+   folder; generated images kept for reuse remain "keepers". It differs
+   from the older `_custom\<Workspace>\Snaps` kind, where hand-saved
+   workflows are only copied into the repo and kept: a `_snap` becomes a
+   new pre-generated `data/art` file. Save-back is later work, beyond
+   Phase 1a.)
 6. **One line per detail**: engines work best with a single `Eyes:`
    line, so colour and definition merge into one Eyes slot with levels
    (basic or detailed definition). Framing picks the default level; the

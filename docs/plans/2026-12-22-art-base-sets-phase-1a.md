@@ -41,6 +41,45 @@ December 22; scaffolding removal and deploys stayed in Phase 1):
   passes;
 - the Phase 2 candidate report produced.
 
+## Re-phasing proposal (December 31, awaiting the user's approval)
+
+The user asked (December 31) to bring the catalog and base-set work, the
+slot and swap design built while making the ST panels, and `data/animation`
+together into phases, so each delivery stays focused. Nothing below has
+moved yet: Queue focus, task IDs and exit criteria change only when the
+user approves.
+
+Why now: the earlier catalog work (item lists, the pose catalog,
+trait-driven selection in BS1d, the runtime-choice prototype AT20/BS8)
+and the December 30-31 design in
+[art prompt slots](../design/art-prompt-slots.md) describe the same lists
+from two sides. A catalog the generator expands into pre-generated
+workflows is also the choice list a panel or swap node offers. Without
+a slot registry and a checker first, each of those lists would be built
+on today's drifted tokens, labels and `data/art` keys.
+
+| Phase | Delivers | Takes in | Exit |
+| --- | --- | --- | --- |
+| **1a Slot foundation** (this plan, re-scoped) | One slot registry (grown from `field-vocabulary.json`) covering art and video slots: active and legacy keywords, canonical and alias tokens, flags. One shared checker module (generator, ST Upgrade scan, later the nodes), report-only at first, run over `data/art`, `data/animation`, templates and `_custom` workflows. Templates refreshed to registry form with a parity report sorted by cause. The approved drift fixes. BS1e closed. | PV7, PV10, the token and `data/art` audit, PV9 (hard-coded vocabularies), BS1e (direct audit if chosen), BS2e drift cleanup items the checker finds | Every finding fixed or registered; new drift fails the check; every prompt difference has a known cause |
+| **1b Catalogs** | Choice lists from `data/art` and `data/animation`: poses, wardrobe items, backgrounds, lighting, expressions, motions, cameras. Published to the installs like `st-engine-choices.json`. The generator expands the same lists into pre-generated workflows (item lists, pose catalog, trait-driven selection). | BS1d and BS6d, BS3a/b bindings, PV1 poses, PV8 wardrobe, PV4 hidden workflows, BS2a/b | A new item in `data/art` appears in both a generated workflow and the published list with no other edit |
+| **1c Runtime swap** | ST Prompt and ST Prompt Swap nodes on the shared module; panels set selections per job and across batches; ST Upgrade finds slots in curated workflows by keyword and merges duplicates. Video prompts swap motion, camera and look the same way. | The swap trial, SC15 (Harbor, GUI side), AT20, BS8a/b, AT31 output folders for selections, PV6 Upgrade survey gaps | A curated workflow, a generated one and a video prompt each swap one slot and pass through unchanged with nothing chosen |
+| **1d 0_Edit picker** | Detail slots with apply, keep or omit; levels by framing (eye close-up, head, chest, waist-up, full body); one toggle-everything 0_Edit workflow plus pre-generated presets; custom policies as ordinary slot choices. | The 0_Edit sections of the slot design, AT32 (face and identity keep wording) | Today's 0_Edit grid regenerates from presets; a hair-only run keeps the other details |
+| **2 Content** (today's Phase 2) | Looks, names and tags, pushed-up defaults; Qwen21 wording tests (Hair vs Hairstyle, footwear placement); snaps saved back into `data/art`; the coming `data/art` re-organisation. | BS7a-g, BS2f, PV2, PV3, PV5, AT30, snap save-back | Per family, approved by prompt diff |
+
+Notes on the proposal:
+
+- 1a stays on this branch; 1b to 1d may follow on it or on new branches,
+  each with its own exit. Holding plans (the prototype plan, ST tools)
+  keep their tasks; a phase pulls tasks in only when it starts.
+- Video is in every phase, not a later add-on: its slots are in the 1a
+  registry, its motions and cameras are 1b catalogs, and its prompts swap
+  in 1c. AT22 (video outfit summaries cut at a fixed length) is a 1a
+  checker finding.
+- BS4 refresh speed, BS0c photos and BS6 arrivals stay where they are and
+  do not block these phases.
+- The SC13 deploy steps (install, preview, deploy, status, scan) stay
+  waiting for the user's resync and are outside the phases.
+
 ## Tasks
 
 ### BS1e Entry review
