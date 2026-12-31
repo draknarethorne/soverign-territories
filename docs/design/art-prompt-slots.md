@@ -283,6 +283,111 @@ Names: nodes, modules and files are named for what they are, never
 `POC` or `prototype`, so nothing is renamed when the trial becomes the
 product (user, December 31).
 
+## Token aliases and the hero and `data/art` audit (user, December 31)
+
+Every prompt now passes through one compiler, whether the generator
+pre-generates it or a panel builds it at run time, so drift is found in
+both places by the same shared Python code. Drift to find and prevent:
+fixed lines dropped into a template that bypass `data/art`, and new
+`{{TOKENS}}` that duplicate an existing slot.
+
+- Each registry slot has one **canonical token** and may list **alias
+  tokens** that mean the same slot (as keywords have active and legacy
+  forms). The generator resolves an alias to its slot and reports it, so
+  templates converge on the canonical token without breaking.
+- A slot reads its value from one `data/art` home. A second home for the
+  same content is reported, so the hero scheme and `data/art` converge
+  too.
+- New findings are expected as runs go on; each becomes a registry entry
+  or a fix at the source.
+
+Read-only evidence (December 31) of what the audit covers:
+
+| Slot | Template tokens | `data/art` homes |
+| --- | --- | --- |
+| Legs and feet | `LEGS_FEET` (9), `FOOTWEAR` (1), `ALPHA_FOOTWEAR_*` (4) | `components.legs_feet` (1800), `components.footwear` (122), `art.defaultFootwear` (10), `art.physique.legs` (46), `art.physique.hips` (23), `vars.HIP` (10) |
+| Pose | `POSE` (9), `ALPHA_KEEP_POSE*` (2) | `components.pose` (988), piece field `pose` (160), `a_pose_style` (83, the A-pose stance) |
+| Lighting | `LIGHTING` (11), `LIGHT` (2), `LIGHT_SENTENCE` (1), `CUSTOM_LIGHTING` (1) | `components.lighting` (865), `components.custom_lighting` (5) |
+| Hair | `HAIR_POLICY` (4), `HAIR_CHANGE` (2), `ALPHA_HAIR` (4), `HAIR_NEG`/`HAIRSTYLE_NEG` | `components.hair_policy` (748), `components.hair` (10), `components.custom_hair_policy` (7), `hair_change` (91), `art.palette.hair*` |
+| Custom overrides | `CUSTOM_BACKGROUND`, `CUSTOM_BODY`, `CUSTOM_CAMERA`, `CUSTOM_VIEW`, `CUSTOM_WEARING` and more (one template each) | `components.custom_*` |
+
+Counts are occurrences in `data/art/_templates/**/*.txt` and keys in
+`data/art/**/*.json`. Not every row is a duplicate: `art.physique.legs`
+describes the body while `components.legs_feet` describes what is worn,
+and `FIGURE` is the concatenation of body and hair, never a pose. Each
+row needs a decision: alias, merge or keep separate with a stated
+reason. `poseSource` (604) is not pose content: it is the filename stem
+that groups pose variants with their source.
+
+Existing machinery the audit builds on rather than replaces:
+
+- `data/art/_schema/field-vocabulary.json` already lists piece fields
+  (`pose`, `gaze`, `expression`, `body`, ...) with `overridable`, `owners`
+  and `notes`, and the generator already maps `defaultGaze` and
+  `defaultExpression` to their tokens (`_FIELD_ALIASES` in
+  `tools/generators/gen_prompt.py`). The slot registry should grow from
+  this file, not sit beside it.
+- `hero-identity.schema.json` closes the hero's `art.physique` and
+  `art.palette` fields; `FIGURE` is built from physique fields only
+  (`tokens_for` in `gen_prompt.py`).
+- `art-card.schema.json` leaves `components` open
+  (`additionalProperties`), so any new slot name is accepted. Closing it
+  against the registry is what stops new duplicate slots.
+- Ad-hoc aliases in the generator today, each a registry alias candidate:
+  `legs_feet` filling `{{FOOTWEAR}}` when a template has no
+  `{{LEGS_FEET}}`, legacy `clothing_policy`/`clothing` filling
+  `{{WEARING}}`, and per-card `customAnchors` mapping a custom target to
+  a stage's token.
+- `tools/validators/validate_data.py` (run by `bin\check.cmd`) is where
+  the compiler findings for `data/art` belong.
+
+Simplifications to recommend (user, December 31). Where a value was not
+reaching a template, it was sometimes copied into another field or piece
+to "fix" that template, and the copy then repeats in prompts that already
+had it. The audit recommends one home per fact and a slot to carry it:
+
+- **Repeated physique facts in one hero.** `heroes/sovereign-females/female.json`
+  states hips three times and waist twice: `build` ("a slim waist and
+  hips"), `torso` ("Slim waist, slim hips") and `hips` ("Petite, shapely
+  feminine hips ..."). `FIGURE` joins all three, so Alpha bare and pose
+  prompts say it three times. Recommendation: each physique field holds
+  only its own part (`build` the overall silhouette, `torso` waist and
+  abdomen, `hips` the hips), with the user deciding the wording.
+- **Physique copied into a policy piece.**
+  `policies/custom/female-edit-custom-background-body.json` restates the
+  female hero's `build` and `hips` wording as fixed text, used by seven
+  cards (three `0_Edit` customs and four `1_Alpha/1_Prime/custom`). It
+  stays the female's text for any other hero, and drifts from
+  `female.json` when either changes. Recommendation: fill that body slot
+  from the hero's physique instead of a copied piece.
+- **The gap behind it.** Only the Alpha bare and pose templates use
+  `{{FIGURE}}`, the full physique. The other hero templates carry body
+  text through `KEY_BLOCK` (bust and legs, by `keyDetails`), `BODY` (a
+  motion's body field), `BODY_CONTOUR` (a wardrobe effect piece) and
+  `ARMS`. A template that needs hips or build has no physique slot, which
+  is what invited the copies.
+- **Granularity is needed, but by framing, not by token choice** (user,
+  December 31). A chest or portrait shot must not mention hips, legs or
+  feet: models then render them and lose the close framing. A full-body
+  shot must include them, and several full-body templates lacked some
+  body tokens, which is what the copies patched. Recommendation: one
+  registry body slot filled from the physique, with the fields it
+  includes set by the framing (for example portrait: build, torso, bust,
+  arms; full body: all fields including hips and legs), defined once in
+  the registry rather than by which tokens each template happens to
+  carry. A template states its framing (it already has `{{FRAMING}}` or
+  a fixed shot line) and asks for the body.
+- The compiler checks both directions: a full-body template whose prompt
+  misses a physique field, and a close-framed template whose prompt
+  mentions a field its framing excludes (including through a piece such
+  as a lower-body footwear line).
+- The compiler reports the same phrase reaching one prompt from two
+  sources (for example a physique field and a policy piece), which finds
+  the remaining copies.
+
+The audit is PV10 work and changes no hand-curated description
+text; it moves or renames keys only with the user's approval.
+
 ## Runtime swap nodes (proposal, December 31)
 
 The user's direction (December 31): the workflow holds one complete,

@@ -285,6 +285,13 @@ Direction so far (details and sources in the analysis):
     unchanged with nothing chosen), and the label scan of `_custom` per
     file. **Gate:** user and Harbor agree the
     storage approach.
+  - [ ] Token and `data/art` audit (user, December 31): one shared
+    compiler for generation and panel runs; registry canonical and alias
+    tokens per slot; one `data/art` home per slot. Evidence table and
+    per-row decisions in
+    [the slot design](../design/art-prompt-slots.md#token-aliases-and-the-hero-and-dataart-audit-user-december-31).
+    **Gate:** user approves each alias, merge or keep-separate row before
+    keys move.
   - Check each proposed label and tag form on Qwen21 before standardising
     on it. Whether labels, sentence openers or paragraphs suit Qwen21 is
     part of PV2 and waits for renders (see the design's "Labels are a
