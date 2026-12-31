@@ -612,6 +612,81 @@ incoming image. This makes it easy to see what each template can accept.
 Beacon's next audits: a template slot-coverage matrix (which standard
 slot lines each template has) and the `Figure:` contents and drift.
 
+**Pose-family decisions (user, December 30, evening):**
+
+- The "defaults, never embedded text" rule is approved, with **default
+  coupling** as its core: a motion references a default expression (and
+  gaze), so picking that motion brings them along; an outfit references a
+  default footwear (a swimsuit defaults to heels, bare feet or flip-flops
+  by type). Every coupled value still renders on its own standard line,
+  and the `data/art` card or the GUI can override it.
+- When `data/art` is re-evaluated, outfits with no footwear today get a
+  default footwear reference where one makes sense.
+- One Pose dropdown: studio views and motions are both choices, with the
+  list curated per workflow.
+- Curated scene beat lines stay as written and lock their slots.
+
+**Further audits (Beacon, December 30; 38 hero templates, 41,524 rendered
+prompts, `gen_prompt.py`):**
+
+1. **Template slot coverage.** The 38 hero templates use about 90 distinct
+   tokens. Standard slots are missing unevenly: wardrobe and scene
+   templates have no `Gaze`, `Expression`, `Lighting` or `Camera` line,
+   and 6 templates (`hair-preserve`, `layer-preserve`, `final`, `polish`,
+   `firered-prime-face-lock`, `hair-human`) have almost no slot lines.
+   Unlabelled slot tokens: `{{PHOTO_STYLE}}` (11), `{{EFFECTS}}` (8),
+   `{{MAKEUP_LINE}}` (7, which carries its own `Makeup:` label),
+   `{{FACE_STYLE}}` (4), bare `{{POSE}}`/`{{VIEW}}` (16) and
+   `Wearing {{WEARING}}` without a colon (10). Proposal: one canonical
+   template skeleton listing every standard slot as an optional `?Label:`
+   line, so what a template accepts can be read at a glance.
+2. **Reused labels for different slots.** `Hair:` is used for the key-detail
+   hair colour and again for the hairstyle (17,705 prompts). `Eyes:` is
+   used for the key-detail iris colour and again for the gaze line or the
+   eye effect (33,315 prompts). A swappable slot needs a unique label, for
+   example `Hair colour:` and `Hairstyle:`, or `Eye colour:`, `Gaze:` and
+   `Eye effect:`. Each needs a Qwen21 check.
+3. **Figure.** `tokens_for` builds `FIGURE` from the physique fields, minus
+   any field promoted to the critical-details block (`keyDetails`), so its
+   content varies per card. `FIGURE_FRAME` also drops the bust. The field
+   list is chosen by whether the physique has a `bust` field, not by an
+   explicit sex. Rendered as `Figure:` in 1,826 prompts and as `Body:` in
+   20,150 (the `body` slot is `{{FIGURE_FRAME}}` or `{{FIGURE}}`). Bust
+   appears as a key-detail line, a `Bust:` slot and, in scenes, inside a
+   "Fit the outfit closely to the body…" paragraph that re-describes bust
+   shaping. Proposal: render each physique field on its own standard line
+   (as agreed for Figure), keyed by an explicit field list rather than
+   the bust test, with one rule for key-detail promotion.
+4. **Background family.** Eight labels: `Background` (34,494 lines),
+   `Setting` (4,873), `Environment` (3,579), `Location` (1,299), `Scene`
+   and `World` (956 each), `Background and lighting` (862) and `Studio
+   backdrop` (534). Scenes use pairs: `Environment` + `Setting`,
+   `Location` + `Setting`, `Scene` + `World`. One line is the place; the
+   other is the world or realm style. Proposal: two standard slots,
+   `Background:` (the place) and `Setting:` (the world style), with
+   `Lighting:` kept separate. This retires `Background and lighting`.
+5. **Hair and face joins.** `HAIR_ESTABLISH`, `ALPHA_HAIR` and
+   `HAIR_POLICY` combine colour, highlights, style and breeze, plus
+   "(fully replace the source photo's hairstyle)". `MAKEUP_LINE` and
+   `FACE_STYLE` are prebuilt lines that include their own label.
+   Proposal: hairstyle, breeze and makeup become their own labelled
+   slots, and the replace-the-source instructions move to the edit task.
+6. **Conditional prose.** The `ALPHA_*` tokens are sentences chosen by
+   whether a view, background or lighting was set (for example "adopt the
+   selected pose" versus "preserve the incoming pose"). If the client
+   swaps a value into a slot that was empty when the workflow was
+   generated, these sentences contradict it. Rule: a swappable slot must
+   be filled at generation time (a default), or the dependent sentence
+   must render client-side.
+7. **Palette tokens.** Pieces embed `{{PRIMARY}}` (671 pieces), `METAL`
+   (557), `ACCENT_SOFT` (391), `MAGIC` (205) and `GEM` (166), plus lip,
+   eye-shadow, lash, blush and brow tokens. Missing hero values fall back
+   to values derived from the accent colour. The client token map must
+   carry the resolved values, fallbacks included, and the one-level
+   nesting (`{{FOOTWEAR}}` inside wearing, `{{PRIMARY}}` inside footwear).
+   Card-level string fields also become tokens automatically, through the
+   loop over card keys in `gen_prompt.py`.
+
 ### Tasks
 
 - [ ] **P1 ai+you** PV7 Shared slot vocabulary, ahead of PV1.
@@ -725,6 +800,10 @@ Footwear decision form answers: approach=I approve the recommendation and we als
 
 ``````text
 Once you're done with the audit, we can do Q&A and figure out what else to audit - many other things are a bit more consistent - but there may still be drift in Figure and how that all worked and what things it did and didn't include.  Again more template drift that should be fixed.  Just so we can we more consistent and it's easy to see what a template can and can't allow to be injected.  And now that we have the ? optional portion of tags (which we did not when certain other things were included in data/art) we can always include a footwear tag and if it's not provided in the art or picked in the gui - then it just doesn't show anything and it let's the model figure out what it wants to do based on the imcoming image
+``````
+
+``````text
+Pose-family form answers: poseRule=I like that -but then need to make sure that if we want an expression in a motion (which is highly likely) we need to sort out how to combine them into a single art file - where a motion also references a default expression so that if you simply pick that motion it brings along the expression.  That sort of reference is what some of the outfits that need footwear should do as well.  That's the power of how the art is setup to allow those things to be defined and that way if you swap it, it swaps properly and we're always using the consistent tags, but we can couple things together by default.  Like having a swimsuit default to heels or a bare feet or flip-flops based on the type of swimsuit.  So keep that in mind in the recommendation when we're re-evaluating art and there might be places where outfits are missing footwear today and we'd want to specify a default that could be overridden in the data/art or the gui, viewVsMotion=one-dropdown, sceneBeats=lock, nextAudits=slot-matrix, figure, background, hair-face, palette
 ``````
 
 <!-- markdownlint-enable MD013 -->
