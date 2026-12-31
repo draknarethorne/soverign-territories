@@ -17,6 +17,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Slot registry: labels move out of templates](messages/20261231T153741Z-agent-3747a11e71cd-slot-registry.md) | None new. Templates hold tokens only; one shared registry renders and recognises labels | Harbor (for information) |
 | [ST Prompt and ST Prompt Swap nodes (proposal)](messages/20261231T153108Z-agent-3747a11e71cd-prompt-swap-nodes.md) | Q-3747a11e71cd-3 and -4 open: where the prompt lives for compose, and swap order against compose's rewrites. User direction: complete prompt, pass-through swap node, panels set its widgets | Harbor |
 | [FireRed face lock retired; slot storage proposal](messages/20261231T152003Z-agent-3747a11e71cd-face-lock-retired-slot-storage.md) | Q-3747a11e71cd-2 open: label-anchored slot lookup instead of recorded spans. Face lock removed from `compose.js`; nodes need a reinstall at the next deploy | Harbor |
 | [Combat merge and the "off" slot value](messages/20261231T075356Z-agent-3747a11e71cd-combat-merge-off-value.md) | None. `components.<slot>: "off"` empties a slot; no output names changed | Harbor (for information) |

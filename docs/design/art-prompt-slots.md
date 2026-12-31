@@ -174,6 +174,9 @@ template text around them.
 
 A male template uses `?Chest: {{CHEST}}` in place of the bust line.
 
+With the slot registry below, the template holds only `?{{TOKEN}}` on
+each line; the labels shown here are what the generator renders.
+
 ## Labels are a rendering choice
 
 The slot (its token and choice list) is the contract. The label in front
@@ -199,6 +202,42 @@ templates use labelled lines.
   subset is open.
 - The pilot is Female `1_Alpha/4_Outfits`: one workflow with Wearing and
   Footwear dropdowns, in place of one workflow per outfit (PV8).
+
+## Slot registry: labels live in configuration (user, December 31)
+
+Templates stop spelling labels. A template line holds only the token
+(`{{POSE}}`, or `?{{POSE}}` when optional); the generator renders it as
+`Pose: <value>` from one shared slot registry. The registry is the single
+home of each slot's:
+
+- id and token;
+- label as rendered today (`Pose:`), and the older labels and spellings
+  still recognised in existing prompts (`Environment:`, `Legs and feet:`,
+  `Legs & feet:`);
+- choice source in `data/art`;
+- punctuation and whether the slot is swappable.
+
+The generator renders labels from it, the swap node and the panels find
+slots with it (current label first, then the older ones), and it is
+published to the installs with the choice lists. Renaming a label or
+adding a slot is then a registry change, not a template change; the old
+label stays in its recognised list so deployed and hand-made prompts keep
+working. A label-free rendering for Qwen21 tests becomes a registry
+option, with the caveat that a slot rendered without a label cannot be
+found again at run time, so swappable slots keep a label.
+
+Template work this implies (the PV10 refresh): today 78 tokens across 36
+templates sit inside sentences rather than on their own slot line, and
+labels vary. `scene-replace-reference-human.txt` shows the kinds:
+`Environment: Replace the incoming background with {{BACKGROUND}}.` (task
+wording around a slot: the task part moves to the template's edit
+sentence and the line becomes `{{BACKGROUND}}`), `Legs and feet:` (an
+old label), and bare `{{REALM}}.`, `{{EFFECTS}}`, `{{EYE_EFFECT}}` (slots
+without labels).
+
+Names: nodes, modules and files are named for what they are, never
+`POC` or `prototype`, so nothing is renamed when the trial becomes the
+product (user, December 31).
 
 ## Runtime swap nodes (proposal, December 31)
 
