@@ -70,6 +70,8 @@ def describe(nodes, source: str = "") -> dict:
         found = derive_source(source)
         stage, label, variant = found.stage, label.strip() or found.label, variant or found.variant
     folders = image.replace("\\", "/").split("/")[:-1]
+    if derived and folders:  # as resolve_prefix: a path stage never repeats the input's character folder
+        stage = "/".join(p for p in stage.split("/") if p and p.casefold() != folders[-1].casefold())
     parts = [p for p in stage.replace("\\", "/").split("/") if p]
     at = next((i for i, p in enumerate(parts) if p.lower() in ENGINE_FOLDERS), None)
     lowered = model.lower()

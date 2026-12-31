@@ -159,8 +159,9 @@ class Derived:
 def derive_workflow(source, neighbours, engines):
     """Stage, label, variant and engine from a workflow's path relative to the install's workflows folder.
 
-    stage: the folders after a workspace-only root (_custom, _originals ...) and its collection folder (Curated), or
-    after a hero folder named like the file, up to an engine folder. engine: that folder, or an engine word in the name.
+    stage: every folder up to an engine folder, including a hand-made root (_custom, _originals ...) and any folder
+    below it (Curated); only a generated workflow's hero folder (named like the file) is left out. engine: that
+    folder, or an engine word in the name.
     variant: folders below the engine folder, then the neighbour rule (neighbour_variant) among `neighbours`, the file
     names in the workflow's folder. label: the name without a hero and the engine, led by the first stage folder's word
     (0_Edit -> Edit_0b_Background_Basic) unless it is a generated Hero_Engine_label name."""
@@ -174,10 +175,8 @@ def derive_workflow(source, neighbours, engines):
     at = next((i for i, p in enumerate(parts) if p.casefold() in engines), None)
     if at is not None:
         engine, parts, below = engines[parts[at].casefold()], parts[:at], parts[at + 1:]
-    if parts and parts[0].startswith("_"):
-        parts = parts[1:]
-        if len(parts) > 1 and not STAGE_CODE.match(parts[0]):
-            parts = parts[1:]
+    # A hand-made branch (_custom, _dynamic, _originals ...) keeps every folder, so copies in different branches never
+    # share an output folder (user, December 30); only a generated workflow's hero folder is left out.
     if name.hero and parts and parts[0].casefold() == name.hero.casefold():
         parts = parts[1:]
     note = ""
@@ -187,7 +186,8 @@ def derive_workflow(source, neighbours, engines):
         subsection, note = "", f"No variant: {error}."
     variant = "/".join([*below, *([subsection] if subsection else [])])
     label = "_".join(name.words)
-    stage_word = STAGE_CODE.sub("", parts[0]) if parts and not name.hero else ""
+    coded = next((p for p in parts if STAGE_CODE.match(p)), "")
+    stage_word = STAGE_CODE.sub("", coded) if coded and not name.hero else ""
     if stage_word and label and not (label.casefold() + "_").startswith(stage_word.casefold() + "_"):
         label = f"{stage_word}_{label}"
     return Derived("/".join(parts), label, variant, engine, name.engine, note)

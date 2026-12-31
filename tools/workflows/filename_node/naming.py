@@ -233,6 +233,13 @@ def without_variant(stage: str, variant: str) -> str:
     return "/".join(parts)
 
 
+def without_character(stage: str, identity) -> str:
+    """A path-derived stage without folders naming the input's character or person ({character} already shows it):
+    _originals/Drakness/4_Wardrobe for a Drakness input is _originals/4_Wardrobe (user, December 30)."""
+    own = {v.casefold() for v in (identity.character, identity.name) if v}
+    return "/".join(p for p in stage.split("/") if p and p.casefold() not in own)
+
+
 def drop_field(template: str, field: str) -> str:
     """The template without an empty tag and its separator, so an empty value leaves no empty folder or double '_'."""
     tag = re.escape("{%s}" % field)
@@ -393,7 +400,7 @@ def resolve_prefix(
     group = group.strip() or workspace_group(workspace)
     from_label, stage_filled = bool(label.strip()), bool(stage.strip())
     derived = derive_source(source) if source.strip() and not (stage.strip() and label.strip()) else Derived()
-    stage, label = stage.strip() or derived.stage, label.strip() or derived.label
+    stage, label = stage.strip() or without_character(derived.stage, identity), label.strip() or derived.label
     variant = variant.strip() or derived.variant
     if not source.strip() and any(f in used and not v for f, v in (("stage", stage), ("label", label))):
         template, used = NO_SOURCE_TEMPLATE, {"category", "character", "name", "Engine", "id"}

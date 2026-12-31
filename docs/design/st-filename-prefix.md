@@ -163,8 +163,8 @@ generated one) keeps its saved naming and gains no variant from its path.
 
 | Value | From |
 | --- | --- |
-| `stage` | The folders between the set or `_` folder root and the workflow file, without an engine folder (`_custom/Curated/0_Edit/0b_Background/x.json` gives `0_Edit/0b_Background`). Hand-made folder names (`9_Heroes`, uncoded `alpha/bare`) are kept as they are |
-| `label` | The file stem without the stage code and the engine (`0b_Background_Basic` gives `Edit_0b_Background_Basic`, matching the generator's sub-phase rule `Angelica_Alpha_1_Prime`); a generated `Hero_Engine_label` stem gives just its label (`Sarazin_Qwen_Alpha_1_Prime` gives `Alpha_1_Prime`). So a name can leave out `Edit_` and still land in `0_Edit`. A trailing ComfyUI counter (`_00038_`) is ignored |
+| `stage` | Every folder of the workflow's path up to an engine folder. A hand-made branch keeps its `_` root and every folder below it, coded or not (`_custom/Curated/0_Edit/0b_Background/x.json` gives `_custom/Curated/0_Edit/0b_Background`), so copies in `_custom`, `_dynamic` or a new `_` folder never share output with each other or with generated workflows. Left out: a generated workflow's hero folder, and any folder naming the input's character or person (`_originals/Drakness/4_Wardrobe` gives `_originals/4_Wardrobe` for a Drakness input), as `{character}` already shows it. Nothing depends on a folder having a stage code (user, December 30) |
+| `label` | The file stem without the stage code and the engine (`0b_Background_Basic` gives `Edit_0b_Background_Basic`, led by the first stage-coded folder's word, matching the generator's sub-phase rule `Angelica_Alpha_1_Prime`; no coded folder, no stage word); a generated `Hero_Engine_label` stem gives just its label (`Sarazin_Qwen_Alpha_1_Prime` gives `Alpha_1_Prime`). So a name can leave out `Edit_` and still land in `0_Edit`. A trailing ComfyUI counter (`_00038_`) is ignored |
 | `variant` | The neighbour rule ([Variant](#variant), rule 5) |
 | `engine` | The queued prompt's model loader (hidden `PROMPT` input; a Python port of `graphEngine`); else the path's engine folder or file-name word. A label or file name naming another engine gives a status warning so the name can be fixed (SC13-D11). The status always shows the engine, even when the layout has no engine tag |
 | `group` | The per-install workspace name (above) |
@@ -196,7 +196,7 @@ case first:
 | The engine word not second (`Curated_SovereignTerritories_Harmonize_Qwen_Edit.json`) | Renamed to `<Hero>_<Engine>_<words>` |
 | A name without hero or engine (`0b_Background_Basic.json`, `Alpha_1_Prime_Celestial.json`) | Kept; the path supplies the stage word and code. The audit checks for duplicate names |
 | A trailing ComfyUI counter (`Angelica_Qwen_Alpha_2_Bare_Crop_00038_.json`) | Ignored by the parser |
-| A hand-made collection folder (`_originals/9_Heroes/`) or flattened copy (`_originals/Drakness/4_Wardrobe/`) | Stays where it is; its outputs follow its current location. The audit counts these and shows the old SaveImage folders it no longer uses |
+| A hand-made collection folder (`_originals/9_Heroes/`) or flattened copy (`_originals/Drakness/4_Wardrobe/`) | Stays where it is; its outputs follow its current location, `_` root included (a folder naming the input's character is left out). The audit counts these and shows the old SaveImage folders it no longer uses |
 | Old uncoded folders (`_custom/Shots/Draknoxa/alpha/bare/`) | Stay; the new rules apply as they are; the audit lists them (the user may retire them) |
 
 ST Upgrade and pre-generated workflows enforce the same rules, so both

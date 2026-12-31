@@ -56,11 +56,12 @@ class PrefixAuditTest(unittest.TestCase):
                          "sovereign-females/Sisters/Drakness/1_Alpha/qwen/drakness_Qwen_Alpha_Bare_7500527121164427158")
         self.assertTrue(self.rows["_dynamic/1_Alpha/Qwen_Alpha_Figure.json"]["after"].startswith("fixture-test/"))
         self.assertIn("zz_Old", self.rows["_dynamic/1_Alpha/Qwen_Alpha_Figure.json"]["dropped_folders"])
-        # The same hand-made workflow in _dynamic and _originals shares a folder; hero twins (Drakness and Sarazin
-        # copies of one generated workflow) are kept apart by the input's character and not listed.
+        # Hand-made branches never share output (_dynamic and _originals copies stay apart); two names in one folder
+        # that resolve alike do. Hero twins (Drakness and Sarazin copies of one generated workflow) are kept apart by
+        # the input's character and not listed.
         shared = [sorted(rels) for rels in self.report["shared_output_folders"].values()]
-        self.assertIn(["_dynamic/1_Alpha/Qwen_Alpha_Figure.json", "_originals/1_Alpha/Qwen_Alpha_Figure.json"], shared)
-        self.assertFalse(any(rel.startswith(("Drakness/", "Sarazin/")) for rels in shared for rel in rels))
+        self.assertEqual(shared, [["_custom/Curated/2_Scene/Curated_Drakness_Qwen_Scene_Battle.json",
+                                   "_custom/Curated/2_Scene/Drakness_Qwen_Scene_Battle.json"]])
         # Renames: a collection word is dropped (here onto an existing name), a hero-led name is kept.
         self.assertEqual(self.rows["_custom/Curated/2_Scene/Curated_Drakness_Qwen_Scene_Battle.json"]["rename"],
                          "Drakness_Qwen_Scene_Battle")

@@ -321,15 +321,16 @@ class JobsTests(unittest.TestCase):
         nodes["2"] = {"class_type": "STPOCFilenamePrefix", "inputs": {"layout": "Category and character folders",
                                                                      "stage": "", "label": "", "engine": "", "variant": ""}}
         stamp = {"extra_pnginfo": {"workflow": {"extra": {
-            "st_source": "_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json"}}}}
+            "st_source": "_custom/Curated/Drakness/0_Edit/0b_Background/0b_Background_Basic.json"}}}}
         neighbours = ["0b_Background.json", "0b_Background_Basic.json", "0b_Background_Bust.json"]
         with patch.object(sys.modules[jobs.derive_source.__module__], "neighbour_files", return_value=neighbours):
             job = jobs.queued_job([3, "id", nodes, stamp, []])
             finished = jobs.finished_job({"prompt": [3, "id", nodes, stamp, []], "status": {}, "outputs": {}})
         self.assertEqual({k: job[k] for k in ("person", "stage", "engine", "variant", "label")},
-                         {"person": "Sisters/Drakness", "stage": "0_Edit/0b_Background", "engine": "qwen21",
+                         {"person": "Sisters/Drakness", "stage": "_custom/Curated/0_Edit/0b_Background", "engine": "qwen21",
                           "variant": "Basic", "label": "Edit_0b_Background_Basic"})
-        self.assertEqual((finished["stage"], finished["variant"]), ("0_Edit/0b_Background", "Basic"))
+        # The _ branch stays and the character folder goes, as in the output path.
+        self.assertEqual((finished["stage"], finished["variant"]), ("_custom/Curated/0_Edit/0b_Background", "Basic"))
 
     def test_the_running_workflow_is_the_graph_the_browser_queued(self):
         graph = {"nodes": [], "links": []}

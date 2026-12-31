@@ -193,7 +193,8 @@ accepted by the user, and the migration has run in every install.
 | SC13-D12 | Re-queueing an identical workflow? | No duplicates (user, December 30). Queue-time code adds a cache-key input (the path stamp and the prompt's model names) to the prefix node, which ComfyUI's cache signature includes; `IS_CHANGED` no longer returns NaN. |
 | SC13-D13 | Values left out, no stamp, engine mismatch? | Allowed, but always visible (user, December 30): a status note on the node and a listing in the SC13h report, so a missing rule is found. |
 | SC13-D14 | Where does the variant come from? | The generator's own rule, `add_output_subsections`, applied to the workflow's neighbours in its folder (same hero and engine word), through one shared module, `tools/naming/prefix_naming.py` (user, December 30: renamed from `st_naming`), which the generator imports and `comfy-nodes` copies into the node package (user, December 30: approved; "Not buried in either the generator or the node package"). Beacon's PV9 (one home per hard-coded vocabulary, in the [V2 prompts plan](2026-12-22-art-workflow-v2-prompts-prototype.md)) can use the same module. |
-| SC13-D15 | What is the naming for? | Workflows may share a folder; their outputs never share an output folder (user, December 30). The variant exists to keep them apart; the audit checks that no two workflows resolve to one output folder. |
+| SC13-D15 | What is the naming for? | Workflows may share a folder; their outputs never share an output folder (user, December 30). The variant exists to keep them apart; the audit checks that no two workflows resolve to one output folder. Hand-made output never mixes with generated output or with another `_` branch: the stage keeps the `_` root and every folder below it (SC13-D17). |
+| SC13-D17 | Is the `_` root part of the output path? | Yes (user, December 30, after the SC13h audit): every folder of a hand-made path, `_` root and uncoded folders included, is the stage; a folder naming the input's character is left out; the label keeps the stage-word rule. A full output path never collides; duplicate workflow names may stay. The saved image's embedded workflow carries the `st_source` stamp, so its origin stays visible. |
 | SC13-D16 | Hand-made workflows (`_custom`, `_dynamic`, `_originals`)? | The path and name are the truth; old SaveImage prefixes are not trusted. Underscored name words make one `-` folder, path folders stay folders. A leading folder-name word (`Curated_`) is dropped and an out-of-place engine word moved, by renaming after an audit for duplicates; short names keep the path's stage word; ComfyUI counters are ignored; `9_Heroes`, flattened copies and old uncoded folders stay where they are with outputs following them. Rules in the [prefix design](../design/st-filename-prefix.md#hand-made-and-converted-workflows) (user, December 30). |
 
 ### Tasks
@@ -367,8 +368,14 @@ accepted by the user, and the migration has run in every install.
   audit found a bug, now fixed with a test: the variant strip compared
   case-insensitively and removed a real path folder
   (`0_Edit/enhance` with the variant `Enhance`); it now applies only to a
-  filled stage and compares exactly. The after-regeneration run is part of
-  SC13j.
+  filled stage and compares exactly. The 56 shared folders led to SC13-D17
+  (the `_` root and every hand-made folder stay in the stage; a folder
+  naming the input's character is left out). The re-audit leaves 7 shared
+  folders: one `_originals/Drakness/4_Wardrobe` pair with different file
+  names, and six `9_Heroes` pairs of different heroes (Drakness beside
+  Draknora or Drakneta) that the audit resolves on one Drakness input; each
+  runs on its own hero's input, so no output collides. The
+  after-regeneration run is part of SC13j.
 - [ ] **P1 you** SC13i Restart the ComfyUI installs after `comfy-nodes
   --apply` and check the node in Sovereign Test (blank fields resolve, the
   advanced toggle hides the optional inputs). Never cancel the Sovereign
@@ -627,6 +634,31 @@ While the shared module was being built, the user raised the timing of
 the workflow rename (the art open topics' AT30):
 
 > As we do this, I know it'll impact a lot of generated files - so we'll need to decide on when is the right time to address things like changing the workflow names and dropping the engine and leading directories Edit_ etc... from the workflows.  That might be a fast follower to this work since we're going to need to bite that off sooner or later.  That means we'll want a before and after view of how the entire generation and renaming of files will work and yes, we'll lose some git history - but maybe we can handle that differently.  That's not a blocker to making the right long term decision on the workflow file names since we have more advanced capabilities than we had when we first started and decisions we made many months ago for the generator before I knew anything about how ComfyUI worked and long before our ST Panels and ST prefix node automation.
+
+After the SC13h audit, the user asked why the `_` root was not in the
+output path (now SC13-D17):
+
+> I restarted comfyui and the insession browser is refreshed.  But back onto the ones in the _custom, _dynamic, etc.... why isn't the first part of their full path _custom for example used in the output location or path somewhere?  Maybe I missed something in the entire process as I thought that should be in where stage is after character like 0_Edit, etc... or is something more hard-wired to having it be a well known stage phase?
+> Because when working with hand curated, there won't always be a phase directly and the logic shouldn't be as hard wired to that.  We should discuss more about the logic that pulls the path and what it uses for stage - because ultimately I don't want the output from _custom, _dynamic or _xxxx ever mixed with eachother - each one is a branch of copies of same ones and sometimes they are old and sometimes I mess with prompts or other things.
+> So - even if my pre-existing output didn't always have that into the prefix - that's why I was working on this dynamic approach so I didn't have to remember to fix them all up by hand and if I moved them into a new _ folder they'd automatically pickup that part of the path into their output.
+> The category and group character are fine as they are part of that - under the character I expected separation in using my standard approach or anywhere I wanted the stage to be used.
+
+The user's answers in the chat form, verbatim. The `_` root form:
+
+> With the underscores - that's my way to remember they are my own hand curated ones
+
+Folders below the root (the option chosen: drop a folder that repeats the
+hero name):
+
+> drop_hero
+
+The label's stage word:
+
+> You can drop the stage folders if they are in an older workflow name - that rule is still fine so we get them consistent.  As you can see in some cases I copied things in a haste and will eventually clean them up from a directory structure - now that we're getting more firmly in place.  But the filename aspect can remain same sort of rules to get things consistent and removing engine in the filename if it was there from older ones as well - during the upgrade/conversion.
+
+Notes:
+
+> Glad we caught this early and why I wanted the audit and now a re-audit.  It'll be fine to have some duplicate workflow names as long as the output doesn't collide - that's primary key.  Secondary is making sure I don't mix the output from hand curated up with a generated one - and the _ directories will be the key pattern.  It's possible that in certain cases - I may use a hand curated one to force things into a final scene or effects or something, but that's why we want the filenames to align and we want the meta-data to be stored so that if I look at an image I will know if it was from generated workflows pre/dynamic or from a hand-curated one.
 
 ## SC14 source (verbatim)
 
