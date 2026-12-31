@@ -433,7 +433,10 @@ accepted by the user, and the migration has run in every install.
   fallback. Done December 30 (code and fixture test; not yet installed):
   `publish_workspace_name` writes `st-workspace.json` to each target's
   `user/default` when it changes; `comfy-nodes` previews it without
-  `--apply`.
+  `--apply`. Refactored December 31: the published file names and the one
+  write-if-changed rule (also used for the repository's `web/engines.js`)
+  now live in `tools/workflows/user_files.py` rather than repeated in
+  each `comfy_workflows.py` writer.
 - [x] **P1 ai** SC13e Path stamp on every queue route: a Run hook for the
   active workflow, ST Queue and ST Batch per job (the source workflow's
   path), and the command-line batch hand-off. Stamp the queued copy only;
