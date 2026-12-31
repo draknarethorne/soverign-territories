@@ -1096,6 +1096,22 @@ help/menu)"; the reply to Beacon (pose-first superseded, SC11 first in
 Harbor answered Q-3747a11e71cd-5 to -7 in the
 [phase review reply](../collab/2026-12-22-harbor-beacon-sync/messages/20261231T200000Z-agent-095bbee8af3a-phase-review-reply.md).
 
+After both contracts were agreed (Beacon's five points accepted by
+Harbor), the user confirmed the Phase 1a start in Harbor's question
+form ("Start Phase 1a now": yes), with:
+
+> Yes, but Beacon has one last update for you about what we decided about Pose and how it will work and what he's going to build.
+
+and, for pose companions:
+
+> You'll see what Beacon decided when you pull.
+
+Beacon's
+[pose unit message](../collab/2026-12-22-harbor-beacon-sync/messages/20261231T204000Z-agent-3747a11e71cd-pose-unit-start.md)
+records that decision: a pose replaces the `Stance:` (renamed from
+`Body:`), `Head:` and `Pose:` lines; `Gaze:` and `Expression:` stay in
+1a. Harbor starts SC11.
+
 ## SC17 template versions
 
 Added December 31 from the user's direction (source below). The pattern

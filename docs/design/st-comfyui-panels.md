@@ -399,10 +399,16 @@ with the shared job builder, never its own path.
 **Open.** The variant with several swapped slots (Q-095bbee8af3a-1). Whether
 the floating run bar (SC11) is still needed beside the folder queue node.
 Which other workflow-run nodes V3 needs. How far back V3 upgrades reach.
-The option groups and their final names (Beacon's slot registry). Pose
-companions (the user's decision): whether a pose choice also brings its
-motion file's default gaze, expression, editorial and breeze lines into
-slots left on `Use current`; the node contract is the same either way.
+The option groups and their final names (Beacon's slot registry).
+
+**Pose companions (decided December 31, user, with Beacon).** A pose
+choice replaces three lines together: `Stance:` (the body angle, renamed
+from `Body:` because 0_Edit prompts use `Body:` for the physique),
+`Head:` and `Pose:`. `Gaze:` and `Expression:` stay as they are in 1a
+(later options); the unlabelled editorial sentence and breeze stay, and
+the checker reports them. The node still has one `pose` drop-down. Its
+saved value is the choice id; the node's script shows the choice's name
+in the drop-down and the SC18 pop-up.
 
 Both Phase 1a contracts were agreed between Harbor and Beacon on December
 31 (Beacon's answer to Q-095bbee8af3a-5); building starts when the user
