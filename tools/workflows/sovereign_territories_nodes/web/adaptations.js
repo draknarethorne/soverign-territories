@@ -1,5 +1,7 @@
-// ST Adaptations: each option's drop-down shows "group › name" and, when the node names a set, offers that set's
-// choices first-class while keeping any saved value. Pure logic (no ComfyUI imports) so it is tested with plain Node.
+// ST Adaptations: each option's drop-down shows "group › name" and, when the node names a set (its own `set` widget,
+// else the workflow's extra.st_set stamp), offers that set's choices first-class while keeping any saved value. Pure
+// logic (no ComfyUI imports) so it is tested with plain Node.
+import { setStamp } from "./workflow_stamps.js";
 
 export const USE_CURRENT = "Use current";
 export const NONE = "None";
@@ -40,7 +42,8 @@ export function attachAdaptations(node, catalogue) {
       const widget = node.widgets.find((w) => w.name === slot);
       if (!widget?.options) continue;
       widget.options.getOptionLabel = (value) => choiceLabel(catalogue, slot, value);
-      widget.options.values = optionValues(catalogue, slot, set?.value ?? "", widget.value);
+      widget.options.values = optionValues(catalogue, slot, String(set?.value ?? "").trim() || setStamp(node.graph),
+        widget.value);
     }
     node.setDirtyCanvas?.(true, true);
   };

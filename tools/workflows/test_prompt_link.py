@@ -19,6 +19,13 @@ class PromptLinkTests(unittest.TestCase):
                 prompt_link.link_prompt_nodes(graph, target, **case["args"])
                 self.assertEqual(graph, case["expected"])
 
+    def test_the_prompt_instance_is_found_before_and_after_linking(self):
+        for case in json.loads(CASES.read_text(encoding="utf-8"))["cases"]:
+            with self.subTest(case["name"]):
+                for graph in (case["graph"], case["expected"]):
+                    self.assertEqual(prompt_link.prompt_instance(graph)["id"], case["target"])
+        self.assertIsNone(prompt_link.prompt_instance({"nodes": [{"id": 1, "type": "sg", "widgets_values": ["a", "b"]}]}))
+
     def test_readers_tell_a_v3_graph_from_a_v2_one(self):
         case = json.loads(CASES.read_text(encoding="utf-8"))["cases"][0]
         self.assertIsNone(prompt_link.prompt_texts(case["graph"]))

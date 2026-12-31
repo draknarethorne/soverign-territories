@@ -1282,7 +1282,13 @@ deploy before then.
   Progress (Harbor, December 31): the registry side is done (SC17b
   progress) and the generator's `engineChoices` check reads the standard
   engine from it rather than a literal; the per-version readers in the
-  design table remain.
+  design table remain. The rule for a workflow's version is agreed with
+  Beacon (Q-095bbee8af3a-15) and built (December 31): the template's
+  `extra.st_version` stamp, else V3 when the graph holds ST Prompt, else
+  the baseline, in `workflow_stamps.py` and `web/workflow_stamps.js`
+  (`workflow_version`, `standard_engine`; one shared fixture;
+  [design](../design/st-comfyui-panels.md#workflow-stamps)). Next: switch
+  each reader in the design table to `standard_engine`.
 
 ### SC17 source (verbatim)
 

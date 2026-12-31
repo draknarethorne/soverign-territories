@@ -2,6 +2,7 @@
 // graph expands into, and the ST Adaptations widgets set in each job. Pure (no ComfyUI imports), tested with plain Node.
 import { NONE, SLOTS, USE_CURRENT, choiceLabel, optionValues } from "./adaptations.js";
 import { SWAP_WIDGETS, promptNodes, swapValues } from "./prompt_link.js";
+import { workflowSet } from "./workflow_stamps.js";
 
 // An option's setting in the panel: "workflow" keeps each workflow's own saved choice (the default), "current" forces
 // the prompt's own text, "all" runs every choice the workflow's set offers, "pick" runs the chosen ids.
@@ -39,7 +40,7 @@ export function graphVariants(graph, selection, catalogue) {
   const asked = asksForChoices(selection);
   if (!asked) return { variants: [{ values: null, label: "" }], unchanged: false };
   if (!promptNodes(graph).swap) return { variants: [{ values: null, label: "" }], unchanged: true };
-  const set = swapValues(graph)[SWAP_WIDGETS.indexOf("set")];
+  const set = workflowSet(graph);
   let variants = [{}];
   for (const slot of SLOTS) {
     const values = slotValues(settingOf(selection, slot), catalogue, slot, set);
