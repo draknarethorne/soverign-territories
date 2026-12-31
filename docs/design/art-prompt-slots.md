@@ -553,10 +553,12 @@ Pre-generated versus panel choice, by family (user, December 31):
 | Outfits (wardrobe) | Keep many pre-generated workflows for now, as easy presets to batch, with pose and background changed in the panel |
 | Hairstyles, motions | Likely the same as outfits until GUI selection is tested |
 
-The image decides what a run repeats: a raw image needs hair, body and
-eyes applied with the motion; an image already through 0_Edit needs only
-the motion, with the rest omitted. So a preset or the panel chooses
-apply, keep or omit per slot for the incoming image, not per family.
+What a run applies is chosen per slot for the incoming image, not per
+family. A hair-only test on a raw image applies Hair and keeps Eyes,
+Skin, Bust and Body as in the incoming image; other runs apply a few
+details or all of them. A motion run on an image already through 0_Edit
+applies only the motion and keeps or omits the details it has already
+settled. So a preset or the panel sets apply, keep or omit per slot.
 
 Custom policies are slot choices. A custom policy is already a per-slot
 override (`target` names the slot, `mode` is `replace` or extend; for
