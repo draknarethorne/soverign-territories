@@ -1044,6 +1044,14 @@ def generate(card_path, tokens_only=False, dry_run=False):
             ", while adopting the selected pose" if driven
             else " and pose except for the required foot adjustment"
         )
+        if "{{ALPHA_KEEP_LINE}}" in template:
+            bare = phrases()["alphaBare"]
+            mode = "critical" if toks.get("KEY_BLOCK") else "preserve"
+            toks["ALPHA_BARE_PURPOSE"] = bare["purpose"][mode]
+            toks["ALPHA_KEEP_LINE"] = bare["keep"][mode].format(
+                poseList=toks["ALPHA_KEEP_POSE_LIST"], posePlain=toks["ALPHA_KEEP_POSE_PLAIN"],
+                keepContext=toks["ALPHA_KEEP_CONTEXT"], primeContext=toks["ALPHA_PRIME_CONTEXT"],
+                reference=toks["ALPHA_REFERENCE"])
 
     # Pieces can embed hero-level tokens (e.g. {{PRIMARY}}, {{ACCENT_SOFT}}) in their
     # own text -- this is what makes a wardrobe/ piece genuinely reusable across every

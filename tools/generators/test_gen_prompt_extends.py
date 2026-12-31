@@ -785,6 +785,26 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             for term in gp.load_piece(root / variant["components"][slot]).get("negatives", []):
                 self.assertIn(term, negative)
 
+    def test_alpha_bare_keep_sentence_follows_key_details(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        card = gp.load_card(root / "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/female-alpha-bare-figure.json")
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = source_file(tmp, "bare")
+            for keys, keep, purpose in ((None, "the Critical details win", "sets her likeness"),
+                                        ([], "Preserve the face, hairstyle, eye appearance", "while preserving the source's face")):
+                if keys is not None:
+                    card["keyDetails"] = keys
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with self.subTest(keys=keys), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                    header, positive = write.call_args.args[1].split("negative prompt:", 1)[0].split("\nprompt:", 1)
+                    self.assertIn(purpose, header)
+                    self.assertIn(keep, positive)
+                    self.assertNotIn("{{", positive)
+
     def test_alpha_can_repeat_a_selected_face_anchor(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/ordered/female-alpha-prime-ordered.json"

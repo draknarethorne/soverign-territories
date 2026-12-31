@@ -311,9 +311,12 @@ Direction so far (details and sources in the analysis):
     - Fix found by the merge: the Danish Wizard and Danish Enchanter
       clothing cards set a `back` mantle that the old clothing template
       silently dropped; their prompts now include it.
-    - Next: `bare-preserve-prime` into `bare` needs a computed keep
-      sentence (the "Critical details win" line when the key block is
-      present, the "Preserve …" line when not). The `bare-base` and
+    - Done: `bare-preserve-prime` merged into `bare`. The keep sentence
+      and header purpose come from `_settings/phrases.json` `alphaBare`:
+      "critical" when the card has a key-details block, "preserve" when
+      it sets `keyDetails: []` (the five preserve cards). 115 prompts
+      changed, header only (the two-line header became one line).
+    - Next: the `bare-base` and
       `bare-neutral` pair also differ in the instruction sentence, the
       `Wearing` label and key-detail defaults (`ownBust` against `bust`
       and `legs`), so a byte-identical merge needs those to come from the
