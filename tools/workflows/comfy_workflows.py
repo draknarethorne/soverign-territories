@@ -81,6 +81,8 @@ import machine_tuning  # noqa: E402  (this machine's git-ignored settings, inclu
 import temporary_storage  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import custom_workflows  # noqa: E402
+import user_files  # noqa: E402  (the files published beside an install's workflows, written only when changed)
+from user_files import ENGINE_CHOICES_FILE, SLOT_CHOICES_FILE, WORKSPACE_FILE  # noqa: E402,F401
 import v2_workflows  # noqa: E402  (filename-naming conversion for "v2" workspaces)
 WF = ROOT / "workflows"
 PROMPTS = ROOT / "prompts"
@@ -661,12 +663,7 @@ def engines_module_text(cfg):
 def sync_engines_module(cfg, dry_run=False):
     """Brings the repository's web/engines.js in line with workspaces.json before the node files are compared and
     installed; True when it was (or would be) rewritten."""
-    text = engines_module_text(cfg)
-    if ENGINES_MODULE.is_file() and ENGINES_MODULE.read_text(encoding="utf-8") == text:
-        return False
-    if not dry_run:
-        ENGINES_MODULE.write_text(text, encoding="utf-8", newline="\n")
-    return True
+    return user_files.write_if_changed(ENGINES_MODULE, engines_module_text(cfg), dry_run)
 
 
 def workspace_flag(cfg, ws, key):
@@ -968,7 +965,6 @@ def engine_workspace_ok(cfg, engine, ws):
 
 
 CHOICE_KEYS = ("pregenerate", "offer", "preselect")
-ENGINE_CHOICES_FILE = "st-engine-choices.json"  # in the install's ComfyUI/user/default, next to (not in) its workflows folder
 
 
 def _choice_layers(cfg, ws, stage=None):
@@ -1085,17 +1081,8 @@ def engine_choices_doc(cfg, ws):
 
 def publish_engine_choices(cfg, ws, root=None, dry_run=False):
     """Writes the workspace's engine choices for its ST tabs; True when the file was (or would be) new or changed."""
-    path = comfy_dir(cfg, ws, root) / "user" / "default" / ENGINE_CHOICES_FILE
-    text = json.dumps(engine_choices_doc(cfg, ws), indent=2) + "\n"
-    if path.is_file() and path.read_text(encoding="utf-8") == text:
-        return False
-    if not dry_run:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8", newline="\n")
-    return True
-
-
-SLOT_CHOICES_FILE = "st-slot-choices.json"  # ST Adaptations' options and choices, built from data/art (Beacon's builder)
+    path = user_files.user_dir(comfy_dir(cfg, ws, root)) / ENGINE_CHOICES_FILE
+    return user_files.write_if_changed(path, json.dumps(engine_choices_doc(cfg, ws), indent=2) + "\n", dry_run)
 
 
 @functools.cache
@@ -1110,30 +1097,16 @@ def slot_choices_text():
 
 def publish_slot_choices(cfg, ws, root=None, dry_run=False, text=None):
     """Writes the install's ST Adaptations catalogue; True when the file was (or would be) new or changed."""
-    path = comfy_dir(cfg, ws, root) / "user" / "default" / SLOT_CHOICES_FILE
-    text = text if text is not None else slot_choices_text()
-    if path.is_file() and path.read_text(encoding="utf-8") == text:
-        return False
-    if not dry_run:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8", newline="\n")
-    return True
-
-
-WORKSPACE_FILE = "st-workspace.json"  # {"workspace": "Sovereign Test"}; the prefix node's group for workflows naming none
+    path = user_files.user_dir(comfy_dir(cfg, ws, root)) / SLOT_CHOICES_FILE
+    return user_files.write_if_changed(path, text if text is not None else slot_choices_text(), dry_run)
 
 
 def publish_workspace_name(cfg, ws, root=None, dry_run=False):
     """Writes the install's workspace name for the prefix node (SC13d); True when the file was (or would be) new or changed."""
-    path = comfy_dir(cfg, ws, root) / "user" / "default" / WORKSPACE_FILE
+    path = user_files.user_dir(comfy_dir(cfg, ws, root)) / WORKSPACE_FILE
     text = json.dumps({"about": "Written by comfy-nodes and deploy; the ST prefix node's default group (lower case, dashes).",
                        "workspace": ws}, indent=2) + "\n"
-    if path.is_file() and path.read_text(encoding="utf-8") == text:
-        return False
-    if not dry_run:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8", newline="\n")
-    return True
+    return user_files.write_if_changed(path, text, dry_run)
 
 
 def is_staged(name):

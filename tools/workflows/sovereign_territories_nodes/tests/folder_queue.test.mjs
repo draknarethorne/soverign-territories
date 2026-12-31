@@ -62,6 +62,20 @@ assert.deepEqual(seen, ["Sisters/Drakness/a.png"]);
 assert.match(notice, /Stopped after 1 of 2 image\(s\): another workflow tab became active/);
 assert.equal(l.widgets[0].value, "mine.png");
 
+// ST Queue's Cancel stops it between images, and the selection still returns.
+l = loader();
+let cancel = false;
+queued = await queueFolder(control(1), l, {
+  listImages: async () => images,
+  queue: async () => ((cancel = true), true),
+  confirm: () => true,
+  notify: (text) => (notice = text),
+  cancelled: () => cancel,
+});
+assert.equal(queued, 1);
+assert.match(notice, /Stopped after 1 of 2 image\(s\): cancelled/);
+assert.equal(l.widgets[0].value, "mine.png");
+
 // An empty folder only says so.
 queued = await queueFolder(control(), loader(), { listImages: async () => [], queue: async () => assert.fail(),
   confirm: () => assert.fail(), notify: (text) => (notice = text) });
