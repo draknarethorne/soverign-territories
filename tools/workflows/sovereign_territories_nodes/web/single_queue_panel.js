@@ -36,7 +36,6 @@ function render(root) {
   source.append(element("option", { value: "open", textContent: "The workflow open now" }),
     element("option", { value: "folder", textContent: "Workflows picked from a folder" }));
   const openLine = element("div", { style: "white-space:pre-wrap;opacity:.9" });
-  const useOpen = button("Use the open workflow");
   const folder = element("select", { size: 8, style: inputStyle });
   const picks = element("select", { multiple: true, size: 10, style: inputStyle });
   const images = element("select", { multiple: true, size: 8, style: inputStyle });
@@ -49,7 +48,7 @@ function render(root) {
   const preview = button("Preview");
   const queue = button("Queue", "primary");
   const cancel = button("Cancel", "danger");
-  const openPart = element("div", {}, [openLine, element("div", { style: "margin-top:4px" }, [useOpen])]);
+  const openPart = element("div", {}, [openLine]);
   const folderPart = element("div", {}, [field("Workflow folder", folder),
     field("Workflows (Ctrl+click for several; engine copies are chosen below)", picks)]);
   box.append(
@@ -105,7 +104,17 @@ function render(root) {
     showEngines();
   };
   source.onchange = showSource;
-  useOpen.onclick = readOpen;
+  // Follow the open tab while the panel is shown; refresh only when it changes, so ticked engines are kept.
+  const openKey = () => {
+    const wf = app.extensionManager.workflow?.activeWorkflow;
+    return wf ? `${wf.path}|${wf.filename}|${Boolean(wf.isModified)}` : "";
+  };
+  let lastOpen = null;
+  const followOpen = setInterval(() => {
+    if (!root.isConnected) return clearInterval(followOpen);
+    const key = openKey();
+    if (key !== lastOpen) { lastOpen = key; readOpen(); }
+  }, 1000);
   folder.onchange = showPicks;
   picks.onchange = showEngines;
 

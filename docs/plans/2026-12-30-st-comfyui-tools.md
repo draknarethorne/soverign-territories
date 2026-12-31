@@ -172,15 +172,17 @@ task links its source, which keeps the detail.
   for `Pose` end to end in Phase 1a on `ST2_Qwen_Edit_V3`. Steps:
   [Phase 1a pose slice](../design/st-comfyui-panels.md#phase-1a-pose-slice-harbors-side).
   Words the user sees (December 31, user): the switch is **Adaptations**
-  (off: "Use current prompt"), slots are shown in titled groups with each
-  labelled by name, and each has an "(all poses)"-style choice
+  (off: "Use current prompt"); each thing that can change (Pose,
+  Background) is an **option**, shown in titled groups and labelled by
+  name; what is picked is a **choice**, with an "(all poses)"-style choice
+  for each option
   ([what the user sees](../design/st-comfyui-panels.md#what-the-user-sees-adaptations)).
 - [ ] **P3 ai** SC18 Adaptations picker pop-up (December 31, user:
-  "That's not an immediate need", to add to the plan). Multi-choice
-  adaptations open in a larger pop-up; on close, the panel lists what is
-  chosen for each, so the choices are visible without Preview. **Gate:**
-  SC15's pose picker in use, and enough adaptations that the in-panel
-  lists get hard to read. Words in the
+  "That's not an immediate need", to add to the plan). Options with
+  several choices open in a larger pop-up; on close, the panel lists what
+  is chosen for each, so the choices are visible without Preview.
+  **Gate:** SC15's pose picker in use, and enough options that the
+  in-panel lists get hard to read. Words in the
   [SC15 source](#sc15-source-verbatim).
 - [ ] **P1 ai** SC16 Text-only V2 (December 31, user: "I agree we deal
   with text-only V2 workflow and get one created and it should be aligned
