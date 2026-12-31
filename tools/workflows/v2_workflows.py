@@ -3,6 +3,8 @@
 Deploy uses convert(), revert() and sync_fields() for workspaces with "v2": true (see workflows/README.md).
 The command line is for one-off folders (the SC13k migration of _custom, _dynamic and _originals):
 
+upgrade -w WS [FOLDER...] ST Upgrade's command-line twin (bin\\st-upgrade.cmd): a workspace's hand-made _ folders (or
+                          the chosen ones) upgraded in place, each file backed up into the install's workflow-backups
 copy    SRC DEST          write converted copies of SRC's workflows under DEST, same relative paths
 inplace ROOT --backup-dir convert ROOT's workflows in place after backing each one up
 templates                 (re)build workflows/_templates/<name>_V2.json from each standard template in V2_TEMPLATES and
@@ -653,9 +655,80 @@ def run(args):
           f"{counts['skip']} skipped ({mode})")
 
 
+def hand_made_folders(root, chosen=None):
+    """The folders to upgrade below an install's workflows folder: those chosen (relative paths inside a hand-made _
+    folder) or, by default, every top-level _ folder; _raw, _templates and _archive are refused or left out."""
+    if not chosen:
+        return [p.name for p in sorted(root.iterdir()) if p.is_dir() and p.name.startswith("_")
+                and p.name.casefold() not in PROTECTED]
+    out = []
+    for folder in chosen:
+        parts = pathlib.PurePosixPath(folder.replace("\\", "/")).parts
+        if not parts or not parts[0].startswith("_") or any(p in ("", ".", "..") for p in parts) or any(
+                p.casefold() in PROTECTED for p in parts):
+            sys.exit(f"Only hand-made _ folders (not {', '.join(sorted(PROTECTED))}) are upgraded: {folder}")
+        if not (root / pathlib.Path(*parts)).is_dir():
+            sys.exit(f"No such folder in the workspace: {folder}")
+        out.append("/".join(parts))
+    return out
+
+
+def upgrade(root, comfy, backups, folders, match=None, apply=False, verbose=False, now=None):
+    """ST Upgrade's command-line twin: convert or normalize every workflow below the chosen folders of the install's
+    workflows folder (root) in place by the shared rule. With apply, each file is first backed up as ST Upgrade does,
+    into backups/<run>/ with its path mirrored from the ComfyUI folder (comfy). Returns {action: count} and the run."""
+    counts = {"convert": 0, "normalize": 0, "skip": 0}
+    run_name = (now or datetime.datetime.now()).strftime("%Y%m%d-%H%M%S-%f")
+    layout = placement(json.loads(LAYOUT_TEMPLATE.read_text(encoding="utf-8"))) if LAYOUT_TEMPLATE.is_file() else None
+    for folder in folders:
+        for rel, converted, action, reason, lines in plan(root / folder, match, layout, arrangements(), root):
+            target = root / folder / rel
+            shown = f"{folder}/{rel.as_posix()}"
+            if converted is None:
+                counts["skip"] += 1
+                if verbose:
+                    print(f"  skip     {shown}  ({reason})")
+                continue
+            counts[action] += 1
+            print(f"  {action:<8} {shown}" + "".join(f"\n           {line}" for line in lines))
+            if apply:
+                saved = backups / run_name / target.relative_to(comfy)
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(target, saved)
+                write(target, converted)
+    return counts, run_name
+
+
+def upgrade_workspace(args):
+    import comfy_workflows  # the workspace's install paths (deferred: it loads the whole deploy tool)
+    cfg = comfy_workflows.load_cfg()
+    if args.workspace not in cfg["workspaces"]:
+        sys.exit(f"Unknown workspace {args.workspace!r}.")
+    root = comfy_workflows.install_dir(cfg, args.workspace)
+    if not root.is_dir():
+        sys.exit(f"No workflows folder for {args.workspace}: {root}")
+    comfy = comfy_workflows.comfy_dir(cfg, args.workspace)
+    backups = comfy_workflows.workspace_backup_root(cfg, args.workspace)
+    folders = hand_made_folders(root, args.folder)
+    print(f"{args.workspace}: {', '.join(folders) or '(no hand-made _ folders)'}")
+    counts, run_name = upgrade(root, comfy, backups, folders, args.match, args.apply, args.verbose)
+    mode = (f"applied; backups in {backups / run_name}" if args.apply and counts["convert"] + counts["normalize"]
+            else "applied" if args.apply else "preview; add --apply to write")
+    print(f"{counts['convert']} to convert, {counts['normalize']} to normalize, {counts['skip']} skipped ({mode})")
+    if not args.apply and counts["convert"] + counts["normalize"]:
+        print("Close these workflows' ComfyUI tabs without saving before --apply, and reload them from disk after.")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
+    up = sub.add_parser("upgrade", help="ST Upgrade from the command line: a workspace's hand-made _ folders in place")
+    up.add_argument("-w", "--workspace", required=True, help="workspace name in workflows/workspaces.json")
+    up.add_argument("folder", nargs="*", help="folders below its workflows folder, for example _custom/Curated "
+                                              "(default: every hand-made _ folder)")
+    up.add_argument("--match", help="relative-path glob inside each folder, for example '0_Edit/*'")
+    up.add_argument("--apply", action="store_true", help="write, after backing each file up")
+    up.add_argument("--verbose", action="store_true", help="list skipped files and reasons")
     for name in ("copy", "inplace"):
         p = sub.add_parser(name)
         p.add_argument("source")
@@ -672,6 +745,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "templates":
         build_templates(args.apply)
+        return
+    if args.command == "upgrade":
+        upgrade_workspace(args)
         return
     run(args)
 
