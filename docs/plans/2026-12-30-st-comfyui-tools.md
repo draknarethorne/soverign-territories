@@ -354,7 +354,10 @@ accepted by the user, and the migration has run in every install.
   Done December 31 as the preview run: `bin\audit.cmd prefix -w WORKSPACE
   [--compare OLD.json]` (`tools/workflows/prefix_audit.py`, tested by
   `test_prefix_audit.py` in `bin\validate.cmd`; report in
-  `tmp\prefix-audit\`; changes nothing). Before is the installed node's
+  `tmp\prefix-audit\`; changes nothing). Since December 31 `--compare`
+  also lists workflows removed or renamed since the old report (with any
+  new workflow that now writes the same path) and new ones, so a rename
+  or merge cannot drop out of the parity check. Before is the installed node's
   `naming.py` on the saved fields, after is the repository node on the
   converted blank fields with the path stamp. Sovereign Test (3,733
   workflows, 19 skipped in protected folders or the `_static` mirror):

@@ -118,6 +118,17 @@ class PrefixAuditTest(unittest.TestCase):
         changed = prefix_audit.compare(self.report, previous)
         self.assertEqual(len(changed), 1)
 
+    def test_compare_reports_a_renamed_workflow_as_removed_and_added(self):
+        previous = json.loads(json.dumps(self.report))
+        row = previous["rows"][0]
+        current = json.loads(json.dumps(self.report))
+        current["rows"][0] = {**current["rows"][0], "rel": "Renamed/" + row["rel"]}
+        self.assertEqual(prefix_audit.compare(current, previous), [])
+        removed, added = prefix_audit.added_and_removed(current, previous)
+        self.assertEqual([r["rel"] for r in removed], [row["rel"]])
+        self.assertEqual(removed[0]["taken_by"], ["Renamed/" + row["rel"]])
+        self.assertEqual([a["rel"] for a in added], ["Renamed/" + row["rel"]])
+
 
 if __name__ == "__main__":
     unittest.main()
