@@ -141,7 +141,12 @@ V2 and V3 are both active, a workspace such as Sovereign Test holds Qwen
 main-folder workflows (V2) beside Qwen21 main-folder workflows (V3), so
 every reader must take the standard engine of the workflow's own version
 (recorded with the active pair, TV-Q3), never one global value. Found by
-a code search on December 31; each must be covered:
+a code search on December 31; each must be covered. The record is in place
+(December 31): the `versions` block replaced `engines.qwen.standard`,
+`source_naming.engine_registry` publishes `standardByVersion`, `baseline`
+and `active` in `engines.js`, and `engine_dirs(engine, version)` gives each
+version's folders. `standard` and `STANDARD` still name the baseline's
+engine until each reader below takes its workflow's version:
 
 | Where | Assumes Qwen today | V3 needs |
 | --- | --- | --- |
@@ -171,5 +176,5 @@ a code search on December 31; each must be covered:
 | --- | --- | --- |
 | TV-Q1 | Where do archived templates go? The user said `_templates/_archive`; retired templates have so far gone to `workflows/_archive/templates/`. | Decided December 31 (user): the repo's `workflows/_archive/templates/`; deploy removes the install copies after a backup, so installs list only the active pair. |
 | TV-Q2 | How do side-by-side copies differ in name and output path: a version folder (`v3/`), a file suffix, or a field the prefix node shows? | Decide with the first candidate stage in Sovereign Test. |
-| TV-Q3 | Where is the active pair recorded: `workspaces.json`, a templates registry, or the published `st-engine-choices.json` for the ST tabs? | Agreed by Harbor and Beacon on December 31 (the [sync thread](../collab/2026-12-22-harbor-beacon-sync/README.md)): one top-level `versions` block in `workspaces.json`, for example `{"baseline": "V2", "active": ["V2", "V3"], "V2": {"standard": "qwen"}, "V3": {"standard": "qwen21"}}`. The generator, deploy and the ST tabs read it, and the published registry adds `standardByVersion`. Tests check that at most two versions are active and that each active version has exactly one standard engine. |
+| TV-Q3 | Where is the active pair recorded: `workspaces.json`, a templates registry, or the published `st-engine-choices.json` for the ST tabs? | Agreed by Harbor and Beacon on December 31 (the [sync thread](../collab/2026-12-22-harbor-beacon-sync/README.md)): one top-level `versions` block in `workspaces.json`, for example `{"baseline": "V2", "active": ["V2", "V3"], "V2": {"standard": "qwen"}, "V3": {"standard": "qwen21"}}`. The generator, deploy and the ST tabs read it, and the published registry adds `standardByVersion`. Tests check that at most two versions are active and that each active version has exactly one standard engine. Implemented December 31 (`workspaces.json`, its schema and `source_naming.engine_registry`); V2 output paths unchanged (prefix audit compare on Sovereign Test: 0 changed). |
 | TV-Q4 | Does a candidate need every stage template, or only the stages under test? | Only the stages under test; a stage without a candidate template uses the baseline. |

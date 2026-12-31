@@ -1192,6 +1192,14 @@ deploy before then.
   baseline and candidate per template stage, read by the generator,
   deploy and the ST tabs, with a test that at most two versions are
   active and that each active version's templates exist.
+  Progress (Harbor, December 31): the `versions` block is in
+  `workspaces.json` and its schema (the engine-level `standard` flag is
+  gone), `source_naming.engine_registry` checks it and publishes
+  `baseline`, `active` and `standardByVersion` in `engines.js`, and
+  `engine_dirs(engine, version)` answers per version, with tests. The
+  prefix audit compare on Sovereign Test shows 0 changed V2 output paths;
+  installed there. Open: the test that each active version's templates
+  exist waits for the first V3 template (TV-Q4).
 - [ ] **P1 ai+you** SC17c Generation by version: baseline by default, a
   workspace or stage may ask for the candidate or for both side by side
   (Sovereign Test `0_Edit` first), with distinct workflow files and
@@ -1246,6 +1254,10 @@ deploy before then.
   names while V2 keeps today's names, after AT30's deeper audit and the
   user's approval; `compose.js`'s `_Qwen_` name rewrite and the prefix
   audit must then handle names without an engine word.
+  Progress (Harbor, December 31): the registry side is done (SC17b
+  progress) and the generator's `engineChoices` check reads the standard
+  engine from it rather than a literal; the per-version readers in the
+  design table remain.
 
 ### SC17 source (verbatim)
 

@@ -1728,12 +1728,24 @@ class V2WorkspaceTests(unittest.TestCase):
                          "run bin\\comfy-nodes.cmd --apply after changing workflows/workspaces.json engines")
         added = copy.deepcopy(cfg["engines"])
         added["magicflow"] = {"label": "MagicFlow", "models": ["magic_flow"]}
-        registry = cw.source_naming.engine_registry(added)
+        registry = cw.source_naming.engine_registry(added, cfg["versions"])
         self.assertEqual(registry["engines"]["magicflow"]["folder"], "magicflow", "a new engine needs only its entry")
         self.assertEqual(registry["engines"][registry["standard"]]["folder"], "")
-        added["qwen21"]["standard"] = True
-        with self.assertRaisesRegex(ValueError, "exactly one"):
-            cw.source_naming.engine_registry(added)
+        self.assertEqual(registry["standard"], registry["standardByVersion"][registry["baseline"]])
+        for versions, message in [({**cfg["versions"], "active": ["V2", "V3", "V4"]}, "one or two"),
+                                  ({**cfg["versions"], "baseline": "V4"}, "baseline"),
+                                  ({**cfg["versions"], "V3": {"standard": "minimax"}}, "standard image engine"),
+                                  ({**cfg["versions"], "V3": {}}, "standard image engine")]:
+            with self.assertRaisesRegex(ValueError, message):
+                cw.source_naming.engine_registry(added, versions)
+
+    def test_engine_folders_follow_each_versions_standard_engine(self):
+        dirs = cw.source_naming.engine_dirs
+        self.assertEqual([dirs(e) for e in ("qwen", "qwen21", "firered", "minimax")], [(), ("qwen21",), ("firered",), ()])
+        self.assertEqual([dirs(e, "V3") for e in ("qwen", "qwen21", "firered", "minimax")],
+                         [("qwen",), (), ("firered",), ()], "in V3 Qwen21 is standard and Qwen an ordinary engine")
+        with self.assertRaisesRegex(ValueError, "not an active template version"):
+            dirs("qwen", "V7")
 
     def test_v2_root_and_static_twin_follow_the_repo_and_keep_inputs(self):
         with World() as w:

@@ -30,20 +30,32 @@ SETS = {"art": ("data", "art", "_sets"), "animation": ("data", "animation", "_se
 ENGINES_CONFIG = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "workspaces.json"
 
 
-def engine_registry(engines):
-    """The engines of workspaces.json `engines` (their one home) as everything else reads them: {"standard": key,
-    "engines": {key: {"label", "folder", "video", "models"}}} in configured order. folder is the engine folder its
-    generated workflows and renders get below their source folders ("" for the standard engine and folder: false)."""
-    standard = [key for key, conf in engines.items() if conf.get("standard")]
-    if len(standard) != 1:
-        raise ValueError(f"workspaces.json engines: exactly one engine must be standard, not {standard or 'none'}")
-    return {"standard": standard[0], "engines": {
-        key: {"label": conf["label"], "folder": "" if conf.get("standard") or conf.get("folder") is False else key,
-              "video": bool(conf.get("video")), "models": list(conf["models"])}
-        for key, conf in engines.items()}}
+def engine_registry(engines, versions):
+    """The engines of workspaces.json `engines` (their one home) and its `versions` block (which engine is standard in
+    each template version, TV-Q3) as everything else reads them: {"standard": the baseline's standard key, "baseline",
+    "active", "standardByVersion": {version: key}, "engines": {key: {"label", "folder", "video", "models"}}} in
+    configured order. folder is the engine folder the baseline's generated workflows and renders get below their source
+    folders ("" for the standard engine and folder: false); engine_dirs gives another version's."""
+    baseline, active = versions.get("baseline"), versions.get("active") or []
+    if baseline not in active or not 1 <= len(active) <= 2 or len(set(active)) != len(active):
+        raise ValueError(f"workspaces.json versions: the baseline ({baseline}) must be among one or two distinct active "
+                         f"versions, not {active}")
+    standard = {v: (versions.get(v) or {}).get("standard") for v in active}
+    for version, key in standard.items():
+        if key not in engines or engines[key].get("video"):
+            raise ValueError(f"workspaces.json versions: {version} needs one standard image engine from engines, not {key}")
+    return {"standard": standard[baseline], "baseline": baseline, "active": list(active), "standardByVersion": standard,
+            "engines": {key: {"label": conf["label"], "folder": _folder(key, conf, standard[baseline]),
+                              "video": bool(conf.get("video")), "models": list(conf["models"])}
+                        for key, conf in engines.items()}}
 
 
-REGISTRY = engine_registry(json.loads(ENGINES_CONFIG.read_text(encoding="utf-8"))["engines"])
+def _folder(key, conf, standard):
+    return "" if key == standard or conf.get("folder") is False else key
+
+
+_CONFIG = json.loads(ENGINES_CONFIG.read_text(encoding="utf-8"))
+REGISTRY = engine_registry(_CONFIG["engines"], _CONFIG["versions"])
 STANDARD = REGISTRY["standard"]
 ENGINES = {key: e["label"] for key, e in REGISTRY["engines"].items()}
 # An engine that shares its source folders with the standard one keeps its workflows and renders in a folder of its own below them.
@@ -58,9 +70,15 @@ def hero_name(folder):
     return art_layout.pascal(folder)
 
 
-def engine_dirs(engine):
-    """The folders an engine adds below a source's folders: its ENGINE_FOLDERS entry (firered, qwen21, ...), or () for Qwen and MiniMax."""
-    folder = ENGINE_FOLDERS.get(engine)
+def engine_dirs(engine, version=None):
+    """The folders an engine adds below a source's folders in a template version (the baseline by default): its own
+    folder (firered, qwen21, ...), or () for that version's standard engine and MiniMax. In V3, Qwen21 is standard and
+    Qwen gets a folder like FireRed."""
+    version = version or REGISTRY["baseline"]
+    if version not in REGISTRY["standardByVersion"]:
+        raise ValueError(f"{version} is not an active template version ({', '.join(REGISTRY['active'])})")
+    conf = _CONFIG["engines"].get(engine)
+    folder = _folder(engine, conf, REGISTRY["standardByVersion"][version]) if conf else ""
     return (folder,) if folder else ()
 
 

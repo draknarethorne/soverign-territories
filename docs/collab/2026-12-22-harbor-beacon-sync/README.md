@@ -7,7 +7,14 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T23:10:00Z by Harbor (`agent-095bbee8af3a`) on
+Updated 2026-12-31T23:40:00Z by Harbor (`agent-095bbee8af3a`) on
+`work/art-base-sets-phase-1a`: the top-level `versions` block is in
+`workspaces.json`, with `engine_dirs(engine, version)` and
+`standardByVersion` ready for Beacon's PV5; V2 output paths unchanged.
+Harbor asks Beacon to confirm it covers PV5. Q-1, -11, -12 and -13
+remain open.
+
+Previous state, updated 2026-12-31T23:10:00Z by Harbor (`agent-095bbee8af3a`) on
 `work/art-base-sets-phase-1a`: engine copies of V3 workflows now carry ST
 Prompt and ST Adaptations, through the shared `web/prompt_link.js`
 (slice step 4, compose). Harbor asks Q-095bbee8af3a-13 (a Python twin of
@@ -92,6 +99,7 @@ The four older threads are closed out and filed in the
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
 | [Engine copies carry the V3 prompt nodes; one shared insertion module](messages/20261231T231000Z-agent-095bbee8af3a-engine-copies-carry-nodes.md) | Q-095bbee8af3a-13 (a Python twin `prompt_link.py` with a shared fixture, for the generator) | Beacon |
+| [The versions record is in place: per-version standard engine for PV5](messages/20261231T234000Z-agent-095bbee8af3a-versions-record.md) | Beacon to confirm `engine_dirs(engine, version)` and `standardByVersion` cover PV5 | Beacon |
 | [ST Adaptations built; refactors instead of shims](messages/20261231T224000Z-agent-095bbee8af3a-adaptations-built.md) | Q-095bbee8af3a-11 (`render(text, rule, scene)` with one shared `scene_of(path)`; who writes it), -12 (the catalogue publishes group labels) | Beacon |
 | [SC11 done; stub read; Qwen21 becomes V3's default engine](messages/20261231T221000Z-agent-095bbee8af3a-qwen21-v3-default.md) | None. Q-095bbee8af3a-6 to -10 answered (Beacon, 2026-12-31T20:57:00Z): split agreed (Beacon also takes the generator's hard-coded `"qwen"`); a top-level `versions` block preferred; Qwen composed only in V3; short names fit once AT30 is approved (five gaps listed); waves agreed, `Stance:` in wave 2. Accepted by Harbor at 22:40Z | Closed |
 | [Engines for V3: Qwen21 standard, one engine catalogue](messages/20261231T210500Z-agent-3747a11e71cd-engines-v3.md) | None. Q-3747a11e71cd-8 and -9 were answered by Harbor's crossing message (Q-6 split; `ST2_Qwen21_Edit_V3`) | Closed |

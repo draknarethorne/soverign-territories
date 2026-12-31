@@ -649,8 +649,8 @@ def node_file_source(rel):
 def engines_module_text(cfg):
     """web/engines.js: workspaces.json `engines` (source_naming.engine_registry) as the ES module the ST tabs import and
     jobs.py parses (its object literal is plain JSON)."""
-    registry = source_naming.engine_registry(cfg["engines"])
-    return ("// Generated from workflows/workspaces.json engines by bin\\comfy-nodes.cmd: edit that, not this.\n"
+    registry = source_naming.engine_registry(cfg["engines"], cfg["versions"])
+    return ("// Generated from workflows/workspaces.json engines and versions by bin\\comfy-nodes.cmd: edit that, not this.\n"
             f"export default {json.dumps(registry, indent=2)};\n")
 
 
@@ -1017,8 +1017,9 @@ def validate_engine_choices(cfg):
                 bad = sorted(set(engines) - set(ENGINES))
                 if bad:
                     raise ValueError(f"{at}.{key}: unknown engine(s) {', '.join(bad)}")
-            if "qwen" not in choices["pregenerate"]:
-                raise ValueError(f"{at}: pregenerate must include qwen (Qwen stays the stored default)")
+            standard = source_naming.STANDARD
+            if standard not in choices["pregenerate"]:
+                raise ValueError(f"{at}: pregenerate must include {standard} (the baseline's standard engine, versions)")
             extra = [e for e in choices["offer"] if e not in choices["pregenerate"] and e not in composable]
             if extra:
                 raise ValueError(f"{at}: offers {', '.join(extra)} without pre-generating it, and {ws} cannot compose it at queue time "
