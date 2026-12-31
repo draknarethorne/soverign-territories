@@ -516,10 +516,14 @@ accepted by the user, and the migration has run in every install.
   Primes 41 (2 skipped), Viper VUI 97 `_originals`, Viper UI `_dynamic`
   468 normalized, `_originals` 49 converted and 187 normalized,
   `_testing` 8. `pull` brought the converted `_custom` workflows into
-  the repository (Viper is push-only). Sovereign Test's 495
-  `_dynamic` and `_originals` workflows still saved with `STPOC` types
-  (its `inplace` predated SC13m) were normalized again, with 0 changed
-  output paths.
+  the repository (Viper is push-only). Sovereign Test's SC13k conversion
+  (December 30) predated the SC13m rename, so 495 of its `_dynamic` (388)
+  and `_originals` (107) workflows still had `STPOC` types. In the same
+  single rollout pass, before the aliases were removed, they were retyped
+  to the new names (backup `20261231-sc13m-retype`), with 0 changed output
+  paths. Every workflow got the new names once; no install kept a legacy
+  alias period. A final scan of all 12 installs, outside `_raw` and
+  `_archive`, found no `STPOC` type, `ST POC` title or old package name.
 - [ ] **P1 you** SC13n Restart each ComfyUI install with its workflow tabs
   closed, then reload from disk and check that ST nodes load with no
   missing-node warning.
