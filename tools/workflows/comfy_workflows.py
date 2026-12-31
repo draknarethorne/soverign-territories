@@ -72,6 +72,10 @@ sys.path.insert(0, str(ROOT / "tools" / "generators"))
 import art_layout  # noqa: E402  (phase_path: the pipeline folders of a workflow and its output)
 import base_sets  # noqa: E402  (shared base recipes expanded per hero)
 import source_naming  # noqa: E402  (the one naming rule: names, prefixes, subsections)
+sys.path.insert(0, str(ROOT / "tools" / "naming"))
+import scene_naming  # noqa: E402  (the scene a workflow renders, shared with the ST Adaptations node)
+sys.path.insert(0, str(ROOT / "tools" / "prompts"))
+import engine_render  # noqa: E402  (engine rendering, shared with the ST Adaptations node and compose.js)
 sys.path.insert(0, str(ROOT / "tools" / "art"))
 import machine_tuning  # noqa: E402  (this machine's git-ignored settings, including its image size)
 import temporary_storage  # noqa: E402
@@ -635,7 +639,7 @@ NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "
 RETIRED_NODE_FILES = ("web/batch_queue_panel.js",)  # SC11: ST Batch merged into ST Queue
 ENGINES_MODULE = NODE_SOURCE / "web" / "engines.js"
 # Node files kept outside the node source: the shared naming rules (docs/design/st-filename-prefix.md), copied unchanged.
-NODE_SHARED = {"prefix_naming.py": ROOT / "tools" / "naming" / "prefix_naming.py",
+NODE_SHARED = {**{name: ROOT / "tools" / "naming" / name for name in ("prefix_naming.py", "scene_naming.py")},
                # The prompt slot rules ST Adaptations applies (docs/design/st-comfyui-panels.md).
                **{name: ROOT / "tools" / "prompts" / name
                   for name in ("slot_registry.py", "slot_text.py", "slot_choices.py", "engine_render.py")}}
@@ -1546,22 +1550,8 @@ IMAGE_ENGINES = tuple(e for e, conf in source_naming.REGISTRY["engines"].items()
 def engine_prompt(cfg, item, pos):
     """The positive prompt an engine should get. FireRed can pull a scene's Environment up beside the fidelity paragraph
     and tell the model to replace the studio backdrop (envFirst), and adds a magic-effects instruction (fx) to every scene."""
-    fr = cfg.get("engines", {}).get("firered", {})
-    m = re.search(r"_Scene_(.+)$", item["stem"])
-    if item.get("engine") != "firered" or not m:
-        return pos
-    scene = m.group(1)
-    if scene in fr.get("envFirst", []):
-        env = re.search(r"^Environment: (.*)\n\n?", pos, re.M)
-        if env:
-            rest = pos[:env.start()] + pos[env.end():]
-            anchor = re.search(r"^Maintain strict fidelity.*\n\n", rest, re.M)
-            if anchor:
-                block = "Background: replace the plain studio backdrop of the incoming image completely with this environment: " + env.group(1) + "\n\n"
-                pos = rest[:anchor.end()] + block + rest[anchor.end():]
-    if fr.get("fx"):
-        pos = pos + "\n\n" + fr["fx"]
-    return pos
+    rule = cfg.get("engines", {}).get("firered", {}) if item.get("engine") == "firered" else None
+    return engine_render.render(pos, rule, scene_naming.scene_of(item["stem"]))
 
 
 def is_prime(item):

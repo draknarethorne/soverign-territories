@@ -12,12 +12,15 @@ import sys
 
 try:  # installed: bin\comfy-nodes.cmd copies the shared modules into this package
     from .engine_render import render
+    from .scene_naming import scene_of
     from .slot_choices import NONE, choices_for, entry, variant_of
     from .slot_registry import Registry, SlotError
     from .slot_text import swap
 except ImportError:  # the repository: tools/prompts
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "prompts"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "naming"))
     from engine_render import render  # noqa: E402
+    from scene_naming import scene_of  # noqa: E402
     from slot_choices import NONE, choices_for, entry, variant_of  # noqa: E402
     from slot_registry import Registry, SlotError  # noqa: E402
     from slot_text import swap  # noqa: E402
@@ -58,16 +61,6 @@ def engine_rule(engine: str, engine_choices: dict | None) -> tuple[str, dict | N
     return wanted, None
 
 
-def workflow_stem(source: str, engine_words=()) -> str:
-    """The workflow name the engine rendering reads its scene from: the stamped path's stem, a trailing engine word
-    dropped (a pre-generated engine copy's own name). A composed copy is stamped with its standard workflow's path."""
-    stem = Path(source.replace("\\", "/")).stem if source.strip() else ""
-    for word in sorted(engine_words, key=len, reverse=True):
-        if word and stem.casefold().endswith("_" + word.casefold()):
-            return stem[:-len(word) - 1]
-    return stem
-
-
 def adapt(text: str, adaptations: bool, picks: dict[str, str], override: str, catalogue: dict | None,
           engine: str = "", engine_choices: dict | None = None, source: str = "") -> tuple[str, str, str]:
     """(prompt for the engine, variant, summary). picks: slot -> the drop-down value. Off, or every option at Use
@@ -82,7 +75,7 @@ def adapt(text: str, adaptations: bool, picks: dict[str, str], override: str, ca
             text, report = swap(text, registry, {s: entry(catalogue, s, v) for s, v in chosen.items()}, override)
     key, rule = engine_rule(engine, engine_choices)
     words = (engine_choices or {}).get("engineWords") or ()
-    rendered = render(text, rule, workflow_stem(source, words))
+    rendered = render(text, rule, scene_of(source, words))  # a composed copy is stamped with its standard workflow's path
     variant = variant_of(report)
     return rendered, variant, summary(adaptations, report, catalogue, key, rendered != text)
 
