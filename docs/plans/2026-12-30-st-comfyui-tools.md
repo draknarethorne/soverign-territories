@@ -300,14 +300,14 @@ accepted by the user, and the migration has run in every install.
   is replaced by `--root` (the install's workflows folder, for the path
   stamp). The nine `_V2` templates were regenerated; only their layout
   name changed (now the default preset).
-- [ ] **P1 ai** SC13g Tests (synthetic fixtures; list any new test file
+- [x] **P1 ai** SC13g Tests (synthetic fixtures; list any new test file
   in `bin\validate.cmd`): each preset with and without a variant; a stage
   ending in the variant plus a filled variant field; a filled variant
   beating a different derived one; an older Custom layout; a conversion
   saving the updated layout; the group for a generated workflow (its
   set), a converted one (the workspace name), an override and a missing
   workspace file; derivation cases (Curated, `9_Heroes`, Drakness, a
-  root-level file, no stamp);   the stamp on each queue route; the shared sibling-variant function
+  root-level file, no stamp); the stamp on each queue route; the shared sibling-variant function
   against the generator's subsections (SC13-D14); an engine mismatch
   warning (SC13-D11); an identical re-queue reusing the cache, and a
   changed path or model re-running it (SC13-D12). Update
@@ -320,6 +320,14 @@ accepted by the user, and the migration has run in every install.
   Custom layout, a literal template replaced) and the generated group
   (deploy keeps the set's group, a hand-made path takes the workspace's)
   are covered by the SC13f tests.
+  Done December 31: `tests/queue_routes.test.mjs` (run from
+  `test_naming.py`, so `bin\validate.cmd` already covers it) stubs the
+  ComfyUI `app` and `api` modules and checks that ST Queue and ST Batch
+  stamp each job: an installed workflow with its own path, and a composed
+  FireRed job (also ST Queue's edited-open-workflow route) with its Qwen
+  source's path, its engine field and the group kept. The Run route and
+  the cache key are in `tests/stamp.test.mjs`. The node test adds a filled
+  group overriding the workspace name beside the missing-file fallback.
 - [ ] **P1 ai** SC13h Read-only parity report: for every deployed
   workflow in a workspace, the full resolved output path today against
   the path under the new rules, with every difference listed (counts and

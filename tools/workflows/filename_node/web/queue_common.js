@@ -91,8 +91,8 @@ export const composeFrom = (source, sourcePath, engine, choices) =>
   composeWith(source, sourcePath, engine, choices.compose[engine], choices.megapixels, choices.engines);
 
 // The same for an explicit rule ({label, template, file?, prompt rules}): an engine's or one from the template list.
-// Stamped with the source's path (null for an unsaved open workflow), from which the prefix node takes stage, label and
-// variant; its engine field names the engine it runs, since the stamped name is the source's.
+// Stamped with the source's path (a saved workflow's: an unsaved one is never composed), from which the prefix node
+// takes stage, label and variant; its engine field names the engine it runs, since the stamped name is the source's.
 export async function composeWith(source, sourcePath, engine, info, megapixels, engines = null) {
   if (!megapixels) throw new Error("this install has no engine choices yet (deploy publishes them with its size)");
   if (!await engineFieldsLoaded()) throw new Error(RESTART);

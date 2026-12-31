@@ -398,7 +398,8 @@ class NodeIntegrationTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
     def test_queue_folder_script_queues_each_image_and_restores_the_selection(self):
         for script in ("folder_queue.test.mjs", "batch_queue.test.mjs", "jobs_view.test.mjs", "compose.test.mjs",
-                       "single_queue.test.mjs", "templates.test.mjs", "upgrade.test.mjs", "stamp.test.mjs"):
+                       "single_queue.test.mjs", "templates.test.mjs", "upgrade.test.mjs", "stamp.test.mjs",
+                       "queue_routes.test.mjs"):
             result = subprocess.run(["node", str(PACKAGE / "tests" / script)], capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, f"{script}: {result.stderr}")
 
@@ -484,6 +485,11 @@ class NodeIntegrationTests(unittest.TestCase):
             out = dict(zip(node.RETURN_NAMES, node.make_prefix(photo, *blank, prompt=prompt, extra_pnginfo=stamp)))
         self.assertTrue(out["filename_prefix"].startswith("sovereign-test/"))
         self.assertEqual(out["status"], "Name and image ID recognized.\nEngine: Qwen21")
+        # A filled group (a generated workflow's set) overrides the workspace name.
+        with patch.object(self.module, "install_workspace", return_value=("Sovereign Test", True)):
+            mine = (DEFAULT_LAYOUT, DEFAULT_TEMPLATE, "Unknown", "", "sovereign-females", "", "", "", "", "")
+            out = dict(zip(node.RETURN_NAMES, node.make_prefix(photo, *mine, prompt=prompt, extra_pnginfo=stamp)))
+        self.assertTrue(out["filename_prefix"].startswith("sovereign-females/Sisters/Drakness/0_Edit/"), out)
 
     def test_root_photo_takes_the_category_of_its_person_folder_in_the_inputs(self):
         node = self.module.STPOCFilenamePrefix()
