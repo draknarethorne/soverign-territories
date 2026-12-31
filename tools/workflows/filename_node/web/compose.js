@@ -11,8 +11,19 @@ const LOADERS = ["LoadImage", "STPOCLoadImage"];
 const SAVERS = ["SaveImage", "SaveImageAdvanced", "SaveVideo"];  // first found names the output, as save_node
 const PREFIX_WIDGETS = ["layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character",
   "engine", "variant"];
-// v2_workflows.DEFAULT_TEMPLATE and the default before the engine field.
-const DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}";
+// A copy of tools/naming/prefix_naming.py's layouts (test_naming.py checks they match) and the default before the
+// engine field.
+export const DEFAULT_LAYOUT = "Category and character folders";
+export const LAYOUTS = {
+  "Character folder, person file": "{group}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}",
+  "Character folder and file": "{group}/{character}/{stage}/{variant}/{engine}/{character}_{Engine}_{label}_{name}_{id}",
+  [DEFAULT_LAYOUT]: "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}",
+  "Person folder": "{group}/{character}/{name}/{stage}/{variant}/{engine}/{Engine}_{label}_{id}",
+  "Variant below engine": "{group}/{category}/{character}/{stage}/{engine}/{variant}/{name}_{Engine}_{label}_{id}",
+  "Engine before stage": "{group}/{category}/{character}/{engine}/{stage}/{variant}/{name}_{Engine}_{label}_{id}",
+  "Engine first": "{group}/{engine}/{category}/{character}/{stage}/{variant}/{name}_{Engine}_{label}_{id}",
+};
+const DEFAULT_TEMPLATE = LAYOUTS[DEFAULT_LAYOUT];
 const OLD_DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}";
 const SAMPLERS = ["KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced"];
 const isDict = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -247,19 +258,6 @@ function randomizeSeed(wf) {
   }
 }
 
-// v2_workflows.name_template: a static prefix as a {name}/{id} template.
-export function nameTemplate(prefix, hero) {
-  const folders = prefix.split("/");
-  let filename = folders.pop();
-  const key = hero ? hero.toLowerCase() : null;
-  const replaced = folders.map((part) => (key && part.toLowerCase() === key ? "{name}" : part));
-  if (!replaced.includes("{name}")) replaced.unshift("{name}");
-  const cut = filename.indexOf("_");
-  const [head, rest] = cut < 0 ? [filename, ""] : [filename.slice(0, cut), filename.slice(cut + 1)];
-  filename = `{name}_${key && head.toLowerCase() === key && rest ? rest : filename}`;
-  return [...replaced, `${filename}_{id}`].join("/");
-}
-
 // A hand-made template given the engine as the standard layout places it: {engine}/{variant} folders before the file
 // and {Engine} after the file's first word, a literal folder or word of the source's engine (`from`, Qwen by default)
 // standing in for them (an empty variant drops its folder). A template already naming the engine is kept. With the
@@ -289,25 +287,34 @@ export function placeEngine(template, from = STANDARD, stage = "") {
 
 export const withEngine = (template, from = STANDARD) => placeEngine(template, from)[0];
 
-// The workflow's own folder in a workflow path, past an engine folder (engines: the published registry).
-function ownFolder(path, engines) {
-  const folders = (path ?? "").split("/").slice(0, -1);
-  return folders.filter((part) => part.toLowerCase() !== STANDARD && !(engines && part.toLowerCase() in engines)).at(-1) ?? "";
-}
-
 // A hand-made literal output prefix for another engine, placed as withEngine places it (no variant folder).
 export function handPrefix(prefix, engine, label, from = STANDARD) {
   return withEngine(prefix, from).replace("/{variant}", "").replace("{engine}", engine).replace("{Engine}", label);
 }
 
-// The prefix node's values brought to today's fields: an older node (4 or 8 fields) padded with blanks, the old default
-// template replaced; null when they cannot be read.
-function prefixValues(node) {
-  const values = [...(node.widgets_values ?? [])];
-  if (values.length < 4 || values.length > PREFIX_WIDGETS.length) return null;
-  if (values.length < PREFIX_WIDGETS.length && values[1] === OLD_DEFAULT_TEMPLATE) values[1] = DEFAULT_TEMPLATE;
-  while (values.length < PREFIX_WIDGETS.length) values.push("");
-  return values;
+// prefix_naming.with_variant: an older template without {variant} gets it straight after {stage}.
+export const withVariant = (template) => (template.includes("{variant}") || !template.includes("{stage}") ? template
+  : template.replace("{stage}", "{stage}/{variant}"));
+
+// prefix_naming.converted_prefix, the conversion rule ST Upgrade, compose and deploy share: [values, the replaced
+// template or ""] for a prefix node's widgets_values of any age (4, 8 or 10), or null for another number. A preset keeps
+// its pattern; a Custom template gets {variant} after {stage} and shows as the preset it then matches, and one with
+// literal text is replaced by the default preset. Stage, label, character, engine and variant are cleared, group is
+// `group`, and the fallback name and id stay.
+export function convertedPrefix(values, group = "") {
+  if (!Array.isArray(values) || values.length < 4 || values.length > PREFIX_WIDGETS.length) return null;
+  let [layout, template] = values;
+  let replaced = "";
+  if (Object.hasOwn(LAYOUTS, layout)) template = LAYOUTS[layout];
+  else {
+    template = template === OLD_DEFAULT_TEMPLATE ? DEFAULT_TEMPLATE : withVariant(String(template ?? ""));
+    if (!template || template.replace(/\{[A-Za-z_]+\}/g, "").replace(/[/_]/g, "")) {
+      replaced = String(values[1] ?? "");
+      template = DEFAULT_TEMPLATE;
+    }
+    layout = Object.keys(LAYOUTS).find((name) => LAYOUTS[name] === template) ?? "Custom";
+  }
+  return [[layout, template, values[2] || "Unknown", values[3], group, "", "", "", "", ""], replaced];
 }
 
 function setPrefixValues(node, values) {
@@ -315,75 +322,47 @@ function setPrefixValues(node, values) {
   node.widgets_values_named = Object.fromEntries(PREFIX_WIDGETS.map((k, i) => [k, values[i]]));
 }
 
-// A workflow queued as it is whose prefix node names no engine (a hand-made one): the engine its model runs (engines:
-// the published registry, choices.engines) is filled in, and a custom template given the engine's place (after the
-// workflow's own folder, path its workflow path, when the template names it), so its output sits in its engine's
-// folder like every other. Changes wf.
-export function withOwnEngine(wf, engines, path = "") {
+// What converting the workflow's prefix node does, for the ST Upgrade preview: a node added, a template replaced, or "".
+export function prefixNote(wf) {
   const node = top(wf, [PREFIX])[0];
-  const values = node && prefixValues(node);
-  const engine = values && !String(values[8]).trim() ? graphEngine(wf, engines) : null;
-  if (!engine) return wf;
-  if (values[0] === "Custom") placeTemplate(values, engine, ownFolder(path, engines));
-  values[8] = engines[engine].label;
-  setPrefixValues(node, values);
-  return wf;
+  if (!node) return "filename prefix node added (default layout, blank fields)";
+  const converted = convertedPrefix(node.widgets_values);
+  return converted?.[1] ? `custom template ${converted[1]} replaced by the default layout` : "";
 }
 
-// A custom template's engine placed (placeEngine), the render folders it turns into {variant} kept in the variant field
-// (one already holding a variant keeps the old placement, so no folder is lost).
-function placeTemplate(values, from, stage) {
-  const [template, variant] = placeEngine(values[1], from, String(values[9]).trim() ? "" : stage);
-  values[1] = template;
-  if (variant) values[9] = variant;
-}
-
-// v2_workflows.convert/sync_fields: group, stage, label, engine and variant from a generated prefix (the engine folder
-// enginePrefix adds splits the stage folders from the render variant), or, where the prefix has another shape, the
-// {name} template rebuilt from it; the rest kept from the source. A source saved before the engine field (or before the
-// group, stage and label fields) is upgraded as v2_workflows.upgrade_prefix does. fromEngine: the source's own engine,
-// whose literal folder or word a hand-made template has where the engine goes; stage: the workflow's own folder.
-function setPrefixFields(wf, source, sourcePrefix, prefix, hero, label, fromEngine, stage = "") {
+// The composed job's prefix node: the source's, converted (convertedPrefix). A generated workflow keeps its set's group;
+// a hand-made one (under a workspace-only _ folder) takes the workspace's at run time.
+function setPrefixFields(wf, source, sourcePath) {
   const node = top(wf, [PREFIX])[0];
   const from = top(source, [PREFIX])[0];
   if (!node || !from) throw new Error("the workflow and the engine template are not both V2");
-  const values = prefixValues(from);
-  if (!values) throw new Error("its filename prefix node has unexpected fields");
-  const folders = prefix.split("/");
-  const [head, ...rest] = folders.pop().split("_");
-  if (folders.length >= 3 && folders[1].toLowerCase() === hero.toLowerCase() && head.toLowerCase() === hero.toLowerCase()
-      && rest.length) {
-    const dirs = folders.slice(2);
-    const words = label ? label.split("_").length : 1;  // a versioned engine (Qwen_V3) spans two words
-    const engine = rest.length > words ? rest.slice(0, words).join("_") : "";
-    const at = engine ? dirs.findIndex((part) => part.toLowerCase() === engine.toLowerCase()) : -1;
-    values[4] = folders[0];
-    values[5] = (at < 0 ? dirs : dirs.slice(0, at)).join("/");
-    values[6] = (engine ? rest.slice(words) : rest).join("_");
-    values[8] = engine;
-    values[9] = at < 0 ? "" : dirs.slice(at + 1).join("/");
-  } else if (values[0] === "Custom" && values.slice(4, 7).every((v) => !v) && values.slice(8).every((v) => !v)
-      && values[1] === nameTemplate(sourcePrefix, hero)) {
-    values[1] = nameTemplate(prefix, hero);
-  } else {
-    // Edited by hand: its own naming is kept; only the engine (and variant) are added, so the output names its engine.
-    if (values[0] === "Custom") placeTemplate(values, fromEngine, stage);
-    values[8] = label;
+  const handMade = sourcePath.startsWith("_");
+  const converted = convertedPrefix(from.widgets_values, handMade ? "" : String(from.widgets_values?.[4] ?? ""));
+  if (!converted) throw new Error("its filename prefix node has unexpected fields");
+  setPrefixValues(node, converted[0]);
+}
+
+// A queue-time job's prefix node told the engine it runs (never saved): the stamp names the source's workflow, so this
+// keeps that name's engine word from being reported as a mismatch.
+export function withEngineField(wf, label) {
+  const node = top(wf, [PREFIX])[0];
+  if (node && Array.isArray(node.widgets_values) && node.widgets_values.length === PREFIX_WIDGETS.length) {
+    setPrefixValues(node, [...node.widgets_values.slice(0, 8), label, node.widgets_values[9]]);
   }
-  setPrefixValues(node, values);
+  return wf;
 }
 
 // The engine's job for the workflow at sourcePath: a copy of the template with the workflow's prompts (adapted as the
-// generator does for the engine), output name, denoise and image, the workspace's size and a random seed. A generated
-// Qwen workflow's output follows the standard layout; a hand-made one (or one whose output was renamed by hand) keeps
-// its own naming with the engine put in, its own engine told from its model (engines: the published registry).
+// generator does for the engine), output name, denoise and image, the workspace's size and a random seed. A V2 job's
+// prefix node is the source's, converted (setPrefixFields); the path stamp names the rest at run time. A standard
+// job's static prefix follows the generated layout, or a hand-made one's own naming with the engine put in, its own
+// engine told from its model (engines: the published registry).
 // Throws an Error naming what could not be found, rather than guess.
 export function composeWorkflow(source, template, sourcePath, engine, info, megapixels, engines = null) {
   const parts = sourcePath.split("/");
   const qwenName = parts.pop().replace(/\.json$/, "");
   const sourceDir = parts.join("/");
   const engineName = qwenName.replace(/^([^_]+)_Qwen_/, `$1_${info.label}_`);
-  const hero = qwenName.split("_")[0];
   const prompt = promptNode(source);
   const saver = saverOf(source);
   const loader = loaderOf(source);
@@ -410,9 +389,7 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   if (!target) throw new Error("the engine template has no image loader");
   target.widgets_values[0] = loader.widgets_values[0];
   setNamed(target, "image", loader.widgets_values[0]);
-  if (isV2(wf)) {
-    setPrefixFields(wf, source, saver.widgets_values[0], prefix, hero, info.label, fromEngine, ownFolder(sourcePath, engines));
-  }
+  if (isV2(wf)) setPrefixFields(wf, source, sourcePath);
   return wf;
 }
 
@@ -470,18 +447,9 @@ export function upgradeTemplate(sourcePath, engine, choices) {
   return stem ? `_templates/${stem}_V2.json` : null;
 }
 
-// v2_workflows.guess_hero, preferring the output's own first word: the person a static prefix names, or "".
-function guessHero(sourcePath, prefix) {
-  const parts = prefix.split("/");
-  const used = new Set([...parts.slice(0, -1), parts.at(-1).split("_")[0]].map((p) => p.toLowerCase()));
-  const heads = [parts.at(-1).split("_")[0], sourcePath.split("/").at(-1).split("_")[0]];
-  return heads.find((h) => /^[A-Za-z]+$/.test(h) && parts.slice(0, -1).some((p) => p.toLowerCase() === h.toLowerCase()))
-    ?? heads.find((h) => /^[A-Za-z]+$/.test(h) && used.has(h.toLowerCase())) ?? "";
-}
-
 // NT10 upgrade: a hand-made workflow (a standard one, or V2 with a prefix node of any age) rebuilt on an engine's current
-// V2 template, keeping its prompts, image, denoise and its own output naming with the engine put in. A standard
-// workflow's static prefix becomes the {name} template convert gives it. Throws an Error naming what it cannot read.
+// V2 template, keeping its prompts, image and denoise; its prefix node converted by the shared rule (convertedPrefix), a
+// standard workflow getting the default layout with blank fields. Throws an Error naming what it cannot read.
 export function upgradeWorkflow(source, template, sourcePath, engine, info, megapixels, engines) {
   const loaders = (source.nodes ?? []).filter((n) => LOADERS.includes(n.type)).length;
   if (loaders !== 1) {
@@ -492,10 +460,7 @@ export function upgradeWorkflow(source, template, sourcePath, engine, info, mega
   if (!isV2(source)) {
     const prefix = saverOf(source)?.widgets_values?.[0];
     if (typeof prefix !== "string" || !prefix) throw new Error("it has no save node with a filename prefix");
-    const own = graphEngine(source, engines) ?? STANDARD;
-    const [template, variant] = placeEngine(nameTemplate(prefix, guessHero(sourcePath, prefix)), own,
-      ownFolder(sourcePath, engines));
-    const values = ["Custom", template, "Unknown", "", "", "", "", "", "", variant];
+    const values = [DEFAULT_LAYOUT, DEFAULT_TEMPLATE, "Unknown", "", "", "", "", "", "", ""];
     from = { ...source, nodes: [...source.nodes, { type: PREFIX, widgets_values: values }] };
   }
   return composeWorkflow(from, template, sourcePath, engine, info, megapixels, engines);

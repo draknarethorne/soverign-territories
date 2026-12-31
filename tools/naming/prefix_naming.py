@@ -191,3 +191,56 @@ def derive_workflow(source, neighbours, engines):
     if stage_word and label and not (label.casefold() + "_").startswith(stage_word.casefold() + "_"):
         label = f"{stage_word}_{label}"
     return Derived("/".join(parts), label, variant, engine, name.engine, note)
+
+
+# The prefix node's layouts (filename_node/naming.py re-exports them; web/compose.js keeps a copy that the node tests
+# check against these). Every preset names {variant} straight after {stage} (Variant below engine after {engine}).
+DEFAULT_LAYOUT = "Category and character folders"
+DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}"
+# The default before the engine field; a node still holding it takes the current default.
+OLD_DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"
+CUSTOM = "Custom"
+LAYOUTS = {
+    "Character folder, person file": "{group}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}",
+    "Character folder and file": "{group}/{character}/{stage}/{variant}/{engine}/{character}_{Engine}_{label}_{name}_{id}",
+    DEFAULT_LAYOUT: DEFAULT_TEMPLATE,
+    "Person folder": "{group}/{character}/{name}/{stage}/{variant}/{engine}/{Engine}_{label}_{id}",
+    "Variant below engine": "{group}/{category}/{character}/{stage}/{engine}/{variant}/{name}_{Engine}_{label}_{id}",
+    "Engine before stage": "{group}/{category}/{character}/{engine}/{stage}/{variant}/{name}_{Engine}_{label}_{id}",
+    "Engine first": "{group}/{engine}/{category}/{character}/{stage}/{variant}/{name}_{Engine}_{label}_{id}",
+}
+# The prefix node's widgets_values order.
+PREFIX_WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character",
+                  "engine", "variant")
+TAG = re.compile(r"\{[A-Za-z_]+\}")
+
+
+def with_variant(template):
+    """An older template without {variant} gets it straight after {stage}, where the variant folder used to appear."""
+    if "{variant}" in template or "{stage}" not in template:
+        return template
+    return template.replace("{stage}", "{stage}/{variant}", 1)
+
+
+def converted_prefix(values, group=""):
+    """The conversion rule ST Upgrade, compose and deploy share (docs/design/st-filename-prefix.md, Conversion):
+    (values, replaced template or "") for a prefix node's widgets_values of any age (4, 8 or 10 values).
+
+    A preset keeps its pattern. A Custom template is given {variant} after {stage} and shown as the preset it then
+    matches; one with literal text (a folder or word written out, such as an older node's copy of a SaveImage prefix)
+    is replaced by the default preset, since the workflow's path now gives those folders. Stage, label, character,
+    engine and variant are cleared; group is `group` (deploy passes a generated workflow's set group, else "").
+    The fallback name and id stay. Raises ValueError for a node with another number of values."""
+    values = list(values)
+    if not 4 <= len(values) <= len(PREFIX_WIDGETS):
+        raise ValueError(f"a prefix node with {len(values)} values")
+    layout, template = values[0], values[1]
+    replaced = ""
+    if layout in LAYOUTS:
+        template = LAYOUTS[layout]
+    else:
+        template = DEFAULT_TEMPLATE if template == OLD_DEFAULT_TEMPLATE else with_variant(str(template or ""))
+        if not template or TAG.sub("", template).strip("/_"):
+            replaced, template = str(values[1] or ""), DEFAULT_TEMPLATE
+        layout = next((name for name, pattern in LAYOUTS.items() if pattern == template), CUSTOM)
+    return [layout, template, values[2] or "Unknown", values[3], group, "", "", "", "", ""], replaced

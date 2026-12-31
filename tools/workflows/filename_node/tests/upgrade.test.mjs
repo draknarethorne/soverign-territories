@@ -27,15 +27,16 @@ const template = (positiveOnly) => {
 const fields = (wf) => wf.nodes.find((n) => n.type === "STPOCFilenamePrefix").widgets_values;
 const prompt = (wf) => wf.nodes[0].widgets_values;
 
-// A very old Qwen workflow (no person in its output) rebuilt on the Qwen template: prompts, image and its own naming
-// kept as a {name} template, the engine folder put after its own folder and the render folder below it the variant.
+// A very old Qwen workflow (no person in its output) rebuilt on the Qwen template: prompts and image kept, and a prefix
+// node added in the default preset with blank fields (its path names them at run time).
 const old = v1("qwen_image_edit_2511.safetensors", "0_Edit/0b_Background/Bare/0b_Background_Bare");
 const path = "_originals/0_Edit/0b_Background/Edit_0b_Background_Bare.json";
 const q = upgradeWorkflow(old, template(false), path, "qwen", QWEN, 1, engines);
 assert.deepEqual(prompt(q), ["own pos", "own neg"]);
 assert.equal(q.nodes[2].widgets_values[0], "a.png");
-assert.deepEqual(fields(q), ["Custom", "{name}/0_Edit/0b_Background/{engine}/{variant}/{name}_{Engine}_0b_Background_Bare_{id}",
-  "Unknown", "", "", "", "", "", "Qwen", "Bare"]);
+assert.deepEqual(fields(q), ["Category and character folders",
+  "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}", "Unknown", "", "", "", "", "",
+  "", ""], "the default preset, fields blank (named from the path stamp at run time)");
 assert.deepEqual(upgradeActions(path, "qwen", ["qwen"], engines, () => true), [
   { engine: "qwen", path, action: "in place", reason: "" }]);
 assert.equal(upgradeActions(path, "qwen", ["firered"], engines, () => false)[0].path,
@@ -47,11 +48,15 @@ const hero = v1("firered_edit.safetensors", "Drakness/Drakness_FireRed_Elegant",
 const heroPath = "_originals/1_Alpha/1_Prime/Drakness_FireRed_Elegant.json";
 const f = upgradeWorkflow(hero, template(true), heroPath, "firered", FIRE, 1, engines);
 assert.equal(prompt(f)[0], "own pos");
-assert.deepEqual(fields(f).slice(1), ["{name}/{engine}/{variant}/{name}_{Engine}_Elegant_{id}", "Unknown", "", "", "", "", "",
-  "FireRed", ""]);
+assert.deepEqual(fields(f), fields(q));
 const toQwen = upgradeWorkflow(hero, template(false), heroPath, "qwen", QWEN, 1, engines);
 assert.deepEqual(prompt(toQwen), ["own pos", "template neg"]);
-assert.equal(fields(toQwen)[8], "Qwen");
+assert.deepEqual(fields(toQwen), fields(q));
+// A V2 workflow's own preset and fallbacks are kept; its fields are cleared.
+const v2 = v1("qwen_image_edit_2511.safetensors", "x/y");
+v2.nodes.push({ type: "STPOCFilenamePrefix", widgets_values: ["Engine first", "x", "Hero", "4", "g", "s", "l", "c", "Qwen", "v"] });
+assert.deepEqual(fields(upgradeWorkflow(v2, template(false), path, "qwen", QWEN, 1, engines)).filter((v, i) => i !== 1),
+  ["Engine first", "Hero", "4", "", "", "", "", "", ""]);
 assert.deepEqual(upgradeActions(heroPath, "firered", ["firered", "qwen"], engines, () => false), [
   { engine: "firered", path: "_originals/1_Alpha/1_Prime/firered/Drakness_FireRed_Elegant.json", action: "move", reason: "" },
   { engine: "qwen", path: "_originals/1_Alpha/1_Prime/Drakness_Qwen_Elegant.json", action: "create", reason: "" }]);
@@ -104,6 +109,7 @@ assert.deepEqual(first.needed.sort(), ["_templates/ST2_Qwen_Edit_V2.json", "_tem
 const { plan } = planUpgrade(sources, { "_templates/ST2_Qwen_Edit_V2.json": template(false),
   "_templates/ST3_FireRed_Final_V2.json": template(true) }, choices, opts, paths);
 assert.deepEqual(plan[0].rows.map((r) => r.action), ["move", "create"]);
+assert.deepEqual(plan[0].rows.map((r) => r.reason), Array(2).fill("filename prefix node added (default layout, blank fields)"));
 assert.deepEqual(plan[1].rows.map((r) => [r.action, r.reason]), [["conflict", "another workflow above upgrades to it"]]);
 assert.match(plan[2].error, /no known engine/);
 assert.equal(plan[3].error, "cannot read it");

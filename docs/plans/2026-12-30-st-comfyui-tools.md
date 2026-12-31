@@ -278,7 +278,7 @@ accepted by the user, and the migration has run in every install.
   Queue open-workflow job stamp each job graph; a composed job carries
   its Qwen source's path. The pure logic and its test are `web/stamp.js`
   and `tests/stamp.test.mjs`. The cache behaviour is checked live in SC13i.
-- [ ] **P1 ai** SC13f One conversion rule for JS (`upgradeWorkflow`,
+- [x] **P1 ai** SC13f One conversion rule for JS (`upgradeWorkflow`,
   compose's `setPrefixFields`) and Python (`v2_workflows.convert`,
   `make_template`, `comfy_workflows.as_format`, `sync_fields`): the
   preset or a normalized template, blank fields (deploy writes a
@@ -286,6 +286,20 @@ accepted by the user, and the migration has run in every install.
   added where none exists, and a preview listing what is derived, each
   replaced template and anything not derivable. JS and Python parity
   fixtures.
+  Done December 31 (code and fixture tests; not yet installed): the rule
+  is `prefix_naming.converted_prefix` and its JS copy `convertedPrefix`,
+  both checked against `filename_node/tests/converted_prefix_cases.json`
+  (the cases and the `LAYOUTS` table). A V2 workflow is normalized
+  (`v2_workflows.normalize`), a standard one converted, and a V1 workflow
+  in ST Upgrade gets the default preset with blank fields; the ST Upgrade
+  preview names an added node or a replaced template. Queue-time jobs set
+  only the engine field (never saved), and the per-job `withOwnEngine`
+  and `nameTemplate` guesses are retired. The `v2_workflows.py`
+  `copy`/`inplace` preview prints what each workflow derives and any "!"
+  line, and skips `_raw`, `_templates` and `_archive`. Its `--hero` option
+  is replaced by `--root` (the install's workflows folder, for the path
+  stamp). The nine `_V2` templates were regenerated; only their layout
+  name changed (now the default preset).
 - [ ] **P1 ai** SC13g Tests (synthetic fixtures; list any new test file
   in `bin\validate.cmd`): each preset with and without a variant; a stage
   ending in the variant plus a filled variant field; a filled variant
@@ -302,6 +316,10 @@ accepted by the user, and the migration has run in every install.
   Progress December 30: in `test_naming.py` and `test_batch_queue.py`,
   every case above except the conversion, the generated group and the
   queue routes (those wait for SC13d to SC13f); the named test is updated.
+  Progress December 31: the conversion (a saved updated layout, an older
+  Custom layout, a literal template replaced) and the generated group
+  (deploy keeps the set's group, a hand-made path takes the workspace's)
+  are covered by the SC13f tests.
 - [ ] **P1 ai** SC13h Read-only parity report: for every deployed
   workflow in a workspace, the full resolved output path today against
   the path under the new rules, with every difference listed (counts and

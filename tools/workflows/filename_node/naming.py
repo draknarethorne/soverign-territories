@@ -9,27 +9,18 @@ from string import Formatter
 import sys
 
 try:  # installed: bin\comfy-nodes.cmd copies the shared module into this package
-    from .prefix_naming import STAGE_CODE, Derived, derive_workflow, engine_words
+    from .prefix_naming import (CUSTOM, DEFAULT_LAYOUT, DEFAULT_TEMPLATE, LAYOUTS, STAGE_CODE, Derived, derive_workflow,
+                                engine_words, with_variant)
 except ImportError:  # the repository: tools/naming/prefix_naming.py
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "naming"))
-    from prefix_naming import STAGE_CODE, Derived, derive_workflow, engine_words  # noqa: F401
+    from prefix_naming import (CUSTOM, DEFAULT_LAYOUT, DEFAULT_TEMPLATE, LAYOUTS, STAGE_CODE, Derived,  # noqa: F401
+                               derive_workflow, engine_words, with_variant)
 
 
-# The default layout is the preferred preset, and the Custom text starts as its pattern; editing that text never changes
-# the named presets below. Every preset names the engine, so each engine's renders (Qwen's included) sit in a folder of
-# their own, and the variant, straight after the stage folders unless the preset says otherwise.
-DEFAULT_LAYOUT = "Category and character folders"
-DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}"
-CUSTOM = "Custom"
-LAYOUTS = {
-    "Character folder, person file": "{group}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}",
-    "Character folder and file": "{group}/{character}/{stage}/{variant}/{engine}/{character}_{Engine}_{label}_{name}_{id}",
-    DEFAULT_LAYOUT: DEFAULT_TEMPLATE,
-    "Person folder": "{group}/{character}/{name}/{stage}/{variant}/{engine}/{Engine}_{label}_{id}",
-    "Variant below engine": "{group}/{category}/{character}/{stage}/{engine}/{variant}/{name}_{Engine}_{label}_{id}",
-    "Engine before stage": "{group}/{category}/{character}/{engine}/{stage}/{variant}/{name}_{Engine}_{label}_{id}",
-    "Engine first": "{group}/{engine}/{category}/{character}/{stage}/{variant}/{name}_{Engine}_{label}_{id}",
-}
+# The layouts live in the shared module: the default is the preferred preset, and the Custom text starts as its
+# pattern; editing that text never changes the named presets. Every preset names the engine, so each engine's renders
+# (Qwen's included) sit in a folder of their own, and the variant, straight after the stage folders unless the preset
+# says otherwise.
 LAYOUT_CHOICES = [CUSTOM, *LAYOUTS]
 # The shape for a prompt queued without the workflow path stamp (another tool or the API) whose stage or label is blank.
 NO_SOURCE_TEMPLATE = "{category}/{character}/{name}_{Engine}_{id}"
@@ -238,13 +229,6 @@ def without_variant(stage: str, variant: str) -> str:
     if tail and len(parts) >= len(tail) and [p.casefold() for p in parts[len(parts) - len(tail):]] == tail:
         parts = parts[:len(parts) - len(tail)]
     return "/".join(parts)
-
-
-def with_variant(template: str) -> str:
-    """An older template without {variant} gets it straight after {stage}, where the variant folder used to appear."""
-    if "{variant}" in template or "{stage}" not in template:
-        return template
-    return template.replace("{stage}", "{stage}/{variant}", 1)
 
 
 def drop_field(template: str, field: str) -> str:

@@ -2587,7 +2587,7 @@ def cmd_deploy(args):
                 what = ("denoise", "denoise set to the generated value") if stale_denoise else \
                     ("size", "total pixels and input image set to the standard size") if stale_size else \
                     ("seed", "seed set to randomize") if stale_seed else \
-                    ("queue", "ST Folder Queue node added") if stale_queue else ("name", "filename node follows the prefix")
+                    ("queue", "ST Folder Queue node added") if stale_queue else ("name", "filename prefix node converted (blank fields)")
                 print(f"  {what[0]:<8} {ws}/{name}  ({what[1]}; prompt and seed value untouched"
                       f"{'' if stale_size else ', input untouched'})")
                 if not args.dry_run:

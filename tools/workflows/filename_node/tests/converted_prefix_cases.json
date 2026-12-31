@@ -1,0 +1,82 @@
+{
+  "about": "The shared prefix-node conversion rule (docs/design/st-filename-prefix.md, Conversion): prefix_naming.converted_prefix and compose.js convertedPrefix must both give these results, and both LAYOUTS tables must equal this one. Checked by test_naming.py and compose.test.mjs.",
+  "layouts": {
+    "Character folder, person file": "{group}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}",
+    "Character folder and file": "{group}/{character}/{stage}/{variant}/{engine}/{character}_{Engine}_{label}_{name}_{id}",
+    "Category and character folders": "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}",
+    "Person folder": "{group}/{character}/{name}/{stage}/{variant}/{engine}/{Engine}_{label}_{id}",
+    "Variant below engine": "{group}/{category}/{character}/{stage}/{engine}/{variant}/{name}_{Engine}_{label}_{id}",
+    "Engine before stage": "{group}/{category}/{character}/{engine}/{stage}/{variant}/{name}_{Engine}_{label}_{id}",
+    "Engine first": "{group}/{engine}/{category}/{character}/{stage}/{variant}/{name}_{Engine}_{label}_{id}"
+  },
+  "cases": [
+    {
+      "name": "a preset keeps its pattern; filled fields are cleared and the group set",
+      "values": ["Engine first", "edited", "Hero", "7", "old", "1_Alpha", "Alpha", "Angelica", "Qwen", "Basic"],
+      "group": "sovereign-females",
+      "expected": ["Engine first", "{group}/{engine}/{category}/{character}/{stage}/{variant}/{name}_{Engine}_{label}_{id}", "Hero", "7", "sovereign-females", "", "", "", "", ""],
+      "replaced": ""
+    },
+    {
+      "name": "a 4-value node with a literal template takes the default preset",
+      "values": ["Custom", "females/{name}/0_Edit/0b_Background/Basic/{name}_Qwen_Edit_Basic_{id}", "Unknown", ""],
+      "group": "",
+      "expected": ["Category and character folders", "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}", "Unknown", "", "", "", "", "", "", ""],
+      "replaced": "females/{name}/0_Edit/0b_Background/Basic/{name}_Qwen_Edit_Basic_{id}"
+    },
+    {
+      "name": "a literal template with {stage} reports the original, not the one given {variant}",
+      "values": ["Custom", "out/{stage}/{name}_{id}", "Unknown", "", "", "", "", "", "", ""],
+      "group": "",
+      "expected": ["Category and character folders", "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}", "Unknown", "", "", "", "", "", "", ""],
+      "replaced": "out/{stage}/{name}_{id}"
+    },
+    {
+      "name": "the old default becomes the current default; a blank fallback name becomes Unknown",
+      "values": ["Custom", "{group}/{category}/{character}/{stage}/{name}_{label}_{id}", "", "3", "g", "s", "l", "c"],
+      "group": "viper-ui",
+      "expected": ["Category and character folders", "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}", "Unknown", "3", "viper-ui", "", "", "", "", ""],
+      "replaced": ""
+    },
+    {
+      "name": "an older preset pattern without {variant} gains it and shows as that preset",
+      "values": ["Custom", "{group}/{engine}/{category}/{character}/{stage}/{name}_{Engine}_{label}_{id}", "Unknown", "", "", "", "", "", "", ""],
+      "group": "",
+      "expected": ["Engine first", "{group}/{engine}/{category}/{character}/{stage}/{variant}/{name}_{Engine}_{label}_{id}", "Unknown", "", "", "", "", "", "", ""],
+      "replaced": ""
+    },
+    {
+      "name": "a tags-only Custom template is kept and given {variant} after {stage}",
+      "values": ["Custom", "{group}/{character}/{stage}/{label}/{name}_{id}", "Unknown", "", "", "", "", "", "", ""],
+      "group": "",
+      "expected": ["Custom", "{group}/{character}/{stage}/{variant}/{label}/{name}_{id}", "Unknown", "", "", "", "", "", "", ""],
+      "replaced": ""
+    },
+    {
+      "name": "a tags-only Custom template without {stage} is kept as it is",
+      "values": ["Custom", "{group}/{name}_{id}", "Unknown", "", "", "", "", "", "", ""],
+      "group": "",
+      "expected": ["Custom", "{group}/{name}_{id}", "Unknown", "", "", "", "", "", "", ""],
+      "replaced": ""
+    },
+    {
+      "name": "a blank Custom template takes the default preset",
+      "values": ["Custom", "", "Unknown", ""],
+      "group": "",
+      "expected": ["Category and character folders", "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}", "Unknown", "", "", "", "", "", "", ""],
+      "replaced": ""
+    },
+    {
+      "name": "too few values is refused",
+      "values": ["Custom", "{name}", "Unknown"],
+      "group": "",
+      "error": true
+    },
+    {
+      "name": "too many values is refused",
+      "values": ["Custom", "{name}", "Unknown", "", "", "", "", "", "", "", "extra"],
+      "group": "",
+      "error": true
+    }
+  ]
+}

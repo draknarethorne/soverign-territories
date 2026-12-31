@@ -236,27 +236,29 @@ generated set until they are regenerated.
 default and writes only with `--apply`:
 
 ```text
-python -B tools\workflows\v2_workflows.py copy SRC DEST [--match GLOB] [--hero NAME] [--verbose]
-python -B tools\workflows\v2_workflows.py inplace ROOT --backup-dir DIR [--match GLOB] [--hero NAME] [--verbose]
+python -B tools\workflows\v2_workflows.py copy SRC DEST [--match GLOB] [--root DIR] [--verbose]
+python -B tools\workflows\v2_workflows.py inplace SRC --backup-dir DIR [--match GLOB] [--root DIR] [--verbose]
 ```
 
 - Only graphs with exactly one top-level `LoadImage` and one `SaveImage`,
   `SaveImageAdvanced` (Qwen polish) or `SaveVideo` convert. Multiple loaders
-  or savers, `ST*` stage templates and
-  already-converted graphs are skipped (`--verbose` lists the reasons), so
-  reruns are safe. A video names itself from the still it loads. The `_V2`
-  stage templates come from `v2_workflows.py templates` instead.
-- A prefix shaped `<group>/<hero folder>/<stage...>[/<engine>][/<variant>]/<Hero>_<Engine>_<label>`
-  gets the Custom default template, with `group`, `stage`, `label`, `engine`
-  and `variant` split from it (the engine word must be one of
-  `source_naming.ENGINES`; the source folder depth separates Qwen's and
-  MiniMax's variant from the stage).
-  `character` is the hero for named heroes (`Sarazin`) and blank for the
-  generic `female`/`male` sets, so the input folder decides. The hero is
-  `--hero`, or else the workflow filename's first part. Other prefixes keep
-  the earlier rule: the hero replaced by `{name}` (or `{name}/` and `{name}_`
-  added in front), plus `_{id}`. A `%date%`-style prefix gets a warning,
-  because linked prefixes are not expanded by the frontend.
+  or savers, `ST*` stage templates and anything under `_raw`, `_templates`
+  or `_archive` are skipped (`--verbose` lists the reasons), so reruns are
+  safe. A video names itself from the still it loads. The `_V2` stage
+  templates come from `v2_workflows.py templates` instead.
+- Converted and already-converted (V2) workflows get the shared conversion
+  rule ([filename prefix design](../../docs/design/st-filename-prefix.md),
+  Conversion): the default preset, or a Custom template given `{variant}`
+  (one with literal text is replaced by the default), with group, stage,
+  label, character, engine and variant blank. The node derives them from
+  the workflow's path when it runs. A V2 workflow already current is
+  skipped.
+- The preview lists what each workflow derives from its path relative to
+  `--root` (the install's workflows folder SRC sits in; default SRC), each
+  replaced template, and a `!` line for anything not derivable (a file at
+  the workflows root, no stage folder). A `%date%`-style SaveImage prefix
+  also gets a warning, because linked prefixes are not expanded by the
+  frontend.
 - A **Preview as Text** node is added below the prefix node, linked to
   `summary`.
 - Loader, SaveImage, prefix and preview nodes take the positions and sizes arranged in

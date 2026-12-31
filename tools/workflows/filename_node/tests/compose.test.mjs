@@ -1,8 +1,20 @@
 // Run: node tools/workflows/filename_node/tests/compose.test.mjs (also run by test_naming.py when Node is available).
 // test_batch_queue.py checks composeWorkflow against the generated engine workflows; these are the edge cases.
 import assert from "node:assert/strict";
-import { composeWorkflow, enginePath, enginePrefix, enginePrompt, graphEngine, handPrefix, nameTemplate, placeEngine,
-  qwenPath, templatePath, withEngine, withOwnEngine } from "../web/compose.js";
+import { readFileSync } from "node:fs";
+import { DEFAULT_LAYOUT, LAYOUTS, composeWorkflow, convertedPrefix, enginePath, enginePrefix, enginePrompt, graphEngine,
+  handPrefix, placeEngine, prefixNote, qwenPath, templatePath, withEngine, withEngineField, withVariant } from "../web/compose.js";
+
+// The shared conversion rule: the same cases and layouts as prefix_naming.converted_prefix (test_naming.py).
+const shared = JSON.parse(readFileSync(new URL("./converted_prefix_cases.json", import.meta.url), "utf-8"));
+assert.deepEqual(LAYOUTS, shared.layouts);
+for (const c of shared.cases) {
+  assert.deepEqual(convertedPrefix(c.values, c.group), c.error ? null : [c.expected, c.replaced], c.name);
+}
+const DEFAULT = LAYOUTS[DEFAULT_LAYOUT];
+const blank = (group = "") => [DEFAULT_LAYOUT, DEFAULT, "Unknown", "", group, "", "", "", "", ""];
+assert.equal(withVariant("{group}/{stage}/{name}"), "{group}/{stage}/{variant}/{name}");
+assert.equal(withVariant("{group}/{name}"), "{group}/{name}");
 
 // Paths: the engine copy beside the Qwen workflow, and back; a hand-named workflow's copy carries the engine last.
 const qwen = "Female/0_Edit/background/Female_Qwen_Edit_Background.json";
@@ -47,8 +59,6 @@ assert.equal(enginePrompt(fr, "Maintain strict fidelity.\n\nShe stands.\nEnviron
 "Maintain strict fidelity.\n\nBackground: replace the plain studio backdrop of the incoming image completely with this "
   + "environment: a hall\n\nShe stands.\nLight.\n\nFX");
 assert.equal(enginePrompt({}, "P", "Female_Qwen_Scene_Pool", "5_Scenes/glamour"), "P");
-assert.equal(nameTemplate("g/female/angelica/1_Alpha/Angelica_Qwen_Alpha", "Angelica"),
-  "g/female/{name}/1_Alpha/{name}_Qwen_Alpha_{id}");
 
 // A workflow with nothing to take values from is reported rather than guessed.
 const info = { label: "FireRed", template: "ST3_FireRed_Final" };
@@ -72,36 +82,48 @@ assert.deepEqual(placeEngine("f/{name}/0_Edit/0b_Background/{name}_Qwen_Edit_0b_
   ["f/{name}/0_Edit/0b_Background/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_{id}", ""]);
 assert.deepEqual(placeEngine("f/{name}/other/Basic/{name}_x_{id}", "qwen", "0b_Background"),
   ["f/{name}/other/Basic/{engine}/{variant}/{name}_{Engine}_x_{id}", ""]);
+// The composed job's prefix node is the source's, converted by the shared rule: a literal template takes the default
+// preset, a preset stays, the fields are blank (the path stamp names them at run time) and a generated source keeps its
+// group. Its saver still carries the engine's literal output name.
 const source = graph("g/x/female/0_Edit/background/Female_Qwen_Edit_Background",
   ["{name}/mine_{id}", "Unknown", "", "", "", "", "", "", "Pose"]);
 const mine = composeWorkflow(source, graph("x", ["t", "Unknown", "", "", "", "", ""]), qwen, "firered", info, 1);
-assert.deepEqual(mine.nodes[3].widgets_values, ["Custom", "{name}/{engine}/{variant}/mine_{Engine}_{id}", "Unknown", "",
-  "", "", "", "", "FireRed", "Pose"]);
+assert.deepEqual(mine.nodes[3].widgets_values, blank());
+assert.equal(mine.nodes[3].widgets_values_named.custom_template, DEFAULT);
 const preset = composeWorkflow(graph("g/x/female/0_Edit/background/Female_Qwen_Edit_Background",
   ["t", "Unknown", "", "mine", "", "", ""], "Person folder"), graph("x", ["t", "Unknown", "", "", "", "", ""]), qwen,
 "firered", info, 1);
-assert.deepEqual(preset.nodes[3].widgets_values, ["Person folder", "t", "Unknown", "", "mine", "", "", "", "FireRed", ""]);
+assert.deepEqual(preset.nodes[3].widgets_values, ["Person folder", LAYOUTS["Person folder"], "Unknown", "", "mine", "", "",
+  "", "", ""]);
 const ok = graph("g/female/0_Edit/background/Female_Qwen_Edit_Background", ["t", "Unknown", "", "g", "0_Edit/background",
   "Qwen_Edit_Background", ""]);
 const composed = composeWorkflow(ok, graph("x", ["t", "Unknown", "", "", "", "", ""]), qwen, "firered", info, 1);
-// A source saved before the engine field gains it; the engine leaves the stage and the label.
-assert.deepEqual(composed.nodes[3].widgets_values, ["Custom", "t", "Unknown", "", "g", "0_Edit/background",
-  "Edit_Background", "", "FireRed", ""]);
+assert.deepEqual(composed.nodes[3].widgets_values, blank("g"));
 assert.equal(composed.nodes[1].widgets_values[0], "g/female/0_Edit/background/firered/Female_FireRed_Edit_Background");
 assert.equal(composed.nodes[2].widgets_values[0], "a.png");
-// A render subsection after the engine folder is the variant.
+// Queued, the job's engine field names the engine it runs (never saved).
+const told = withEngineField(structuredClone(composed), "FireRed");
+assert.deepEqual(told.nodes[3].widgets_values, [...blank("g").slice(0, 8), "FireRed", ""]);
+assert.equal(told.nodes[3].widgets_values_named.engine, "FireRed");
+const short = graph("x", ["t", "Unknown", ""]);
+assert.deepEqual(withEngineField(structuredClone(short), "FireRed"), short, "an unconverted node is left alone");
+// A render subsection's job is converted the same way; its variant comes from the stamp.
 const pool = graph("g/female/5_Scenes/glamour/Pool/Female_Qwen_Scene_Pool", ["t", "Unknown", "", "g", "5_Scenes/glamour",
   "Scene_Pool", "", "Qwen", "Pool"]);
 const scene = composeWorkflow(pool, graph("x", ["t", "Unknown", "", "", "", "", "", "", ""]),
   "5_Scenes/glamour/Female_Qwen_Scene_Pool.json", "firered", info, 1);
-assert.deepEqual(scene.nodes[3].widgets_values.slice(4), ["g", "5_Scenes/glamour", "Scene_Pool", "", "FireRed", "Pool"]);
-// A template from the template list: its own file, and a versioned engine (Qwen_V3) kept whole in the engine field.
+assert.deepEqual(scene.nodes[3].widgets_values, blank("g"));
+assert.equal(scene.nodes[1].widgets_values[0], "g/female/5_Scenes/glamour/firered/Pool/Female_FireRed_Scene_Pool");
+// A template from the template list: its own file, and a versioned engine (Qwen_V3) kept whole in the output name.
 const v3 = { label: "Qwen_V3", template: "ST2_Qwen_Edit_V3", file: "ST2_Qwen_Edit_V3.json" };
 assert.equal(templatePath(ok, v3), "_templates/ST2_Qwen_Edit_V3.json");
 const versioned = composeWorkflow(ok, graph("x", ["t", "Unknown", "", "", "", "", ""]), qwen, "qwen_v3", v3, 1);
 assert.equal(versioned.nodes[1].widgets_values[0], "g/female/0_Edit/background/qwen_v3/Female_Qwen_V3_Edit_Background");
-assert.deepEqual(versioned.nodes[3].widgets_values.slice(4), ["g", "0_Edit/background", "Edit_Background", "", "Qwen_V3",
-  ""]);
+assert.deepEqual(versioned.nodes[3].widgets_values, blank("g"));
+// The ST Upgrade preview names what converting the prefix node does.
+assert.equal(prefixNote({ nodes: [] }), "filename prefix node added (default layout, blank fields)");
+assert.equal(prefixNote(source), "custom template {name}/mine_{id} replaced by the default layout");
+assert.equal(prefixNote(composed), "");
 
 // The engine a graph runs, from its diffusion model and the published registry (inside a subgraph too); the longest
 // model part wins, an unknown model is no engine.
@@ -119,28 +141,16 @@ assert.equal(handPrefix("_custom/T/0_Edit/Female_Qwen_Edit_Basic", "qwen21", "Qw
 assert.equal(handPrefix("out/ideogram/Mine_Ideogram_Look", "qwen21", "Qwen21", "ideogram"), "out/qwen21/Mine_Qwen21_Look");
 assert.equal(handPrefix("out/single", "firered", "FireRed"), "out/firered/single_FireRed");
 
-// A hand-named workflow with an old 4-field prefix node (as in a _custom folder) composes: its own naming is kept and
-// the target engine put in, the source engine told from its model.
+// A hand-named workflow with an old 4-field prefix node (as in a _custom folder) composes: its saver keeps its own naming
+// with the target engine put in (the source engine told from its model); its node takes the default preset, blank, with
+// the workspace's group at run time.
 const custom = graph("_custom/T/Curated/0_Edit/0b_Background/Female_Qwen_Edit_Background_Basic",
   ["females/{name}/0_Edit/0b_Background/Basic/{name}_Qwen_Edit_0b_Background_Basic_{id}", "Unknown", ""]);
 custom.definitions.subgraphs[0].nodes.push({ type: "UNETLoader", widgets_values: ["qwen_image_edit_2511.safetensors"] });
+custom.nodes[3].widgets_values.splice(4, 0, "g");
 const customPath = "_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json";
 const q21 = composeWorkflow(custom, graph("x", ["t", "Unknown", "", "", "", "", "", "", ""]), customPath, "qwen21",
   { label: "Qwen21", template: "ST2_Qwen21_Edit" }, 1, engines);
 assert.equal(q21.nodes[1].widgets_values[0], "_custom/T/Curated/0_Edit/0b_Background/qwen21/Female_Qwen21_Edit_Background_Basic");
-assert.deepEqual(q21.nodes[3].widgets_values, ["Custom",
-  "females/{name}/0_Edit/0b_Background/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Basic_{id}", "Unknown",
-  "", "", "", "", "", "Qwen21", "Basic"]);
-
-// Queued as it is, a workflow whose prefix names no engine gets its own model's (placed after its own folder when its
-// path is known); one that names it is untouched.
-const own = withOwnEngine(structuredClone(custom), engines, customPath);
-assert.deepEqual(own.nodes[3].widgets_values.slice(1), [
-  "females/{name}/0_Edit/0b_Background/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Basic_{id}", "Unknown",
-  "", "", "", "", "", "Qwen", "Basic"]);
-assert.equal(own.nodes[3].widgets_values_named.engine, "Qwen");
-assert.equal(withOwnEngine(structuredClone(custom), engines).nodes[3].widgets_values[1],
-  "females/{name}/0_Edit/0b_Background/Basic/{engine}/{variant}/{name}_{Engine}_Edit_0b_Background_Basic_{id}");
-assert.deepEqual(withOwnEngine(structuredClone(pool), engines), pool);
-assert.deepEqual(withOwnEngine(structuredClone(custom), null), custom);
+assert.deepEqual(q21.nodes[3].widgets_values, blank(), "a hand-made source's group is the workspace's");
 console.log("compose tests passed");

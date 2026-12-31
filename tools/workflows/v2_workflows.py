@@ -1,26 +1,35 @@
 """Convert standard ComfyUI workflows to the filename-naming nodes, and back (preview by default).
 
 Deploy uses convert(), revert() and sync_fields() for workspaces with "v2": true (see workflows/README.md).
-The command line is for one-off folders:
+The command line is for one-off folders (the SC13k migration of _custom, _dynamic and _originals):
 
 copy    SRC DEST          write converted copies of SRC's workflows under DEST, same relative paths
 inplace ROOT --backup-dir convert ROOT's workflows in place after backing each one up
 templates                 (re)build workflows/_templates/<name>_V2.json from each standard template in V2_TEMPLATES
 
-Only graphs with exactly one top-level LoadImage and one SaveImage, SaveImageAdvanced or SaveVideo are converted.
-The saver's prefix becomes a template; everything else in the graph is unchanged.
+Only graphs with exactly one top-level LoadImage and one SaveImage, SaveImageAdvanced or SaveVideo are converted; a
+V2 workflow's prefix node is normalized instead. Both follow the shared rule (prefix_naming.converted_prefix): the
+default layout or the node's preset, blank fields, the group left to the workspace. The preview lists what the node
+derives from each workflow's path (give --root, the install's workflows folder, when SRC is below it) and anything it
+cannot. _raw, _templates and _archive folders are never touched; everything else in the graph is unchanged.
 """
 
 import argparse
 import copy
 import datetime
 import fnmatch
+import functools
 import json
 import pathlib
 import re
 import shutil
 import sys
 import uuid
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "naming"))
+from prefix_naming import (DEFAULT_LAYOUT, DEFAULT_TEMPLATE, OLD_DEFAULT_TEMPLATE,  # noqa: E402,F401  (the shared rule)
+                           converted_prefix, derive_workflow, engine_words as registry_words)
+from prefix_naming import PREFIX_WIDGETS as WIDGETS  # noqa: E402
 
 LOADER = "STPOCLoadImage"
 PREFIX = "STPOCFilenamePrefix"
@@ -29,9 +38,11 @@ QUEUE = "STFolderQueue"  # browser-only batch control; never part of a job
 QUEUE_WIDGETS = (("queue_folder", "COMBO", "(all categories)"), ("max_images_per_character", "INT", 10),
                  ("runs_per_image", "INT", 1))
 TEMPLATE_FILE = re.compile(r"^ST\d+_.*\.json$", re.IGNORECASE)
+# Folders conversion never touches: downloaded originals, deploy's templates and archives (as upgrade.py).
+PROTECTED = {"_raw", "_templates", "_archive"}
 LAYOUT_TEMPLATE = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates" / "ST2_Qwen_Edit_V2.json"
-WIDGETS = ("layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character", "engine",
-           "variant")
+# The engine registry (workflows/workspaces.json engines), for the conversion preview's derived values.
+ENGINES_CONFIG = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "workspaces.json"
 # The prefix node's outputs (filename_node/__init__.py RETURN_NAMES); older nodes had the first six names on the right.
 OUTPUTS = ("filename_prefix", "summary", "group", "category", "character", "stage", "engine", "variant", "name", "label",
            "id", "source_stem", "status")
@@ -45,10 +56,6 @@ V2_TEMPLATES = ("ST1_Qwen_A_Pose", "ST3_FireRed_Final", "ST4_Qwen_Polish", "ST6_
                 "ST2_Ideogram_Edit", "ST2_Qwen21_Edit", "ST2_SenseNova_Edit")  # last three: candidate models (art candidate-templates plan)
 # Every master with an arranged V2 twin; the twin's arrangement is the layout for the master and everything built from it.
 V2_MASTERS = ("ST2_Qwen_Edit",) + V2_TEMPLATES
-DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}"  # same as filename_node/naming.py
-# The default before the engine field; an upgraded node still holding it takes the new default (a hand edit stays).
-OLD_DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{name}_{label}_{id}"
-GENERIC_HEROES = {"female", "male"}
 # Optional stem -> number of source folders below the hero (deploy sets it), so a render variant after them (a scene's
 # Beach) becomes the variant even for an engine without a folder of its own (Qwen, MiniMax).
 source_depth = None
@@ -171,20 +178,6 @@ def guess_hero(stem, prefix):
     return head if head.isalpha() and head.casefold() in used else ""
 
 
-def name_template(prefix, hero):
-    """Turn a static SaveImage prefix into a {name}/{id} template."""
-    *folders, filename = prefix.replace("\\", "/").split("/")
-    if not filename:
-        raise Skip("empty SaveImage filename")
-    key = hero.casefold() if hero else None
-    replaced = [("{name}" if key and part.casefold() == key else part) for part in folders]
-    if "{name}" not in replaced:
-        replaced.insert(0, "{name}")
-    head, _, rest = filename.partition("_")
-    filename = "{name}_" + (rest if key and head.casefold() == key and rest else filename)
-    return "/".join(replaced + [filename + "_{id}"])
-
-
 def top(workflow, kind):
     return [node for node in workflow.get("nodes", []) if node.get("type") == kind]
 
@@ -204,12 +197,12 @@ def is_v2(workflow):
 
 
 def upgrade_prefix(workflow, node):
-    """Bring a prefix node saved before the engine field up to date: the engine and variant widgets (blank), the old
+    """Bring a prefix node saved before the group or engine fields up to date: the missing widgets (blank), the old
     default template replaced, and the outputs in today's order with their links moved by name (the preview shows the
     summary). Returns True if anything changed; a node already current is untouched."""
     changed = False
     values = node.get("widgets_values")
-    if isinstance(values, list) and len(WIDGETS) - 2 <= len(values) < len(WIDGETS):
+    if isinstance(values, list) and 4 <= len(values) < len(WIDGETS):
         values.extend([""] * (len(WIDGETS) - len(values)))
         if values[1] == OLD_DEFAULT_TEMPLATE:
             values[1] = DEFAULT_TEMPLATE
@@ -252,49 +245,42 @@ def upgrade_prefix(workflow, node):
     return changed
 
 
+def normalize(workflow, group=""):
+    """Apply the shared conversion rule (prefix_naming.converted_prefix) to a V2 workflow's prefix node, upgrading an
+    older node first: (changed, replaced template or ""). Raises Skip unless it has exactly one top-level prefix node."""
+    nodes = top(workflow, PREFIX)
+    if len(nodes) != 1:
+        raise Skip(f"needs one filename prefix node (found {len(nodes)})")
+    node = nodes[0]
+    upgraded = upgrade_prefix(workflow, node)
+    values = node.get("widgets_values")
+    if not isinstance(values, list):
+        raise Skip("its filename prefix node has no values")
+    try:
+        fresh, replaced = converted_prefix(values, group)
+    except ValueError as error:
+        raise Skip(f"its filename prefix node has unexpected values ({error})") from None
+    named = node.get("widgets_values_named")
+    if fresh == values and not (isinstance(named, dict) and named != dict(zip(WIDGETS, fresh))):
+        return upgraded, replaced
+    node["widgets_values"] = fresh
+    if isinstance(named, dict):
+        node["widgets_values_named"] = dict(zip(WIDGETS, fresh))
+    return True, replaced
+
+
 def sync_fields(workflow, hero):
-    """After the SaveImage prefix changed, set the prefix node's group, stage, label, engine and variant to match it;
-    return True if any changed (an older node is upgraded first, see upgrade_prefix).
-    A node that convert gave a {name} template instead (no group/stage/label) gets that template rebuilt from the prefix, as long
-    as the template still names the same file; a template naming another file is a hand edit and stays."""
+    """Deploy's refresh of a generated V2 workflow's prefix node: the shared conversion rule (normalize) with its set's
+    group, the first folder of its generated SaveImage prefix (blank for another shape). Returns True if it changed."""
     saver, nodes = (savers(workflow) or [None])[0], top(workflow, PREFIX)
     prefix = ((saver or {}).get("widgets_values") or [None])[0] if saver and len(nodes) == 1 else None
     if not isinstance(prefix, str) or not prefix:
         return False
-    node = nodes[0]
-    upgraded = upgrade_prefix(workflow, node)
-    values = node.get("widgets_values") or []
-    if len(values) != len(WIDGETS):
-        return upgraded
     parts = split_prefix(prefix, hero)
-    if not parts:
-        return _sync_template(node, values, prefix, hero) or upgraded
-    changed = upgraded
-    for name, value in zip(("group", "stage", "label", "engine", "variant"), parts):
-        index = WIDGETS.index(name)
-        if values[index] != value:
-            values[index] = value
-            changed = True
-        if isinstance(node.get("widgets_values_named"), dict):
-            node["widgets_values_named"][name] = value
-    return changed
-
-
-def _sync_template(node, values, prefix, hero):
-    """The {name}-template half of sync_fields."""
-    fields = [values[WIDGETS.index(k)] for k in ("layout", "custom_template", "group", "stage", "label", "engine", "variant")]
-    if fields[0] != "Custom" or any(fields[2:]) or not isinstance(fields[1], str):
-        return False
     try:
-        want = name_template(prefix, hero)
+        return normalize(workflow, parts[0] if parts else "")[0]
     except Skip:
         return False
-    if fields[1] == want or fields[1].rsplit("/", 1)[-1] != want.rsplit("/", 1)[-1]:
-        return False
-    values[WIDGETS.index("custom_template")] = want
-    if isinstance(node.get("widgets_values_named"), dict):
-        node["widgets_values_named"]["custom_template"] = want
-    return True
 
 
 def revert(workflow):
@@ -337,13 +323,14 @@ def revert(workflow):
     return result
 
 
-def convert(workflow, hero=None, stem="", layout=None, arranged=None):
+def convert(workflow, hero=None, stem="", layout=None, arranged=None, group=None):
     """Return (converted copy, template, warnings); raise Skip when the graph is not eligible.
 
-    A generated prefix (<group>/<hero>/<stage>/<Hero>_<label>) becomes the default template with the node's group, stage and
-    label fields filled in, and character filled for a named hero (blank for Female/Male, so the input folder decides).
-    Any other prefix keeps the older {name}/{id} rewrite. layout: placement() of an arranged template. arranged:
-    arrangements(); a workflow with exactly a V2 master's nodes takes that master's whole arranged V2 layout."""
+    The added prefix node has the default layout and blank fields (prefix_naming.converted_prefix): the path stamp
+    names the stage, label and variant at run time. group: None takes a generated prefix's set group
+    (<group>/<hero>/<stage>/<Hero>_<label>, blank for any other shape); "" leaves it to the workspace. layout:
+    placement() of an arranged template. arranged: arrangements(); a workflow with exactly a V2 master's nodes takes
+    that master's whole arranged V2 layout."""
     if not isinstance(workflow, dict) or not isinstance(workflow.get("nodes"), list):
         raise Skip("not a ComfyUI graph")
     if top(workflow, PREFIX) or top(workflow, LOADER):
@@ -363,16 +350,11 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None):
     if slot is not None and saver["inputs"][slot].get("link") is not None:
         raise Skip(f"{saver['type']} prefix is already linked")
     warnings = ["prefix has %...% placeholders; linked prefixes skip frontend expansion"] if "%" in prefix else []
-    hero = hero if hero is not None else guess_hero(stem, prefix)
-    parts = split_prefix(prefix, hero)
-    if parts:
-        group, stage, label, engine, variant = parts
-        template = DEFAULT_TEMPLATE if engine else OLD_DEFAULT_TEMPLATE
-        values = ["Custom", template, "Unknown", "", group, stage, label,
-                  "" if hero.casefold() in GENERIC_HEROES else hero, engine, variant]
-    else:
-        template = name_template(prefix, hero)
-        values = ["Custom", template, "Unknown", "", "", "", "", "", "", ""]
+    if group is None:
+        parts = split_prefix(prefix, hero if hero is not None else guess_hero(stem, prefix))
+        group = parts[0] if parts else ""
+    values, _ = converted_prefix([DEFAULT_LAYOUT, DEFAULT_TEMPLATE, "Unknown", ""], group)
+    template = DEFAULT_TEMPLATE
 
     nodes = result["nodes"]
     node_id = max([result.get("last_node_id", 0)] + [n["id"] for n in nodes]) + 1
@@ -445,12 +427,8 @@ def convert(workflow, hero=None, stem="", layout=None, arranged=None):
 
 
 def make_template(standard, layout=None, name=""):
-    """The V2 twin of a standard stage template: converted, with the prefix node set like ST2_Qwen_Edit_V2
-    (the default template, group/stage/label left for the user to fill in)."""
-    converted, _, _ = convert(standard, hero="", layout=layout)
-    values = ["Custom", DEFAULT_TEMPLATE, "Unknown", "", "", "", "", "", "", ""]
-    node = top(converted, PREFIX)[0]
-    node["widgets_values"], node["widgets_values_named"] = values, dict(zip(WIDGETS, values))
+    """The V2 twin of a standard stage template: converted, with the prefix node's default layout and blank fields."""
+    converted, _, _ = convert(standard, hero="", layout=layout, group="")
     if converted.get("id"):  # a stable id of its own (masters can share one), so ComfyUI never treats two templates as one workflow
         converted["id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, f"sovereign-v2-template/{name or converted['id']}"))
     return converted
@@ -492,7 +470,7 @@ def build_templates(apply, folder=TEMPLATES):
     if template.is_file():
         before = template.read_text(encoding="utf-8")
         hand = json.loads(before)
-        if top(hand, PREFIX) and upgrade_prefix(hand, top(hand, PREFIX)[0]):
+        if top(hand, PREFIX) and normalize(hand)[0]:
             print(f"  upgrade  {template.name}")
             changed.append(template.name)
             if apply:
@@ -524,17 +502,56 @@ def workflows(root, match):
         yield path, rel
 
 
-def plan(source_root, match, hero, layout=None, arranged=None):
+@functools.lru_cache(maxsize=1)
+def engines():
+    """{casefolded engine folder or name form: name form} from workflows/workspaces.json."""
+    registry = json.loads(ENGINES_CONFIG.read_text(encoding="utf-8"))["engines"]
+    return registry_words({key: {"label": conf["label"]} for key, conf in registry.items()})
+
+
+def derived_lines(stamp, neighbours):
+    """The conversion preview for one workflow: what the node derives from its path stamp at run time, and a "!" line
+    for anything it cannot (a file at the workflows root, or no stage folder)."""
+    found = derive_workflow(stamp, neighbours, engines())
+    lines = [f"derives  stage {found.stage or '-'}, label {found.label or '-'}, variant {found.variant or '-'}"
+             f"{', engine ' + found.engine if found.engine else ''}"]
+    if "/" not in stamp:
+        lines.append("! not derivable: a file at the workflows root; fill in its stage or move it into a folder")
+    elif not found.stage:
+        lines.append("! not derivable: no stage folder in its path; fill in its stage or move it")
+    if found.note:
+        lines.append(f"! {found.note}")
+    return lines
+
+
+def plan(source_root, match, layout=None, arranged=None, stamp_root=None):
+    """(rel, converted or None, action, reason or None, preview lines) per workflow below source_root: a standard
+    workflow converted, a V2 one normalized by the shared rule (both with the group left to the workspace), with what
+    the node derives from its path relative to stamp_root (default source_root, the install's workflows folder)."""
+    stamp_root = stamp_root or source_root
     for path, rel in workflows(source_root, match):
         if TEMPLATE_FILE.match(path.name):
-            yield rel, None, None, "stage template", []
+            yield rel, None, "skip", "stage template", []
+            continue
+        if any(part.casefold() in PROTECTED for part in path.relative_to(stamp_root).parts[:-1]):
+            yield rel, None, "skip", "a protected folder (_raw, _templates, _archive)", []
             continue
         try:
             workflow = json.loads(path.read_text(encoding="utf-8"))
-            converted, template, warnings = convert(workflow, hero, path.stem, layout, arranged)
-            yield rel, converted, template, None, warnings
+            if is_v2(workflow):
+                converted, action = copy.deepcopy(workflow), "normalize"
+                changed, replaced = normalize(converted)
+                if not changed:
+                    raise Skip("already current")
+                lines = [f"! custom template {replaced} replaced by the default layout"] if replaced else []
+            else:
+                converted, _, lines = convert(workflow, stem=path.stem, layout=layout, arranged=arranged, group="")
+                action, lines = "convert", [f"! {w}" for w in lines]
+            stamp = path.relative_to(stamp_root).as_posix()
+            neighbours = [p.name for p in path.parent.iterdir() if p.is_file()]
+            yield rel, converted, action, None, derived_lines(stamp, neighbours) + lines
         except (Skip, ValueError) as error:
-            yield rel, None, None, str(error), []
+            yield rel, None, "skip", str(error), []
 
 
 def write(path, workflow):
@@ -559,28 +576,32 @@ def run(args):
             if backup == source or source in backup.parents:
                 sys.exit("--backup-dir must be outside the converted folder.")
             backup = backup / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    counts = {"convert": 0, "exists": 0, "skip": 0}
+    counts = {"convert": 0, "normalize": 0, "exists": 0, "skip": 0}
     layout = placement(json.loads(LAYOUT_TEMPLATE.read_text(encoding="utf-8"))) if LAYOUT_TEMPLATE.is_file() else None
-    for rel, converted, template, reason, warnings in plan(source, args.match, args.hero, layout, arrangements()):
-        target = dest / rel
+    root = pathlib.Path(args.root).resolve() if args.root else source
+    if root != source and root not in source.parents:
+        sys.exit("--root must be SRC or a folder above it (the install's workflows folder).")
+    for rel, converted, action, reason, lines in plan(source, args.match, layout, arrangements(), root):
+        target, shown = dest / rel, rel.as_posix()
         if converted is None:
             counts["skip"] += 1
             if args.verbose:
-                print(f"  skip     {rel}  ({reason})")
+                print(f"  skip     {shown}  ({reason})")
             continue
         if args.command == "copy" and target.exists():
             counts["exists"] += 1
-            print(f"  exists   {rel}  (kept)")
+            print(f"  exists   {shown}  (kept)")
             continue
-        counts["convert"] += 1
-        print(f"  convert  {rel}\n           -> {template}" + "".join(f"\n           ! {w}" for w in warnings))
+        counts[action] += 1
+        print(f"  {action:<8} {shown}" + "".join(f"\n           {line}" for line in lines))
         if args.apply:
             if args.command == "inplace":
                 (backup / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(target, backup / rel)
             write(target, converted)
     mode = "applied" if args.apply else "preview; add --apply to write"
-    print(f"{counts['convert']} to convert, {counts['exists']} already present, {counts['skip']} skipped ({mode})")
+    print(f"{counts['convert']} to convert, {counts['normalize']} to normalize, {counts['exists']} already present, "
+          f"{counts['skip']} skipped ({mode})")
 
 
 def main(argv=None):
@@ -593,7 +614,8 @@ def main(argv=None):
             p.add_argument("dest")
         else:
             p.add_argument("--backup-dir", help="required with --apply; must be outside the folder")
-        p.add_argument("--hero", help="name to replace with {name}; default is each filename's first part")
+        p.add_argument("--root", help="the install's workflows folder SRC sits in, for the path the node derives from "
+                                      "(default SRC)")
         p.add_argument("--match", help="relative-path glob, for example '0_Edit/*'")
         p.add_argument("--apply", action="store_true")
         p.add_argument("--verbose", action="store_true", help="list skipped files and reasons")

@@ -5,7 +5,7 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { findLoader } from "./folder_queue.js";
 import { composedFrom, duration, estimateBatch, largeBatchWarning, runBatch } from "./batch_queue.js";
-import { composeWorkflow, templatePath, withOwnEngine } from "./compose.js";
+import { composeWorkflow, templatePath, withEngineField } from "./compose.js";
 import { stampGraph } from "./stamp.js";
 import { templateJobs, templateNames } from "./templates.js";
 
@@ -92,7 +92,7 @@ export const composeFrom = (source, sourcePath, engine, choices) =>
 
 // The same for an explicit rule ({label, template, file?, prompt rules}): an engine's or one from the template list.
 // Stamped with the source's path (null for an unsaved open workflow), from which the prefix node takes stage, label and
-// variant.
+// variant; its engine field names the engine it runs, since the stamped name is the source's.
 export async function composeWith(source, sourcePath, engine, info, megapixels, engines = null) {
   if (!megapixels) throw new Error("this install has no engine choices yet (deploy publishes them with its size)");
   if (!await engineFieldsLoaded()) throw new Error(RESTART);
@@ -100,17 +100,18 @@ export async function composeWith(source, sourcePath, engine, info, megapixels, 
     throw new Error(`composing it needs ${templatePath(source, info)} (deploy --templates copies it)`);
   });
   try {
-    return stampGraph(composeWorkflow(source, template, sourcePath, engine, info, megapixels, engines), sourcePath);
+    const job = composeWorkflow(source, template, sourcePath, engine, info, megapixels, engines);
+    return stampGraph(withEngineField(job, info.label), sourcePath);
   } catch (e) {
     throw new Error(`cannot compose it from ${sourcePath}: ${e.message ?? e}`);
   }
 }
 
-// The graph to queue for a chosen path: the installed workflow (its engine filled in where its prefix names none), or one
-// composed for an engine with no copy of it; stamped with the path it came from.
+// The graph to queue for a chosen path: the installed workflow, or one composed for an engine with no copy of it;
+// stamped with the path it came from.
 export async function readJob(path, paths, choices) {
   const from = composedFrom(path, paths, choices);
-  if (!from) return stampGraph(withOwnEngine(await readWorkflow(path), choices?.engines, path), path);
+  if (!from) return stampGraph(await readWorkflow(path), path);
   return await composeFrom(await readWorkflow(from.source), from.source, from.engine, choices);
 }
 

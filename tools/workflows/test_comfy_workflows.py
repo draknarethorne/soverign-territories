@@ -1787,8 +1787,9 @@ class V2WorkspaceTests(unittest.TestCase):
             self.deploy(w)
             root_wf, static_wf = cw.read_wf(root), cw.read_wf(static)
             self.assertEqual((cw.get_values(root_wf)[0], cw.input_image(root_wf)), ("changed", "root-pick.png"))
-            prefix_node = cw.v2_workflows.top(root_wf, cw.v2_workflows.PREFIX)[0]
-            self.assertEqual(prefix_node["widgets_values_named"]["label"], "Scene_Two")
+            named = cw.v2_workflows.top(root_wf, cw.v2_workflows.PREFIX)[0]["widgets_values_named"]
+            self.assertEqual((named["group"], named["stage"], named["label"]), ("set-a", "", ""),
+                             "only the set's group is saved; the path stamp names the rest at run time")
             self.assertEqual(self.state(static_wf), ("changed", "static-pick.png", "set-a/Alice/scene/Alice_Scene_Two", False))
             self.assertIn("1 static aligned", self.deploy(w))
             status, _ = w.run("status", "-w", "A-Home")
