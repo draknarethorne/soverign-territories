@@ -15,7 +15,7 @@ try:  # the node package (flat copy)
 except ImportError:  # the repository: tools/prompts
     from slot_registry import Registry, SlotError
 
-LINE = re.compile(r"^(?P<kw>[A-Z][A-Za-z]*(?: [A-Za-z]+)*):[ \t]*(?P<value>.*)$", re.M)
+LINE = re.compile(r"^(?P<kw>[A-Z][A-Za-z'-]*(?: (?:&|[A-Za-z'-]+))*):[ \t]*(?P<value>.*)$", re.M)
 
 
 @dataclass(frozen=True)

@@ -153,6 +153,37 @@ class PoseHomeTests(unittest.TestCase):
                          {texts[0]: "the-dawn-flowing-water-spray", texts[1]: "the-dawn-dancing-flame-embers"})
 
 
+class CheckerTests(unittest.TestCase):
+    def test_reports_problems_missing_primary_dangling_and_odd_keywords(self):
+        import check_slots
+        reg = Registry({"slots": {"pose": REGISTRY["slots"]["pose"]}})
+        text = ("Pose: a.\nPose: b.\nBody angle: square.\nLegs & feet: bare.\nStanding A-pose: upright.\n"
+                "Scene: wearing a gown plunging diagonally from the, in a meadow; passers-by, woven in, near.\n")
+        found, words = check_slots.check_text(text, reg)
+        kinds = sorted(k for k, _ in found)
+        self.assertEqual(kinds, ["dangling", "duplicate", "legacy"])
+        self.assertEqual(words, ["Pose", "Pose", "Body angle", "Legs & feet", "Standing A-pose", "Scene"])
+        self.assertEqual(sorted(k for k, _ in check_slots.check_text("Gaze: soft.\n", reg)[0]), ["no-primary"])
+
+    def test_scans_prompt_files_and_workflow_strings_but_not_archives(self):
+        import check_slots
+        tmp = Path(tempfile.mkdtemp(dir=HERE.parents[1] / "tmp"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        for rel, body in {"prompts/set/A/A_Alpha_1.txt": "=== h ===\nNote: header\n\nprompt:\n\nPose: p\n\n"
+                                                         "negative prompt:\n\nBlur: x\n",
+                          "prompts/_archive/old.txt": "Pose: p\n"}.items():
+            (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tmp / rel).write_text(body, encoding="utf-8")
+        wf = {"nodes": [{"widgets_values": ["Gaze: x\nmore", 3]}],
+              "definitions": {"subgraphs": [{"nodes": [{"widgets_values": ["no label here\n"]}]}]}}
+        (tmp / "workflows/_custom/Set/S").mkdir(parents=True)
+        (tmp / "workflows/_custom/Set/S/w.json").write_text(json.dumps(wf), encoding="utf-8")
+        report = check_slots.check(tmp, Registry({"slots": {"pose": REGISTRY["slots"]["pose"]}}))
+        self.assertEqual(report["texts"], {"prompts/set": 1, "workflows/_custom/Set": 1})
+        self.assertEqual(report["findings"]["no-primary"]["byGroup"], {"workflows/_custom/Set": 1})
+        self.assertEqual({k["keyword"] for k in report["keywords"]}, {"Pose", "Gaze"})
+
+
 class RenderTests(unittest.TestCase):
     RULE = {"envFirst": ["Glamour"], "fx": "Add soft magic sparkles."}
     TEXT = "Maintain strict fidelity to her face.\n\nPose: p\nEnvironment: a moonlit garden\n\nLighting: l\n"

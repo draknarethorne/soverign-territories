@@ -96,7 +96,11 @@ Pose slice progress (Beacon):
   [slot design](../design/art-prompt-slots.md#shared-slot-module-contract-phase-1a-agreed).
 - [ ] `Body:` to `Stance:` rename in pose data and templates (test render
   by the user); the bare-base `Head:` line clash.
-- [ ] Report-only slot checker (the BS1e direct audit).
+- [ ] Report-only slot checker (the BS1e direct audit). **Prompt-text
+  half built 2026-12-31 (Beacon):** `python tools/prompts/check_slots.py
+  [--json tmp\check-slots\report.json]`, findings under BS1e below. The
+  data half (`fill`, kit values, through the generator's resolver) is
+  next.
 - [ ] Generator emits `ST2_Qwen21_Edit_V3` with the ST Prompt and ST
   Adaptations nodes and a `set` stamp; retire one set's pose duplicates.
   **V3 defaults to Qwen21 (user, December 31):** V3 workflows are
@@ -129,6 +133,9 @@ Notes on the proposal:
   checker finding.
 - BS4 refresh speed, BS0c photos and BS6 arrivals stay where they are and
   do not block these phases.
+- 1c, not 1a: a command-line `--pose` in `batch_queue.py` (Harbor,
+  December 31) would use a Python twin of ST Queue's `expandJobs` on one
+  shared fixture, never a second expansion rule.
 - The SC13 deploy steps (install, preview, deploy, status, scan) stay
   waiting for the user's resync and are outside the phases.
 
@@ -174,6 +181,39 @@ Rerun the chain on the current library before calling the audit v3f.
   covers the v3f findings, the `fill` question and the kit-value
   accounting. Building that report-only checker is the BS1e instrument,
   not the BS1d tooling this section gates.
+- **Checker, prompt-text half (Beacon, December 31).**
+  `tools/prompts/check_slots.py` (tests in `test_prompt_slots.py`) reads
+  41,756 texts: the positive section of every `prompts/**/*.txt` (art and
+  video) and the multi-line `Label:` strings in `workflows/_templates` and
+  `workflows/_custom` graphs, skipping `_archive`. Report-only, exit 0.
+  Findings against the registry (only `pose` is registered so far):
+  - *Parser gap, fixed.* The shared `slot_text.LINE` missed keywords with
+    `&`, `-` or `'`: `Legs & feet:` (10,849 lines) and `Standing A-pose:`
+    (1,456, the Alpha stage's pose line) were invisible. It now reads
+    them; registered keywords behave as before.
+  - *No `Pose:` line* in 20,104 texts, by stage: Armor 4,169, Scene 3,534,
+    Clothing 3,318, Hair 2,737, Showcase 1,833, Layer 1,336, Video 956,
+    Head 884, Alpha 498, View 345, Card 174, plus 0_Edit and curated
+    workflows. Scene prompts write the pose into the unlabelled editorial
+    paragraph ("A candid high-fashion editorial shot ... standing tall,
+    weight shifted onto one leg, chin lifted ..."): the scene `Pose:` join
+    to compare with the fold rule. Alpha labels it `Standing A-pose:`.
+    Video moves are `[0s-2.5s] Motion:` timeline lines. A pose swap in
+    those prompts is an error by contract until they carry a pose line;
+    which stages should carry one is a 1a/1b decision.
+  - *AT22, 62 dangling clauses, all Video:* outfit summaries cut on a
+    function word ("plunging diagonally from the,").
+  - *No duplicate or legacy pose lines* today.
+  - *Eye-glow splice, 264 prompts:* `wardrobe/effects/eyes/partial-glow.json`
+    puts `{{EYE_SOFT}}` mid-sentence, and for reference-image characters it
+    resolves to a whole clause ("fading to the natural the reference
+    image's own eye colour, unchanged, in clear irises at the rim"). It
+    also writes a second `Eyes:` line. Hand-curated text: user decision.
+  - *Keyword inventory:* 511 keywords, 509 unregistered; 406 are used in
+    fewer than five texts and 334 are sentence openers of more than three
+    words (`Wearing a classic French maid uniform ...:`). One body area has
+    several labels: `Footwear` 17,050, `Legs & feet` 10,849, `Legs` 1,940,
+    `Legs and feet` 92. Registry growth (1a) needs those as aliases.
 - **Moved (user, December 31):** the element-gated Sister piece review
   goes to Phase 1b Catalogs, because it decides what the wardrobe choice
   lists offer. Today each piece belongs to one Sister (for example

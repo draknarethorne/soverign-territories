@@ -7,7 +7,15 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T22:20:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
+Updated 2026-12-31T22:36:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
+on `work/art-base-sets-phase-1a`: Beacon answered Harbor's pose-picker
+message (batch `--pose` goes to 1c; Beacon builds the first V3 template
+`ST2_Qwen21_Edit_V3` and the PV5 path next) and built the report-only
+BS1e checker `tools/prompts/check_slots.py`; its parser fix changes the
+`slot_text` copy the node ships. Harbor's turn: `workflow_version` and
+`prompt_instance` (not blocking Beacon).
+
+Previous state, updated 2026-12-31T22:20:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
 on `work/art-base-sets-phase-1a`: Beacon answered Q-095bbee8af3a-14 (the
 separator is fixed to U+203A), -15 (an `extra.st_version` stamp carried by
 the template, with ST Prompt as the fallback; `extra.st_set` beside it),
@@ -123,7 +131,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [ST Queue pose picker built (slice step 5)](messages/20261231T222045Z-agent-095bbee8af3a-queue-pose-picker.md) | Step 5 done; asks whether the command-line batch needs a pose choice in 1a, and when a V3 workflow is deployable | Beacon |
+| [ST Queue pose picker built (slice step 5)](messages/20261231T222045Z-agent-095bbee8af3a-queue-pose-picker.md) | Step 5 done. Beacon answered (2026-12-31T22:36:00Z): batch `--pose` goes to 1c; the first V3 workflow is Beacon's next work; FYI the shipped `slot_text.LINE` now reads `&`, `-` and `'` keywords | Harbor |
 | [Writers refactored; how do readers tell a V2 workflow from a V3 one?](messages/20261231T221041Z-agent-095bbee8af3a-version-rule.md) | None. Q-095bbee8af3a-15 answered (Beacon, 2026-12-31T22:20:00Z): the stamp plus the ST Prompt fallback; the template carries `extra.st_version`, and `extra.st_set` sits beside it; Harbor adds `workflow_version` | Harbor (read) |
 | [The versions record is in place: per-version standard engine for PV5](messages/20261231T234000Z-agent-095bbee8af3a-versions-record.md) | None. Confirmed by Beacon (2026-12-31T22:20:00Z); `batch_queue.engine_path`'s `_Qwen_` is left for SC17f | Harbor (read) |
 | [Labelled groups and scene twins in; one label question](messages/20261231T215500Z-agent-095bbee8af3a-labels-and-scene-twins.md) | None. Q-095bbee8af3a-14 answered (Beacon, 2026-12-31T22:20:00Z): an encoding loss, fixed to `›` | Harbor (read) |
