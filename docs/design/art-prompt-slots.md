@@ -502,22 +502,81 @@ Both modes stay:
   workflow. The card is the same format the generator reads; the panel
   only writes the selections.
 
-0_Edit picker questions (asked December 31; the user was away, so these
-are provisional defaults, not decisions; nothing in `data/art` changes
-until they are confirmed):
+0_Edit picker answers (user, December 31). Nothing is final until
+tested on Qwen21; these set the direction for the build and the tests.
 
-| # | Question | Provisional default |
+1. **Keep wording**: reuse Female's per-slot wording, and review every
+   keep, preserve and "as in incoming" phrase for Qwen21 while the art
+   files are reworked (ties to AT32, face and identity keep statements).
+2. **Omit** is needed, mainly by the template: a template that must
+   never carry a slot leaves it out, to spend tokens only on what the
+   engine should do. An effects template anchors only where and how the
+   effect goes, with no body, hair or scene; a background-removal edit
+   names no body detail. The registry records which slots a template
+   allows; the panel offers toggles only for those.
+3. **Framings**: eye close-up, head or face, chest or portrait,
+   waist-up, full body; more may follow.
+4. **One 0_Edit base workflow** that can do everything, plus
+   pre-generated presets. Custom variations are art policies and art
+   data underneath, so they should fit the same selections (see "Custom
+   policies are slot choices" below).
+5. **Save back goes to `0_Edit/_snap`** in the workspace: a snapshot of
+   a combination to reuse. Once it is brought into `data/art` and the
+   generation rebuilds it everywhere, the `_snap` copy is removed from
+   the workspace it was taken in. (`_snap` is this saved-combination
+   folder; generated images kept for reuse remain "keepers".)
+6. **One line per detail**: engines work best with a single `Eyes:`
+   line, so colour and definition merge into one Eyes slot with levels
+   (basic or detailed definition). Framing picks the default level; the
+   user can pick the level by hand to compare. The same question is
+   open, to test on Qwen21, for `Hair:` versus `Hair:` plus
+   `Hairstyle:`, and for footwear inside `Wearing:` versus its own line.
+7. **Footwear**: the heels sentence in `outfit-continuation` was a hack
+   so Qwen would add heels in the outfit's colour; footwear placed later
+   than the outfit sometimes lost the colour match. Fix it; the likely
+   shape is `Wearing:` composing outfit and footwear the way `Body:`
+   composes the physique. Decided by test.
+8. **0_Edit oddities**: `cleanup-basic` (`existing-fitted`), `full-pose`
+   (`result-clear-props-and-jewelry`) and `background-custom-basic` (no
+   `wearing`) are marked as wanted; all were once deliberate tests. Which
+   presets stay is decided after a review of the whole series, not now.
+9. **`female.json` physique**: Beacon proposes a rewording (below).
+10. **The copied custom body piece**: replace it with the hero's
+    physique (after item 9 is approved, so `{{FIGURE}}` carries the
+    fixed text).
+
+Pre-generated versus panel choice, by family (user, December 31):
+
+| Family | Direction |
+| --- | --- |
+| Poses | Address first: one source of poses, offered in the panel; pre-generated pose copies can retire |
+| Outfits (wardrobe) | Keep many pre-generated workflows for now, as easy presets to batch, with pose and background changed in the panel |
+| Hairstyles, motions | Likely the same as outfits until GUI selection is tested |
+
+The image decides what a run repeats: a raw image needs hair, body and
+eyes applied with the motion; an image already through 0_Edit needs only
+the motion, with the rest omitted. So a preset or the panel chooses
+apply, keep or omit per slot for the incoming image, not per family.
+
+Custom policies are slot choices. A custom policy is already a per-slot
+override (`target` names the slot, `mode` is `replace` or extend; for
+example `policies/custom/female-edit-custom-background-body.json`
+replaces `body`). In the picker it becomes one more choice in that
+slot's list, so custom text needs no separate `custom_*` card family:
+the user's own text is selected like any other value.
+
+Proposed `female.json` physique (for approval; meaning unchanged, each
+fact once):
+
+| Field | Today | Proposed |
 | --- | --- | --- |
-| 1 | Keep-anchor wording | Reuse Female's per-slot wording ("the exact hair colour of the reference image, unchanged") as the shared keep text |
-| 2 | A third omit state | Yes: apply, keep, omit |
-| 3 | First framings | Head or face, chest or portrait, full body |
-| 4 | Toggle-everything base workflow | One per edit task |
-| 5 | Save back from the panel | Into a review folder (for example `0_Edit/_saved`); the user moves it into place |
-| 6 | Two `Eyes:` lines | Separate slots: `Eyes:` for colour, `Eye detail:` for definition |
-| 7 | Heels sentence in `outfit-continuation` | Move it to the legs-and-feet slot |
-| 8 | 0_Edit oddities (listed below) | Ask again; none folded in yet |
-| 9 | `female.json` repeated hips and waist | Beacon proposes a rewording for approval |
-| 10 | The copied custom body piece | Replace it with the hero's physique |
+| `build` | Softly athletic silhouette with gently defined shoulders and a slim waist and hips. | Softly athletic silhouette with gently defined shoulders |
+| `torso` | Slim waist, slim hips, defined abdomen | Slim waist, defined abdomen |
+| `hips` | Petite, shapely feminine hips, gently curved; pelvic area ... | unchanged |
+
+This also removes the ".;" seam, since `build` no longer ends with a
+full stop. The generator should also strip a field's final full stop
+before joining (a code fix, not a data rule).
 
 Irregularities to confirm before profiles are extracted (the user said
 some combinations were erratic): `cleanup-basic` wears `existing-fitted`
