@@ -7,8 +7,8 @@ build history and the user's decisions word for word; this document
 describes the resulting design. Operating details for the filename node
 are in its [README](../../tools/workflows/sovereign_territories_nodes/README.md); the
 commands are in [workflows/README.md](../../workflows/README.md). The
-proposed field-free prefix node has its own
-[design](st-filename-prefix.md) (approved December 30, not built).
+field-free prefix node has its own
+[design](st-filename-prefix.md) (SC13, built December 31).
 
 ## Why sidebars instead of a separate GUI
 
@@ -51,8 +51,8 @@ fallback, to build only if ComfyUI's native limits are reached
 4. **Every output names its engine and traces its input.** The filename
    prefix node fills `{engine}` and `{variant}`; the ST loader records the
    real input path, so any output can be followed back to the source photo
-   through its PNG metadata. Planned (SC13, approved): the node derives every
-   value itself and no field needs filling in; see the
+   through its PNG metadata. Since SC13 the node derives every value
+   itself and no field needs filling in; see the
    [filename prefix design](st-filename-prefix.md).
 5. **Preview first; protected folders stay protected.** Every tab previews
    jobs or writes before acting. Large batches (more than 500 jobs or
@@ -74,7 +74,7 @@ fallback, to build only if ComfyUI's native limits are reached
 | ST Live tab | follower in `web/queue_common.js`; route `/sovereign/running_workflow` (`__init__.py`) | Loads the newest finished job (with its outputs, compare and resolved prefix) into an "ST Live" editor tab. It follows only while an ST tab is open, so it never replaces a workflow being edited. ComfyUI sends progress events only to the queueing session, so "last finished" is the reliable view. |
 | ST Upgrade tab | `web/upgrade_panel.js`, `web/upgrade.js`; route `upgrade.py` | Rebuilds older `_` workflows on the standard template, keeping the prompt, image and naming. Upgrades in place after a backup to `<install>/.sovereign/workflow-backups/<run>/`, moves other engines into `<folder>/<engine>/`, and optionally writes engine copies. |
 | Folder Queue button | `web/folder_queue*.js` | The original node button: queues the loader's folder one image at a time (capped at 10 per character). |
-| Filename prefix node | `naming.py`, `STFilenamePrefix` | Ten fields, of which only `group` is basic and normally the only one set; layouts such as `{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}` (the default preset); a read-only resolved-values summary. Blank fields come from the workspace name, the queue-time path stamp and the model loaded ([filename prefix design](st-filename-prefix.md); SC13, node side built, stamp and publishing pending). |
+| Filename prefix node | `naming.py`, `STFilenamePrefix` | Ten fields, of which only `group` is basic and normally the only one set; layouts such as `{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}` (the default preset); a read-only resolved-values summary. Blank fields come from the workspace name, the queue-time path stamp and the model loaded ([filename prefix design](st-filename-prefix.md); SC13, built). |
 | ST loader | `STLoadImage`, `folders.py` | Lists category and keeper subfolders and records the real input path for the trace. |
 
 The installed engine choices (`st-engine-choices.json`, written by deploy
@@ -92,10 +92,12 @@ Qwen is pre-ticked everywhere; Qwen21 is pre-ticked for Sovereign Test's
   [engine trials](../analysis/art-engines/README.md).
 - New routes and node fields take effect only after a ComfyUI restart; the
   tabs detect an old server and say so instead of failing.
-- ST Upgrade and deploy `convert` keep a hand-made workflow's naming as a
-  literal Custom template with blank group, stage and label, so switching
-  it to a preset fails until those are typed in. SC13 replaces this; see
-  the [prefix-field analysis](../analysis/st-comfyui/2026-12-30-prefix-fields.md).
+- Before SC13, ST Upgrade and deploy `convert` kept a hand-made
+  workflow's naming as a literal Custom template with blank group, stage
+  and label, so switching it to a preset failed until those were typed in.
+  SC13 converts to the default preset with blank fields instead; workflows
+  in installs not yet converted keep the old shape until SC13j/SC13k reach
+  them.
 - Older `_` workflow shapes (stock 2511 subgraph, flat
   `TextEncodeQwenImageEditPlus`, `CLIPTextEncode`) cannot be composed yet;
   they are reported.
@@ -114,12 +116,13 @@ Qwen is pre-ticked everywhere; Qwen21 is pre-ticked for Sovereign Test's
   instead of output timestamps.
 - **One ST Queue tab** (proposed, December 30, user): merge ST Batch
   into ST Queue; see [below](#one-st-queue-tab-proposed).
-- **Field-free prefix node** (decided December 30, user; most urgent):
-  the default preset instead of Custom, blank advanced fields, the group
-  from the set or the workspace name, stage, label and variant from a
-  queue-time path stamp (`workflow.extra.st_source`) that every queue
-  route writes, `{variant}` named in every preset, and one conversion rule
-  shared by ST Upgrade and deploy. See the
+- **Field-free prefix node** (decided December 30, user; built
+  December 31, SC13): the default preset instead of Custom, blank advanced
+  fields, the group from the set or the workspace name, stage, label and
+  variant from a queue-time path stamp (`workflow.extra.st_source`) that
+  every queue route writes, `{variant}` named in every preset, and one
+  conversion rule shared by ST Upgrade and deploy. Rolling it out to the
+  other installs waits for the user. See the
   [filename prefix design](st-filename-prefix.md).
 - **V3 templates**: injectable poses, backgrounds and other pieces chosen
   at queue time; see [prompt and engine direction](art-prompt-engines.md).

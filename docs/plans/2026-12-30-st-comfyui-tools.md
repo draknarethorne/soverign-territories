@@ -467,7 +467,7 @@ accepted by the user, and the migration has run in every install.
   `pull -w "Sovereign Test"` brought the 47 converted `_custom` workflows
   into the repository. Still to do: the other installs and the renames
   after the user accepts the six-name list.
-- [ ] **P2 ai** SC13l Update the as-built documents once delivered: the
+- [x] **P2 ai** SC13l Update the as-built documents once delivered: the
   [ST nodes README](../../tools/workflows/sovereign_territories_nodes/README.md)
   (fields, `{variant}`, layouts), [workflows/README.md](../../workflows/README.md)
   (the `"v2"` row, "Fill in the prefix node's group, stage and label",
@@ -475,6 +475,13 @@ accepted by the user, and the migration has run in every install.
   and the [base sets design](../design/art-base-sets.md) (deploy derives
   V2); mark the [filename prefix design](../design/st-filename-prefix.md)
   as built.
+  Done December 31: all five documents describe the built node (blank
+  fields, the path stamp, the `_` branch staying in the stage, the
+  neighbour variant rule). The README examples were computed with the
+  real resolver against Sovereign Test's workflows folder; the hand-made
+  one matches the path the user saw in the browser
+  (`…/_custom/Curated/0_Edit/0b_Background/Basic/qwen/`). The rollout
+  to the other installs stays with SC13j and SC13k.
 
 ### Sources (verbatim)
 

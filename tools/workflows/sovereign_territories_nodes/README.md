@@ -28,17 +28,21 @@ prompt, sampler and resize settings are preserved from
 
 1. Stop the selected test ComfyUI installation.
 2. Create `ComfyUI\custom_nodes\sovereign_territories_nodes` inside that installation.
-3. Copy [**init**.py](__init__.py), [naming.py](naming.py) and the [web](web)
+3. Copy the package's Python files ([**init**.py](__init__.py),
+   [naming.py](naming.py), [folders.py](folders.py), [jobs.py](jobs.py),
+   [batch.py](batch.py), [upgrade.py](upgrade.py)) and the [web](web)
    folder into that folder. Keep them together; no extra packages are
    required beyond ComfyUI.
 4. Restart that installation and open
    [ST2_Qwen_Edit_V2.json](../../../workflows/_templates/ST2_Qwen_Edit_V2.json).
 5. Select your own image in **ST Load Image**. The inherited
    template image is only a placeholder, not a supplied test asset.
-6. Choose a layout (or Custom) in **ST Filename Prefix** and fill its
-   `group`, `stage` and `label` fields if the layout uses them. Converted
-   workflows fill them already. When ready, manually queue
-   one image in the test installation and inspect its normal output directory.
+6. **ST Filename Prefix** needs no field filled in: the default layout is
+   "Category and character folders", `group` comes from the deployed set or
+   the install, and stage, label and variant come from the workflow's own
+   path when it is queued. Fill an advanced field (right-click, "show
+   advanced inputs") only to override it. When ready, manually queue one
+   image in the test installation and inspect its normal output directory.
 
 Uninstall by removing only the installed `sovereign_territories_nodes` folder
 while that installation is stopped. Existing outputs are not removed.
@@ -84,16 +88,17 @@ Prefix tokens:
 | `{category}` | The first `Sisters`, `Angels`, `Models`, `Prospects`, `Potentials`, `Artists` or `Various` folder in the path (`Unsorted`, with a warning, when absent) |
 | `{character}` | The `character` field if filled; else the folder after the category (`Angels/Angelica/...` gives `Angelica`; a Model's person folder such as `petra_cole`); else the leading name of a generated output; else the person name |
 | `{group}` | The `group` field, else the install's workspace name as a lowercase slug (`Sovereign Test` gives `sovereign-test`; published per install as `user/default/st-workspace.json`, else the install folder's name, with a status note). |
-| `{stage}`, `{label}` | The advanced fields when filled (overrides). Blank: derived from the workflow's path stamped at queue time (`workflow.extra.st_source`): `_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json` gives stage `0_Edit/0b_Background` and label `0b_Background_Basic` (the last stage folder's word leads the label only when the name lacks it: `4_Wardrobe/Armor_Raven` gives `Wardrobe_Armor_Raven`). With no stamp, the prompt is named by `{category}/{character}/{name}_{Engine}_{id}` with a status note. |
+| `{stage}`, `{label}` | The advanced fields when filled (overrides). Blank: derived from the workflow's path stamped at queue time (`workflow.extra.st_source`): `_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json` gives stage `_custom/Curated/0_Edit/0b_Background` (a `_` branch folder and every folder below it stay, so branches never share outputs) and label `0b_Background_Basic` (the last stage folder's word leads the label only when the name lacks it: `4_Wardrobe/Armor_Raven` gives `Wardrobe_Armor_Raven`). With no stamp, the prompt is named by `{category}/{character}/{name}_{Engine}_{id}` with a status note. |
 | `{engine}`, `{Engine}` | The advanced `engine` field (`Qwen21`): `{Engine}` as written, `{engine}` lowercased (`qwen21`), so every engine, Qwen included, gets an output folder of its own and a new engine needs no code change. Blank: an engine word leading a filled label, else the model the prompt loads, else the path's engine folder or word. Without an engine token in the template, the engine goes in front of the label. |
-| `{variant}` | The advanced `variant` field, else the path's file-name suffix (`Basic`, `Relaxed-Front`). An empty variant drops `/{variant}`, `{variant}/` or `_{variant}`; `{stage}` never holds it, and a template without `{variant}` gets one straight after `{stage}`. |
+| `{variant}` | The advanced `variant` field, else the path: the file-name suffix after a neighbour's name in the same folder (`0b_Background_Basic.json` next to `0b_Background.json` gives `Basic`; generated `Female_Qwen_Edit_Background_Basic.json` gives `Basic`). An empty variant drops `/{variant}`, `{variant}/` or `_{variant}`; `{stage}` never holds it, and a template without `{variant}` gets one straight after `{stage}`. |
 
 Any other empty value is left out of the path with a status note instead of
 failing the run. Status (SC13 in the
 [ST ComfyUI tools plan](../../../docs/plans/2026-12-30-st-comfyui-tools.md)):
-the node side is implemented. The queue-time path stamp (SC13e) and the
-published workspace file (SC13d) are not yet in place, so until they land a
-blank workflow uses the no-path layout and the install folder's name.
+implemented and installed in Sovereign Test. Run, ST Queue, ST Batch and the
+command-line batch all add the path stamp (SC13e), and `comfy-nodes --apply`
+and deploy publish the workspace file (SC13d). A workflow queued some other
+way has no stamp and uses the no-path layout.
 
 | Layout | Prefix template |
 | --- | --- |
@@ -132,10 +137,14 @@ their values and links; the engine field reorders the outputs, so links are
 remapped by output name when deploy upgrades a node.
 
 Example: `Angels/Angelica/angelica_vale_image_7513772789697085962_944x1104.png`
-with group `sovereign-females`, stage `0_Edit/background` and label
-`Qwen_Edit_Background` produces
-`sovereign-females/Angelica/0_Edit/background/angelica_vale_Qwen_Edit_Background_7513772789697085962`,
-before SaveImage adds its counter and extension. A Sarazin `2_Bare` loading
+queued from `Female/0_Edit/background/Female_Qwen_Edit_Background_Basic.json`
+(a Qwen model, group `sovereign-females`, every other field blank) produces
+`sovereign-females/Angels/Angelica/0_Edit/background/Basic/qwen/angelica_vale_Qwen_Edit_Background_Basic_7513772789697085962`,
+before SaveImage adds its counter and extension. The same image queued from
+the hand-made `_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json`
+in Sovereign Test produces
+`sovereign-test/Angels/Angelica/_custom/Curated/0_Edit/0b_Background/Basic/qwen/angelica_vale_Qwen_0b_Background_Basic_7513772789697085962`:
+the `_` branch folder stays in the stage, so copies never share outputs. A Sarazin `2_Bare` loading
 the Prime output traces back to `Models/petra_cole/...`, so with `character`
 set to `Sarazin` it keeps `petra_cole` and the photo ID.
 
@@ -190,12 +199,12 @@ counter. Run Background first, then load its saved PNG into Prime to try the
 round trip. The loader reads the workflow data ComfyUI already saves in each
 PNG; nothing new is written into images.
 
-The current layouts separate source images but do **not** automatically
-separate renamed/copied workflows. Workflow filename and workspace-relative
-path discovery, rename/move tracking, and layouts incorporating that context
-are follow-up experiments, not implemented metadata. A future version should
-verify what the selected ComfyUI frontend actually exposes rather than assume
-the server receives the saved workflow path.
+Renamed or copied workflows are separated by their path: every queue route
+stamps the workflow's workspace-relative path into `workflow.extra.st_source`
+(SC13e), and the node derives stage, label and variant from it, so a
+workflow moved into another folder or `_` branch writes under its new path
+with no field to fix. Tracking a rename after outputs exist is not
+implemented; old outputs stay where they were written.
 
 [DESIGN-NOTES.md](DESIGN-NOTES.md) records the exploration so far: an
 embedded identity record, a lookup order for source and generated images,
@@ -231,8 +240,9 @@ core loader is replaced by **ST Load Image** (then named ST POC Load Image +
 Filename), and a Custom **ST Filename Prefix** node is linked to `SaveImage`. The
 December 15 copies use templates such as
 `sovereign-females/{name}/1_Alpha/1_Prime/{name}_Qwen_Alpha_1_Prime_{id}`;
-conversions after December 21 use the default template with `group`, `stage`
-and `label` filled (see below).
+conversions from December 21 filled `group`, `stage` and `label`; since
+December 31 (SC13) conversions keep only `group` and leave the advanced
+fields blank (see below).
 Prompts and other settings are unchanged. `bin\pull.cmd` rewrites the unused
 `SaveImage` text widget to its `_custom` value; the linked prefix still
 controls saving. The copies do not follow later prompt changes to the
