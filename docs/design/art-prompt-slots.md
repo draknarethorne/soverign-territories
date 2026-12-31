@@ -211,18 +211,29 @@ Templates stop spelling labels. A template line holds only the token
 home of each slot's:
 
 - id and token;
-- label as rendered today (`Pose:`), and the older labels and spellings
-  still recognised in existing prompts (`Environment:`, `Legs and feet:`,
-  `Legs & feet:`);
+- one **active keyword**, the label the generator writes (`Background:`),
+  and any number of **legacy keywords** still recognised for the same slot
+  (`Environment:` for Background; `Legs and feet:` and `Legs & feet:` for
+  their slot);
 - choice source in `data/art`;
 - punctuation and whether the slot is swappable.
 
 The generator renders labels from it, the swap node and the panels find
-slots with it (current label first, then the older ones), and it is
-published to the installs with the choice lists. Renaming a label or
-adding a slot is then a registry change, not a template change; the old
-label stays in its recognised list so deployed and hand-made prompts keep
-working. A label-free rendering for Qwen21 tests becomes a registry
+slots with it, and it is published to the installs with the choice lists.
+
+Active and legacy keywords:
+
+- The generator always writes the active keyword.
+- The swap node and the panels recognise a slot by its active or any
+  legacy keyword. A swap replaces the value after the keyword and keeps
+  the keyword the line already has, so a hand-made prompt changes only
+  where a choice was made.
+- A prompt with two lines for one slot (for example both `Background:`
+  and `Environment:`) is reported, not guessed.
+- Renaming a label moves the old active keyword to the legacy list. Adding
+  a slot or a legacy keyword is a registry change, not a template change.
+- ST Upgrade's read-only report lists legacy keywords it finds; rewriting
+  them to the active keyword is a separate, explicit choice. A label-free rendering for Qwen21 tests becomes a registry
 option, with the caveat that a slot rendered without a label cannot be
 found again at run time, so swappable slots keep a label.
 
