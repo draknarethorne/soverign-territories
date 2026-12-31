@@ -196,6 +196,7 @@ accepted by the user, and the migration has run in every install.
 | SC13-D15 | What is the naming for? | Workflows may share a folder; their outputs never share an output folder (user, December 30). The variant exists to keep them apart; the audit checks that no two workflows resolve to one output folder. Hand-made output never mixes with generated output or with another `_` branch: the stage keeps the `_` root and every folder below it (SC13-D17). |
 | SC13-D17 | Is the `_` root part of the output path? | Yes (user, December 30, after the SC13h audit): every folder of a hand-made path, `_` root and uncoded folders included, is the stage; a folder naming the input's character is left out; the label keeps the stage-word rule. A full output path never collides; duplicate workflow names may stay. The saved image's embedded workflow carries the `st_source` stamp, so its origin stays visible. |
 | SC13-D16 | Hand-made workflows (`_custom`, `_dynamic`, `_originals`)? | The path and name are the truth; old SaveImage prefixes are not trusted. Underscored name words make one `-` folder, path folders stay folders. A leading folder-name word (`Curated_`) is dropped and an out-of-place engine word moved, by renaming after an audit for duplicates; short names keep the path's stage word; ComfyUI counters are ignored; `9_Heroes`, flattened copies and old uncoded folders stay where they are with outputs following them. Rules in the [prefix design](../design/st-filename-prefix.md#hand-made-and-converted-workflows) (user, December 30). |
+| SC13-D18 | Which stage does a name show? | The last stage folder (user, December 30, form): a name need not repeat what its path shows, but the label always shows the LAST stage-coded folder, kept when the name holds its code or word (`0b_Background_Basic`, `Scene` for `5_Scenes`) and added when missing (`Armor_Raven` in `4_Wardrobe` gives `Wardrobe_Armor_Raven`). The SC13k rename drops every leading word the path already shows (`Curated_`, and a hero whose own folder is in the path: `_originals/Drakness/4_Wardrobe/Curated_Drakness_Qwen_Armor_Raven_Stance` gives `Qwen_Armor_Raven_Stance`, variant `Stance`), never the last stage name, and does not write a missing stage into the file name. Hero-style names elsewhere (`9_Heroes`, `_dynamic` copies of generated names) stay. The same principle is AT30's guide for generated short names, re-audited before adoption (`bin\audit.cmd prefix`, AT30 by folder shape). |
 
 ### Tasks
 
@@ -376,11 +377,20 @@ accepted by the user, and the migration has run in every install.
   Draknora or Drakneta) that the audit resolves on one Drakness input; each
   runs on its own hero's input, so no output collides. The
   after-regeneration run is part of SC13j. The `4_Wardrobe` pair needs no
-  new rule (user, December 30): the SC13k rename drops the leading
-  `Curated_` (the `Drakness` hero word stays as the generated-name hero),
-  so `Drakness_Qwen_Armor_Raven_Stance` beside `Drakness_Qwen_Armor_Raven`
-  gets the neighbour variant `Stance` and its own `…/4_Wardrobe/Stance/qwen/`
-  folder; checked with `derive_workflow`.
+  new rule (user, December 30): the SC13k rename drops both leading words
+  its path already shows (`Curated_` and `Drakness_`, SC13-D18), so
+  `Qwen_Armor_Raven_Stance` beside `Qwen_Armor_Raven` gets the neighbour
+  variant `Stance` and its own `…/4_Wardrobe/Stance/qwen/` folder, label
+  `Wardrobe_Armor_Raven_Stance`; checked with `derive_workflow`. The audit
+  now proposes 6 renames (the `4_Wardrobe` pair and four `5_Scenes`
+  names), no duplicates. Its AT30 view uses the same principle for
+  generated short names (no hero or engine, no leading word the folders
+  above already show, the own folder's name kept) and lists examples per
+  folder shape: 3,393 short names, 0 duplicates, 0 output collisions,
+  2,912 output paths change. To re-assess at AT30: `3_Footwear/*/prime`
+  files all read `Footwear_Prime`, `4_Outfits/celestial/covered/...`
+  loses `Celestial_Covered` from the file name, and the added stage word
+  is the folder's plural (`Layers_`, `Outfits_`, `Scenes_`).
 - [ ] **P1 you** SC13i Restart the ComfyUI installs after `comfy-nodes
   --apply` and check the node in Sovereign Test (blank fields resolve, the
   advanced toggle hides the optional inputs). Never cancel the Sovereign
@@ -672,6 +682,16 @@ After the re-audit, on the shared `_originals/Drakness/4_Wardrobe` folder:
 The user's form answer (rule), with the move declined:
 
 > During a rename - it would drop both Curated_Drakness and Drakness from those files - correct, since both are part of the stage path already - so then the other rule would apply and _Stance would be the variant - is that correct in how it will work after I upgrade them with the convert?
+
+On keeping the last part of the stage in names (SC13-D18):
+
+> Oh - I would have thought that when dropping portions of the prefix in a workflow name the rule should be more general, but I guess we also don't want to remove the 0b_Background - what we were hoping to keep in the rule was the last portion of the stage name - just so I knew what stage it was ... that's why I left the 0b_Background in the names even thought that is duplicated - so if the last part of the stage name is not there in a custom one - we should figure out how to handle that.
+
+The user's form answers: label rule `last` (use the last coded folder; add its word only when the name lacks its code or word), hero-style names `leave` (the stage folder is already in the output path), rename rule `drop_repeats` (drop every leading word a path folder or collection repeats; never the last stage name; the label adds a missing stage word).
+
+On the generated sets (AT30):
+
+> I definitely will want to audit how the entire series of directories for the generated art will work when we get to this rule.  It's important to have a guiding principle now, but we also need to re-assess it as we go and make sure it's going to be fine.  Unless you can audit all the existing pre-generated files and their directory structures for what filenames look like when we start to drop pieces of the path in the workflow names we generate.  I want to have something that is general and works - but also doesn't over complicate things improperly in some of the other things like 2_Studies or 3_Layers, etc... where I did not number or make sure things were named consistently.
 
 ## SC14 source (verbatim)
 

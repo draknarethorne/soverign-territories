@@ -19,6 +19,7 @@ import importlib.util
 import inspect
 import json
 import pathlib
+import re
 import sys
 
 import v2_workflows
@@ -91,14 +92,19 @@ def hand_made(rel):
 
 
 def proposed_name(rel, words_engines, collections_=()):
-    """(new stem or None, reasons) for a hand-made workflow: a leading word repeating a folder name in its path or a
-    hand-made collection folder (Curated) dropped, unless it is the hero of a <Hero>_<Engine>_<words> name; an engine
-    word out of place moved second. Prefix design, hand-made and converted workflows."""
+    """(new stem or None, reasons) for a hand-made workflow: every leading word repeating a folder name in its path or a
+    hand-made collection folder (Curated) dropped, a hero included when its own folder is in the path
+    (_originals/Drakness/4_Wardrobe/Curated_Drakness_Qwen_Armor_Raven -> Qwen_Armor_Raven), but not the hero of a
+    <Hero>_<Engine>_<words> name kept elsewhere (9_Heroes/Drakness_Qwen_Elegant); a missing stage word is left to the
+    label. An engine word out of place moved second. Prefix design, hand-made and converted workflows."""
     words, reasons = rel.stem.split("_"), []
-    names = {p.lstrip("_").casefold() for p in rel.parts[:-1]} | {c.casefold() for c in collections_}
-    hero_name = len(words) > 2 and words[1].casefold() in words_engines
-    if len(words) > 2 and words[0].casefold() in names and not hero_name:
-        words, reasons = words[1:], [f"leading folder word {words[0]}"]
+    folders = {p.lstrip("_").casefold() for p in rel.parts[:-1]}
+    names = folders | {c.casefold() for c in collections_}
+    while len(words) > 2 and words[0].casefold() in names:
+        if words[1].casefold() in words_engines and words[0].casefold() not in folders:
+            break
+        reasons.append(f"leading folder word {words[0]}")
+        words = words[1:]
     at = next((i for i, w in enumerate(words) if w.casefold() in words_engines), None)
     if at is not None and at >= 2:
         words = [words[0], words[at], *words[1:at], *words[at + 1:]]
@@ -107,18 +113,24 @@ def proposed_name(rel, words_engines, collections_=()):
     return (stem if stem != rel.stem else None), reasons
 
 
+def _folder_words(folders):
+    return {w.casefold().rstrip("s") for folder in folders for w in re.split(r"[-_ ]+", folder) if w}
+
+
 def short_name(rel):
-    """AT30's short name of a generated workflow: no hero, engine or leading stage word, or None when the name is not a
-    generated Hero_Engine_words name."""
+    """AT30's short name of a generated workflow (prefix design, Guiding principle): no hero or engine, and no leading
+    word the folders above the workflow's own folder already show (1_Alpha/1_Prime: Alpha_1_Prime -> 1_Prime;
+    3_Layers/athletic: Layer_Sports -> Sports); the own folder's name and at least one word stay. None when the name is
+    not a generated Hero_Engine_words name."""
     name = parse_workflow_name(rel.stem, engines())
     if not name or not name.hero or not name.engine:
         return None
-    parts = list(rel.parts[:-1])
+    parts = [p for p in rel.parts[:-1] if p.casefold() not in engines()]
     if parts and parts[0].casefold() == name.hero.casefold():
         parts = parts[1:]
+    above = _folder_words(parts[:-1]) - _folder_words(parts[-1:])
     words = list(name.words)
-    stage_word = STAGE_CODE.sub("", parts[0]) if parts else ""
-    if len(words) > 1 and stage_word and words[0].casefold() == stage_word.casefold():
+    while len(words) > 1 and words[0].casefold().rstrip("s") in above:
         words = words[1:]
     return "_".join(words)
 
@@ -263,8 +275,14 @@ def at30_view(rows, root, workspace, after_module, photo):
             short_path, _ = resolve(after_module, [*fresh[:5], derived.stage, derived.label, "", "", derived.variant],
                                     photo=character_photo(photo, row["character_field"]), source=source,
                                     prompt=model_prompt(workflow), workspace=workspace)
-            view.append({"rel": row["rel"], "short": row["short"], "after": row["after"], "short_after": short_path})
+            view.append({"rel": row["rel"], "short": row["short"], "after": row["after"], "short_after": short_path,
+                         "shape": "/".join(p if STAGE_CODE.match(p) else "<x>" for p in stem_folder.split("/")
+                                           if p and p.casefold() not in after_module.ENGINE_WORDS)})
+    outputs = collections.defaultdict(list)
+    for item in view:  # hero twins resolve alike on the one sample input; each runs on its own hero's input
+        outputs[(item["rel"].split("/", 1)[0].casefold(), item["short_after"])].append(item["rel"])
     return {"rows": view, "duplicates": duplicates,
+            "collisions": {path: rels for (_hero, path), rels in outputs.items() if len(rels) > 1},
             "changed_paths": sum(r["after"] != r["short_after"] for r in view)}
 
 
@@ -297,7 +315,7 @@ def markdown(report):
              f"| {len(renames)} | hand-made rename proposals ({len(report['rename_duplicates'])} duplicate names) |",
              *[f"| {n} | hand-made: {what} |" for what, n in report["hand_made_counts"].items()],
              f"| {len(at30['rows'])} | AT30 short names ({at30['changed_paths']} output paths change, "
-             f"{len(at30['duplicates'])} duplicates) |", ""]
+             f"{len(at30['duplicates'])} duplicates, {len(at30.get('collisions', {}))} output collisions) |", ""]
 
     def section(title, items, show):
         lines.extend([f"## {title} ({len(items)})", ""])
@@ -326,8 +344,31 @@ def markdown(report):
                        f"  - short: `{r['short_after']}`"])
     section("AT30 short-name duplicates", list(at30["duplicates"].items()),
             lambda kv: [f"- `{kv[0]}`", *[f"  - `{rel}`" for rel in kv[1]]])
+    section("AT30 short names: output collisions", list(at30.get("collisions", {}).items()),
+            lambda kv: [f"- `{kv[0]}`", *[f"  - `{rel}`" for rel in kv[1]]])
+    lines.extend(at30_shapes(at30["rows"]))
     lines.append(f"AT30: every short name is in the JSON report ({len(at30['rows'])} rows).")
     return "\n".join(lines) + "\n"
+
+
+def at30_shapes(rows, per_shape=4):
+    """The AT30 view by folder shape (coded folders kept, others shown as <x>): a few workflows of each, the first of
+    each subfolder first, with the file name today and short, so uneven folders (2_Studies, 3_Layers) can be judged."""
+    by_shape = collections.defaultdict(list)
+    for row in rows:
+        by_shape[row.get("shape", "")].append(row)
+    lines = [f"## AT30 short names by folder shape ({len(by_shape)})", "",
+             "| Shape | Workflows | Workflow | File now | File short |", "| --- | --- | --- | --- | --- |"]
+    for shape, items in sorted(by_shape.items()):
+        firsts = {}
+        for row in items:
+            folders = row["rel"].split("/")[:-1]
+            firsts.setdefault("/".join(p for p in folders if p.casefold() not in engines()), row)
+        picked = list({row["rel"]: row for row in [*firsts.values(), *items]}.values())[:per_shape]
+        for row in picked:
+            lines.append(f"| `{shape}` | {len(items)} | `{row['rel']}` | `{row['after'].rsplit('/', 1)[-1]}` | "
+                         f"`{row['short_after'].rsplit('/', 1)[-1]}` |")
+    return [*lines, ""]
 
 
 def compare(report, previous):

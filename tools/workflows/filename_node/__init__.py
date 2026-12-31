@@ -188,7 +188,8 @@ class STPOCFilenamePrefix:
                 "stage": ("STRING", {"default": "", "advanced": True, "tooltip": (
                     "{stage}: the stage folders, e.g. 0_Edit/0b_Background. Blank: from the workflow's saved path")}),
                 "label": ("STRING", {"default": "", "advanced": True, "tooltip": (
-                    "{label}: the workflow label, e.g. Edit_0b_Background_Basic. Blank: from the workflow's file name")}),
+                    "{label}: the workflow label, e.g. 0b_Background_Basic. Blank: from the workflow's file name, "
+                    "led by the last stage folder's word when the name lacks it")}),
                 "character": ("STRING", {"default": "", "advanced": True, "tooltip": (
                     "{character}: leave blank to use the input's folder (Angels/Angelica -> Angelica)")}),
                 "engine": ("STRING", {"default": "", "advanced": True, "tooltip": (

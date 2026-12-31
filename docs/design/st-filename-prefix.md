@@ -41,6 +41,16 @@ every naming rule here serves it (user, 2026-12-30, in the plan's sources).
   layout, an engine mismatch, or two workflows resolving to one output
   folder appear in the node's status and in the SC13h audit, never
   silently.
+- **A name shows its last stage, not the whole path.** A workflow name
+  need not repeat what its folders already show (a collection folder, a
+  hero's own folder, the folders above its own), but the output file name
+  always shows the last stage-coded folder: kept when the name holds it,
+  added by the label when it does not (SC13-D18). Renames apply this to
+  hand-made workflows now. The art open topics' AT30 applies it to
+  generated short names only after a re-audit of every generated set
+  (`bin\audit.cmd prefix`, AT30 by folder shape), because some folders,
+  such as `2_Studies` and `3_Layers`, are named unevenly (user,
+  December 30).
 
 ## Inputs
 
@@ -164,7 +174,7 @@ generated one) keeps its saved naming and gains no variant from its path.
 | Value | From |
 | --- | --- |
 | `stage` | Every folder of the workflow's path up to an engine folder. A hand-made branch keeps its `_` root and every folder below it, coded or not (`_custom/Curated/0_Edit/0b_Background/x.json` gives `_custom/Curated/0_Edit/0b_Background`), so copies in `_custom`, `_dynamic` or a new `_` folder never share output with each other or with generated workflows. Left out: a generated workflow's hero folder, and any folder naming the input's character or person (`_originals/Drakness/4_Wardrobe` gives `_originals/4_Wardrobe` for a Drakness input), as `{character}` already shows it. Nothing depends on a folder having a stage code (user, December 30) |
-| `label` | The file stem without the stage code and the engine (`0b_Background_Basic` gives `Edit_0b_Background_Basic`, led by the first stage-coded folder's word, matching the generator's sub-phase rule `Angelica_Alpha_1_Prime`; no coded folder, no stage word); a generated `Hero_Engine_label` stem gives just its label (`Sarazin_Qwen_Alpha_1_Prime` gives `Alpha_1_Prime`). So a name can leave out `Edit_` and still land in `0_Edit`. A trailing ComfyUI counter (`_00038_`) is ignored |
+| `label` | The file stem without the engine, led by the word of the LAST stage-coded folder unless the name already holds that folder's code or word, a trailing `s` aside (`0b_Background_Basic` in `0b_Background` stays `0b_Background_Basic`; `Scene_Battle` in `5_Scenes` stays; `Armor_Raven` in `4_Wardrobe` gives `Wardrobe_Armor_Raven`; no coded folder, no stage word). A generated `Hero_Engine_label` stem gives just its label (`Sarazin_Qwen_Alpha_1_Prime` gives `Alpha_1_Prime`). So a name can leave out its stage and the output file still shows it (SC13-D18). A trailing ComfyUI counter (`_00038_`) is ignored |
 | `variant` | The neighbour rule ([Variant](#variant), rule 5) |
 | `engine` | The queued prompt's model loader (hidden `PROMPT` input; a Python port of `graphEngine`); else the path's engine folder or file-name word. A label or file name naming another engine gives a status warning so the name can be fixed (SC13-D11). The status always shows the engine, even when the layout has no engine tag |
 | `group` | The per-install workspace name (above) |
@@ -192,7 +202,7 @@ case first:
 
 | Case | Rule |
 | --- | --- |
-| A leading word repeating a folder name (`_custom/Curated/Curated_Drakness_Qwen_Armor_Bikini.json`) | Renamed to drop the word, after the audit shows no two workflows would get the same name |
+| Leading words repeating a folder name (`_custom/Curated/Curated_Drakness_Qwen_Armor_Bikini.json`, `_originals/Drakness/4_Wardrobe/Curated_Drakness_Qwen_Armor_Raven_Stance.json`) | Renamed to drop every such word, a hero included when its own folder is in the path (`Qwen_Armor_Raven_Stance`), never the last stage name; a missing stage word is left to the label. Hero-style names elsewhere (`9_Heroes`) keep their hero. Only after the audit shows no two workflows would get the same name (SC13-D18) |
 | The engine word not second (`Curated_SovereignTerritories_Harmonize_Qwen_Edit.json`) | Renamed to `<Hero>_<Engine>_<words>` |
 | A name without hero or engine (`0b_Background_Basic.json`, `Alpha_1_Prime_Celestial.json`) | Kept; the path supplies the stage word and code. The audit checks for duplicate names |
 | A trailing ComfyUI counter (`Angelica_Qwen_Alpha_2_Bare_Crop_00038_.json`) | Ignored by the parser |

@@ -156,6 +156,15 @@ class Derived:
     note: str = ""
 
 
+def names_stage(words, folder):
+    """Whether a workflow name's words already show the stage folder: its whole name (0b_Background) or its word
+    (Wardrobe), a trailing s aside (Scene in 5_Scenes), so the user can tell the stage from the file name."""
+    have = [w.casefold().rstrip("s") for w in words]
+    whole = [w.casefold().rstrip("s") for w in folder.split("_") if w]
+    word = [w.casefold().rstrip("s") for w in STAGE_CODE.sub("", folder).split("_") if w]
+    return any(seq and any(have[i:i + len(seq)] == seq for i in range(len(have))) for seq in (whole, word))
+
+
 def derive_workflow(source, neighbours, engines):
     """Stage, label, variant and engine from a workflow's path relative to the install's workflows folder.
 
@@ -163,8 +172,9 @@ def derive_workflow(source, neighbours, engines):
     below it (Curated); only a generated workflow's hero folder (named like the file) is left out. engine: that
     folder, or an engine word in the name.
     variant: folders below the engine folder, then the neighbour rule (neighbour_variant) among `neighbours`, the file
-    names in the workflow's folder. label: the name without a hero and the engine, led by the first stage folder's word
-    (0_Edit -> Edit_0b_Background_Basic) unless it is a generated Hero_Engine_label name."""
+    names in the workflow's folder. label: the name without a hero and the engine, led by the last stage folder's word
+    when the name does not already hold that folder (names_stage: Armor_Raven in 4_Wardrobe -> Wardrobe_Armor_Raven;
+    0b_Background_Basic in 0b_Background stays) and is not a Hero_Engine_label name."""
     parts = [p for p in source.replace("\\", "/").split("/") if p and p != "."]
     if not parts or not parts[-1].casefold().endswith(".json"):
         return Derived()
@@ -186,10 +196,9 @@ def derive_workflow(source, neighbours, engines):
         subsection, note = "", f"No variant: {error}."
     variant = "/".join([*below, *([subsection] if subsection else [])])
     label = "_".join(name.words)
-    coded = next((p for p in parts if STAGE_CODE.match(p)), "")
-    stage_word = STAGE_CODE.sub("", coded) if coded and not name.hero else ""
-    if stage_word and label and not (label.casefold() + "_").startswith(stage_word.casefold() + "_"):
-        label = f"{stage_word}_{label}"
+    coded = next((p for p in reversed(parts) if STAGE_CODE.match(p)), "")
+    if coded and label and not name.hero and not names_stage(name.words, coded):
+        label = f"{STAGE_CODE.sub('', coded)}_{label}"
     return Derived("/".join(parts), label, variant, engine, name.engine, note)
 
 

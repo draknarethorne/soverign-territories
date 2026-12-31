@@ -210,18 +210,18 @@ class FilenameNamingTests(unittest.TestCase):
                       "0b_Background_Custom_Bare.json", "notes.txt", "0b_Background_Basic - Copy.json"]
         for source, neighbours, expected in (
             ("_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json", background,
-             ("_custom/Curated/0_Edit/0b_Background", "Edit_0b_Background_Basic", "Basic", "")),
+             ("_custom/Curated/0_Edit/0b_Background", "0b_Background_Basic", "Basic", "")),
             # The main workflow keeps the folder; an underscored name is one dashed folder (SC13-D16).
             ("_custom/Curated/0_Edit/0b_Background/0b_Background.json", background,
-             ("_custom/Curated/0_Edit/0b_Background", "Edit_0b_Background", "", "")),
+             ("_custom/Curated/0_Edit/0b_Background", "0b_Background", "", "")),
             ("_custom/Curated/0_Edit/0b_Background/0b_Background_Custom_Bare.json", background,
-             ("_custom/Curated/0_Edit/0b_Background", "Edit_0b_Background_Custom_Bare", "Custom-Bare", "")),
+             ("_custom/Curated/0_Edit/0b_Background", "0b_Background_Custom_Bare", "Custom-Bare", "")),
             ("_custom/Curated/0_Edit/0b_Background/qwen21/0b_Background_Qwen21_Basic.json",
              ["0b_Background_Qwen21.json", "0b_Background_Qwen21_Basic.json", "0b_Background_Basic.json"],
-             ("_custom/Curated/0_Edit/0b_Background", "Edit_0b_Background_Basic", "Basic", "Qwen21")),
+             ("_custom/Curated/0_Edit/0b_Background", "0b_Background_Basic", "Basic", "Qwen21")),
             # Without neighbours a workflow is alone in its folder: no variant.
             ("_custom/Curated/0_Edit/0p_Pose/0p_Pose_Relaxed_Front.json", [],
-             ("_custom/Curated/0_Edit/0p_Pose", "Edit_0p_Pose_Relaxed_Front", "", "")),
+             ("_custom/Curated/0_Edit/0p_Pose", "0p_Pose_Relaxed_Front", "", "")),
             ("_originals/Drakness/4_Wardrobe/armor/Armor_Alchemist.json", ["Armor.json", "Armor_Alchemist.json"],
              ("_originals/Drakness/4_Wardrobe/armor", "Wardrobe_Armor_Alchemist", "Alchemist", "")),
             # A ComfyUI save counter is not part of the name.
@@ -230,6 +230,14 @@ class FilenameNamingTests(unittest.TestCase):
              ("_originals/1_Alpha", "Alpha_2_Bare_Crop", "Crop", "Qwen")),
             ("Sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime.json", [], ("1_Alpha/1_Prime", "Alpha_1_Prime", "", "Qwen")),
             ("_custom/Curated/9_Heroes/Sarazin.json", [], ("_custom/Curated/9_Heroes", "Heroes_Sarazin", "", "")),
+            # The label shows the LAST stage folder once: kept when the name holds its code or word (Scene for
+            # 5_Scenes), added when missing; the SC13k rename of the 4_Wardrobe pair gives Stance its own variant.
+            ("_originals/Drakness/4_Wardrobe/4_Wardrobe_Armor_Raven.json", [],
+             ("_originals/Drakness/4_Wardrobe", "4_Wardrobe_Armor_Raven", "", "")),
+            ("_originals/5_Scenes/Scene_Battle.json", [], ("_originals/5_Scenes", "Scene_Battle", "", "")),
+            ("_originals/Drakness/4_Wardrobe/Qwen_Armor_Raven_Stance.json",
+             ["Qwen_Armor_Raven.json", "Qwen_Armor_Raven_Stance.json"],
+             ("_originals/Drakness/4_Wardrobe", "Wardrobe_Armor_Raven_Stance", "Stance", "Qwen")),
             ("Root.json", [], ("", "Root", "", "")),
             ("notes.txt", [], ("", "", "", "")),
         ):
@@ -239,7 +247,7 @@ class FilenameNamingTests(unittest.TestCase):
         photo = "Sisters/Drakness/drakness_image_7500527121164427158_944x1104.png"
         basic = "_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json"
         qwen21 = {"4": {"class_type": "UNETLoader", "inputs": {"unet_name": "qwen_image_2.1_edit_fp8.safetensors"}}}
-        tail = "drakness_Qwen21_Edit_0b_Background_Basic_7500527121164427158"
+        tail = "drakness_Qwen21_0b_Background_Basic_7500527121164427158"
         with patch.object(naming, "neighbour_files", return_value=background):
             prefix, identity = build_prefix(photo, DEFAULT_LAYOUT, workspace="Sovereign Test", source=basic, prompt=qwen21)
             self.assertEqual(prefix, f"sovereign-test/Sisters/Drakness/_custom/Curated/0_Edit/0b_Background/Basic/qwen21/{tail}")
@@ -495,7 +503,7 @@ class NodeIntegrationTests(unittest.TestCase):
                     self.assertLogs(self.module.LOGGER, level="WARNING"):
                 out = dict(zip(node.RETURN_NAMES, node.make_prefix(photo, *blank, prompt=prompt, extra_pnginfo=stamp)))
         self.assertEqual(out["filename_prefix"], "viper-ui/Sisters/Drakness/_custom/Curated/0_Edit/0b_Background/Basic/"
-                                                 "qwen21/drakness_Qwen21_Edit_0b_Background_Basic_7500527121164427158")
+                                                 "qwen21/drakness_Qwen21_0b_Background_Basic_7500527121164427158")
         self.assertIn("No published workspace name", out["status"])
         with patch.object(self.module, "install_workspace", return_value=("Sovereign Test", True)):
             out = dict(zip(node.RETURN_NAMES, node.make_prefix(photo, *blank, prompt=prompt, extra_pnginfo=stamp)))
@@ -862,10 +870,10 @@ class ConvertTests(unittest.TestCase):
                 convert.main(["copy", str(root), str(Path(scratch).parent / f"{root.name}-out"), "--verbose"])
             text = out.getvalue()
             self.assertIn(f"normalize 0_Edit/0b_Background/0b_Background.json\n"
-                          f"           derives  stage _custom/0_Edit/0b_Background, label Edit_0b_Background, variant -\n"
+                          f"           derives  stage _custom/0_Edit/0b_Background, label 0b_Background, variant -\n"
                           f"           ! custom template {literal} replaced by the default layout", text)
             self.assertIn("convert  0_Edit/0b_Background/0b_Background_Basic.json\n"
-                          "           derives  stage _custom/0_Edit/0b_Background, label Edit_0b_Background_Basic, variant Basic", text)
+                          "           derives  stage _custom/0_Edit/0b_Background, label 0b_Background_Basic, variant Basic", text)
             self.assertIn("convert  Loose.json\n           derives  stage -, label Loose, variant -\n"
                           "           ! not derivable: a file at the workflows root", text)
             self.assertIn("skip     _raw/Down.json  (a protected folder (_raw, _templates, _archive))", text)

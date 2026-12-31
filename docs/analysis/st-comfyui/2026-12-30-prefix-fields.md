@@ -11,7 +11,11 @@ Kept here from Harbor's git-ignored `tmp\st-upgrade-prefix-fields-analysis.md`
 the decided rules are in the
 [filename prefix design](../../design/st-filename-prefix.md). Where this
 analysis and the design differ, the design wins (for example, the
-fallbacks stay basic inputs).
+fallbacks stay basic inputs). Later decisions supersede parts of the
+proposal below: hand-made `_` roots stay in the output path (SC13-D17),
+and the label shows the LAST stage-coded folder only when the name lacks
+it, so `0b_Background_Basic` stays `0b_Background_Basic` rather than
+`Edit_0b_Background_Basic` (SC13-D18).
 
 ## Summary
 

@@ -328,7 +328,7 @@ class JobsTests(unittest.TestCase):
             finished = jobs.finished_job({"prompt": [3, "id", nodes, stamp, []], "status": {}, "outputs": {}})
         self.assertEqual({k: job[k] for k in ("person", "stage", "engine", "variant", "label")},
                          {"person": "Sisters/Drakness", "stage": "_custom/Curated/0_Edit/0b_Background", "engine": "qwen21",
-                          "variant": "Basic", "label": "Edit_0b_Background_Basic"})
+                          "variant": "Basic", "label": "0b_Background_Basic"})
         # The _ branch stays and the character folder goes, as in the output path.
         self.assertEqual((finished["stage"], finished["variant"]), ("_custom/Curated/0_Edit/0b_Background", "Basic"))
 

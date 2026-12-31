@@ -62,16 +62,43 @@ class PrefixAuditTest(unittest.TestCase):
         shared = [sorted(rels) for rels in self.report["shared_output_folders"].values()]
         self.assertEqual(shared, [["_custom/Curated/2_Scene/Curated_Drakness_Qwen_Scene_Battle.json",
                                    "_custom/Curated/2_Scene/Drakness_Qwen_Scene_Battle.json"]])
-        # Renames: a collection word is dropped (here onto an existing name), a hero-led name is kept.
+        # Renames: every leading folder or collection word is dropped (here onto an existing name), a hero too when
+        # its own folder is in the path; a hero-led name elsewhere is kept.
         self.assertEqual(self.rows["_custom/Curated/2_Scene/Curated_Drakness_Qwen_Scene_Battle.json"]["rename"],
                          "Drakness_Qwen_Scene_Battle")
-        self.assertIsNone(self.rows["_originals/Drakness/2_Scene/Drakness_Qwen_Scene_Eclipse.json"]["rename"])
+        self.assertIsNone(self.rows["_custom/Curated/2_Scene/Drakness_Qwen_Scene_Battle.json"]["rename"])
+        self.assertEqual(self.rows["_originals/Drakness/2_Scene/Drakness_Qwen_Scene_Eclipse.json"]["rename"],
+                         "Qwen_Scene_Eclipse")
         self.assertEqual(list(self.report["rename_duplicates"].values()),
                          [["_custom/Curated/2_Scene/Curated_Drakness_Qwen_Scene_Battle.json",
                            "_custom/Curated/2_Scene/Drakness_Qwen_Scene_Battle.json"]])
-        self.assertEqual(generated["short"], "Bare")
+        self.assertEqual(generated["short"], "Alpha_Bare")
         self.assertEqual(self.report["at30"]["duplicates"], {})
+        self.assertEqual(self.report["at30"]["collisions"], {})
         self.assertEqual({p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}, self.snapshot)
+
+    def test_the_rename_drops_every_leading_word_its_path_already_shows(self):
+        engines = {"qwen": "Qwen"}
+        for rel, expected in (("_originals/Drakness/4_Wardrobe/Curated_Drakness_Qwen_Armor_Raven_Stance.json",
+                               "Qwen_Armor_Raven_Stance"),
+                              ("_originals/Drakness/4_Wardrobe/Drakness_Qwen_Armor_Raven.json", "Qwen_Armor_Raven"),
+                              ("_originals/9_Heroes/Drakness_Qwen_Elegant.json", None),
+                              ("_custom/Curated/0_Edit/0b_Background/0b_Background_Basic.json", None)):
+            with self.subTest(rel=rel):
+                self.assertEqual(prefix_audit.proposed_name(pathlib.PurePosixPath(rel), engines, ("Curated",))[0],
+                                 expected)
+
+    def test_short_names_drop_what_the_folders_above_show_and_keep_their_own_folder(self):
+        for rel, expected in (("sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime.json", "1_Prime"),
+                              ("Female/0_Edit/enhance/Female_Qwen_Edit_Enhance_Enhance.json", "Enhance_Enhance"),
+                              ("Female/0_Edit/enhance/firered/Female_FireRed_Edit_Enhance.json", "Enhance"),
+                              ("Female/3_Layers/athletic/Female_Qwen_Layer_Sports.json", "Sports"),
+                              ("Female/2_Studies/body/Female_Qwen_View_Back.json", "View_Back"),
+                              ("Female/5_Scenes/glamour/Female_Qwen_Denoise_Scene_Glamour.json", "Denoise_Scene_Glamour"),
+                              ("Female/1_Alpha/Female_Qwen_Alpha.json", "Alpha"),
+                              ("_custom/0_Edit/0b_Background_Basic.json", None)):
+            with self.subTest(rel=rel):
+                self.assertEqual(prefix_audit.short_name(pathlib.PurePosixPath(rel)), expected)
 
     def test_markdown_and_compare_list_the_changes(self):
         text = prefix_audit.markdown(self.report)

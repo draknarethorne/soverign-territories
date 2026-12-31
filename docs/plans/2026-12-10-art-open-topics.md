@@ -331,6 +331,14 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   generation and rename first. Losing some Git history is acceptable but
   should be limited, for example with a rename-only commit (ST tools plan
   sources, December 30). The SC13h audit can produce that view.
+  Guiding principle (SC13-D18, December 30): a short name drops the hero,
+  the engine and any leading word the folders above its own already show,
+  keeps its own folder's name, and the label adds the last stage word
+  when missing. `bin\audit.cmd prefix` lists every generated workflow's
+  short name and examples per folder shape. On December 30 Sovereign Test
+  gave 0 duplicates and 0 output collisions; `3_Footwear/*/prime`,
+  `4_Outfits/celestial/covered/...` and plural stage words need a look.
+  Re-audit every generated set as the folders change.
   **Gate:** SC13 is delivered, the user reviews the before-and-after
   view and chooses when.
 - [ ] **P3 you** AT31 Output folders for swappable selections. As
