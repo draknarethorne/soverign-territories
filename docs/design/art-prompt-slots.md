@@ -635,6 +635,12 @@ Rules the contract fixes:
 - Choice text is published resolved. Pose text has no tokens today (all
   92 `data/art/motion` files checked December 31), so the palette-token
   question does not block the pose slice.
+- **A pose is three lines (user, December 31).** A motion file writes
+  `Body:` (body angle), `Head:` and `Pose:`; a pose choice replaces all
+  three. The pose's `Body:` becomes `Stance:` because 0_Edit prompts use
+  `Body:` for the physique (test render needed). `Gaze:` and
+  `Expression:` stay as they are in 1a; the unlabelled editorial sentence
+  and breeze stay and are reported.
 
 **Published `st-slot-choices.json`** (deploy writes it next to
 `st-engine-choices.json`):
@@ -647,7 +653,8 @@ Rules the contract fixes:
   },
   "sets": {
     "": {"pose": [
-      {"id": "three-quarter-glamour", "name": "Classic 3/4 Glamour Stance", "text": "..."}
+      {"id": "three-quarter-glamour", "name": "Classic 3/4 Glamour Stance",
+       "lines": {"Stance": "...", "Head": "...", "Pose": "..."}}
     ]},
     "sovereign-females": {"pose": ["three-quarter-glamour", "hand-on-hip-power"]}
   }
@@ -657,12 +664,9 @@ Rules the contract fixes:
 The `""` set is the whole catalogue with the full entries. A named set
 lists ids from it, so text is published once.
 
-**Open for the user: pose companions.** A motion file also gives a
-default gaze, expression, editorial and breeze, which the generator
-writes as other prompt lines. Swapping only the `Pose:` line keeps the
-previous pose's gaze and expression. The 1a draft swaps only the `Pose:`
-line; whether a pose choice also brings its default gaze and expression
-(only into slots left on "keep") is the user's decision.
+**Pose companions (user, December 31).** A motion file's default gaze
+and expression are not applied by a pose choice in 1a; they become their
+own slots later. Revisit after test renders.
 
 ## Runtime swap nodes (proposal, December 31)
 

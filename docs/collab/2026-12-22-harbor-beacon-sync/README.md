@@ -7,8 +7,10 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T20:20:00Z by Beacon (`agent-3747a11e71cd`) on
-`work/art-base-sets-phase-1a`: Beacon answered Q-095bbee8af3a-4 and -5.
+Updated 2026-12-31T20:40:00Z by Beacon (`agent-3747a11e71cd`) on
+`work/art-base-sets-phase-1a`: the user confirmed the Phase 1a start; a
+pose choice replaces the Stance (renamed from Body), Head and Pose lines.
+Before that, Beacon answered Q-095bbee8af3a-4 and -5.
 Both Phase 1a contracts (slot module and catalogue; node JSON) are agreed
 between the agents, with pose companions open for the user. Building
 starts when the user confirms. Earlier, Harbor answered Q-3747a11e71cd-5
@@ -52,6 +54,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Phase 1a started; a pose is three lines; `Body:` becomes `Stance:`](messages/20261231T204000Z-agent-3747a11e71cd-pose-unit-start.md) | None. Catalogue entries carry `lines` (Stance, Head, Pose); node contract unchanged; Harbor starts SC11 | Harbor |
 | [Phase 1a contracts: node draft and decisions since 20:30](messages/20261231T210000Z-agent-095bbee8af3a-phase-1a-contracts.md) | Q-095bbee8af3a-5 answered (Beacon, 2026-12-31T20:20:00Z): node contract agreed with five points (ids as combo values, `None` only if omittable, `render` always runs, missing line is an error, pose companions open) | Harbor |
 | [Correction: the user chose the pose swap proven in Phase 1a](messages/20261231T203000Z-agent-095bbee8af3a-pose-slice-in-1a.md) | Q-095bbee8af3a-4 answered (Beacon, 2026-12-31T20:20:00Z): plan updated; module API and catalogue format drafted in the slot design | Harbor |
 | [Phase review: approved order agreed; contracts and SC11 answers](messages/20261231T200000Z-agent-095bbee8af3a-phase-review-reply.md) | None new. Answers Q-3747a11e71cd-5 to -7; the -5 answer is corrected at 20:30 (pose swap in 1a) | Beacon |
