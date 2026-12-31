@@ -257,7 +257,7 @@ queue directly from each workflow is also easy for me."
 | Node | Role |
 | --- | --- |
 | ST Prompt | The complete prompt as written (generated, hand-made or edited): positive and negative text. It is the only place the prompt is edited. Outputs `prompt` and `negative`. |
-| ST Prompt Swap | Takes `prompt`. A "Swap slots" toggle, then one drop-down per slot (default `Use current`; `None` empties the slot), and a free-text `Label: value` override. The primary slots stay visible (Pose first). The optional ones the user adds later sit behind "show advanced inputs", as on the prefix node. An advanced `set` field is stamped by the generator; blank (curated or hand-made) offers the whole catalogue. Outputs `prompt` (swapped, then rendered for the engine), `variant` and a `summary` for a preview. |
+| ST Prompt Swap | Takes `prompt`. An **Adaptations** switch (off: "Use current prompt"), then one drop-down per slot (default `Use current`; `None` empties the slot), and a free-text `Label: value` override. Slots sit in titled groups. The primary slots stay visible (Pose first). The optional ones the user adds later sit behind "show advanced inputs", as on the prefix node. An advanced `set` field is stamped by the generator; blank (curated or hand-made) offers the whole catalogue. Outputs `prompt` (swapped, then rendered for the engine), `variant` and a `summary` for a preview. |
 | Engine subgraph | Its prompt and negative become linked inputs, so they cannot be edited there. The negative is linked only when the engine uses one (an engine-registry flag). |
 | ST Filename Prefix | Its `variant` takes the swap node's `variant`. Empty when nothing is swapped, so the SC13 path-stamp variant still applies. With one swapped slot the variant is that choice (for example the pose name); several slots wait on Q-095bbee8af3a-1. |
 | ST Load Image | Unchanged. |
@@ -270,7 +270,7 @@ can move into a subgraph, as the downloaded templates' nodes did.
 
 **Rules.**
 
-- **Exact pass-through.** With the toggle off, or every slot at
+- **Exact pass-through.** With Adaptations off, or every slot at
   `Use current` and no override, swapping changes nothing; only the
   engine rendering below applies.
 - **Engine rendering at run time.** The per-engine prompt rewrites that
@@ -298,11 +298,29 @@ can move into a subgraph, as the downloaded templates' nodes did.
   server route which slots a prompt has; the choice lists are a published
   file like `st-engine-choices.json`.
 
+### What the user sees: Adaptations
+
+Decided December 31 (user; words in the
+[SC15 source](../plans/2026-12-30-st-comfyui-tools.md#sc15-source-verbatim)).
+"Slot" and "swap" are the words in code and design documents; the nodes
+and panels never show them.
+
+| Shown | Means |
+| --- | --- |
+| **Adaptations** (an on/off switch) | Choose what changes in this run: a pose, a background or any mix. The same switch is on the swap node and in ST Queue. |
+| **Use current prompt** (Adaptations off) | Queue the prompt as saved. The panel hides every adaptation choice. Matches "Use open workflow". |
+| Group titles, then each adaptation by name | Adaptations sit in titled groups (for example a group holding Pose), each labelled by its own name. The group list is part of the slot registry (Beacon). |
+| **Use workflow setting** (panel default per adaptation) | Each workflow's own saved choice. |
+| **Use current** | The prompt's own text for that one adaptation. |
+| **(all poses)**, **(all backgrounds)** | Every choice the workflow's catalogue offers, one job each, like "(all categories)" in Input Images. |
+
 ### Panels
 
-- **ST Queue (after SC11)** gains slot pickers. For each slot:
-  `Use workflow setting` (the default), `Use current`, one choice or
-  several. `Use workflow setting` queues each workflow with what its own
+- **ST Queue (after SC11)** gains an **Adaptations** switch and, when it
+  is on, the adaptation pickers. Off ("Use current prompt") queues every
+  prompt as saved and hides the pickers. For each slot:
+  `Use workflow setting` (the default), `Use current`, the `(all …)`
+  choice, one choice or several (for example three poses in one batch). `Use workflow setting` queues each workflow with what its own
   swap node has saved, whether the generator preset it or the user set it
   by hand, so each workflow can run with different selections in one
   batch. `Use current` forces the prompt's own text (no swap) for that
@@ -312,7 +330,9 @@ can move into a subgraph, as the downloaded templates' nodes did.
   count ("Pose: 7 of 12 workflows"). A choice goes to every job whose
   prompt has that slot; the others run unchanged and are listed. The
   panel sets the swap node's widgets in each job, as it already sets the
-  prefix node.
+  prefix node. Later (SC18), multi-choice adaptations open in a larger
+  pop-up, and the panel lists what is chosen once it closes, so the
+  choices are visible without Preview.
 - **Panel state survives switching sidebars** (user, December 31):
   selections, ticked engines and expanded folders are kept when the user
   switches to another sidebar and back, so a run needs no re-expanding.
@@ -357,3 +377,5 @@ with the shared job builder, never its own path.
 **Open.** The variant with several swapped slots (Q-095bbee8af3a-1). Whether
 the floating run bar (SC11) is still needed beside the folder queue node.
 Which other workflow-run nodes V3 needs. How far back V3 upgrades reach.
+Whether the swap node's shown title becomes "ST Adaptations" to match
+the switch (the class name can stay).

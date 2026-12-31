@@ -171,6 +171,17 @@ task links its source, which keeps the detail.
   `set` stamp; the variant linked to the prefix node. The swap is proven
   for `Pose` end to end in Phase 1a on `ST2_Qwen_Edit_V3`. Steps:
   [Phase 1a pose slice](../design/st-comfyui-panels.md#phase-1a-pose-slice-harbors-side).
+  Words the user sees (December 31, user): the switch is **Adaptations**
+  (off: "Use current prompt"), slots are shown in titled groups with each
+  labelled by name, and each has an "(all poses)"-style choice
+  ([what the user sees](../design/st-comfyui-panels.md#what-the-user-sees-adaptations)).
+- [ ] **P3 ai** SC18 Adaptations picker pop-up (December 31, user:
+  "That's not an immediate need", to add to the plan). Multi-choice
+  adaptations open in a larger pop-up; on close, the panel lists what is
+  chosen for each, so the choices are visible without Preview. **Gate:**
+  SC15's pose picker in use, and enough adaptations that the in-panel
+  lists get hard to read. Words in the
+  [SC15 source](#sc15-source-verbatim).
 - [ ] **P1 ai** SC16 Text-only V2 (December 31, user: "I agree we deal
   with text-only V2 workflow and get one created and it should be aligned
   and I think we have some art to deal with"). A text-to-image graph (no
@@ -971,6 +982,26 @@ Then (December 31, chat):
 Then (December 31, chat, after Harbor's answer):
 
 > So with that answer, I think I do want to keep the ST Queue Folder and it's possible we want to have other nodes like that as we advance on V3 so that I can pre-set toggles in the workflow and the panels can have option to "use workflow setting" for any slot so it queue's up using what I do have pre-selected in those workflows - whether it's preselected by the genreator or I did it by hand locally for testing.
+
+Then (December 31, chat):
+
+> and the panel also need the same toggle to indicate in a batch whether or not we'll choose to re-write the prompt or just take the prompt "as-is" for the queue ... that toggle would also control the contents in the panel and only show the selections if I choose the toggle to re-write the prompt or "configure slots" or whatever text makes the most sense.
+> We'll need to settle on that terminology to make sure I figure out what to call it - I don't like rewrite the prompt as that's too technical.  We need something more aligns to the purpose of choosing the slots and also slots is too technical.  So what do we "call that" when I am choosing to pick a pose, change a background or any combination of things I am doing?
+
+Harbor offered names (question form). The user answered, verbatim:
+
+- Name of the switch:
+
+  > What about Adaptations - so with Adaptations: On as a "toggle switch" if we can do that on the panel.  Then each other one is a drop-down (or possible a multi-select) if we choose to do that - so I could actually queue up 3 poses in a batch for example.
+  > The other option is that if a panel can somehow have a way to put the multi-selections into a pop-up it could offer a larger space to choose them and then closing the pop-up window would show the selected ones in the panel.  Today with the approach, it's actually hard to see what I have selected in the multi-select boxes until I hit "preview" - which works right now, but as the number of slots is expanded the selection will become complex.  That's not an immediate need - but something to add to th eplan.
+
+- Name for pose, background and so on:
+
+  > We might want each logical section of slots to have their own title and grouping and each one labeled for the group - if that's what you're referring to here.
+
+- Off-state label:
+
+  > Use current  prompt - feels like it's consistent with Use open workflow.  Basically, we'll need to sort out the proper way to have items specified like we do in Input Images (all categories) - so when I pick poses a choice could be (all poses) or (all backgrounds) or whatever.  If that makes sense.  I know I'm answering multiple questions in my head.
 
 Harbor's resulting design (two nodes, the folder queue kept as the
 per-workflow quick run on the shared job builder, panel state kept across
