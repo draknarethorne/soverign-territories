@@ -398,7 +398,7 @@ class NodeIntegrationTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
     def test_queue_folder_script_queues_each_image_and_restores_the_selection(self):
         for script in ("folder_queue.test.mjs", "batch_queue.test.mjs", "jobs_view.test.mjs", "compose.test.mjs",
-                       "single_queue.test.mjs", "templates.test.mjs", "upgrade.test.mjs"):
+                       "single_queue.test.mjs", "templates.test.mjs", "upgrade.test.mjs", "stamp.test.mjs"):
             result = subprocess.run(["node", str(PACKAGE / "tests" / script)], capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, f"{script}: {result.stderr}")
 
@@ -456,8 +456,8 @@ class NodeIntegrationTests(unittest.TestCase):
         self.assertEqual([k for k, (_, options) in types["optional"].items() if options.get("advanced")],
                          ["stage", "label", "character", "engine", "variant"])
         self.assertEqual(types["hidden"], {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"})
-        changed = node.IS_CHANGED()
-        self.assertNotEqual(changed, changed)  # NaN: never reuse a cached prefix (the stamp is invisible to the cache)
+        self.assertFalse(hasattr(node, "IS_CHANGED"))  # the queue-time st_key input keys ComfyUI's cache instead
+        self.assertNotIn("st_key", {**types["required"], **types["optional"]})  # undeclared: validation ignores it
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp) / "Viper UI" / "ComfyUI"
             (base / "user" / "default").mkdir(parents=True)

@@ -693,6 +693,17 @@ class EnginePhaseTests(unittest.TestCase):
                 written = json.loads((pathlib.Path(directory) / "ComfyUI/user/default" / cw.ENGINE_CHOICES_FILE).read_text())
                 self.assertEqual(written["default"]["preselect"], ["qwen"])
 
+    def test_nodes_and_deploy_publish_the_workspace_name_for_the_prefix_node(self):
+        cfg = {"workspaces": {"Viper UI": {}}, "installsRoot": "unused"}
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "ComfyUI/user/default" / cw.WORKSPACE_FILE
+            with mock.patch.object(cw, "comfy_dir", return_value=pathlib.Path(directory) / "ComfyUI"):
+                self.assertTrue(cw.publish_workspace_name(cfg, "Viper UI", dry_run=True))
+                self.assertFalse(path.exists())
+                self.assertTrue(cw.publish_workspace_name(cfg, "Viper UI"))
+                self.assertFalse(cw.publish_workspace_name(cfg, "Viper UI"))
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["workspace"], "Viper UI")
+
 
 class FlowTests(unittest.TestCase):
     """A flow is a second way to run the Prime: the same prompt, another incoming image, its own workflows beside the normal ones."""

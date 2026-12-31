@@ -258,14 +258,26 @@ accepted by the user, and the migration has run in every install.
   `test_naming.py`, `test_prefix_naming.py` and `test_batch_queue.py`.
   Still to do: the hand-made rules (SC13-D16), which wait for the SC13h
   audit.
-- [ ] **P1 ai** SC13d Publish the workspace name per install from
+- [x] **P1 ai** SC13d Publish the workspace name per install from
   `comfy-nodes --apply` and deploy (push-only installs included), beside
   `st-engine-choices.json`, with the slug rule and the missing-file
-  fallback.
-- [ ] **P1 ai** SC13e Path stamp on every queue route: a Run hook for the
+  fallback. Done December 30 (code and fixture test; not yet installed):
+  `publish_workspace_name` writes `st-workspace.json` to each target's
+  `user/default` when it changes; `comfy-nodes` previews it without
+  `--apply`.
+- [x] **P1 ai** SC13e Path stamp on every queue route: a Run hook for the
   active workflow, ST Queue and ST Batch per job (the source workflow's
   path), and the command-line batch hand-off. Stamp the queued copy only;
   the `ST_TABS` scratch tabs and ST Live keep the job's own stamp.
+  Done December 30 (code and fixture tests; not yet installed): every
+  route reaches the frontend's `api.queuePrompt`, which `web/stamp_hook.js`
+  wraps. It stamps the tab's saved path (an unsaved tab gets none; an
+  `ST_TABS` tab keeps its job's stamp). It also adds the undeclared
+  `st_key` input (the stamp and the model files) to each prefix node, so
+  `IS_CHANGED` is gone (SC13-D12). `readJob`, `composeWith` and the ST
+  Queue open-workflow job stamp each job graph; a composed job carries
+  its Qwen source's path. The pure logic and its test are `web/stamp.js`
+  and `tests/stamp.test.mjs`. The cache behaviour is checked live in SC13i.
 - [ ] **P1 ai** SC13f One conversion rule for JS (`upgradeWorkflow`,
   compose's `setPrefixFields`) and Python (`v2_workflows.convert`,
   `make_template`, `comfy_workflows.as_format`, `sync_fields`): the

@@ -628,7 +628,8 @@ NODE_SOURCE = pathlib.Path(__file__).resolve().parent / "filename_node"
 NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "upgrade.py", "web/presets.js", "web/preset_sync.js",
               "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/batch_queue_panel.js", "web/compose.js",
               "web/queue_common.js", "web/single_queue.js", "web/single_queue_panel.js", "web/templates.js",
-              "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js", "web/upgrade.js", "web/upgrade_panel.js", "web/engines.js")
+              "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js", "web/upgrade.js", "web/upgrade_panel.js", "web/engines.js",
+              "web/stamp.js", "web/stamp_hook.js")
 ENGINES_MODULE = NODE_SOURCE / "web" / "engines.js"
 # Node files kept outside the node source: the shared naming rules (docs/design/st-filename-prefix.md), copied unchanged.
 NODE_SHARED = {"prefix_naming.py": ROOT / "tools" / "naming" / "prefix_naming.py"}
@@ -1073,6 +1074,22 @@ def publish_engine_choices(cfg, ws, root=None, dry_run=False):
     """Writes the workspace's engine choices for its ST tabs; True when the file was (or would be) new or changed."""
     path = comfy_dir(cfg, ws, root) / "user" / "default" / ENGINE_CHOICES_FILE
     text = json.dumps(engine_choices_doc(cfg, ws), indent=2) + "\n"
+    if path.is_file() and path.read_text(encoding="utf-8") == text:
+        return False
+    if not dry_run:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+    return True
+
+
+WORKSPACE_FILE = "st-workspace.json"  # {"workspace": "Sovereign Test"}; the prefix node's group for workflows naming none
+
+
+def publish_workspace_name(cfg, ws, root=None, dry_run=False):
+    """Writes the install's workspace name for the prefix node (SC13d); True when the file was (or would be) new or changed."""
+    path = comfy_dir(cfg, ws, root) / "user" / "default" / WORKSPACE_FILE
+    text = json.dumps({"about": "Written by comfy-nodes and deploy; the ST prefix node's default group (lower case, dashes).",
+                       "workspace": ws}, indent=2) + "\n"
     if path.is_file() and path.read_text(encoding="utf-8") == text:
         return False
     if not dry_run:
@@ -2413,6 +2430,9 @@ def cmd_deploy(args):
         if choices_changed:
             print(f"  choices  {ws}/ComfyUI/user/default/{ENGINE_CHOICES_FILE}  (engines the ST tabs offer and pre-select)")
             changes += 1
+        if v2 and publish_workspace_name(cfg, ws, args.root, args.dry_run):
+            print(f"  name     {ws}/ComfyUI/user/default/{WORKSPACE_FILE}  (the prefix node's default group)")
+            changes += 1
 
         def backup_before_change(path):
             nonlocal local_run_started
@@ -3330,6 +3350,8 @@ def cmd_nodes(args):
         if not (comfy / "custom_nodes").is_dir():
             print(f"{ws}: SKIP no ComfyUI/custom_nodes folder at {comfy}")
             continue
+        if publish_workspace_name(cfg, ws, args.root, args.dry_run):
+            print(f"  name     {ws}/ComfyUI/user/default/{WORKSPACE_FILE}" + ("  (dry run)" if args.dry_run else ""))
         changes = node_changes(cfg, ws, args.root)
         if not changes:
             print(f"{ws}: filename node current")

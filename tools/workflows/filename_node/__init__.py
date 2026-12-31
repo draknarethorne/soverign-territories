@@ -201,14 +201,11 @@ class STPOCFilenamePrefix:
             "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
         }
 
-    @classmethod
-    def IS_CHANGED(cls, **_):
-        # The prefix depends on hidden inputs (the path stamp, the prompt's model) that ComfyUI's cache never sees.
-        return float("nan")
-
     def make_prefix(self, filename: str, layout: str, custom_template: str, fallback_name: str, fallback_id: str,
                     group: str = "", stage: str = "", label: str = "", character: str = "", engine: str = "",
                     variant: str = "", prompt=None, extra_pnginfo=None):
+        # No IS_CHANGED (ComfyUI calls it without the hidden inputs): the front end adds an undeclared st_key input
+        # (web/stamp.js: the path stamp and model files) to the queued prompt, which ComfyUI's cache signature includes.
         workspace, published = ("", True) if group.strip() else install_workspace()
         prefix, identity, values = resolve_prefix(filename, layout, custom_template, fallback_name, fallback_id,
                                                   group, stage, label, character, engine, variant,

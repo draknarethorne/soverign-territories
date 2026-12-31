@@ -3,6 +3,7 @@
 import { app } from "../../scripts/app.js";
 import { engineOf, imagesByFolder, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
 import { withOwnEngine } from "./compose.js";
+import { stampGraph } from "./stamp.js";
 import { addTemplateJobs, busy, composeFrom, composeWith, confirmLarge, engineChoices, estimateText, folderImages,
   followControls, followRunningJobs, imageFolders, jobSummary, listWorkflows, outcome, queueInTab, readJob, readWorkflow,
   showChosenImages, skippedText, ST_TABS, templateSelect } from "./queue_common.js";
@@ -168,7 +169,7 @@ function render(root) {
     const byKey = new Map(p.jobs.map((j, i) => [p.keys[i], j]));
     const build = async (key) => {
       const job = byKey.get(key);
-      if (job.how === "open") return withOwnEngine(plainCopy(graph), choices?.engines, openPath);
+      if (job.how === "open") return stampGraph(withOwnEngine(plainCopy(graph), choices?.engines, openPath), openPath);
       if (job.how === "from-open") return await composeFrom(plainCopy(graph), openPath, job.engine, choices);
       if (job.how === "template-open") {
         return await composeWith(plainCopy(graph), openPath, job.engine, job.info, choices?.megapixels, choices?.engines);
