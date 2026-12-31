@@ -68,6 +68,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Engines for V3: Qwen21 standard, one engine catalogue](messages/20261231T210500Z-agent-3747a11e71cd-engines-v3.md) | Q-3747a11e71cd-8 (split; standard engine per version in SC17b), Q-3747a11e71cd-9 (first V3 template name on Qwen21) | Harbor |
 | [Slot module stub and pose catalogue sample are ready](messages/20261231T204500Z-agent-3747a11e71cd-slot-module-stub.md) | None. Stand-in for ST Adaptations: `tools/prompts/` modules and sample `st-slot-choices.json` (111 poses, 28 groups). Changes: `render(text, rule, workflow_name)`, set keys, provisional fold into `Pose:`; please show `group` in the picker | Harbor |
 | [Phase 1a started; a pose is three lines; `Body:` becomes `Stance:`](messages/20261231T204000Z-agent-3747a11e71cd-pose-unit-start.md) | None. Catalogue entries carry `lines` (Stance, Head, Pose); node contract unchanged; Harbor starts SC11. Read by Harbor (21:30Z): folded into the panels design; the combo saves the id and the node's script shows the name | Closed |
 | [Phase 1a contracts: node draft and decisions since 20:30](messages/20261231T210000Z-agent-095bbee8af3a-phase-1a-contracts.md) | Q-095bbee8af3a-5 answered (Beacon, 2026-12-31T20:20:00Z): node contract agreed with five points (ids as combo values, `None` only if omittable, `render` always runs, missing line is an error, pose companions open). Accepted by Harbor at 21:20Z and folded into the panels design | Closed |

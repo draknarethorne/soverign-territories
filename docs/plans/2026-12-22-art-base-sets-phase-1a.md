@@ -96,8 +96,20 @@ Pose slice progress (Beacon):
 - [ ] `Body:` to `Stance:` rename in pose data and templates (test render
   by the user); the bare-base `Head:` line clash.
 - [ ] Report-only slot checker (the BS1e direct audit).
-- [ ] Generator emits `ST2_Qwen_Edit_V3` with the ST Prompt and ST
+- [ ] Generator emits the first V3 template with the ST Prompt and ST
   Adaptations nodes and a `set` stamp; retire one set's pose duplicates.
+  **V3 defaults to Qwen21 (user, December 31):** V3 workflows are
+  Qwen21 by default and plain Qwen moves into its own `Qwen` engine
+  subfolder like the other engines. Harbor has the same direction and
+  settles the template and folder names (SC17); the generator follows
+  them. The switch exists: the `standard` engine in
+  `workflows/workspaces.json` gets the source folder and every other
+  engine a folder below it (`source_naming.engine_registry`). Moving
+  `standard` to Qwen21 is not enough on its own: `comfy_workflows.py`
+  (`prompt_index` default, seed engine, `engine_of` fallback, the
+  Qwen-only negative check) and `refresh.py` hard-code `"qwen"` as the
+  standard engine; they must read `source_naming.STANDARD` first (one
+  engine list, the user's consistency rule).
 
 Notes on the proposal:
 
