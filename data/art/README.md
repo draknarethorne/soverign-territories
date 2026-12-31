@@ -623,10 +623,9 @@ data/art/
 │                                   head-human.txt (any angle/framing/expression), hair-human.txt,
 │                                   motion-human.txt, wardrobe-human.txt (clothing and armor),
 │                                   scene-staged-human.txt, scene-complete-human.txt
-│                                   (optional Companion line; glamour via components.photo_style),
-│                                   scene-minimal-human.txt,
-│                                   scene-combat-human.txt — no casting-eyes-glow line, for
-│                                   non-caster martial heroes). Naming: `<stage>-<archetype>.txt`;
+│                                   (optional Companion and eye-effect lines; glamour via
+│                                   components.photo_style; martial heroes set eye_effect "off"),
+│                                   scene-minimal-human.txt). Naming: `<stage>-<archetype>.txt`;
 │                                   a STUDIO stage (grey backdrop) is any non-scene stage, a SCENE adds a
 │                                   realm, background and effects.
 │   └── dragons/                    ✅ Archetype: Elder Dragon (pose-dragon.txt, head-dragon.txt) —
@@ -748,11 +747,11 @@ non-racial), and `hair` moved under `races/human/cosmetics/`.
 Wearing/Arms/Jewelry/Back/Legs&feet/Holding; the archived Raven outfit instead has Drapes and
 Belt&kit (no Holding at all). That's expected, not a bug: a new outfit shape may need its own
 template variant rather than forcing every outfit through one fixed slot list. The **scene** stage
-has four template variants for this reason (see "Complete vs staged scenes" below): `scene-staged-human.txt` (preserve everything from a prior
+has three template variants for this reason (see "Complete vs staged scenes" below): `scene-staged-human.txt` (preserve everything from a prior
 stage, only add atmosphere — the **two-stage** path: feed in an already-rendered clothing/armor
 image), `scene-complete-human.txt` (describe the outfit directly — the **single-stage**,
 A-pose-in/full-scene-out path; its optional `Companion:` line takes `components.companion` for a bonded
-pet/dragon), `scene-combat-human.txt` (martial heroes, no casting-eyes line) and `scene-minimal-human.txt` (wearing/pose/effects/background only — no
+pet/dragon; martial heroes set `components.eye_effect: "off"` to drop the casting-eyes line) and `scene-minimal-human.txt` (wearing/pose/effects/background only — no
 jewelry/weapon/companion slots, for lower-priority content like the Angel Primes test-bed where
 footwear is baked into the one bundled `wearing` piece instead of decomposed). A **companion** is
 its own piece, deliberately separate from `background` — the dragon's identity/placement is one
@@ -846,10 +845,11 @@ Lyran, Hauk), **Striker** (`leather/leather-striker.json` + `swords/greatsword.j
 Dorian, Zephyr), **Rogue** (`leather/leather-rogue.json` + `daggers/paired-daggers.json` — Nizaras,
 Malakor; Corin uses the same armor with `polearms/trident.json` instead, fitting his Beast Lord/
 Water theme). All embed `{{PRIMARY}}`/`{{ACCENT_SOFT}}` so each hero renders in his own palette.
-A new `scene-combat-human.txt` template variant exists alongside the 4 caster-oriented scene
-templates — it drops the hardcoded "Eyes glowing {{ACCENT_SOFT}}, luminous, mid-cast" line (and
+A `scene-combat-human.txt` template variant was added alongside the 4 caster-oriented scene
+templates — it dropped the hardcoded "Eyes glowing {{ACCENT_SOFT}}, luminous, mid-cast" line (and
 the bust-related negative-prompt terms), which doesn't fit a non-caster martial hero standing in
-a signature scene. This first pass is deliberately bare-bones (one armor set, one signature scene
+a signature scene. Since December 31 these cards use `scene-complete-human.txt` with
+`components.eye_effect: "off"` instead (same prompts). This first pass is deliberately bare-bones (one armor set, one signature scene
 each) — the Iridescent/Raven-style per-hero decomposition the Drakn sisters have can follow later,
 per-hero, as each one gets real design attention.
 
@@ -973,7 +973,7 @@ writes are not rolled back.
 Noticed while building signature scenes: a Transcendent/Mythic **signature** card (companion,
 elemental effects, hero-specific weapon) is a fundamentally richer *kind* of card than a Common/
 Uncommon **unit** card will be — they probably shouldn't share a template file long-term, the way
-`scene-combat-human.txt` already diverged from the caster-oriented scene templates for a different
+the old `scene-combat-human.txt` diverged from the caster-oriented scene templates for a different
 *reason* (non-caster vs caster). As the roster grows past heroes into units/buildings/tactics,
 template naming/organization will likely need a second axis beyond "archetype" (`heroes/`,
 `dragons/`) — something like **card tier/type**, so it's clear at a glance which templates are
@@ -1434,7 +1434,7 @@ Glow is only ever added in `scene` stages.
 Scene glow pieces live in `data/art/wardrobe/effects/eyes/`: `natural` (no glow), `iris-kindling` (glow just starting at the
 iris rim), `partial-glow` (**default**, mid-cast, iris detail kept), `full-glow` (power peak, overrides the eye colour and
 dominates the face). Override per scene card: `"eye_effect": "data/art/wardrobe/effects/eyes/full-glow.json"`.
-`scene-combat-human.txt` has no eye line (martial heroes). These alternatives exist for ideation: try them, then settle
+`"eye_effect": "off"` drops the eye line (martial heroes). These alternatives exist for ideation: try them, then settle
 which suits which art.
 
 **Figure: standard plate, then the individual build.** The Figure line is the physique fields in order, then any `distinguishingMarks`:
@@ -1533,6 +1533,10 @@ the whole expression/gaze from scratch for a minor variation. See `_sets/drakn-s
 scene/drakness-elegant-casting.json` — `commanding-cast.json`'s own default expression ("composed,
 commanding, lips softly together.") stays, with "a faint, knowing smile, teeth just barely
 visible." appended after it.
+
+**`"off"` empties a slot.** `"eye_effect": "off"` (any slot) leaves that slot empty, including any
+default the generator would add, so the template's optional `?` line for it drops. Combat scenes use
+it for heroes who do not cast.
 
 **Worked example — overriding an expression** (`_sets/drakn-sisters/draknora/5_Scenes/draknora-dragon-flight.json`):
 

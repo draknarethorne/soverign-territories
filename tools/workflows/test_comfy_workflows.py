@@ -103,7 +103,6 @@ class SceneBackgroundOrderTests(unittest.TestCase):
         templates = {
             "4_Wardrobe/showcase-human.txt": False,
             "4_Wardrobe/showcase-photo-human.txt": True,
-            "5_Scenes/scene-combat-human.txt": True,
             "5_Scenes/scene-minimal-human.txt": True,
             "5_Scenes/scene-staged-human.txt": True,
             "5_Scenes/scene-complete-human.txt": True,

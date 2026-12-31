@@ -7,6 +7,7 @@
   "pose": "He stands with weight shifted onto one leg, shoulders relaxed, a sharp, watchful gaze toward the camera — a coiled stance ready to move, his expression calm and weathered, eyes scanning like a hunter at sea.",
   "effects": "Fine sea-spray drifts faintly in the air around him.",
   "components": {
+    "eye_effect": "off",
     "wearing": "data/art/heroes/drakn-bound/corin-tidewalker/clothing/armor-default-wearing.json",
     "jewelry": "none, unadorned",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
@@ -14,6 +15,6 @@
     "companion": "his bonded Shark, a massive sleek predator circling in the shallows at his feet",
     "background": "data/art/backgrounds/fantasy/cityscape/citadel-skyline-dusk.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-combat-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "First-pass minimal signature scene — reuses the rogue-group default wardrobe set + the thematic trident + the existing coastal-cityscape background."
 }

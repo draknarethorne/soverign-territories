@@ -826,6 +826,26 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                     self.assertNotIn(", ,", negative)
                     self.assertNotIn("{{", positive + negative)
 
+    def test_off_empties_a_defaulted_slot(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        card = gp.load_card(root / "data/art/_sets/drakn-bound/draknare-thorne/5_Scenes/draknare-thorne-scene-signature.json")
+        self.assertEqual("off", card["components"]["eye_effect"])
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = source_file(tmp, "scene")
+            for off in (True, False):
+                if not off:
+                    del card["components"]["eye_effect"]
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with self.subTest(off=off), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                    positive = write.call_args.args[1].split("\nprompt:", 1)[1].split("negative prompt:", 1)[0]
+                    self.assertEqual(not off, "Eyes: irises softly aglow" in positive)
+                    self.assertNotIn("{{", positive)
+                    self.assertNotIn("\n\n\n", positive)
+
     def test_alpha_can_repeat_a_selected_face_anchor(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/ordered/female-alpha-prime-ordered.json"

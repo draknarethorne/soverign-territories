@@ -328,10 +328,15 @@ Direction so far (details and sources in the analysis):
       `scene-complete-human.txt`, matching the documented complete and
       staged scene split (0 prompt changes; prompt names come from card
       paths).
-    - Open (user decision): `scene-combat` and `scene-minimal` stay
-      separate. Merging them would add the casting eye-effect line and
-      the figure negatives to their 150 prompts; minimal's modern scenes
-      negate "glowing effects", so that would contradict them.
+    - Done: `scene-combat` merged into `scene-complete`. A
+      `components.<slot>` value of `"off"` now empties any slot and its
+      default; the 10 combat cards set `eye_effect: "off"`, and the
+      template's eye-effect line is optional.
+    - Open (user decision): `scene-minimal` stays separate. Merging it
+      would add the figure negatives (the bust terms) to its 140 Angel
+      Primes prompts, which never had them; it also needs
+      `eye_effect: "off"`, because its modern scenes negate
+      "glowing effects".
     - Next: the `bare-base` and
       `bare-neutral` pair also differ in the instruction sentence, the
       `Wearing` label and key-detail defaults (`ownBust` against `bust`

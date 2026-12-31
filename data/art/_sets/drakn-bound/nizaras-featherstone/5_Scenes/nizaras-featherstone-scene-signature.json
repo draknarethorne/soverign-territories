@@ -7,6 +7,7 @@
   "pose": "He stands with weight shifted onto one leg, shoulders relaxed, a sharp, watchful gaze toward the camera — a coiled stance ready to move, a faint, knowing smile, utterly at ease in the undergrowth.",
   "effects": "Loose leaves and faint pollen drift and swirl gently around him, stirred by the grove's living magic.",
   "components": {
+    "eye_effect": "off",
     "wearing": "data/art/heroes/drakn-bound/nizaras-featherstone/clothing/armor-default-wearing.json",
     "jewelry": "none, unadorned",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
@@ -14,6 +15,6 @@
     "companion": "his bonded Treant, an ancient tree-guardian with bark-like skin and leafy limbs, standing watch among the grove behind him",
     "background": "data/art/backgrounds/fantasy/forests/ancient-grove.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-combat-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "First-pass minimal signature scene — reuses the rogue-group default wardrobe set + the existing ancient-grove background (fits Grass thematically)."
 }

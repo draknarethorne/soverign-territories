@@ -7,6 +7,7 @@
   "pose": "He stands with weight grounded and even, shoulders squared to the camera, chin level, a focused and steady gaze — a disciplined, battle-ready stance, his expression calm and controlled, breath visible in the cold air.",
   "effects": "Fine snowflakes drift and swirl gently in the cold air around him, catching the torchlight.",
   "components": {
+    "eye_effect": "off",
     "wearing": "data/art/heroes/drakn-bound/lyran-frostfall/clothing/armor-default-wearing.json",
     "jewelry": "none, unadorned",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
@@ -14,6 +15,6 @@
     "companion": "his bonded Frost Owl, a great owl with ice-pale feathers and glowing blue eyes, perched nearby watching the scene",
     "background": "data/art/backgrounds/fantasy/castle/ancient-stone-hall.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-combat-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "First-pass minimal signature scene — reuses the tank-group default wardrobe set + the existing castle background."
 }
