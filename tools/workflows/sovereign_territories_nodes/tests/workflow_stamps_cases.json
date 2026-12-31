@@ -1,0 +1,25 @@
+{
+  "_comment": "Shared by workflow_stamps.test.mjs (web/workflow_stamps.js) and test_workflow_stamps.py (tools/workflows/workflow_stamps.py): both must read each workflow's version, standard engine and set as expected.",
+  "versions": {"standard": "qwen", "baseline": "V2", "active": ["V2", "V3"], "standardByVersion": {"V2": "qwen", "V3": "qwen21"}},
+  "cases": [
+    {"name": "a V2 workflow: no stamp, no ST Prompt", "workflow": {"nodes": [{"id": 1, "type": "SaveImage", "widgets_values": ["x"]}]},
+     "version": "V2", "standard": "qwen", "set": ""},
+    {"name": "a stamped V3 template", "workflow": {"extra": {"st_version": "V3", "st_set": "_base_sets/female"},
+      "nodes": [{"id": 1, "type": "STPrompt", "widgets_values": ["P", "N"]}, {"id": 2, "type": "STAdaptations", "widgets_values": [false, "Use current", "", "", ""]}]},
+     "version": "V3", "standard": "qwen21", "set": "_base_sets/female"},
+    {"name": "unstamped but holding ST Prompt reads as V3", "workflow": {"nodes": [{"id": 1, "type": "STPrompt", "widgets_values": ["P", ""]}]},
+     "version": "V3", "standard": "qwen21", "set": ""},
+    {"name": "the stamp wins over the graph", "workflow": {"extra": {"st_version": "V2"}, "nodes": [{"id": 1, "type": "STPrompt", "widgets_values": ["P", ""]}]},
+     "version": "V2", "standard": "qwen", "set": ""},
+    {"name": "a version the record does not list keeps its stamp and the registry's standard", "workflow": {"extra": {"st_version": " V4 "}, "nodes": []},
+     "version": "V4", "standard": "qwen", "set": ""},
+    {"name": "a filled set widget overrides the stamp", "workflow": {"extra": {"st_set": "_base_sets/female"},
+      "nodes": [{"id": 2, "type": "STAdaptations", "widgets_values": [true, "kneeling", "", " _base_sets/angel-primes ", ""]}]},
+     "version": "V2", "standard": "qwen", "set": "_base_sets/angel-primes"},
+    {"name": "a short widget list and a blank stamp give no set", "workflow": {"extra": {"st_set": "  ", "st_version": ""},
+      "nodes": [{"id": 2, "type": "STAdaptations", "widgets_values": [true]}]},
+     "version": "V2", "standard": "qwen", "set": ""},
+    {"name": "extra that is not an object is ignored", "workflow": {"extra": ["V3"], "nodes": []},
+     "version": "V2", "standard": "qwen", "set": ""}
+  ]
+}

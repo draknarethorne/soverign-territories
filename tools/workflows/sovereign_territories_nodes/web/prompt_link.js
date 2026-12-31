@@ -29,6 +29,14 @@ export function swapValues(wf) {
   return SWAP_DEFAULTS.map((d, i) => (Array.isArray(v) && v[i] !== undefined ? v[i] : d));
 }
 
+// The engine's prompt subgraph instance: the first top-level node whose type is one of the graph's subgraphs and whose
+// first widget value is text (its prompt), or null. The target linkPromptNodes puts the two nodes in front of.
+export function promptInstance(wf) {
+  const ids = new Set((wf.definitions?.subgraphs ?? []).map((s) => s.id));
+  return (wf.nodes ?? []).find((n) => ids.has(n.type) && Array.isArray(n.widgets_values)
+    && n.widgets_values.length >= 2 && typeof n.widgets_values[0] === "string") ?? null;
+}
+
 function nextIds(wf) {
   const nodeMax = Math.max(wf.last_node_id ?? 0, ...(wf.nodes ?? []).map((n) => n.id));
   const linkMax = Math.max(wf.last_link_id ?? 0, ...(wf.links ?? []).map((l) => (Array.isArray(l) ? l[0] : l.id)));

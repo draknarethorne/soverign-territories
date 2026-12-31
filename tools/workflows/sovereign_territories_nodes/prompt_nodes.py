@@ -75,7 +75,8 @@ class STAdaptations:
                 "override": ("STRING", {"default": "", "multiline": True, "advanced": True, "tooltip": (
                     "'Keyword: value' lines applied after the choices, e.g. 'Pose: arms raised.' Gives no variant.")}),
                 "set": ("STRING", {"default": "", "advanced": True, "tooltip": (
-                    "The art set whose choices the picker offers, stamped by the generator. Blank: the whole catalogue.")}),
+                    "The art set whose choices the picker offers; filled, it overrides the workflow's set stamp "
+                    "(extra.st_set, written by the generator). Blank and unstamped: the whole catalogue.")}),
                 "engine": ("STRING", {"default": "", "advanced": True, "tooltip": (
                     "The engine to write the prompt for. Blank: the model the workflow loads.")}),
             },

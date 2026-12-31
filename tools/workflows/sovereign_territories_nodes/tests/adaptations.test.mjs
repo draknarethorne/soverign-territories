@@ -40,4 +40,14 @@ set.callback();
 assert.deepEqual(pose.options.values, [USE_CURRENT, "slow-walk"]);
 assert.equal(attachAdaptations(node, catalogue), null);
 
+// A blank set widget uses the workflow's extra.st_set stamp; a filled one overrides it.
+const stamped = { name: "pose", value: USE_CURRENT, options: { values: [] } };
+const blank = { name: "set", value: " " };
+const inGraph = { graph: { extra: { st_set: "sovereign-females" } }, widgets: [stamped, blank] };
+attachAdaptations(inGraph, catalogue);
+assert.deepEqual(stamped.options.values, [USE_CURRENT, "slow-walk"]);
+blank.value = "nope";
+blank.callback();
+assert.equal(stamped.options.values.length, 4);
+
 console.log("adaptations tests passed");

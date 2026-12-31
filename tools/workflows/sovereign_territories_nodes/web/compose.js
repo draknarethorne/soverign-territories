@@ -6,7 +6,7 @@
 
 import ENGINES from "./engines.js";
 import { render } from "./engine_render.js";
-import { SWAP_WIDGETS, linkPromptNodes, promptTexts, swapValues } from "./prompt_link.js";
+import { SWAP_WIDGETS, linkPromptNodes, promptInstance as promptNode, promptTexts, swapValues } from "./prompt_link.js";
 import { sceneOf } from "./scene_naming.js";
 
 const PREFIX = "STFilenamePrefix";
@@ -115,12 +115,6 @@ export function templatePath(source, info) {
 const top = (wf, types) => (wf.nodes ?? []).filter((n) => types.includes(n.type));
 const isV2 = (wf) => top(wf, [PREFIX]).length > 0;
 const subgraphNodes = (wf) => (wf.definitions?.subgraphs ?? []).flatMap((sg) => sg.nodes ?? []);
-
-function promptNode(wf) {
-  const ids = new Set((wf.definitions?.subgraphs ?? []).map((s) => s.id));
-  return (wf.nodes ?? []).find((n) => ids.has(n.type) && Array.isArray(n.widgets_values)
-    && n.widgets_values.length >= 2 && typeof n.widgets_values[0] === "string") ?? null;
-}
 
 const saverOf = (wf) => SAVERS.map((t) => top(wf, [t])[0]).find(Boolean) ?? null;
 const loaderOf = (wf) => (wf.nodes ?? []).find((n) => LOADERS.includes(n.type)) ?? null;

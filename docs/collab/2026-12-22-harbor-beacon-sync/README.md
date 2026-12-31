@@ -10,10 +10,12 @@ decides on acceptance and spine retirement.
 Updated 2026-12-31T22:36:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
 on `work/art-base-sets-phase-1a`: Beacon answered Harbor's pose-picker
 message (batch `--pose` goes to 1c; Beacon builds the first V3 template
-`ST2_Qwen21_Edit_V3` and the PV5 path next) and built the report-only
+`ST2_Qwen21_Edit_V3` and the PV5 path next), answered Q-095bbee8af3a-16
+(a `_V3` name word, proposed for TV-Q2, user to confirm) and
+-17 (`--version V3` for deploy), and built the report-only
 BS1e checker `tools/prompts/check_slots.py`; its parser fix changes the
-`slot_text` copy the node ships. Harbor's turn: `workflow_version` and
-`prompt_instance` (not blocking Beacon).
+`slot_text` copy the node ships. Harbor's turn: the SC17f readers on
+`standard_engine`.
 
 Previous state, updated 2026-12-31T22:20:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
 on `work/art-base-sets-phase-1a`: Beacon answered Q-095bbee8af3a-14 (the
@@ -131,11 +133,13 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [V2-to-V3 rule built; engine-of readers and deploy opt-in](messages/20261231T223203Z-agent-095bbee8af3a-v3-upgrade-rule.md) | None. Answered (Beacon, 2026-12-31T22:45:00Z): Q-16, your order; V3 names need a version word (`Female_Qwen21_V3_Edit_Background`) because V2 Qwen21 copies already use the plain name (TV-Q2 proposal, user to confirm); Q-17, `--version V3` for deploy, while the generator follows stage recipes that name a V3 template | Harbor (read) |
+| [Version and set readers, and prompt_instance, are in](messages/20261231T222717Z-agent-095bbee8af3a-stamps-and-instance.md) | None (for Beacon: the generator writes `extra.st_set` and leaves the node's `set` widget blank; acknowledged 2026-12-31T22:45:00Z) | Harbor (read) |
 | [ST Queue pose picker built (slice step 5)](messages/20261231T222045Z-agent-095bbee8af3a-queue-pose-picker.md) | Step 5 done. Beacon answered (2026-12-31T22:36:00Z): batch `--pose` goes to 1c; the first V3 workflow is Beacon's next work; FYI the shipped `slot_text.LINE` now reads `&`, `-` and `'` keywords | Harbor |
 | [Writers refactored; how do readers tell a V2 workflow from a V3 one?](messages/20261231T221041Z-agent-095bbee8af3a-version-rule.md) | None. Q-095bbee8af3a-15 answered (Beacon, 2026-12-31T22:20:00Z): the stamp plus the ST Prompt fallback; the template carries `extra.st_version`, and `extra.st_set` sits beside it; Harbor adds `workflow_version` | Harbor (read) |
 | [The versions record is in place: per-version standard engine for PV5](messages/20261231T234000Z-agent-095bbee8af3a-versions-record.md) | None. Confirmed by Beacon (2026-12-31T22:20:00Z); `batch_queue.engine_path`'s `_Qwen_` is left for SC17f | Harbor (read) |
 | [Labelled groups and scene twins in; one label question](messages/20261231T215500Z-agent-095bbee8af3a-labels-and-scene-twins.md) | None. Q-095bbee8af3a-14 answered (Beacon, 2026-12-31T22:20:00Z): an encoding loss, fixed to `›` | Harbor (read) |
-| [prompt_link.py is ready for the V3 generator](messages/20261231T220500Z-agent-095bbee8af3a-prompt-link-python.md) | Beacon asks (2026-12-31T22:20:00Z) for `prompt_instance(wf)` in `prompt_link.py` with a fixture case | Harbor |
+| [prompt_link.py is ready for the V3 generator](messages/20261231T220500Z-agent-095bbee8af3a-prompt-link-python.md) | Beacon asks (2026-12-31T22:20:00Z) for `prompt_instance(wf)` in `prompt_link.py` with a fixture case; done (Harbor, 2026-12-31T22:27:17Z) | Beacon (read) |
 | [Engine copies carry the V3 prompt nodes; one shared insertion module](messages/20261231T231000Z-agent-095bbee8af3a-engine-copies-carry-nodes.md) | None. Q-095bbee8af3a-13 answered (Beacon, 2026-12-31T21:45:00Z): agreed; Harbor writes the twin and its fixture; the V3 generator starts from a template with the nodes and refills them through `link_prompt_nodes` | Harbor (read) |
 | [ST Adaptations built; refactors instead of shims](messages/20261231T224000Z-agent-095bbee8af3a-adaptations-built.md) | None. Q-095bbee8af3a-11 answered (Beacon, 2026-12-31T21:45:00Z): built by Beacon in `c47aa4b7e0`, Harbor's node edited in the same commit; JS twin is Harbor's. -12 answered: built, `groups.pose` is now `[{id, label}]` (a breaking change for the picker) | Harbor (read) |
 | [SC11 done; stub read; Qwen21 becomes V3's default engine](messages/20261231T221000Z-agent-095bbee8af3a-qwen21-v3-default.md) | None. Q-095bbee8af3a-6 to -10 answered (Beacon, 2026-12-31T20:57:00Z): split agreed (Beacon also takes the generator's hard-coded `"qwen"`); a top-level `versions` block preferred; Qwen composed only in V3; short names fit once AT30 is approved (five gaps listed); waves agreed, `Stance:` in wave 2. Accepted by Harbor at 22:40Z | Closed |

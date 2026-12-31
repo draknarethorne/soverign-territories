@@ -38,6 +38,15 @@ def swap_values(wf: dict) -> list:
     return [v[i] if i < len(v) else d for i, d in enumerate(SWAP_DEFAULTS)]
 
 
+def prompt_instance(wf: dict) -> dict | None:
+    """The engine's prompt subgraph instance: the first top-level node whose type is one of the graph's subgraphs and
+    whose first widget value is text (its prompt), or None. The target link_prompt_nodes puts the two nodes in front
+    of; the generator calls link_prompt_nodes(wf, prompt_instance(wf), ...) on a loaded V3 template."""
+    ids = {s.get("id") for s in (wf.get("definitions") or {}).get("subgraphs") or []}
+    return next((n for n in wf.get("nodes") or [] if n.get("type") in ids and isinstance(n.get("widgets_values"), list)
+                 and len(n["widgets_values"]) >= 2 and isinstance(n["widgets_values"][0], str)), None)
+
+
 def _link_id(link) -> int:
     return link[0] if isinstance(link, list) else link["id"]
 

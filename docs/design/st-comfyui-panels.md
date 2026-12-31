@@ -274,7 +274,7 @@ queue directly from each workflow is also easy for me."
 | Node | Role |
 | --- | --- |
 | ST Prompt | The complete prompt as written (generated, hand-made or edited): positive and negative text. It is the only place the prompt is edited. Outputs `prompt` and `negative`. |
-| ST Adaptations | The swap node (shown title; "swap" stays the word in code). Takes `prompt`. An **Adaptations** switch (off: "Use current prompt"), then one drop-down per option, that is per slot (default `Use current`; `None`, which empties the slot, only where the registry marks the slot `omittable`, so not for Pose in 1a), and a free-text `Label: value` override. The drop-down's saved values are choice ids, not shown names, so renaming a choice never breaks a saved workflow; shown names appear in the SC18 pop-up. Options sit in titled groups. The primary options stay visible (Pose first). The optional ones the user adds later sit behind "show advanced inputs", as on the prefix node. An advanced `set` field is stamped by the generator; blank (curated or hand-made) offers the whole catalogue. Outputs `prompt` (swapped, then rendered for the engine), `variant` and a `summary` for a preview. |
+| ST Adaptations | The swap node (shown title; "swap" stays the word in code). Takes `prompt`. An **Adaptations** switch (off: "Use current prompt"), then one drop-down per option, that is per slot (default `Use current`; `None`, which empties the slot, only where the registry marks the slot `omittable`, so not for Pose in 1a), and a free-text `Label: value` override. The drop-down's saved values are choice ids, not shown names, so renaming a choice never breaks a saved workflow; shown names appear in the SC18 pop-up. Options sit in titled groups. The primary options stay visible (Pose first). The optional ones the user adds later sit behind "show advanced inputs", as on the prefix node. An advanced `set` field overrides the workflow's set stamp (`extra.st_set`, written by the generator; see [workflow stamps](#workflow-stamps)); blank and unstamped (curated or hand-made) offers the whole catalogue. Outputs `prompt` (swapped, then rendered for the engine), `variant` and a `summary` for a preview. |
 | Engine subgraph | Its prompt and negative become linked inputs, so they cannot be edited there. The negative is linked only when the engine uses one (an engine-registry flag). |
 | ST Filename Prefix | Its `variant` takes the swap node's `variant`. Empty when nothing is swapped, so the SC13 path-stamp variant still applies. With one swapped slot the variant is that choice (for example the pose name); several slots wait on Q-095bbee8af3a-1. |
 | ST Load Image | Unchanged. |
@@ -381,6 +381,18 @@ once it closes (SC18).
   ([upgrade rule](workflow-template-versions.md#upgrading-older-workflows-always-supported));
   how far back each V3 feature reaches is decided as the V3 work finds
   gaps. Deploy `convert` uses the same rule.
+  As built (December 31, rule only): `web/v3_upgrade.js` `upgradeToV3`
+  and its Python twin `tools/workflows/v3_upgrade.py` `upgrade_to_v3`
+  (one fixture, `tests/v3_upgrade_cases.json`). They find the prompt
+  instance (`prompt_instance`), move its text (named values first)
+  into ST Prompt unchanged through `link_prompt_nodes`, leave ST
+  Adaptations at its defaults, stamp `extra.st_version: "V3"` (keeping
+  the other `extra` keys) and report the slots whose lines the text holds,
+  from the published catalogue's keywords (legacy ones too). A graph that
+  already holds ST Prompt is left unchanged; one without a prompt
+  subgraph is refused by name. Not yet offered in the ST Upgrade panel or
+  deploy: the version choice there, and how deploy opts in, are agreed
+  with Beacon first.
 
 ### Phase 1a pose slice (Harbor's side)
 
@@ -501,3 +513,21 @@ in the drop-down and the SC18 pop-up.
 Both Phase 1a contracts were agreed between Harbor and Beacon on December
 31 (Beacon's answer to Q-095bbee8af3a-5); building starts when the user
 confirms the 1a start.
+
+### Workflow stamps
+
+ST facts a workflow carries in `workflow.extra`, read through one pair of
+modules: `tools/workflows/workflow_stamps.py` and its JS twin
+`web/workflow_stamps.js`, kept equal by the fixture
+`tests/workflow_stamps_cases.json` (agreed with Beacon,
+Q-095bbee8af3a-15, December 31).
+
+| Stamp | Written by | Read as |
+| --- | --- | --- |
+| `st_version` | Each master template carries its own (`"V3"`); the generator keeps the template's `extra` as it refills; ST Upgrade writes it as it adds the V3 nodes. | `workflow_version(wf, versions)`: the stamp, else `V3` when the graph holds ST Prompt, else the baseline. `standard_engine` gives that version's standard engine (`standardByVersion`, else the registry's standard). |
+| `st_set` | The generator, for the set the workflow was generated from. | `workflow_set(wf)`: ST Adaptations' filled `set` widget (an override), else the stamp, else blank (the whole catalogue). The node's picker and ST Queue's `(all poses)` use it. |
+
+The engine's prompt subgraph instance is found by the one rule
+`prompt_instance(wf)` in `prompt_link` (both languages; `compose.js`
+uses it). The generator calls `link_prompt_nodes(wf, prompt_instance(wf),
+...)` on a loaded V3 template.

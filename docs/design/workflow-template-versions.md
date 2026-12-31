@@ -146,7 +146,11 @@ a code search on December 31; each must be covered. The record is in place
 `source_naming.engine_registry` publishes `standardByVersion`, `baseline`
 and `active` in `engines.js`, and `engine_dirs(engine, version)` gives each
 version's folders. `standard` and `STANDARD` still name the baseline's
-engine until each reader below takes its workflow's version:
+engine until each reader below takes its workflow's version. A
+workflow's version is read by one rule, `workflow_version(wf, versions)`
+(the template's `extra.st_version` stamp, else V3 when the graph holds ST
+Prompt, else the baseline), and its standard engine by `standard_engine`
+([workflow stamps](st-comfyui-panels.md#workflow-stamps)):
 
 | Where | Assumes Qwen today | V3 needs |
 | --- | --- | --- |
