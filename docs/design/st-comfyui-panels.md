@@ -258,7 +258,7 @@ queue directly from each workflow is also easy for me."
 | Node | Role |
 | --- | --- |
 | ST Prompt | The complete prompt as written (generated, hand-made or edited): positive and negative text. It is the only place the prompt is edited. Outputs `prompt` and `negative`. |
-| ST Adaptations | The swap node (shown title; "swap" stays the word in code). Takes `prompt`. An **Adaptations** switch (off: "Use current prompt"), then one drop-down per option, that is per slot (default `Use current`; `None` empties the slot), and a free-text `Label: value` override. Options sit in titled groups. The primary options stay visible (Pose first). The optional ones the user adds later sit behind "show advanced inputs", as on the prefix node. An advanced `set` field is stamped by the generator; blank (curated or hand-made) offers the whole catalogue. Outputs `prompt` (swapped, then rendered for the engine), `variant` and a `summary` for a preview. |
+| ST Adaptations | The swap node (shown title; "swap" stays the word in code). Takes `prompt`. An **Adaptations** switch (off: "Use current prompt"), then one drop-down per option, that is per slot (default `Use current`; `None`, which empties the slot, only where the registry marks the slot `omittable`, so not for Pose in 1a), and a free-text `Label: value` override. The drop-down's saved values are choice ids, not shown names, so renaming a choice never breaks a saved workflow; shown names appear in the SC18 pop-up. Options sit in titled groups. The primary options stay visible (Pose first). The optional ones the user adds later sit behind "show advanced inputs", as on the prefix node. An advanced `set` field is stamped by the generator; blank (curated or hand-made) offers the whole catalogue. Outputs `prompt` (swapped, then rendered for the engine), `variant` and a `summary` for a preview. |
 | Engine subgraph | Its prompt and negative become linked inputs, so they cannot be edited there. The negative is linked only when the engine uses one (an engine-registry flag). |
 | ST Filename Prefix | Its `variant` takes the swap node's `variant`. Empty when nothing is swapped, so the SC13 path-stamp variant still applies. With one swapped slot the variant is that choice (for example the pose name); several slots wait on Q-095bbee8af3a-1. |
 | ST Load Image | Unchanged. |
@@ -273,7 +273,14 @@ can move into a subgraph, as the downloaded templates' nodes did.
 
 - **Exact pass-through.** With Adaptations off, or every slot at
   `Use current` and no override, swapping changes nothing; only the
-  engine rendering below applies.
+  engine rendering below applies. Rendering always runs, Adaptations on
+  or off, and is idempotent (a prompt already rendered for an engine is
+  unchanged by a second pass).
+- **Errors, never silent keeps.** A chosen choice that is no longer
+  published, or a chosen slot whose line is missing from the prompt, stops
+  the queue with a message naming the slot and value. The swap never
+  appends a missing line. Override lines go through the same parser and
+  give no variant.
 - **Engine rendering at run time.** The per-engine prompt rewrites that
   `compose.js` applies at queue time today (for example FireRed's
   Background sentence) move into the swap node as
@@ -392,4 +399,11 @@ with the shared job builder, never its own path.
 **Open.** The variant with several swapped slots (Q-095bbee8af3a-1). Whether
 the floating run bar (SC11) is still needed beside the folder queue node.
 Which other workflow-run nodes V3 needs. How far back V3 upgrades reach.
-The option groups and their final names (Beacon's slot registry).
+The option groups and their final names (Beacon's slot registry). Pose
+companions (the user's decision): whether a pose choice also brings its
+motion file's default gaze, expression, editorial and breeze lines into
+slots left on `Use current`; the node contract is the same either way.
+
+Both Phase 1a contracts were agreed between Harbor and Beacon on December
+31 (Beacon's answer to Q-095bbee8af3a-5); building starts when the user
+confirms the 1a start.
