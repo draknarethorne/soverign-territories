@@ -693,6 +693,10 @@ On the generated sets (AT30):
 
 > I definitely will want to audit how the entire series of directories for the generated art will work when we get to this rule.  It's important to have a guiding principle now, but we also need to re-assess it as we go and make sure it's going to be fine.  Unless you can audit all the existing pre-generated files and their directory structures for what filenames look like when we start to drop pieces of the path in the workflow names we generate.  I want to have something that is general and works - but also doesn't over complicate things improperly in some of the other things like 2_Studies or 3_Layers, etc... where I did not number or make sure things were named consistently.
 
+On the AT30 audit depth, after seeing the per-shape examples (recorded in the art open topics' AT30):
+
+> I'll want to revisit AT30 and go through a deeper audit just prior to working on it - it's fine for concept for now, but I don't understand how Showcase_Photo_ was removed or was that because of the directories - I need to see the full directory and current filenames in the audit to show how the rules impact them all and when things are removed - what rule kicked them out.  That will help me understand if I mis-stated a rule or just mis-understand a rule.  Either way, I'll want that - at least for enough samples in the entire series, including videos and other things that I forget to think about.  What it might mean is that we spend some more cycles on renaming art directories and art filenames and try to setup more warnings or output during the generator runs where the output filename looses too much - due to poorly named art .json files and directories.  Make sense?
+
 ## SC14 source (verbatim)
 
 The user, in chat on December 30, 2026, while SC13 was starting:

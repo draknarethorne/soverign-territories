@@ -339,8 +339,24 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   gave 0 duplicates and 0 output collisions; `3_Footwear/*/prime`,
   `4_Outfits/celestial/covered/...` and plural stage words need a look.
   Re-audit every generated set as the folders change.
-  **Gate:** SC13 is delivered, the user reviews the before-and-after
-  view and chooses when.
+  The principle is a concept only. Just before AT30 work starts, the user
+  wants a deeper audit (ST tools plan sources, December 30):
+  - For each row, show the full directory, today's workflow file name and
+    the short name.
+  - For every word dropped or added, show the rule that did it (hero,
+    engine, folder above, stage word added). Example:
+    `4_Wardrobe/showcase/photo/daily/Female_Qwen_Showcase_Photo_Bathroom_Selfie`
+    loses `Showcase` and `Photo` (folders above `daily`) and gains
+    `Wardrobe` (last stage word).
+  - Cover enough samples from every series, `7_Video` and other
+    less-visited sets included.
+  - Then decide whether the rule was mis-stated or misunderstood, and
+    whether art directories and art `.json` file names need renaming.
+  - Possibly add generator warnings when an output file name loses too
+    much because an art file or directory is poorly named.
+
+  **Gate:** SC13 is delivered, the deeper audit is reviewed with the
+  user, and the user chooses when.
 - [ ] **P3 you** AT31 Output folders for swappable selections. As
   dynamic workflows replace some pre-generated ones, the output path may
   need to follow the selections made at run time (pose, background and
