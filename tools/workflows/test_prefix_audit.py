@@ -33,6 +33,8 @@ class PrefixAuditTest(unittest.TestCase):
         "_custom/Curated/2_Scene/Drakness_Qwen_Scene_Battle.json": workflow(),
         "_originals/Drakness/2_Scene/Drakness_Qwen_Scene_Eclipse.json": workflow(),
         "_raw/Downloaded.json": workflow(),
+        "brand/icon/Brand_Qwen_Brand_Icon_Fire.json": {"nodes": [{"id": 1, "type": "SaveImage",
+                                                                  "widgets_values": ["brand/icon/fire"]}], "links": []},
     }
 
     def setUp(self):
@@ -75,6 +77,9 @@ class PrefixAuditTest(unittest.TestCase):
         self.assertEqual(generated["short"], "Alpha_Bare")
         self.assertEqual(self.report["at30"]["duplicates"], {})
         self.assertEqual(self.report["at30"]["collisions"], {})
+        # A generated text-only workflow without a prefix node is audited as the default node, AT30 view too.
+        self.assertIn("brand/icon/Brand_Qwen_Brand_Icon_Fire.json",
+                      [row["rel"] for row in self.report["at30"]["rows"]])
         self.assertEqual({p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}, self.snapshot)
 
     def test_the_rename_drops_every_leading_word_its_path_already_shows(self):

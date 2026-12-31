@@ -284,7 +284,11 @@ def at30_view(rows, root, workspace, after_module, photo):
         for row in items:
             workflow = json.loads((root / row["rel"]).read_text(encoding="utf-8"))
             values = (top(workflow, PREFIX) or [{}])[0].get("widgets_values") or []
-            fresh, _ = converted_prefix(values, str(values[4]) if len(values) > 4 else "")
+            if values:
+                fresh, _ = converted_prefix(values, str(values[4]) if len(values) > 4 else "")
+            else:  # a text-only workflow without a prefix node: the default node, as in audit()
+                fresh = [v2_workflows.DEFAULT_LAYOUT, v2_workflows.DEFAULT_TEMPLATE, "Unknown", "", "", "", "", "", "",
+                         ""]
             source = f"{stem_folder}/{row['short']}.json"
             derived = after_module.derive_workflow(source, neighbours, after_module.ENGINE_WORDS)
             short_path, _ = resolve(after_module, [*fresh[:5], derived.stage, derived.label, "", "", derived.variant],
@@ -419,10 +423,7 @@ def main(argv=None):
         sys.exit(f"Unknown workspace {args.workspace!r}.")
     workflows_root = comfy_workflows.install_dir(cfg, args.workspace)
     custom = comfy_workflows.comfy_dir(cfg, args.workspace) / "custom_nodes"
-    # The installed package, or (before nodes --apply retires it) the earlier package's folder.
-    before_node = pathlib.Path(args.before_node or next(
-        (custom / name for name in (comfy_workflows.NODE_PACKAGE, *comfy_workflows.OLD_NODE_PACKAGES)
-         if (custom / name / "naming.py").is_file()), custom / comfy_workflows.NODE_PACKAGE))
+    before_node = pathlib.Path(args.before_node or custom / comfy_workflows.NODE_PACKAGE)
     if not workflows_root.is_dir() or not (before_node / "naming.py").is_file():
         sys.exit(f"Needs {workflows_root} and {before_node / 'naming.py'}.")
     report = audit(workflows_root, args.workspace, load_naming(before_node, "prefix_audit_before"),

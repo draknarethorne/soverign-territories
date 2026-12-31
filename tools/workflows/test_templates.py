@@ -56,7 +56,7 @@ class TemplateCompareTests(unittest.TestCase):
             for node in wf.get("nodes", []):
                 if node.get("type") == "ImageCompare":
                     bad += [f"{p.name} {i['name']}" for i in node.get("inputs", [])
-                            if types.get(origin.get(i.get("link"))) in ("LoadImage", "STLoadImage", "STPOCLoadImage")]
+                            if types.get(origin.get(i.get("link"))) in ("LoadImage", "STLoadImage")]
         self.assertEqual(bad, [])
 
 

@@ -197,7 +197,7 @@ accepted by the user, and the migration has run in every install.
 | SC13-D17 | Is the `_` root part of the output path? | Yes (user, December 30, after the SC13h audit): every folder of a hand-made path, `_` root and uncoded folders included, is the stage; a folder naming the input's character is left out; the label keeps the stage-word rule. A full output path never collides; duplicate workflow names may stay. The saved image's embedded workflow carries the `st_source` stamp, so its origin stays visible. |
 | SC13-D16 | Hand-made workflows (`_custom`, `_dynamic`, `_originals`)? | The path and name are the truth; old SaveImage prefixes are not trusted. Underscored name words make one `-` folder, path folders stay folders. A leading folder-name word (`Curated_`) is dropped and an out-of-place engine word moved, by renaming after an audit for duplicates; short names keep the path's stage word; ComfyUI counters are ignored; `9_Heroes`, flattened copies and old uncoded folders stay where they are with outputs following them. Rules in the [prefix design](../design/st-filename-prefix.md#hand-made-and-converted-workflows) (user, December 30). |
 | SC13-D18 | Which stage does a name show? | The last stage folder (user, December 30, form): a name need not repeat what its path shows, but the label always shows the LAST stage-coded folder, kept when the name holds its code or word (`0b_Background_Basic`, `Scene` for `5_Scenes`) and added when missing (`Armor_Raven` in `4_Wardrobe` gives `Wardrobe_Armor_Raven`). The SC13k rename drops every leading word the path already shows (`Curated_`, and a hero whose own folder is in the path: `_originals/Drakness/4_Wardrobe/Curated_Drakness_Qwen_Armor_Raven_Stance` gives `Qwen_Armor_Raven_Stance`, variant `Stance`), never the last stage name, and does not write a missing stage into the file name. Hero-style names elsewhere (`9_Heroes`, `_dynamic` copies of generated names) stay. The same principle is AT30's guide for generated short names, re-audited before adoption (`bin\audit.cmd prefix`, AT30 by folder shape). |
-| SC13-D19 | What are the ST nodes called? | No "POC" now that they are built for real (user, December 30, form): `STLoadImage` / "ST Load Image", `STFilenamePrefix` / "ST Filename Prefix", preview title "ST Resolved Filename", package and source folder `sovereign_territories_nodes`. Old `STPOC*` types load as hidden deprecated aliases until every workspace is migrated and accepted (SC13m). The floating text is two ComfyUI features, both on in Sovereign Test: the node source badge beside the title shows the package name (`st_filename_naming_poc`, now `sovereign_territories_nodes`; Settings, Lite Graph, "Node source badge", "Hide built-in"), and hovering the title shows the node's `DESCRIPTION` as a tooltip (Settings, "Enable tooltips"). |
+| SC13-D19 | What are the ST nodes called? | No "POC" now that they are built for real (user, December 30, form): `STLoadImage` / "ST Load Image", `STFilenamePrefix` / "ST Filename Prefix", preview title "ST Resolved Filename", package and source folder `sovereign_territories_nodes`. Old `STPOC*` types loaded as hidden deprecated aliases until every workspace was migrated; on December 31 the user chose to remove them in the same single pass ("I don't want legacy paths"), so the aliases, the retyping and the old folder's retirement are gone. The floating text is two ComfyUI features, both on in Sovereign Test: the node source badge beside the title shows the package name (`sovereign_territories_nodes`; Settings, Lite Graph, "Node source badge", "Hide built-in"), and hovering the title shows the node's `DESCRIPTION` as a tooltip (Settings, "Enable tooltips"). |
 
 ### Tasks
 
@@ -408,7 +408,7 @@ accepted by the user, and the migration has run in every install.
   two back-to-back runs gave two images. The workflow's old literal Custom
   template was wrong until the layout was switched by hand; SC13k's
   conversion resets such templates.
-- [ ] **P1 ai** SC13m Drop "POC" from the ST nodes before SC13j, so
+- [x] **P1 ai** SC13m Drop "POC" from the ST nodes before SC13j, so
   regeneration writes the final names once (SC13-D19). Node types
   `STLoadImage` ("ST Load Image") and `STFilenamePrefix` ("ST Filename
   Prefix"); the generator's Preview as Text title "ST Resolved Filename";
@@ -427,7 +427,16 @@ accepted by the user, and the migration has run in every install.
   templates were rebuilt (types and titles only). Installed in Sovereign
   Test December 31 (old folder retired); the browser check after a
   restart is pending.
-- [ ] **P1 ai+you** SC13j Regenerate and redeploy every workspace with
+  Done December 31, after every install was migrated (SC13j, SC13k) and
+  the user chose a single pass ("I don't want legacy paths"): the
+  `STPOC*` aliases, `OLD_TYPES`/`OLD_TITLES` and the retyping (Python and
+  `compose.js`), and `comfy-nodes`' retirement of `st_filename_naming_poc`
+  were removed with their tests; `comfy-nodes --apply` updated the
+  package in all 12 installs. A workflow still saved under an old name
+  (another machine's install, say) no longer loads and must be converted
+  from a migrated copy. Tests: 53 node, 10 JS, 227 workflows and 47
+  likeness passed.
+- [x] **P1 ai+you** SC13j Regenerate and redeploy every workspace with
   blank fields (generated workflows keep their group), re-run the parity
   report and have the user accept the differences. The user archives
   older images by hand.
@@ -461,7 +470,23 @@ accepted by the user, and the migration has run in every install.
   `bin\deploy.cmd --all -w WS`, replace the `_V2` templates, run SC13k's
   `inplace` on its `_` branches, then `pull` (not for push-only Viper),
   the audit `--compare`, and a restart.
-- [ ] **P1 ai+you** SC13k One-off migration with the shared rule: preview,
+  Done December 31 (user: "I accept", "Approve the installs for all"):
+  `_templates/ST0_Qwen_Text` was replaced. Each other install ran, in
+  order: a baseline prefix audit, `comfy-nodes --apply`, `deploy --all`,
+  the nine `_V2` templates replaced after a backup, SC13k's `inplace
+  --apply` on its `_` branches, `pull` (not Viper) and the audit
+  `--compare`. Every install's compare lists 0 changed, 0 removed and 0
+  new output paths. Deployed: Sovereign Territories 3, Sovereign Males
+  390, Drakn Bound 3,780, Sovereign Females 1,516, ComfyUI 1,516,
+  Drakness 1,452, Viper VUI 1,516, Viper UI 1,516, Drakn Sisters 14,407,
+  Angel Primes 20,288. Sovereign Dawn Series (not V2) got the new
+  package only. The audit no longer stops on a generated workflow
+  without a prefix node (Sovereign Territories' 15 text-only brand
+  workflows; fixture-tested). A final scan (outside `_raw` and
+  `_archive`) found no `STPOC` type, no "ST POC" title and no old
+  package in any install. Each install needs a restart with its tabs
+  closed (SC13n).
+- [x] **P1 ai+you** SC13k One-off migration with the shared rule: preview,
   back up, then convert `_custom`, `_dynamic` and `_originals` in place in
   each install, including adding nodes to standard `_originals` workflows
   and fixing the two Curated save-prefix slips (`0b_Background_Custom_Bare`
@@ -483,6 +508,21 @@ accepted by the user, and the migration has run in every install.
   `pull -w "Sovereign Test"` brought the 47 converted `_custom` workflows
   into the repository. Still to do: the other installs and the renames
   after the user accepts the six-name list.
+  Done December 31: the user accepted the list and the six
+  `_originals/Drakness` renames were applied. `inplace --apply` ran on
+  every other install's `_` branches (never `_raw`, `_templates` or
+  `_archive`; backups in each `.sovereign\workflow-backups\`):
+  Sovereign Females 1, ComfyUI 1, Drakness 37, Drakn Sisters 21, Angel
+  Primes 41 (2 skipped), Viper VUI 97 `_originals`, Viper UI `_dynamic`
+  468 normalized, `_originals` 49 converted and 187 normalized,
+  `_testing` 8. `pull` brought the converted `_custom` workflows into
+  the repository (Viper is push-only). Sovereign Test's 495
+  `_dynamic` and `_originals` workflows still saved with `STPOC` types
+  (its `inplace` predated SC13m) were normalized again, with 0 changed
+  output paths.
+- [ ] **P1 you** SC13n Restart each ComfyUI install with its workflow tabs
+  closed, then reload from disk and check that ST nodes load with no
+  missing-node warning.
 - [x] **P2 ai** SC13l Update the as-built documents once delivered: the
   [ST nodes README](../../tools/workflows/sovereign_territories_nodes/README.md)
   (fields, `{variant}`, layouts), [workflows/README.md](../../workflows/README.md)
@@ -787,6 +827,10 @@ After the SC13i GUI check (SC13i, SC13m):
 The user's form answers: prefix node `STFilenamePrefix / ST Filename Prefix`, load node `STLoadImage / ST Load Image`, preview title `ST Resolved Filename`, package `sovereign_territories_nodes`, old types `alias`, rename the source folders now: yes, and:
 
 > today a few custom node has some floating tool-tip with some text as well as the name in the title - what's the floating one for?
+
+On the rollout (SC13j, SC13k, SC13m), December 31, answering: keep or replace `ST0_Qwen_Text`, accept the Sovereign Test renames and paths, approve the other installs, when to remove the old-name aliases:
+
+> 1\.  Replace it - I was just looking at it and realized there's not a V2 of that - so that's why Beacon captured the question about retiring non-V2 workflows.  2. I accept.   3.  Approve the installs for all.  4.  We can remove them as we deploy the new ST nodes, single pass for all workspaces to get them correct - we'll just fix and move forward and I don't want legacy paths.  I am going to wipe the Sovereign Test outputs clean so we can start fresh testing again.  I'll put them into the comfy desktop archive just in case we need for now.
 
 ## SC14 source (verbatim)
 

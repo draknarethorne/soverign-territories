@@ -33,8 +33,6 @@ from prefix_naming import PREFIX_WIDGETS as WIDGETS  # noqa: E402
 
 LOADER = "STLoadImage"
 PREFIX = "STFilenamePrefix"
-# The prototype's names (SC13m): read as today's, and rewritten by retype() wherever the shared rule runs.
-OLD_TYPES = {"STPOCLoadImage": LOADER, "STPOCFilenamePrefix": PREFIX}
 LOADER_TITLE, PREFIX_TITLE = "ST Load Image", "ST Filename Prefix"
 PREVIEW = "PreviewAny"  # core "Preview as Text": shows the resolved prefix after a run
 QUEUE = "STFolderQueue"  # browser-only batch control; never part of a job
@@ -51,8 +49,6 @@ OUTPUTS = ("filename_prefix", "summary", "group", "category", "character", "stag
            "id", "source_stem", "status")
 RENAMED_OUTPUTS = {"person_name": "name", "image_id": "id"}
 PREVIEW_TITLE = "ST Resolved Filename"
-OLD_TITLES = {"ST POC Load Image + Filename": LOADER_TITLE, "ST POC Filename Prefix": PREFIX_TITLE,
-              "Resolved filename values": PREVIEW_TITLE, "Resolved filename prefix": PREVIEW_TITLE}
 SAVERS = ("SaveImage", "SaveImageAdvanced", "SaveVideo")  # SaveImageAdvanced: the Qwen polish template's saver
 TEMPLATES = pathlib.Path(__file__).resolve().parents[2] / "workflows" / "_templates"
 # The stage templates the generator uses that have a source image; each gets a <name>_V2.json twin for manual V2 work.
@@ -96,29 +92,24 @@ def split_prefix(prefix, hero, depth=None):
     return folders[0], "/".join(stage), rest, engine, "/".join(variant)
 
 
-def kind_of(node):
-    """A node's type, the prototype's names (OLD_TYPES) read as today's."""
-    return OLD_TYPES.get(node.get("type"), node.get("type"))
-
-
 def placement(template):
     """{type: (id, pos, size)} for the loader, saver, prefix, preview and folder-queue nodes of an arranged V2 template."""
     out = {}
     for node in (template or {}).get("nodes", []):
-        if kind_of(node) in (LOADER, "SaveImage", PREFIX, PREVIEW, QUEUE):
-            out[kind_of(node)] = (node["id"], list(node.get("pos") or []), list(node.get("size") or []))
+        if node.get("type") in (LOADER, "SaveImage", PREFIX, PREVIEW, QUEUE):
+            out[node["type"]] = (node["id"], list(node.get("pos") or []), list(node.get("size") or []))
     return out
 
 
 def node_key(node):
     """(id, type) with the V2 loader counted as the LoadImage it replaces, so a master and its V2 twin match node for node."""
-    kind = kind_of(node)
+    kind = node.get("type")
     return node.get("id"), "LoadImage" if kind == LOADER else kind
 
 
 def signature(workflow):
     """The top-level nodes a standard workflow shares with its master (the nodes a conversion adds are left out)."""
-    return frozenset(node_key(n) for n in workflow.get("nodes") or [] if kind_of(n) not in (PREFIX, PREVIEW, QUEUE))
+    return frozenset(node_key(n) for n in workflow.get("nodes") or [] if n.get("type") not in (PREFIX, PREVIEW, QUEUE))
 
 
 def apply_layout(workflow, arranged):
@@ -126,9 +117,9 @@ def apply_layout(workflow, arranged):
     (by title) and canvas view onto workflow; returns it."""
     nodes = arranged.get("nodes") or []
     by_key = {node_key(n): n for n in nodes}
-    added = {kind_of(n): n for n in nodes if kind_of(n) in (PREFIX, PREVIEW, QUEUE)}
+    added = {n.get("type"): n for n in nodes if n.get("type") in (PREFIX, PREVIEW, QUEUE)}
     for node in workflow.get("nodes") or []:
-        prior = by_key.get(node_key(node)) or added.get(kind_of(node))
+        prior = by_key.get(node_key(node)) or added.get(node.get("type"))
         if prior:
             for key in ("pos", "size"):
                 if key in prior:
@@ -189,25 +180,8 @@ def guess_hero(stem, prefix):
 
 
 def top(workflow, kind):
-    """Top-level nodes of a type, its prototype name included (OLD_TYPES)."""
-    return [node for node in workflow.get("nodes", []) if kind_of(node) == kind]
-
-
-def retype(workflow):
-    """Give top-level ST nodes saved under the prototype's names today's type and title (SC13m), and the prefix
-    preview its title; a title someone chose is kept. Returns True if anything changed."""
-    changed = False
-    for node in workflow.get("nodes", []):
-        new = OLD_TYPES.get(node.get("type"))
-        if new:
-            node["type"] = new
-            node.setdefault("properties", {})["Node name for S&R"] = new
-            changed = True
-        if node.get("type") in (LOADER, PREFIX, PREVIEW) and node.get("title") in OLD_TITLES:
-            if node["type"] != PREVIEW or OLD_TITLES[node["title"]] == PREVIEW_TITLE:
-                node["title"] = OLD_TITLES[node["title"]]
-                changed = True
-    return changed
+    """Top-level nodes of a type."""
+    return [node for node in workflow.get("nodes", []) if node.get("type") == kind]
 
 
 def savers(workflow):
@@ -217,7 +191,7 @@ def savers(workflow):
 
 def loader_node(workflow):
     """The first top-level image loader, standard or filename-naming."""
-    return next((node for node in workflow.get("nodes", []) if kind_of(node) in ("LoadImage", LOADER)), None)
+    return next((node for node in workflow.get("nodes", []) if node.get("type") in ("LoadImage", LOADER)), None)
 
 
 def is_v2(workflow):
@@ -280,8 +254,7 @@ def normalize(workflow, group=""):
     if len(nodes) != 1:
         raise Skip(f"needs one filename prefix node (found {len(nodes)})")
     node = nodes[0]
-    retyped = retype(workflow)
-    upgraded = upgrade_prefix(workflow, node) or retyped
+    upgraded = upgrade_prefix(workflow, node)
     values = node.get("widgets_values")
     if not isinstance(values, list):
         raise Skip("its filename prefix node has no values")
@@ -339,7 +312,7 @@ def revert(workflow):
     result["links"] = [link for link in result.get("links", []) if link[0] not in gone]
     loader["type"] = "LoadImage"
     loader.setdefault("properties", {})["Node name for S&R"] = "LoadImage"
-    if loader.get("title") in (LOADER_TITLE, "ST POC Load Image + Filename"):
+    if loader.get("title") == LOADER_TITLE:
         del loader["title"]
     loader["outputs"] = [out for out in loader.get("outputs", []) if out not in added]
     for node in result["nodes"]:

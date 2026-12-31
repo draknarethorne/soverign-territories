@@ -6,7 +6,7 @@
 // Pure (no ComfyUI imports) so it can be tested with plain Node; stamp_hook.js applies it to every queued prompt.
 
 export const PREFIX = "STFilenamePrefix";
-const PREFIXES = [PREFIX, "STPOCFilenamePrefix"];  // with the prototype's name (SC13m)
+const PREFIXES = [PREFIX];
 export const KEY = "st_key";
 const MODEL_FILE = /\.(safetensors|gguf|ckpt|pt|pth|bin|sft)$/i;
 

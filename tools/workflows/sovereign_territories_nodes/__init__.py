@@ -224,32 +224,15 @@ class STFilenamePrefix:
                 values["source_stem"], status)
 
 
-class STPOCLoadImage(STLoadImage):
-    """The prototype's type name, kept so workflows saved before the rename still load (SC13m); hidden from search.
-    Deploy, convert and ST Upgrade retype it to STLoadImage. Remove once SC13k has migrated the workspaces."""
-
-    DEPRECATED = True
-
-
-class STPOCFilenamePrefix(STFilenamePrefix):
-    """The prototype's type name, kept like STPOCLoadImage."""
-
-    DEPRECATED = True
-
-
 NODE_CLASS_MAPPINGS = {
     "STLoadImage": STLoadImage,
     "STFilenamePrefix": STFilenamePrefix,
     "STFolderQueue": STFolderQueue,
-    "STPOCLoadImage": STPOCLoadImage,
-    "STPOCFilenamePrefix": STPOCFilenamePrefix,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "STLoadImage": "ST Load Image",
     "STFilenamePrefix": "ST Filename Prefix",
     "STFolderQueue": "ST Folder Queue",
-    "STPOCLoadImage": "ST Load Image (old name)",
-    "STPOCFilenamePrefix": "ST Filename Prefix (old name)",
 }
 
 

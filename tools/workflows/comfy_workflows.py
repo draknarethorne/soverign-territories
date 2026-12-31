@@ -624,9 +624,6 @@ def is_hand_made(cfg, ws, path, root=None):
 # ---------- V2 (filename-naming) workspaces ----------
 STATIC_DIR = "_static"  # generated standard-node mirror of the root in "static" workspaces; deploy-managed, never pulled
 NODE_PACKAGE = "sovereign_territories_nodes"  # installed folder name (custom_nodes/<this>)
-# Folders earlier versions installed the same nodes under; nodes --apply backs each up and removes it (two packages
-# would register every node and web extension twice).
-OLD_NODE_PACKAGES = ("st_filename_naming_poc",)
 NODE_SOURCE = pathlib.Path(__file__).resolve().parent / "sovereign_territories_nodes"
 NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "upgrade.py", "web/presets.js", "web/preset_sync.js",
               "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/batch_queue_panel.js", "web/compose.js",
@@ -674,10 +671,8 @@ def comfy_dir(cfg, ws, root=None):
 
 
 def node_changes(cfg, ws, root=None):
-    """[(relative file, 'new'|'update')] that would bring the workspace's filename node in line with the repository,
-    then [(old package folder, 'retire')] for each OLD_NODE_PACKAGES folder still installed."""
-    custom = comfy_dir(cfg, ws, root) / "custom_nodes"
-    target = custom / NODE_PACKAGE
+    """[(relative file, 'new'|'update')] that would bring the workspace's filename node in line with the repository."""
+    target = comfy_dir(cfg, ws, root) / "custom_nodes" / NODE_PACKAGE
     out = []
     for rel in (*NODE_FILES, *NODE_SHARED):
         installed = target / rel
@@ -685,7 +680,6 @@ def node_changes(cfg, ws, root=None):
             out.append((rel, "new"))
         elif installed.read_bytes() != node_file_source(rel).read_bytes():
             out.append((rel, "update"))
-    out.extend((name, "retire") for name in OLD_NODE_PACKAGES if (custom / name).is_dir())
     return out
 
 
@@ -3354,21 +3348,12 @@ def cmd_nodes(args):
         target = comfy / "custom_nodes" / NODE_PACKAGE
         started = False
         for rel, kind in changes:
-            if kind == "retire":
-                print(f"  retire   {ws}/custom_nodes/{rel}/ (backed up, then removed: the nodes' earlier package)")
-            else:
-                print(f"  {kind:<8} {ws}/custom_nodes/{NODE_PACKAGE}/{rel}")
+            print(f"  {kind:<8} {ws}/custom_nodes/{NODE_PACKAGE}/{rel}")
             if args.dry_run:
                 continue
-            if kind in ("update", "retire") and not started:
+            if kind == "update" and not started:
                 start_backup_run(workspace_backup_root(cfg, ws, args.root), stamp)
                 started = True
-            if kind == "retire":
-                old = comfy / "custom_nodes" / rel
-                for path in sorted(p for p in old.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
-                    workspace_backup(cfg, stamp, workspace_backup_root(cfg, ws, args.root), comfy, path)
-                shutil.rmtree(old)
-                continue
             path = target / rel
             if kind == "update":
                 workspace_backup(cfg, stamp, workspace_backup_root(cfg, ws, args.root), comfy, path)
