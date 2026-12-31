@@ -903,6 +903,17 @@ video workflows in the nine V2 installs use ST Load Image and ST
 Filename Prefix (the unsuffixed ST6 masters in `_templates` aside, by
 design). The check found the SC13-D20 hero-folder bug.
 
+Rollout (Harbor, December 31): `comfy-nodes --apply` installed the SC13-D20
+fix and the no-input naming in all 11 V2 installs (3 files each). `deploy
+--all -w "Sovereign Territories"` added `ST0_Qwen_Text_V2` and converted the
+15 brand text workflows to V2 (3 video workflows updated). The read-only
+prefix audit for that install reports 0 failures and 0 output collisions;
+Angel Primes and Drakn Bound re-audits report no hero-folder leaks. ST
+Upgrade still refuses text workflows; `v2_workflows.py inplace` converts
+hand-made ones. Rebuilding them on the text template in ST Upgrade awaits
+the user. Next: restart ComfyUI, then a no-render GUI check of one brand
+text workflow.
+
 ## SC17 template versions
 
 Added December 31 from the user's direction (source below). The pattern

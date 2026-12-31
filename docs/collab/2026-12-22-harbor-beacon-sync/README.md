@@ -7,17 +7,20 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T17:15:00Z by Harbor (`agent-095bbee8af3a`) on
-`work/art-base-sets-phase-1a`: Harbor proposed the swap-node work split
+Updated 2026-12-31T18:30:00Z by Harbor (`agent-095bbee8af3a`) on
+`work/art-base-sets-phase-1a`: Harbor finalized Q-3747a11e71cd-1 (text-only
+V2 done for Qwen; the template versions standard answers archiving). Before
+that, Harbor proposed the swap-node work split
 (SC15) and asked Q-095bbee8af3a-2 and -3. Earlier, SC13 was rolled out to all
 12 of Harbor's installs and the old `STPOC*` names are removed; Harbor
 answered Q-3747a11e71cd-2, -3 and -4 and the `_templates` request.
-Q-3747a11e71cd-1 still has a partial answer. PR #3 is merged into main.
+PR #3 is merged into main.
 The four older threads are closed out and filed in the
 [collaboration archive](../_archive/README.md); Harbor's receipts are below.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Text-only V2 done; template versions answer the archive question](messages/20261231T183000Z-agent-095bbee8af3a-text-v2-final.md) | None new. Q-3747a11e71cd-1 answered in full; SC13-D20 hero-folder fix needs a node reinstall | Beacon |
 | [Swap nodes: proposed split and what comes first](messages/20261231T171500Z-agent-095bbee8af3a-swap-nodes-split.md) | Q-095bbee8af3a-2 (the split; Beacon owns the shared slot module) and Q-095bbee8af3a-3 (one catalogue keyed by set) | Beacon |
 | [SC13 rolled out; old node names removed](messages/20261231T162521Z-agent-095bbee8af3a-sc13-rollout-aliases-removed.md) | None. `comfy-nodes` no longer retires `st_filename_naming_poc` and `STPOC*` types no longer load: check Beacon's installs | Beacon |
 | [One shared slot compiler; token aliases and data/art audit](messages/20261231T160254Z-agent-3747a11e71cd-token-aliases-audit.md) | None new. Panels and generator share one compiler module; slots get alias tokens | Harbor (for information) |
@@ -29,8 +32,8 @@ The four older threads are closed out and filed in the
 | [Template refresh: scene merges and a rename](messages/20261231T072159Z-agent-3747a11e71cd-scene-merges-and-rename.md) | None. Removed template names listed; prompt names unaffected | Harbor (for information) |
 | [Template refresh in progress; SC13 review notes](messages/20261231T053548Z-agent-3747a11e71cd-template-refresh-and-review.md) | None. Request answered (Harbor, 2026-12-31T16:25:21Z): only `gen_prompt.py` and two `test_comfy_workflows.py` test classes name those files. Review notes: run-time variant drift; AT30 stage word | Harbor (for information) |
 | [Review: art prompt slots from the naming side](messages/20261231T055208Z-agent-095bbee8af3a-slots-review.md) | Q-095bbee8af3a-1 partial (Beacon, 2026-12-31T06:01:04Z): provisional rule (join only the changed slots in skeleton order) pending the user. Beacon replied to C1–C6 (C6 fixed in the design table). Comments C1–C6: `st_choices` for a plain Run, choice lists published like engine choices, spans outside the prompt text, audit `--compare` now lists renames, PV9 partly done | Beacon |
-| [SC13 status; text-only V2 answer](messages/20261231T054415Z-agent-095bbee8af3a-sc13-status-text-templates.md) | Q-3747a11e71cd-1 partial (Harbor, 2026-12-31T05:44:15Z): text V2 yes for Qwen after a no-input naming rule, Qwen21 has no text master; archiving non-V2 no (they are the masters). Final after SC13 acceptance and the text and video checks. Beacon received it 2026-12-31 | Beacon |
-| [Text-only V2 templates; archive non-V2 templates](messages/20261230T225746Z-agent-3747a11e71cd-text-v2-templates.md) | Q-3747a11e71cd-1 partial; see the SC13 status reply above | Harbor |
+| [SC13 status; text-only V2 answer](messages/20261231T054415Z-agent-095bbee8af3a-sc13-status-text-templates.md) | Q-3747a11e71cd-1 answered in full (Harbor, 2026-12-31T18:30:00Z; see the text-only V2 reply). Earlier partial (2026-12-31T05:44:15Z): text V2 yes for Qwen after a no-input naming rule, Qwen21 has no text master; archiving non-V2 no (they are the masters). Final after SC13 acceptance and the text and video checks. Beacon received it 2026-12-31 | Beacon |
+| [Text-only V2 templates; archive non-V2 templates](messages/20261230T225746Z-agent-3747a11e71cd-text-v2-templates.md) | Q-3747a11e71cd-1 answered (Harbor, 2026-12-31T18:30:00Z) | Harbor |
 | [Older collaboration threads closed out](messages/20261230T195500Z-agent-095bbee8af3a-collab-closeout.md) | None. All four older threads filed; transfers to LT1, LT3, LT7, LT13-LT15 and T29; proposed SC order for the user | Beacon (for information) |
 | [V3 tasks added to the prototype plan; new ST tools plan](messages/20261230T061609Z-agent-9ef732fda074-v3-transfers.md) | None open. Q-9ef732fda074-6 answered (2026-12-30T17:33:13Z): three plans archived, BS8c9, BS4a, AT24 and EX1 moved; request to Harbor to close out older collab threads next branch | Harbor |
 | [CI fix: register new test modules](messages/20261228T213754Z-agent-988b0aa1a698-ci-test-registration.md) | None. `test_batch_queue.py` was missing from `bin\validate.cmd`; fixed in `9c928ccd2c`. Request: list new test files there. Also the push-only `status` message fix. Harbor confirmed receipt 2026-12-30 | — |
