@@ -905,6 +905,35 @@ class ConvertTests(unittest.TestCase):
             for kind in ("STLoadImage", "SaveImage", "STFilenamePrefix"):
                 self.assertEqual((placed[kind]["pos"], placed[kind]["size"]), (arranged[kind][1], arranged[kind][2]))
 
+    def test_upgrade_does_the_hand_made_folders_backs_up_like_st_upgrade_and_refuses_protected_ones(self):
+        (ROOT / "tmp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
+            comfy = Path(scratch, "ComfyUI")
+            root, backups = comfy / "user" / "default" / "workflows", Path(scratch, ".sovereign", "workflow-backups")
+            original = json.dumps(self.static("Drakness/0_Edit/Drakness_Edit_Bg"))
+            for rel in ("_custom/0_Edit/Bg.json", "_dynamic/0_Edit/Bg.json", "_raw/Bg.json", "0_Edit/Bg.json"):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(original, encoding="utf-8")
+            self.assertEqual(convert.hand_made_folders(root), ["_custom", "_dynamic"])
+            for refused in ("_raw", "_custom/_archive", "0_Edit", "_custom/../0_Edit", "_missing"):
+                with self.assertRaises(SystemExit):
+                    convert.hand_made_folders(root, [refused])
+            with redirect_stdout(io.StringIO()):
+                counts, _ = convert.upgrade(root, comfy, backups, ["_custom"])
+                self.assertEqual(counts["convert"], 1)
+                self.assertEqual((root / "_custom/0_Edit/Bg.json").read_text(encoding="utf-8"), original)
+                counts, run = convert.upgrade(root, comfy, backups, convert.hand_made_folders(root), apply=True)
+                again, _ = convert.upgrade(root, comfy, backups, ["_custom"], apply=True)
+            self.assertEqual(counts["convert"], 2)
+            self.assertEqual(again["convert"] + again["normalize"], 0)
+            for rel in ("_custom/0_Edit/Bg.json", "_dynamic/0_Edit/Bg.json"):
+                assert_wired(self, json.loads((root / rel).read_text(encoding="utf-8")))
+                saved = backups / run / "user" / "default" / "workflows" / rel
+                self.assertEqual(saved.read_text(encoding="utf-8"), original)
+            for rel in ("_raw/Bg.json", "0_Edit/Bg.json"):
+                self.assertEqual((root / rel).read_text(encoding="utf-8"), original)
+            self.assertTrue(comfy_workflows_prunes(run))
+
     def test_preview_names_what_each_workflow_derives_and_skips_protected_folders(self):
         (ROOT / "tmp").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:

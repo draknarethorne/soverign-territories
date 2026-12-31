@@ -245,12 +245,23 @@ task links its source, which keeps the detail.
   with no STPOC types, the default preset layout and blank optional fields
   (the STPOC file kept its name fallback "Hero"; its hard-coded Custom
   pattern, character and stage were cleared). The folder was then deleted.
-- [ ] **P1 ai** SC16c Command-line upgrade of a folder (December 31,
+- [x] **P1 ai** SC16c Command-line upgrade of a folder (December 31,
   user, question form: "Add it now"): a supported launcher for
   `v2_workflows.py inplace` (preview by default, `--apply` to write, a
   backup first, listed in help and the menu), the command-line twin of
   ST Upgrade for old workflows dropped into a folder in bulk. It uses the
   same shared rule and never touches `_raw`, `_templates` or `_archive`.
+  Done December 31 (Harbor): `bin\st-upgrade.cmd -w "WS" [FOLDER ...]
+  [--match GLOB] [--verbose] [--apply]` runs `v2_workflows.py upgrade`.
+  It finds the install from the workspace name, defaults to every
+  hand-made `_` folder, refuses protected or non-`_` folders, and backs
+  each file up as ST Upgrade does (the install's
+  `.sovereign/workflow-backups/<run>/`, path mirrored from the ComfyUI
+  folder, a run name deploy prunes). In help and menu `UW` (preview,
+  then asks). Test
+  `test_upgrade_does_the_hand_made_folders_backs_up_like_st_upgrade_and_refuses_protected_ones`.
+  Previewed on Sovereign Test: 600 workflows in `_custom`, `_dynamic`
+  and `_originals`, all already current.
 - [ ] **P1 ai+you** SC17 Template versions (December 31, user): support
   at most two active template versions, a default baseline and one
   candidate under test, as set out in the

@@ -89,7 +89,9 @@ archived (the user, December 31):
   converts what exists at that moment; it is recorded in the plan as a
   one-time migration. Deploy updates generated workflows on every run but
   never touches hand-made `_` folders, so a workflow added there later is
-  upgraded with ST Upgrade (or the converter), not by deploy.
+  upgraded with ST Upgrade, or in bulk from the command line with
+  `bin\st-upgrade.cmd -w "WS" [FOLDER ...]` (SC16c: preview unless
+  `--apply`, the same backups as ST Upgrade), not by deploy.
 
 ## Generation and deploy
 

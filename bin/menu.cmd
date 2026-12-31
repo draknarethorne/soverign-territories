@@ -9,6 +9,7 @@ echo   3  Reconcile a whole workspace (its sets, templates and _custom workflows
 echo   4  Publish a temporary copy to another workspace
 echo   6  Status overview and generated-workflow drift
 echo   7  Check selected generated workflows (nonzero on drift)
+echo   UW Upgrade a workspace's hand-made workflows to the ST nodes (preview, then asks)
 echo   8  Preview tests for changed work (HEAD; bin\validate.cmd --changed HEAD --check executes)
 echo   Y  Isolated quick mutation validation (safe beside intake)
 echo   Z  Routine commit checks (use bin\check.cmd --deep for explicit test hooks)
@@ -40,6 +41,7 @@ set /p "CH=Choice: "
 if /i "%CH%"=="Q" exit /b 0
 if /i "%CH%"=="RR" goto simplerecap
 if /i "%CH%"=="RE" goto retireempty
+if /i "%CH%"=="UW" goto stupgrade
 if /i "%CH%"=="H" call "%~dp0help.cmd" & pause & goto menu
 if /i "%CH%"=="S" call "%~dp0audit.cmd" style & pause & goto menu
 if /i "%CH%"=="L" goto normalintake
@@ -106,6 +108,22 @@ if errorlevel 1 (
 set "APPLY="
 set /p "APPLY=Apply this preview? (y/n): "
 if /i "%APPLY%"=="y" call "%~dp0library.cmd" --profile "%PROFILE%" --apply %SELECT%
+pause
+goto menu
+:stupgrade
+set "WS="
+set "UPF="
+set /p "WS=Workspace (for example Sovereign Test; blank cancels): "
+if "%WS%"=="" goto menu
+set /p "UPF=Folders (for example _custom/Curated; blank for every hand-made _ folder): "
+call "%~dp0st-upgrade.cmd" -w "%WS%" %UPF%
+if errorlevel 1 (
+  pause
+  goto menu
+)
+set "APPLY="
+set /p "APPLY=Close those workflows' tabs first. Apply this preview? (y/n): "
+if /i "%APPLY%"=="y" call "%~dp0st-upgrade.cmd" -w "%WS%" %UPF% --apply
 pause
 goto menu
 :sandboxbaseline
