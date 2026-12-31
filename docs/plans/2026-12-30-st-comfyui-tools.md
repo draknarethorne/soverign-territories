@@ -146,6 +146,22 @@ task links its source, which keeps the detail.
   [archive guide](../guidelines/ARCHIVE-GUIDE.md), and fix incoming
   links. Propose the classification to the user before moving anything.
   The user's words are in the [SC14 source](#sc14-source-verbatim).
+- [ ] **P1 ai+you** SC15 Swap nodes, GUI side (December 31, user; the
+  V3 template POC). Harbor builds the ComfyUI side of Beacon's
+  [runtime swap nodes](../design/art-prompt-slots.md#runtime-swap-nodes-proposal-december-31):
+  the ST Prompt and ST Prompt Swap node classes and widgets, the server
+  route that lists a workflow's slots, the ST Queue slot pickers (single
+  and batch, the union across selected workflows), ST Upgrade and
+  `convert` inserting the two nodes in front of an older prompt, the
+  engine subgraph's prompt becoming a linked (so not editable) input, the
+  negative prompt passed only to engines that use one, and the swap's
+  `variant` output feeding the prefix node. Beacon owns the shared slot
+  module, the registry, the per-workflow choice catalogues (filtered by
+  `_set` and `_base_set`; hand-made workflows get the whole catalogue)
+  and the generator and templates. **Gate:** Beacon's PV7 swap POC
+  (the storage approach agreed), Q-095bbee8af3a-1 (which slot names the
+  variant) and SC11 (one ST Queue tab, so slot pickers are built once).
+  The user's words are in the [SC15 source](#sc15-source-verbatim).
 
 ## SC13 field-free prefix node
 
@@ -841,3 +857,12 @@ On the rollout (SC13j, SC13k, SC13m), December 31, answering: keep or replace `S
 The user, in chat on December 30, 2026, while SC13 was starting:
 
 > There are also some docs/art files that probably need re-assessment and some need to be _archived as they are no longer valid documents related to work that was completed and we don't need them as active documents.  We have more docs/design on how certain this will work as well.  So need to ensure we re-align any existing docs to our latest plans and what decisions were made in the work on the last branch and how we're adapting.  If there are things in docs/art that are still important ot call out caps in the docs/design or docs/plans we'd also want to reconcile that.  We can do that when we get time - just wanted you to be aware of that as well since some of that ties to how we're now working in ComfyUI with the sidebars and custom nodes.
+
+## SC15 source (verbatim)
+
+The user, in chat on December 31, 2026, after the SC13 rollout:
+
+> While we wait - I had a good back and forth with beacon about concepts of how the ST nodes and panels will be added/updated to support the dynamic poses, backgrounds and such - it'll definitely need your feedback since you're the one who will build it and we'll have to figure out the split of work between you focused on the GUI side and Beacon focused on the data/generator side.
+> Basically, we'll support swappable items even for older hand-crafted templates - similar to how prompt-rewriting happens with ideo and nova where we'll have a workflow that has toggle to enable swappable prompt and send to a node that offers the slot selections and it would output a new prompt that feeds into the current Image Edit prompts like we have today.  Obviously we'll need to figure out how that works so that the prompt being fed into the subgraph becomes a non-editable field so the only thing you can edit is the prompt in the ST Prompt node (one of our new nodes.)
+> We'll support both positive and negative prompts and feed in the negative when it can be used by the main engine.  I think it's a very, very cool approach - but I still am not sure how it all wires together with the panels also offering up the slot selections for ST Queue (which will include batch as well and also the swappable items based on the workflows chosen and what things).  So there's till some things will run into when we build a POC - but what I want to know are what are the other priorities we have ahead of getting to this point so we can work on all of that and get those out of the way and onto the V3 template POC work.
+> Beacon has a lot to do to generate the "catalogs" of items for each slot for each workflow (since it's going to filter out the selections based on the underlying _set, _base set and such - and that's where a custom or curated one will likely just have access to the entire catalog since it wasn't tied to any underlying _set)   ... so lots of edge cases we'll encounter I have not thought about.   When you do pull Beacon's updates you'll see his design and notes.
