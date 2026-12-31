@@ -237,8 +237,14 @@ task links its source, which keeps the detail.
   STPOC image case and the plan rows). Installed December 31:
   `comfy-nodes --apply` (11 installs, `compose.js` and `upgrade.js`) and
   `deploy --templates` (the choices file in every install, and
-  `ST0_Qwen_Text_V2` added to the 9 installs that lacked it). Not yet
-  checked in the GUI.
+  `ST0_Qwen_Text_V2` added to the 9 installs that lacked it). Checked in
+  the GUI on December 31 (Harbor, Sovereign Test, no render): throwaway
+  copies of an STPOC image workflow and a plain text workflow in
+  `_custom/zz_upgrade_test` previewed as "2 in place" on Qwen, then
+  upgraded with backups under `.sovereign/workflow-backups`. Both came out
+  with no STPOC types, the default preset layout and blank optional fields
+  (the STPOC file kept its name fallback "Hero"; its hard-coded Custom
+  pattern, character and stage were cleared). The folder was then deleted.
 - [ ] **P1 ai** SC16c Command-line upgrade of a folder (December 31,
   user, question form: "Add it now"): a supported launcher for
   `v2_workflows.py inplace` (preview by default, `--apply` to write, a
