@@ -56,6 +56,15 @@ def pose_group(path: Path) -> str:
     return rel.split("/motion/")[0]
 
 
+def group_label(group: str) -> str:
+    """The picker label of a pose group: its folders title-cased and joined with ' ? ', without the heroes/ or
+    themes/ kind (scene/story -> Scene ? Story, heroes/drakn-sisters/draknara -> Drakn Sisters ? Draknara)."""
+    parts = group.split("/")
+    if parts[0] in ("heroes", "themes") and len(parts) > 1:
+        parts = parts[1:]
+    return " ? ".join(part.replace("-", " ").replace("_", " ").title() for part in parts)
+
+
 def motion_files() -> list[Path]:
     """The shared library first, then theme and hero motion folders (sets never own motion files)."""
     shared = sorted(MOTION.rglob("*.json"))
@@ -131,7 +140,7 @@ def build() -> tuple[dict, dict[str, Counter]]:
     registry = Registry.from_file(REGISTRY)
     entries, by_path = pose_choices()
     sets, other = set_poses(by_path)
-    groups = list(dict.fromkeys(e["group"] for e in entries))
+    groups = [{"id": g, "label": group_label(g)} for g in dict.fromkeys(e["group"] for e in entries)]
     catalogue = {"version": 1, "slots": registry.published(), "groups": {"pose": groups},
                  "choices": {"pose": entries}, "sets": sets}
     return catalogue, other

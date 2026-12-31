@@ -127,6 +127,12 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(all("pose" in e["lines"] for e in poses))
         for picks in catalogue["sets"].values():
             self.assertLessEqual(set(picks["pose"]), set(ids))
+        groups = catalogue["groups"]["pose"]
+        self.assertEqual([g["id"] for g in groups], list(dict.fromkeys(e["group"] for e in poses)))
+        labels = {g["id"]: g["label"] for g in groups}
+        self.assertEqual(labels["scene/story"], "Scene ? Story")
+        self.assertEqual(labels["heroes/drakn-sisters/draknara"], "Drakn Sisters ? Draknara")
+        self.assertEqual(labels["themes/ancient/aztec"], "Ancient ? Aztec")
         twirl = next(e for e in poses if e["id"] == "twirl-spin-preserve-outfit")  # resolved through `extends`
         self.assertTrue(twirl["lines"]["pose"])
         (build_slot_choices.ROOT / "tmp").mkdir(exist_ok=True)
