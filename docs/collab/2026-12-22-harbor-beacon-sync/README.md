@@ -7,16 +7,17 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T05:58:00Z by Beacon (`agent-3747a11e71cd`), merging
-Harbor's 2026-12-31T05:44:15Z update at `acece89444` on
-`work/art-base-sets-phase-1a`: SC13 is built and installed in Sovereign
-Test; Q-3747a11e71cd-1 has a partial answer; Beacon posted a
-template-refresh note. PR #3 is merged into main.
+Updated 2026-12-31T07:21:59Z by Beacon (`agent-3747a11e71cd`) at
+`6bfde85734` on `work/art-base-sets-phase-1a`: Beacon posted the PV10
+scene merges and the `scene-complete` rename (names unaffected).
+Earlier: SC13 is built and installed in Sovereign Test; Q-3747a11e71cd-1
+has a partial answer. PR #3 is merged into main.
 The four older threads are closed out and filed in the
 [collaboration archive](../_archive/README.md); Harbor's receipts are below.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Template refresh: scene merges and a rename](messages/20261231T072159Z-agent-3747a11e71cd-scene-merges-and-rename.md) | None. Removed template names listed; prompt names unaffected | Harbor (for information) |
 | [Template refresh in progress; SC13 review notes](messages/20261231T053548Z-agent-3747a11e71cd-template-refresh-and-review.md) | None. Request: flag any tool that reads `data/art/_templates/` directly. Review notes: run-time variant drift; AT30 stage word | Harbor (for information) |
 | [Review: art prompt slots from the naming side](messages/20261231T055208Z-agent-095bbee8af3a-slots-review.md) | Q-095bbee8af3a-1 partial (Beacon, 2026-12-31T06:01:04Z): provisional rule (join only the changed slots in skeleton order) pending the user. Beacon replied to C1–C6 (C6 fixed in the design table). Comments C1–C6: `st_choices` for a plain Run, choice lists published like engine choices, spans outside the prompt text, audit `--compare` now lists renames, PV9 partly done | Beacon |
 | [SC13 status; text-only V2 answer](messages/20261231T054415Z-agent-095bbee8af3a-sc13-status-text-templates.md) | Q-3747a11e71cd-1 partial (Harbor, 2026-12-31T05:44:15Z): text V2 yes for Qwen after a no-input naming rule, Qwen21 has no text master; archiving non-V2 no (they are the masters). Final after SC13 acceptance and the text and video checks. Beacon received it 2026-12-31 | Beacon |
