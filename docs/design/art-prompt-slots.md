@@ -482,6 +482,43 @@ panels show the slots as toggles. This joins the framing rule for the
 body: one table, framing to fields and levels, shared by the generator
 and the nodes.
 
+Each detail slot has three states, not two (user, December 31):
+**apply** (the hero's value), **keep** (an anchor that the incoming
+image's value must not change, Female's "as in the reference image,
+unchanged" wording) and **omit** (no line). A hair-only test applies
+Hair and keeps Eyes, Skin, Bust and Body; other runs apply a few or all.
+Each is crossed with framing (head, chest, full), pose, expression,
+motion, background and outfit.
+
+Both modes stay:
+
+- **Pre-generated presets** in `data/art`, as today: cards that fix
+  which details apply, keep or are omitted, so a useful series is easy
+  to repeat. Today's 0_Edit cards are the first presets.
+- **One base workflow per task** where every slot is a toggle in the
+  panel and the swap node.
+- **Save back**: a combination found in the panel can be written back as
+  a new `data/art` card (a preset), so it becomes a pre-generated
+  workflow. The card is the same format the generator reads; the panel
+  only writes the selections.
+
+0_Edit picker questions (asked December 31; the user was away, so these
+are provisional defaults, not decisions; nothing in `data/art` changes
+until they are confirmed):
+
+| # | Question | Provisional default |
+| --- | --- | --- |
+| 1 | Keep-anchor wording | Reuse Female's per-slot wording ("the exact hair colour of the reference image, unchanged") as the shared keep text |
+| 2 | A third omit state | Yes: apply, keep, omit |
+| 3 | First framings | Head or face, chest or portrait, full body |
+| 4 | Toggle-everything base workflow | One per edit task |
+| 5 | Save back from the panel | Into a review folder (for example `0_Edit/_saved`); the user moves it into place |
+| 6 | Two `Eyes:` lines | Separate slots: `Eyes:` for colour, `Eye detail:` for definition |
+| 7 | Heels sentence in `outfit-continuation` | Move it to the legs-and-feet slot |
+| 8 | 0_Edit oddities (listed below) | Ask again; none folded in yet |
+| 9 | `female.json` repeated hips and waist | Beacon proposes a rewording for approval |
+| 10 | The copied custom body piece | Replace it with the hero's physique |
+
 Irregularities to confirm before profiles are extracted (the user said
 some combinations were erratic): `cleanup-basic` wears `existing-fitted`
 where the other basics use the task outfit; `full-pose` ends with
