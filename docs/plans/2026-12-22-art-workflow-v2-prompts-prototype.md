@@ -222,7 +222,9 @@ A read-only discovery pass (December 30) compared the generator,
 design. The evidence, the user's decisions so far and the open questions
 are in the
 [consistency analysis](../analysis/art-slots/2026-12-30-generator-comfyui-consistency.md).
-A design document follows once the analysis is complete.
+The rules, slot table and template skeleton are proposed in the
+[art prompt slots design](../design/art-prompt-slots.md) (draft for
+review, December 30).
 
 Direction so far (details and sources in the analysis):
 
@@ -254,13 +256,14 @@ Direction so far (details and sources in the analysis):
   - Unwind joined tags slot by slot, as each slot becomes swappable, and
     check the result against the rendered prompts from before.
   - Check each proposed label and tag form on Qwen21 before standardising
-    on it.
-  - Once the analysis is complete, write the agreed rules (slot table,
-    labels, default coupling and the canonical template skeleton) into a
-    design document linked from the
-    [runtime-choice design](../design/art-base-sets.md#prompt-realization-and-runtime-choice-prototype-december-22),
-    for user review. Then align the templates and the BS1 `poses.json`
-    suffixes to it.
+    on it. Whether labels, sentence openers or paragraphs suit Qwen21 is
+    part of PV2 and waits for renders (see the design's "Labels are a
+    rendering choice").
+  - Done December 30 (draft): the slot table, labels, default coupling
+    and template skeleton are in the
+    [art prompt slots design](../design/art-prompt-slots.md), linked from
+    the runtime-choice design. Next: user review, then align the templates
+    and the BS1 `poses.json` suffixes to it.
 
   **Gate:** user review of the table.
 - [ ] **P2 ai+you** PV8 Wardrobe choices after PV1.

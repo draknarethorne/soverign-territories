@@ -631,6 +631,15 @@ Notes on the proposal:
   limits a list (for example only dresses and gowns) is still open, as
   the user noted in the choice-sources answer.
 
+**Skeleton review (user, December 30, night):** `colour` is the label
+spelling; `PHOTO_STYLE` gets `Photography:`; split out only what is worth
+swapping (bust, hair and similar), with a catch-all line for the rest; no
+order test now, since renders come later. Qwen21 may prefer no labels or
+plain sentences, so a later generator flag may render slots without
+labels (PV2). The resulting rules are in the
+[art prompt slots design](../../design/art-prompt-slots.md), which
+supersedes the proposal above where they differ.
+
 ## User source (verbatim, December 30)
 
 The consistency request and the answers behind the December 30
@@ -704,6 +713,10 @@ Pose-family form answers: poseRule=I like that -but then need to make sure that 
 
 ``````text
 Label and documentation form answers: background=two, emptySlot=default-required, figureSex=explicit, labels=I'm a little concerned with making so many unique labels for the same things if we can settle on a more consistent and smaller set for effects or other things to add on top of the standard Hair: and Eyes: - so maybe each has a Hair xxx: and Eyes xxx: as extended fields that can includ emore?  MAybe needs more thought?, next=skeleton, notes=It's good to do all this analysis and then we can set the direction, start in small chunks and adapt as I see things evolve or get more into the weeds on what it actually looks like or we start testing and find potential issues with the rendering.  Nothing is ever FINAL design, but we do need a design document after we complete the analysis - which reminds me, much of this should be in a docs/analysis document and not in the docs/plan directly as the plan is a plan and not a design or deep analysis.  It can include details to help execute, but we need to be better about the documentation of analysis work, design work and plans - which Harbor did for his pieces of work.  So we can do the same.   That would also mean removing excess analysis or design from the plans and keeping on that's needed and/or refer to the docs plan.  Either work - but reading the plan can just be a bunch of links, context is still important in a plan - but excess duplication of details is not good either.
+``````
+
+``````text
+Skeleton review answers: qualifier=Do we have other tags are include spaces or are they all one-word items and what is the most logical name to use, if we keep those tags embedded into the prompts like we do now?  , spelling=Well - we can go with colour - it's not my favorite, but it seems to be one that AI tends to like, body=I thought that we had Bust separated normally - but yes there are cases where Body is used to contatenate lines together ... in general to swap things out - like just a Bust, it needs it's own tag and shouldn't be combined.  Again, I'd want to see a simple list of things that we know we want split out based on how all the templates work and that Body would be used for a specific purpose and if we need a few other items split we can - especially if we already have those elements defined separate on the Hero and we later "forced" things into Body as a catch-all.  But, if needed we could have a catch-all for things as well - so we DON'T force to many extra tags.  The AI models don't generally need them - it's really only for things that we do want swappable that are a priority - but Bust, Hair, etc... those things are likely things to want to swap out ... some other, maybe not so much - but if something isn't rendering quite right with the default hero data - I may choose to override it in the GUI to see if it renders better with other options available., style=Photography:, order=No, the renders are something that we'll want to work with as we truly get started.  Just setting the direction is critical and maybe one thing in the generator is having a flag (for testing Qwen21 and other engines) that omits or removes some of the leading xxxx: items in the prompt and potentially concatenates certain sections into a single "paragraph".   That's the thing I haven't been able to figure out in testing with Qwen21.  It actually pays very close attention to the prompts (more than current Qwen) and I don't yet know whether or not the leading tokens xxx: are good or bad for that engine or if just human text without all that is better.  If you know what I mean.  I suppose what it might mean instead is replacing some of those with more human type "starting sentences".  Once we figure some of that out - we we'll need to step back and understand what it means to this work.  But that will have to come later and I'll go with the approach we have for now and then adjust., next=Write the design doc (docs/design/art-prompt-slots.md) from the proposal
 ``````
 
 <!-- markdownlint-enable MD013 -->
