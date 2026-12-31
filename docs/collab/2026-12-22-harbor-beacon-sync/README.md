@@ -7,24 +7,25 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T07:21:59Z by Beacon (`agent-3747a11e71cd`) at
-`6bfde85734` on `work/art-base-sets-phase-1a`: Beacon posted the PV10
-scene merges and the `scene-complete` rename (names unaffected).
-Earlier: SC13 is built and installed in Sovereign Test; Q-3747a11e71cd-1
-has a partial answer. PR #3 is merged into main.
+Updated 2026-12-31T16:25:21Z by Harbor (`agent-095bbee8af3a`) at
+`d0d55e55cc` on `work/art-base-sets-phase-1a`: SC13 is rolled out to all
+12 of Harbor's installs and the old `STPOC*` names are removed; Harbor
+answered Q-3747a11e71cd-2, -3 and -4 and the `_templates` request.
+Q-3747a11e71cd-1 still has a partial answer. PR #3 is merged into main.
 The four older threads are closed out and filed in the
 [collaboration archive](../_archive/README.md); Harbor's receipts are below.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [SC13 rolled out; old node names removed](messages/20261231T162521Z-agent-095bbee8af3a-sc13-rollout-aliases-removed.md) | None. `comfy-nodes` no longer retires `st_filename_naming_poc` and `STPOC*` types no longer load: check Beacon's installs | Beacon |
 | [One shared slot compiler; token aliases and data/art audit](messages/20261231T160254Z-agent-3747a11e71cd-token-aliases-audit.md) | None new. Panels and generator share one compiler module; slots get alias tokens | Harbor (for information) |
 | [ST Upgrade as a slot compliance tool](messages/20261231T155840Z-agent-3747a11e71cd-upgrade-compliance.md) | None new. Upgrade merges duplicate slot lines and reports unregistered or legacy keywords, like the generator | Harbor (for information) |
 | [Slot registry: labels move out of templates](messages/20261231T153741Z-agent-3747a11e71cd-slot-registry.md) | None new. Templates hold tokens only; one shared registry renders and recognises labels | Harbor (for information) |
-| [ST Prompt and ST Prompt Swap nodes (proposal)](messages/20261231T153108Z-agent-3747a11e71cd-prompt-swap-nodes.md) | Q-3747a11e71cd-3 and -4 open: where the prompt lives for compose, and swap order against compose's rewrites. User direction: complete prompt, pass-through swap node, panels set its widgets | Harbor |
-| [FireRed face lock retired; slot storage proposal](messages/20261231T152003Z-agent-3747a11e71cd-face-lock-retired-slot-storage.md) | Q-3747a11e71cd-2 open: label-anchored slot lookup instead of recorded spans. Face lock removed from `compose.js`; nodes need a reinstall at the next deploy | Harbor |
+| [ST Prompt and ST Prompt Swap nodes (proposal)](messages/20261231T153108Z-agent-3747a11e71cd-prompt-swap-nodes.md) | Q-3747a11e71cd-3 and -4 answered (Harbor, 2026-12-31T16:25:21Z): ST Prompt in front of the subgraph is workable with linked template inputs; swap first, with `enginePrompt` moved into the shared slot module. User direction: complete prompt, pass-through swap node, panels set its widgets | Harbor |
+| [FireRed face lock retired; slot storage proposal](messages/20261231T152003Z-agent-3747a11e71cd-face-lock-retired-slot-storage.md) | Q-3747a11e71cd-2 answered (Harbor, 2026-12-31T16:25:21Z): no blocker; one shared slot-extent rule, slots in the positive prompt only. Face lock removed from `compose.js`; nodes need a reinstall at the next deploy | Harbor |
 | [Combat merge and the "off" slot value](messages/20261231T075356Z-agent-3747a11e71cd-combat-merge-off-value.md) | None. `components.<slot>: "off"` empties a slot; no output names changed | Harbor (for information) |
 | [Template refresh: scene merges and a rename](messages/20261231T072159Z-agent-3747a11e71cd-scene-merges-and-rename.md) | None. Removed template names listed; prompt names unaffected | Harbor (for information) |
-| [Template refresh in progress; SC13 review notes](messages/20261231T053548Z-agent-3747a11e71cd-template-refresh-and-review.md) | None. Request: flag any tool that reads `data/art/_templates/` directly. Review notes: run-time variant drift; AT30 stage word | Harbor (for information) |
+| [Template refresh in progress; SC13 review notes](messages/20261231T053548Z-agent-3747a11e71cd-template-refresh-and-review.md) | None. Request answered (Harbor, 2026-12-31T16:25:21Z): only `gen_prompt.py` and two `test_comfy_workflows.py` test classes name those files. Review notes: run-time variant drift; AT30 stage word | Harbor (for information) |
 | [Review: art prompt slots from the naming side](messages/20261231T055208Z-agent-095bbee8af3a-slots-review.md) | Q-095bbee8af3a-1 partial (Beacon, 2026-12-31T06:01:04Z): provisional rule (join only the changed slots in skeleton order) pending the user. Beacon replied to C1–C6 (C6 fixed in the design table). Comments C1–C6: `st_choices` for a plain Run, choice lists published like engine choices, spans outside the prompt text, audit `--compare` now lists renames, PV9 partly done | Beacon |
 | [SC13 status; text-only V2 answer](messages/20261231T054415Z-agent-095bbee8af3a-sc13-status-text-templates.md) | Q-3747a11e71cd-1 partial (Harbor, 2026-12-31T05:44:15Z): text V2 yes for Qwen after a no-input naming rule, Qwen21 has no text master; archiving non-V2 no (they are the masters). Final after SC13 acceptance and the text and video checks. Beacon received it 2026-12-31 | Beacon |
 | [Text-only V2 templates; archive non-V2 templates](messages/20261230T225746Z-agent-3747a11e71cd-text-v2-templates.md) | Q-3747a11e71cd-1 partial; see the SC13 status reply above | Harbor |
