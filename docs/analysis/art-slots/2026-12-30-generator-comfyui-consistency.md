@@ -640,6 +640,156 @@ labels (PV2). The resulting rules are in the
 [art prompt slots design](../../design/art-prompt-slots.md), which
 supersedes the proposal above where they differ.
 
+## Template-by-template audit (Beacon, December 30, night)
+
+The earlier passes read labels and tokens only. This pass read every one
+of the 49 prompt templates under `data/art/_templates` (38 heroes, 6
+brand, 3 dragons, 1 card art, and the FireRed face-lock paragraph) against
+the [skeleton](../../design/art-prompt-slots.md#template-skeleton):
+
+- **Cards:** how many non-archived `data/art` cards name the template in
+  their top-level `template` field. A deeper scan of `data/` and
+  `workflows/` found no other reference except those noted.
+- **Skeleton slots:** how many of the 31 skeleton slots the prompt part
+  fills, counting today's equivalent tokens (for example `VIEW` for Pose).
+- **Bare tokens:** tokens on a line of their own with no label.
+- **Similarity:** pairwise text similarity of the prompt parts
+  (`difflib`); pairs at 0.85 or more were diffed line by line.
+- **Fixed text:** every prompt line with five or more words of fixed
+  wording, read by hand.
+
+| Template | Cards | Skeleton slots | Bare tokens | Proposed action |
+| --- | ---: | ---: | ---: | --- |
+| `brand/emblem-logo.txt` | 2 | 0 | 0 | Keep. One-off brand art; its fixed scene text is the design. |
+| `brand/harmonize.txt` | 1 | 0 | 0 | Keep (brand). |
+| `brand/icon-element.txt` | 10 | 0 | 0 | Keep (brand). |
+| `brand/keyart-poster.txt` | 1 | 0 | 0 | Keep (brand). |
+| `brand/plate.txt` | 1 | 0 | 0 | Keep (brand). |
+| `brand/title-lockup.txt` | 1 | 0 | 0 | Keep (brand). |
+| `cards/card-art.txt` | 174 | 2 | 0 | Keep. Own token set (style, lore, grandeur); outside the hero slots. |
+| `dragons/head-dragon.txt` | 10 | 0 | 3 | Slot lines: the camera, background, lighting and head direction are fixed text; `backgrounds/studio/light-grey-seamless.json` already exists. |
+| `dragons/pose-dragon.txt` | 10 | 0 | 3 | Slot lines: fixed camera, background, lighting and a fixed stance (needs dragon pose pieces). |
+| `dragons/scene-lair-dragon.txt` | 10 | 3 | 5 | Slot lines: fixed camera and realm sentence. |
+| `heroes/0_Edit/edit-cleanup-human.txt` | 76 | 17 | 14 | Keep. Label its 14 bare tokens (mostly `CUSTOM_*`). |
+| `heroes/0_Edit/edit-reference-human.txt` | 0 | 7 | 1 | Archive. No card uses it; 0.91 alike to `prime-outfit-reference`. |
+| `heroes/1_Alpha/alpha-reference-human.txt` | 732 | 18 | 6 | Keep (the main Alpha template). Label its bare tokens. |
+| `heroes/1_Alpha/bare-human.txt` | 5 | 9 | 2 | Merge with `bare-male`: identical apart from her/his. |
+| `heroes/1_Alpha/bare-male-human.txt` | 5 | 9 | 2 | Merge into `bare` (pronoun token). |
+| `heroes/1_Alpha/bare-preserve-prime-human.txt` | 5 | 8 | 1 | Review: differs from `bare` only in the keep sentence (critical details win, or preserve the source). Could be `bare` with a keep policy. |
+| `heroes/1_Alpha/experiments/bare-base-human.txt` | 4 | 14 | 3 | Merge with `bare-neutral` (0.98): only the wearing piece differs. Fixed gaze in the Eyes line. |
+| `heroes/1_Alpha/experiments/bare-neutral-human.txt` | 4 | 14 | 3 | Merge into `bare-base`; `Wearing nothing but:` becomes `Wearing:`. |
+| `heroes/1_Alpha/experiments/celestial-experiment-human.txt` | 0 | 9 | 2 | Archive. No card uses it; drop its key-details entry in `gen_prompt.py`. |
+| `heroes/1_Alpha/firered-prime-face-lock.txt` | 0 | 0 | 0 | Move. Not a template: a paragraph `workspaces.json` (`primeFace`) puts in front of the FireRed Prime prompt. Belongs with the policy pieces. |
+| `heroes/1_Alpha/footwear-preserve-reference-human.txt` | 30 | 8 | 3 | Keep. Labels. |
+| `heroes/1_Alpha/pose-female-human.txt` | 55 | 14 | 3 | Merge with `pose-male` after resolving drift (female has key block, lips, lashes; male has view and hair-policy negatives). Fixed gaze in the Eyes line. |
+| `heroes/1_Alpha/pose-male-human.txt` | 21 | 13 | 2 | Merge into `pose` (see female). |
+| `heroes/1_Alpha/prime-outfit-reference-human.txt` | 0 | 6 | 1 | Archive. No card uses it. |
+| `heroes/2_Studies/hair-human.txt` | 84 | 3 | 4 | Keep (own stage). Fixed photography line becomes `Photography:`. |
+| `heroes/2_Studies/hair-preserve-reference-human.txt` | 2 | 1 | 3 | Keep. Fixed `Pose:` and `Background and lighting:` preserve sentences; `edits/policies/pose-preserve.json` and `background-preserve.json` exist. |
+| `heroes/2_Studies/head-direction-reference-human.txt` | 4 | 4 | 3 | Keep. Fixed photography line. |
+| `heroes/2_Studies/head-human.txt` | 33 | 6 | 3 | Keep. Fixed eyes line and photography line. |
+| `heroes/2_Studies/motion-human.txt` | 58 | 6 | 5 | Keep. Fixed photography line. |
+| `heroes/2_Studies/motion-preserve-reference-human.txt` | 3 | 4 | 3 | Keep. Fixed background preserve sentence. |
+| `heroes/2_Studies/pose-direction-reference-human.txt` | 3 | 3 | 2 | Keep. `Pose:` line hard-codes the A-pose before `{{VIEW}}`. |
+| `heroes/2_Studies/pose-view-human.txt` | 15 | 4 | 3 | Keep. Fixed A-pose stance sentence conflicts with a swappable Pose. |
+| `heroes/3_Layers/layer-preserve-reference-human.txt` | 2 | 1 | 0 | Keep. Fixed pose and background preserve sentences. |
+| `heroes/4_Wardrobe/armor-human.txt` | 225 | 9 | 4 | Merge with `clothing` (0.96): only optional `Back:` and `Holding` lines differ. |
+| `heroes/4_Wardrobe/clothing-human.txt` | 168 | 8 | 4 | Merge into one wardrobe template. |
+| `heroes/4_Wardrobe/outfit-replace-reference-human.txt` | 2 | 8 | 2 | Keep. `Legs and feet:` label. |
+| `heroes/4_Wardrobe/showcase-human.txt` | 28 | 13 | 8 | Keep (studio stage), on the skeleton. `Studio backdrop:` label. |
+| `heroes/4_Wardrobe/showcase-photo-human.txt` | 71 | 12 | 8 | Merge with `showcase-photo-male`: identical apart from her/him. |
+| `heroes/4_Wardrobe/showcase-photo-male-human.txt` | 18 | 12 | 8 | Merge into `showcase-photo`. |
+| `heroes/5_Scenes/scene-combat-human.txt` | 10 | 11 | 6 | Merge into one complete-scene template: differs only in optional lines and the header. |
+| `heroes/5_Scenes/scene-glamour-human.txt` | 47 | 13 | 8 | Merge into the complete-scene template; its photography wording becomes a piece. |
+| `heroes/5_Scenes/scene-minimal-human.txt` | 8 | 8 | 6 | Merge into the complete-scene template. |
+| `heroes/5_Scenes/scene-replace-reference-human.txt` | 2 | 11 | 5 | Keep (reference family). |
+| `heroes/5_Scenes/scene-staged-human.txt` | 84 | 8 | 5 | Keep (staged pass). Fixed breeze and framing lines; `BREEZE` and `FRAMING` exist as tokens elsewhere. |
+| `heroes/5_Scenes/scene-with-companion-human.txt` | 138 | 15 | 8 | Merge into the complete-scene template (`?Companion:`). |
+| `heroes/5_Scenes/scene-with-outfit-human.txt` | 378 | 14 | 8 | Base for the complete-scene template. |
+| `heroes/6_Finish/final-human.txt` | 2 | 0 | 1 | Keep. No slots by design. |
+| `heroes/6_Finish/polish-human.txt` | 2 | 0 | 1 | Keep. No slots by design. |
+
+### Consolidation
+
+Separate templates per stage and purpose stay (user, December 30). These
+are copies without a purpose of their own:
+
+- **Female and male copies** that differ only in pronouns: `bare` and
+  `bare-male`, `showcase-photo` and `showcase-photo-male` (similarity 1.0).
+  `pose-female` and `pose-male` (0.86) started as a pair and have drifted:
+  the female copy gained the key-details block, lips and lashes, the male
+  copy the view and hair-policy negatives. A pronoun token (the generator
+  already knows the sex) merges each pair; the drift needs a decision per
+  line.
+- **Optional-line variants:** `armor` and `clothing` (0.96) differ only by
+  the `Back:` and `Holding` lines; `scene-with-outfit`,
+  `scene-with-companion`, `scene-combat`, `scene-glamour` and
+  `scene-minimal` (0.83 to 0.97, 581 cards together) differ only in which
+  optional lines they have, the photography wording and the header. With
+  every slot as an optional line, each group becomes one template, and
+  the variant becomes the card's choice of pieces.
+- **Wearing-piece variants:** `bare-base` and `bare-neutral` (0.98) differ
+  only in the wearing piece (`BARE_BASE` or `BASE_LAYER`).
+- **Unused:** `edit-reference`, `prime-outfit-reference` (each 0.91 alike
+  to the other) and `celestial-experiment` have no cards.
+  `data/art/README.md` keeps `edit-reference` "for compatibility".
+- **Not a template:** `firered-prime-face-lock.txt` is a paragraph
+  `workspaces.json` (`primeFace`) puts in front of the FireRed Prime
+  prompt.
+
+If all of these are taken, the 38 hero templates become about 26, and the
+scene stage goes from six templates to two (complete and staged) plus the
+reference one.
+
+### Fixed text that belongs in data/art
+
+- **Photography line.** 18 templates hard-code a camera sentence in nine
+  wordings ("Photo-realistic full-body shot, head to toe, 85mm portrait
+  photography, razor-sharp focus, soft depth of field" and variants for
+  studio, glamour, beauty and lifestyle). Eleven others use
+  `{{PHOTO_STYLE}}`, and `studio/photography` holds the
+  `base-female-85mm`, `base-male-85mm` and `beauty-85mm` pieces. Each
+  wording becomes a photography piece, chosen through `Photography:`.
+- **Gaze.** The Eyes line in `pose-female`, `pose-male`, `bare-base` and
+  `bare-neutral` fixes "looking straight at the camera"; `head` fixes
+  "natural studio eyes". A swappable Gaze conflicts with both.
+- **Pose.** `pose-view` fixes an A-pose stance sentence and
+  `pose-direction-reference` puts "Standing A-pose, ..." before
+  `{{VIEW}}` on the `Pose:` line. The dragon templates fix the stance
+  and head direction.
+- **Preserve sentences.** The reference templates write "Pose: Preserve
+  the incoming pose and framing", "Background and lighting: Preserve the
+  incoming setting and lighting" and similar, while
+  `edits/policies/pose-preserve.json`, `background-preserve.json`,
+  `framing-preserve.json` and `hair-preserve.json` exist. About ten
+  wordings of the "Result: Preserve the person's recognizable face, ..."
+  sentence appear; `KEEP_LINE` (`_settings/phrases.json`) is the shared
+  form for the classic stages.
+- **Scene staging.** `scene-staged` fixes "A light breeze moves the
+  clothing..." (the generator has `BREEZE` and `defaultBreeze`) and "Full-body hero
+  framing, slight low camera angle" (`studio/framing` holds framing
+  pieces).
+- **Dragons.** Background and lighting are fixed as "a plain neutral
+  light-grey seamless studio backdrop. Even soft neutral frontal studio
+  lighting"; the same look is `backgrounds/studio/light-grey-seamless.json`.
+- Brand templates are one-off compositions and keep their text.
+
+### Slot the skeleton missed
+
+`Holding {{HOLDING}}` (armor and the scene family) has no colon and no
+skeleton line. It is a prop or weapon slot (`wardrobe/props`,
+`wardrobe/weapons`) and should be `?Holding: {{HOLDING}}`.
+
+### Generator knowledge keyed by template file name
+
+`gen_prompt.py` holds per-template facts by file name: the key-details
+defaults (`TEMPLATE_KEY_DEFAULTS`, about 25 names), default view,
+photography, background, lighting and camera pieces for four Alpha
+templates, and the negative-order rule for two templates. Merging or
+renaming templates breaks these silently. Proposal: each template declares
+them itself (a header block or a sidecar `.json` next to it), and the
+generator reads that instead of file names.
+
 ## User source (verbatim, December 30)
 
 The consistency request and the answers behind the December 30
@@ -717,6 +867,10 @@ Label and documentation form answers: background=two, emptySlot=default-required
 
 ``````text
 Skeleton review answers: qualifier=Do we have other tags are include spaces or are they all one-word items and what is the most logical name to use, if we keep those tags embedded into the prompts like we do now?  , spelling=Well - we can go with colour - it's not my favorite, but it seems to be one that AI tends to like, body=I thought that we had Bust separated normally - but yes there are cases where Body is used to contatenate lines together ... in general to swap things out - like just a Bust, it needs it's own tag and shouldn't be combined.  Again, I'd want to see a simple list of things that we know we want split out based on how all the templates work and that Body would be used for a specific purpose and if we need a few other items split we can - especially if we already have those elements defined separate on the Hero and we later "forced" things into Body as a catch-all.  But, if needed we could have a catch-all for things as well - so we DON'T force to many extra tags.  The AI models don't generally need them - it's really only for things that we do want swappable that are a priority - but Bust, Hair, etc... those things are likely things to want to swap out ... some other, maybe not so much - but if something isn't rendering quite right with the default hero data - I may choose to override it in the GUI to see if it renders better with other options available., style=Photography:, order=No, the renders are something that we'll want to work with as we truly get started.  Just setting the direction is critical and maybe one thing in the generator is having a flag (for testing Qwen21 and other engines) that omits or removes some of the leading xxxx: items in the prompt and potentially concatenates certain sections into a single "paragraph".   That's the thing I haven't been able to figure out in testing with Qwen21.  It actually pays very close attention to the prompts (more than current Qwen) and I don't yet know whether or not the leading tokens xxx: are good or bad for that engine or if just human text without all that is better.  If you know what I mean.  I suppose what it might mean instead is replacing some of those with more human type "starting sentences".  Once we figure some of that out - we we'll need to step back and understand what it means to this work.  But that will have to come later and I'll go with the approach we have for now and then adjust., next=Write the design doc (docs/design/art-prompt-slots.md) from the proposal
+``````
+
+``````text
+Did the analysis look at each and every template .txt and assess the gaps towards the skeleton - it's also possible that with this analysis and work we can consolidate some templates and/or make things more clear and robust in the process.  I am ok with having separate templates for separate stages and purpose so that if we do adjust something for a later stage or earlier stage that needs to re-order the fields in the template to help push more things up front, that's fine - but having some that are duplicated without needing to be - that's a different story.  Or having ones that still have text hard-coded into the template that should be driven from a data/art .json file would also potentially be in scope since we're doing a massive audit and re-fresh of the art and templates.  Harbor is also working out some things with the genreated filenames that may cause us to re-generate all the workflows, rename art files and make adjustments - so the changes in this branch can touch a lot and that's OK
 ``````
 
 <!-- markdownlint-enable MD013 -->

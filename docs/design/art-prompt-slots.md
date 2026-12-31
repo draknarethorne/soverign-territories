@@ -57,6 +57,17 @@ token, label and list of choices everywhere, so that:
    prompt does not grow labels the model does not need.
 9. **Unwind combined tags slot by slot** as each becomes swappable, and
    check the rendered prompts against the ones from before.
+10. **Templates hold structure, `data/art` holds description.** A template
+    keeps the slot lines and the fixed task, keep and result sentences of
+    its stage. Descriptive wording (camera and photography, gaze, stance,
+    background, preserve policies, breeze) comes from pieces. A template
+    declares its own generator facts (key-detail defaults, default
+    pieces) instead of the generator keying them on its file name.
+11. **One template per stage and purpose.** Copies that differ only in
+    pronouns, optional lines or the wearing piece are merged; the sex
+    comes from a pronoun token and the variant from the card's pieces.
+    The per-template audit is in the
+    [analysis](../analysis/art-slots/2026-12-30-generator-comfyui-consistency.md#template-by-template-audit-beacon-december-30-night).
 
 ## Slots
 
@@ -71,6 +82,7 @@ token, label and list of choices everywhere, so that:
 | Wearing | `Wearing:` | `WEARING` | `wardrobe/clothing`, `wardrobe/swimwear`, `wardrobe/armor` | | Yes (pilot) |
 | Footwear | `Footwear:` | `FOOTWEAR` | `wardrobe/footwear` | Wearing | Yes |
 | Headwear, Jewelry, Arms, Back | Same | Same | `wardrobe/*` | Wearing, where a card sets it | Later |
+| Holding | `Holding:` | `HOLDING` | `wardrobe/props`, `wardrobe/weapons` | Wearing, where a card sets it | Later |
 | Background | `Background:` | `BACKGROUND` | `backgrounds/*` | | Yes |
 | Setting | `Setting:` | `SETTING` | `realms`, `themes` | | Later |
 | Lighting | `Lighting:` | `LIGHTING` | `studio/lighting` | | Yes |
@@ -140,6 +152,7 @@ template text around them.
 ?Jewelry: {{JEWELRY}}
 ?Arms: {{ARMS}}
 ?Back: {{BACK}}
+?Holding: {{HOLDING}}
 ?Footwear: {{FOOTWEAR}}
 ?Pose: {{POSE}}
 ?Gesture: {{GESTURE}}

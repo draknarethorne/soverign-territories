@@ -266,6 +266,25 @@ Direction so far (details and sources in the analysis):
     and the BS1 `poses.json` suffixes to it.
 
   **Gate:** user review of the table.
+- [ ] **P1 ai+you** PV10 Template refresh against the
+  [slot design](../design/art-prompt-slots.md), from the
+  [per-template audit](../analysis/art-slots/2026-12-30-generator-comfyui-consistency.md#template-by-template-audit-beacon-december-30-night)
+  (49 templates read, December 30).
+  - User decisions per proposal: merge the female and male copies, the
+    wardrobe pair, the complete-scene family and the bare-base pair;
+    archive the three unused templates; move the FireRed face-lock
+    paragraph out of `_templates`.
+  - Move fixed descriptive text into pieces: photography (nine wordings),
+    gaze, stance, preserve sentences, breeze and framing, and the dragon
+    background and lighting.
+  - Templates declare their key-detail defaults and default pieces;
+    remove the file-name tables from `gen_prompt.py`.
+  - Regenerate and compare the rendered prompts before and after; expect
+    differences only where a decision changes the text. Coordinate the
+    regeneration with SC13's workflow regeneration (Harbor) so the
+    workspaces are rebuilt once.
+
+  **Gate:** user decisions on the proposals, then a prompt comparison.
 - [ ] **P2 ai+you** PV8 Wardrobe choices after PV1.
   - Collapse `4_Outfits` into its recipes with a curated wardrobe choice
     list: base-set directories plus set additions.
