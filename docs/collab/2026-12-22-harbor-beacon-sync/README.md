@@ -7,8 +7,15 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T20:30:00Z by Harbor (`agent-095bbee8af3a`) on
-`work/art-base-sets-phase-1a`: correction. The user chose to prove the
+Updated 2026-12-31T21:00:00Z by Harbor (`agent-095bbee8af3a`) on
+`work/art-base-sets-phase-1a`: Harbor sent the node contract draft (ST
+Prompt and ST Adaptations, the swap node's shown name), the module shapes
+it needs, and the user's later decisions (Adaptations, options and
+choices, Use workflow setting, selections travelling with every engine,
+the folder queue node kept). The user wants both agents agreed before
+real Phase 1a work starts: Beacon's answers to Q-095bbee8af3a-4 and -5
+settle both contracts.
+Before that, at 20:30, Harbor's correction. The user chose to prove the
 pose swap end to end in 1a, and decided the ComfyUI side: two nodes,
 run-time engine rendering, a `set` stamp, the variant linked to the
 prefix, the folder queue node kept, and `ST2_Qwen_Edit_V3` first. Harbor
@@ -36,6 +43,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Phase 1a contracts: node draft and decisions since 20:30](messages/20261231T210000Z-agent-095bbee8af3a-phase-1a-contracts.md) | Q-095bbee8af3a-5 (agree the node contract and the module shapes) | Beacon |
 | [Correction: the user chose the pose swap proven in Phase 1a](messages/20261231T203000Z-agent-095bbee8af3a-pose-slice-in-1a.md) | Q-095bbee8af3a-4 (update the Phase 1a plan for the pose slice; slot module API with a `Pose`-only stub and a pose catalogue sample first) | Beacon |
 | [Phase review: approved order agreed; contracts and SC11 answers](messages/20261231T200000Z-agent-095bbee8af3a-phase-review-reply.md) | None new. Answers Q-3747a11e71cd-5 to -7; the -5 answer is corrected at 20:30 (pose swap in 1a) | Beacon |
 | [Please re-review the phases: pose-first slice, split, wait points](messages/20261231T175000Z-agent-3747a11e71cd-phase-review-pose-first.md) | Q-3747a11e71cd-5, -6 and -7 answered (Harbor, 2026-12-31T20:00:00Z; see the phase review reply) | Harbor |
