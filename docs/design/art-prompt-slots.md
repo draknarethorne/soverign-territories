@@ -385,6 +385,112 @@ had it. The audit recommends one home per fact and a slot to carry it:
   sources (for example a physique field and a policy piece), which finds
   the remaining copies.
 
+The 0_Edit test-bed: detail profiles (user, December 31). The female
+base set's `0_Edit` cards (`data/art/_base_sets/female/0_Edit`, all on
+`edit-cleanup-human.txt`) are a deliberate grid for judging a new image
+and comparing engines: which body and detail keywords to include. Read
+from the cards:
+
+| Step | `keyDetails` | Body | Wearing | Hair / skin | What it tests |
+| --- | --- | --- | --- | --- | --- |
+| basic | hair, ownBust, eyes, skin | none | the task's outfit (existing, adapted or continued) | from key details | all critical details on the current outfit |
+| bust | ownBust only | none | the task's outfit | `hair-preserve`, `preserve-skin-tone` | the bust alone, everything else held |
+| plus | hair, eyes, skin | `{{FIGURE}}` | `plus-string-same-fabric` | from key details | the body in a minimal string outfit, no bust line |
+| pose | hair, eyes, skin | `{{FIGURE}}` | the task's outfit | plus `eye-definition`, expression | a selected pose in the outfit |
+| custom | ownBust (some: all four) | `body-preserve` or `{{FIGURE}}` | `custom_*` pieces | custom pieces | the user's own text |
+
+The generated prompts confirm it (`prompts/sovereign-females/**/Female_Edit_*`
+and `prompts/drakn-sisters/Drakness/Drakness_Edit_*`). The Background steps,
+by the labelled lines they end with:
+
+| Step (source) | Detail lines after `Wearing:` |
+| --- | --- |
+| plain (`human`) | Hair |
+| Basic | Hair, Bust, Eyes, Skin |
+| Bust | Bust, Skin, Hair |
+| Custom | Bust, Hair |
+| Custom Basic | Hair, Bust, Eyes, Skin |
+| Enhance (`human`, adds `Camera:` pull-back) | Hair, Eyes, Skin, Body |
+| Plus (string outfit) | Hair, Eyes, Skin, Body |
+| Pose (adds `Camera:`) | Hair, Eyes, Skin, Body, Eyes, Expression |
+
+The grid is shared; what fills it differs by role (user, December 31):
+
+- **Female** is the general identity. Her detail lines keep what the
+  image has ("the exact hair colour of the reference image, unchanged",
+  "the reference image's own eye colour", "natural skin tone exactly as
+  in the reference image"), so her 0_Edit series tests the edit, body and
+  outfit with the person's own colouring.
+- **A named hero** (Drakness) applies her palette in every line (hair
+  tint and streaks, violet irises, bronze skin, her physique). Her 0_Edit
+  series is the audition of that palette on a new image: whether the eye
+  colour, hair tint and skin tone hold up on each engine before her later
+  hero cards are made.
+
+So a profile picks which detail lines appear, and the hero decides
+whether each line preserves the image or applies her values. Both must
+stay separate in the registry: the slot (Hair, Eyes, Skin, Bust, Body)
+and its value source (the image, or the hero's palette and physique).
+Findings in the output:
+
+- `Edit_Background_Pose` (and the other Pose steps) prints two `Eyes:`
+  lines: the `eyes` key detail (colour) and the `eye_detail` piece
+  (`eye-definition`). Two slots share one label, which a swap or ST
+  Upgrade cannot tell apart; the registry needs distinct keywords or one
+  merged slot.
+- Female's `Body:` line repeats hips and waist and joins `build` and
+  `torso` as "slim waist and hips.; slim waist, slim hips" (the physique
+  duplication above, plus a punctuation seam).
+- The footwear sentence "Add open toed high heels matching color of
+  top where appropriate" is fixed text inside the `wearing` piece
+  `edits/variants/outfit-continuation.json`, not the legs-and-feet slot,
+  and joins with a double space. A footwear swap would not reach it.
+
+The other axis is the edit task (folder): `background` (`clean-seamless`),
+`cleanup` (`basic`), `enhance` (`source-outfit`, adapted fabric), `full`
+(`source-extension`); `deluxe` replaces the steps with posture variants
+(seated, reclining, edge). So each card is a task crossed with a detail
+profile, but the profile is spelled out again in every card, which is
+where the erratic combinations come from.
+
+Recommendation: name the profiles once (basic, bust, plus, pose, custom:
+the `keyDetails`, body, wearing override, hair and skin policy each one
+sets) in `data/art`, and let a card name a task and a profile. The
+generator keeps producing today's grid; in the swap design the profile
+becomes a slot the panels can apply to any workflow or engine, so a new
+image can be probed with any profile without a card per combination. A
+profile chooses which details appear; the framing rule above still
+removes parts a close shot must not mention.
+
+Target for 0_Edit (user, December 31): a picker, not a fixed grid.
+For a named hero the user chooses, per generation:
+
+- which detail slots to apply (hair tint, eyes, skin, bust, body,
+  expression, ...), each on or off;
+- the framing (eye or face close-up, portrait, full body), so the same
+  palette can be judged close and far;
+- and the generator or swap node picks each slot's wording **level by
+  framing**. Example: eye definition needs its full detail in a close-up
+  to bring the eyes out, but in a full-body shot the eyes are small and
+  the same detail hurts, so it shrinks to the colour alone or is left
+  out.
+
+So a detail slot has levels (for example `full`, `brief`, `off`) in
+`data/art`, and the framing chooses the level unless the user overrides
+it. The fixed profiles above become saved presets of this picker; the
+panels show the slots as toggles. This joins the framing rule for the
+body: one table, framing to fields and levels, shared by the generator
+and the nodes.
+
+Irregularities to confirm before profiles are extracted (the user said
+some combinations were erratic): `cleanup-basic` wears `existing-fitted`
+where the other basics use the task outfit; `full-pose` ends with
+`result-clear-props-and-jewelry` where the other `full` steps use
+`source-result`; `background-custom-basic` sets no `wearing`; the
+`custom` step mixes `body-preserve` and `{{FIGURE}}` and one or four key
+details; `deluxe-custom` keeps `ownBust` while the other deluxe cards do
+not. Each is either intended (kept as a profile option) or folded in.
+
 The audit is PV10 work and changes no hand-curated description
 text; it moves or renames keys only with the user's approval.
 
