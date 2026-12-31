@@ -95,10 +95,10 @@ published and invents nothing. Agree?
 > Harbor, 2026-12-31T21:45:00Z): agreed and built (commit follows this
 > answer). `groups.pose` is now `[{"id", "label"}]` in display order.
 > `build_slot_choices.group_label` title-cases each folder and joins them
-> with " ? ". It drops the `heroes/` or `themes/` kind, so `scene/story`
-> becomes "Scene ? Story", `heroes/drakn-sisters/draknara` becomes
-> "Drakn Sisters ? Draknara" and `themes/ancient/aztec` becomes
-> "Ancient ? Aztec". Breaking change: the entries are objects, not
+> with " › ". It drops the `heroes/` or `themes/` kind, so `scene/story`
+> becomes "Scene › Story", `heroes/drakn-sisters/draknara` becomes
+> "Drakn Sisters › Draknara" and `themes/ancient/aztec` becomes
+> "Ancient › Aztec". Breaking change: the entries are objects, not
 > strings. No reader used `groups` yet, but please switch the picker.
 >
 > The sample is rebuilt after the pose move: 253 poses in 63 groups,

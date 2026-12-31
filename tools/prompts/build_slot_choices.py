@@ -58,11 +58,11 @@ def pose_group(path: Path) -> str:
 
 def group_label(group: str) -> str:
     """The picker label of a pose group: its folders title-cased and joined with ' ? ', without the heroes/ or
-    themes/ kind (scene/story -> Scene ? Story, heroes/drakn-sisters/draknara -> Drakn Sisters ? Draknara)."""
+    themes/ kind (scene/story -> Scene › Story, heroes/drakn-sisters/draknara -> Drakn Sisters › Draknara)."""
     parts = group.split("/")
     if parts[0] in ("heroes", "themes") and len(parts) > 1:
         parts = parts[1:]
-    return " ? ".join(part.replace("-", " ").replace("_", " ").title() for part in parts)
+    return " \u203a ".join(part.replace("-", " ").replace("_", " ").title() for part in parts)
 
 
 def motion_files() -> list[Path]:

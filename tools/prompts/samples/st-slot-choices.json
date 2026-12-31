@@ -50,31 +50,31 @@
       },
       {
         "id": "scene/craft",
-        "label": "Scene ? Craft"
+        "label": "Scene › Craft"
       },
       {
         "id": "scene/domain",
-        "label": "Scene ? Domain"
+        "label": "Scene › Domain"
       },
       {
         "id": "scene/duty",
-        "label": "Scene ? Duty"
+        "label": "Scene › Duty"
       },
       {
         "id": "scene/glamour",
-        "label": "Scene ? Glamour"
+        "label": "Scene › Glamour"
       },
       {
         "id": "scene/quiet",
-        "label": "Scene ? Quiet"
+        "label": "Scene › Quiet"
       },
       {
         "id": "scene/realm",
-        "label": "Scene ? Realm"
+        "label": "Scene › Realm"
       },
       {
         "id": "scene/story",
-        "label": "Scene ? Story"
+        "label": "Scene › Story"
       },
       {
         "id": "standing",
@@ -86,199 +86,199 @@
       },
       {
         "id": "heroes/drakn-bound/corin-tidewalker",
-        "label": "Drakn Bound ? Corin Tidewalker"
+        "label": "Drakn Bound › Corin Tidewalker"
       },
       {
         "id": "heroes/drakn-bound/dorian-stormstrike",
-        "label": "Drakn Bound ? Dorian Stormstrike"
+        "label": "Drakn Bound › Dorian Stormstrike"
       },
       {
         "id": "heroes/drakn-bound/draknare-thorne",
-        "label": "Drakn Bound ? Draknare Thorne"
+        "label": "Drakn Bound › Draknare Thorne"
       },
       {
         "id": "heroes/drakn-bound/hauk-hammerfell",
-        "label": "Drakn Bound ? Hauk Hammerfell"
+        "label": "Drakn Bound › Hauk Hammerfell"
       },
       {
         "id": "heroes/drakn-bound/ignis-emberstride",
-        "label": "Drakn Bound ? Ignis Emberstride"
+        "label": "Drakn Bound › Ignis Emberstride"
       },
       {
         "id": "heroes/drakn-bound/lyran-frostfall",
-        "label": "Drakn Bound ? Lyran Frostfall"
+        "label": "Drakn Bound › Lyran Frostfall"
       },
       {
         "id": "heroes/drakn-bound/malakor-venomcaller",
-        "label": "Drakn Bound ? Malakor Venomcaller"
+        "label": "Drakn Bound › Malakor Venomcaller"
       },
       {
         "id": "heroes/drakn-bound/nizaras-featherstone",
-        "label": "Drakn Bound ? Nizaras Featherstone"
+        "label": "Drakn Bound › Nizaras Featherstone"
       },
       {
         "id": "heroes/drakn-bound/torvald-stonebreaker",
-        "label": "Drakn Bound ? Torvald Stonebreaker"
+        "label": "Drakn Bound › Torvald Stonebreaker"
       },
       {
         "id": "heroes/drakn-bound/zephyr-galeheart",
-        "label": "Drakn Bound ? Zephyr Galeheart"
+        "label": "Drakn Bound › Zephyr Galeheart"
       },
       {
         "id": "heroes/drakn-sisters/draknara",
-        "label": "Drakn Sisters ? Draknara"
+        "label": "Drakn Sisters › Draknara"
       },
       {
         "id": "heroes/drakn-sisters/draknava",
-        "label": "Drakn Sisters ? Draknava"
+        "label": "Drakn Sisters › Draknava"
       },
       {
         "id": "heroes/drakn-sisters/drakness",
-        "label": "Drakn Sisters ? Drakness"
+        "label": "Drakn Sisters › Drakness"
       },
       {
         "id": "heroes/drakn-sisters/drakneta",
-        "label": "Drakn Sisters ? Drakneta"
+        "label": "Drakn Sisters › Drakneta"
       },
       {
         "id": "heroes/drakn-sisters/draknira",
-        "label": "Drakn Sisters ? Draknira"
+        "label": "Drakn Sisters › Draknira"
       },
       {
         "id": "heroes/drakn-sisters/draknisa",
-        "label": "Drakn Sisters ? Draknisa"
+        "label": "Drakn Sisters › Draknisa"
       },
       {
         "id": "heroes/drakn-sisters/drakniss",
-        "label": "Drakn Sisters ? Drakniss"
+        "label": "Drakn Sisters › Drakniss"
       },
       {
         "id": "heroes/drakn-sisters/drakniya",
-        "label": "Drakn Sisters ? Drakniya"
+        "label": "Drakn Sisters › Drakniya"
       },
       {
         "id": "heroes/drakn-sisters/draknora",
-        "label": "Drakn Sisters ? Draknora"
+        "label": "Drakn Sisters › Draknora"
       },
       {
         "id": "heroes/drakn-sisters/draknoxa",
-        "label": "Drakn Sisters ? Draknoxa"
+        "label": "Drakn Sisters › Draknoxa"
       },
       {
         "id": "heroes/elder-dragons/aquaria",
-        "label": "Elder Dragons ? Aquaria"
+        "label": "Elder Dragons › Aquaria"
       },
       {
         "id": "heroes/elder-dragons/fulgora",
-        "label": "Elder Dragons ? Fulgora"
+        "label": "Elder Dragons › Fulgora"
       },
       {
         "id": "heroes/elder-dragons/glaciora",
-        "label": "Elder Dragons ? Glaciora"
+        "label": "Elder Dragons › Glaciora"
       },
       {
         "id": "heroes/elder-dragons/lumira",
-        "label": "Elder Dragons ? Lumira"
+        "label": "Elder Dragons › Lumira"
       },
       {
         "id": "heroes/elder-dragons/pyraxis",
-        "label": "Elder Dragons ? Pyraxis"
+        "label": "Elder Dragons › Pyraxis"
       },
       {
         "id": "heroes/elder-dragons/sylvanya",
-        "label": "Elder Dragons ? Sylvanya"
+        "label": "Elder Dragons › Sylvanya"
       },
       {
         "id": "heroes/elder-dragons/terrador",
-        "label": "Elder Dragons ? Terrador"
+        "label": "Elder Dragons › Terrador"
       },
       {
         "id": "heroes/elder-dragons/umbrath",
-        "label": "Elder Dragons ? Umbrath"
+        "label": "Elder Dragons › Umbrath"
       },
       {
         "id": "heroes/elder-dragons/venomis",
-        "label": "Elder Dragons ? Venomis"
+        "label": "Elder Dragons › Venomis"
       },
       {
         "id": "heroes/elder-dragons/zephyros",
-        "label": "Elder Dragons ? Zephyros"
+        "label": "Elder Dragons › Zephyros"
       },
       {
         "id": "themes/adventure/alchemist",
-        "label": "Adventure ? Alchemist"
+        "label": "Adventure › Alchemist"
       },
       {
         "id": "themes/adventure/eclipse",
-        "label": "Adventure ? Eclipse"
+        "label": "Adventure › Eclipse"
       },
       {
         "id": "themes/adventure/peasant",
-        "label": "Adventure ? Peasant"
+        "label": "Adventure › Peasant"
       },
       {
         "id": "themes/adventure/pirate",
-        "label": "Adventure ? Pirate"
+        "label": "Adventure › Pirate"
       },
       {
         "id": "themes/ancient/aztec",
-        "label": "Ancient ? Aztec"
+        "label": "Ancient › Aztec"
       },
       {
         "id": "themes/eastern/imperial-dynasty",
-        "label": "Eastern ? Imperial Dynasty"
+        "label": "Eastern › Imperial Dynasty"
       },
       {
         "id": "themes/eastern/ninja",
-        "label": "Eastern ? Ninja"
+        "label": "Eastern › Ninja"
       },
       {
         "id": "themes/eastern/samurai",
-        "label": "Eastern ? Samurai"
+        "label": "Eastern › Samurai"
       },
       {
         "id": "themes/eastern/steppe",
-        "label": "Eastern ? Steppe"
+        "label": "Eastern › Steppe"
       },
       {
         "id": "themes/seasonal/autumn",
-        "label": "Seasonal ? Autumn"
+        "label": "Seasonal › Autumn"
       },
       {
         "id": "themes/seasonal/christmas",
-        "label": "Seasonal ? Christmas"
+        "label": "Seasonal › Christmas"
       },
       {
         "id": "themes/seasonal/halloween",
-        "label": "Seasonal ? Halloween"
+        "label": "Seasonal › Halloween"
       },
       {
         "id": "themes/seasonal/spring",
-        "label": "Seasonal ? Spring"
+        "label": "Seasonal › Spring"
       },
       {
         "id": "themes/seasonal/summer-solstice",
-        "label": "Seasonal ? Summer Solstice"
+        "label": "Seasonal › Summer Solstice"
       },
       {
         "id": "themes/southern/arabian-nights",
-        "label": "Southern ? Arabian Nights"
+        "label": "Southern › Arabian Nights"
       },
       {
         "id": "themes/southern/savanna-kingdoms",
-        "label": "Southern ? Savanna Kingdoms"
+        "label": "Southern › Savanna Kingdoms"
       },
       {
         "id": "themes/southern/tropical-isles",
-        "label": "Southern ? Tropical Isles"
+        "label": "Southern › Tropical Isles"
       },
       {
         "id": "themes/western/chivalry",
-        "label": "Western ? Chivalry"
+        "label": "Western › Chivalry"
       },
       {
         "id": "themes/western/frontier",
-        "label": "Western ? Frontier"
+        "label": "Western › Frontier"
       }
     ]
   },
