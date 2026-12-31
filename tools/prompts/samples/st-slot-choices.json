@@ -1,0 +1,1456 @@
+{
+  "version": 1,
+  "slots": {
+    "pose": {
+      "label": "Pose",
+      "group": "Pose",
+      "omittable": false,
+      "swappable": true,
+      "primary": "pose",
+      "lines": [
+        {
+          "key": "stance",
+          "keyword": "Stance",
+          "legacy": []
+        },
+        {
+          "key": "head",
+          "keyword": "Head",
+          "legacy": []
+        },
+        {
+          "key": "pose",
+          "keyword": "Pose",
+          "legacy": []
+        }
+      ]
+    }
+  },
+  "groups": {
+    "pose": [
+      "action",
+      "dynamic",
+      "photo",
+      "romantic",
+      "scene",
+      "standing",
+      "walking",
+      "heroes/drakn-sisters/drakness",
+      "heroes/drakn-sisters/draknira",
+      "themes/adventure/alchemist",
+      "themes/adventure/eclipse",
+      "themes/adventure/peasant",
+      "themes/adventure/pirate",
+      "themes/ancient/aztec",
+      "themes/eastern/imperial-dynasty",
+      "themes/eastern/ninja",
+      "themes/eastern/samurai",
+      "themes/eastern/steppe",
+      "themes/seasonal/autumn",
+      "themes/seasonal/christmas",
+      "themes/seasonal/halloween",
+      "themes/seasonal/spring",
+      "themes/seasonal/summer-solstice",
+      "themes/southern/arabian-nights",
+      "themes/southern/savanna-kingdoms",
+      "themes/southern/tropical-isles",
+      "themes/western/chivalry",
+      "themes/western/frontier"
+    ]
+  },
+  "choices": {
+    "pose": [
+      {
+        "id": "bow-draw-aim",
+        "name": "Bow Draw and Aim",
+        "group": "action",
+        "source": "data/art/motion/action/bow-draw-aim.json",
+        "lines": {
+          "stance": "feet planted wide, torso turned side-on, drawn bow arm extended.",
+          "head": "turned along the arrow line, one eye lined up on the target.",
+          "pose": "the string hand drawn back to the cheek with the arrow nocked, the other arm straight and steady."
+        }
+      },
+      {
+        "id": "crouch-ready",
+        "name": "Crouch Ready",
+        "group": "action",
+        "source": "data/art/motion/action/crouch-ready.json",
+        "lines": {
+          "stance": "a low crouch on the balls of the feet, one hand near the ground.",
+          "head": "head up, eyes forward.",
+          "pose": "one hand braced on the ground, the other holding the weapon back, coiled to spring."
+        }
+      },
+      {
+        "id": "draw-weapon",
+        "name": "Drawing the Weapon",
+        "group": "action",
+        "source": "data/art/motion/action/draw-weapon.json",
+        "lines": {
+          "stance": "a half-turn stance, weight on the back foot.",
+          "head": "turned toward the camera over one shoulder.",
+          "pose": "one hand pulling a blade from its sheath at the hip, the other hand on the scabbard."
+        }
+      },
+      {
+        "id": "ground-slam-cast",
+        "name": "Ground-Slam Cast",
+        "group": "action",
+        "source": "data/art/motion/action/ground-slam-cast.json",
+        "lines": {
+          "stance": "kneeling on one knee, torso bent forward.",
+          "head": "head lowered then lifted, eyes to camera.",
+          "pose": "one fist or the weapon planted on the ground sending a shockwave outward, the other arm braced on the knee."
+        }
+      },
+      {
+        "id": "guard-stance",
+        "name": "Guard Stance",
+        "group": "action",
+        "source": "data/art/motion/action/guard-stance.json",
+        "lines": {
+          "stance": "knees bent, weight low and centred, one foot forward.",
+          "head": "level, watching the camera.",
+          "pose": "the weapon held across the body in a guard, the free hand forward and open."
+        }
+      },
+      {
+        "id": "leaping-strike",
+        "name": "Leaping Strike",
+        "group": "action",
+        "source": "data/art/motion/action/leaping-strike.json",
+        "lines": {
+          "stance": "airborne, knees tucked, body twisting as she leaps.",
+          "head": "turned toward the camera over one shoulder.",
+          "pose": "the weapon arm swept back for a strike, the other arm flung out for balance, hair and clothing streaming."
+        }
+      },
+      {
+        "id": "overhead-strike",
+        "name": "Overhead Strike",
+        "group": "action",
+        "source": "data/art/motion/action/overhead-strike.json",
+        "lines": {
+          "stance": "feet wide, weight loaded, body arched back at the top of a swing.",
+          "head": "chin up, facing the camera.",
+          "pose": "both hands raised high over the head gripping the weapon, about to bring it down."
+        }
+      },
+      {
+        "id": "pistol-aim",
+        "name": "Pistol Aim",
+        "group": "action",
+        "source": "data/art/motion/action/pistol-aim.json",
+        "lines": {
+          "stance": "squared stance, one foot back, weight forward.",
+          "head": "head level, one eye over the sights.",
+          "pose": "one arm straight out aiming a pistol, the other hand braced under the wrist."
+        }
+      },
+      {
+        "id": "shield-brace",
+        "name": "Shield Brace",
+        "group": "action",
+        "source": "data/art/motion/action/shield-brace.json",
+        "lines": {
+          "stance": "feet planted, shoulder dropped behind the shield.",
+          "head": "head low behind the shield rim, eyes to camera.",
+          "pose": "a shield held forward on one arm, the other hand levelling a weapon beside it."
+        }
+      },
+      {
+        "id": "staff-spin",
+        "name": "Staff Spin",
+        "group": "action",
+        "source": "data/art/motion/action/staff-spin.json",
+        "lines": {
+          "stance": "a wide balanced stance, hips turned.",
+          "head": "level, facing the camera.",
+          "pose": "a staff or long weapon spinning in a blur across the body, both hands gripping it."
+        }
+      },
+      {
+        "id": "sword-lunge",
+        "name": "Sword Lunge",
+        "group": "action",
+        "source": "data/art/motion/action/sword-lunge.json",
+        "lines": {
+          "stance": "a deep forward lunge, back leg extended, torso leaning into the thrust.",
+          "head": "turned toward the opponent, chin tucked.",
+          "pose": "the sword arm fully extended in a thrust, the other arm raised behind for balance."
+        }
+      },
+      {
+        "id": "throw-release",
+        "name": "Throw Release",
+        "group": "action",
+        "source": "data/art/motion/action/throw-release.json",
+        "lines": {
+          "stance": "a long step forward, torso rotating through the throw.",
+          "head": "turned toward the target.",
+          "pose": "the throwing arm extended forward just after release, the other arm pulled back."
+        }
+      },
+      {
+        "id": "arching-twist",
+        "name": "Arching Twist",
+        "group": "dynamic",
+        "source": "data/art/motion/dynamic/arching-twist.json",
+        "lines": {
+          "stance": "entire body shifting and twisting, centre of gravity pronounced, breaking stiff vertical lines with organic body language; chest facing the camera at a slight angle and leaning forward; back arching; hips swayed; both feet on the ground, one foot far forward angled towards camera, one heel slightly raised.",
+          "head": "following the twist of the body.",
+          "pose": "one hand placed on her hip, the other in an elegant, alluring gesture away from her body."
+        }
+      },
+      {
+        "id": "fluid-floor-reach",
+        "name": "Fluid Floor Reach",
+        "group": "dynamic",
+        "source": "data/art/motion/dynamic/fluid-floor-reach.json",
+        "lines": {
+          "stance": "twisting through a 3/4 turn toward the camera; one knee bending, one leg straddled to the side.",
+          "head": "turned over the shoulder toward the camera.",
+          "pose": "one hand touches the ground, the other touches her body."
+        }
+      },
+      {
+        "id": "hair-flip-toss",
+        "name": "Hair Flip / Toss",
+        "group": "dynamic",
+        "source": "data/art/motion/dynamic/hair-flip-toss.json",
+        "lines": {
+          "stance": "caught mid-motion as her hair whips through the air.",
+          "head": "thrown back slightly with the toss.",
+          "pose": "one hand lifted near the hair, body leaning into the motion."
+        }
+      },
+      {
+        "id": "kneeling-glamour",
+        "name": "Kneeling Glamour Pose",
+        "group": "dynamic",
+        "source": "data/art/motion/dynamic/kneeling-glamour.json",
+        "lines": {
+          "stance": "lowered into a graceful kneeling pose, one knee down, the other leg bent with foot planted.",
+          "head": "level, facing the camera.",
+          "pose": "one hand resting on the raised knee, the other braced lightly on the ground."
+        }
+      },
+      {
+        "id": "mild-energy-touch",
+        "name": "Mild-Energy Touch",
+        "group": "dynamic",
+        "source": "data/art/motion/dynamic/mild-energy-touch.json",
+        "lines": {
+          "stance": "legs in full-motion, only the toes of her shoes touching the ground.",
+          "head": "tilted and turned to a soft 3/4, chin slightly down.",
+          "pose": "hands in unpredictable positions touching her body."
+        }
+      },
+      {
+        "id": "twirl-spin",
+        "name": "Twirl / Spin",
+        "group": "dynamic",
+        "source": "data/art/motion/dynamic/twirl-spin.json",
+        "lines": {
+          "stance": "captured mid-twirl, torso rotating, skirt or drape flaring outward.",
+          "head": "turned with the spin, following the motion.",
+          "pose": "arms extended slightly for balance, caught mid-spin."
+        }
+      },
+      {
+        "id": "twirl-spin-preserve-outfit",
+        "name": "Twirl preserving the selected outfit",
+        "group": "dynamic",
+        "source": "data/art/motion/dynamic/twirl-spin-preserve-outfit.json",
+        "lines": {
+          "stance": "captured mid-twirl, torso rotating; any loose fabric moves naturally with the spin.",
+          "head": "turned with the spin, following the motion.",
+          "pose": "arms extended slightly for balance, caught mid-spin."
+        }
+      },
+      {
+        "id": "bed-lying-back",
+        "name": "Lying back on the bed",
+        "group": "photo",
+        "source": "data/art/motion/photo/bed-lying-back.json",
+        "lines": {
+          "stance": "lying back on the bed, shoulders on the pillows, one knee bent, her hair spread across the linen.",
+          "head": "head resting on the pillow, turned toward the camera.",
+          "pose": "one arm stretched above her head, the other resting on her stomach."
+        }
+      },
+      {
+        "id": "bed-sitting",
+        "name": "Sitting on the bed",
+        "group": "photo",
+        "source": "data/art/motion/photo/bed-sitting.json",
+        "lines": {
+          "stance": "sitting on the edge of the bed, one leg tucked under, back gently curved, leaning slightly forward.",
+          "head": "head tilted a little, hair falling naturally.",
+          "pose": "one hand resting on the duvet beside her, the other tucking hair behind her ear."
+        }
+      },
+      {
+        "id": "cafe-seated",
+        "name": "Seated at a cafe table",
+        "group": "photo",
+        "source": "data/art/motion/photo/cafe-seated.json",
+        "lines": {
+          "stance": "seated at the small table, legs crossed, leaning on one forearm.",
+          "head": "turned toward the camera, chin on the lightest touch of her hand.",
+          "pose": "one hand around a coffee cup on the table, the other tucking her hair back."
+        }
+      },
+      {
+        "id": "mirror-selfie",
+        "name": "Mirror selfie",
+        "group": "photo",
+        "source": "data/art/motion/photo/mirror-selfie.json",
+        "lines": {
+          "stance": "standing in front of the mirror, weight on one hip, torso angled slightly.",
+          "head": "head tilted a little, face visible in the mirror.",
+          "pose": "one hand holding a phone in front of her chest, below her face, the other resting on her hip."
+        }
+      },
+      {
+        "id": "poolside-lounge",
+        "name": "Poolside lounging",
+        "group": "photo",
+        "source": "data/art/motion/photo/poolside-lounge.json",
+        "lines": {
+          "stance": "reclined on the lounger propped on her elbows, one knee raised, back arched slightly.",
+          "head": "head turned toward the camera, sunglasses pushed up into her hair.",
+          "pose": "one hand resting on the lounger, the other trailing toward the water."
+        }
+      },
+      {
+        "id": "portrait-closeup",
+        "name": "Beauty portrait",
+        "group": "photo",
+        "source": "data/art/motion/photo/portrait-closeup.json",
+        "lines": {
+          "stance": "shoulders relaxed and angled slightly away from the lens.",
+          "head": "head turned a few degrees toward the camera, chin level.",
+          "pose": "one hand lightly touching the collarbone or the hair near the face."
+        }
+      },
+      {
+        "id": "staircase-pose",
+        "name": "Grand staircase pose",
+        "group": "photo",
+        "source": "data/art/motion/photo/staircase-pose.json",
+        "lines": {
+          "stance": "standing on a middle step of the staircase, weight on the back leg, torso turned a little toward the camera, spine long.",
+          "head": "chin slightly lowered, looking down into the lens.",
+          "pose": "one hand resting lightly on the banister, the other holding the skirt or hanging easily, one foot on a higher step."
+        }
+      },
+      {
+        "id": "blowing-kiss-closeup",
+        "name": "Blowing a Kiss (Close-Up)",
+        "group": "romantic",
+        "source": "data/art/motion/romantic/blowing-kiss-closeup.json",
+        "lines": {
+          "stance": "close-up shot from thighs to head, legs exposed.",
+          "head": "position varies.",
+          "pose": "one hand blowing a kiss, the other in an elegant, alluring gesture."
+        }
+      },
+      {
+        "id": "blowing-kiss-full-body",
+        "name": "Blowing a Kiss (Full Body)",
+        "group": "romantic",
+        "source": "data/art/motion/romantic/blowing-kiss-full-body.json",
+        "lines": {
+          "stance": "full head-to-toe shot, feet placed on the floor in glamour positions, legs exposed.",
+          "head": "position varies.",
+          "pose": "one hand blowing a kiss, the other in an elegant, alluring gesture."
+        }
+      },
+      {
+        "id": "hand-to-collarbone",
+        "name": "Hand to Collarbone",
+        "group": "romantic",
+        "source": "data/art/motion/romantic/hand-to-collarbone.json",
+        "lines": {
+          "stance": "standing softly, weight settled on one leg, chest open toward camera.",
+          "head": "tilted slightly, chin soft.",
+          "pose": "one hand resting gently at her collarbone, the other relaxed at her side."
+        }
+      },
+      {
+        "id": "playful-wink",
+        "name": "Playful Wink",
+        "group": "romantic",
+        "source": "data/art/motion/romantic/playful-wink.json",
+        "lines": {
+          "stance": "standing with a playful, relaxed posture, weight on one hip.",
+          "head": "tilted slightly, chin down, playful.",
+          "pose": "one hand near her chin or hair, caught in a playful gesture."
+        }
+      },
+      {
+        "id": "sultry-over-shoulder",
+        "name": "Sultry Over-the-Shoulder",
+        "group": "romantic",
+        "source": "data/art/motion/romantic/sultry-over-shoulder.json",
+        "lines": {
+          "stance": "back to the camera, weight shifted onto one leg, spine softly curved, back exposed.",
+          "head": "turned over the shoulder toward the camera, chin low.",
+          "pose": "one hand trailing along her own shoulder or hip, caught mid-glance."
+        }
+      },
+      {
+        "id": "tender-embrace-self",
+        "name": "Tender Self-Embrace",
+        "group": "romantic",
+        "source": "data/art/motion/romantic/tender-embrace-self.json",
+        "lines": {
+          "stance": "arms wrapped softly around herself, shoulders slightly drawn in, a tender, vulnerable stance.",
+          "head": "tilted gently downward, then lifting toward camera.",
+          "pose": "hands resting gently on her own upper arms, in a soft self-embrace."
+        }
+      },
+      {
+        "id": "windswept-dreamy",
+        "name": "Windswept Dreamy Moment",
+        "group": "romantic",
+        "source": "data/art/motion/romantic/windswept-dreamy.json",
+        "lines": {
+          "stance": "standing softly, head tilted back slightly, basking in the breeze.",
+          "head": "tilted back gently, eyes soft or closed.",
+          "pose": "arms relaxed at her sides, hair caught fully in the wind."
+        }
+      },
+      {
+        "id": "battle-leap",
+        "name": "Battle leap",
+        "group": "scene",
+        "source": "data/art/motion/scene/battle-leap.json",
+        "lines": {
+          "pose": "She leaps mid-air with her weapon swept behind her and her free hand flung forward, wings spread wide, a calm, fierce gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "bond-hand-on-companion",
+        "name": "Bond hand on companion",
+        "group": "scene",
+        "source": "data/art/motion/scene/bond-hand-on-companion.json",
+        "lines": {
+          "pose": "She stands close to her bonded companion, one hand raised and gently resting against it, her other hand relaxed at her side, her face turned toward the camera with wonder and quiet certainty; the companion turns toward her and both are fully in frame."
+        }
+      },
+      {
+        "id": "lineup-square-stance",
+        "name": "Lineup square stance",
+        "group": "scene",
+        "source": "data/art/motion/scene/lineup-square-stance.json",
+        "lines": {
+          "pose": "She stands tall and square to the camera, feet a little apart, one arm relaxed slightly away from her side and the other palm held open at waist height, chin level, a calm, commanding gaze straight to the camera; her full figure from head to toe is visible, centred, filling the frame height with space on all sides; every magical effect stays within arm's reach of her body so she can be cut out cleanly."
+        }
+      },
+      {
+        "id": "stands-angled-about-45-degrees-to",
+        "name": "Stands angled about 45 degrees to",
+        "group": "scene",
+        "source": "data/art/motion/scene/stands-angled-about-45-degrees-to.json",
+        "lines": {
+          "pose": "He stands angled about 45 degrees to the camera in a heroic three-quarter pose, weight on the back leg, one shoulder forward, glancing toward the camera with a bold, confident look and a slight smirk, a light breeze moving his hair."
+        }
+      },
+      {
+        "id": "stands-relaxed-but-coiled-weight-on",
+        "name": "Stands relaxed but coiled weight on",
+        "group": "scene",
+        "source": "data/art/motion/scene/stands-relaxed-but-coiled-weight-on.json",
+        "lines": {
+          "pose": "He stands relaxed but coiled, weight on one leg, head tilted slightly, an intense, knowing gaze toward the camera and a sly half-smile."
+        }
+      },
+      {
+        "id": "stands-tall-in-a-wide-grounded",
+        "name": "Stands tall in a wide grounded",
+        "group": "scene",
+        "source": "data/art/motion/scene/stands-tall-in-a-wide-grounded.json",
+        "lines": {
+          "pose": "He stands tall in a wide, grounded power stance, shoulders squared and chest open, chin slightly raised, a steady commanding gaze to the camera and the faint trace of a confident smile, a light breeze stirring his hair."
+        }
+      },
+      {
+        "id": "commanding-cast",
+        "name": "Commanding Cast",
+        "group": "standing",
+        "source": "data/art/motion/standing/commanding-cast.json",
+        "lines": {
+          "stance": "standing tall, weight shifted onto one leg, chin lifted, commanding and composed as she channels a spell.",
+          "head": "level, chin lifted.",
+          "pose": "one arm raised and channeling energy, the other hand cupped at her side."
+        }
+      },
+      {
+        "id": "hand-on-hip-power",
+        "name": "Hand-on-Hip Power Pose",
+        "group": "standing",
+        "source": "data/art/motion/standing/hand-on-hip-power.json",
+        "lines": {
+          "stance": "standing tall, weight on one leg, shoulders squared to the camera.",
+          "head": "level, facing the camera directly.",
+          "pose": "one hand firmly on the hip, elbow out; the other arm relaxed at her side."
+        }
+      },
+      {
+        "id": "over-the-shoulder-glance",
+        "name": "Over-the-Shoulder Glance",
+        "group": "standing",
+        "source": "data/art/motion/standing/over-the-shoulder-glance.json",
+        "lines": {
+          "stance": "3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back.",
+          "head": "turned over the shoulder toward the camera, chin slightly down.",
+          "pose": "one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion."
+        }
+      },
+      {
+        "id": "seated-elegant",
+        "name": "Seated Elegant Glamour",
+        "group": "standing",
+        "source": "data/art/motion/standing/seated-elegant.json",
+        "lines": {
+          "stance": "seated elegantly, legs crossed at the knee, spine long and upright.",
+          "head": "tilted slightly, chin level.",
+          "pose": "one hand resting on the knee, the other draped gracefully at her side."
+        }
+      },
+      {
+        "id": "side-profile-elegant",
+        "name": "Elegant Side Profile",
+        "group": "standing",
+        "source": "data/art/motion/standing/side-profile-elegant.json",
+        "lines": {
+          "stance": "full side profile to the camera, long neck, shoulders back, chest lifted.",
+          "head": "in profile, chin lifted.",
+          "pose": "one foot forward for an elegant line; arms relaxed with a graceful hand."
+        }
+      },
+      {
+        "id": "three-quarter-glamour",
+        "name": "Classic 3/4 Glamour Stance",
+        "group": "standing",
+        "source": "data/art/motion/standing/three-quarter-glamour.json",
+        "lines": {
+          "stance": "angled about 45 degrees to the camera (3/4 turn), weight on the back leg, hips and shoulders counter-rotated into a soft S-curve.",
+          "head": "turned back toward the camera, chin slightly down.",
+          "pose": "one foot forward and lightly crossed; a hand resting at the hip, the other relaxed; poised mid-motion."
+        }
+      },
+      {
+        "id": "unpredictable-seductive",
+        "name": "Unpredictable Seductive Pose",
+        "group": "standing",
+        "source": "data/art/motion/standing/unpredictable-seductive.json",
+        "lines": {
+          "stance": "chest facing an unpredictable direction, hips shifting in unpredictable directions, shoulders pivoting unpredictably, legs spread apart in an elegant pose position.",
+          "head": "following the body's unpredictable shift.",
+          "pose": "hands in unpredictable positions, touching her body."
+        }
+      },
+      {
+        "id": "catwalk-confident",
+        "name": "Confident Catwalk Walk",
+        "group": "walking",
+        "source": "data/art/motion/walking/catwalk-confident.json",
+        "lines": {
+          "stance": "walking towards the camera, body position adjusting with the stride.",
+          "head": "facing forward, matching the walk.",
+          "pose": "hips and shoulders positioned for the step; arms swinging with the walk; one foot stepping forward more."
+        }
+      },
+      {
+        "id": "high-energy-stride",
+        "name": "High-Energy Stride",
+        "group": "walking",
+        "source": "data/art/motion/walking/high-energy-stride.json",
+        "lines": {
+          "stance": "angled 3/4 to the camera, mid-stride, having a great time.",
+          "head": "turned to a 3/4 angle, chin up; neck and shoulders follow the turn.",
+          "pose": "arms swinging with the energy of the stride."
+        }
+      },
+      {
+        "id": "relaxed-stroll",
+        "name": "Relaxed Stroll",
+        "group": "walking",
+        "source": "data/art/motion/walking/relaxed-stroll.json",
+        "lines": {
+          "stance": "strolling casually, body relaxed and unposed, weight shifting naturally with each step.",
+          "head": "level, relaxed, facing forward.",
+          "pose": "arms swinging loosely and naturally with the stroll."
+        }
+      },
+      {
+        "id": "slow-sensual-walk",
+        "name": "Slow Sensual Walk",
+        "group": "walking",
+        "source": "data/art/motion/walking/slow-sensual-walk.json",
+        "lines": {
+          "stance": "walking slowly and deliberately towards the camera, hips swaying prominently with each step.",
+          "head": "level, chin slightly lowered, facing the camera.",
+          "pose": "arms relaxed and barely moving, weight settling into each slow step."
+        }
+      },
+      {
+        "id": "strut-runway",
+        "name": "Bold Runway Strut",
+        "group": "walking",
+        "source": "data/art/motion/walking/strut-runway.json",
+        "lines": {
+          "stance": "striding forward with purpose, hips rolling with each step, shoulders back.",
+          "head": "level, facing forward.",
+          "pose": "arms swinging in rhythm with the stride; one foot placed directly in front of the other."
+        }
+      },
+      {
+        "id": "walking-away-glance-back",
+        "name": "Walking Away, Glance Back",
+        "group": "walking",
+        "source": "data/art/motion/walking/walking-away-glance-back.json",
+        "lines": {
+          "stance": "walking away from the camera, weight shifting with the stride, back and shoulders in view.",
+          "head": "turned back over the shoulder toward the camera, mid-stride.",
+          "pose": "one hand trailing lightly at her side, caught mid-step as she glances back."
+        }
+      },
+      {
+        "id": "stands-mid-cast-commanding-and-composed",
+        "name": "Stands mid cast commanding and composed",
+        "group": "heroes/drakn-sisters/drakness",
+        "source": "data/art/heroes/drakn-sisters/drakness/motion/stands-mid-cast-commanding-and-composed.json",
+        "lines": {
+          "pose": "She stands mid-cast, commanding and composed, her gaze toward the camera, weight shifted, chin lifted, her free hand raised and open as she channels."
+        }
+      },
+      {
+        "id": "stands-tall-and-serene-with-her",
+        "name": "Stands tall and serene with her",
+        "group": "heroes/drakn-sisters/draknira",
+        "source": "data/art/heroes/drakn-sisters/draknira/motion/stands-tall-and-serene-with-her.json",
+        "lines": {
+          "pose": "She stands tall and serene with her sceptre held upright in one hand and the other hand resting lightly on the front of her gown, her mantle trailing behind her, chin lifted, a calm, regal gaze straight to the camera; full figure visible."
+        }
+      },
+      {
+        "id": "flask-throw",
+        "name": "Flask Throw",
+        "group": "themes/adventure/alchemist",
+        "source": "data/art/themes/adventure/alchemist/motion/flask-throw.json",
+        "lines": {
+          "stance": "a long lunge, torso twisting through the throw.",
+          "head": "turned along the throw line.",
+          "pose": "one arm swinging forward releasing a glowing flask in a burst of colour, the other arm back for balance."
+        }
+      },
+      {
+        "id": "potion-swirl-hold",
+        "name": "Potion Swirl",
+        "group": "themes/adventure/alchemist",
+        "source": "data/art/themes/adventure/alchemist/motion/potion-swirl-hold.json",
+        "lines": {
+          "stance": "standing with weight on one leg, leaning toward the light.",
+          "head": "head tilted, studying the flask then glancing to camera.",
+          "pose": "a flask of glowing liquid held up at eye level, the other hand swirling it gently."
+        }
+      },
+      {
+        "id": "workbench-lean",
+        "name": "Workbench Lean",
+        "group": "themes/adventure/alchemist",
+        "source": "data/art/themes/adventure/alchemist/motion/workbench-lean.json",
+        "lines": {
+          "stance": "leaning back against a bench, ankles crossed.",
+          "head": "tilted, looking up at the camera.",
+          "pose": "arms folded loosely under the chest, one hand holding a vial."
+        }
+      },
+      {
+        "id": "corona-raise",
+        "name": "Corona Raise",
+        "group": "themes/adventure/eclipse",
+        "source": "data/art/themes/adventure/eclipse/motion/corona-raise.json",
+        "lines": {
+          "stance": "standing tall, chest lifted, feet apart.",
+          "head": "head tilted up toward the eclipse, then to the camera.",
+          "pose": "both arms raised to frame the black sun above her, fingers spread."
+        }
+      },
+      {
+        "id": "crescent-pose-kneel",
+        "name": "Crescent Kneel",
+        "group": "themes/adventure/eclipse",
+        "source": "data/art/themes/adventure/eclipse/motion/crescent-pose-kneel.json",
+        "lines": {
+          "stance": "kneeling on one knee, torso upright, other leg extended to the side.",
+          "head": "chin lifted toward the camera.",
+          "pose": "both hands resting on the hilt of a weapon planted point-down in front of her."
+        }
+      },
+      {
+        "id": "shadow-turn",
+        "name": "Shadow Turn",
+        "group": "themes/adventure/eclipse",
+        "source": "data/art/themes/adventure/eclipse/motion/shadow-turn.json",
+        "lines": {
+          "stance": "turning away mid-step, one hip cocked, back arched.",
+          "head": "looking back over one shoulder.",
+          "pose": "one hand trailing the edge of a cape, the other held low at her side."
+        }
+      },
+      {
+        "id": "bread-basket-offer",
+        "name": "Bread Basket Offer",
+        "group": "themes/adventure/peasant",
+        "source": "data/art/themes/adventure/peasant/motion/bread-basket-offer.json",
+        "lines": {
+          "stance": "standing with weight on one leg, leaning forward slightly.",
+          "head": "head tilted, smiling to the camera.",
+          "pose": "a basket of fresh loaves held out in both hands toward the camera."
+        }
+      },
+      {
+        "id": "pitchfork-lean",
+        "name": "Pitchfork Lean",
+        "group": "themes/adventure/peasant",
+        "source": "data/art/themes/adventure/peasant/motion/pitchfork-lean.json",
+        "lines": {
+          "stance": "leaning relaxed on a pitchfork, one foot crossed over the other.",
+          "head": "tilted, grinning at the camera.",
+          "pose": "both hands on the pitchfork handle, a straw stalk between the teeth."
+        }
+      },
+      {
+        "id": "well-bucket-lift",
+        "name": "Well Bucket Lift",
+        "group": "themes/adventure/peasant",
+        "source": "data/art/themes/adventure/peasant/motion/well-bucket-lift.json",
+        "lines": {
+          "stance": "standing with a slight backward lean, bracing against a rope.",
+          "head": "turned to the camera, smiling.",
+          "pose": "both hands hauling a rope with a dripping wooden bucket at the well's edge."
+        }
+      },
+      {
+        "id": "cutlass-flourish",
+        "name": "Cutlass Flourish",
+        "group": "themes/adventure/pirate",
+        "source": "data/art/themes/adventure/pirate/motion/cutlass-flourish.json",
+        "lines": {
+          "stance": "feet wide on the pitching deck, weight on the front foot, one hip cocked.",
+          "head": "chin lifted, smirking at the camera.",
+          "pose": "a cutlass raised in a flourish over one shoulder, the other hand on the hip."
+        }
+      },
+      {
+        "id": "ship-rail-lean",
+        "name": "Ship Rail Lean",
+        "group": "themes/adventure/pirate",
+        "source": "data/art/themes/adventure/pirate/motion/ship-rail-lean.json",
+        "lines": {
+          "stance": "leaning back against the ship's rail, one boot up on a barrel.",
+          "head": "tilted, looking out to sea then back to the camera.",
+          "pose": "one arm hooked over the rail, the other hand resting on a flintlock at the hip."
+        }
+      },
+      {
+        "id": "treasure-reveal",
+        "name": "Treasure Reveal",
+        "group": "themes/adventure/pirate",
+        "source": "data/art/themes/adventure/pirate/motion/treasure-reveal.json",
+        "lines": {
+          "stance": "kneeling beside an open chest, torso turned to the camera.",
+          "head": "head tilted, eyes up to the camera.",
+          "pose": "one hand scooping gold coins that spill through the fingers, the other resting on the chest lid."
+        }
+      },
+      {
+        "id": "offering-bowl",
+        "name": "Offering Bowl",
+        "group": "themes/ancient/aztec",
+        "source": "data/art/themes/ancient/aztec/motion/offering-bowl.json",
+        "lines": {
+          "stance": "standing straight with a slight bow of the head, feet together.",
+          "head": "head lowered then lifted to the camera.",
+          "pose": "both hands holding a gold offering bowl out in front, smoke curling from it."
+        }
+      },
+      {
+        "id": "sun-salute",
+        "name": "Sun Salute",
+        "group": "themes/ancient/aztec",
+        "source": "data/art/themes/ancient/aztec/motion/sun-salute.json",
+        "lines": {
+          "stance": "standing tall on a stone step, chest open, weight on one leg.",
+          "head": "face lifted to the light then to the camera.",
+          "pose": "one arm raised high toward the sun, the other holding a staff or weapon against her side."
+        }
+      },
+      {
+        "id": "warrior-crouch-strike",
+        "name": "Warrior Crouch",
+        "group": "themes/ancient/aztec",
+        "source": "data/art/themes/ancient/aztec/motion/warrior-crouch-strike.json",
+        "lines": {
+          "stance": "low warrior crouch, one knee near the ground, torso coiled.",
+          "head": "head up, glaring at the camera.",
+          "pose": "a war club held back ready to swing, the other hand braced on the stone."
+        }
+      },
+      {
+        "id": "fan-sweep",
+        "name": "Fan Sweep",
+        "group": "themes/eastern/imperial-dynasty",
+        "source": "data/art/themes/eastern/imperial-dynasty/motion/fan-sweep.json",
+        "lines": {
+          "stance": "a slow turn with one foot pointed, torso arched.",
+          "head": "head turned, eyes over the fan to the camera.",
+          "pose": "a silk fan swept across the body in one hand, the other hand curved gracefully behind."
+        }
+      },
+      {
+        "id": "lantern-hold",
+        "name": "Lantern Held",
+        "group": "themes/eastern/imperial-dynasty",
+        "source": "data/art/themes/eastern/imperial-dynasty/motion/lantern-hold.json",
+        "lines": {
+          "stance": "standing straight, one foot slightly forward.",
+          "head": "head tilted, looking to the camera.",
+          "pose": "a glowing paper lantern held at chest height in both hands."
+        }
+      },
+      {
+        "id": "sword-dance-pose",
+        "name": "Sword Dance Pose",
+        "group": "themes/eastern/imperial-dynasty",
+        "source": "data/art/themes/eastern/imperial-dynasty/motion/sword-dance-pose.json",
+        "lines": {
+          "stance": "a long balanced stance on one leg, torso leaning into the line.",
+          "head": "head up, eyes to camera.",
+          "pose": "a jian extended in one hand along a long diagonal, the other hand held in a sword-fingers gesture."
+        }
+      },
+      {
+        "id": "kunai-throw-pose",
+        "name": "Kunai Throw",
+        "group": "themes/eastern/ninja",
+        "source": "data/art/themes/eastern/ninja/motion/kunai-throw-pose.json",
+        "lines": {
+          "stance": "a long lunge, torso twisting through the throw.",
+          "head": "turned along the throw line, then to the camera.",
+          "pose": "one arm swept forward just released a kunai, the other held back for balance, a second kunai ready."
+        }
+      },
+      {
+        "id": "rooftop-crouch",
+        "name": "Rooftop Crouch",
+        "group": "themes/eastern/ninja",
+        "source": "data/art/themes/eastern/ninja/motion/rooftop-crouch.json",
+        "lines": {
+          "stance": "a low balanced crouch on a roof ridge, one knee up.",
+          "head": "head turned sharply to the camera.",
+          "pose": "one hand braced on the tiles, the other holding a kunai point-down along the leg."
+        }
+      },
+      {
+        "id": "smoke-vanish",
+        "name": "Smoke Vanish",
+        "group": "themes/eastern/ninja",
+        "source": "data/art/themes/eastern/ninja/motion/smoke-vanish.json",
+        "lines": {
+          "stance": "twisting mid-step, hip out, body half-obscured by smoke.",
+          "head": "looking back over the shoulder.",
+          "pose": "one hand held in a sealing gesture in front of her, the other trailing smoke."
+        }
+      },
+      {
+        "id": "iaido-draw",
+        "name": "Iaido Draw",
+        "group": "themes/eastern/samurai",
+        "source": "data/art/themes/eastern/samurai/motion/iaido-draw.json",
+        "lines": {
+          "stance": "a low wide stance, weight sunk, torso turned side-on.",
+          "head": "head turned to the camera, chin level.",
+          "pose": "one hand drawing the katana a few inches from its sheath, the other gripping the scabbard at the hip."
+        }
+      },
+      {
+        "id": "kneel-seiza-blade",
+        "name": "Seiza with Blade",
+        "group": "themes/eastern/samurai",
+        "source": "data/art/themes/eastern/samurai/motion/kneel-seiza-blade.json",
+        "lines": {
+          "stance": "kneeling upright on the heels, back straight.",
+          "head": "head level, eyes to camera.",
+          "pose": "a sheathed katana laid across the knees, both hands resting on it."
+        }
+      },
+      {
+        "id": "petal-cut",
+        "name": "Petal Cut",
+        "group": "themes/eastern/samurai",
+        "source": "data/art/themes/eastern/samurai/motion/petal-cut.json",
+        "lines": {
+          "stance": "a deep forward stance mid-slash, hair and sleeves streaming.",
+          "head": "turned over the shoulder to the camera.",
+          "pose": "the katana swept in a diagonal cut, petals parting around the blade."
+        }
+      },
+      {
+        "id": "banner-plant",
+        "name": "Banner Plant",
+        "group": "themes/eastern/steppe",
+        "source": "data/art/themes/eastern/steppe/motion/banner-plant.json",
+        "lines": {
+          "stance": "a wide stance, one boot up on a rock.",
+          "head": "chin lifted, looking down at the camera.",
+          "pose": "one hand planting a war banner pole in the ground, the other resting on the sword at her hip."
+        }
+      },
+      {
+        "id": "firelit-feast-sit",
+        "name": "Firelit Feast Sit",
+        "group": "themes/eastern/steppe",
+        "source": "data/art/themes/eastern/steppe/motion/firelit-feast-sit.json",
+        "lines": {
+          "stance": "sitting cross-legged by a fire, leaning back on one hand.",
+          "head": "tilted, laughing to the camera.",
+          "pose": "one hand lifting a horn cup, the other resting on a knee."
+        }
+      },
+      {
+        "id": "horse-bow-draw",
+        "name": "Horse-Bow Draw",
+        "group": "themes/eastern/steppe",
+        "source": "data/art/themes/eastern/steppe/motion/horse-bow-draw.json",
+        "lines": {
+          "stance": "a wide stance, torso twisted back as if shooting over the shoulder.",
+          "head": "turned over the shoulder to the camera.",
+          "pose": "the bow drawn at full stretch behind her, the string hand at the cheek."
+        }
+      },
+      {
+        "id": "acorn-crouch",
+        "name": "Crouch by the Fire",
+        "group": "themes/seasonal/autumn",
+        "source": "data/art/themes/seasonal/autumn/motion/acorn-crouch.json",
+        "lines": {
+          "stance": "crouched low by a fire, knees together, torso leaning toward the flames.",
+          "head": "face turned to the camera, lit by firelight.",
+          "pose": "both hands held out toward the fire, a blanket slipping off one shoulder."
+        }
+      },
+      {
+        "id": "basket-carry",
+        "name": "Harvest Basket Carry",
+        "group": "themes/seasonal/autumn",
+        "source": "data/art/themes/seasonal/autumn/motion/basket-carry.json",
+        "lines": {
+          "stance": "standing with weight on one leg, hip pushed out to carry the load.",
+          "head": "turned to the camera, smiling.",
+          "pose": "a woven basket of apples and gourds braced on one hip, the other hand holding a fallen leaf to her lips."
+        }
+      },
+      {
+        "id": "leaf-toss",
+        "name": "Leaf Toss",
+        "group": "themes/seasonal/autumn",
+        "source": "data/art/themes/seasonal/autumn/motion/leaf-toss.json",
+        "lines": {
+          "stance": "standing in a drift of leaves, one knee lifted, torso leaning forward.",
+          "head": "head thrown back, laughing.",
+          "pose": "both hands flinging a shower of leaves up around her."
+        }
+      },
+      {
+        "id": "gift-hold-out",
+        "name": "Gift Held Out",
+        "group": "themes/seasonal/christmas",
+        "source": "data/art/themes/seasonal/christmas/motion/gift-hold-out.json",
+        "lines": {
+          "stance": "standing with weight on one leg, shoulders turned, leaning slightly forward.",
+          "head": "tilted, smiling at the camera.",
+          "pose": "a ribbon-wrapped gift box held out in both hands toward the camera."
+        }
+      },
+      {
+        "id": "snowflake-catch",
+        "name": "Snowflake Catch",
+        "group": "themes/seasonal/christmas",
+        "source": "data/art/themes/seasonal/christmas/motion/snowflake-catch.json",
+        "lines": {
+          "stance": "standing in falling snow, head tilted back slightly, one hip out.",
+          "head": "turned up and then to the camera.",
+          "pose": "one hand held out palm-up catching snowflakes, the other holding a fur collar closed."
+        }
+      },
+      {
+        "id": "tree-light-reach",
+        "name": "Tree-Light Reach",
+        "group": "themes/seasonal/christmas",
+        "source": "data/art/themes/seasonal/christmas/motion/tree-light-reach.json",
+        "lines": {
+          "stance": "reaching up with one foot lifted behind her.",
+          "head": "looking back over the shoulder to the camera.",
+          "pose": "one arm stretched up to hang a glowing ornament on a branch, the other hand holding a string of lights."
+        }
+      },
+      {
+        "id": "broom-sit",
+        "name": "Broom Sit",
+        "group": "themes/seasonal/halloween",
+        "source": "data/art/themes/seasonal/halloween/motion/broom-sit.json",
+        "lines": {
+          "stance": "sitting side-on across a broomstick, legs crossed, torso leaning back.",
+          "head": "turned over the shoulder to the camera.",
+          "pose": "one hand gripping the broom handle, the other holding the pointed hat on her head."
+        }
+      },
+      {
+        "id": "cauldron-stir",
+        "name": "Cauldron Stir",
+        "group": "themes/seasonal/halloween",
+        "source": "data/art/themes/seasonal/halloween/motion/cauldron-stir.json",
+        "lines": {
+          "stance": "leaning over a cauldron, weight on one leg, torso turned to the camera.",
+          "head": "chin tilted down, eyes up to the camera.",
+          "pose": "one hand stirring a bubbling cauldron with a long spoon, the other trailing a finger through rising green mist."
+        }
+      },
+      {
+        "id": "lantern-offer",
+        "name": "Lantern Offer",
+        "group": "themes/seasonal/halloween",
+        "source": "data/art/themes/seasonal/halloween/motion/lantern-offer.json",
+        "lines": {
+          "stance": "standing in the fog, shoulders turned, one hip out.",
+          "head": "tilted, looking to the camera.",
+          "pose": "a glowing jack-o'-lantern held out in one hand toward the camera, the other hand lifting the hem of the dress."
+        }
+      },
+      {
+        "id": "blossom-bough-pull",
+        "name": "Blossom Bough Pull",
+        "group": "themes/seasonal/spring",
+        "source": "data/art/themes/seasonal/spring/motion/blossom-bough-pull.json",
+        "lines": {
+          "stance": "standing on tiptoe, one knee bent behind her.",
+          "head": "looking back over one shoulder.",
+          "pose": "one hand drawing down a blossoming branch toward her face, the other holding her hair back from the breeze."
+        }
+      },
+      {
+        "id": "meadow-lounge",
+        "name": "Meadow Lounge",
+        "group": "themes/seasonal/spring",
+        "source": "data/art/themes/seasonal/spring/motion/meadow-lounge.json",
+        "lines": {
+          "stance": "reclining on one hip in tall grass, legs folded to one side.",
+          "head": "tilted, chin resting on a shoulder.",
+          "pose": "one hand propped on the grass, the other holding a small bouquet to her chest."
+        }
+      },
+      {
+        "id": "petal-twirl",
+        "name": "Petal Twirl",
+        "group": "themes/seasonal/spring",
+        "source": "data/art/themes/seasonal/spring/motion/petal-twirl.json",
+        "lines": {
+          "stance": "mid-twirl, skirt flared, weight on the ball of one foot.",
+          "head": "head tilted back, laughing toward the camera.",
+          "pose": "both arms lifted out to the sides, fingers spread, petals swirling around her."
+        }
+      },
+      {
+        "id": "daisy-chain-sit",
+        "name": "Daisy-Chain Sit",
+        "group": "themes/seasonal/summer-solstice",
+        "source": "data/art/themes/seasonal/summer-solstice/motion/daisy-chain-sit.json",
+        "lines": {
+          "stance": "sitting cross-legged in the grass, leaning slightly forward.",
+          "head": "head tilted, smiling to the camera.",
+          "pose": "both hands weaving a daisy chain, a flower crown beside her."
+        }
+      },
+      {
+        "id": "firefly-reach",
+        "name": "Firefly Reach",
+        "group": "themes/seasonal/summer-solstice",
+        "source": "data/art/themes/seasonal/summer-solstice/motion/firefly-reach.json",
+        "lines": {
+          "stance": "standing at the lake edge, one foot in the water.",
+          "head": "turned up toward the glowing lights then to the camera.",
+          "pose": "one hand cupped open with a firefly glowing in it, the other lifting the hem."
+        }
+      },
+      {
+        "id": "maypole-dance",
+        "name": "Maypole Dance",
+        "group": "themes/seasonal/summer-solstice",
+        "source": "data/art/themes/seasonal/summer-solstice/motion/maypole-dance.json",
+        "lines": {
+          "stance": "mid-spin around a maypole, skirt flaring.",
+          "head": "head tilted back, laughing to the camera.",
+          "pose": "one hand gripping a ribbon from the maypole, the other arm flung wide."
+        }
+      },
+      {
+        "id": "cushion-recline",
+        "name": "Cushion Recline",
+        "group": "themes/southern/arabian-nights",
+        "source": "data/art/themes/southern/arabian-nights/motion/cushion-recline.json",
+        "lines": {
+          "stance": "reclining on silk cushions, one knee raised.",
+          "head": "tilted back against the cushions, chin lifted.",
+          "pose": "one arm draped along the cushions, the other hand holding a bunch of grapes."
+        }
+      },
+      {
+        "id": "lamp-rub",
+        "name": "Lamp Rub",
+        "group": "themes/southern/arabian-nights",
+        "source": "data/art/themes/southern/arabian-nights/motion/lamp-rub.json",
+        "lines": {
+          "stance": "kneeling on a cushion, back arched slightly.",
+          "head": "head lowered, eyes up to the camera.",
+          "pose": "one hand rubbing a glowing lamp, smoke spiralling up from it."
+        }
+      },
+      {
+        "id": "veil-dance",
+        "name": "Veil Dance",
+        "group": "themes/southern/arabian-nights",
+        "source": "data/art/themes/southern/arabian-nights/motion/veil-dance.json",
+        "lines": {
+          "stance": "mid-dance, hips swaying, one foot lifted on its toes.",
+          "head": "head tilted, eyes over the veil to the camera.",
+          "pose": "both arms raised and flowing, trailing sheer silk veils in a spiral."
+        }
+      },
+      {
+        "id": "drum-dance",
+        "name": "Drum Dance",
+        "group": "themes/southern/savanna-kingdoms",
+        "source": "data/art/themes/southern/savanna-kingdoms/motion/drum-dance.json",
+        "lines": {
+          "stance": "mid-step in a rhythmic dance, knees bent, torso tilted.",
+          "head": "head up, laughing to the camera.",
+          "pose": "both arms raised and swinging, bead strands flying."
+        }
+      },
+      {
+        "id": "lookout-crouch",
+        "name": "Lookout Crouch",
+        "group": "themes/southern/savanna-kingdoms",
+        "source": "data/art/themes/southern/savanna-kingdoms/motion/lookout-crouch.json",
+        "lines": {
+          "stance": "a low crouch on a rock, one hand on the stone.",
+          "head": "turned to scan the horizon then to the camera.",
+          "pose": "one hand shading the eyes, the other resting on a spear across the knee."
+        }
+      },
+      {
+        "id": "spear-stand",
+        "name": "Spear Stand",
+        "group": "themes/southern/savanna-kingdoms",
+        "source": "data/art/themes/southern/savanna-kingdoms/motion/spear-stand.json",
+        "lines": {
+          "stance": "standing tall, one foot slightly forward, shoulders squared.",
+          "head": "chin lifted, eyes to camera.",
+          "pose": "a spear planted upright in one hand, the other arm holding a shield at her side."
+        }
+      },
+      {
+        "id": "flower-lei-offer",
+        "name": "Lei Offered",
+        "group": "themes/southern/tropical-isles",
+        "source": "data/art/themes/southern/tropical-isles/motion/flower-lei-offer.json",
+        "lines": {
+          "stance": "a graceful half-step forward, torso inclined.",
+          "head": "head tilted, smiling to the camera.",
+          "pose": "both hands holding out a fresh flower lei toward the camera."
+        }
+      },
+      {
+        "id": "outrigger-poise",
+        "name": "Outrigger Poise",
+        "group": "themes/southern/tropical-isles",
+        "source": "data/art/themes/southern/tropical-isles/motion/outrigger-poise.json",
+        "lines": {
+          "stance": "standing balanced on the prow of a canoe, one foot forward.",
+          "head": "chin up, looking out then to the camera.",
+          "pose": "one hand holding a paddle upright, the other arm stretched to the horizon."
+        }
+      },
+      {
+        "id": "wave-wade",
+        "name": "Wading in the Surf",
+        "group": "themes/southern/tropical-isles",
+        "source": "data/art/themes/southern/tropical-isles/motion/wave-wade.json",
+        "lines": {
+          "stance": "wading ankle-deep with weight on one leg, hips swaying.",
+          "head": "head tilted, laughing to the camera.",
+          "pose": "one hand trailing the water, the other holding her hair back from the breeze."
+        }
+      },
+      {
+        "id": "favour-offer",
+        "name": "Favour Offered",
+        "group": "themes/western/chivalry",
+        "source": "data/art/themes/western/chivalry/motion/favour-offer.json",
+        "lines": {
+          "stance": "a graceful half-step forward, torso inclined.",
+          "head": "head tilted, smiling to the camera.",
+          "pose": "a silk favour ribbon held out in one hand, the other hand on her heart."
+        }
+      },
+      {
+        "id": "knight-salute",
+        "name": "Knight's Salute",
+        "group": "themes/western/chivalry",
+        "source": "data/art/themes/western/chivalry/motion/knight-salute.json",
+        "lines": {
+          "stance": "standing tall, feet together, shoulders back.",
+          "head": "head high, eyes to camera.",
+          "pose": "one fist held over the heart, the other hand resting on a sword hilt."
+        }
+      },
+      {
+        "id": "lance-couch",
+        "name": "Lance Couched",
+        "group": "themes/western/chivalry",
+        "source": "data/art/themes/western/chivalry/motion/lance-couch.json",
+        "lines": {
+          "stance": "a low forward lean in a charging stance, knees bent.",
+          "head": "head down behind the lance line, eyes to camera.",
+          "pose": "a long lance couched under one arm and levelled forward, the other hand gripping a shield."
+        }
+      },
+      {
+        "id": "lasso-twirl",
+        "name": "Lasso Twirl",
+        "group": "themes/western/frontier",
+        "source": "data/art/themes/western/frontier/motion/lasso-twirl.json",
+        "lines": {
+          "stance": "a wide stance with a slight lean, one boot forward.",
+          "head": "head up, grinning at the camera.",
+          "pose": "one arm raised overhead spinning a lasso in a loop, the other hand on the hip."
+        }
+      },
+      {
+        "id": "quick-draw",
+        "name": "Quick Draw",
+        "group": "themes/western/frontier",
+        "source": "data/art/themes/western/frontier/motion/quick-draw.json",
+        "lines": {
+          "stance": "a wide stance, one hip cocked, shoulders squared.",
+          "head": "chin low under the hat brim, eyes to the camera.",
+          "pose": "one hand snapping a revolver up from the hip, the other hand hovering over the second holster."
+        }
+      },
+      {
+        "id": "saloon-lean",
+        "name": "Saloon Lean",
+        "group": "themes/western/frontier",
+        "source": "data/art/themes/western/frontier/motion/saloon-lean.json",
+        "lines": {
+          "stance": "leaning on a swinging door frame, one boot crossed over the other.",
+          "head": "tilted, tipping the hat back with a thumb.",
+          "pose": "one arm resting on the door, the other hand hooked in the gunbelt."
+        }
+      }
+    ]
+  },
+  "sets": {
+    "_base_sets/angel-primes": {
+      "pose": [
+        "guard-stance",
+        "lineup-square-stance",
+        "over-the-shoulder-glance",
+        "seated-elegant",
+        "side-profile-elegant"
+      ]
+    },
+    "_base_sets/drakn-sisters": {
+      "pose": [
+        "guard-stance",
+        "lineup-square-stance",
+        "over-the-shoulder-glance",
+        "seated-elegant",
+        "side-profile-elegant"
+      ]
+    },
+    "_base_sets/female": {
+      "pose": [
+        "bed-lying-back",
+        "bed-sitting",
+        "bow-draw-aim",
+        "cafe-seated",
+        "catwalk-confident",
+        "commanding-cast",
+        "flask-throw",
+        "fluid-floor-reach",
+        "hair-flip-toss",
+        "hand-on-hip-power",
+        "hand-to-collarbone",
+        "high-energy-stride",
+        "kneeling-glamour",
+        "mirror-selfie",
+        "over-the-shoulder-glance",
+        "pistol-aim",
+        "poolside-lounge",
+        "portrait-closeup",
+        "relaxed-stroll",
+        "seated-elegant",
+        "side-profile-elegant",
+        "staircase-pose",
+        "strut-runway",
+        "sultry-over-shoulder",
+        "three-quarter-glamour",
+        "twirl-spin",
+        "unpredictable-seductive",
+        "walking-away-glance-back",
+        "well-bucket-lift",
+        "windswept-dreamy"
+      ]
+    },
+    "_base_sets/male": {
+      "pose": [
+        "cafe-seated",
+        "commanding-cast",
+        "guard-stance",
+        "hand-on-hip-power",
+        "over-the-shoulder-glance",
+        "relaxed-stroll",
+        "side-profile-elegant",
+        "staircase-pose",
+        "strut-runway",
+        "three-quarter-glamour",
+        "walking-away-glance-back"
+      ]
+    },
+    "angel-primes": {
+      "pose": [
+        "blowing-kiss-closeup",
+        "blowing-kiss-full-body",
+        "commanding-cast",
+        "hand-on-hip-power",
+        "hand-to-collarbone",
+        "lineup-square-stance",
+        "over-the-shoulder-glance",
+        "playful-wink",
+        "relaxed-stroll",
+        "seated-elegant",
+        "side-profile-elegant",
+        "slow-sensual-walk",
+        "strut-runway",
+        "sultry-over-shoulder",
+        "tender-embrace-self",
+        "three-quarter-glamour",
+        "unpredictable-seductive",
+        "windswept-dreamy"
+      ]
+    },
+    "drakn-bound": {
+      "pose": [
+        "stands-angled-about-45-degrees-to",
+        "stands-relaxed-but-coiled-weight-on",
+        "stands-tall-in-a-wide-grounded"
+      ]
+    },
+    "drakn-sisters": {
+      "pose": [
+        "bow-draw-aim",
+        "bread-basket-offer",
+        "broom-sit",
+        "catwalk-confident",
+        "cauldron-stir",
+        "commanding-cast",
+        "corona-raise",
+        "crouch-ready",
+        "cutlass-flourish",
+        "draw-weapon",
+        "gift-hold-out",
+        "guard-stance",
+        "hand-on-hip-power",
+        "hand-to-collarbone",
+        "iaido-draw",
+        "kunai-throw-pose",
+        "leaf-toss",
+        "lineup-square-stance",
+        "offering-bowl",
+        "over-the-shoulder-glance",
+        "overhead-strike",
+        "petal-cut",
+        "petal-twirl",
+        "pitchfork-lean",
+        "playful-wink",
+        "potion-swirl-hold",
+        "relaxed-stroll",
+        "rooftop-crouch",
+        "seated-elegant",
+        "ship-rail-lean",
+        "side-profile-elegant",
+        "slow-sensual-walk",
+        "stands-mid-cast-commanding-and-composed",
+        "stands-tall-and-serene-with-her",
+        "strut-runway",
+        "sword-lunge",
+        "three-quarter-glamour",
+        "throw-release",
+        "twirl-spin",
+        "unpredictable-seductive",
+        "walking-away-glance-back",
+        "warrior-crouch-strike",
+        "windswept-dreamy"
+      ]
+    },
+    "sovereign-females": {
+      "pose": [
+        "arching-twist",
+        "bed-sitting",
+        "cafe-seated",
+        "catwalk-confident",
+        "crouch-ready",
+        "guard-stance",
+        "hair-flip-toss",
+        "hand-on-hip-power",
+        "hand-to-collarbone",
+        "high-energy-stride",
+        "lineup-square-stance",
+        "over-the-shoulder-glance",
+        "playful-wink",
+        "relaxed-stroll",
+        "seated-elegant",
+        "side-profile-elegant",
+        "slow-sensual-walk",
+        "stands-tall-in-a-wide-grounded",
+        "strut-runway",
+        "sultry-over-shoulder",
+        "three-quarter-glamour",
+        "twirl-spin",
+        "twirl-spin-preserve-outfit",
+        "walking-away-glance-back",
+        "windswept-dreamy"
+      ]
+    },
+    "sovereign-males": {
+      "pose": [
+        "guard-stance",
+        "hand-on-hip-power",
+        "lineup-square-stance",
+        "over-the-shoulder-glance",
+        "seated-elegant",
+        "side-profile-elegant",
+        "strut-runway",
+        "three-quarter-glamour"
+      ]
+    }
+  }
+}

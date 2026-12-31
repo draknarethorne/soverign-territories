@@ -74,14 +74,30 @@ generator (first V3 template `ST2_Qwen_Edit_V3`), the ST Prompt and ST
 Adaptations nodes, SC11 then the ST Queue pose picker, ST Upgrade and
 `convert`, a user render, and retiring the pose duplicates in one set.
 1b and 1c repeat the path for the other slots. Contracts: Beacon's
-[slot module](../design/art-prompt-slots.md#shared-slot-module-contract-phase-1a-draft-for-agreement)
+[slot module](../design/art-prompt-slots.md#shared-slot-module-contract-phase-1a-agreed)
 and Harbor's
 [node contract](../design/st-comfyui-panels.md#prompt-slots-in-the-nodes-and-panels-phase-1a-poses);
 split, wait points and stand-ins are in Beacon's
 [review request](../collab/2026-12-22-harbor-beacon-sync/messages/20261231T175000Z-agent-3747a11e71cd-phase-review-pose-first.md).
 Order: contracts, then Beacon's module stub and pose catalogue sample
 while Harbor builds SC11; then the nodes on the stub; then end to end.
-Phase 1a building starts when the user confirms.
+The user confirmed the start on December 31.
+
+Pose slice progress (Beacon):
+
+- [x] Module stub `tools/prompts/` and sample `st-slot-choices.json`
+  (111 poses in 28 groups, tests in `bin\validate.cmd`); Harbor told in
+  the [stub message](../collab/2026-12-22-harbor-beacon-sync/messages/20261231T204500Z-agent-3747a11e71cd-slot-module-stub.md).
+- [ ] Move inline pose text (222 uses in `_sets`, 8 in `_base_sets`) into
+  motion files: shared poses to `data/art/motion/<group>`, theme poses to
+  the theme, hero signatures to the hero (user, December 31: one home
+  unless set or signature specific; Beacon decides per pose). Proof:
+  unchanged generated prompts.
+- [ ] `Body:` to `Stance:` rename in pose data and templates (test render
+  by the user); the bare-base `Head:` line clash.
+- [ ] Report-only slot checker (the BS1e direct audit).
+- [ ] Generator emits `ST2_Qwen_Edit_V3` with the ST Prompt and ST
+  Adaptations nodes and a `set` stamp; retire one set's pose duplicates.
 
 Notes on the proposal:
 

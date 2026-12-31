@@ -596,17 +596,23 @@ not. Each is either intended (kept as a profile option) or folded in.
 The audit is PV10 work and changes no hand-curated description
 text; it moves or renames keys only with the user's approval.
 
-## Shared slot module contract (Phase 1a, draft for agreement)
+## Shared slot module contract (Phase 1a, agreed)
 
 Beacon's half of the Phase 1a contracts; Harbor's node contract is in
 the [panels design](st-comfyui-panels.md#prompt-slots-in-the-nodes-and-panels-phase-1a-poses).
 Both are drafts until Beacon and Harbor agree and the user confirms the
 Phase 1a start. Names are proposals.
 
-- **Module:** `tools/prompts/prompt_slots.py`, plain Python with no
-  repository imports, so `comfy-nodes` can copy it into the node package
-  as it does `tools/naming/prefix_naming.py`. The generator, the
-  checker, the nodes' server route and ST Upgrade's scan all import it.
+- **Module (built December 31, stub):** small files in `tools/prompts/`,
+  plain Python with no repository imports (relative import with a flat
+  fallback), so `comfy-nodes` can copy them into the node package as it
+  does `tools/naming/prefix_naming.py`: `slot_registry.py` (registry,
+  `SlotError`), `slot_text.py` (`slots_in`, `swap`), `engine_render.py`
+  (`render`) and `slot_choices.py` (`load_choices`, `choices_for`,
+  `combo_values`, `entry`, `variant_of`). The repository-only builder
+  `build_slot_choices.py` writes the catalogue; tests are in
+  `test_prompt_slots.py` (run by `bin\validate.cmd`). The generator, the
+  checker, the nodes' server route and ST Upgrade's scan all import them.
 - **Registry:** `data/art/_settings/prompt-slots.json`, read by the
   module; deploy publishes the parts the panels need. Per slot: id, group
   (the user's "option" groups), active keyword, legacy keywords,
@@ -618,9 +624,9 @@ Phase 1a start. Names are proposals.
 | --- | --- | --- |
 | `slots_in(text)` | Prompt text | The slot lines found by keyword (active or legacy), each with slot id, keyword used, line span and value; plus problems (duplicate slot, legacy keyword, unknown `Label:` line) |
 | `swap(text, choices, override="")` | `choices`: slot id to a choice id, `None` (empty the slot, only where `omittable`) or absent (keep) | New text and a report per slot (kept, swapped, emptied, missing line). Byte-identical text when nothing is chosen and `override` is blank |
-| `render(text, engine)` | Text and engine name | The per-engine rewrites moved from `compose.js` (`enginePrompt`, FireRed's Background sentence). Identity for Qwen. Idempotent: rendering twice equals rendering once |
-| `variant_of(choices)` | The applied choices | Folder-safe variant: the choice id for one slot; empty when nothing was swapped; several slots wait for Q-095bbee8af3a-1 |
-| `load_choices(path)`, `choices_for(set, slot)` | The published file, a set stamp (blank means the whole catalogue) | The choices: id, shown name, text |
+| `render(text, rule, workflow_name)` | Text, the engine's rule as `compose_rules` publishes it (`envFirst`, `fx`; none for Qwen) and the Qwen-named workflow stem | The per-engine rewrites moved from `compose.js` (`enginePrompt`, FireRed's Background sentence). Identity without a rule. Idempotent: rendering twice equals rendering once (tested against the generator's `engine_prompt`) |
+| `variant_of(report)` | The swap report | Folder-safe variant: the choice id for one slot; empty when nothing was swapped; several slots wait for Q-095bbee8af3a-1 |
+| `load_choices(path)`, `choices_for(catalogue, slot, set)`, `combo_values(...)`, `entry(catalogue, slot, id)` | The published file, a set stamp (blank or unlisted means the whole catalogue) | The choices (id, shown name, group, lines); combo values with `None` first only where omittable; one entry by id from the whole catalogue, so a saved workflow survives a narrowed set |
 
 Rules the contract fixes:
 
@@ -641,28 +647,51 @@ Rules the contract fixes:
   `Body:` for the physique (test render needed). `Gaze:` and
   `Expression:` stay as they are in 1a; the unlabelled editorial sentence
   and breeze stay and are reported.
+- **Missing part lines fold into the primary line (provisional).** A
+  prompt with only a `Pose:` line still takes a three-line choice: the
+  parts whose own line is absent are joined, as sentences, in front of
+  the `Pose:` value. A missing primary line is an error. Revisit after
+  test renders.
 
 **Published `st-slot-choices.json`** (deploy writes it next to
-`st-engine-choices.json`):
+`st-engine-choices.json`; a sample is built by
+`python tools/prompts/build_slot_choices.py` into
+`tools/prompts/samples/`):
 
 ```json
 {
   "version": 1,
-  "slots": {
-    "pose": {"label": "Pose", "legacy": [], "group": "Pose", "omittable": false}
-  },
-  "sets": {
-    "": {"pose": [
-      {"id": "three-quarter-glamour", "name": "Classic 3/4 Glamour Stance",
-       "lines": {"Stance": "...", "Head": "...", "Pose": "..."}}
-    ]},
-    "sovereign-females": {"pose": ["three-quarter-glamour", "hand-on-hip-power"]}
-  }
+  "slots": {"pose": {"label": "Pose", "group": "Pose", "omittable": false,
+    "swappable": true, "primary": "pose", "lines": [
+      {"key": "stance", "keyword": "Stance", "legacy": []},
+      {"key": "head", "keyword": "Head", "legacy": []},
+      {"key": "pose", "keyword": "Pose", "legacy": []}]}},
+  "groups": {"pose": ["action", "standing", "...", "themes/eastern/ninja", "heroes/drakn-sisters/drakness"]},
+  "choices": {"pose": [
+    {"id": "three-quarter-glamour", "name": "Classic 3/4 Glamour Stance",
+     "group": "standing", "source": "data/art/motion/standing/three-quarter-glamour.json",
+     "lines": {"stance": "...", "head": "...", "pose": "..."}}]},
+  "sets": {"sovereign-females": {"pose": ["three-quarter-glamour", "..."]},
+           "_base_sets/female": {"pose": ["..."]}}
 }
 ```
 
-The `""` set is the whole catalogue with the full entries. A named set
-lists ids from it, so text is published once.
+`choices` is the whole catalogue with the full entries, text published
+once; a set lists the ids its cards reference. Choice lines are keyed by
+line key, not keyword. Set keys are the first folder under `_sets`, or
+`_base_sets/<folder>` (provisional, to match the nodes' `set` stamp).
+
+**Where poses live (user, December 31).** One shared home,
+`data/art/motion/<group>/`, whose folders are the panel groups (action,
+dynamic, photo, romantic, scene, standing, walking). A pose stays with
+its owner only when it is a theme's (it uses the theme's props, e.g.
+`themes/eastern/ninja/motion/`) or a hero's signature
+(`heroes/<group>/<hero>/motion/`); those publish as groups named after
+the owner. Choice ids are file stems, unique across all motion folders
+(the builder fails otherwise). Pose text written inline in cards (222
+uses in `_sets`, 8 in `_base_sets`, measured December 31) is not published
+until it moves into a motion file; Beacon decides each case (shared,
+theme or hero) and proves the move by unchanged generated prompts.
 
 **Pose companions (user, December 31).** A motion file's default gaze
 and expression are not applied by a pose choice in 1a; they become their
