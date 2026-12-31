@@ -270,21 +270,48 @@ Direction so far (details and sources in the analysis):
   [slot design](../design/art-prompt-slots.md), from the
   [per-template audit](../analysis/art-slots/2026-12-30-generator-comfyui-consistency.md#template-by-template-audit-beacon-december-30-night)
   (49 templates read, December 30).
-  - User decisions per proposal: merge the female and male copies, the
-    wardrobe pair, the complete-scene family and the bare-base pair;
-    archive the three unused templates; move the FireRed face-lock
-    paragraph out of `_templates`.
-  - Move fixed descriptive text into pieces: photography (nine wordings),
-    gaze, stance, preserve sentences, breeze and framing, and the dragon
-    background and lighting.
-  - Templates declare their key-detail defaults and default pieces;
-    remove the file-name tables from `gen_prompt.py`.
-  - Regenerate and compare the rendered prompts before and after; expect
-    differences only where a decision changes the text. Coordinate the
-    regeneration with SC13's workflow regeneration (Harbor) so the
-    workspaces are rebuilt once.
+  - User decisions (December 30, late night): every merge approved
+    (female and male copies, the wardrobe pair, the complete-scene family,
+    the bare-base pair, and `bare-preserve-prime` into `bare`); archive
+    the three unused templates; move the FireRed face-lock paragraph out
+    of `_templates`.
+  - Move fixed descriptive text into pieces (approved): photography (nine
+    wordings), gaze, stance, preserve sentences, breeze and framing, and
+    the dragon background and lighting.
+  - Templates declare their key-detail defaults and default pieces in a
+    header block inside the `.txt`; remove the file-name tables from
+    `gen_prompt.py`.
+  - Rename templates whose names no longer fit their scope after a merge,
+    and any poorly named template even if untouched otherwise (user,
+    December 30, late night). Propose the list first; card `template`
+    paths, the generator's file-name tables and tests move with it.
+  - Work in small chunks, low-impact first. Regenerate prompts locally
+    and compare before and after; expect differences only where a
+    decision changes the text. Do not deploy. Coordinate the full
+    regeneration with Harbor's renames (SC13 and generated file names) so
+    the workspaces are rebuilt once.
+  - Progress (Beacon, December 31, local regeneration only):
+    - Done: three unused templates archived to
+      `_templates/_archive/heroes/` (0 prompt changes); the male `bare`
+      and `showcase-photo` copies merged into the shared templates (the
+      generator's she-to-he pass gives identical bodies; only the Bare
+      header sentence changed, now sex-neutral, 230 prompts); `armor`
+      and `clothing` merged into `4_Wardrobe/wardrobe-human.txt` with
+      optional `Back:` and `Holding` lines (7,487 prompts, header lines
+      only, plus one fix below).
+    - Fix found by the merge: the Danish Wizard and Danish Enchanter
+      clothing cards set a `back` mantle that the old clothing template
+      silently dropped; their prompts now include it.
+    - Next: `bare-preserve-prime` into `bare` needs a computed keep
+      sentence (the "Critical details win" line when the key block is
+      present, the "Preserve …" line when not). The `bare-base` and
+      `bare-neutral` pair also differ in the instruction sentence, the
+      `Wearing` label and key-detail defaults (`ownBust` against `bust`
+      and `legs`), so a byte-identical merge needs those to come from the
+      wearing piece; Beacon will propose it rather than change the
+      experiments' text.
 
-  **Gate:** user decisions on the proposals, then a prompt comparison.
+  **Gate:** prompt comparison per chunk; user review before deployment.
 - [ ] **P2 ai+you** PV8 Wardrobe choices after PV1.
   - Collapse `4_Outfits` into its recipes with a curated wardrobe choice
     list: base-set directories plus set additions.

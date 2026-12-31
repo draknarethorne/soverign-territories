@@ -1,4 +1,4 @@
-=== Zephyr Galeheart · Clothing: Doublet and Hose (group: Clothing) — Edit (img2img) ===
+=== Zephyr Galeheart · Wardrobe: Doublet and Hose (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Zephyr Galeheart (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------

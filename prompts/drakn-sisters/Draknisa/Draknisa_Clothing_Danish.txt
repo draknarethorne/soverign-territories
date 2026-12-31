@@ -1,4 +1,4 @@
-=== Draknisa Thorne · Clothing: Danish Enchanter (group: Clothing) — Edit (img2img) ===
+=== Draknisa Thorne · Wardrobe: Danish Enchanter (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Draknisa Thorne (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
@@ -22,6 +22,7 @@ Wearing a floor-length winter gown of pale ice-blue and white wool-silk with a f
 Headwear: a tall crown of polished platinum filigree set with clear ice-crystal spires and small aquamarine stones.
 Arms: bare arms.
 Jewelry: a broad polished platinum filigree collar necklace set with warm Baltic amber cabochons, matching drop earrings and a polished platinum brooch at the throat.
+Back: a long white ermine-trimmed mantle of pale ice-blue velvet, fastened at the collarbone with a polished platinum clasp and trailing behind her.
 Legs & feet: knee-high white leather boots lined and cuffed with white fur, hidden beneath the hem of the gown.
 
 Overall: a clean studio presentation of the danish enchanter outfit.

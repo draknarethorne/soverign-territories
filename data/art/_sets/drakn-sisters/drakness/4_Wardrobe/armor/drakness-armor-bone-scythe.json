@@ -13,6 +13,6 @@
     "legs_feet": "data/art/heroes/drakn-sisters/drakness/armor/bone-legs-feet.json",
     "holding": "data/art/heroes/drakn-sisters/drakness/weapons/reaper-scythe.json"
   },
-  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "notes": "Hero-signature Bone Armor, scythe variant — grounded in prompts/_archive/Drakness/armor/Drakness_Qwen_Armor_Bone.txt. First real use of the multi-slot components mechanism."
 }

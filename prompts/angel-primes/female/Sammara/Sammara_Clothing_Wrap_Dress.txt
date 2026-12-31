@@ -1,4 +1,4 @@
-=== Sammara Nightshade · Clothing: Wrap Dress (group: Clothing) — Edit (img2img) ===
+=== Sammara Nightshade · Wardrobe: Wrap Dress (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Sammara Nightshade (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------

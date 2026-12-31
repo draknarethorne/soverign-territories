@@ -1,5 +1,5 @@
-=== {{HERO}} · Armor: {{NAME}} (group: Armor) — Edit (img2img) ===
-Incoming image: an A-pose of {{HERO}} (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+=== {{HERO}} · Wardrobe: {{NAME}} (group: Wardrobe) — Edit (img2img) ===
+Incoming image: an A-pose of {{HERO}} (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:
@@ -20,10 +20,10 @@ Wearing {{WEARING}}.
 ?Headwear: {{HEADWEAR}}.
 Arms: {{ARMS}}.
 Jewelry: {{JEWELRY}}.
-Back: {{BACK}}.
+?Back: {{BACK}}.
 Legs & feet: {{LEGS_FEET}}.
 
-Holding {{HOLDING}}.
+?Holding {{HOLDING}}.
 Overall: {{AESTHETIC}}.
 
 Eyes: natural studio eyes.

@@ -787,8 +787,32 @@ defaults (`TEMPLATE_KEY_DEFAULTS`, about 25 names), default view,
 photography, background, lighting and camera pieces for four Alpha
 templates, and the negative-order rule for two templates. Merging or
 renaming templates breaks these silently. Proposal: each template declares
-them itself (a header block or a sidecar `.json` next to it), and the
+them itself (a header block inside the `.txt`, user, December 30), and the
 generator reads that instead of file names.
+
+## Template audit decisions (user, December 30, late night)
+
+Given through a question form; summarized here because the form answers
+were not kept word for word. The chat messages around them are in the
+verbatim sources below.
+
+1. **Consolidation:** every proposed merge is approved, including folding
+   `bare-preserve-prime` into `bare`. With optional `?` lines, lines such
+   as `Jewelry:` may now appear in scenes that left them out; that is
+   accepted. Further merges can be revisited later.
+2. **Fixed text:** all six categories move into pieces (photography,
+   gaze, pose, preserve sentences, scene staging, dragons). The user calls
+   this long-intended debt.
+3. **Template metadata** lives in a header block inside the `.txt`, not a
+   sidecar file.
+4. **Timing:** start the low-impact changes now in small chunks.
+   Regeneration is local validation only; nothing is deployed until the
+   user and Harbor sync up. Harbor's renames of ST node code and generated
+   file names, and the later AT30 reorganization of `data/art`, come
+   after; check each chunk against them.
+5. **Template names:** renaming is in scope for templates whose name no
+   longer fits after a merge or scope change, and for any poorly named
+   template, touched or not.
 
 ## User source (verbatim, December 30)
 
@@ -871,6 +895,18 @@ Skeleton review answers: qualifier=Do we have other tags are include spaces or a
 
 ``````text
 Did the analysis look at each and every template .txt and assess the gaps towards the skeleton - it's also possible that with this analysis and work we can consolidate some templates and/or make things more clear and robust in the process.  I am ok with having separate templates for separate stages and purpose so that if we do adjust something for a later stage or earlier stage that needs to re-order the fields in the template to help push more things up front, that's fine - but having some that are duplicated without needing to be - that's a different story.  Or having ones that still have text hard-coded into the template that should be driven from a data/art .json file would also potentially be in scope since we're doing a massive audit and re-fresh of the art and templates.  Harbor is also working out some things with the genreated filenames that may cause us to re-generate all the workflows, rename art files and make adjustments - so the changes in this branch can touch a lot and that's OK
+``````
+
+``````text
+With one last minute change Harbor is changing a lot of what will be deployed for the ST nodes and panels in terms of the code naming and locations to remove POC and standardize on names - as you can see, I am paying off debt in many places right now.
+``````
+
+``````text
+Continue the work on the templates, and other things we can do while we wait - all that is fine as I just was indicating - sorry I interrupted you.  I am heading to bed - so you can go as far as you can with the decisions - just don't worry about re-deployment until we sync back up.  But run genreation locally - look for Harbors changes and ensure that his changes to generation naming don't impact your work you are doing.  We haven't touched AT30 and done any major re-organization to data/art - but those things are coming.
+``````
+
+``````text
+Since we're touching templates a bit - I am also ok with looking that the names of them and if any could use a rename that's also fine, just so we don't have improper names as we change scope or consolidate, even an existing one that we're not touching with a poor name can be updated.
 ``````
 
 <!-- markdownlint-enable MD013 -->

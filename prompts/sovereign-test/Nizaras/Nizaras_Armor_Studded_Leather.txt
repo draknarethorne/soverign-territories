@@ -1,5 +1,5 @@
-=== Nizaras · Armor: Studded Leather Armor (group: Armor) — Edit (img2img) ===
-Incoming image: an A-pose of Nizaras (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+=== Nizaras · Wardrobe: Studded Leather Armor (group: Wardrobe) — Edit (img2img) ===
+Incoming image: an A-pose of Nizaras (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

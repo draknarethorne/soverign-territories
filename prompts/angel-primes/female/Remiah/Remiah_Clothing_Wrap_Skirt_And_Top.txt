@@ -1,4 +1,4 @@
-=== Remiah Stormcrown · Clothing: Wrap Skirt and Halter Top (group: Clothing) — Edit (img2img) ===
+=== Remiah Stormcrown · Wardrobe: Wrap Skirt and Halter Top (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Remiah Stormcrown (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------

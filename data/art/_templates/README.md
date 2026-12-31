@@ -11,6 +11,7 @@ The text templates the prompt generator (`tools/generators/gen_prompt.py`) fills
 | `dragons/` | The Elder Dragons: pose, head and lair | dragon companions |
 | `brand/` | Logos, title lock-up, key art, element icons | brand art |
 | `_hero-template.txt` | The skeleton a new hero template starts from | by hand |
+| `_archive/` | Retired templates no card uses, kept at their former relative paths (December 30: `edit-reference`, `prime-outfit-reference`, `celestial-experiment`). The generator tests skip it | nothing |
 
 A template that serves every stage (a general one) belongs at the top of its kind's folder; a special-purpose one belongs in the stage or purpose folder that uses it. File names are unique across `heroes/` (the generator looks up its per-template defaults by file name).
 
@@ -20,10 +21,10 @@ The folders carry the numbers of the stage folders in `data/art/_sets/<group>/<h
 
 | Folder | Templates | Art stage |
 | --- | --- | --- |
-| `1_Alpha/` | `pose-female-human`, `pose-male-human` (the Prime: photo to clean head-to-toe A-pose), `bare-human`, `bare-male-human` (the Bare: set the build, bare skin), `firered-prime-face-lock` (not a template: a paragraph put in front of the FireRed Prime prompt, see `docs/art/prime-flows.md`) | `1_Alpha` (Prime, Bare, Barefoot, Heels); also `3_Layers`, which re-uses the pose templates for the underlayers |
+| `1_Alpha/` | `pose-female-human`, `pose-male-human` (the Prime: photo to clean head-to-toe A-pose), `bare-human` (the Bare: set the build, bare skin; male heroes use it too, the generator turns its pronouns), `firered-prime-face-lock` (not a template: a paragraph put in front of the FireRed Prime prompt, see `docs/art/prime-flows.md`) | `1_Alpha` (Prime, Bare, Barefoot, Heels); also `3_Layers`, which re-uses the pose templates for the underlayers |
 | `1_Alpha/experiments/` | `bare-base-human` (Bare Base: the bare figure straight from the photo), `bare-neutral-human` (Bare Neutral: a skin-tone base layer from the photo). Same labeled lines as the pose templates; the wearing comes from the `bare_base` / `base_layer` slots | `1_Alpha/2_Bare/base` and `1_Alpha/2_Bare/neutral`; both retain their original-photo input. Replacement/retirement is owned by the [art base sets plan](../../../docs/plans/_archive/completed/2026-12-10-art-base-sets.md) |
 | `2_Studies/` | `hair-human`, `head-human` (close-up), `pose-view-human` (3/4, profile, back views), `motion-human` and its preservation variant | `2_Studies`, including `motions` |
-| `4_Wardrobe/` | `clothing-human`, `armor-human`, `showcase-human`, `showcase-photo-human` | `4_Wardrobe` |
+| `4_Wardrobe/` | `wardrobe-human` (clothing and armor; armor cards fill the optional `Back:` and `Holding` lines), `showcase-human`, `showcase-photo-human` | `4_Wardrobe` |
 | `5_Scenes/` | `scene-with-outfit`, `scene-with-companion`, `scene-glamour`, `scene-staged`, `scene-combat`, `scene-minimal` (all `-human`) | `5_Scenes` |
 | `6_Finish/` | `polish-human` (light detail pass), `final-human` (the terminal look on a polished image) | `6_Finish` |
 

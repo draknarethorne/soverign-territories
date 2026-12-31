@@ -565,7 +565,8 @@ it used to carry its heels inside the text). The old single `X_Pose` card was re
 **Cross-set parity (November 2026 audit).** The sets were audited per phase and the gaps filled add-only from existing cards and library pieces, recoloured by each
 hero's identity (no curated wardrobe was copied wholesale). Every female hero has the core 12 hairstyles. The Sisters have Drakness's motion studies and her athletic,
 bikini, lingerie and one-piece layer tests. The male angels share Angelo's swimwear and athletic core and have 7 showcases each (5 photo, 2 editorial) built from
-library pieces; male photo showcases use `4_Wardrobe/showcase-photo-male-human.txt`, because the shared photo template says "her". The generic Female and Male sets
+library pieces; male photo showcases use the shared `4_Wardrobe/showcase-photo-human.txt`, whose "her" the generator turns into
+"his"/"him" for a male hero (the male copy was merged into it on December 30). The generic Female and Male sets
 received Angelica's and Angelo's portable motions, layers, armor, clothing, showcases, final and polish cards. The four `modern` scenes reach every set, the
 Sisters included. Every non-staged theme, character, story, glamour, realm and modern scene has a video card. Drakn Bound and Elder Dragons are not on the current
 path and were not expanded.
@@ -620,7 +621,7 @@ data/art/
 │                                   (pose-female-human.txt, pose-male-human.txt,
 │                                   pose-view-human.txt (turnaround from the A-pose),
 │                                   head-human.txt (any angle/framing/expression), hair-human.txt,
-│                                   motion-human.txt, armor-human.txt, clothing-human.txt,
+│                                   motion-human.txt, wardrobe-human.txt (clothing and armor),
 │                                   scene-staged-human.txt, scene-with-outfit-human.txt,
 │                                   scene-with-companion-human.txt, scene-minimal-human.txt,
 │                                   scene-combat-human.txt — no casting-eyes-glow line, for
@@ -1162,7 +1163,8 @@ Enhance can instead select identity hair, eye and skin values. The ordered
 `body`, optional `wearing` and `legs_feet`, plus `view`, `camera`, `background`,
 `lighting`, `photo_style`, `result` and `edit_task` components. An optional
 `face_policy` can repeat an identity anchor at the end. The older
-`edit-reference-human.txt` remains available for compatibility.
+`edit-reference-human.txt` had no cards and is archived under
+`_templates/_archive/` (December 30).
 Each component supplies positive text and its own negative tokens. Component
 tags support classification/search; tags themselves are never prompt text.
 The template header's `Denoise ~lo-hi.` line is the stage default. An assembly's

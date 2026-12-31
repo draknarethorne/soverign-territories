@@ -1,4 +1,4 @@
-=== Ravaelle Tidehollow · Clothing: Bikini-Strap Gown (group: Clothing) — Edit (img2img) ===
+=== Ravaelle Tidehollow · Wardrobe: Bikini-Strap Gown (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Ravaelle Tidehollow (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------

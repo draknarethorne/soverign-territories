@@ -372,8 +372,6 @@ def apply_denoise(template, card, card_path):
 TEMPLATE_KEY_DEFAULTS = {
     "pose-female-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
     "bare-human.txt": ["hair", "ownBust", "eyes", "skin"],  # the Bare step re-asserts the likeness; the rest of the build is the Body line
-    "celestial-experiment-human.txt": ["hair", "ownBust", "eyes", "skin"],
-    "bare-male-human.txt": ["hair", "eyes", "skin"],
     # The first-shot base variants retain their distinct figure profiles.
     "bare-base-human.txt": ["hair", "ownBust", "eyes", "skin"],
     "bare-neutral-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
@@ -382,10 +380,9 @@ TEMPLATE_KEY_DEFAULTS = {
 }
 # The edit stages run at a high denoise (_templates/heroes/*.txt, 0.7 to 0.95), where the incoming image no longer pins the likeness, so they state it too: the same
 # hair, eyes, skin and own-bust lines as the Prime and Bare steps. Hair edits do not restate the hair; a staged scene only restates the face.
-for _t in ("armor-human.txt", "clothing-human.txt", "scene-combat-human.txt", "scene-glamour-human.txt", "scene-minimal-human.txt", "scene-with-companion-human.txt",
+for _t in ("wardrobe-human.txt", "scene-combat-human.txt", "scene-glamour-human.txt", "scene-minimal-human.txt", "scene-with-companion-human.txt",
            "scene-with-outfit-human.txt", "showcase-human.txt", "showcase-photo-human.txt", "pose-view-human.txt", "motion-human.txt"):
     TEMPLATE_KEY_DEFAULTS[_t] = ["hair", "ownBust", "eyes", "skin"]
-TEMPLATE_KEY_DEFAULTS["showcase-photo-male-human.txt"] = ["hair", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["head-human.txt"] = ["hair", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["hair-human.txt"] = ["eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["scene-staged-human.txt"] = ["eyes", "skin"]

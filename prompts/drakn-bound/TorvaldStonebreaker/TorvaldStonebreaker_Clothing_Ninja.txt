@@ -1,4 +1,4 @@
-=== Torvald Stonebreaker · Clothing: Shinobi Shadow Clan (group: Clothing) — Edit (img2img) ===
+=== Torvald Stonebreaker · Wardrobe: Shinobi Shadow Clan (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Torvald Stonebreaker (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------

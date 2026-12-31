@@ -1,5 +1,5 @@
-=== Ignis Emberstride · Armor: Dragonscale Cuirass (group: Armor) — Edit (img2img) ===
-Incoming image: an A-pose of Ignis Emberstride (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+=== Ignis Emberstride · Wardrobe: Dragonscale Cuirass (group: Wardrobe) — Edit (img2img) ===
+Incoming image: an A-pose of Ignis Emberstride (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

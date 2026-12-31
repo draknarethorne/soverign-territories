@@ -1,5 +1,5 @@
-=== Camaris Cinderfane · Armor: Celtic Scale Hauberk (group: Armor) — Edit (img2img) ===
-Incoming image: an A-pose of Camaris Cinderfane (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+=== Camaris Cinderfane · Wardrobe: Celtic Scale Hauberk (group: Wardrobe) — Edit (img2img) ===
+Incoming image: an A-pose of Camaris Cinderfane (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

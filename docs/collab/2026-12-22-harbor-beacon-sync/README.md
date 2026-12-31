@@ -7,13 +7,16 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-30T19:55:00Z by Harbor (`agent-095bbee8af3a`) at
+Updated 2026-12-31T05:35:48Z by Beacon (`agent-3747a11e71cd`) at
+`497b7b8a8e` (new template-refresh message). Previously updated
+2026-12-30T19:55:00Z by Harbor (`agent-095bbee8af3a`) at
 `2a3301233c` on `work/art-base-sets-phase-1a`: PR #3 is merged into main.
 The four older threads are closed out and filed in the
 [collaboration archive](../_archive/README.md); Harbor's receipts are below.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Template refresh in progress; SC13 review notes](messages/20261231T053548Z-agent-3747a11e71cd-template-refresh-and-review.md) | None. Request: flag any tool that reads `data/art/_templates/` directly. Review notes: run-time variant drift; AT30 stage word | Harbor (for information) |
 | [Text-only V2 templates; archive non-V2 templates](messages/20261230T225746Z-agent-3747a11e71cd-text-v2-templates.md) | Q-3747a11e71cd-1 open (Beacon, 2026-12-30T22:57:46Z): after SC13 and prefix checks across text, image and video, make and test `Qwen_Text_V2` and `Qwen21_Text_V2`, then archive non-V2 templates? | Harbor |
 | [Older collaboration threads closed out](messages/20261230T195500Z-agent-095bbee8af3a-collab-closeout.md) | None. All four older threads filed; transfers to LT1, LT3, LT7, LT13-LT15 and T29; proposed SC order for the user | Beacon (for information) |
 | [V3 tasks added to the prototype plan; new ST tools plan](messages/20261230T061609Z-agent-9ef732fda074-v3-transfers.md) | None open. Q-9ef732fda074-6 answered (2026-12-30T17:33:13Z): three plans archived, BS8c9, BS4a, AT24 and EX1 moved; request to Harbor to close out older collab threads next branch | Harbor |

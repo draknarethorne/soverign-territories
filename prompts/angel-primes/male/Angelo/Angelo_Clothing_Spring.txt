@@ -1,4 +1,4 @@
-=== Angelo Prime · Clothing: Spring Bloom (group: Clothing) — Edit (img2img) ===
+=== Angelo Prime · Wardrobe: Spring Bloom (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Angelo Prime (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------

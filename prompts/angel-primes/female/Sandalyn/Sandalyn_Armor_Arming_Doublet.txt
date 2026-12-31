@@ -1,5 +1,5 @@
-=== Sandalyn Stonehaven · Armor: Arming Doublet (group: Armor) — Edit (img2img) ===
-Incoming image: an A-pose of Sandalyn Stonehaven (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+=== Sandalyn Stonehaven · Wardrobe: Arming Doublet (group: Wardrobe) — Edit (img2img) ===
+Incoming image: an A-pose of Sandalyn Stonehaven (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

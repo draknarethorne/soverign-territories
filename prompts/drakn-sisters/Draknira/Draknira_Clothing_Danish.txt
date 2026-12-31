@@ -1,4 +1,4 @@
-=== Draknira Thorne · Clothing: Danish Wizard (group: Clothing) — Edit (img2img) ===
+=== Draknira Thorne · Wardrobe: Danish Wizard (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Draknira Thorne (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
@@ -22,6 +22,7 @@ Wearing a floor-length winter gown of pale ice-blue and white wool-silk with a f
 Headwear: a tall crown of brushed chrome filigree set with clear ice-crystal spires and small diamond stones.
 Arms: bare arms.
 Jewelry: a broad brushed chrome filigree collar necklace set with warm Baltic amber cabochons, matching drop earrings and a brushed chrome brooch at the throat.
+Back: a long white ermine-trimmed mantle of pale ice-blue velvet, fastened at the collarbone with a brushed chrome clasp and trailing behind her.
 Legs & feet: knee-high white leather boots lined and cuffed with white fur, hidden beneath the hem of the gown.
 
 Overall: a clean studio presentation of the danish wizard outfit.

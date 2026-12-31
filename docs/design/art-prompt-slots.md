@@ -62,7 +62,8 @@ token, label and list of choices everywhere, so that:
     its stage. Descriptive wording (camera and photography, gaze, stance,
     background, preserve policies, breeze) comes from pieces. A template
     declares its own generator facts (key-detail defaults, default
-    pieces) instead of the generator keying them on its file name.
+    pieces) in a header block inside the `.txt`, instead of the generator
+    keying them on its file name.
 11. **One template per stage and purpose.** Copies that differ only in
     pronouns, optional lines or the wearing piece are merged; the sex
     comes from a pronoun token and the variant from the card's pieces.
