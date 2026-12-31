@@ -67,6 +67,16 @@ on today's drifted tokens, labels and `data/art` keys.
 | **1d 0_Edit picker** | Detail slots with apply, keep or omit; levels by framing (eye close-up, head, chest, waist-up, full body); one toggle-everything 0_Edit workflow plus pre-generated presets; custom policies as ordinary slot choices. | The 0_Edit sections of the slot design, AT32 (face and identity keep wording) | Today's 0_Edit grid regenerates from presets; a hair-only run keeps the other details |
 | **2 Content** (today's Phase 2) | Looks, names and tags, pushed-up defaults; Qwen21 wording tests (Hair vs Hairstyle, footwear placement); snaps saved back into `data/art`; the coming `data/art` re-organisation. | BS7a-g, BS2f, PV2, PV3, PV5, AT30, snap save-back | Per family, approved by prompt diff |
 
+**Pose-first slice (proposed December 31, pending Harbor's review and
+the user).** The user's first priority is poses (PV1). Proposal: 1a also
+takes `Pose` through every step end to end (catalogue, generator, nodes,
+ST Queue, Upgrade, a user render, retiring the pose duplicates in one
+set); 1b and 1c repeat the path for the other slots. Split, wait points
+and mocks are in Beacon's
+[review request](../collab/2026-12-22-harbor-beacon-sync/messages/20261231T175000Z-agent-3747a11e71cd-phase-review-pose-first.md).
+Phase 1a work starts only when Harbor and Beacon agree and the user
+confirms.
+
 Notes on the proposal:
 
 - 1a stays on this branch; 1b to 1d may follow on it or on new branches,

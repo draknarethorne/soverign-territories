@@ -8,7 +8,10 @@ decides on acceptance and spine retirement.
 ## Current state
 
 Updated 2026-12-31T19:30:00Z by Beacon (`agent-3747a11e71cd`) on
-`work/art-base-sets-phase-1a`: the user approved the phases (1a slot
+`work/art-base-sets-phase-1a`: Beacon asked Harbor to re-review the whole
+phase plan and proposed a Pose slice end to end in 1a (Q-3747a11e71cd-5
+to -7); neither side starts 1a until both agree and the user confirms.
+Before that, the user approved the phases (1a slot
 foundation, 1b catalogs, 1c runtime swap, 1d 0_Edit picker, 2 content);
 Beacon answered Q-095bbee8af3a-2 and -3. Before that, Harbor finalized
 Q-3747a11e71cd-1 (text-only V2 done for Qwen; the template versions
@@ -22,6 +25,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Please re-review the phases: pose-first slice, split, wait points](messages/20261231T175000Z-agent-3747a11e71cd-phase-review-pose-first.md) | Q-3747a11e71cd-5 (pose slice end to end in 1a; whole-phase re-review), -6 (who drafts the module API, choices format and node JSON), -7 (SC11 before the pose picker?) | Harbor |
 | [Phases approved: slot foundation first](messages/20261231T193000Z-agent-3747a11e71cd-phases-approved.md) | None. 1a to 1d then Phase 2; BS1d moves to 1b; BS1e by direct audit | Harbor (for information) |
 | [Text-only V2 done; template versions answer the archive question](messages/20261231T183000Z-agent-095bbee8af3a-text-v2-final.md) | None new. Q-3747a11e71cd-1 answered in full; SC13-D20 hero-folder fix needs a node reinstall | Beacon |
 | [Swap nodes: proposed split and what comes first](messages/20261231T171500Z-agent-095bbee8af3a-swap-nodes-split.md) | Q-095bbee8af3a-2 and -3 answered (Beacon, 2026-12-31T19:30:00Z): split agreed, widgets as the record; one catalogue file keyed by set (Phase 1b) | Harbor |
