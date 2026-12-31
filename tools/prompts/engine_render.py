@@ -8,18 +8,16 @@ from __future__ import annotations
 
 import re
 
-SCENE = re.compile(r"_Scene_(.+)$")
 ENVIRONMENT = re.compile(r"^Environment: (.*)\n\n?", re.M)
 FIDELITY = re.compile(r"^Maintain strict fidelity.*\n\n", re.M)
 BACKDROP = "Background: replace the plain studio backdrop of the incoming image completely with this environment: "
 
 
-def render(text: str, rule: dict | None, workflow_name: str) -> str:
-    """The prompt the engine should get. workflow_name: the Qwen-named workflow stem (…_Scene_<Name>)."""
-    scene = SCENE.search(workflow_name or "")
+def render(text: str, rule: dict | None, scene: str) -> str:
+    """The prompt the engine should get. scene: the workflow's scene name (tools/naming/scene_naming.scene_of), "" if none."""
     if not rule or not scene:
         return text
-    if scene.group(1) in (rule.get("envFirst") or []):
+    if scene in (rule.get("envFirst") or []):
         env = ENVIRONMENT.search(text)
         if env:
             rest = text[:env.start()] + text[env.end():]

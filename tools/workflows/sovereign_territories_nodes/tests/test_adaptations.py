@@ -7,7 +7,7 @@ import unittest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from adaptations import USE_CURRENT, adapt, engine_rule, option_values, workflow_stem  # noqa: E402
+from adaptations import USE_CURRENT, adapt, engine_rule, option_values, scene_of  # noqa: E402
 from slot_registry import SlotError  # noqa: E402
 
 CATALOGUE = {
@@ -64,9 +64,10 @@ class AdaptTests(unittest.TestCase):
 
     def test_engine_copy_stem_drops_its_engine_word(self):
         words = ENGINES["engineWords"]
-        self.assertEqual(workflow_stem("a/Ava_Scene_Garden_FireRed.json", words), "Ava_Scene_Garden")
-        self.assertEqual(workflow_stem("a/Ava_Scene_Garden_Qwen21.json", words), "Ava_Scene_Garden")
-        self.assertEqual(workflow_stem("", words), "")
+        self.assertEqual(scene_of("a/Ava_Scene_Garden_FireRed.json", words), "Garden")
+        self.assertEqual(scene_of("a\\Ava_Scene_Garden_Qwen21.json", words), "Garden")
+        self.assertEqual(scene_of("a/Ava_Qwen_Alpha_1_Prime.json", words), "")
+        self.assertEqual(scene_of("", words), "")
         self.assertEqual(engine_rule("", ENGINES), ("", None))
 
 

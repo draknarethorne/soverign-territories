@@ -20,6 +20,8 @@ sys.path.insert(0, str(HERE.parent / "art"))
 
 import build_slot_choices  # noqa: E402
 from engine_render import render  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "naming"))
+from scene_naming import scene_of  # noqa: E402
 from slot_choices import NONE, choices_for, combo_values, entry, variant_of  # noqa: E402
 from slot_registry import Registry, SlotError  # noqa: E402
 from slot_text import slots_in, swap  # noqa: E402
@@ -154,10 +156,13 @@ class RenderTests(unittest.TestCase):
         cfg = {"engines": {"firered": self.RULE}}
         for stem in ("Hero_Qwen_Scene_Glamour", "Hero_Qwen_Scene_Storm", "Hero_Qwen_Alpha_1_Prime"):
             expected = comfy_workflows.engine_prompt(cfg, {"stem": stem, "engine": "firered"}, self.TEXT)
-            once = render(self.TEXT, self.RULE, stem)
+            once = render(self.TEXT, self.RULE, scene_of(stem))
             self.assertEqual(once, expected, stem)
-            self.assertEqual(render(once, self.RULE, stem), once, stem)
-        self.assertEqual(render(self.TEXT, None, "Hero_Qwen_Scene_Glamour"), self.TEXT)
+            self.assertEqual(render(once, self.RULE, scene_of(stem)), once, stem)
+        self.assertIn("Background: replace", render(self.TEXT, self.RULE, "Glamour"))
+        self.assertTrue(render(self.TEXT, self.RULE, "Storm").endswith(self.RULE["fx"]))
+        self.assertEqual(render(self.TEXT, self.RULE, ""), self.TEXT)
+        self.assertEqual(render(self.TEXT, None, "Glamour"), self.TEXT)
 
 
 if __name__ == "__main__":
