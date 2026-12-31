@@ -200,6 +200,85 @@ templates use labelled lines.
 - The pilot is Female `1_Alpha/4_Outfits`: one workflow with Wearing and
   Footwear dropdowns, in place of one workflow per outfit (PV8).
 
+## Runtime swap nodes (proposal, December 31)
+
+The user's direction (December 31): the workflow holds one complete,
+runnable prompt, and swapping is a step it passes through, modelled on
+the prompt-rewrite switches in the Ideogram and SenseNova templates.
+
+**What those templates do** (`workflows/_templates/ST2_Ideogram_Edit_V2.json`,
+`ST2_SenseNova_Edit_V2.json`, read December 31): a multiline prompt
+primitive feeds both a rewriter (`Ideogram46MagicPrompt`, or
+`TextGenerateV2` with a system prompt) and the `on_false` input of a
+`ComfySwitchNode`; the rewriter feeds `on_true`; a `PrimitiveBoolean`
+("Magic prompt", "Enable PE") drives the switch, and the boolean is a
+subgraph input. ComfyUI's switch inputs are lazy
+(`comfy_extras/nodes_logic.py`, `check_lazy_status`), so the rewriter runs
+only when it is switched on. A `PreviewAny` shows the text actually used.
+
+**Proposed ST nodes** (names to be agreed with Harbor):
+
+| Node | Role |
+| --- | --- |
+| ST Prompt | Holds the complete prompt as written: generated, hand-made or edited by hand. It always runs as is. |
+| ST Prompt Swap | Takes the prompt and outputs the prompt to encode. Widgets: an on/off toggle, then one choice per swappable slot (Pose, Wearing, Footwear, Background, Lighting, Expression, Gaze, later more). Each defaults to `Use current`; `None` empties the slot (the generator's `"off"`). A free-text override field takes `Label: value` lines for anything typed by hand. Outputs: `prompt`, and `variant` for the prefix node. |
+
+Rules:
+
+- **Exact pass-through.** With the toggle off, or every choice at
+  `Use current` and no override, the output is the input string unchanged,
+  byte for byte. Only a chosen swap touches the text.
+- **Swap by label line**, found at run time, so moved lines and older
+  hand-made prompts work. A label the prompt lacks is reported, and its
+  choice is ignored (or, by an explicit option, appended as a new line). A
+  duplicated label is reported, not guessed. Old labels map through an
+  alias list (`Environment` as Background).
+- **One Python module** for the slot rules (labels, aliases, line find and
+  replace, choice rendering), shared like Harbor's
+  `tools/naming/prefix_naming.py`: the generator uses it to write prompts,
+  the node at run time, and the panels through a server route, so the
+  JavaScript never parses prompts itself.
+- **Choice lists are published data**, like `st-engine-choices.json`: a
+  `st-slot-choices.json` built by deploy from `data/art` (catalogues,
+  `_set` and `_base_set` lists, directory pointers). The node's dropdowns
+  read it. Open: palette tokens inside a choice (`{{PRIMARY}}`) depend on
+  the hero, so either the list is per set with values resolved, or the
+  node resolves tokens from a published palette.
+- **The selections are the record.** They live in the node's widgets, so
+  a saved workflow, an output image's embedded workflow and a re-run all
+  show what was swapped. No separate span record is needed.
+- **Prefix:** the swap node's `variant` output feeds the prefix node's
+  variant field, so a chosen pose names the output on a plain Run too.
+- **Negatives stay general** (rule 7) and pass through.
+- **Subgraph later.** First as visible nodes in the new V3 templates; hide
+  them in a subgraph once the behaviour is settled.
+
+**Panels (ST Queue, Queue Folder, Batch).** The panels do not rewrite
+prompts; they set the swap node's widgets in each job they build, as they
+already set the prefix node's fields.
+
+- When several workflows are selected, the panel asks the server route
+  which slots each one has, and shows the union with a count ("Background:
+  7 of 12 workflows"). A selection is sent to every job whose prompt has
+  that slot; the others run unchanged and the panel reports them.
+- A job may combine a workflow, an image and selections; the panel's own
+  text fields can supply `Label: value` overrides that go into the
+  node's override field.
+- Combinations that make no sense (a background swap on a studio-only
+  stage) are left to the user to judge at first; rules are added only
+  where real use shows a need.
+
+**Older workflows.** ST Upgrade (and deploy `convert`) insert the two
+nodes in front of the existing prompt, moving its text into ST Prompt
+unchanged, after a read-only report of the slots it found.
+
+**Open, with Harbor:** the order relative to compose's per-engine
+rewrites (FireRed moves Signature's `Environment:` line into a
+`Background:` sentence; the swap should run on the labelled text before
+any such rewrite, or compose must keep labels intact), and how compose and
+upgrade find the prompt once it lives in ST Prompt instead of the engine
+subgraph.
+
 ## Open questions
 
 - The exact qualifier words for related labels (`Hair colour:`,
@@ -214,5 +293,6 @@ templates use labelled lines.
   generator facts still keyed on template file names (rule 10's header
   block removes them), and hand-made workflows edited in ComfyUI, which
   have no generator record of their slots. Beacon now proposes finding
-  every slot by its label line at queue time, generated or not (see the
-  plan's swap POC item); this needs labelled, one-line-per-slot prompts.
+  every slot by its label line at run time, generated or not (see
+  "Runtime swap nodes" above); this needs labelled, one-line-per-slot
+  prompts.

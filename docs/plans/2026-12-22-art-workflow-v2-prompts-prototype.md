@@ -268,21 +268,22 @@ Direction so far (details and sources in the analysis):
     ComfyUI workflows, and generated ones whose lines were moved by hand,
     must be adaptable. A read-only scan of the 247 `workflows/_custom`
     workflows found labelled lines in 246 (Background 129, Pose 120,
-    Lighting 114, Wearing 110, Expression 46, Footwear 3). Beacon's
-    proposal, for discussion with the user and Harbor: find a slot by its
-    label line at queue time, not by a recorded position, so moved lines
-    keep working. `st_choices` then stores only the chosen choice per
-    slot. An alias map covers old labels (`Environment` as Background);
-    a missing label disables that dropdown; two lines with the same label
-    are reported. An upgrade pass reads older workflows and writes their
-    `st_choices` as "custom" (current text kept), with a read-only report
-    first. Caveat: if Qwen21 prefers prompts without labels, the stored
-    prompt keeps them and compose removes them at queue time.
+    Lighting 114, Wearing 110, Expression 46, Footwear 3). The
+    direction (user, December 31): the workflow keeps one complete,
+    runnable prompt in an ST Prompt node; an ST Prompt Swap node (toggle,
+    one `Use current` choice per slot, a free-text override) passes it
+    through unchanged unless a swap is chosen, like the Ideogram and
+    SenseNova rewrite switches. Slots are found by label line at run time;
+    one shared Python module serves the generator, the node and the panels
+    (through a server route); the panels set the node's widgets per job and
+    show the union of slots across selected workflows. Details in the
+    [slots design](../design/art-prompt-slots.md#runtime-swap-nodes-proposal-december-31).
   - [ ] Swap POC (user, December 31): before building it into the nodes,
     show the user a worked example offline (generation into `tmp`, no
-    deploy): the pilot workflow with its stored `st_choices`, the
-    published choice list, the prompt before and after one swap, and the
-    label scan of `_custom` per file. **Gate:** user and Harbor agree the
+    deploy): the pilot workflow with ST Prompt and ST Prompt Swap nodes,
+    the published choice list, the prompt before and after one swap (and
+    unchanged with nothing chosen), and the label scan of `_custom` per
+    file. **Gate:** user and Harbor agree the
     storage approach.
   - Check each proposed label and tag form on Qwen21 before standardising
     on it. Whether labels, sentence openers or paragraphs suit Qwen21 is
