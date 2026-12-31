@@ -217,7 +217,9 @@ task links its source, which keeps the detail.
   `web/engine_render.js`, one fixture for both languages), made
   `compose.js` delegate to them, and switched the picker to the published
   labels. Beacon agreed the generator refills a V3 template's nodes
-  through a Python `prompt_link.py`, which Harbor writes next.
+  through a Python twin; Harbor built it as `tools/workflows/prompt_link.py`,
+  with one fixture of input and expected graphs both languages must
+  produce (`test_prompt_link.py`, run by `bin\validate.cmd`).
 - [ ] **P3 ai** SC18 Adaptations picker pop-ups (December 31, user:
   "That's not an immediate need", to add to the plan). Options with
   several choices open in a larger pop-up, like the Load Image node's

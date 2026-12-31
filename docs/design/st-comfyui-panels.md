@@ -456,10 +456,15 @@ the pose list shows `Action › Bow Draw and Aim`, and the
   `compose.js` uses it for a V3 source instead of its queue-time
   rendering. Every widget travels with the nodes, except that a filled
   `engine` is cleared when the copy runs another engine.
-  ST Upgrade and convert are to use the same module, and the V3 generator
-  a Python twin (`prompt_link.py`, Harbor) with a shared fixture. The
-  generator starts from a V3 template that has the nodes and refills them
-  through it (Q-095bbee8af3a-13, agreed by Beacon December 31).
+  ST Upgrade and convert are to use the same module. The V3 generator uses
+  its Python twin, `tools/workflows/prompt_link.py`
+  (`link_prompt_nodes(wf, target, prompt, negative, swap)`, also
+  `prompt_texts` and `swap_values`); the fixture
+  `tests/prompt_link_cases.json` holds input and expected graphs that
+  both languages must produce. The generator starts from a V3 template
+  that has the nodes and refills them through it (Q-095bbee8af3a-13,
+  agreed by Beacon December 31). A short `swap` list is padded with the
+  defaults in both.
 - **Shared rules, no stand-ins (refactored with Beacon, December 31).**
   1. The scene is read once: `tools/naming/scene_naming.scene_of(path,
      engine_words)` (Beacon; copied into the node package) and its JS twin

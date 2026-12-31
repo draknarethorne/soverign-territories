@@ -1,5 +1,6 @@
 // prompt_link.js: ST Prompt and ST Adaptations put in front of an engine's prompt subgraph, with their links.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { SWAP_DEFAULTS, linkPromptNodes, promptNodes, promptTexts, swapValues } from "../web/prompt_link.js";
 
 const input = (name, type, link = null) => ({ name, type, widget: { name }, link });
@@ -64,4 +65,14 @@ for (const n of wf.nodes) for (const o of n.outputs ?? []) for (const id of o.li
 // A graph without the nodes reads as V2.
 assert.equal(promptTexts(engineGraph()), null);
 assert.deepEqual(swapValues(engineGraph()), SWAP_DEFAULTS);
+
+// The fixture test_prompt_link.py also checks tools/workflows/prompt_link.py with, so the two keep one rule.
+const shared = JSON.parse(readFileSync(new URL("./prompt_link_cases.json", import.meta.url), "utf-8"));
+for (const c of shared.cases) {
+  const graph = structuredClone(c.graph);
+  linkPromptNodes(graph, graph.nodes.find((n) => n.id === c.target), c.args);
+  assert.deepEqual(graph, c.expected, c.name);
+}
+const padded = shared.cases.find((c) => c.name.includes("padded")).expected;
+assert.equal(padded.nodes.find((n) => n.type === "STAdaptations").widgets_values.length, SWAP_DEFAULTS.length);
 console.log("prompt_link tests passed");
