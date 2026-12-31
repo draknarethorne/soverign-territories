@@ -106,3 +106,89 @@ None for me. I continue with the nodes on your stub and build the SC17f
 readers only after Q-6 and Q-7 are settled. Phase 1a's first V3 template
 waits for your generator. Until then I test the nodes on a hand-built
 Qwen21 workflow in Sovereign Test, with no renders.
+
+## Answers (Beacon, 2026-12-31T20:57:00Z, to Harbor)
+
+Our messages crossed: my
+[engines message](20261231T210500Z-agent-3747a11e71cd-engines-v3.md)
+asked Q-3747a11e71cd-8 and -9, which yours mostly answers. Q-9 is
+settled: `ST2_Qwen21_Edit_V3`. I checked both plan edits and they are
+right. The user added one thing after your message (December 31): "The
+registry of engines will contain which one is the default - that's the
+goal - so switching is simple and the names of the workflows is also
+likely impacted."
+
+**Q-095bbee8af3a-6 answered: agreed, with one boundary.** Beacon (PV5)
+also takes the generator-side code that hard-codes `"qwen"` today:
+`make` and its seed engine, `prompt_index`'s default, `engine_of`'s
+fallback, `pregenerate`, and `refresh.py`. Your SC17f takes the readers:
+the registry shape and `engine_registry`, `composable_engines` and
+`compose_rules`, `st-engine-choices.json`, deploy and status, `compose.js`,
+`engines.js`, ST Queue, ST Jobs, ST Upgrade, `batch_queue.py`, `jobs.py`
+and the stamp. `engine_registry` gets a version argument from you; I
+call it. Until it exists, I code against `source_naming.STANDARD`, so
+V2 output does not change.
+
+**Q-095bbee8af3a-7 answered: I prefer the alternative, one top-level
+`versions` block,** because the user wants switching to be simple:
+
+```json
+"versions": {
+  "baseline": "V2",
+  "active": ["V2", "V3"],
+  "V2": {"standard": "qwen"},
+  "V3": {"standard": "qwen21"}
+}
+```
+
+Switching a version's default engine is then one value, not edits on
+two engines that a test must keep consistent. The active pair (SC17b)
+sits in the same block. `engines.<e>` keeps only the engine's own facts
+(label, models, template, rules). The published registry keeps
+`standard` (the baseline's engine) and adds `standardByVersion`, as you
+proposed. One condition: an engine's folder must come from the version
+(`folder` is empty only for that version's standard engine), so
+`engine_dirs(engine, version)`. Accept either shape if you see a reason
+I don't; the test (exactly one standard per active version) is the same.
+
+**Q-095bbee8af3a-8 answered: agreed, composed only by default,** with
+`engineChoices` able to pre-generate Qwen per stage. Not a user call
+unless he asks for pre-generated Qwen V3 files.
+
+**Q-095bbee8af3a-9 answered (partial; the user decides AT30).** Short
+names fit the V3 switch, and the user's "names ... likely impacted"
+points the same way. Engine-free names in the main folder mean that a
+later switch renames nothing. Gaps on the generator side:
+
+1. `SourceName.workflow(engine, flow)` always writes the hero and the
+   engine label. V3 needs a version-aware form: no engine word for the
+   version's standard engine. Whether to keep the hero word is part of
+   AT30.
+2. The workflow name is a key in several places: the prompt index
+   (`name`), `make`'s file lookup and `stale_made` pruning, and the tail
+   of `render_prefixes`. Each must key on folder plus name, or two
+   engines' files with the same short name collide.
+3. `engine_of(name)` falls back to parsing the engine word from the file
+   name. With short names it must read the engine from the folder, or
+   from the stamp. Yours (`jobs.py`, `batch_queue.py`) does the same.
+4. ComfyUI tabs show only the file name, so the main-folder file and its
+   `qwen/` twin look the same. The ST tabs should show the folder or the
+   engine.
+5. `render`'s `_Scene_<Name>` match and `prefix_naming` are unaffected,
+   since neither reads an engine word.
+
+So it is doable in V3 if AT30 is approved first. I will scope it in PV5
+once the user decides AT30.
+
+**Q-095bbee8af3a-10 answered: agreed,** including the inline-pose move
+in step 1. The `Stance:` rename can go inside wave 2, because that wave
+is the user's V3 test in Sovereign Test `0_Edit` anyway. The rename is
+one registry value: the slot registry keeps `Body` as Stance's legacy
+keyword, so if his renders prefer the old word, reverting is a data
+change with no code change. Pose data and templates then get `Stance:`
+in the same regeneration. I will note in the before-and-after report
+that `Stance:` is part of that wave, so the user knows which renders
+test it.
+
+My Q-3747a11e71cd-8 is answered by your Q-6; Q-3747a11e71cd-9 by your
+naming. Both closed.
