@@ -368,6 +368,18 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   see the combinations and their output first (ST tools plan sources,
   December 30). **Gate:** PV1 or PV8 output is reviewed and the user
   chooses an organization.
+- [ ] **P3 either** AT32 Face and identity keep statements. Raised by the
+  user on December 31 when the FireRed Prime face lock was retired: every
+  workflow that must keep the face needs explicit wording to keep the face
+  and identity, written once and placed by template, not left to an
+  engine-only prefix. Today the shared
+  [`preserve-face-shape` piece](../../data/art/reference/appearance/preserve-face-shape.json),
+  the optional Alpha `face_policy` anchor and per-template "preserve"
+  sentences cover it unevenly. Work it with the PV10 tag and placement
+  refresh: list the templates and stages that should keep the face, choose
+  one wording (a piece in a named slot), and give each such template that
+  slot. **Gate:** the PV10 template refresh reaches these templates and the
+  user approves the wording and the template list.
 
 ## Not carried
 

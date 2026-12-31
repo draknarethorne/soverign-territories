@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/haunts/summoner/rooftop-observatory-circle.json",
     "realm": "data/art/realms/lightning-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "HAUNT: the place a Summoner spends her time, in her element's realm."
 }

@@ -1,4 +1,4 @@
-=== Lyran Frostfall · Clothing: Sleeveless Tunic and Trousers (group: Clothing) — Edit (img2img) ===
+=== Lyran Frostfall · Wardrobe: Sleeveless Tunic and Trousers (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Lyran Frostfall (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------

@@ -103,13 +103,9 @@ class SceneBackgroundOrderTests(unittest.TestCase):
         templates = {
             "4_Wardrobe/showcase-human.txt": False,
             "4_Wardrobe/showcase-photo-human.txt": True,
-            "4_Wardrobe/showcase-photo-male-human.txt": True,
-            "5_Scenes/scene-combat-human.txt": True,
-            "5_Scenes/scene-glamour-human.txt": True,
             "5_Scenes/scene-minimal-human.txt": True,
             "5_Scenes/scene-staged-human.txt": True,
-            "5_Scenes/scene-with-companion-human.txt": True,
-            "5_Scenes/scene-with-outfit-human.txt": True,
+            "5_Scenes/scene-complete-human.txt": True,
         }
         for name, has_realm in templates.items():
             with self.subTest(template=name):
@@ -657,7 +653,7 @@ class EnginePhaseTests(unittest.TestCase):
         doc = cw.engine_choices_doc(cfg, "Sovereign Test")
         self.assertEqual((doc["default"]["offer"], list(doc["stages"])), (["qwen", "firered", "minimax"], ["edit", "scene"]))
         self.assertEqual(sorted(doc["compose"]), ["firered", "ideogram", "qwen21", "sensenova"])
-        self.assertTrue(doc["compose"]["firered"]["primeFace"] and doc["compose"]["firered"]["turbo"])
+        self.assertTrue(doc["compose"]["firered"]["turbo"])
         self.assertEqual(doc["megapixels"], cw.standard_megapixels(cw.workspace_cfg(cfg, "Sovereign Test")))
         self.assertEqual(doc["engines"]["qwen21"]["label"], "Qwen21", "how the ST tabs tell a workflow's engine from its model")
         self.assertEqual(set(doc["engines"]), {e for e, conf in cfg["engines"].items() if conf.get("models")})
@@ -733,37 +729,11 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(cw.flow_photo(cfg, "alternate", "Alice"), "alice_image_1_alt_944x1104.png")
         self.assertIsNone(cw.flow_photo(cfg, "alternate", "Bob"))
 
-    def test_firered_gets_an_identity_lock_in_front_of_the_prime_and_nothing_else_changes(self):
-        tmp = self.world()
-        face = tmp / "lock.txt"
-        face.write_text("Identity lock: use the face.\n")
-        with mock.patch.object(cw, "ROOT", tmp):
-            cfg = {"engines": {"firered": {"primeFace": "lock.txt"}}}
-            prime = {"engine": "firered", "stage": "alpha", "family": None, "dirs": ["1_Alpha", "1_Prime"], "stem": "Alice_Alpha_1_Prime"}
-            self.assertEqual(cw.engine_prompt(cfg, prime, "hello"), "Identity lock: use the face.\n\nhello")
-            self.assertEqual(cw.engine_prompt(cfg, {**prime, "stem": "Alice_Alpha_1_Prime_Alternate"}, "hello"), "Identity lock: use the face.\n\nhello", "the flow's Prime too")
-            self.assertEqual(cw.engine_prompt(cfg, {**prime, "engine": "qwen"}, "hello"), "hello", "Qwen is not touched")
-            self.assertEqual(cw.engine_prompt(cfg, {**prime, "dirs": ["1_Alpha", "2_Bare"], "stem": "Alice_Alpha_2_Bare"}, "hello"), "hello", "nor is any later stage")
-            self.assertEqual(cw.engine_prompt({"engines": {"firered": {}}}, prime, "hello"), "hello", "off unless configured")
-
-    def test_firered_three_quarter_keeps_face_lock_without_forcing_a_square_head(self):
+    def test_firered_prime_prompt_is_passed_through_unchanged(self):
         cfg = cw.load_cfg()
         item = {"engine": "firered", "stage": "alpha", "family": None, "dirs": ["1_Alpha", "1_Prime"],
-                "stem": "Female_Alpha_1_Prime_3QG"}
-        result = cw.engine_prompt(cfg, item, "Pose: three-quarter studio stance.")
-        self.assertIn("face in the reference photo", result)
-        self.assertIn("selected pose", result)
-        self.assertNotIn("Head: facing the camera squarely", result)
-        self.assertIn("Pose: three-quarter studio stance.", result)
-
-    def test_firered_prime_crouch_does_not_force_standing(self):
-        cfg = cw.load_cfg()
-        item = {"engine": "firered", "stage": "alpha", "family": None, "dirs": ["1_Alpha", "1_Prime"],
-                "stem": "Female_Alpha_1_Prime_Crouch"}
-        result = cw.engine_prompt(cfg, item, "Pose: a relaxed crouch.")
-        self.assertIn("face in the reference photo", result)
-        self.assertIn("Pose: a relaxed crouch.", result)
-        self.assertNotIn("feet, standing", result)
+                "stem": "Female_Alpha_1_Prime"}
+        self.assertEqual(cw.engine_prompt(cfg, item, "Pose: A-pose."), "Pose: A-pose.")
 
     def test_first_shots_are_decided_by_folder(self):
         for dirs in (["1_Alpha", "1_Prime"], ["1_Alpha", "1_Prime", "ordered"],
@@ -2898,7 +2868,7 @@ class TemplateRangeTests(unittest.TestCase):
         return float(m.group(2) or m.group(1))
 
     def test_edits_that_change_a_lot_run_high(self):
-        for name in ("bare-human.txt", "bare-male-human.txt", "armor-human.txt", "clothing-human.txt", "scene-glamour-human.txt", "scene-with-outfit-human.txt", "pose-view-human.txt", "showcase-human.txt"):
+        for name in ("bare-human.txt", "wardrobe-human.txt", "scene-complete-human.txt", "pose-view-human.txt", "showcase-human.txt"):
             self.assertGreaterEqual(self.high(name), 0.9, name)
         self.assertGreaterEqual(self.high("motion-human.txt"), 0.95)
         for name in ("head-human.txt", "hair-human.txt", "scene-staged-human.txt"):

@@ -255,6 +255,43 @@ Direction so far (details and sources in the analysis):
     for user review.
   - Unwind joined tags slot by slot, as each slot becomes swappable, and
     check the result against the rendered prompts from before.
+  - Runtime record (Harbor's review C1 and C3, December 31; fits this
+    design, pending user review): the generator writes the default
+    choices into `workflow.extra.st_choices` and the client updates them
+    on a swap, so a plain Run names the variant too; each slot's span is
+    recorded outside the prompt text, so unlabelled Qwen21 forms and
+    compose's per-engine rewrites keep working. Choice lists are
+    published like `st-engine-choices.json`, with a drift test. Open:
+    which slot names `{variant}` when two are swapped
+    (Q-095bbee8af3a-1).
+  - Hand-made and moved prompts (user, December 31): the user's older
+    ComfyUI workflows, and generated ones whose lines were moved by hand,
+    must be adaptable. A read-only scan of the 247 `workflows/_custom`
+    workflows found labelled lines in 246 (Background 129, Pose 120,
+    Lighting 114, Wearing 110, Expression 46, Footwear 3). The
+    direction (user, December 31): the workflow keeps one complete,
+    runnable prompt in an ST Prompt node; an ST Prompt Swap node (toggle,
+    one `Use current` choice per slot, a free-text override) passes it
+    through unchanged unless a swap is chosen, like the Ideogram and
+    SenseNova rewrite switches. Slots are found by label line at run time;
+    one shared Python module serves the generator, the node and the panels
+    (through a server route); the panels set the node's widgets per job and
+    show the union of slots across selected workflows. Details in the
+    [slots design](../design/art-prompt-slots.md#runtime-swap-nodes-proposal-december-31).
+  - [ ] Swap POC (user, December 31): before building it into the nodes,
+    show the user a worked example offline (generation into `tmp`, no
+    deploy): the pilot workflow with ST Prompt and ST Prompt Swap nodes,
+    the published choice list, the prompt before and after one swap (and
+    unchanged with nothing chosen), and the label scan of `_custom` per
+    file. **Gate:** user and Harbor agree the
+    storage approach.
+  - [ ] Token and `data/art` audit (user, December 31): one shared
+    compiler for generation and panel runs; registry canonical and alias
+    tokens per slot; one `data/art` home per slot. Evidence table and
+    per-row decisions in
+    [the slot design](../design/art-prompt-slots.md#token-aliases-and-the-hero-and-dataart-audit-user-december-31).
+    **Gate:** user approves each alias, merge or keep-separate row before
+    keys move.
   - Check each proposed label and tag form on Qwen21 before standardising
     on it. Whether labels, sentence openers or paragraphs suit Qwen21 is
     part of PV2 and waits for renders (see the design's "Labels are a
@@ -270,21 +307,97 @@ Direction so far (details and sources in the analysis):
   [slot design](../design/art-prompt-slots.md), from the
   [per-template audit](../analysis/art-slots/2026-12-30-generator-comfyui-consistency.md#template-by-template-audit-beacon-december-30-night)
   (49 templates read, December 30).
-  - User decisions per proposal: merge the female and male copies, the
-    wardrobe pair, the complete-scene family and the bare-base pair;
-    archive the three unused templates; move the FireRed face-lock
-    paragraph out of `_templates`.
-  - Move fixed descriptive text into pieces: photography (nine wordings),
-    gaze, stance, preserve sentences, breeze and framing, and the dragon
-    background and lighting.
-  - Templates declare their key-detail defaults and default pieces;
-    remove the file-name tables from `gen_prompt.py`.
-  - Regenerate and compare the rendered prompts before and after; expect
-    differences only where a decision changes the text. Coordinate the
-    regeneration with SC13's workflow regeneration (Harbor) so the
-    workspaces are rebuilt once.
+  - User decisions (December 30, late night): every merge approved
+    (female and male copies, the wardrobe pair, the complete-scene family,
+    the bare-base pair, and `bare-preserve-prime` into `bare`); archive
+    the three unused templates; move the FireRed face-lock paragraph out
+    of `_templates`.
+  - Move fixed descriptive text into pieces (approved): photography (nine
+    wordings), gaze, stance, preserve sentences, breeze and framing, and
+    the dragon background and lighting.
+  - Templates declare their key-detail defaults and default pieces in a
+    header block inside the `.txt`; remove the file-name tables from
+    `gen_prompt.py`.
+  - Rename templates whose names no longer fit their scope after a merge,
+    and any poorly named template even if untouched otherwise (user,
+    December 30, late night). Propose the list first; card `template`
+    paths, the generator's file-name tables and tests move with it.
+  - Work in small chunks, low-impact first. Regenerate prompts locally
+    and compare before and after; expect differences only where a
+    decision changes the text. Do not deploy. Coordinate the full
+    regeneration with Harbor's renames (SC13 and generated file names) so
+    the workspaces are rebuilt once.
+  - Progress (Beacon, December 31, local regeneration only):
+    - Done: three unused templates archived to
+      `_templates/_archive/heroes/` (0 prompt changes); the male `bare`
+      and `showcase-photo` copies merged into the shared templates (the
+      generator's she-to-he pass gives identical bodies; only the Bare
+      header sentence changed, now sex-neutral, 230 prompts); `armor`
+      and `clothing` merged into `4_Wardrobe/wardrobe-human.txt` with
+      optional `Back:` and `Holding` lines (7,487 prompts, header lines
+      only, plus one fix below).
+    - Fix found by the merge: the Danish Wizard and Danish Enchanter
+      clothing cards set a `back` mantle that the old clothing template
+      silently dropped; their prompts now include it.
+    - Done: `bare-preserve-prime` merged into `bare`. The keep sentence
+      and header purpose come from `_settings/phrases.json` `alphaBare`:
+      "critical" when the card has a key-details block, "preserve" when
+      it sets `keyDetails: []` (the five preserve cards). 115 prompts
+      changed, header only (the two-line header became one line).
+    - Done: `scene-with-companion` and `scene-glamour` merged into
+      `5_Scenes/scene-complete-human.txt`: optional `Companion:` and
+      `Jewelry:` lines, and the photography sentence now comes from
+      `components.photo_style` (default
+      `studio/photography/scene-full-body-85mm.json`; glamour cards set
+      `scene-glamour-85mm.json`, which also carries the glamour
+      negatives). 2,103 scene prompts changed in the header only; the 47
+      glamour prompts also gain one blank line before `Jewelry:`.
+    - Done: renamed `scene-with-outfit-human.txt` to
+      `scene-complete-human.txt`, matching the documented complete and
+      staged scene split (0 prompt changes; prompt names come from card
+      paths).
+    - Done: `scene-combat` merged into `scene-complete`. A
+      `components.<slot>` value of `"off"` now empties any slot and its
+      default; the 10 combat cards set `eye_effect: "off"`, and the
+      template's eye-effect line is optional.
+    - Open (user decision): `scene-minimal` stays separate. Merging it
+      would add the figure negatives (the bust terms) to its 140 Angel
+      Primes prompts, which never had them; it also needs
+      `eye_effect: "off"`, because its modern scenes negate
+      "glowing effects".
+    - Next: the `bare-base` and
+      `bare-neutral` pair also differ in the instruction sentence, the
+      `Wearing` label and key-detail defaults (`ownBust` against `bust`
+      and `legs`), so a byte-identical merge needs those to come from the
+      wearing piece; Beacon will propose it rather than change the
+      experiments' text.
+    - Decisions for the user (Beacon, December 31):
+      1. `scene-minimal`: merge it with the bust negatives added (140
+         prompts gain them), or keep it separate?
+      2. `bare-base`/`bare-neutral`: move their differing sentences into
+         the wearing pieces so one template serves both?
+      3. `pose-female`/`pose-male` drift beyond the pronoun: the female
+         copy has the key-details block, an optional skin line, toenails,
+         a lash and lip line and a "Critical details override the
+         reference" sentence; the male copy has none of these. Align them
+         to one template with optional lines, or keep both?
+      4. Framing has several homes: `studio/framing` pieces (the
+         `framing` slot), `edits/policies/framing-full-length.json`
+         (defaulted into the `camera` slot), and fixed sentences in
+         `scene-staged` and the `bare-*` experiments. Make the `framing`
+         pieces the single home?
+      5. Renames: Beacon renamed `scene-with-outfit` to `scene-complete`
+         without proposing it first (`6bfde85734`; easy to revert).
+         Further candidates: `pose-*` to `alpha-pose-*`; clarify
+         `showcase` against `showcase-photo`.
+      - Done (December 31): the FireRed Prime face lock was retired at the
+        user's request (experiment finished, unused). The paragraph is
+        archived under `_templates/_archive/heroes/1_Alpha/`;
+        `engines.firered.primeFace`, its use in `comfy_workflows.py` and
+        `compose.js`, and its tests were removed. FireRed Prime workflows
+        change at the next deploy; generated prompts do not.
 
-  **Gate:** user decisions on the proposals, then a prompt comparison.
+  **Gate:** prompt comparison per chunk; user review before deployment.
 - [ ] **P2 ai+you** PV8 Wardrobe choices after PV1.
   - Collapse `4_Outfits` into its recipes with a curated wardrobe choice
     list: base-set directories plus set additions.

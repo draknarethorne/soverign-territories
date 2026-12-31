@@ -1,4 +1,4 @@
-=== Sarazin · Clothing: Summer Solstice (group: Clothing) — Edit (img2img) ===
+=== Sarazin · Wardrobe: Summer Solstice (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Sarazin (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------

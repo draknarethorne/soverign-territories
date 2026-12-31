@@ -221,11 +221,16 @@ def emit(inh, target, sexes, inherited_elig, declare_order):
     for s in sexes:
         ckeys += [k for k in target[s]["comps"] if k not in ckeys]
     comps, sec_comps = {}, {s: {} for s in sexes}
+    # Undeclared, conflicting per-sex orders: shared slots would be applied first and reorder one sex, so keep every
+    # slot in its sex section.
+    split = declare_order is None and len(sexes) > 1 and \
+        mergeable_order([list(target[s]["comps"]) for s in sexes]) is None
     for ck in ckeys:
         vals = {s: target[s]["comps"].get(ck, ABSENT) for s in sexes}
         need = {s: v for s, v in vals.items() if v != ABSENT and inh[s]["comps"].get(ck, ABSENT) != v}
         declared = declare_order is not None and ck in declare_order
-        if ABSENT not in vals.values() and len({json.dumps(v) for v in vals.values()}) == 1 and (need or declared):
+        if not split and ABSENT not in vals.values() and len({json.dumps(v) for v in vals.values()}) == 1 \
+                and (need or declared):
             comps[ck] = vals[sexes[0]]
             continue
         if declared:
@@ -236,7 +241,8 @@ def emit(inh, target, sexes, inherited_elig, declare_order):
         level["components"] = comps
     for s in sexes:
         if sec_comps[s]:
-            sec[s]["components"] = sec_comps[s]
+            own = list(target[s]["comps"])
+            sec[s]["components"] = {k: sec_comps[s][k] for k in sorted(sec_comps[s], key=own.index)}
     if set(sexes) != set(inherited_elig) or any(sec[s] for s in sexes):
         for s in sexes:
             level[s] = sec[s]

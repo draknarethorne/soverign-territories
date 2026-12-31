@@ -1,5 +1,5 @@
 === {{HERO}} · Alpha 2 Bare: {{NAME}} (group: Alpha, edit step on the selected Prime) — Edit (img2img) ===
-Incoming image: a selected source photo or generated image of {{HERO}}. This pass removes clothing, applies her individual build and sets her likeness (hair, eyes, skin, bust) for every later stage. Feed the result to Barefoot, Heels and the armor and showcase stages. Denoise ~0.8-0.9.
+Incoming image: a selected source photo or generated image of {{HERO}}. {{ALPHA_BARE_PURPOSE}} Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:
@@ -20,7 +20,7 @@ Body: shape the figure to this individual build, keeping her {{ALPHA_BODY_KEEP}}
 ?{{PHOTO_STYLE}}
 ?Camera: {{CAMERA}}
 
-Keep the face, hairstyle, expression, makeup{{ALPHA_KEEP_POSE_LIST}}{{ALPHA_KEEP_CONTEXT}}; where the Critical details above differ from the incoming image, the Critical details win.
+{{ALPHA_KEEP_LINE}}
 
 ----------------------------------------------------------------
 negative prompt:

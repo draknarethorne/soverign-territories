@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/ice/aurora-night-camp.json",
     "realm": "data/art/realms/ice-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Nightfall in her ice homeland (night); realistic, from realms/ice-lands and backgrounds/fantasy/country/ice."
 }

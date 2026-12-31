@@ -1,5 +1,5 @@
-=== Camaris Cinderfane · Scene (Outfit + Effects): Eclipse (group: Scene, complete from the A-pose) — Edit (img2img) ===
-Incoming image: an A-pose of Camaris Cinderfane (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+=== Camaris Cinderfane · Scene: Eclipse (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of Camaris Cinderfane (chosen hair). Apply the outfit, effects, any companion and the full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

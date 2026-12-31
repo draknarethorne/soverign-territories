@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/studio/dawn-rim-grey.json",
     "realm": "data/art/realms/studio.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "GROUP SHOT cut-out: her dawn regalia on a flat grey backdrop with the shared dawn lighting, full figure, effects kept close, to be composited with the other nine. See docs/art/tutorial-art.md (group shots)."
 }

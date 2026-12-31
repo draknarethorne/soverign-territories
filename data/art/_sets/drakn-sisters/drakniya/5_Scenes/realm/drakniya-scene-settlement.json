@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/grass/treehouse-village-oaks.json",
     "realm": "data/art/realms/grass-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Settlement in her grass homeland (settlement); realistic, from realms/grass-lands and backgrounds/fantasy/country/grass."
 }

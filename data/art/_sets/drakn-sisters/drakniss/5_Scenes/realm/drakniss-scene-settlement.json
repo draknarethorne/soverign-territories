@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/light/white-stone-market-square.json",
     "realm": "data/art/realms/light-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Settlement in her light homeland (settlement); realistic, from realms/light-lands and backgrounds/fantasy/country/light."
 }

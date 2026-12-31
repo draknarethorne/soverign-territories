@@ -1,7 +1,7 @@
 {
   "kind": "base-set",
   "stage": "armor",
-  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "name": "Danish Frost Crystal Armor",
   "aesthetic": "a clean studio presentation of Danish frost crystal armor",
   "components": {

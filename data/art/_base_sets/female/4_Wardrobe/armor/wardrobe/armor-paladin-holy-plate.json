@@ -1,7 +1,7 @@
 {
   "kind": "base-set",
   "stage": "armor",
-  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "name": "Paladin Holy Plate",
   "aesthetic": "a clean studio presentation of the paladin holy plate",
   "components": {

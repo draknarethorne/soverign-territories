@@ -1,4 +1,4 @@
-=== Seraphine Solspire · Clothing: Breeches and Bodice (group: Clothing) — Edit (img2img) ===
+=== Seraphine Solspire · Wardrobe: Breeches and Bodice (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Seraphine Solspire (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------

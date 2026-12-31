@@ -1,0 +1,14 @@
+{
+  "id": "studio/photography/scene-full-body-85mm",
+  "kind": "photography",
+  "name": "Full-body scene photography",
+  "compatibleStages": [
+    "scene"
+  ],
+  "tags": [
+    "photography",
+    "85mm",
+    "full-body"
+  ],
+  "description": "Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field."
+}

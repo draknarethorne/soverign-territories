@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/haunts/cleric/field-hospital-tent.json",
     "realm": "data/art/realms/light-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "HAUNT: the place a Cleric spends her time, in her element's realm."
 }

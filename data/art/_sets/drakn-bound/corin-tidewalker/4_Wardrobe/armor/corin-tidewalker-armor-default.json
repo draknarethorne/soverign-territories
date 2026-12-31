@@ -13,6 +13,6 @@
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
     "holding": "data/art/heroes/drakn-bound/corin-tidewalker/weapons/coral-trident.json"
   },
-  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "notes": "Default Specialist/Hybrid (Beast Lord) armor set — first-pass minimal scaffold, reusing wardrobe/armor/leather-rogue.json + the thematic wardrobe/weapons/trident.json (Water-aligned)."
 }

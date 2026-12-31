@@ -18,7 +18,7 @@ export function templateNames(paths) {
 
 // What a template runs as: its engine from its name (ST2_Qwen21_Edit_V2 -> Qwen21), the version added when it is not
 // the standard one (ST2_Qwen_Edit_V3 -> Qwen_V3, folder qwen_v3), and the prompt rules of a known engine of that
-// name (FireRed's identity lock, for one). null for a name that is not an ST template.
+// name (FireRed's turbo and effects rules, for one). null for a name that is not an ST template.
 export function templateEngine(name, choices = null) {
   const m = name.match(ST_TEMPLATE);
   if (!m) return null;

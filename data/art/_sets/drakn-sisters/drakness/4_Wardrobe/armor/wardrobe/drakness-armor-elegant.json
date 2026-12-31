@@ -13,6 +13,6 @@
     "legs_feet": "data/art/wardrobe/footwear/heels/accent-open-toed-heels.json",
     "holding": "data/art/heroes/drakn-sisters/drakness/weapons/armor-iridescent-holding.json"
   },
-  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "notes": "Grounded in the hand-made workflow zz_Curated_Drakness_Qwen_Armor_Elegant: ornate bikini armor under ethereal glowing waist drapes, open-toed heels."
 }

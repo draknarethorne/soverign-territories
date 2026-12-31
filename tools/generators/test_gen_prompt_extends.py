@@ -785,6 +785,67 @@ class ArtPromptIntegrationTests(unittest.TestCase):
             for term in gp.load_piece(root / variant["components"][slot]).get("negatives", []):
                 self.assertIn(term, negative)
 
+    def test_alpha_bare_keep_sentence_follows_key_details(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        card = gp.load_card(root / "data/art/_sets/sovereign-females/female/1_Alpha/2_Bare/female-alpha-bare-figure.json")
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = source_file(tmp, "bare")
+            for keys, keep, purpose in ((None, "the Critical details win", "sets her likeness"),
+                                        ([], "Preserve the face, hairstyle, eye appearance", "while preserving the source's face")):
+                if keys is not None:
+                    card["keyDetails"] = keys
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with self.subTest(keys=keys), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                    header, positive = write.call_args.args[1].split("negative prompt:", 1)[0].split("\nprompt:", 1)
+                    self.assertIn(purpose, header)
+                    self.assertIn(keep, positive)
+                    self.assertNotIn("{{", positive)
+
+    def test_scene_photography_comes_from_photo_style(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        card = gp.load_card(root / "data/art/_sets/angel-primes/female/angelica/5_Scenes/glamour/angelica-scene-glamour.json")
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = source_file(tmp, "scene")
+            for glamour in (True, False):
+                if not glamour:
+                    del card["components"]["photo_style"]
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with self.subTest(glamour=glamour), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                    positive, negative = write.call_args.args[1].split("\nprompt:", 1)[1].split("negative prompt:", 1)
+                    self.assertEqual(glamour, "Photo-realistic glamour portrait" in positive)
+                    self.assertIn("Photo-realistic", positive)
+                    self.assertEqual(glamour, "busy effects" in negative)
+                    self.assertNotIn(", ,", negative)
+                    self.assertNotIn("{{", positive + negative)
+
+    def test_off_empties_a_defaulted_slot(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        card = gp.load_card(root / "data/art/_sets/drakn-bound/draknare-thorne/5_Scenes/draknare-thorne-scene-signature.json")
+        self.assertEqual("off", card["components"]["eye_effect"])
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = source_file(tmp, "scene")
+            for off in (True, False):
+                if not off:
+                    del card["components"]["eye_effect"]
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with self.subTest(off=off), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                    positive = write.call_args.args[1].split("\nprompt:", 1)[1].split("negative prompt:", 1)[0]
+                    self.assertEqual(not off, "Eyes: irises softly aglow" in positive)
+                    self.assertNotIn("{{", positive)
+                    self.assertNotIn("\n\n\n", positive)
+
     def test_alpha_can_repeat_a_selected_face_anchor(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/ordered/female-alpha-prime-ordered.json"
@@ -1538,7 +1599,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                                 ({"denoise": "~0.8-0.4"}, "denoise must be a range"),
                                 ({"denoise": "~0.8-1.2"}, "denoise must be a range"),
                                 ({"denoise_hint": "{{DENOISE}}"}, "denoise_hint is retired"),
-                                ({"denoise": "~0.5-0.7", "template": "data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt"},
+                                ({"denoise": "~0.5-0.7", "template": "data/art/_templates/cards/card-art.txt"},
                                  "denoise has no effect")):
             card = dict(original, **change)
 
@@ -2078,7 +2139,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         templates = root / "data/art/_templates"
         count = 0
         for path in cards_under(templates, "*.txt"):
-            if "_archive" in path.parts or path.name == "firered-prime-face-lock.txt":
+            if "_archive" in path.parts:
                 continue
             template = path.read_text(encoding="utf-8")
             positive = template.split("prompt:", 1)[1].split("negative prompt:", 1)[0]

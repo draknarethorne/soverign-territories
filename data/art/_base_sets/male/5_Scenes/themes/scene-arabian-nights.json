@@ -1,7 +1,7 @@
 {
   "kind": "base-set",
   "stage": "scene",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "name": "Arabian Nights Sultanate",
   "components": {
     "pose": "data/art/motion/standing/hand-on-hip-power.json",

@@ -10,7 +10,7 @@
     "jewelry": "data/art/heroes/angel-primes/male/angelo/jewelry/prime-clothing-tailored-set-jewelry.json",
     "legs_feet": "data/art/heroes/angel-primes/male/angelo/footwear/prime-clothing-tailored-set-legs-feet.json"
   },
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "aesthetic": "clean, confident, smart-casual look",
   "notes": "Clothing library test (male)."
 }

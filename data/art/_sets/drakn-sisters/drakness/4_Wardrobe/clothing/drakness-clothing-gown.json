@@ -11,6 +11,6 @@
     "jewelry": "data/art/wardrobe/jewelry/necklaces/ornate-gem-pendant.json",
     "legs_feet": "data/art/heroes/drakn-sisters/drakness/clothing/gown-legs-feet.json"
   },
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "notes": "Grounded in prompts/_archive/Drakness/clothing/Drakness_Qwen_Clothing_Gown.txt. Arms + jewelry pulled from the shared wardrobe/ library (not Drakness-exclusive); wearing + legs_feet are her signature pieces."
 }

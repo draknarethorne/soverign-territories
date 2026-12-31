@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/earth/dust-plain-storm-front.json",
     "realm": "data/art/realms/earth-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Weather in her earth homeland (weather); realistic, from realms/earth-lands and backgrounds/fantasy/country/earth."
 }

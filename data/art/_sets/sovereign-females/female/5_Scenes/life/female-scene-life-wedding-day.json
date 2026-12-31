@@ -15,7 +15,7 @@
     "jewelry": "data/art/wardrobe/jewelry/sets/pearl-set.json",
     "legs_feet": "data/art/wardrobe/footwear/heels/simple-high-heels.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "NOT canon. MODEL PORTFOLIO (life): a non-character shoot testing the identity in this look.",
   "overrides": {
     "palette": {

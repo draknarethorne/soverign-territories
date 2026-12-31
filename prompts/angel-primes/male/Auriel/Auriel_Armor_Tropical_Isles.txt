@@ -1,5 +1,5 @@
-=== Auriel Solspire · Armor: Reef Warrior Armor (group: Armor) — Edit (img2img) ===
-Incoming image: an A-pose of Auriel Solspire (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+=== Auriel Solspire · Wardrobe: Reef Warrior Armor (group: Wardrobe) — Edit (img2img) ===
+Incoming image: an A-pose of Auriel Solspire (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

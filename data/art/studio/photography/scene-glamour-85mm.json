@@ -1,0 +1,19 @@
+{
+  "id": "studio/photography/scene-glamour-85mm",
+  "kind": "photography",
+  "name": "Full-body glamour scene photography",
+  "compatibleStages": [
+    "scene"
+  ],
+  "tags": [
+    "photography",
+    "85mm",
+    "full-body",
+    "glamour"
+  ],
+  "description": "Photo-realistic glamour portrait, full-body shot, head to toe, 85mm portrait photography, flattering soft cinematic light, razor-sharp focus, soft depth of field.",
+  "negatives": [
+    "cluttered background",
+    "busy effects"
+  ]
+}

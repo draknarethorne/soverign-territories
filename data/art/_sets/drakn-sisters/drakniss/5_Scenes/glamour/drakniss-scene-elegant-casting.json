@@ -12,6 +12,6 @@
     "effects": "A column of {{MAGIC}} light pours down into her palms, golden motes and soft rays radiating outward.",
     "background": "data/art/heroes/drakn-sisters/drakniss/backgrounds/fantasy/casting/ruined-sunlit-colonnade.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Elegant casting: unique gown that fits her magic, hands-only complex casting stance with wind."
 }

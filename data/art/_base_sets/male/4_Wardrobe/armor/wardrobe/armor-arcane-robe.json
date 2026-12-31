@@ -1,7 +1,7 @@
 {
   "kind": "base-set",
   "stage": "armor",
-  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "name": "Arcane Robe",
   "aesthetic": "a clean studio presentation of the arcane robe",
   "components": {

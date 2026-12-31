@@ -132,10 +132,8 @@ export function enginePrefix(prefix, sourceDir, qwenName, engineName, engine) {
   throw new Error(`its output folder ${dirs.join("/")} does not follow its workflow folder ${sourceDir}`);
 }
 
-// engine_prompt: FireRed's identity lock in front of a Prime; a scene's Environment moved up (envFirst) and the
-// magic-effects paragraph appended (fx).
+// engine_prompt: a scene's Environment moved up (envFirst) and the magic-effects paragraph appended (fx).
 export function enginePrompt(info, pos, qwenName, sourceDir) {
-  if (info.primeFace && `/${sourceDir}/`.includes("/1_Alpha/1_Prime/")) return `${info.primeFace}\n\n${pos}`;
   const scene = qwenName.match(/_Scene_(.+)$/);
   if (!scene || !(info.envFirst || info.fx)) return pos;
   if ((info.envFirst ?? []).includes(scene[1])) {
@@ -379,7 +377,7 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   }
   prefix ??= handPrefix(saver.widgets_values[0], engine, info.label, fromEngine);
   const wf = structuredClone(template);
-  // A prompt already written for this engine keeps its own wording (no second identity lock or effects paragraph).
+  // A prompt already written for this engine keeps its own wording (no second effects paragraph).
   patchPrompt(wf, fromEngine === engine ? pos : enginePrompt(info, pos, qwenName, sourceDir), neg, prefix);
   if (typeof info.turbo === "boolean") setTurbo(wf, info.turbo);
   carryDenoise(wf, source);

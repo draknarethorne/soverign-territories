@@ -44,6 +44,17 @@
     "hornsAndCrest": "Horns and crest: {}.",
     "elementalVenting": "Element: {}."
   },
+  "alphaBare": {
+    "notes": "The Bare template's purpose (header) and keep sentence. 'critical' when the card has a key-details block (the Critical details win over the incoming image); 'preserve' when the card sets keyDetails [] and keeps the incoming face, eyes, skin tone and makeup instead. {placeholders} are filled by the generator from the view, background and lighting the card sets.",
+    "purpose": {
+      "critical": "This pass removes clothing, applies her individual build and sets her likeness (the Critical details) for every later stage. Feed the result to the footwear, pose, wardrobe and scene stages.",
+      "preserve": "This pass removes clothing and applies her individual build while preserving the source's face, eyes, skin tone and makeup."
+    },
+    "keep": {
+      "critical": "Keep the face, hairstyle, expression, makeup{poseList}{keepContext}; where the Critical details above differ from the incoming image, the Critical details win.",
+      "preserve": "Preserve the face, hairstyle, eye appearance, skin tone, makeup, expression{posePlain}{primeContext}. Apply the requested clothing removal and body changes while keeping those {reference} details unchanged."
+    }
+  },
   "grandeur": {
     "Common": "",
     "Uncommon": "",

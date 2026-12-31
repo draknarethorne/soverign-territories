@@ -12,6 +12,6 @@
     "eye_effect": "data/art/wardrobe/effects/eyes/natural.json",
     "realm": "data/art/realms/modern.json"
   },
-  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-male-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/showcase-photo-human.txt",
   "notes": "REAL-WORLD SHOWCASE (male): a lifestyle photo from the A-pose in a library outfit."
 }

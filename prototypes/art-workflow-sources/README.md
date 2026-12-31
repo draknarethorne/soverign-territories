@@ -342,3 +342,7 @@ All outputs are in `SCRATCH\out_pipeline`:
   `v3b_scenes.py`, `v3e.py`) predate that: they now find no kits, and
   `v3b_scenes.py` fails reading `scaffold_angel_library.py`. Check out a
   commit before the retirement to rerun them.
+- Since BS5a most set cards are thin `extends` cards. `later_model.py`
+  resolves them through `tools/generators/base_sets.py`, but
+  `traits_model.py` still fails its early parity check on recipes that
+  differ by sex (December 31; see the plan's BS1e checkpoint).

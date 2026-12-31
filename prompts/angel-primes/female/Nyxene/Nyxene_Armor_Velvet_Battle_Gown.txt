@@ -1,5 +1,5 @@
-=== Nyxene Duskfall · Armor: Velvet Battle Gown (group: Armor) — Edit (img2img) ===
-Incoming image: an A-pose of Nyxene Duskfall (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+=== Nyxene Duskfall · Wardrobe: Velvet Battle Gown (group: Wardrobe) — Edit (img2img) ===
+Incoming image: an A-pose of Nyxene Duskfall (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

@@ -16,6 +16,6 @@
     "background": "data/art/backgrounds/fantasy/country/fire/burnt-pine-forest-road.json",
     "realm": "data/art/realms/fire-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Wayfarer in her fire homeland (road); realistic, from realms/fire-lands and backgrounds/fantasy/country/fire."
 }

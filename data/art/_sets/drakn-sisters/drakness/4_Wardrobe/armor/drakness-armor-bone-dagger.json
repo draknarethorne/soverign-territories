@@ -13,6 +13,6 @@
     "legs_feet": "data/art/heroes/drakn-sisters/drakness/armor/bone-legs-feet.json",
     "holding": "data/art/heroes/drakn-sisters/drakness/weapons/ornate-dagger.json"
   },
-  "template": "data/art/_templates/heroes/4_Wardrobe/armor-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "notes": "Same Bone Armor as bone-scythe.json -- only the 'holding' slot differs. Proves the exact scenario requested: swap a weapon without duplicating the armor's wearing/arms/legs_feet definitions."
 }

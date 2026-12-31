@@ -1,7 +1,7 @@
 {
   "kind": "base-set",
   "stage": "clothing",
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "name": "Silk Slip Dress",
   "aesthetic": "a clean studio presentation of the silk slip dress",
   "components": {

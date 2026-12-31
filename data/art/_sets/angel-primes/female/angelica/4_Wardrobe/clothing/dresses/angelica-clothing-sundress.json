@@ -10,7 +10,7 @@
     "jewelry": "data/art/heroes/angel-primes/female/angelica/jewelry/prime-clothing-sundress-jewelry.json",
     "legs_feet": "data/art/heroes/angel-primes/female/angelica/footwear/prime-clothing-sundress-legs-feet.json"
   },
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "aesthetic": "light, relaxed, sunny casual look",
   "notes": "Clothing library test; arms/jewelry/footwear are literal one-offs rather than pieces."
 }

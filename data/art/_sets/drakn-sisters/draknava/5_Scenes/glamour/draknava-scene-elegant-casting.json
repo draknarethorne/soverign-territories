@@ -12,6 +12,6 @@
     "effects": "A shimmering cyclone of wind, visible as streaming ribbons of cloud and {{MAGIC}} light, spirals around her with leaves and petals caught in it.",
     "background": "data/art/heroes/drakn-sisters/draknava/backgrounds/fantasy/casting/storm-eye-cliff.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Elegant casting: unique gown that fits her magic, hands-only complex casting stance with wind."
 }

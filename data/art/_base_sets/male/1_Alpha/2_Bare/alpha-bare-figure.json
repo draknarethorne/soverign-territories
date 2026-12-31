@@ -1,7 +1,7 @@
 {
   "kind": "base-set",
   "stage": "alpha",
-  "template": "data/art/_templates/heroes/1_Alpha/bare-male-human.txt",
+  "template": "data/art/_templates/heroes/1_Alpha/bare-human.txt",
   "name": "Bare edit: bare skin figure",
   "components": {
     "view": "data/art/studio/views/body/relaxed-standing-studio.json",

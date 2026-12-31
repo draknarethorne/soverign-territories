@@ -1,5 +1,5 @@
-=== Draknare Thorne · Armor: Egyptian Golden Regalia Armor (group: Armor) — Edit (img2img) ===
-Incoming image: an A-pose of Draknare Thorne (chosen hair) in the bikini underlayer. Apply the armor; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+=== Draknare Thorne · Wardrobe: Egyptian Golden Regalia Armor (group: Wardrobe) — Edit (img2img) ===
+Incoming image: an A-pose of Draknare Thorne (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

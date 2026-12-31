@@ -1,7 +1,7 @@
 {
   "kind": "base-set",
   "stage": "clothing",
-  "template": "data/art/_templates/heroes/4_Wardrobe/clothing-human.txt",
+  "template": "data/art/_templates/heroes/4_Wardrobe/wardrobe-human.txt",
   "name": "Silk Open Shirt and Trousers",
   "aesthetic": "a clean studio presentation of silk open shirt and trousers",
   "components": {

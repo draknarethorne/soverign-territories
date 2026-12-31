@@ -1,4 +1,4 @@
-=== Draknisa Thorne · Clothing: Cut-Out Dress (group: Clothing) — Edit (img2img) ===
+=== Draknisa Thorne · Wardrobe: Cut-Out Dress (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Draknisa Thorne (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------

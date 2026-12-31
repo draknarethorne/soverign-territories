@@ -3,9 +3,10 @@
   "kind": "base-set",
   "stage": "scene",
   "heroArt": "data/art/heroes/angel-primes/female/remiah.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-glamour-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "name": "Glamour",
   "components": {
+    "photo_style": "data/art/studio/photography/scene-glamour-85mm.json",
     "pose": "data/art/motion/romantic/tender-embrace-self.json",
     "wearing": "data/art/wardrobe/clothing/dresses/peplum-dress.json",
     "jewelry": "data/art/wardrobe/jewelry/bracelets/simple-silver.json",

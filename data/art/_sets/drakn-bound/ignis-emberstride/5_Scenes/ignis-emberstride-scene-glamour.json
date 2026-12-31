@@ -5,6 +5,7 @@
   "heroArt": "data/art/heroes/drakn-bound/ignis-emberstride.json",
   "name": "Glamour",
   "components": {
+    "photo_style": "data/art/studio/photography/scene-glamour-85mm.json",
     "pose": "data/art/motion/scene/stands-angled-about-45-degrees-to.json",
     "wearing": "data/art/heroes/drakn-bound/ignis-emberstride/clothing/armor-default-wearing.json",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
@@ -13,6 +14,6 @@
     "eye_effect": "data/art/wardrobe/effects/eyes/iris-kindling.json",
     "background": "data/art/backgrounds/fantasy/elemental/rising-flames.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-glamour-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Daily-post glamour shot: signature armor, heroic three-quarter pose, element-matched background, light magic only."
 }

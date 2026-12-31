@@ -1035,8 +1035,6 @@ def compose_rules(cfg, ws):
         # The generator's prompt rules, for any engine that configures them (today only FireRed does).
         if "turbo" in conf:
             rule["turbo"] = conf["turbo"]
-        if conf.get("primeFace"):
-            rule["primeFace"] = (ROOT / conf["primeFace"]).read_text(encoding="utf-8").strip()
         rule.update({k: conf[k] for k in ("envFirst", "fx") if conf.get(k)})
         out[engine] = rule
     return out
@@ -1510,19 +1508,10 @@ def split_prompt(text):
 ENGINES = source_naming.ENGINES
 IMAGE_ENGINES = tuple(e for e, conf in source_naming.REGISTRY["engines"].items() if not conf["video"])
 
-_FACE_LOCK = {}
-
-
 def engine_prompt(cfg, item, pos):
-    """The positive prompt an engine should get. FireRed puts an identity-lock paragraph (engines.firered.primeFace, a template file) in front of the Prime, because it tends to invent a face when the
-    head in the photo is turned; it can pull the Environment up beside the fidelity paragraph and tell the model to replace the studio backdrop (envFirst), and adds a magic-effects instruction (fx)
-        to every scene."""
+    """The positive prompt an engine should get. FireRed can pull a scene's Environment up beside the fidelity paragraph
+    and tell the model to replace the studio backdrop (envFirst), and adds a magic-effects instruction (fx) to every scene."""
     fr = cfg.get("engines", {}).get("firered", {})
-    if item.get("engine") == "firered" and fr.get("primeFace") and is_prime(item):
-        path = ROOT / fr["primeFace"]
-        if path not in _FACE_LOCK:
-            _FACE_LOCK[path] = path.read_text(encoding="utf-8").strip()
-        return _FACE_LOCK[path] + "\n\n" + pos
     m = re.search(r"_Scene_(.+)$", item["stem"])
     if item.get("engine") != "firered" or not m:
         return pos

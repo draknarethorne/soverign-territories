@@ -12,6 +12,6 @@
     "effects": "A ribbon of glowing {{MAGIC}} water spirals around her body and arms, droplets glittering on the wind.",
     "background": "data/art/heroes/drakn-sisters/draknisa/backgrounds/fantasy/casting/storm-tide-sea-cliff.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Elegant casting: unique gown that fits her magic, hands-only complex casting stance with wind."
 }

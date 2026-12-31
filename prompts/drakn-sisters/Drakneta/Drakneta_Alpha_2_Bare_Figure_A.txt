@@ -1,5 +1,5 @@
 === Drakneta Thorne · Alpha 2 Bare: Bare edit: bare skin figure (group: Alpha, edit step on the selected Prime) — Edit (img2img) ===
-Incoming image: a selected source photo or generated image of Drakneta Thorne. This pass removes clothing, applies her individual build and sets her likeness (hair, eyes, skin, bust) for every later stage. Feed the result to Barefoot, Heels and the armor and showcase stages. Denoise ~0.8-0.9.
+Incoming image: a selected source photo or generated image of Drakneta Thorne. This pass removes clothing, applies her individual build and sets her likeness (the Critical details) for every later stage. Feed the result to the footwear, pose, wardrobe and scene stages. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

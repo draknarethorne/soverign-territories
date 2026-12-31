@@ -14,7 +14,7 @@
     "legs_feet": "data/art/wardrobe/footwear/boots/thigh-high-boots.json",
     "jewelry": "data/art/wardrobe/jewelry/necklaces/body-chain.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "NOT canon. MODEL PORTFOLIO (genre): a non-character shoot testing the identity in this look.",
   "overrides": {
     "palette": {

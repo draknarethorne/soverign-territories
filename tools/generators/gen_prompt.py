@@ -265,6 +265,7 @@ SLOT_DEFAULTS = {
         for stage in ("pose", "head", "hair", "motion", "armor", "clothing")
     },
     "realm": {"scene": "data/art/realms/fantasy.json"},
+    "photo_style": {"scene": "data/art/studio/photography/scene-full-body-85mm.json"},
     "framing": {"*": "data/art/studio/framing/bust-up.json"},
     "view": {
         "head": "data/art/studio/views/head/front.json",
@@ -372,8 +373,6 @@ def apply_denoise(template, card, card_path):
 TEMPLATE_KEY_DEFAULTS = {
     "pose-female-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
     "bare-human.txt": ["hair", "ownBust", "eyes", "skin"],  # the Bare step re-asserts the likeness; the rest of the build is the Body line
-    "celestial-experiment-human.txt": ["hair", "ownBust", "eyes", "skin"],
-    "bare-male-human.txt": ["hair", "eyes", "skin"],
     # The first-shot base variants retain their distinct figure profiles.
     "bare-base-human.txt": ["hair", "ownBust", "eyes", "skin"],
     "bare-neutral-human.txt": ["hair", "bust", "eyes", "skin", "legs"],
@@ -382,10 +381,9 @@ TEMPLATE_KEY_DEFAULTS = {
 }
 # The edit stages run at a high denoise (_templates/heroes/*.txt, 0.7 to 0.95), where the incoming image no longer pins the likeness, so they state it too: the same
 # hair, eyes, skin and own-bust lines as the Prime and Bare steps. Hair edits do not restate the hair; a staged scene only restates the face.
-for _t in ("armor-human.txt", "clothing-human.txt", "scene-combat-human.txt", "scene-glamour-human.txt", "scene-minimal-human.txt", "scene-with-companion-human.txt",
-           "scene-with-outfit-human.txt", "showcase-human.txt", "showcase-photo-human.txt", "pose-view-human.txt", "motion-human.txt"):
+for _t in ("wardrobe-human.txt", "scene-minimal-human.txt", "scene-complete-human.txt",
+           "showcase-human.txt", "showcase-photo-human.txt", "pose-view-human.txt", "motion-human.txt"):
     TEMPLATE_KEY_DEFAULTS[_t] = ["hair", "ownBust", "eyes", "skin"]
-TEMPLATE_KEY_DEFAULTS["showcase-photo-male-human.txt"] = ["hair", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["head-human.txt"] = ["hair", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["hair-human.txt"] = ["eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["scene-staged-human.txt"] = ["eyes", "skin"]
@@ -630,6 +628,8 @@ def _is_literal_ref(ref):
 
 
 _EXTEND_PREFIX = "+"
+# components.<slot>: "off" empties a slot (and its default), so the template's optional line drops.
+_OFF = "off"
 
 
 def resolve_components_tokens(card, negative_slot_order=()):
@@ -680,6 +680,9 @@ def resolve_components_tokens(card, negative_slot_order=()):
     piece_content = {}
     extensions = {}
     for slot, ref in slots.items():
+        if ref == _OFF:
+            piece_content[slot] = {slot: ""}
+            continue
         if isinstance(ref, str) and ref.startswith(_EXTEND_PREFIX):
             extensions[slot] = ref[len(_EXTEND_PREFIX):].strip()
             continue
@@ -984,7 +987,7 @@ def generate(card_path, tokens_only=False, dry_run=False):
         toks["ORDERED_KEY_BLOCK"] = toks.get("KEY_BEFORE_BUST", "") if split_key_details else toks.get("KEY_BLOCK", "")
     if denoise is not None:
         toks["DENOISE"] = denoise
-    for neg_token in ("FOOTWEAR_NEG", "UNDERLAYER_NEG", "WEARING_NEG", "EXPRESSION_NEG", "BASE_LAYER_NEG", "BARE_BASE_NEG"):
+    for neg_token in ("FOOTWEAR_NEG", "UNDERLAYER_NEG", "WEARING_NEG", "EXPRESSION_NEG", "BASE_LAYER_NEG", "BARE_BASE_NEG", "PHOTO_STYLE_NEG"):
         if "{{" + neg_token + "}}" in template:
             toks.setdefault(neg_token, "")  # only a piece that carries negatives (barefoot, bareskin) fills it
     # A makeup piece (components.makeup) replaces the default studio face-styling line everywhere,
@@ -1047,6 +1050,14 @@ def generate(card_path, tokens_only=False, dry_run=False):
             ", while adopting the selected pose" if driven
             else " and pose except for the required foot adjustment"
         )
+        if "{{ALPHA_KEEP_LINE}}" in template:
+            bare = phrases()["alphaBare"]
+            mode = "critical" if toks.get("KEY_BLOCK") else "preserve"
+            toks["ALPHA_BARE_PURPOSE"] = bare["purpose"][mode]
+            toks["ALPHA_KEEP_LINE"] = bare["keep"][mode].format(
+                poseList=toks["ALPHA_KEEP_POSE_LIST"], posePlain=toks["ALPHA_KEEP_POSE_PLAIN"],
+                keepContext=toks["ALPHA_KEEP_CONTEXT"], primeContext=toks["ALPHA_PRIME_CONTEXT"],
+                reference=toks["ALPHA_REFERENCE"])
 
     # Pieces can embed hero-level tokens (e.g. {{PRIMARY}}, {{ACCENT_SOFT}}) in their
     # own text -- this is what makes a wardrobe/ piece genuinely reusable across every

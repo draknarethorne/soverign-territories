@@ -1,6 +1,5 @@
 === Azaline Rimeward · Alpha 2 Bare: Bare edit: preserve Prime face and skin (group: Alpha, edit step on the selected Prime) — Edit (img2img) ===
-Incoming image: a selected source photo or generated image of Azaline Rimeward. This pass removes clothing and applies her individual build while preserving the source's face, eyes, skin tone and makeup.
-Denoise ~0.8-0.9.
+Incoming image: a selected source photo or generated image of Azaline Rimeward. This pass removes clothing and applies her individual build while preserving the source's face, eyes, skin tone and makeup. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:

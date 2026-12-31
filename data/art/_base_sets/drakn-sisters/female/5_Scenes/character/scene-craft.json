@@ -80,6 +80,6 @@
       null
     ]
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "CRAFT: what a {key} does, in her class's own place and her element's realm; from data/art/_settings/scene-recipes.json."
 }

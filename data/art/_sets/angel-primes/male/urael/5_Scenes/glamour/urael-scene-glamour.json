@@ -3,9 +3,10 @@
   "kind": "base-set",
   "stage": "scene",
   "heroArt": "data/art/heroes/angel-primes/male/urael.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-glamour-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "name": "Glamour",
   "components": {
+    "photo_style": "data/art/studio/photography/scene-glamour-85mm.json",
     "pose": "data/art/motion/standing/hand-on-hip-power.json",
     "wearing": "data/art/wardrobe/clothing/sets/waistcoat-and-rolled-sleeves.json",
     "jewelry": "data/art/heroes/angel-primes/male/urael/jewelry/urael-signature-jewelry.json",

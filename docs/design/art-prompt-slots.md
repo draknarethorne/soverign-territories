@@ -62,7 +62,8 @@ token, label and list of choices everywhere, so that:
     its stage. Descriptive wording (camera and photography, gaze, stance,
     background, preserve policies, breeze) comes from pieces. A template
     declares its own generator facts (key-detail defaults, default
-    pieces) instead of the generator keying them on its file name.
+    pieces) in a header block inside the `.txt`, instead of the generator
+    keying them on its file name.
 11. **One template per stage and purpose.** Copies that differ only in
     pronouns, optional lines or the wearing piece are merged; the sex
     comes from a pronoun token and the variant from the card's pieces.
@@ -86,8 +87,8 @@ token, label and list of choices everywhere, so that:
 | Background | `Background:` | `BACKGROUND` | `backgrounds/*` | | Yes |
 | Setting | `Setting:` | `SETTING` | `realms`, `themes` | | Later |
 | Lighting | `Lighting:` | `LIGHTING` | `studio/lighting` | | Yes |
-| Camera | `Camera:` | `CAMERA` | `studio/photography` | | Later |
-| Framing | `Framing:` | `FRAMING` | `studio/framing` | | Later |
+| Camera | `Camera:` | `CAMERA` | `studio/framing` (758 cards); `edits/policies/framing-*` (82 cards, a second home to fold in) | | Later |
+| Framing | `Framing:` | `FRAMING` | Card category data; only `cards/card-art.txt` uses it. Hero templates carry framing in `Camera:` | | Later |
 | Build | `Build:` | `BUILD` | Hero physique | | Test subjects |
 | Bust or chest | `Bust:` or `Chest:` | `BUST`, `CHEST` | Hero physique | | Test subjects |
 | Legs | `Legs:` | `LEGS` | Hero physique | | Test subjects |
@@ -173,6 +174,9 @@ template text around them.
 
 A male template uses `?Chest: {{CHEST}}` in place of the bust line.
 
+With the slot registry below, the template holds only `?{{TOKEN}}` on
+each line; the labels shown here are what the generator renders.
+
 ## Labels are a rendering choice
 
 The slot (its token and choice list) is the contract. The label in front
@@ -199,6 +203,270 @@ templates use labelled lines.
 - The pilot is Female `1_Alpha/4_Outfits`: one workflow with Wearing and
   Footwear dropdowns, in place of one workflow per outfit (PV8).
 
+## Slot registry: labels live in configuration (user, December 31)
+
+Templates stop spelling labels. A template line holds only the token
+(`{{POSE}}`, or `?{{POSE}}` when optional); the generator renders it as
+`Pose: <value>` from one shared slot registry. The registry is the single
+home of each slot's:
+
+- id and token;
+- one **active keyword**, the label the generator writes (`Background:`),
+  and any number of **legacy keywords** still recognised for the same slot
+  (`Environment:` for Background; `Legs and feet:` and `Legs & feet:` for
+  their slot);
+- choice source in `data/art`;
+- punctuation and whether the slot is swappable.
+
+The generator renders labels from it, the swap node and the panels find
+slots with it, and it is published to the installs with the choice lists.
+
+Active and legacy keywords:
+
+- The generator always writes the active keyword.
+- The swap node and the panels recognise a slot by its active or any
+  legacy keyword. A swap replaces the value after the keyword and keeps
+  the keyword the line already has, so a hand-made prompt changes only
+  where a choice was made.
+- A prompt with two lines for one slot (for example both `Background:`
+  and `Environment:`): ST Upgrade merges them into one line under the
+  active keyword, in place or as a copy, and the user edits the merged
+  text by hand afterwards. Only a prompt that was not upgraded can still
+  hold a duplicate; the swap node then reports it and leaves that slot
+  unswapped rather than stopping the run.
+- Renaming a label moves the old active keyword to the legacy list. Adding
+  a slot or a legacy keyword is a registry change, not a template change.
+- ST Upgrade's read-only report lists legacy keywords it finds; rewriting
+  them to the active keyword is a separate, explicit choice.
+
+Registry flags per slot (besides keywords and choice source):
+
+- `swappable`: whether the client offers a dropdown for it.
+- `keyword`: whether the generator writes the keyword in front of the
+  value or only the value (a non-swappable slot may go without one; a
+  swappable slot always keeps it, or it cannot be found again).
+- A `data/art` card or set may override the keyword setting for its
+  workflows where a render needs it.
+
+## Compliance: the generator and ST Upgrade as compilers
+
+Both read prompts against the registry and report drift, so templates,
+`data/art` and curated workflows can be kept aligned over time
+(user, December 31):
+
+| Finding | Generator (templates and cards) | ST Upgrade (any workflow) |
+| --- | --- | --- |
+| A `{{TOKEN}}` not in the registry | Report | Not applicable (no tokens) |
+| A `Keyword:` line not in the registry, active or legacy | Report | Report |
+| A legacy keyword | Report (a template should not have one) | Report; rewrite to active on request |
+| A slot line in a template with fixed text beside the token (`Environment: Replace the incoming background with {{BACKGROUND}}.`) | Report: the text belongs in `data/art` or the task sentence | Not applicable |
+| A keyword the template spells itself instead of the registry rendering it | Report | Not applicable |
+| Two lines for one slot | Error (a template must not) | Merge into one active line |
+
+Reports start as warnings so existing templates keep generating; a
+finding becomes an error once the PV10 refresh has cleared it. New
+keywords found this way are either added to the registry or fixed at the
+source. A label-free rendering for Qwen21 tests becomes a registry
+option, with the caveat that a slot rendered without a label cannot be
+found again at run time, so swappable slots keep a label.
+
+Template work this implies (the PV10 refresh): today 78 tokens across 36
+templates sit inside sentences rather than on their own slot line, and
+labels vary. `scene-replace-reference-human.txt` shows the kinds:
+`Environment: Replace the incoming background with {{BACKGROUND}}.` (task
+wording around a slot: the task part moves to the template's edit
+sentence and the line becomes `{{BACKGROUND}}`), `Legs and feet:` (an
+old label), and bare `{{REALM}}.`, `{{EFFECTS}}`, `{{EYE_EFFECT}}` (slots
+without labels).
+
+Names: nodes, modules and files are named for what they are, never
+`POC` or `prototype`, so nothing is renamed when the trial becomes the
+product (user, December 31).
+
+## Token aliases and the hero and `data/art` audit (user, December 31)
+
+Every prompt now passes through one compiler, whether the generator
+pre-generates it or a panel builds it at run time, so drift is found in
+both places by the same shared Python code. Drift to find and prevent:
+fixed lines dropped into a template that bypass `data/art`, and new
+`{{TOKENS}}` that duplicate an existing slot.
+
+- Each registry slot has one **canonical token** and may list **alias
+  tokens** that mean the same slot (as keywords have active and legacy
+  forms). The generator resolves an alias to its slot and reports it, so
+  templates converge on the canonical token without breaking.
+- A slot reads its value from one `data/art` home. A second home for the
+  same content is reported, so the hero scheme and `data/art` converge
+  too.
+- New findings are expected as runs go on; each becomes a registry entry
+  or a fix at the source.
+
+Read-only evidence (December 31) of what the audit covers:
+
+| Slot | Template tokens | `data/art` homes |
+| --- | --- | --- |
+| Legs and feet | `LEGS_FEET` (9), `FOOTWEAR` (1), `ALPHA_FOOTWEAR_*` (4) | `components.legs_feet` (1800), `components.footwear` (122), `art.defaultFootwear` (10), `art.physique.legs` (46), `art.physique.hips` (23), `vars.HIP` (10) |
+| Pose | `POSE` (9), `ALPHA_KEEP_POSE*` (2) | `components.pose` (988), piece field `pose` (160), `a_pose_style` (83, the A-pose stance) |
+| Lighting | `LIGHTING` (11), `LIGHT` (2), `LIGHT_SENTENCE` (1), `CUSTOM_LIGHTING` (1) | `components.lighting` (865), `components.custom_lighting` (5) |
+| Hair | `HAIR_POLICY` (4), `HAIR_CHANGE` (2), `ALPHA_HAIR` (4), `HAIR_NEG`/`HAIRSTYLE_NEG` | `components.hair_policy` (748), `components.hair` (10), `components.custom_hair_policy` (7), `hair_change` (91), `art.palette.hair*` |
+| Custom overrides | `CUSTOM_BACKGROUND`, `CUSTOM_BODY`, `CUSTOM_CAMERA`, `CUSTOM_VIEW`, `CUSTOM_WEARING` and more (one template each) | `components.custom_*` |
+
+Counts are occurrences in `data/art/_templates/**/*.txt` and keys in
+`data/art/**/*.json`. Not every row is a duplicate: `art.physique.legs`
+describes the body while `components.legs_feet` describes what is worn,
+and `FIGURE` is the concatenation of body and hair, never a pose. Each
+row needs a decision: alias, merge or keep separate with a stated
+reason. `poseSource` (604) is not pose content: it is the filename stem
+that groups pose variants with their source.
+
+Existing machinery the audit builds on rather than replaces:
+
+- `data/art/_schema/field-vocabulary.json` already lists piece fields
+  (`pose`, `gaze`, `expression`, `body`, ...) with `overridable`, `owners`
+  and `notes`, and the generator already maps `defaultGaze` and
+  `defaultExpression` to their tokens (`_FIELD_ALIASES` in
+  `tools/generators/gen_prompt.py`). The slot registry should grow from
+  this file, not sit beside it.
+- `hero-identity.schema.json` closes the hero's `art.physique` and
+  `art.palette` fields; `FIGURE` is built from physique fields only
+  (`tokens_for` in `gen_prompt.py`).
+- `art-card.schema.json` leaves `components` open
+  (`additionalProperties`), so any new slot name is accepted. Closing it
+  against the registry is what stops new duplicate slots.
+- Ad-hoc aliases in the generator today, each a registry alias candidate:
+  `legs_feet` filling `{{FOOTWEAR}}` when a template has no
+  `{{LEGS_FEET}}`, legacy `clothing_policy`/`clothing` filling
+  `{{WEARING}}`, and per-card `customAnchors` mapping a custom target to
+  a stage's token.
+- `tools/validators/validate_data.py` (run by `bin\check.cmd`) is where
+  the compiler findings for `data/art` belong.
+
+Simplifications to recommend (user, December 31). Where a value was not
+reaching a template, it was sometimes copied into another field or piece
+to "fix" that template, and the copy then repeats in prompts that already
+had it. The audit recommends one home per fact and a slot to carry it:
+
+- **Repeated physique facts in one hero.** `heroes/sovereign-females/female.json`
+  states hips three times and waist twice: `build` ("a slim waist and
+  hips"), `torso` ("Slim waist, slim hips") and `hips` ("Petite, shapely
+  feminine hips ..."). `FIGURE` joins all three, so Alpha bare and pose
+  prompts say it three times. Recommendation: each physique field holds
+  only its own part (`build` the overall silhouette, `torso` waist and
+  abdomen, `hips` the hips), with the user deciding the wording.
+- **Physique copied into a policy piece.**
+  `policies/custom/female-edit-custom-background-body.json` restates the
+  female hero's `build` and `hips` wording as fixed text, used by seven
+  cards (three `0_Edit` customs and four `1_Alpha/1_Prime/custom`). It
+  stays the female's text for any other hero, and drifts from
+  `female.json` when either changes. Recommendation: fill that body slot
+  from the hero's physique instead of a copied piece.
+- **The gap behind it.** Only the Alpha bare and pose templates use
+  `{{FIGURE}}`, the full physique. The other hero templates carry body
+  text through `KEY_BLOCK` (bust and legs, by `keyDetails`), `BODY` (a
+  motion's body field), `BODY_CONTOUR` (a wardrobe effect piece) and
+  `ARMS`. A template that needs hips or build has no physique slot, which
+  is what invited the copies.
+- **Granularity is needed, but by framing, not by token choice** (user,
+  December 31). A chest or portrait shot must not mention hips, legs or
+  feet: models then render them and lose the close framing. A full-body
+  shot must include them, and several full-body templates lacked some
+  body tokens, which is what the copies patched. Recommendation: one
+  registry body slot filled from the physique, with the fields it
+  includes set by the framing (for example portrait: build, torso, bust,
+  arms; full body: all fields including hips and legs), defined once in
+  the registry rather than by which tokens each template happens to
+  carry. A template states its framing (it already has `{{FRAMING}}` or
+  a fixed shot line) and asks for the body.
+- The compiler checks both directions: a full-body template whose prompt
+  misses a physique field, and a close-framed template whose prompt
+  mentions a field its framing excludes (including through a piece such
+  as a lower-body footwear line).
+- The compiler reports the same phrase reaching one prompt from two
+  sources (for example a physique field and a policy piece), which finds
+  the remaining copies.
+
+The audit is PV10 work and changes no hand-curated description
+text; it moves or renames keys only with the user's approval.
+
+## Runtime swap nodes (proposal, December 31)
+
+The user's direction (December 31): the workflow holds one complete,
+runnable prompt, and swapping is a step it passes through, modelled on
+the prompt-rewrite switches in the Ideogram and SenseNova templates.
+
+**What those templates do** (`workflows/_templates/ST2_Ideogram_Edit_V2.json`,
+`ST2_SenseNova_Edit_V2.json`, read December 31): a multiline prompt
+primitive feeds both a rewriter (`Ideogram46MagicPrompt`, or
+`TextGenerateV2` with a system prompt) and the `on_false` input of a
+`ComfySwitchNode`; the rewriter feeds `on_true`; a `PrimitiveBoolean`
+("Magic prompt", "Enable PE") drives the switch, and the boolean is a
+subgraph input. ComfyUI's switch inputs are lazy
+(`comfy_extras/nodes_logic.py`, `check_lazy_status`), so the rewriter runs
+only when it is switched on. A `PreviewAny` shows the text actually used.
+
+**Proposed ST nodes** (names to be agreed with Harbor):
+
+| Node | Role |
+| --- | --- |
+| ST Prompt | Holds the complete prompt as written: generated, hand-made or edited by hand. It always runs as is. |
+| ST Prompt Swap | Takes the prompt and outputs the prompt to encode. Widgets: an on/off toggle, then one choice per swappable slot (Pose, Wearing, Footwear, Background, Lighting, Expression, Gaze, later more). Each defaults to `Use current`; `None` empties the slot (the generator's `"off"`). A free-text override field takes `Label: value` lines for anything typed by hand. Outputs: `prompt`, and `variant` for the prefix node. |
+
+Rules:
+
+- **Exact pass-through.** With the toggle off, or every choice at
+  `Use current` and no override, the output is the input string unchanged,
+  byte for byte. Only a chosen swap touches the text.
+- **Swap by label line**, found at run time, so moved lines and older
+  hand-made prompts work. A label the prompt lacks is reported, and its
+  choice is ignored (or, by an explicit option, appended as a new line). A
+  duplicated label is reported, not guessed. Old labels map through an
+  alias list (`Environment` as Background).
+- **One Python module** for the slot rules (labels, aliases, line find and
+  replace, choice rendering), shared like Harbor's
+  `tools/naming/prefix_naming.py`: the generator uses it to write prompts,
+  the node at run time, and the panels through a server route, so the
+  JavaScript never parses prompts itself.
+- **Choice lists are published data**, like `st-engine-choices.json`: a
+  `st-slot-choices.json` built by deploy from `data/art` (catalogues,
+  `_set` and `_base_set` lists, directory pointers). The node's dropdowns
+  read it. Open: palette tokens inside a choice (`{{PRIMARY}}`) depend on
+  the hero, so either the list is per set with values resolved, or the
+  node resolves tokens from a published palette.
+- **The selections are the record.** They live in the node's widgets, so
+  a saved workflow, an output image's embedded workflow and a re-run all
+  show what was swapped. No separate span record is needed.
+- **Prefix:** the swap node's `variant` output feeds the prefix node's
+  variant field, so a chosen pose names the output on a plain Run too.
+- **Negatives stay general** (rule 7) and pass through.
+- **Subgraph later.** First as visible nodes in the new V3 templates; hide
+  them in a subgraph once the behaviour is settled.
+
+**Panels (ST Queue, Queue Folder, Batch).** The panels do not rewrite
+prompts; they set the swap node's widgets in each job they build, as they
+already set the prefix node's fields.
+
+- When several workflows are selected, the panel asks the server route
+  which slots each one has, and shows the union with a count ("Background:
+  7 of 12 workflows"). A selection is sent to every job whose prompt has
+  that slot; the others run unchanged and the panel reports them.
+- A job may combine a workflow, an image and selections; the panel's own
+  text fields can supply `Label: value` overrides that go into the
+  node's override field.
+- Combinations that make no sense (a background swap on a studio-only
+  stage) are left to the user to judge at first; rules are added only
+  where real use shows a need.
+
+**Older workflows.** ST Upgrade (and deploy `convert`) insert the two
+nodes in front of the existing prompt, moving its text into ST Prompt
+unchanged, after a read-only report of the slots it found.
+
+**Open, with Harbor:** the order relative to compose's per-engine
+rewrites (FireRed moves Signature's `Environment:` line into a
+`Background:` sentence; the swap should run on the labelled text before
+any such rewrite, or compose must keep labels intact), and how compose and
+upgrade find the prompt once it lives in ST Prompt instead of the engine
+subgraph.
+
 ## Open questions
 
 - The exact qualifier words for related labels (`Hair colour:`,
@@ -207,3 +475,12 @@ templates use labelled lines.
 - How a set or base set limits a choice list.
 - Whether line order matters on Qwen21, and whether labels help or hurt
   (PV2, with renders).
+- Hand-curated prompts (user, December 31). A hand-written template `.txt`
+  that uses the skeleton's slot lines and tokens works as is: a card names
+  it and the generator records its slots like any other. Two gaps remain:
+  generator facts still keyed on template file names (rule 10's header
+  block removes them), and hand-made workflows edited in ComfyUI, which
+  have no generator record of their slots. Beacon now proposes finding
+  every slot by its label line at run time, generated or not (see
+  "Runtime swap nodes" above); this needs labelled, one-line-per-slot
+  prompts.

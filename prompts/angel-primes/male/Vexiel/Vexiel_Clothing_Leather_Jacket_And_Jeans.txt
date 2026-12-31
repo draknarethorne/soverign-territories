@@ -1,4 +1,4 @@
-=== Vexiel Nightshade · Clothing: Leather Jacket and Jeans (group: Clothing) — Edit (img2img) ===
+=== Vexiel Nightshade · Wardrobe: Leather Jacket and Jeans (group: Wardrobe) — Edit (img2img) ===
 Incoming image: an A-pose of Vexiel Nightshade (chosen hair) in the bikini underlayer. Apply the outfit; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
