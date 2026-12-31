@@ -229,11 +229,44 @@ Active and legacy keywords:
   the keyword the line already has, so a hand-made prompt changes only
   where a choice was made.
 - A prompt with two lines for one slot (for example both `Background:`
-  and `Environment:`) is reported, not guessed.
+  and `Environment:`): ST Upgrade merges them into one line under the
+  active keyword, in place or as a copy, and the user edits the merged
+  text by hand afterwards. Only a prompt that was not upgraded can still
+  hold a duplicate; the swap node then reports it and leaves that slot
+  unswapped rather than stopping the run.
 - Renaming a label moves the old active keyword to the legacy list. Adding
   a slot or a legacy keyword is a registry change, not a template change.
 - ST Upgrade's read-only report lists legacy keywords it finds; rewriting
-  them to the active keyword is a separate, explicit choice. A label-free rendering for Qwen21 tests becomes a registry
+  them to the active keyword is a separate, explicit choice.
+
+Registry flags per slot (besides keywords and choice source):
+
+- `swappable`: whether the client offers a dropdown for it.
+- `keyword`: whether the generator writes the keyword in front of the
+  value or only the value (a non-swappable slot may go without one; a
+  swappable slot always keeps it, or it cannot be found again).
+- A `data/art` card or set may override the keyword setting for its
+  workflows where a render needs it.
+
+## Compliance: the generator and ST Upgrade as compilers
+
+Both read prompts against the registry and report drift, so templates,
+`data/art` and curated workflows can be kept aligned over time
+(user, December 31):
+
+| Finding | Generator (templates and cards) | ST Upgrade (any workflow) |
+| --- | --- | --- |
+| A `{{TOKEN}}` not in the registry | Report | Not applicable (no tokens) |
+| A `Keyword:` line not in the registry, active or legacy | Report | Report |
+| A legacy keyword | Report (a template should not have one) | Report; rewrite to active on request |
+| A slot line in a template with fixed text beside the token (`Environment: Replace the incoming background with {{BACKGROUND}}.`) | Report: the text belongs in `data/art` or the task sentence | Not applicable |
+| A keyword the template spells itself instead of the registry rendering it | Report | Not applicable |
+| Two lines for one slot | Error (a template must not) | Merge into one active line |
+
+Reports start as warnings so existing templates keep generating; a
+finding becomes an error once the PV10 refresh has cleared it. New
+keywords found this way are either added to the registry or fixed at the
+source. A label-free rendering for Qwen21 tests becomes a registry
 option, with the caveat that a slot rendered without a label cannot be
 found again at run time, so swappable slots keep a label.
 
