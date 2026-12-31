@@ -23,7 +23,7 @@ A template version is one generation of the ST stage templates in
 | --- | --- | --- |
 | V1 | `ST?_<Engine>_<Stage>.json` (no suffix) | Standard ComfyUI nodes: `LoadImage`, a fixed `SaveImage` prefix. |
 | V2 | `..._V2.json` | ST Load Image and ST Filename Prefix (the [field-free prefix node](st-filename-prefix.md)). |
-| V3 | `..._V3.json` (planned) | V2 plus the swap nodes, ST Prompt and ST Prompt Swap ([runtime swap nodes](art-prompt-slots.md#runtime-swap-nodes-proposal-december-31), SC15). |
+| V3 | `..._V3.json` (first: `ST2_Qwen21_Edit_V3.json`) | V2 plus the swap nodes, ST Prompt and ST Adaptations ([runtime swap nodes](art-prompt-slots.md#runtime-swap-nodes-proposal-december-31), SC15). Built from the V2 twin by `v3_templates.py` (`v2_workflows.py templates`) through `upgrade_to_v3`; deploy holds it back from non-v2 workspaces like V2. |
 
 ## The two-version rule
 

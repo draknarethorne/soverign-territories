@@ -20,5 +20,22 @@ class V3UpgradeTests(unittest.TestCase):
                 self.assertEqual(case["workflow"], before, "the input is never changed")
 
 
+class V3TemplateTests(unittest.TestCase):
+    def test_v3_templates_are_current_upgrades_of_their_v2_twins(self):
+        import contextlib
+        import io
+
+        import v3_templates
+        from prompt_link import prompt_texts
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(v3_templates.build_templates(apply=False), [],
+                             "run: python tools/workflows/v2_workflows.py templates --apply")
+        for name in v3_templates.V3_TEMPLATES:
+            v2 = json.loads((v3_templates.TEMPLATES / f"{name}_V2.json").read_text(encoding="utf-8"))
+            v3 = json.loads((v3_templates.TEMPLATES / f"{name}_V3.json").read_text(encoding="utf-8"))
+            self.assertEqual(v3["extra"]["st_version"], "V3")
+            self.assertEqual(prompt_texts(v3), v3_upgrade.instance_prompts(v3_upgrade.prompt_instance(v2)))
+
+
 if __name__ == "__main__":
     unittest.main()

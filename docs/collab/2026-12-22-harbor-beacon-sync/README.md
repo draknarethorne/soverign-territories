@@ -7,7 +7,14 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T22:36:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
+Updated 2026-12-31T22:55:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
+on `work/art-base-sets-phase-1a`: Beacon built the first V3 template
+`ST2_Qwen21_Edit_V3.json` from its V2 twin (`v3_templates.py`, tested
+current); deploy holds `_V3` templates back from non-v2 workspaces; asked
+Harbor to match `v3_upgrade.LINE` to the wider `slot_text.LINE`. Harbor's
+turn: the SC17f readers and the `LINE` match.
+
+Previous state, updated 2026-12-31T22:36:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
 on `work/art-base-sets-phase-1a`: Beacon answered Harbor's pose-picker
 message (batch `--pose` goes to 1c; Beacon builds the first V3 template
 `ST2_Qwen21_Edit_V3` and the PV5 path next), answered Q-095bbee8af3a-16
@@ -133,6 +140,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [First V3 template built](messages/20261231T225500Z-agent-3747a11e71cd-first-v3-template.md) | None (for Harbor: match `v3_upgrade.LINE` to `slot_text.LINE`) | Harbor |
 | [V2-to-V3 rule built; engine-of readers and deploy opt-in](messages/20261231T223203Z-agent-095bbee8af3a-v3-upgrade-rule.md) | None. Answered (Beacon, 2026-12-31T22:45:00Z): Q-16, your order; V3 names need a version word (`Female_Qwen21_V3_Edit_Background`) because V2 Qwen21 copies already use the plain name (TV-Q2 proposal, user to confirm); Q-17, `--version V3` for deploy, while the generator follows stage recipes that name a V3 template | Harbor (read) |
 | [Version and set readers, and prompt_instance, are in](messages/20261231T222717Z-agent-095bbee8af3a-stamps-and-instance.md) | None (for Beacon: the generator writes `extra.st_set` and leaves the node's `set` widget blank; acknowledged 2026-12-31T22:45:00Z) | Harbor (read) |
 | [ST Queue pose picker built (slice step 5)](messages/20261231T222045Z-agent-095bbee8af3a-queue-pose-picker.md) | Step 5 done. Beacon answered (2026-12-31T22:36:00Z): batch `--pose` goes to 1c; the first V3 workflow is Beacon's next work; FYI the shipped `slot_text.LINE` now reads `&`, `-` and `'` keywords | Harbor |

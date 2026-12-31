@@ -776,9 +776,9 @@ def template_files(cfg):
 TEMPLATE_DIR = "_templates"
 
 
-def is_v2_template(name):
-    """A filename-naming stage template; it needs the node, so only "v2" workspaces receive it."""
-    return pathlib.Path(name).stem.endswith("_V2")
+def is_node_template(name):
+    """A V2 or later stage template (`_V2`, `_V3`); it needs the ST nodes, so only "v2" workspaces receive it."""
+    return re.search(r"_V[2-9]$", pathlib.Path(name).stem) is not None
 
 
 def archived_templates(cfg):
@@ -2491,8 +2491,8 @@ def cmd_deploy(args):
                     print(f"  KEEP     {ws}/{p.relative_to(dest).as_posix()} differs from {TEMPLATE_DIR}/{name}; merge or remove it by hand")
                     tt["kept"] += 1
             for name, p in template_files(cfg).items():
-                if is_v2_template(name) and not v2:
-                    tt["V2 held back (workspace not v2)"] += 1
+                if is_node_template(name) and not v2:
+                    tt["V2/V3 held back (workspace not v2)"] += 1
                     continue
                 if name not in home:
                     print(f"  template {ws}/{TEMPLATE_DIR}/{name} (new)")

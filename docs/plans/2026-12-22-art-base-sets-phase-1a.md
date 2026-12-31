@@ -71,7 +71,8 @@ on today's drifted tokens, labels and `data/art` keys.
 "Prove pose swapping end to end in 1a").** The user's first priority is
 poses (PV1). 1a takes `Pose` through every step end to end: catalogue,
 generator (first V3 template `ST2_Qwen21_Edit_V3`: Qwen21 is V3's
-default engine, user December 31, Harbor's SC17f), the ST Prompt and ST
+default engine, user December 31, Harbor's SC17f; template built
+December 31 by `v3_templates.py` from its V2 twin, tested current), the ST Prompt and ST
 Adaptations nodes, SC11 then the ST Queue pose picker, ST Upgrade and
 `convert`, a user render, and retiring the pose duplicates in one set.
 1b and 1c repeat the path for the other slots. Contracts: Beacon's

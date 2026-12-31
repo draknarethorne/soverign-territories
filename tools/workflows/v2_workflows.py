@@ -8,7 +8,7 @@ upgrade -w WS [FOLDER...] ST Upgrade's command-line twin (bin\\st-upgrade.cmd): 
 copy    SRC DEST          write converted copies of SRC's workflows under DEST, same relative paths
 inplace ROOT --backup-dir convert ROOT's workflows in place after backing each one up
 templates                 (re)build workflows/_templates/<name>_V2.json from each standard template in V2_TEMPLATES and
-                          V2_TEXT_TEMPLATES
+                          V2_TEXT_TEMPLATES, then the V3 twins in v3_templates.V3_TEMPLATES from those
 
 Only graphs with exactly one top-level LoadImage and one SaveImage, SaveImageAdvanced or SaveVideo, or text-to-image
 graphs with no image loader and one SaveImage, are converted; a
@@ -745,6 +745,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "templates":
         build_templates(args.apply)
+        from v3_templates import build_templates as build_v3_templates  # V3 twins derive from the V2 ones just built
+        build_v3_templates(args.apply)
         return
     if args.command == "upgrade":
         upgrade_workspace(args)
