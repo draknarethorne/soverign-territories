@@ -362,8 +362,13 @@ Direction so far (details and sources in the analysis):
       5. Renames: Beacon renamed `scene-with-outfit` to `scene-complete`
          without proposing it first (`6bfde85734`; easy to revert).
          Further candidates: `pose-*` to `alpha-pose-*`; clarify
-         `showcase` against `showcase-photo`; archive
-         `firered-prime-face-lock.txt` (0 cards).
+         `showcase` against `showcase-photo`. Do not archive
+         `firered-prime-face-lock.txt`: no card uses it, but
+         `workspaces.json` `engines.firered.primeFace` puts it in front of
+         every FireRed Prime prompt (`comfy_workflows.py` and
+         `compose.js`). It is a prefix paragraph, not a template, so it
+         could move to a policy piece; the Prime test is duplicated
+         (Python `is_prime`, JavaScript `/1_Alpha/1_Prime/`).
 
   **Gate:** prompt comparison per chunk; user review before deployment.
 - [ ] **P2 ai+you** PV8 Wardrobe choices after PV1.
