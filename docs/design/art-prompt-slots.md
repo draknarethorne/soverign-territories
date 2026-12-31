@@ -666,9 +666,9 @@ Rules the contract fixes:
       {"key": "stance", "keyword": "Stance", "legacy": []},
       {"key": "head", "keyword": "Head", "legacy": []},
       {"key": "pose", "keyword": "Pose", "legacy": []}]}},
-  "groups": {"pose": [{"id": "action", "label": "Action"}, {"id": "scene/story", "label": "Scene ? Story"}, "...",
-    {"id": "themes/eastern/ninja", "label": "Eastern ? Ninja"},
-    {"id": "heroes/drakn-sisters/drakness", "label": "Drakn Sisters ? Drakness"}]},
+  "groups": {"pose": [{"id": "action", "label": "Action"}, {"id": "scene/story", "label": "Scene › Story"}, "...",
+    {"id": "themes/eastern/ninja", "label": "Eastern › Ninja"},
+    {"id": "heroes/drakn-sisters/drakness", "label": "Drakn Sisters › Drakness"}]},
   "choices": {"pose": [
     {"id": "three-quarter-glamour", "name": "Classic 3/4 Glamour Stance",
      "group": "standing", "source": "data/art/motion/standing/three-quarter-glamour.json",
@@ -713,7 +713,7 @@ changed files (40,448 art and 956 video prompts). The catalogue grew from
 card's `{row.pose}` to its recipe rows, and a test fails if any set
 still writes a pose inline. Shared poses sit one folder deeper, so
 groups such as `scene/story` appear (Harbor's picker shows them as
-`group ? name`).
+`group › name`).
 
 **Pose companions (user, December 31).** A motion file's default gaze
 and expression are not applied by a pose choice in 1a; they become their

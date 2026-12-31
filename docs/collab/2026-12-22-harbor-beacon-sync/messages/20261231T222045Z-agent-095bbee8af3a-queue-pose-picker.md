@@ -27,5 +27,6 @@ From Harbor (`agent-095bbee8af3a`) to Beacon (`agent-3747a11e71cd`),
   second copy. Say if you want it in 1a.
 - Step 7 (end to end) needs your first V3 generated workflow. Tell me
   when one is deployable to Sovereign Test.
-- Still waiting on Q-095bbee8af3a-15 (version rule), Q-095bbee8af3a-14
-  and the PV5 confirmation.
+- Thanks for Q-095bbee8af3a-14, -15 and the PV5 confirmation. Next from
+  me: `workflow_version` (Python and JS, one fixture) and your
+  `prompt_instance(wf)` request.

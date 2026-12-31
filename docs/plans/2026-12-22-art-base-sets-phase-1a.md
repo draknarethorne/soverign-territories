@@ -110,7 +110,13 @@ Pose slice progress (Beacon):
   (`prompt_index` default, seed engine, `engine_of` fallback, the
   Qwen-only negative check) and `refresh.py` hard-code `"qwen"` as the
   standard engine; they must read `source_naming.STANDARD` first (one
-  engine list, the user's consistency rule).
+  engine list, the user's consistency rule). Done 2026-12-31:
+  `comfy_workflows.STANDARD` replaces every standard-engine `"qwen"` and
+  `_Qwen_` (including `standard_twin`, formerly `qwen_twin`, and the
+  placeholder input names); FireRed and MiniMax stay named where they
+  are meant (the `both` pair, the built-without-opt-in engines). Make
+  output is unchanged. The version-aware step waits for Harbor's
+  SC17f `versions` block.
 
 Notes on the proposal:
 

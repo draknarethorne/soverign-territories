@@ -175,7 +175,7 @@ class ComposeTests(unittest.TestCase):
         firered = []
         for item in cw.prompt_index(cfg, "firered"):
             item["engine"] = "firered"
-            twin = f"{cw.qwen_twin(item['name'])}.json"
+            twin = f"{cw.standard_twin(item['name'])}.json"
             # FireRed has no text-to-image graph, and polish, brand and card stay Qwen only
             if twin in files and not cw.is_text_item(item) and item["stage"] not in ("polish", "brand", "card"):
                 firered.append(("firered", item, twin))
