@@ -381,6 +381,18 @@ once it closes (SC18).
   ([upgrade rule](workflow-template-versions.md#upgrading-older-workflows-always-supported));
   how far back each V3 feature reaches is decided as the V3 work finds
   gaps. Deploy `convert` uses the same rule.
+  As built (December 31, rule only): `web/v3_upgrade.js` `upgradeToV3`
+  and its Python twin `tools/workflows/v3_upgrade.py` `upgrade_to_v3`
+  (one fixture, `tests/v3_upgrade_cases.json`). They find the prompt
+  instance (`prompt_instance`), move its text (named values first)
+  into ST Prompt unchanged through `link_prompt_nodes`, leave ST
+  Adaptations at its defaults, stamp `extra.st_version: "V3"` (keeping
+  the other `extra` keys) and report the slots whose lines the text holds,
+  from the published catalogue's keywords (legacy ones too). A graph that
+  already holds ST Prompt is left unchanged; one without a prompt
+  subgraph is refused by name. Not yet offered in the ST Upgrade panel or
+  deploy: the version choice there, and how deploy opts in, are agreed
+  with Beacon first.
 
 ### Phase 1a pose slice (Harbor's side)
 

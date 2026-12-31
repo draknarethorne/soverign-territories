@@ -224,6 +224,11 @@ task links its source, which keeps the detail.
   Test (files served byte-identical); not queued, as there is no V3
   workflow yet and queueing would render. The command-line batch still
   queues as saved.
+  **Slice step 6, the V2-to-V3 rule (2026-12-31, Harbor):** one rule for
+  ST Upgrade and deploy convert, `upgradeToV3` / `upgrade_to_v3`, built and
+  fixture-tested in both languages
+  ([as built](../design/st-comfyui-panels.md#panels)). Next: the version
+  choice in ST Upgrade and deploy's opt-in, once agreed with Beacon.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,
