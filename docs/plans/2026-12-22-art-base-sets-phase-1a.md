@@ -70,7 +70,8 @@ on today's drifted tokens, labels and `data/art` keys.
 **Pose slice in 1a (decided December 31, user, in Harbor's session:
 "Prove pose swapping end to end in 1a").** The user's first priority is
 poses (PV1). 1a takes `Pose` through every step end to end: catalogue,
-generator (first V3 template `ST2_Qwen_Edit_V3`), the ST Prompt and ST
+generator (first V3 template `ST2_Qwen21_Edit_V3`: Qwen21 is V3's
+default engine, user December 31, Harbor's SC17f), the ST Prompt and ST
 Adaptations nodes, SC11 then the ST Queue pose picker, ST Upgrade and
 `convert`, a user render, and retiring the pose duplicates in one set.
 1b and 1c repeat the path for the other slots. Contracts: Beacon's
@@ -96,7 +97,7 @@ Pose slice progress (Beacon):
 - [ ] `Body:` to `Stance:` rename in pose data and templates (test render
   by the user); the bare-base `Head:` line clash.
 - [ ] Report-only slot checker (the BS1e direct audit).
-- [ ] Generator emits `ST2_Qwen_Edit_V3` with the ST Prompt and ST
+- [ ] Generator emits `ST2_Qwen21_Edit_V3` with the ST Prompt and ST
   Adaptations nodes and a `set` stamp; retire one set's pose duplicates.
 
 Notes on the proposal:
