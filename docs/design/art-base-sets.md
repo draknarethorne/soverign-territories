@@ -1761,6 +1761,10 @@ draft, not a final design; see the
 
 ### Prompt realization and runtime-choice prototype (December 22)
 
+The shared slot vocabulary, labels and template skeleton for runtime
+choices are proposed in [art prompt slots](art-prompt-slots.md)
+(December 30).
+
 The next art-workflow prototype must align with the supported V2 templates,
 filename-naming nodes and folder queue, rather than treating the old V3
 converted tree as the future workflow layout. Existing V3 runs remain
