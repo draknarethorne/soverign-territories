@@ -118,6 +118,9 @@ task links its source, which keeps the detail.
   (December 30, user). Do it before SC1 and SC7, so picked images, keepers
   and the layout polish are built once. Design:
   [one ST Queue tab](../design/st-comfyui-panels.md#one-st-queue-tab-proposed).
+  Phase 1a (December 31, user: pose swap proven in 1a): SC11 comes first
+  in Harbor's pose slice, and keeps panel state (selections, ticked
+  engines, expanded folders) across sidebar switches.
 - [ ] **P3 ai+you** SC12 Library-driven execution (was EX1 in the
   [ComfyUI execution plan](_archive/superseded-prompts/2026-12-07-comfyui-execution.md#holding-item),
   archived December 30, user, final branch review): pick a batch of
@@ -162,6 +165,12 @@ task links its source, which keeps the detail.
   (the storage approach agreed), Q-095bbee8af3a-1 (which slot names the
   variant) and SC11 (one ST Queue tab, so slot pickers are built once).
   The user's words are in the [SC15 source](#sc15-source-verbatim).
+  Decided December 31 (user): two nodes; the folder queue node kept as
+  the per-workflow quick run on the shared job builder; engine rendering
+  at run time in the swap node (`compose.js` only rewires); a generator
+  `set` stamp; the variant linked to the prefix node. The swap is proven
+  for `Pose` end to end in Phase 1a on `ST2_Qwen_Edit_V3`. Steps:
+  [Phase 1a pose slice](../design/st-comfyui-panels.md#phase-1a-pose-slice-harbors-side).
 - [ ] **P1 ai** SC16 Text-only V2 (December 31, user: "I agree we deal
   with text-only V2 workflow and get one created and it should be aligned
   and I think we have some art to deal with"). A text-to-image graph (no
@@ -928,6 +937,41 @@ The user, in chat on December 31, 2026, after the SC13 rollout:
 > Basically, we'll support swappable items even for older hand-crafted templates - similar to how prompt-rewriting happens with ideo and nova where we'll have a workflow that has toggle to enable swappable prompt and send to a node that offers the slot selections and it would output a new prompt that feeds into the current Image Edit prompts like we have today.  Obviously we'll need to figure out how that works so that the prompt being fed into the subgraph becomes a non-editable field so the only thing you can edit is the prompt in the ST Prompt node (one of our new nodes.)
 > We'll support both positive and negative prompts and feed in the negative when it can be used by the main engine.  I think it's a very, very cool approach - but I still am not sure how it all wires together with the panels also offering up the slot selections for ST Queue (which will include batch as well and also the swappable items based on the workflows chosen and what things).  So there's till some things will run into when we build a POC - but what I want to know are what are the other priorities we have ahead of getting to this point so we can work on all of that and get those out of the way and onto the V3 template POC work.
 > Beacon has a lot to do to generate the "catalogs" of items for each slot for each workflow (since it's going to filter out the selections based on the underlying _set, _base set and such - and that's where a custom or curated one will likely just have access to the entire catalog since it wasn't tied to any underlying _set)   ... so lots of edge cases we'll encounter I have not thought about.   When you do pull Beacon's updates you'll see his design and notes.
+
+Then (December 31, chat, after Harbor answered Beacon's phase review):
+
+> I also want to ask if you agree with the approach to the nodes and whether or not we need more or less nodes and how it all comes together.  It was my initial concept about how a flow "could" work and honestly I don't know if it's the best or if we'd fold things into the ST Queue Folder node or how that one also fits into the entire flow or maybe it's still a stand-alone node that drive the queue of folders based on the selections in the workflow that's open.  Just need your thoughts enough to make the approach to the new pose prompting work in phase 1a tie to our entire set of nodes and panels properly based on your understanding - since you are the owner of that design we need to ensure is updated with the scope for phase 1a poses.
+
+Harbor proposed one ST Prompt node with the swap built in, retiring ST
+Folder Queue after SC11, run-time engine rendering, a set stamp with a
+linked variant, and a choice of phase for the pose proof. The user
+answered (question form, verbatim):
+
+- One or two nodes:
+
+  > The reason I felt for two nodes is that one node is just focused on the prompt texts and the other node was taking that as input and allowing the swaps to occur - and since that node will grow as we provide all the slots - I felt having two nodes might make the GUI less complex - but we'll also need to use the show advanced options in that node and keep the primary slots I swap visible and hide many optional ones I choose later one.  So that was my thinking ahead of time and we can always turn things into a sub-graph to make the final template simpler and hide some of these other - like we have done with all the nodes coming from the original/downloaded templates.
+
+- ST Folder Queue:
+
+  > I'm actually torn on this as it's a useful item to quickly have available in a workflow and yes it duplicates the panel, but sometimes it's easier to have it in a template for easy "running".  That said - if it were more like the floating "Run" and always available - it would be be useful in that manner.  So, if I answer freeze it for now and how things should work is that when we add these new nodes we are now working on the V3 of a template and we'd exclude it from V3, so it's frozen in V2 - which by our last rule we'd still support until we retire V2, so we'd first start with the ST2_xxx_Edit_V3 and follow our process - which we may find holes in as we do the work, since this is first time we'll be working on V3.  It may raise questions about how far back the ST Upgrade and other pieces support original templates, so that's decisions we'll need to make as we go.  What do you think?
+
+- Engine rewrites at run time: "Yes: run-time render(swap(text), engine)
+  in the node; compose only rewires". Set stamp and linked variant: yes.
+  Where the pose swap is proven: "Prove pose swapping end to end in 1a
+  (pull SC11, ST Prompt, picker, Upgrade into 1a)".
+- Notes:
+
+  > Please re-review the use of the ST Queue Folder and the concepts I answered.  I said to freeze it - however I am second guessing that as I do use it when I have a workflow selected and it's simple.  If it primarily shares the underlying code as the panel - then I'd like to figure out how to keep it as a quick access to run the open workflow without having to open the panel and change things.  Main reason is when I switch panels and switch back, it always resets the panel.
+  > So if I am looking at a workflow and have it expanded, switch to the panel to run and then want to run another workflow, I have to click and re-expand to where I was and then run.  If the node is on the workflow, I just select a workflow - queue the the run, select another workflow, queue the run with the selections in the new ST Prompt nodes for each.  Where each may be saved with different slot selections by default.  If that makes sense - the panels operate more globally across multiple workflows which has a use case, but running the queue directly from each workflow is also easy for me.
+
+Then (December 31, chat):
+
+> Which my last comment brings up a question - I assume that we'll be able to handle the fact that in a workflow with the new prompt nodes that they can have preset selections and I can override them in a workflow and it will save them locally in the workspace - so if I do run that workflow for any engine, those settings pass throug - not just the prompts and images injected.  So our dynamic creation of Ideogram or Nova would also carry through the slot selections.
+
+Harbor's resulting design (two nodes, the folder queue kept as the
+per-workflow quick run on the shared job builder, panel state kept across
+sidebar switches, the Phase 1a pose slice) is in
+[prompt slots in the nodes and panels](../design/st-comfyui-panels.md#prompt-slots-in-the-nodes-and-panels-phase-1a-poses).
 
 ## SC16 source (verbatim)
 

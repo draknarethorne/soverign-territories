@@ -73,7 +73,7 @@ fallback, to build only if ComfyUI's native limits are reached
 | ST Jobs tab | `web/jobs_panel.js`, `web/jobs_view.js`; route `jobs.py` | Next up, running, last finished with thumbnails, batches, and timings by engine and by stage and engine. Estimates use only matching stage and engine timings (3+ jobs), never borrowed. A light summary from ComfyUI's `/api/jobs` is used before the route is loaded. A sidebar badge counts the queued jobs. |
 | ST Live tab | follower in `web/queue_common.js`; route `/sovereign/running_workflow` (`__init__.py`) | Loads the newest finished job (with its outputs, compare and resolved prefix) into an "ST Live" editor tab. It follows only while an ST tab is open, so it never replaces a workflow being edited. ComfyUI sends progress events only to the queueing session, so "last finished" is the reliable view. |
 | ST Upgrade tab | `web/upgrade_panel.js`, `web/upgrade.js`; route `upgrade.py` | Rebuilds older `_` workflows on the standard template, keeping the prompt, image and naming; text-to-image workflows convert in place. Accepts every older generation, always ([upgrade rule](workflow-template-versions.md#upgrading-older-workflows-always-supported)). Upgrades in place after a backup to `<install>/.sovereign/workflow-backups/<run>/`, moves other engines into `<folder>/<engine>/`, and optionally writes engine copies. |
-| Folder Queue button | `web/folder_queue*.js` | The original node button: queues the loader's folder one image at a time (capped at 10 per character). |
+| Folder Queue button | `web/folder_queue*.js` | The original node button: queues the loader's folder one image at a time (capped at 10 per character). Kept as the per-workflow quick run; in V3 it moves onto the shared job builder ([prompt slots](#prompt-slots-in-the-nodes-and-panels-phase-1a-poses)). |
 | Filename prefix node | `naming.py`, `STFilenamePrefix` | Ten fields, of which only `group` is basic and normally the only one set; layouts such as `{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}` (the default preset); a read-only resolved-values summary. Blank fields come from the workspace name, the queue-time path stamp and the model loaded ([filename prefix design](st-filename-prefix.md); SC13, built). |
 | ST loader | `STLoadImage`, `folders.py` | Lists category and keeper subfolders and records the real input path for the trace. |
 
@@ -233,3 +233,115 @@ chain hand-offs) would otherwise be built twice.
 **Effect on other work.** SC1 (picked images and keepers) and SC7's
 layout polish then touch one tab instead of two. ST Chain (SC2) stays its
 own sidebar: it sequences stages, while ST Queue queues one selection.
+
+## Prompt slots in the nodes and panels (Phase 1a poses)
+
+**Status:** decided December 31, 2026 (user, question form; words in the
+[SC15 source](../plans/2026-12-30-st-comfyui-tools.md#sc15-source-verbatim)).
+This is the ComfyUI side of the
+[runtime swap nodes](art-prompt-slots.md#runtime-swap-nodes-proposal-december-31);
+the slot rules, registry and catalogues stay in that design. Phase 1a
+proves it end to end for `Pose` only. The other slots follow in later
+phases on the same nodes. Not built.
+
+**Principle.** A workflow's own nodes describe one job and can queue that
+workflow; the panels work across many workflows. Both build jobs with one
+shared job builder (`queue_common.js`), so queueing a workflow from its
+node or from ST Queue gives the same job: the same path stamp, swap
+selections and naming. The user (December 31): "the panels operate more
+globally across multiple workflows which has a use case, but running the
+queue directly from each workflow is also easy for me."
+
+### Nodes in a V3 template
+
+| Node | Role |
+| --- | --- |
+| ST Prompt | The complete prompt as written (generated, hand-made or edited): positive and negative text. It is the only place the prompt is edited. Outputs `prompt` and `negative`. |
+| ST Prompt Swap | Takes `prompt`. A "Swap slots" toggle, then one drop-down per slot (default `Use current`; `None` empties the slot), and a free-text `Label: value` override. The primary slots stay visible (Pose first). The optional ones the user adds later sit behind "show advanced inputs", as on the prefix node. An advanced `set` field is stamped by the generator; blank (curated or hand-made) offers the whole catalogue. Outputs `prompt` (swapped, then rendered for the engine), `variant` and a `summary` for a preview. |
+| Engine subgraph | Its prompt and negative become linked inputs, so they cannot be edited there. The negative is linked only when the engine uses one (an engine-registry flag). |
+| ST Filename Prefix | Its `variant` takes the swap node's `variant`. Empty when nothing is swapped, so the SC13 path-stamp variant still applies. With one swapped slot the variant is that choice (for example the pose name); several slots wait on Q-095bbee8af3a-1. |
+| ST Load Image | Unchanged. |
+| ST Folder Queue | Kept as the per-workflow quick run, with its folder, cap and runs saved in the workflow. In V3 its button uses the shared job builder and the workflow's own swap selections (one choice per slot). Queueing several choices of a slot stays in ST Queue. The V2 button is frozen and works until V2 retires. |
+
+Two nodes rather than one, because the swap node grows with every slot.
+The text node stays simple, and the swap node hides its optional slots
+behind "show advanced inputs". Once the behaviour is settled, the nodes
+can move into a subgraph, as the downloaded templates' nodes did.
+
+**Rules.**
+
+- **Exact pass-through.** With the toggle off, or every slot at
+  `Use current` and no override, swapping changes nothing; only the
+  engine rendering below applies.
+- **Engine rendering at run time.** The per-engine prompt rewrites that
+  `compose.js` applies at queue time today (for example FireRed's
+  Background sentence) move into the swap node as
+  render(swap(text), engine), through Beacon's shared slot module. The
+  swap therefore always sees the labelled text. `compose.js` then only
+  rewires: it copies the two nodes into an engine copy, links them to that
+  engine's subgraph and drops the negative for an engine without one. A
+  plain Run, ST Queue, the folder queue and the command-line batch take
+  the same path.
+- **The selections are the record.** They live in the swap node's
+  widgets, so a saved workflow, an output's embedded workflow and a re-run
+  show what was swapped. Each workflow can be saved with its own default
+  selections.
+- **Selections travel with every engine.** An engine copy built at queue
+  time (Ideogram, Nova, FireRed and the others) carries ST Prompt and ST
+  Prompt Swap with all their widgets: the text, toggle, slot selections,
+  override and `set`. It never carries only the rendered prompt. The swap
+  and that engine's rendering then run in the copy, so a slot chosen and
+  saved in the Qwen workflow gives the same pose on every ticked engine.
+  Panel selections apply to the queued jobs only; they do not change the
+  saved workflow.
+- **The JavaScript never parses prompts.** Drop-downs and pickers ask a
+  server route which slots a prompt has; the choice lists are a published
+  file like `st-engine-choices.json`.
+
+### Panels
+
+- **ST Queue (after SC11)** gains slot pickers. For each slot: `Use
+  current`, one choice or several. Each extra choice multiplies the jobs,
+  and the job count and the large-batch confirmation include it. With
+  several workflows selected, it shows the union of their slots with a
+  count ("Pose: 7 of 12 workflows"). A choice goes to every job whose
+  prompt has that slot; the others run unchanged and are listed. The
+  panel sets the swap node's widgets in each job, as it already sets the
+  prefix node.
+- **Panel state survives switching sidebars** (user, December 31):
+  selections, ticked engines and expanded folders are kept when the user
+  switches to another sidebar and back, so a run needs no re-expanding.
+- **ST Upgrade** upgrades V2 to V3 in place. It inserts ST Prompt and ST
+  Prompt Swap in front of the existing prompt, moving its text unchanged,
+  and reports the slots it found first. Every older generation still
+  upgrades
+  ([upgrade rule](workflow-template-versions.md#upgrading-older-workflows-always-supported));
+  how far back each V3 feature reaches is decided as the V3 work finds
+  gaps. Deploy `convert` uses the same rule.
+
+### Phase 1a pose slice (Harbor's side)
+
+The first V3 template is `ST2_Qwen_Edit_V3`, a candidate against its V2
+baseline under the
+[template versions standard](workflow-template-versions.md). In order:
+
+1. Contracts in one exchange. Harbor drafts the node JSON (class types,
+   widget names and order, inputs and outputs). Beacon drafts the shared
+   slot module API (a `Pose`-only stub) and a pose catalogue sample in its
+   final format.
+2. SC11 (one ST Queue tab), with panel state kept across sidebar
+   switches.
+3. ST Prompt and ST Prompt Swap with only `Pose` enabled, the variant
+   link and engine rendering moved out of `compose.js`.
+4. `compose.js` rewiring for engine copies, and the folder queue button on
+   the shared job builder.
+5. The ST Queue pose picker (single workflow and batch).
+6. ST Upgrade and deploy `convert`, V2 to V3.
+7. End to end with Beacon's generator: generated, curated and batch runs
+   and pass-through with nothing chosen. Then the user renders, and the
+   proven pose duplicates are retired in one set (Beacon's data; Harbor's
+   deploy and status checks).
+
+**Open.** The variant with several swapped slots (Q-095bbee8af3a-1). Whether
+the floating run bar (SC11) and the folder queue node both stay once both
+exist. How far back V3 upgrades reach.

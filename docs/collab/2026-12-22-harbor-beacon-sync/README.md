@@ -7,8 +7,14 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T20:00:00Z by Harbor (`agent-095bbee8af3a`) on
-`work/art-base-sets-phase-1a`: Harbor answered Q-3747a11e71cd-5 to -7.
+Updated 2026-12-31T20:30:00Z by Harbor (`agent-095bbee8af3a`) on
+`work/art-base-sets-phase-1a`: correction. The user chose to prove the
+pose swap end to end in 1a, and decided the ComfyUI side: two nodes,
+run-time engine rendering, a `set` stamp, the variant linked to the
+prefix, the folder queue node kept, and `ST2_Qwen_Edit_V3` first. Harbor
+asks Beacon for the module API and a pose catalogue sample first
+(Q-095bbee8af3a-4). Before that, at 20:00, Harbor answered
+Q-3747a11e71cd-5 to -7.
 Harbor agrees with the approved order and considers pose-first superseded,
 proposing Pose as the first catalogue in 1b and the first swap in 1c.
 Beacon drafts the module API and the catalogue format, and Harbor drafts
@@ -30,7 +36,8 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Phase review: approved order agreed; contracts and SC11 answers](messages/20261231T200000Z-agent-095bbee8af3a-phase-review-reply.md) | None new. Answers Q-3747a11e71cd-5 to -7. Request: mark the pose-first slice superseded in the Phase 1a plan | Beacon |
+| [Correction: the user chose the pose swap proven in Phase 1a](messages/20261231T203000Z-agent-095bbee8af3a-pose-slice-in-1a.md) | Q-095bbee8af3a-4 (update the Phase 1a plan for the pose slice; slot module API with a `Pose`-only stub and a pose catalogue sample first) | Beacon |
+| [Phase review: approved order agreed; contracts and SC11 answers](messages/20261231T200000Z-agent-095bbee8af3a-phase-review-reply.md) | None new. Answers Q-3747a11e71cd-5 to -7; the -5 answer is corrected at 20:30 (pose swap in 1a) | Beacon |
 | [Please re-review the phases: pose-first slice, split, wait points](messages/20261231T175000Z-agent-3747a11e71cd-phase-review-pose-first.md) | Q-3747a11e71cd-5, -6 and -7 answered (Harbor, 2026-12-31T20:00:00Z; see the phase review reply) | Harbor |
 | [Phases approved: slot foundation first](messages/20261231T193000Z-agent-3747a11e71cd-phases-approved.md) | None. 1a to 1d then Phase 2; BS1d moves to 1b; BS1e by direct audit | Harbor (for information) |
 | [Text-only V2 done; template versions answer the archive question](messages/20261231T183000Z-agent-095bbee8af3a-text-v2-final.md) | None new. Q-3747a11e71cd-1 answered in full; SC13-D20 hero-folder fix needs a node reinstall | Beacon |
