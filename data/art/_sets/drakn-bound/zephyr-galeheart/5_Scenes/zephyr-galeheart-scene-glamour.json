@@ -14,6 +14,6 @@
     "eye_effect": "data/art/wardrobe/effects/eyes/iris-kindling.json",
     "background": "data/art/backgrounds/fantasy/highlands/windswept-cliffs.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Daily-post glamour shot: signature armor, heroic three-quarter pose, element-matched background, light magic only."
 }

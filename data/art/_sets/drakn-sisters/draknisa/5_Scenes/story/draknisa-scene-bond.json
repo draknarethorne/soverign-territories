@@ -15,6 +15,6 @@
     "companion": "data/art/heroes/drakn-sisters/draknisa/companion/draknisa-bond-dragon.json",
     "background": "data/art/heroes/drakn-sisters/draknisa/backgrounds/fantasy/bond/aquaria-tide-cavern.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "BOND: the first meeting with her Elder Dragon in its lair, her palm against its snout as the bond forms."
 }

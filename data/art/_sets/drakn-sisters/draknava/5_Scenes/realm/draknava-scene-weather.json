@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/wind/mountain-pass-cloud-sea.json",
     "realm": "data/art/realms/wind-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Weather in her wind homeland (weather); realistic, from realms/wind-lands and backgrounds/fantasy/country/wind."
 }

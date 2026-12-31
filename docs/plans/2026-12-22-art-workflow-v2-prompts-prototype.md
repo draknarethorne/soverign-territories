@@ -317,13 +317,17 @@ Direction so far (details and sources in the analysis):
       it sets `keyDetails: []` (the five preserve cards). 115 prompts
       changed, header only (the two-line header became one line).
     - Done: `scene-with-companion` and `scene-glamour` merged into
-      `5_Scenes/scene-with-outfit-human.txt`: optional `Companion:` and
+      `5_Scenes/scene-complete-human.txt`: optional `Companion:` and
       `Jewelry:` lines, and the photography sentence now comes from
       `components.photo_style` (default
       `studio/photography/scene-full-body-85mm.json`; glamour cards set
       `scene-glamour-85mm.json`, which also carries the glamour
       negatives). 2,103 scene prompts changed in the header only; the 47
       glamour prompts also gain one blank line before `Jewelry:`.
+    - Done: renamed `scene-with-outfit-human.txt` to
+      `scene-complete-human.txt`, matching the documented complete and
+      staged scene split (0 prompt changes; prompt names come from card
+      paths).
     - Open (user decision): `scene-combat` and `scene-minimal` stay
       separate. Merging them would add the casting eye-effect line and
       the figure negatives to their 150 prompts; minimal's modern scenes

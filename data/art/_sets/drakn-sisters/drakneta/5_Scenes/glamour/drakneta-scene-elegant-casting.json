@@ -12,6 +12,6 @@
     "effects": "Forked bolts of {{MAGIC}} lightning arc from her fingertips and crackle around a sphere of energy in her hand, static lifting her hair.",
     "background": "data/art/heroes/drakn-sisters/drakneta/backgrounds/fantasy/casting/summit-sigil-lightning.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Elegant casting: unique gown that fits her magic, hands-only complex casting stance with wind."
 }

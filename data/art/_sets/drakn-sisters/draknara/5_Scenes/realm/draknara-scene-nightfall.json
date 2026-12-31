@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/earth/cliff-dwellings-evening.json",
     "realm": "data/art/realms/earth-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Nightfall in her earth homeland (night); realistic, from realms/earth-lands and backgrounds/fantasy/country/earth."
 }

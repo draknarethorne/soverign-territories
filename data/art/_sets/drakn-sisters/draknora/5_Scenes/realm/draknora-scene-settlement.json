@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/fire/forge-village-smoke.json",
     "realm": "data/art/realms/fire-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Settlement in her fire homeland (settlement); realistic, from realms/fire-lands and backgrounds/fantasy/country/fire."
 }

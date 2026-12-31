@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/darkness/ruined-abbey-moonlit-storm.json",
     "realm": "data/art/realms/darkness-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Weather in her darkness homeland (weather); realistic, from realms/darkness-lands and backgrounds/fantasy/country/darkness."
 }

@@ -1,7 +1,7 @@
 {
   "kind": "base-set",
   "stage": "scene",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "name": "Roman",
   "components": {
     "pose": "data/art/motion/standing/over-the-shoulder-glance.json",

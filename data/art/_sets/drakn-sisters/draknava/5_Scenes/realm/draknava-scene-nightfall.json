@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/wind/gorge-footbridge-night.json",
     "realm": "data/art/realms/wind-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Nightfall in her wind homeland (night); realistic, from realms/wind-lands and backgrounds/fantasy/country/wind."
 }

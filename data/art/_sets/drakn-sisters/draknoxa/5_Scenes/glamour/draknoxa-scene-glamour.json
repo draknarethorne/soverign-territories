@@ -14,6 +14,6 @@
     "eye_effect": "data/art/wardrobe/effects/eyes/iris-kindling.json",
     "background": "data/art/heroes/drakn-sisters/draknoxa/backgrounds/fantasy/throne/thorned-iron-conservatory-throne.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Daily-post glamour shot: evening gown, runway strut, element-matched background, light magic only."
 }

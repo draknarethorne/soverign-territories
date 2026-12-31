@@ -13,6 +13,6 @@
     "companion": "data/art/heroes/drakn-sisters/draknara/companion/her-aligned-elder-dragon-terrador-a-vast.json",
     "background": "data/art/heroes/drakn-sisters/draknara/backgrounds/fantasy/evening/canyon-rim-lantern-terrace.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Complete (unstaged) Enchanted Evening: the same pose, ambient glow, companion and terrace as the staged card, with the gown named as a library piece so it runs straight from the A-pose."
 }

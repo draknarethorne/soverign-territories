@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/ice/pine-valley-blizzard.json",
     "realm": "data/art/realms/ice-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Weather in her ice homeland (weather); realistic, from realms/ice-lands and backgrounds/fantasy/country/ice."
 }

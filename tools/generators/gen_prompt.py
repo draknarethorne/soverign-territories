@@ -381,7 +381,7 @@ TEMPLATE_KEY_DEFAULTS = {
 }
 # The edit stages run at a high denoise (_templates/heroes/*.txt, 0.7 to 0.95), where the incoming image no longer pins the likeness, so they state it too: the same
 # hair, eyes, skin and own-bust lines as the Prime and Bare steps. Hair edits do not restate the hair; a staged scene only restates the face.
-for _t in ("wardrobe-human.txt", "scene-combat-human.txt", "scene-minimal-human.txt", "scene-with-outfit-human.txt",
+for _t in ("wardrobe-human.txt", "scene-combat-human.txt", "scene-minimal-human.txt", "scene-complete-human.txt",
            "showcase-human.txt", "showcase-photo-human.txt", "pose-view-human.txt", "motion-human.txt"):
     TEMPLATE_KEY_DEFAULTS[_t] = ["hair", "ownBust", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["head-human.txt"] = ["hair", "eyes", "skin"]

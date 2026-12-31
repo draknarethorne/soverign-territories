@@ -106,7 +106,7 @@ class SceneBackgroundOrderTests(unittest.TestCase):
             "5_Scenes/scene-combat-human.txt": True,
             "5_Scenes/scene-minimal-human.txt": True,
             "5_Scenes/scene-staged-human.txt": True,
-            "5_Scenes/scene-with-outfit-human.txt": True,
+            "5_Scenes/scene-complete-human.txt": True,
         }
         for name, has_realm in templates.items():
             with self.subTest(template=name):
@@ -2914,7 +2914,7 @@ class TemplateRangeTests(unittest.TestCase):
         return float(m.group(2) or m.group(1))
 
     def test_edits_that_change_a_lot_run_high(self):
-        for name in ("bare-human.txt", "wardrobe-human.txt", "scene-with-outfit-human.txt", "pose-view-human.txt", "showcase-human.txt"):
+        for name in ("bare-human.txt", "wardrobe-human.txt", "scene-complete-human.txt", "pose-view-human.txt", "showcase-human.txt"):
             self.assertGreaterEqual(self.high(name), 0.9, name)
         self.assertGreaterEqual(self.high("motion-human.txt"), 0.95)
         for name in ("head-human.txt", "hair-human.txt", "scene-staged-human.txt"):

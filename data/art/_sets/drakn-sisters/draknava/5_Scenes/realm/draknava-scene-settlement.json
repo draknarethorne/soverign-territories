@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/wind/windmill-hill-village.json",
     "realm": "data/art/realms/wind-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Settlement in her wind homeland (settlement); realistic, from realms/wind-lands and backgrounds/fantasy/country/wind."
 }

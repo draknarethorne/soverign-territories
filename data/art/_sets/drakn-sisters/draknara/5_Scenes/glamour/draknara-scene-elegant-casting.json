@@ -12,6 +12,6 @@
     "effects": "Swirling stones, dust and motes of {{MAGIC}} light lift off the ground around her hands, tremors rippling the earth.",
     "background": "data/art/heroes/drakn-sisters/draknara/backgrounds/fantasy/casting/standing-stone-ring-canyon.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Elegant casting: unique gown that fits her magic, hands-only complex casting stance with wind."
 }

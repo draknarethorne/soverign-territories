@@ -12,6 +12,6 @@
     "effects": "Curling tendrils of {{MAGIC}} toxic mist coil around her hands and a glowing droplet hangs between her fingertips.",
     "background": "data/art/heroes/drakn-sisters/draknoxa/backgrounds/fantasy/casting/toxic-swamp-ruin.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Elegant casting: unique gown that fits her magic, hands-only complex casting stance with wind."
 }

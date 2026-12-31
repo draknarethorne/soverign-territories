@@ -35,7 +35,7 @@ active migration source, not generated output.
 | Identity | `data/art/heroes/<group>/<slug>-thorne.json` | Who she is: colours, eyes, skin, build | `draknisa-thorne.json` |
 | Piece | `data/art/wardrobe`, `cosmetics`, `themes`, `races`, `backgrounds`, `heroes/.../<slug>/` | One reusable chunk of description | a bikini, a gown, a throne room |
 | Card | `data/art/_sets/<group>/<slug>/<phase>/<family>/` | A recipe: which pieces to use, in which template | `draknisa-scene-robe.json` |
-| Template | `data/art/_templates/heroes/<stage>/*.txt` | Static prompt scaffolding with `{{TOKENS}}` | `scene-with-outfit-human.txt` |
+| Template | `data/art/_templates/heroes/<stage>/*.txt` | Static prompt scaffolding with `{{TOKENS}}` | `scene-complete-human.txt` |
 
 ```text
 piece + piece + identity --(card + template)--> prompt .txt --> workflow .json --> ComfyUI --> image
@@ -212,7 +212,7 @@ A card chooses a template and fills its slots. Real example, `draknisa-scene-rob
     "background": "data/art/heroes/drakn-sisters/draknisa/backgrounds/fantasy/sanctum/enchanted-tide-pool-atrium.json",
     "holding": "data/art/heroes/drakn-sisters/draknisa/weapons/tidepearl-staff.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "denoise": "~0.5-0.7"
 }
 ```
@@ -237,7 +237,7 @@ Pick the template by the job:
 
 | Template | Use it for |
 | --- | --- |
-| `scene-with-outfit-human.txt` | Default: A-pose in, outfit and scene out. Add `components.companion` for a bonded dragon or pet; set `components.photo_style` to `data/art/studio/photography/scene-glamour-85mm.json` for daily-post glamour shots |
+| `scene-complete-human.txt` | Default: A-pose in, outfit and scene out. Add `components.companion` for a bonded dragon or pet; set `components.photo_style` to `data/art/studio/photography/scene-glamour-85mm.json` for daily-post glamour shots |
 | `scene-combat-human.txt` | Martial heroes, no eye-glow line |
 | `scene-minimal-human.txt` | Quick, simple scenes |
 | `scene-staged-human.txt` | Edits a finished render; only adds atmosphere |

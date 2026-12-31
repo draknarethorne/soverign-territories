@@ -16,6 +16,6 @@
     "background": "data/art/backgrounds/fantasy/country/lightning/wet-crossroads-road.json",
     "realm": "data/art/realms/lightning-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Wayfarer in her lightning homeland (road); realistic, from realms/lightning-lands and backgrounds/fantasy/country/lightning."
 }

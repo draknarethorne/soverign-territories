@@ -622,7 +622,7 @@ data/art/
 │                                   pose-view-human.txt (turnaround from the A-pose),
 │                                   head-human.txt (any angle/framing/expression), hair-human.txt,
 │                                   motion-human.txt, wardrobe-human.txt (clothing and armor),
-│                                   scene-staged-human.txt, scene-with-outfit-human.txt
+│                                   scene-staged-human.txt, scene-complete-human.txt
 │                                   (optional Companion line; glamour via components.photo_style),
 │                                   scene-minimal-human.txt,
 │                                   scene-combat-human.txt — no casting-eyes-glow line, for
@@ -750,7 +750,7 @@ Belt&kit (no Holding at all). That's expected, not a bug: a new outfit shape may
 template variant rather than forcing every outfit through one fixed slot list. The **scene** stage
 has four template variants for this reason (see "Complete vs staged scenes" below): `scene-staged-human.txt` (preserve everything from a prior
 stage, only add atmosphere — the **two-stage** path: feed in an already-rendered clothing/armor
-image), `scene-with-outfit-human.txt` (describe the outfit directly — the **single-stage**,
+image), `scene-complete-human.txt` (describe the outfit directly — the **single-stage**,
 A-pose-in/full-scene-out path; its optional `Companion:` line takes `components.companion` for a bonded
 pet/dragon), `scene-combat-human.txt` (martial heroes, no casting-eyes line) and `scene-minimal-human.txt` (wearing/pose/effects/background only — no
 jewelry/weapon/companion slots, for lower-priority content like the Angel Primes test-bed where
@@ -787,7 +787,7 @@ Every scene card is one of two kinds, readable from its **name** (no folders, no
 
 | Kind | Incoming image | How to tell | Used for |
 | --- | --- | --- | --- |
-| **Complete** (default) | the hero's A-pose in the bikini | no marker; template is `scene-with-outfit`, `-with-companion`, `-combat` or `-minimal` | every `*-scene-signature` and every themed scene |
+| **Complete** (default) | the hero's A-pose in the bikini | no marker; template is `scene-complete`, `-with-companion`, `-combat` or `-minimal` | every `*-scene-signature` and every themed scene |
 | **Staged** | a pre-rendered stage image (an armor or clothing render) | `-staged-` in the artId and file name, `_Staged_` in the output name, template `scene-staged-human.txt` | experiments that reuse an existing render |
 
 A complete scene fully describes the result in JSON (outfit, pose, effects, companion, background, realm), so it can be
@@ -1478,7 +1478,7 @@ Lashes and brows are deliberately understated. To make them pop in one scene, se
 ## Glamour and lair shots (daily posts)
 
 Every card hero has a `<hero>-scene-glamour` card and every Elder Dragon a `<dragon>-scene-lair` card, built for
-publishing one picture a day. Glamour shots (`scene-with-outfit-human.txt` with
+publishing one picture a day. Glamour shots (`scene-complete-human.txt` with
 `components.photo_style` = `studio/photography/scene-glamour-85mm.json`) use an elegant outfit, an enticing pose for
 the sisters or a powerful stance for the bound heroes, an element-matched background and understated magic (subtle
 iris glow plus a light effect line). Lair shots (`scene-lair-dragon.txt`) are text-to-image: the dragon at rest in a

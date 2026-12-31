@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/grass/old-growth-forest-shafts.json",
     "realm": "data/art/realms/grass-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Homeland in her grass homeland (establishing); realistic, from realms/grass-lands and backgrounds/fantasy/country/grass."
 }

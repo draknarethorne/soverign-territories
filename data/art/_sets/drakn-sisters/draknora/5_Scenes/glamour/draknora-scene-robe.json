@@ -13,6 +13,6 @@
     "effects": "Small curls of living flame drift at different heights around her open hand, the embroidered flames on the robe seeming to flicker with real warmth, a soft orange glow on the walls.",
     "background": "data/art/heroes/drakn-sisters/draknora/backgrounds/fantasy/sanctum/forge-observatory-orrery.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Signature-robe scene: her ceremonial robe in a sanctum that suits her element and class (after the Dawn)."
 }

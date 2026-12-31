@@ -16,6 +16,6 @@
     "background": "data/art/backgrounds/fantasy/country/ice/snowy-pass-mule-track.json",
     "realm": "data/art/realms/ice-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Wayfarer in her ice homeland (road); realistic, from realms/ice-lands and backgrounds/fantasy/country/ice."
 }

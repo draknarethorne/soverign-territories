@@ -15,7 +15,7 @@
     "legs_feet": "data/art/wardrobe/footwear/sandals/gladiator-sandals.json",
     "makeup": "data/art/cosmetics/makeup/glam/halo-eye-shimmer.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "NOT canon. MODEL PORTFOLIO (world): a non-character story moment testing the identity in this look.",
   "overrides": {
     "palette": {

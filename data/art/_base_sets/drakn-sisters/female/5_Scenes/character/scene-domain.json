@@ -76,6 +76,6 @@
     "eye_effect": "data/art/wardrobe/effects/eyes/{row.eyes}.json",
     "background": "{pick}"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "DOMAIN: her {key} element at work in her homeland; from data/art/_settings/scene-recipes.json."
 }

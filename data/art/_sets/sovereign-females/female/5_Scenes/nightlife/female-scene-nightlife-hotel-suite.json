@@ -18,7 +18,7 @@
     "footwear": "data/art/wardrobe/footwear/barefoot/barefoot.json",
     "sheen": "data/art/wardrobe/finishes/satin.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "NOT canon. MODEL PORTFOLIO (nightlife): a non-character story moment testing the identity in this look.",
   "overrides": {
     "palette": {

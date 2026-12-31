@@ -14,6 +14,6 @@
     "background": "data/art/heroes/drakn-sisters/drakness/backgrounds/fantasy/sanctum/necromancer-lore-vault.json",
     "holding": "data/art/heroes/drakn-sisters/drakness/weapons/reaper-scythe.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Signature-robe scene: her ceremonial robe in a sanctum that suits her element and class (after the Dawn)."
 }

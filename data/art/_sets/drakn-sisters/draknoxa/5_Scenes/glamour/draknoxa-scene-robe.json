@@ -14,6 +14,6 @@
     "background": "data/art/heroes/drakn-sisters/draknoxa/backgrounds/fantasy/sanctum/bayou-stilt-apothecary-veranda.json",
     "holding": "data/art/heroes/drakn-sisters/draknoxa/weapons/alembic-staff.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "Signature-robe scene: her ceremonial robe in a sanctum that suits her element and class (after the Dawn)."
 }

@@ -15,6 +15,6 @@
     "background": "data/art/backgrounds/fantasy/country/grass/meadow-wildflower-rainstorm.json",
     "realm": "data/art/realms/grass-lands.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-complete-human.txt",
   "notes": "REALM SERIES: Weather in her grass homeland (weather); realistic, from realms/grass-lands and backgrounds/fantasy/country/grass."
 }
