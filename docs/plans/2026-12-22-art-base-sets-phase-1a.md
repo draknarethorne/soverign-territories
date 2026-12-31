@@ -5,7 +5,7 @@ when the [art base sets plan](_archive/completed/2026-12-10-art-base-sets.md) me
 [Phase 1 exit](_archive/completed/2026-12-10-art-base-sets.md#phase-1-rescope-and-exit-december-22)
 and was archived at the `work/sandbox-rebase-acceptance` branch close.)
 
-**Queue focus:** BS1e, BS1d
+**Queue focus:** BS1e
 
 **Stream:** the workflow stream (Beacon leads).
 
@@ -41,13 +41,14 @@ December 22; scaffolding removal and deploys stayed in Phase 1):
   passes;
 - the Phase 2 candidate report produced.
 
-## Re-phasing proposal (December 31, awaiting the user's approval)
+## Phases (approved December 31)
 
 The user asked (December 31) to bring the catalog and base-set work, the
 slot and swap design built while making the ST panels, and `data/animation`
-together into phases, so each delivery stays focused. Nothing below has
-moved yet: Queue focus, task IDs and exit criteria change only when the
-user approves.
+together into phases, so each delivery stays focused. The user approved
+the order below as proposed (December 31). Branching (user): phases may
+share a branch or split, decided as the work goes; merge to `main` only at
+a validated phase boundary, never with something partly working.
 
 Why now: the earlier catalog work (item lists, the pose catalog,
 trait-driven selection in BS1d, the runtime-choice prototype AT20/BS8)
@@ -65,6 +66,16 @@ on today's drifted tokens, labels and `data/art` keys.
 | **1c Runtime swap** | ST Prompt and ST Prompt Swap nodes on the shared module; panels set selections per job and across batches; ST Upgrade finds slots in curated workflows by keyword and merges duplicates. Video prompts swap motion, camera and look the same way. | The swap trial, SC15 (Harbor, GUI side), AT20, BS8a/b, AT31 output folders for selections, PV6 Upgrade survey gaps | A curated workflow, a generated one and a video prompt each swap one slot and pass through unchanged with nothing chosen |
 | **1d 0_Edit picker** | Detail slots with apply, keep or omit; levels by framing (eye close-up, head, chest, waist-up, full body); one toggle-everything 0_Edit workflow plus pre-generated presets; custom policies as ordinary slot choices. | The 0_Edit sections of the slot design, AT32 (face and identity keep wording) | Today's 0_Edit grid regenerates from presets; a hair-only run keeps the other details |
 | **2 Content** (today's Phase 2) | Looks, names and tags, pushed-up defaults; Qwen21 wording tests (Hair vs Hairstyle, footwear placement); snaps saved back into `data/art`; the coming `data/art` re-organisation. | BS7a-g, BS2f, PV2, PV3, PV5, AT30, snap save-back | Per family, approved by prompt diff |
+
+**Pose-first slice (proposed December 31, pending Harbor's review and
+the user).** The user's first priority is poses (PV1). Proposal: 1a also
+takes `Pose` through every step end to end (catalogue, generator, nodes,
+ST Queue, Upgrade, a user render, retiring the pose duplicates in one
+set); 1b and 1c repeat the path for the other slots. Split, wait points
+and mocks are in Beacon's
+[review request](../collab/2026-12-22-harbor-beacon-sync/messages/20261231T175000Z-agent-3747a11e71cd-phase-review-pose-first.md).
+Phase 1a work starts only when Harbor and Beacon agree and the user
+confirms.
 
 Notes on the proposal:
 
@@ -115,10 +126,20 @@ Rerun the chain on the current library before calling the audit v3f.
   that differ by sex, so this needs prototype rework, not a bypass.
 - `pipeline_model.py` and later steps were not run. They also carry the
   retired-kit debt.
-- **Decision for the user:** rework `traits_model` and `pipeline_model`
-  for the current library, or replace the v3f audit with a direct audit
-  of the current library through the generator's resolver. Much of the
-  prototype's model has been delivered by BS5a and G16.
+- **Decided (user, December 31): direct audit.** The prototype chain
+  retires for BS1e; its model was largely delivered by BS5a and G16.
+  BS1e closes on a direct audit of the current library through the
+  generator's resolver and the Phase 1a checker (report-only), which
+  covers the v3f findings, the `fill` question and the kit-value
+  accounting. Building that report-only checker is the BS1e instrument,
+  not the BS1d tooling this section gates.
+- **Moved (user, December 31):** the element-gated Sister piece review
+  goes to Phase 1b Catalogs, because it decides what the wardrobe choice
+  lists offer. Today each piece belongs to one Sister (for example
+  `heroes/drakn-sisters/draknava/clothing/ribbon-gown.json`); the 41
+  gated pieces exist only in the prototype's proposal. The review asks,
+  under variety first, which pieces are themes to share and which stay
+  personal. The "before tooling" checklist moves to 1b with BS1d.
 
 - **Variety, historical evidence only.** The retained v3e transform ledger
   has 41 element-gated wardrobe pieces: Darkness 3, Grass and Water 5 each,

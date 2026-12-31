@@ -12,12 +12,6 @@
 
 - [ ] BS1e Complete the remaining review gates before BS1d, checking the whole model, including the [landscape review](design/art-base-sets.md#landscape-review-round-10-december-10) decisions, for over-complication or ... ([art base sets phase 1a](plans/2026-12-22-art-base-sets-phase-1a.md))
 
-### Either of us (1)
-
-**P1 (blocks other work, or cheap and valuable)**
-
-- [ ] BS1d Implement the unified model in the generator (Phase 1a since December 22). Table-driven scenes (G16) and the G12 diagnostics they need moved to BS1g in the [Phase 1 ... ([art base sets phase 1a](plans/2026-12-22-art-base-sets-phase-1a.md))
-
 <details>
 <summary>Deferred work by owning plan</summary>
 
@@ -34,7 +28,7 @@ Open tasks remain in their owning plans; holding is not completion. Use [Now / n
 | [2026-11-05-priority-reset.md](plans/2026-11-05-priority-reset.md) | holding | 3 |
 | [2026-12-10-art-open-topics.md](plans/2026-12-10-art-open-topics.md) | holding | 27 |
 | [2026-12-11-likeness-open-topics.md](plans/2026-12-11-likeness-open-topics.md) | holding | 18 |
-| [2026-12-22-art-base-sets-phase-1a.md](plans/2026-12-22-art-base-sets-phase-1a.md) | active | 26 |
+| [2026-12-22-art-base-sets-phase-1a.md](plans/2026-12-22-art-base-sets-phase-1a.md) | active | 27 |
 | [2026-12-22-art-workflow-v2-prompts-prototype.md](plans/2026-12-22-art-workflow-v2-prompts-prototype.md) | holding | 16 |
 | [2026-12-30-st-comfyui-tools.md](plans/2026-12-30-st-comfyui-tools.md) | holding | 22 |
 
