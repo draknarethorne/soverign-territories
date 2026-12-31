@@ -1,4 +1,4 @@
-// Run: node tools/workflows/filename_node/tests/queue_routes.test.mjs (also run by test_naming.py when Node is available).
+// Run: node tools/workflows/sovereign_territories_nodes/tests/queue_routes.test.mjs (also run by test_naming.py when Node is available).
 // The ST Queue and ST Batch job routes (queue_common.js readJob, composeWith) stamp every job graph with the workflow
 // path it came from (SC13e, SC13g). ComfyUI's app and api modules are stubbed: api serves an in-memory workspace.
 import assert from "node:assert/strict";
@@ -13,7 +13,7 @@ registerHooks({
   },
 });
 
-const PREFIX = "STPOCFilenamePrefix";
+const PREFIX = "STFilenamePrefix";
 const graph = (prefix, fields, loader = "LoadImage") => ({
   definitions: { subgraphs: [{ id: "sg", nodes: [] }] },
   nodes: [{ type: "sg", widgets_values: ["pos", "neg"] }, { type: "SaveImage", widgets_values: [prefix] },
@@ -24,14 +24,14 @@ const qwen = "Female/0_Edit/background/Female_Qwen_Edit_Background.json";
 const files = {
   [qwen]: graph("sovereign-females/female/0_Edit/background/Female_Qwen_Edit_Background",
     ["Category and character folders", "x", "Unknown", "", "sovereign-females", "", "", "", "", ""]),
-  "_templates/ST3_FireRed_Final_V2.json": graph("x", ["Custom", "t", "Unknown", "", "", "", "", "", "", ""], "STPOCLoadImage"),
+  "_templates/ST3_FireRed_Final_V2.json": graph("x", ["Custom", "t", "Unknown", "", "", "", "", "", "", ""], "STLoadImage"),
 };
 const respond = (body, status = 200) => ({ ok: status < 400, status, statusText: String(status),
   text: async () => JSON.stringify(body) });
 globalThis.__st_app = { extensionManager: {} };
 globalThis.__st_api = {
   fetchApi: async (url) => {
-    if (url === "/object_info/STPOCFilenamePrefix") return respond({ [PREFIX]: { input: { optional: { engine: [] } } } });
+    if (url === "/object_info/STFilenamePrefix") return respond({ [PREFIX]: { input: { optional: { engine: [] } } } });
     const path = decodeURIComponent(url.replace(/^\/userdata\//, "")).replace(/^workflows\//, "");
     return path in files ? respond(structuredClone(files[path])) : respond({ error: "not found" }, 404);
   },

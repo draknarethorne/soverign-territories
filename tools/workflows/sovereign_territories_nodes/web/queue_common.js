@@ -60,8 +60,8 @@ export async function confirmLarge(p, jobs) {
 // rejects at validation ("Use only {name}, ..."): every composed job then fails while the installed ones run. Checked
 // once per page load, so a composed job is refused up front instead.
 let engineFields;
-const engineFieldsLoaded = () => (engineFields ??= json("/object_info/STPOCFilenamePrefix").then((o) => {
-  const input = o.STPOCFilenamePrefix?.input ?? {};
+const engineFieldsLoaded = () => (engineFields ??= json("/object_info/STFilenamePrefix").then((o) => {
+  const input = o.STFilenamePrefix?.input ?? {};
   return "engine" in (input.required ?? {}) || "engine" in (input.optional ?? {});
 }).catch(() => true));
 const RESTART = "this ComfyUI needs a restart (once its queue is empty) to load the updated ST filename node; "

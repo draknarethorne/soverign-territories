@@ -1,4 +1,4 @@
-// Run: node tools/workflows/filename_node/tests/batch_queue.test.mjs (also run by test_naming.py when Node is available)
+// Run: node tools/workflows/sovereign_territories_nodes/tests/batch_queue.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
 import { duration, enginesUnder, engineOf, estimateBatch, imagesByFolder, largeBatchWarning, mergeImages, qwenUnder,
   runBatch, selectWorkflows, workflowFolders } from "../web/batch_queue.js";

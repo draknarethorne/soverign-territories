@@ -1600,12 +1600,12 @@ content changes per family. In order:
 ## Workflow V2 groundwork (December 14)
 
 A side-bar Beacon prototype,
-[comfy-filename-naming](../../prototypes/comfy-filename-naming/README.md),
+[comfy-filename-naming](../../tools/workflows/sovereign_territories_nodes/README.md),
 showed that ComfyUI custom nodes can supply at run time what the
 generator writes into every workflow today. A loader node passes on the
 input image's filename, and a naming node builds the save path from it,
 so one workflow files each output under the loaded person and source ID.
-Its [design notes](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md)
+Its [design notes](../../tools/workflows/sovereign_territories_nodes/DESIGN-NOTES.md)
 also propose dropdown nodes that pick a pose, garment, background or size
 when a job is queued, instead of the generator writing one file per
 choice. Early trials with hand-converted Sovereign Females workflows were

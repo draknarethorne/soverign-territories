@@ -1,4 +1,4 @@
-// Run: node tools/workflows/filename_node/tests/jobs_view.test.mjs (also run by test_naming.py when Node is available)
+// Run: node tools/workflows/sovereign_territories_nodes/tests/jobs_view.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
 import { describeOutput, lightSummary } from "../web/jobs_view.js";
 

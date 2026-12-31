@@ -10,9 +10,9 @@ import statistics
 from collections import Counter, defaultdict
 
 try:
-    from .naming import derive_source, source_stamp
+    from .naming import LOADERS, PREFIX_TYPES, derive_source, source_stamp
 except ImportError:  # imported as a top-level module (tools/workflows/test_batch_queue.py)
-    from naming import derive_source, source_stamp
+    from naming import LOADERS, PREFIX_TYPES, derive_source, source_stamp
 
 
 def _registry():
@@ -56,9 +56,9 @@ def describe(nodes, source: str = "") -> dict:
         if not isinstance(node, dict):
             continue
         kind, inputs = node.get("class_type", ""), node.get("inputs") or {}
-        if not image and kind in ("STPOCLoadImage", "LoadImage") and isinstance(inputs.get("image"), str):
+        if not image and kind in LOADERS and isinstance(inputs.get("image"), str):
             image = inputs["image"]
-        if not stage and kind == "STPOCFilenamePrefix" and isinstance(inputs.get("stage", ""), str):
+        if not stage and kind in PREFIX_TYPES and isinstance(inputs.get("stage", ""), str):
             prefix, stage, label = True, str(inputs.get("stage") or ""), str(inputs.get("label") or "")
             engine, variant = str(inputs.get("engine") or "").strip(), str(inputs.get("variant") or "").strip()
             if inputs.get("layout") == "Custom" and not stage.strip():

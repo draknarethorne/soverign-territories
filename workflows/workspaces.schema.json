@@ -190,7 +190,7 @@
     },
     "engines": {
       "type": "object",
-      "description": "The one home of every engine: its name word, folder and how a workflow's model names it. bin\\comfy-nodes.cmd generates tools/workflows/filename_node/web/engines.js from it for the ST nodes and tabs. Adding an engine is an entry here plus its _templates file.",
+      "description": "The one home of every engine: its name word, folder and how a workflow's model names it. bin\\comfy-nodes.cmd generates tools/workflows/sovereign_territories_nodes/web/engines.js from it for the ST nodes and tabs. Adding an engine is an entry here plus its _templates file.",
       "propertyNames": {"pattern": "^[a-z0-9]+$"},
       "additionalProperties": {
         "type": "object",

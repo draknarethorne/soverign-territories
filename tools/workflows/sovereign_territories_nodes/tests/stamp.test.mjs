@@ -1,4 +1,4 @@
-// Run: node tools/workflows/filename_node/tests/stamp.test.mjs (also run by test_naming.py when Node is available).
+// Run: node tools/workflows/sovereign_territories_nodes/tests/stamp.test.mjs (also run by test_naming.py when Node is available).
 // The path stamp and cache key every queued prompt carries (SC13e).
 import assert from "node:assert/strict";
 import { KEY, modelFiles, queueSource, stampGraph, stampPayload } from "../web/stamp.js";
@@ -31,7 +31,7 @@ assert.deepEqual(stampGraph(graph, null).extra, { ds: { scale: 1 } });
 const output = () => ({
   1: { class_type: "UNETLoader", inputs: { unet_name: "qwen_image_2.1_edit_fp8.safetensors" } },
   2: { class_type: "LoraLoaderModelOnly", inputs: { lora_name: "Lightning-4steps.safetensors", model: ["1", 0] } },
-  3: { class_type: "STPOCFilenamePrefix", inputs: { filename: ["5", 1], layout: "Category and character folders" } },
+  3: { class_type: "STFilenamePrefix", inputs: { filename: ["5", 1], layout: "Category and character folders" } },
   4: { class_type: "CLIPTextEncode", inputs: { text: "a photo.png of her" } },
 });
 assert.deepEqual(modelFiles(output()), ["Lightning-4steps.safetensors", "qwen_image_2.1_edit_fp8.safetensors"]);

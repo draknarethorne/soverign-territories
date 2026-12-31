@@ -1,6 +1,6 @@
 // The light ST Jobs summary for a ComfyUI started before the /sovereign/jobs route was installed. Built from ComfyUI's
 // own /api/jobs list, which is cheap but has no stage or engine for jobs still waiting: those come only from the
-// output folders of finished jobs. Same shape as filename_node/jobs.py summarize(), with light: true and no estimate.
+// output folders of finished jobs. Same shape as sovereign_territories_nodes/jobs.py summarize(), with light: true and no estimate.
 
 import ENGINES from "./engines.js";
 

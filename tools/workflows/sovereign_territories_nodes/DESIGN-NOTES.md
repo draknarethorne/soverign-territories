@@ -55,7 +55,7 @@ word. Points to settle before it becomes official:
 - **Generic hero.** Decided December 14: the generic `female` and `male`
   heroes keep their names, and dynamic naming supplies the person at run
   time. Workflow V2 is now plan item BS8 in the
-  [base sets plan](../../docs/plans/_archive/completed/2026-12-10-art-base-sets.md).
+  [base sets plan](../../../docs/plans/_archive/completed/2026-12-10-art-base-sets.md).
 
 ## Why this matters
 
@@ -345,7 +345,7 @@ What the trial showed:
 - The installed copies (Drakness, Sovereign Females, Sovereign Test,
   Sovereign Males) lagged the source by the `pic_<hex>` fix until Dec 21.
   Re-copy `naming.py`, `__init__.py` and `web\` to all four after any source change
-  (since Dec 21: `bin\comfy-nodes.cmd -w "WS" --apply` from `tools\workflows\filename_node`).
+  (since Dec 21: `bin\comfy-nodes.cmd -w "WS" --apply` from `tools\workflows\sovereign_territories_nodes`).
 - Gap: a later stage that loads a generated output (for example a 2_Bare
   reading `Sarazin_Qwen_Alpha_1_Prime_00001_.png [output]`) gets name
   `Sarazin` and a `file-<hash>` ID. The person and photo ID are lost

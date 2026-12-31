@@ -29,10 +29,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "naming"))
 from prefix_naming import COUNTER, STAGE_CODE, converted_prefix, parse_workflow_name  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-REPO_NODE = pathlib.Path(__file__).resolve().parent / "filename_node"
+REPO_NODE = pathlib.Path(__file__).resolve().parent / "sovereign_territories_nodes"
 OUT = ROOT / "tmp" / "prefix-audit"
 PHOTO = "Sisters/Drakness/drakness_image_7500527121164427158_944x1104.png"
-NODE_PACKAGE = "st_filename_naming_poc"
 MIRRORS = {"_static"}  # deploy's standard-node mirror of the root: no prefix node, same names
 MODEL_LOADERS = ("UNETLoader", "UnetLoaderGGUF", "CheckpointLoaderSimple")
 
@@ -391,8 +390,11 @@ def main(argv=None):
     if args.workspace not in cfg["workspaces"]:
         sys.exit(f"Unknown workspace {args.workspace!r}.")
     workflows_root = comfy_workflows.install_dir(cfg, args.workspace)
-    before_node = pathlib.Path(args.before_node or comfy_workflows.comfy_dir(cfg, args.workspace) / "custom_nodes"
-                               / NODE_PACKAGE)
+    custom = comfy_workflows.comfy_dir(cfg, args.workspace) / "custom_nodes"
+    # The installed package, or (before nodes --apply retires it) the earlier package's folder.
+    before_node = pathlib.Path(args.before_node or next(
+        (custom / name for name in (comfy_workflows.NODE_PACKAGE, *comfy_workflows.OLD_NODE_PACKAGES)
+         if (custom / name / "naming.py").is_file()), custom / comfy_workflows.NODE_PACKAGE))
     if not workflows_root.is_dir() or not (before_node / "naming.py").is_file():
         sys.exit(f"Needs {workflows_root} and {before_node / 'naming.py'}.")
     report = audit(workflows_root, args.workspace, load_naming(before_node, "prefix_audit_before"),

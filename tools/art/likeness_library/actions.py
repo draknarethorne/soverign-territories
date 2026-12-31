@@ -216,8 +216,8 @@ def workflow_photo_references(workflow, tokens):
     return matches
 
 
-# STPOCLoadImage is the filename-naming loader that V2 workspaces use in place of LoadImage.
-IMAGE_LOADERS = ("LoadImage", "STPOCLoadImage")
+# STLoadImage (STPOCLoadImage before SC13m) is the filename-naming loader that V2 workspaces use in place of LoadImage.
+IMAGE_LOADERS = ("LoadImage", "STLoadImage", "STPOCLoadImage")
 
 
 def plan_workflow_photo_retarget(workflow, before, after):

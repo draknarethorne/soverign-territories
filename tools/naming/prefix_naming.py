@@ -202,7 +202,7 @@ def derive_workflow(source, neighbours, engines):
     return Derived("/".join(parts), label, variant, engine, name.engine, note)
 
 
-# The prefix node's layouts (filename_node/naming.py re-exports them; web/compose.js keeps a copy that the node tests
+# The prefix node's layouts (sovereign_territories_nodes/naming.py re-exports them; web/compose.js keeps a copy that the node tests
 # check against these). Every preset names {variant} straight after {stage} (Variant below engine after {engine}).
 DEFAULT_LAYOUT = "Category and character folders"
 DEFAULT_TEMPLATE = "{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}"

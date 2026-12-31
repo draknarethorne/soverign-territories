@@ -86,8 +86,8 @@ def read_prompt(image: str):
         return None
 
 
-class STPOCLoadImage(LoadImage):
-    CATEGORY = "Sovereign/Prototype"
+class STLoadImage(LoadImage):
+    CATEGORY = "Sovereign"
     RETURN_TYPES = ("IMAGE", "MASK", "STRING", "STRING")
     RETURN_NAMES = ("image", "mask", "filename", "selected")
     FUNCTION = "load_with_filename"
@@ -99,7 +99,7 @@ class STPOCLoadImage(LoadImage):
         loaded_image, mask = super().load_image(image)
         source = trace_source(image, read_prompt)
         if source != image:
-            LOGGER.info("Sovereign filename POC: %s was made from %s", image, source)
+            LOGGER.info("ST Load Image: %s was made from %s", image, source)
         return loaded_image, mask, source, image
 
     @classmethod
@@ -151,8 +151,8 @@ class STFolderQueue:
         return ()
 
 
-class STPOCFilenamePrefix:
-    CATEGORY = "Sovereign/Prototype"
+class STFilenamePrefix:
+    CATEGORY = "Sovereign"
     # The prefix, then a readable list of every tag's value, then each tag in the default template's order.
     RETURN_NAMES = ("filename_prefix", "summary", "group", "category", "character", "stage", "engine", "variant",
                     "name", "label", "id", "source_stem", "status")
@@ -216,7 +216,7 @@ class STPOCFilenamePrefix:
         if not published and workspace:
             warnings += (f"No published workspace name ({WORKSPACE_FILE}); group from the install folder {workspace!r}.",)
         for warning in warnings:
-            LOGGER.warning("Sovereign filename POC: %s", warning)
+            LOGGER.warning("ST Filename Prefix: %s", warning)
         status = "\n".join(warnings) if warnings else "Name and image ID recognized."
         status += f"\nEngine: {values['Engine'] or '(none found)'}"
         return (prefix, summary(values, prefix), values["group"], values["category"], values["character"],
@@ -224,15 +224,32 @@ class STPOCFilenamePrefix:
                 values["source_stem"], status)
 
 
+class STPOCLoadImage(STLoadImage):
+    """The prototype's type name, kept so workflows saved before the rename still load (SC13m); hidden from search.
+    Deploy, convert and ST Upgrade retype it to STLoadImage. Remove once SC13k has migrated the workspaces."""
+
+    DEPRECATED = True
+
+
+class STPOCFilenamePrefix(STFilenamePrefix):
+    """The prototype's type name, kept like STPOCLoadImage."""
+
+    DEPRECATED = True
+
+
 NODE_CLASS_MAPPINGS = {
+    "STLoadImage": STLoadImage,
+    "STFilenamePrefix": STFilenamePrefix,
+    "STFolderQueue": STFolderQueue,
     "STPOCLoadImage": STPOCLoadImage,
     "STPOCFilenamePrefix": STPOCFilenamePrefix,
-    "STFolderQueue": STFolderQueue,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "STPOCLoadImage": "ST POC Load Image + Filename",
-    "STPOCFilenamePrefix": "ST POC Filename Prefix",
+    "STLoadImage": "ST Load Image",
+    "STFilenamePrefix": "ST Filename Prefix",
     "STFolderQueue": "ST Folder Queue",
+    "STPOCLoadImage": "ST Load Image (old name)",
+    "STPOCFilenamePrefix": "ST Filename Prefix (old name)",
 }
 
 

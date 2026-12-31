@@ -623,8 +623,11 @@ def is_hand_made(cfg, ws, path, root=None):
 
 # ---------- V2 (filename-naming) workspaces ----------
 STATIC_DIR = "_static"  # generated standard-node mirror of the root in "static" workspaces; deploy-managed, never pulled
-NODE_PACKAGE = "st_filename_naming_poc"  # installed folder name; saved workflows reference its STPOC* node types
-NODE_SOURCE = pathlib.Path(__file__).resolve().parent / "filename_node"
+NODE_PACKAGE = "sovereign_territories_nodes"  # installed folder name (custom_nodes/<this>)
+# Folders earlier versions installed the same nodes under; nodes --apply backs each up and removes it (two packages
+# would register every node and web extension twice).
+OLD_NODE_PACKAGES = ("st_filename_naming_poc",)
+NODE_SOURCE = pathlib.Path(__file__).resolve().parent / "sovereign_territories_nodes"
 NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "upgrade.py", "web/presets.js", "web/preset_sync.js",
               "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/batch_queue_panel.js", "web/compose.js",
               "web/queue_common.js", "web/single_queue.js", "web/single_queue_panel.js", "web/templates.js",
@@ -671,8 +674,10 @@ def comfy_dir(cfg, ws, root=None):
 
 
 def node_changes(cfg, ws, root=None):
-    """[(relative file, 'new'|'update')] that would bring the workspace's filename node in line with the repository."""
-    target = comfy_dir(cfg, ws, root) / "custom_nodes" / NODE_PACKAGE
+    """[(relative file, 'new'|'update')] that would bring the workspace's filename node in line with the repository,
+    then [(old package folder, 'retire')] for each OLD_NODE_PACKAGES folder still installed."""
+    custom = comfy_dir(cfg, ws, root) / "custom_nodes"
+    target = custom / NODE_PACKAGE
     out = []
     for rel in (*NODE_FILES, *NODE_SHARED):
         installed = target / rel
@@ -680,6 +685,7 @@ def node_changes(cfg, ws, root=None):
             out.append((rel, "new"))
         elif installed.read_bytes() != node_file_source(rel).read_bytes():
             out.append((rel, "update"))
+    out.extend((name, "retire") for name in OLD_NODE_PACKAGES if (custom / name).is_dir())
     return out
 
 
@@ -1020,7 +1026,7 @@ def validate_engine_choices(cfg):
 
 
 def composable_engines(cfg, ws):
-    """Image engines a workspace's ST tabs may compose at queue time from its Qwen workflows (filename_node/web/compose.js):
+    """Image engines a workspace's ST tabs may compose at queue time from its Qwen workflows (sovereign_territories_nodes/web/compose.js):
     those with one stage template (engines.<engine>.template). Templates go to every workspace, so composition is offered
     everywhere; engines.<engine>.workspaces limits only the pre-generated copies deploy installs."""
     return [e for e in IMAGE_ENGINES if e != "qwen" and cfg.get("engines", {}).get(e, {}).get("template")]
@@ -3359,19 +3365,27 @@ def cmd_nodes(args):
         target = comfy / "custom_nodes" / NODE_PACKAGE
         started = False
         for rel, kind in changes:
-            print(f"  {kind:<8} {ws}/custom_nodes/{NODE_PACKAGE}/{rel}")
+            if kind == "retire":
+                print(f"  retire   {ws}/custom_nodes/{rel}/ (backed up, then removed: the nodes' earlier package)")
+            else:
+                print(f"  {kind:<8} {ws}/custom_nodes/{NODE_PACKAGE}/{rel}")
             if args.dry_run:
+                continue
+            if kind in ("update", "retire") and not started:
+                start_backup_run(workspace_backup_root(cfg, ws, args.root), stamp)
+                started = True
+            if kind == "retire":
+                old = comfy / "custom_nodes" / rel
+                for path in sorted(p for p in old.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+                    workspace_backup(cfg, stamp, workspace_backup_root(cfg, ws, args.root), comfy, path)
+                shutil.rmtree(old)
                 continue
             path = target / rel
             if kind == "update":
-                root = workspace_backup_root(cfg, ws, args.root)
-                if not started:
-                    start_backup_run(root, stamp)
-                    started = True
-                workspace_backup(cfg, stamp, root, comfy, path)
+                workspace_backup(cfg, stamp, workspace_backup_root(cfg, ws, args.root), comfy, path)
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(node_file_source(rel), path)
-        print(f"{ws}: {len(changes)} node file(s) " + ("to install (dry run)" if args.dry_run else "installed; restart ComfyUI and hard-refresh the browser"))
+        print(f"{ws}: {len(changes)} node change(s) " + ("to make (dry run)" if args.dry_run else "made; restart ComfyUI and hard-refresh the browser"))
 
 
 WRITES = ("deploy", "pull", "make", "inputs", "nodes")

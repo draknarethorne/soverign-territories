@@ -1,4 +1,4 @@
-// Run: node tools/workflows/filename_node/tests/folder_queue.test.mjs (also run by test_naming.py when Node is available)
+// Run: node tools/workflows/sovereign_territories_nodes/tests/folder_queue.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
 import { findLoader, queueFolder } from "../web/folder_queue.js";
 
@@ -7,7 +7,7 @@ function control(runs = 2, cap) {
   if (cap !== undefined) widgets.push({ name: "max_images_per_character", value: cap });
   return { type: "STFolderQueue", widgets };
 }
-const loader = () => ({ type: "STPOCLoadImage", widgets: [{ name: "image", value: "mine.png" }] });
+const loader = () => ({ type: "STLoadImage", widgets: [{ name: "image", value: "mine.png" }] });
 const images = ["Sisters/Drakness/a.png", "Sisters/Draknara/b.png"];
 
 // The queue node drives the workflow's one loader: each image is queued with its own path, then the selection returns.

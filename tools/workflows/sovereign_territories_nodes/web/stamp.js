@@ -5,7 +5,8 @@
 // runs the node again; the node never declares st_key, so validation and the node itself ignore it.
 // Pure (no ComfyUI imports) so it can be tested with plain Node; stamp_hook.js applies it to every queued prompt.
 
-export const PREFIX = "STPOCFilenamePrefix";
+export const PREFIX = "STFilenamePrefix";
+const PREFIXES = [PREFIX, "STPOCFilenamePrefix"];  // with the prototype's name (SC13m)
 export const KEY = "st_key";
 const MODEL_FILE = /\.(safetensors|gguf|ckpt|pt|pth|bin|sft)$/i;
 
@@ -49,7 +50,7 @@ export function stampPayload(data, source) {
   if (source !== undefined) stampGraph(data.workflow, source);
   const key = JSON.stringify([data.workflow.extra?.st_source ?? "", modelFiles(data.output)]);
   for (const node of Object.values(data.output)) {
-    if (node?.class_type === PREFIX && node.inputs) node.inputs[KEY] = key;
+    if (PREFIXES.includes(node?.class_type) && node.inputs) node.inputs[KEY] = key;
   }
   return data;
 }

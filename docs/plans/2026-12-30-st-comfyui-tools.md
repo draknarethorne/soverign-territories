@@ -159,7 +159,7 @@ lead (Harbor) and code (the ST custom node, deploy and ST Upgrade).
 
 **Problem.** ST Upgrade and deploy `convert` write layout `Custom` with a
 hard-coded template and leave group, stage and label blank, so
-`resolve_prefix` (`tools/workflows/filename_node/naming.py`) stops with
+`resolve_prefix` (`tools/workflows/sovereign_territories_nodes/naming.py`) stops with
 "Fill in the node's ... field(s)". Generated workflows work only because
 deploy pre-populates every field.
 
@@ -197,6 +197,7 @@ accepted by the user, and the migration has run in every install.
 | SC13-D17 | Is the `_` root part of the output path? | Yes (user, December 30, after the SC13h audit): every folder of a hand-made path, `_` root and uncoded folders included, is the stage; a folder naming the input's character is left out; the label keeps the stage-word rule. A full output path never collides; duplicate workflow names may stay. The saved image's embedded workflow carries the `st_source` stamp, so its origin stays visible. |
 | SC13-D16 | Hand-made workflows (`_custom`, `_dynamic`, `_originals`)? | The path and name are the truth; old SaveImage prefixes are not trusted. Underscored name words make one `-` folder, path folders stay folders. A leading folder-name word (`Curated_`) is dropped and an out-of-place engine word moved, by renaming after an audit for duplicates; short names keep the path's stage word; ComfyUI counters are ignored; `9_Heroes`, flattened copies and old uncoded folders stay where they are with outputs following them. Rules in the [prefix design](../design/st-filename-prefix.md#hand-made-and-converted-workflows) (user, December 30). |
 | SC13-D18 | Which stage does a name show? | The last stage folder (user, December 30, form): a name need not repeat what its path shows, but the label always shows the LAST stage-coded folder, kept when the name holds its code or word (`0b_Background_Basic`, `Scene` for `5_Scenes`) and added when missing (`Armor_Raven` in `4_Wardrobe` gives `Wardrobe_Armor_Raven`). The SC13k rename drops every leading word the path already shows (`Curated_`, and a hero whose own folder is in the path: `_originals/Drakness/4_Wardrobe/Curated_Drakness_Qwen_Armor_Raven_Stance` gives `Qwen_Armor_Raven_Stance`, variant `Stance`), never the last stage name, and does not write a missing stage into the file name. Hero-style names elsewhere (`9_Heroes`, `_dynamic` copies of generated names) stay. The same principle is AT30's guide for generated short names, re-audited before adoption (`bin\audit.cmd prefix`, AT30 by folder shape). |
+| SC13-D19 | What are the ST nodes called? | No "POC" now that they are built for real (user, December 30, form): `STLoadImage` / "ST Load Image", `STFilenamePrefix` / "ST Filename Prefix", preview title "ST Resolved Filename", package and source folder `sovereign_territories_nodes`. Old `STPOC*` types load as hidden deprecated aliases until every workspace is migrated and accepted (SC13m). The floating label above a node is ComfyUI's node source badge (the package name; Settings, Lite Graph, "Node source badge"). |
 
 ### Tasks
 
@@ -290,7 +291,7 @@ accepted by the user, and the migration has run in every install.
   fixtures.
   Done December 31 (code and fixture tests; not yet installed): the rule
   is `prefix_naming.converted_prefix` and its JS copy `convertedPrefix`,
-  both checked against `filename_node/tests/converted_prefix_cases.json`
+  both checked against `sovereign_territories_nodes/tests/converted_prefix_cases.json`
   (the cases and the `LAYOUTS` table). A V2 workflow is normalized
   (`v2_workflows.normalize`), a standard one converted, and a V1 workflow
   in ST Upgrade gets the default preset with blank fields; the ST Upgrade
@@ -391,10 +392,33 @@ accepted by the user, and the migration has run in every install.
   files all read `Footwear_Prime`, `4_Outfits/celestial/covered/...`
   loses `Celestial_Covered` from the file name, and the added stage word
   is the folder's plural (`Layers_`, `Outfits_`, `Scenes_`).
-- [ ] **P1 you** SC13i Restart the ComfyUI installs after `comfy-nodes
+- [x] **P1 you** SC13i Restart the ComfyUI installs after `comfy-nodes
   --apply` and check the node in Sovereign Test (blank fields resolve, the
   advanced toggle hides the optional inputs). Never cancel the Sovereign
-  Test queue.
+  Test queue. Done December 30: with "show advanced inputs" off and the
+  default layout, `_custom/Curated/0_Edit/0b_Background/0b_Background_Basic`
+  saved to `sovereign-test/Sisters/Draknira/_custom/Curated/0_Edit/0b_Background/Basic/qwen/`
+  (group, category, character, stage, variant and engine all derived), and
+  two back-to-back runs gave two images. The workflow's old literal Custom
+  template was wrong until the layout was switched by hand; SC13k's
+  conversion resets such templates.
+- [ ] **P1 ai** SC13m Drop "POC" from the ST nodes before SC13j, so
+  regeneration writes the final names once (SC13-D19). Node types
+  `STLoadImage` ("ST Load Image") and `STFilenamePrefix` ("ST Filename
+  Prefix"); the generator's Preview as Text title "ST Resolved Filename";
+  installed package `sovereign_territories_nodes`, with `comfy-nodes
+  --apply` moving the old `st_filename_naming_poc` folder into the
+  install's backup; source folder `tools/workflows/sovereign_territories_nodes`
+  holding the node README and prototype notes. The old `STPOC*` types stay
+  loadable as hidden, deprecated aliases; deploy, convert and ST Upgrade
+  write the new types. The aliases are removed after SC13k is accepted.
+  Implemented and fixture-tested December 30: aliases subclass the new
+  nodes with `DEPRECATED`; reading code treats both names alike
+  (`v2_workflows.OLD_TYPES`, the `compose.js` copy); the shared `normalize`
+  and every composed or upgraded job retype old nodes and titles; deploy
+  refuses until `nodes --apply` has retired the old folder; the nine V2
+  templates were rebuilt (types and titles only). Install and browser check
+  pending.
 - [ ] **P1 ai+you** SC13j Regenerate and redeploy every workspace with
   blank fields (generated workflows keep their group), re-run the parity
   report and have the user accept the differences. The user archives
@@ -409,7 +433,7 @@ accepted by the user, and the migration has run in every install.
   for non-push-only workspaces; `_raw`, `_templates` and `_archive` are
   never touched. Reports never copy prompts or workflows.
 - [ ] **P2 ai** SC13l Update the as-built documents once delivered: the
-  [filename node README](../../prototypes/comfy-filename-naming/README.md)
+  [ST nodes README](../../tools/workflows/sovereign_territories_nodes/README.md)
   (fields, `{variant}`, layouts), [workflows/README.md](../../workflows/README.md)
   (the `"v2"` row, "Fill in the prefix node's group, stage and label",
   hand-made composition), the [panels design](../design/st-comfyui-panels.md)
@@ -696,6 +720,15 @@ On the generated sets (AT30):
 On the AT30 audit depth, after seeing the per-shape examples (recorded in the art open topics' AT30):
 
 > I'll want to revisit AT30 and go through a deeper audit just prior to working on it - it's fine for concept for now, but I don't understand how Showcase_Photo_ was removed or was that because of the directories - I need to see the full directory and current filenames in the audit to show how the rules impact them all and when things are removed - what rule kicked them out.  That will help me understand if I mis-stated a rule or just mis-understand a rule.  Either way, I'll want that - at least for enough samples in the entire series, including videos and other things that I forget to think about.  What it might mean is that we spend some more cycles on renaming art directories and art filenames and try to setup more warnings or output during the generator runs where the output filename looses too much - due to poorly named art .json files and directories.  Make sense?
+
+After the SC13i GUI check (SC13i, SC13m):
+
+> I like the show advanced input.   I had to switch the layout since the previous custom one had hard-coded values (which we need to ensure are re-set during the upgrade of any) and it did generate into sovereign-test/Sisters/Draknira/_custom/Curated/0_Edit/0b_Background/Basic/qwen ... which I think is fine.  So it picked up the group, category, character and got the stage, variant and engine right as well.  I also ran it back to back and it genreated two images.  I did first run it with the custom, so that's now I noticed things in what is in Custom are not right and the hard-coded values are wrong.  But that looks good.  Nice work.
+> As a side - we should correct the st_file_naming_poc and the ST POC Filename Prefix labels in the custom node and in fact we should make any of our custom nodes of decent names.  They can be ST xxxxx as the names - even the Resolved filename values ... basically getting things done properly is important as we have moved beyond POC and into building things for real.    I have closed the stale tabs and at the genreal unsaved workflow in the browser and comfyui client.
+
+The user's form answers: prefix node `STFilenamePrefix / ST Filename Prefix`, load node `STLoadImage / ST Load Image`, preview title `ST Resolved Filename`, package `sovereign_territories_nodes`, old types `alias`, rename the source folders now: yes, and:
+
+> today a few custom node has some floating tool-tip with some text as well as the name in the title - what's the floating one for?
 
 ## SC14 source (verbatim)
 

@@ -18,7 +18,7 @@ SCRATCH = HERE.parents[1] / "tmp"
 def workflow(group="", save="old/folder/name", unet="qwen_image_edit_2509_fp8_e4m3fn.safetensors"):
     return {"nodes": [
         {"id": 1, "type": "UNETLoader", "widgets_values": [unet, "default"]},
-        {"id": 2, "type": "STPOCFilenamePrefix",
+        {"id": 2, "type": "STFilenamePrefix",
          "widgets_values": [DEFAULT_LAYOUT, DEFAULT_TEMPLATE, "Unknown", "", group, "", "", "", "", ""]},
         {"id": 3, "type": "SaveImage", "widgets_values": [save]}], "links": []}
 

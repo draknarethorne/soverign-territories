@@ -94,7 +94,7 @@ to close these items.
 - [ ] **P3 either** LT7 Embedded identity record for the generator
   (`st_identity` PNG text chunk; Beacon's AT14 in the
   [art open topics](2026-12-10-art-open-topics.md) and the
-  [naming prototype notes](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md)).
+  [naming prototype notes](../../tools/workflows/sovereign_territories_nodes/DESIGN-NOTES.md)).
   User decisions Dec 14:
   - Likeness writes the record when it publishes or stages prepared
     derivatives, where the person or character is settled, not during

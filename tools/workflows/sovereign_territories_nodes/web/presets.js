@@ -1,12 +1,12 @@
 import { app } from "../../scripts/app.js";
 import { attachPresets } from "./preset_sync.js";
 
-const NODE = "STPOCFilenamePrefix";
+const NODES = ["STFilenamePrefix", "STPOCFilenamePrefix"];  // with the prototype's name (SC13m)
 
 app.registerExtension({
   name: "Sovereign.FilenamePrefixPresets",
   beforeRegisterNodeDef(nodeType, nodeData) {
-    if (nodeData?.name !== NODE) return;
+    if (!NODES.includes(nodeData?.name)) return;
     const presets = nodeData.input?.required?.layout?.[1]?.presets ?? {};
 
     const created = nodeType.prototype.onNodeCreated;

@@ -6,8 +6,16 @@
 
 import ENGINES from "./engines.js";
 
-const PREFIX = "STPOCFilenamePrefix";
-const LOADERS = ["LoadImage", "STPOCLoadImage"];
+const PREFIX = "STFilenamePrefix";
+const LOADER = "STLoadImage";
+const PREVIEW = "PreviewAny";
+// The prototype's names (SC13m), read as today's and rewritten by retype(), as v2_workflows.OLD_TYPES and OLD_TITLES.
+export const OLD_TYPES = { STPOCLoadImage: LOADER, STPOCFilenamePrefix: PREFIX };
+const OLD_TITLES = {
+  "ST POC Load Image + Filename": "ST Load Image", "ST POC Filename Prefix": "ST Filename Prefix",
+  "Resolved filename values": "ST Resolved Filename", "Resolved filename prefix": "ST Resolved Filename",
+};
+const LOADERS = ["LoadImage", LOADER];
 const SAVERS = ["SaveImage", "SaveImageAdvanced", "SaveVideo"];  // first found names the output, as save_node
 const PREFIX_WIDGETS = ["layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character",
   "engine", "variant"];
@@ -104,8 +112,26 @@ export function templatePath(source, info) {
   return `_templates/${info.template}${isV2(source) ? "_V2" : ""}.json`;
 }
 
-const top = (wf, types) => (wf.nodes ?? []).filter((n) => types.includes(n.type));
+const kindOf = (n) => OLD_TYPES[n.type] ?? n.type;
+const top = (wf, types) => (wf.nodes ?? []).filter((n) => types.includes(kindOf(n)));
 const isV2 = (wf) => top(wf, [PREFIX]).length > 0;
+
+// Top-level ST nodes saved under the prototype's names get today's type and title, and the prefix preview its title;
+// a title someone chose is kept. Changes and returns wf.
+export function retype(wf) {
+  for (const node of wf.nodes ?? []) {
+    const kind = OLD_TYPES[node.type];
+    if (kind) {
+      node.type = kind;
+      node.properties = { ...(node.properties ?? {}), "Node name for S&R": kind };
+    }
+    const title = OLD_TITLES[node.title];
+    if (title && [LOADER, PREFIX, PREVIEW].includes(node.type) && (node.type !== PREVIEW || title === "ST Resolved Filename")) {
+      node.title = title;
+    }
+  }
+  return wf;
+}
 const subgraphNodes = (wf) => (wf.definitions?.subgraphs ?? []).flatMap((sg) => sg.nodes ?? []);
 
 function promptNode(wf) {
@@ -115,7 +141,7 @@ function promptNode(wf) {
 }
 
 const saverOf = (wf) => SAVERS.map((t) => top(wf, [t])[0]).find(Boolean) ?? null;
-const loaderOf = (wf) => (wf.nodes ?? []).find((n) => LOADERS.includes(n.type)) ?? null;
+const loaderOf = (wf) => (wf.nodes ?? []).find((n) => LOADERS.includes(kindOf(n))) ?? null;
 
 // The prefix an engine's workflow writes to: its engine folder after the source folders (before a render subsection),
 // its name word in the file name. sourceDir: the Qwen workflow's folder in the workspace, which ends with the source folders.
@@ -390,7 +416,7 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   target.widgets_values[0] = loader.widgets_values[0];
   setNamed(target, "image", loader.widgets_values[0]);
   if (isV2(wf)) setPrefixFields(wf, source, sourcePath);
-  return wf;
+  return retype(wf);
 }
 
 // The Qwen place of a workflow in the generated layout: a workflow in its engine's folder leads back as qwenPath does;
@@ -451,7 +477,7 @@ export function upgradeTemplate(sourcePath, engine, choices) {
 // V2 template, keeping its prompts, image and denoise; its prefix node converted by the shared rule (convertedPrefix), a
 // standard workflow getting the default layout with blank fields. Throws an Error naming what it cannot read.
 export function upgradeWorkflow(source, template, sourcePath, engine, info, megapixels, engines) {
-  const loaders = (source.nodes ?? []).filter((n) => LOADERS.includes(n.type)).length;
+  const loaders = (source.nodes ?? []).filter((n) => LOADERS.includes(kindOf(n))).length;
   if (loaders !== 1) {
     throw new Error(loaders ? `it has ${loaders} image loaders` : "it has no image loader (text to image is not upgraded yet)");
   }

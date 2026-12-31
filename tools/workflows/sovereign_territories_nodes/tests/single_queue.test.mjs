@@ -1,4 +1,4 @@
-// Run: node tools/workflows/filename_node/tests/single_queue.test.mjs (also run by test_naming.py when Node is available)
+// Run: node tools/workflows/sovereign_territories_nodes/tests/single_queue.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
 import { baseOf, describeJobs, enginesFor, plainCopy, queueJobs, workflowsIn } from "../web/single_queue.js";
 

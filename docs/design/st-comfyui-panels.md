@@ -5,7 +5,7 @@
 (NT10–NT12 and the ST tab items) and the code. The plan holds the
 build history and the user's decisions word for word; this document
 describes the resulting design. Operating details for the filename node
-are in its [README](../../prototypes/comfy-filename-naming/README.md); the
+are in its [README](../../tools/workflows/sovereign_territories_nodes/README.md); the
 commands are in [workflows/README.md](../../workflows/README.md). The
 proposed field-free prefix node has its own
 [design](st-filename-prefix.md) (approved December 30, not built).
@@ -32,7 +32,7 @@ fallback, to build only if ComfyUI's native limits are reached
 1. **One engine registry.** Engines are defined once, in
    `workflows/workspaces.json` `engines` (label, model-name parts,
    standard, folder, video, phases, workspaces). `bin\comfy-nodes.cmd`
-   generates `filename_node/web/engines.js` from it, and
+   generates `sovereign_territories_nodes/web/engines.js` from it, and
    `source_naming.engine_registry` reads it for the generator. A test fails
    when the two drift apart. Adding an engine means an `engines` entry plus
    its `_templates` file.
@@ -64,7 +64,7 @@ fallback, to build only if ComfyUI's native limits are reached
 
 ## Components
 
-| Component | Files (`tools/workflows/filename_node/`) | Role |
+| Component | Files (`tools/workflows/sovereign_territories_nodes/`) | Role |
 | --- | --- | --- |
 | ST Batch tab | `web/batch_queue_panel.js`, `web/batch_queue.js`; CLI `tools/workflows/batch_queue.py`, route `batch.py` | Workflow folders × input folders × engines (and templates), with a per-character cap, runs per image, a job count and a time estimate. Queues every job in one reused "ST Batch" editor tab. The CLI previews the same selection and, with `--apply`, posts the plan to the route for the open browser to claim (withdrawn after 60 s); `--yes` skips the panel's confirmation. |
 | ST Queue tab | `web/single_queue_panel.js`, `web/single_queue.js` | The open workflow (unsaved edits included) or chosen workflows × inputs × engines, with the same composition rules. |
@@ -74,8 +74,8 @@ fallback, to build only if ComfyUI's native limits are reached
 | ST Live tab | follower in `web/queue_common.js`; route `/sovereign/running_workflow` (`__init__.py`) | Loads the newest finished job (with its outputs, compare and resolved prefix) into an "ST Live" editor tab. It follows only while an ST tab is open, so it never replaces a workflow being edited. ComfyUI sends progress events only to the queueing session, so "last finished" is the reliable view. |
 | ST Upgrade tab | `web/upgrade_panel.js`, `web/upgrade.js`; route `upgrade.py` | Rebuilds older `_` workflows on the standard template, keeping the prompt, image and naming. Upgrades in place after a backup to `<install>/.sovereign/workflow-backups/<run>/`, moves other engines into `<folder>/<engine>/`, and optionally writes engine copies. |
 | Folder Queue button | `web/folder_queue*.js` | The original node button: queues the loader's folder one image at a time (capped at 10 per character). |
-| Filename prefix node | `naming.py`, `STPOCFilenamePrefix` | Ten fields, of which only `group` is basic and normally the only one set; layouts such as `{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}` (the default preset); a read-only resolved-values summary. Blank fields come from the workspace name, the queue-time path stamp and the model loaded ([filename prefix design](st-filename-prefix.md); SC13, node side built, stamp and publishing pending). |
-| ST loader | `STPOCLoadImage`, `folders.py` | Lists category and keeper subfolders and records the real input path for the trace. |
+| Filename prefix node | `naming.py`, `STFilenamePrefix` | Ten fields, of which only `group` is basic and normally the only one set; layouts such as `{group}/{category}/{character}/{stage}/{variant}/{engine}/{name}_{Engine}_{label}_{id}` (the default preset); a read-only resolved-values summary. Blank fields come from the workspace name, the queue-time path stamp and the model loaded ([filename prefix design](st-filename-prefix.md); SC13, node side built, stamp and publishing pending). |
+| ST loader | `STLoadImage`, `folders.py` | Lists category and keeper subfolders and records the real input path for the trace. |
 
 The installed engine choices (`st-engine-choices.json`, written by deploy
 from `engineChoices`) decide which engines each stage offers and pre-ticks.

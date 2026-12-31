@@ -1,4 +1,4 @@
-// Run: node tools/workflows/filename_node/tests/upgrade.test.mjs (also run by test_naming.py when Node is available).
+// Run: node tools/workflows/sovereign_territories_nodes/tests/upgrade.test.mjs (also run by test_naming.py when Node is available).
 // ST Upgrade (NT10): hand-made workflows rebuilt on the current V2 templates, in the generated layout.
 import assert from "node:assert/strict";
 import { upgradeActions, upgradeBase, upgradeTemplate, upgradeWorkflow } from "../web/compose.js";
@@ -20,11 +20,11 @@ const template = (positiveOnly) => {
   const wf = v1(positiveOnly ? "firered.safetensors" : "qwen_image_edit_2511.safetensors", "x", positiveOnly);
   wf.nodes[0].widgets_values[0] = wf.nodes[0].widgets_values_named.prompt = "template pos";
   if (!positiveOnly) wf.nodes[0].widgets_values[1] = wf.nodes[0].widgets_values_named.prompt_1 = "template neg";
-  wf.nodes[2].type = "STPOCLoadImage";
-  wf.nodes.push({ type: "STPOCFilenamePrefix", widgets_values: ["Custom", "t", "Unknown", "", "", "", "", "", "", ""] });
+  wf.nodes[2].type = "STLoadImage";
+  wf.nodes.push({ type: "STFilenamePrefix", widgets_values: ["Custom", "t", "Unknown", "", "", "", "", "", "", ""] });
   return wf;
 };
-const fields = (wf) => wf.nodes.find((n) => n.type === "STPOCFilenamePrefix").widgets_values;
+const fields = (wf) => wf.nodes.find((n) => n.type === "STFilenamePrefix").widgets_values;
 const prompt = (wf) => wf.nodes[0].widgets_values;
 
 // A very old Qwen workflow (no person in its output) rebuilt on the Qwen template: prompts and image kept, and a prefix
@@ -54,9 +54,24 @@ assert.deepEqual(prompt(toQwen), ["own pos", "template neg"]);
 assert.deepEqual(fields(toQwen), fields(q));
 // A V2 workflow's own preset and fallbacks are kept; its fields are cleared.
 const v2 = v1("qwen_image_edit_2511.safetensors", "x/y");
-v2.nodes.push({ type: "STPOCFilenamePrefix", widgets_values: ["Engine first", "x", "Hero", "4", "g", "s", "l", "c", "Qwen", "v"] });
+v2.nodes.push({ type: "STFilenamePrefix", widgets_values: ["Engine first", "x", "Hero", "4", "g", "s", "l", "c", "Qwen", "v"] });
 assert.deepEqual(fields(upgradeWorkflow(v2, template(false), path, "qwen", QWEN, 1, engines)).filter((v, i) => i !== 1),
   ["Engine first", "Hero", "4", "", "", "", "", "", ""]);
+// Saved under the prototype's names (source and installed template): the upgrade writes today's types and titles.
+const proto = (wf) => {
+  for (const n of wf.nodes) {
+    if (n.type === "STLoadImage") Object.assign(n, { type: "STPOCLoadImage", title: "ST POC Load Image + Filename" });
+    if (n.type === "STFilenamePrefix") Object.assign(n, { type: "STPOCFilenamePrefix", title: "ST POC Filename Prefix" });
+  }
+  return wf;
+};
+const oldV2 = proto(v1("qwen_image_edit_2511.safetensors", "x/y"));
+oldV2.nodes[2].type = "STPOCLoadImage";
+oldV2.nodes.push({ type: "STPOCFilenamePrefix", widgets_values: ["Engine first", "x", "Hero", "4", "g", "s", "l", "c", "Qwen", "v"] });
+const retyped = upgradeWorkflow(oldV2, proto(template(false)), path, "qwen", QWEN, 1, engines);
+assert.deepEqual(retyped.nodes.filter((n) => n.type.startsWith("ST")).map((n) => [n.type, n.title]),
+  [["STLoadImage", "ST Load Image"], ["STFilenamePrefix", "ST Filename Prefix"]]);
+assert.equal(fields(retyped)[0], "Engine first");
 assert.deepEqual(upgradeActions(heroPath, "firered", ["firered", "qwen"], engines, () => false), [
   { engine: "firered", path: "_originals/1_Alpha/1_Prime/firered/Drakness_FireRed_Elegant.json", action: "move", reason: "" },
   { engine: "qwen", path: "_originals/1_Alpha/1_Prime/Drakness_Qwen_Elegant.json", action: "create", reason: "" }]);

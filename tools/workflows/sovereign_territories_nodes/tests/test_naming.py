@@ -301,7 +301,7 @@ class FilenameNamingTests(unittest.TestCase):
         bare = "sovereign-test/sarazin/1_Alpha/2_Bare/Sarazin_Qwen_Alpha_2_Bare_Figure_00001_.png [output]"
         saved = {
             prime: {"12": {"class_type": "LoadImage", "inputs": {"image": original}}, "9": {"class_type": "SaveImage", "inputs": {}}},
-            bare: {"41": {"class_type": "STPOCLoadImage", "inputs": {"image": prime}}},
+            bare: {"41": {"class_type": "STLoadImage", "inputs": {"image": prime}}},
         }
         self.assertEqual(trace_source(bare, saved.get), original)
         self.assertEqual(trace_source(original, saved.get), original)
@@ -319,7 +319,7 @@ class FilenameNamingTests(unittest.TestCase):
     def test_trace_and_identity_read_qwen21_renders_kept_as_inputs(self):
         original = "Sisters/Drakness/molly_duval_image_7500527121164427158_1248x1664.png"
         keeper = "Sisters/Drakness/Keepers/1_Alpha/molly_duval_Qwen21_Alpha_2_Bare_Figure_file-11930f4f90a8_00001.png"
-        saved = {keeper: {"5": {"class_type": "STPOCLoadImage", "inputs": {"image": original}}}}
+        saved = {keeper: {"5": {"class_type": "STLoadImage", "inputs": {"image": original}}}}
         self.assertEqual(trace_source(keeper, saved.get), original)
         identity = parse_identity(keeper)
         self.assertEqual((identity.name, identity.image_id), ("molly_duval", "file-11930f4f90a8"))
@@ -365,10 +365,10 @@ class NodeIntegrationTests(unittest.TestCase):
 
     def test_loader_delegates_without_changing_pixels_mask_or_selected_filename(self):
         with patch.object(FakeLoadImage, "load_image", return_value=("pixels", "mask")) as load:
-            result = self.module.STPOCLoadImage().load_with_filename("Jane_image_123.png")
+            result = self.module.STLoadImage().load_with_filename("Jane_image_123.png")
         load.assert_called_once_with("Jane_image_123.png")
         self.assertEqual(result, ("pixels", "mask", "Jane_image_123.png", "Jane_image_123.png"))
-        self.assertEqual(self.module.STPOCLoadImage.INPUT_TYPES(), FakeLoadImage.INPUT_TYPES())
+        self.assertEqual(self.module.STLoadImage.INPUT_TYPES(), FakeLoadImage.INPUT_TYPES())
 
     def test_loader_also_lists_category_images_so_batch_selections_are_not_missing(self):
         with tempfile.TemporaryDirectory() as root, patch.object(self.module, "input_root", return_value=root):
@@ -377,7 +377,7 @@ class NodeIntegrationTests(unittest.TestCase):
             (keepers / "a.png").write_bytes(b"")
             (Path(root) / "clipspace").mkdir()
             (Path(root) / "clipspace" / "b.png").write_bytes(b"")
-            files, options = self.module.STPOCLoadImage.INPUT_TYPES()["required"]["image"]
+            files, options = self.module.STLoadImage.INPUT_TYPES()["required"]["image"]
         self.assertEqual(files, ["example.png", "Sisters/Drakness/Keepers/a.png"])
         self.assertEqual(options, {"image_upload": True})
 
@@ -428,18 +428,26 @@ class NodeIntegrationTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, f"{script}: {result.stderr}")
 
     def test_prefix_node_exposes_fallback_status_and_logs_warning(self):
-        node = self.module.STPOCFilenamePrefix()
+        node = self.module.STFilenamePrefix()
         with self.assertLogs(self.module.LOGGER, level="WARNING"):
             result = node.make_prefix("holiday.png", "Custom", PRIME, "Unknown", "")
-        out = dict(zip(self.module.STPOCFilenamePrefix.RETURN_NAMES, result))
+        out = dict(zip(self.module.STFilenamePrefix.RETURN_NAMES, result))
         self.assertEqual(out["name"], "Unknown")
         self.assertIn(out["id"], out["filename_prefix"])
         self.assertIn("No reliable person name", out["status"])
         self.assertIn("No reliable image ID", out["status"])
-        self.assertEqual(list(self.module.STPOCFilenamePrefix.RETURN_NAMES), list(convert.OUTPUTS))
+        self.assertEqual(list(self.module.STFilenamePrefix.RETURN_NAMES), list(convert.OUTPUTS))
+
+    def test_prototype_node_names_still_load_but_are_hidden(self):
+        mappings, names = self.module.NODE_CLASS_MAPPINGS, self.module.NODE_DISPLAY_NAME_MAPPINGS
+        self.assertEqual((names["STLoadImage"], names["STFilenamePrefix"]), ("ST Load Image", "ST Filename Prefix"))
+        for old, new in convert.OLD_TYPES.items():
+            self.assertTrue(issubclass(mappings[old], mappings[new]))
+            self.assertTrue(getattr(mappings[old], "DEPRECATED", False))
+            self.assertFalse(getattr(mappings[new], "DEPRECATED", False))
 
     def test_engine_and_variant_are_fields_of_their_own_and_appear_once(self):
-        node = self.module.STPOCFilenamePrefix()
+        node = self.module.STFilenamePrefix()
         source = "Models/victorya_vale/victorya_vale_image_7527116104757984298_944x1104.png"
         fields = ("Unknown", "", "sovereign-females", "4_Wardrobe/armor/themes", "Armor_Alchemist", "", "Qwen21", "Alchemist")
         tail = "victorya_vale_Qwen21_Armor_Alchemist_7527116104757984298"
@@ -475,7 +483,7 @@ class NodeIntegrationTests(unittest.TestCase):
         self.assertEqual(old[0], f"sovereign-females/Models/victorya_vale/4_Wardrobe/armor/themes/Alchemist/qwen21/{tail}")
 
     def test_prefix_node_needs_no_fields_filled_in(self):
-        node = self.module.STPOCFilenamePrefix()
+        node = self.module.STFilenamePrefix()
         types = node.INPUT_TYPES()
         self.assertEqual(types["required"]["layout"][1]["default"], DEFAULT_LAYOUT)
         self.assertEqual([k for k, (_, options) in types["optional"].items() if options.get("advanced")],
@@ -517,7 +525,7 @@ class NodeIntegrationTests(unittest.TestCase):
                         out)
 
     def test_root_photo_takes_the_category_of_its_person_folder_in_the_inputs(self):
-        node = self.module.STPOCFilenamePrefix()
+        node = self.module.STFilenamePrefix()
         photo = "victorya_vale_image_7527116104757984298_1248x1664.png"
         fields = ("Unknown", "", "sovereign-females", "0_Edit/background", "Qwen21_Edit_Background")
         with tempfile.TemporaryDirectory() as root, patch.object(self.module, "input_root", return_value=root):
@@ -534,7 +542,7 @@ class NodeIntegrationTests(unittest.TestCase):
     def test_loader_does_not_swallow_core_loading_errors(self):
         with patch.object(FakeLoadImage, "load_image", side_effect=OSError("unreadable image")):
             with self.assertRaisesRegex(OSError, "unreadable image"):
-                self.module.STPOCLoadImage().load_with_filename("missing.png")
+                self.module.STLoadImage().load_with_filename("missing.png")
 
     def test_loader_reports_the_traced_original_and_the_selection(self):
         prime = "sovereign-test/sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime_00001_.png [output]"
@@ -542,17 +550,17 @@ class NodeIntegrationTests(unittest.TestCase):
         saved = {prime: {"12": {"class_type": "LoadImage", "inputs": {"image": original}}}}
         with patch.object(FakeLoadImage, "load_image", return_value=("pixels", "mask")), \
                 patch.object(self.module, "read_prompt", side_effect=saved.get):
-            result = self.module.STPOCLoadImage().load_with_filename(prime)
+            result = self.module.STLoadImage().load_with_filename(prime)
         self.assertEqual(result, ("pixels", "mask", original, prime))
         self.assertEqual(self.module.read_prompt("no-comfy-here.png"), None)
-        node = self.module.STPOCFilenamePrefix()
+        node = self.module.STFilenamePrefix()
         result = dict(zip(node.RETURN_NAMES, node.make_prefix(
             original, "Character folder and file", DEFAULT_TEMPLATE, "Unknown", "",
             "sovereign-test", "1_Alpha/2_Bare", "Qwen_Alpha_2_Bare_Figure", "Sarazin")))
         self.assertEqual(result["filename_prefix"],
                          "sovereign-test/Sarazin/1_Alpha/2_Bare/qwen/Sarazin_Qwen_Alpha_2_Bare_Figure_petra_cole_7513773530805044436")
         self.assertEqual((result["character"], result["category"]), ("Sarazin", "Models"))
-        widgets = self.module.STPOCFilenamePrefix.INPUT_TYPES()
+        widgets = self.module.STFilenamePrefix.INPUT_TYPES()
         order = list(widgets["required"]) + list(widgets["optional"])
         self.assertEqual(order[1:], list(convert.WIDGETS))
         presets = widgets["required"]["layout"][1]["presets"]
@@ -579,8 +587,8 @@ class NodeIntegrationTests(unittest.TestCase):
 
 def assert_wired(test, workflow):
     nodes = {node["id"]: node for node in workflow["nodes"]}
-    loader = next(node for node in nodes.values() if node["type"] == "STPOCLoadImage")
-    prefix = next(node for node in nodes.values() if node["type"] == "STPOCFilenamePrefix")
+    loader = next(node for node in nodes.values() if node["type"] == "STLoadImage")
+    prefix = next(node for node in nodes.values() if node["type"] == "STFilenamePrefix")
     saver = next(node for node in nodes.values() if node["type"] in ("SaveImage", "SaveImageAdvanced", "SaveVideo"))
     links = {link[0]: link for link in workflow["links"]}
     for destination, input_name, source, output_slot, kind in (
@@ -629,7 +637,7 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(converted["definitions"], original["definitions"])
         before = {node["id"]: node for node in original["nodes"]}
         for node in converted["nodes"]:
-            if node["id"] in before and node["type"] not in ("STPOCLoadImage", "SaveImage"):
+            if node["id"] in before and node["type"] not in ("STLoadImage", "SaveImage"):
                 self.assertEqual(node, before[node["id"]])
         with self.assertRaisesRegex(convert.Skip, "already converted"):
             convert.convert(converted)
@@ -659,7 +667,7 @@ class ConvertTests(unittest.TestCase):
 
     def test_sync_fields_applies_the_shared_rule_with_the_generated_group(self):
         converted, _, _ = convert.convert(self.static(), hero="Female")
-        prefix = next(node for node in converted["nodes"] if node["type"] == "STPOCFilenamePrefix")
+        prefix = next(node for node in converted["nodes"] if node["type"] == "STFilenamePrefix")
         prefix["widgets_values"][5:7] = ["1_Alpha", "Alpha_Old"]  # fields filled by an older deploy
         self.assertTrue(convert.sync_fields(converted, "Female"))
         self.assertEqual(prefix["widgets_values"], self.blank("sovereign-females"))
@@ -677,7 +685,7 @@ class ConvertTests(unittest.TestCase):
 
     def test_sync_fields_upgrades_a_node_saved_before_the_engine_field(self):
         converted, _, _ = convert.convert(self.static(), hero="Female")
-        prefix = convert.top(converted, "STPOCFilenamePrefix")[0]
+        prefix = convert.top(converted, "STFilenamePrefix")[0]
         preview = convert.top(converted, "PreviewAny")[0]
         # The older node: eight widgets, the old default, six outputs with the preview on the prefix output.
         prefix["widgets_values"] = ["Custom", convert.OLD_DEFAULT_TEMPLATE, "Unknown", "", "", "", "", ""]
@@ -718,9 +726,29 @@ class ConvertTests(unittest.TestCase):
                     self.assertEqual(convert.converted_prefix(case["values"], case["group"]),
                                      (case["expected"], case["replaced"]))
 
+    def test_normalize_retypes_prototype_nodes_and_titles(self):
+        converted, _, _ = convert.convert(self.static(), hero="Female", group="")
+        loader, prefix = convert.top(converted, "STLoadImage")[0], convert.top(converted, "STFilenamePrefix")[0]
+        preview = convert.top(converted, "PreviewAny")[0]
+        for node, kind, title in ((loader, "STPOCLoadImage", "ST POC Load Image + Filename"),
+                                  (prefix, "STPOCFilenamePrefix", "ST POC Filename Prefix"),
+                                  (preview, "PreviewAny", "Resolved filename values")):
+            node["type"], node["title"] = kind, title
+            node["properties"]["Node name for S&R"] = kind
+        self.assertTrue(convert.is_v2(converted), "the old names are read as today's")
+        self.assertRaises(convert.Skip, convert.convert, converted)
+        self.assertEqual(convert.normalize(converted), (True, ""))
+        self.assertEqual([(n["type"], n["title"], n["properties"]["Node name for S&R"]) for n in (loader, prefix, preview)],
+                         [("STLoadImage", "ST Load Image", "STLoadImage"),
+                          ("STFilenamePrefix", "ST Filename Prefix", "STFilenamePrefix"),
+                          ("PreviewAny", "ST Resolved Filename", "PreviewAny")])
+        self.assertEqual(convert.normalize(converted), (False, ""))
+        prefix["title"] = "My prefix"
+        self.assertFalse(convert.retype(converted), "a title someone chose is kept")
+
     def test_normalize_saves_the_updated_layout_and_replaces_literal_templates(self):
         converted, _, _ = convert.convert(self.static(), hero="Female")
-        prefix = convert.top(converted, "STPOCFilenamePrefix")[0]
+        prefix = convert.top(converted, "STFilenamePrefix")[0]
         older = "{group}/{category}/{character}/{stage}/{engine}/{name}_{Engine}_{label}_{id}"  # no {variant}
         prefix["widgets_values"] = ["Custom", older, "Unknown", "7", "g", "1_Alpha", "Alpha", "", "Qwen", "x"]
         self.assertEqual(convert.normalize(converted), (True, ""))
@@ -739,13 +767,13 @@ class ConvertTests(unittest.TestCase):
     def test_template_from_hand_made_and_explicit_hero_prefixes(self):
         sarazin, template, _ = convert.convert(self.static("sovereign-test/sarazin/1_Alpha/1_Prime/Sarazin_Qwen_Alpha_1_Prime"),
                                                stem="Sarazin_Qwen_Alpha_1_Prime")
-        prefix = next(node for node in sarazin["nodes"] if node["type"] == "STPOCFilenamePrefix")
+        prefix = next(node for node in sarazin["nodes"] if node["type"] == "STFilenamePrefix")
         self.assertEqual(prefix["widgets_values"], self.blank("sovereign-test"))
         self.assertEqual(template, DEFAULT_TEMPLATE)
         hand, _, _ = convert.convert(self.static("Drakness/0_Edit/Drakness_Edit_Bg"), stem="Drakness_Edit_Bg")
-        self.assertEqual(convert.top(hand, "STPOCFilenamePrefix")[0]["widgets_values"], self.blank())
+        self.assertEqual(convert.top(hand, "STFilenamePrefix")[0]["widgets_values"], self.blank())
         mine, _, _ = convert.convert(self.static(), stem="Female_Qwen_Edit_Background", group="")
-        self.assertEqual(convert.top(mine, "STPOCFilenamePrefix")[0]["widgets_values"], self.blank())
+        self.assertEqual(convert.top(mine, "STFilenamePrefix")[0]["widgets_values"], self.blank())
         self.assertEqual(convert.guess_hero("0a_Action_Bikini_Pool", "POC/0_Test/Qwen_Bikini_Pool"), "")
 
     def test_video_saver_converts_reverts_and_names_from_the_source_still(self):
@@ -848,7 +876,7 @@ class ConvertTests(unittest.TestCase):
             assert_wired(self, json.loads(first))
             arranged = convert.placement(json.loads(convert.LAYOUT_TEMPLATE.read_text(encoding="utf-8")))
             placed = {node["type"]: node for node in json.loads(first)["nodes"]}
-            for kind in ("STPOCLoadImage", "SaveImage", "STPOCFilenamePrefix"):
+            for kind in ("STLoadImage", "SaveImage", "STFilenamePrefix"):
                 self.assertEqual((placed[kind]["pos"], placed[kind]["size"]), (arranged[kind][1], arranged[kind][2]))
 
     def test_preview_names_what_each_workflow_derives_and_skips_protected_folders(self):
@@ -857,7 +885,7 @@ class ConvertTests(unittest.TestCase):
             root = Path(scratch)
             literal = "females/{name}/0_Edit/0b_Background/Basic/{name}_Qwen_Edit_Basic_{id}"
             v2, _, _ = convert.convert(self.static(), stem="Background")
-            convert.top(v2, "STPOCFilenamePrefix")[0]["widgets_values"][:2] = ["Custom", literal]
+            convert.top(v2, "STFilenamePrefix")[0]["widgets_values"][:2] = ["Custom", literal]
             files = {"Loose.json": self.static("Drakness/Drakness_Loose"), "_raw/Down.json": self.static(),
                      "_custom/0_Edit/0b_Background/0b_Background.json": v2,
                      "_custom/0_Edit/0b_Background/0b_Background_Basic.json": self.static("x/y")}

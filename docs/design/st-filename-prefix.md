@@ -6,13 +6,13 @@ on 2026-12-30 and the plan approved the same day. Work: SC13 in the
 which keeps the user's words. Evidence: the
 [prefix-field analysis](../analysis/st-comfyui/2026-12-30-prefix-fields.md).
 Today's (as-built) behavior is in the
-[filename node README](../../prototypes/comfy-filename-naming/README.md)
+[filename node README](../../tools/workflows/sovereign_territories_nodes/README.md)
 and the [ST ComfyUI panels](st-comfyui-panels.md); this document replaces
 those rules once SC13 is delivered.
 
 ## Goal
 
-A prefix node (`STPOCFilenamePrefix`, `tools/workflows/filename_node/`)
+A prefix node (`STFilenamePrefix`, `tools/workflows/sovereign_territories_nodes/`)
 that needs no field filled in. It works out every value when it runs.
 A filled field is an override, never a requirement.
 

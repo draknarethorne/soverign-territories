@@ -1760,6 +1760,25 @@ class V2WorkspaceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exactly one"):
             cw.source_naming.engine_registry(added)
 
+    def test_nodes_retires_the_earlier_package_with_a_backup(self):
+        with World() as w:
+            self.world(w, v2=True, static=True)
+            old = cw.comfy_dir(w.cfg, "A-Home") / "custom_nodes" / cw.OLD_NODE_PACKAGES[0]
+            w.run("nodes", "-w", "A-Home")
+            self.assertEqual(cw.node_changes(w.cfg, "A-Home"), [])
+            (old / "web").mkdir(parents=True)
+            (old / "web" / "presets.js").write_text("old", encoding="utf-8")
+            self.assertEqual(cw.node_changes(w.cfg, "A-Home"), [(cw.OLD_NODE_PACKAGES[0], "retire")])
+            out, code = w.run("deploy", "--hero", "Alice", "-w", "A-Home")
+            self.assertIn("nodes", str(code), "deploy waits until the earlier package is retired")
+            out, _ = w.run("nodes", "-w", "A-Home")
+            self.assertIn(f"retire   A-Home/custom_nodes/{cw.OLD_NODE_PACKAGES[0]}/", out)
+            self.assertFalse(old.exists())
+            backups = [p for p in cw.workspace_backup_root(w.cfg, "A-Home").rglob("presets.js")
+                       if cw.OLD_NODE_PACKAGES[0] in p.parts]
+            self.assertEqual(len(backups), 1)
+            self.assertEqual(backups[0].read_text(encoding="utf-8"), "old")
+
     def test_v2_root_and_static_twin_follow_the_repo_and_keep_inputs(self):
         with World() as w:
             self.world(w, v2=True, static=True)

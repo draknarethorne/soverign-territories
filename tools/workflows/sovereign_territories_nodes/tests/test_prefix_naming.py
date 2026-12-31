@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "tools" / "naming"))
-sys.path.insert(0, str(ROOT / "tools" / "workflows" / "filename_node"))
+sys.path.insert(0, str(ROOT / "tools" / "workflows" / "sovereign_territories_nodes"))
 import naming  # noqa: E402
 from prefix_naming import (  # noqa: E402
     add_output_subsections, engine_words, neighbour_variant, parse_workflow_name,

@@ -20,14 +20,14 @@ import urllib.error
 import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "filename_node"))
+sys.path.insert(0, str(HERE / "sovereign_territories_nodes"))
 sys.path.insert(0, str(HERE.parent / "generators"))
 import comfy_workflows as cw  # noqa: E402
 from folders import CAP, MAX_CAP, folder_images, queue_folders  # noqa: E402
 from batch import MAX_RUNS  # noqa: E402
 from source_naming import ENGINE_FOLDERS as GENERATED_ENGINES, STANDARD  # noqa: E402
 
-# Mirrors filename_node/web/batch_queue.js; test_batch_queue.py checks both give the same answers.
+# Mirrors sovereign_territories_nodes/web/batch_queue.js; test_batch_queue.py checks both give the same answers.
 ORIGINAL = STANDARD
 ENGINE_FOLDERS = tuple(GENERATED_ENGINES.values())
 HIDDEN = re.compile(r"^(_templates|_archive|zz_|\.)", re.IGNORECASE)

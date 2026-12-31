@@ -15,7 +15,7 @@ from unittest.mock import patch
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import batch_queue as bq  # noqa: E402
-from batch import BatchBoard, batch_request  # noqa: E402  (filename_node, put on the path by batch_queue)
+from batch import BatchBoard, batch_request  # noqa: E402  (sovereign_territories_nodes, put on the path by batch_queue)
 import jobs  # noqa: E402
 
 PATHS = [
@@ -52,7 +52,7 @@ class SelectionTests(unittest.TestCase):
         cases = [["Female/0_Edit", ["qwen21"]], ["Female/0_Edit/background", ["qwen", "ideogram"]], ["Female", ["qwen"]],
                  [["Female/0_Edit/pose", "Female/0_Edit", "Female/1_Alpha"], ["qwen", "qwen21"]],
                  ["Female", ["qwen", "qwen21", "ideogram"]]]
-        script = (f"import * as b from {json.dumps((HERE / 'filename_node/web/batch_queue.js').as_uri())};"
+        script = (f"import * as b from {json.dumps((HERE / 'sovereign_territories_nodes/web/batch_queue.js').as_uri())};"
                   f"const p={json.dumps(PATHS)};const c={json.dumps(CHOICES)};"
                   f"console.log(JSON.stringify({{folders:b.workflowFolders(p),"
                   f"chosen:{json.dumps(cases)}.map(([f,e])=>b.selectWorkflows(p,f,e)),"
@@ -137,7 +137,7 @@ class ComposeTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
     def test_python_and_the_panel_compose_the_same_choice(self):
         folders = bq.workflow_folders(PATHS)
-        script = (f"import * as b from {json.dumps((HERE / 'filename_node/web/batch_queue.js').as_uri())};"
+        script = (f"import * as b from {json.dumps((HERE / 'sovereign_territories_nodes/web/batch_queue.js').as_uri())};"
                   f"const p={json.dumps(PATHS)};const c={json.dumps(COMPOSE)};const f={json.dumps(folders)};"
                   "const all=b.candidates(p,c);"
                   "console.log(JSON.stringify({all,engines:f.map((x)=>b.enginesUnder(p,x,c)),"
@@ -207,7 +207,7 @@ class ComposeTests(unittest.TestCase):
             data = pathlib.Path(tmp) / "cases.json"
             data.write_text(json.dumps({"rules": rules, "mp": cw.standard_megapixels(cfg), "cases": cases}), encoding="utf-8")
             script = (f"import {{readFileSync}} from 'node:fs';"
-                      f"import {{composeWorkflow}} from {json.dumps((HERE / 'filename_node/web/compose.js').as_uri())};"
+                      f"import {{composeWorkflow}} from {json.dumps((HERE / 'sovereign_territories_nodes/web/compose.js').as_uri())};"
                       f"const d=JSON.parse(readFileSync({json.dumps(str(data))},'utf8'));"
                       "console.log(JSON.stringify(d.cases.map((c)=>{try{const w=composeWorkflow(c.source,c.template,c.path,"
                       "c.engine,d.rules[c.engine],d.mp);w.id=c.expected.id;return w;}catch(e){return String(e.message);}})))")
@@ -262,9 +262,9 @@ class BoardTests(unittest.TestCase):
 
 
 def prompt(image, stage="", model=""):
-    nodes = {"1": {"class_type": "STPOCLoadImage", "inputs": {"image": image}}}
+    nodes = {"1": {"class_type": "STLoadImage", "inputs": {"image": image}}}
     if stage:
-        nodes["2"] = {"class_type": "STPOCFilenamePrefix", "inputs": {"stage": stage, "label": "L"}}
+        nodes["2"] = {"class_type": "STFilenamePrefix", "inputs": {"stage": stage, "label": "L"}}
     if model:
         nodes["3"] = {"class_type": "UNETLoader", "inputs": {"unet_name": model}}
     return nodes
@@ -293,7 +293,7 @@ class JobsTests(unittest.TestCase):
 
     def test_a_prefix_with_an_engine_field_names_its_engine_and_variant(self):
         nodes = prompt("Models/x/a.png")
-        nodes["2"] = {"class_type": "STPOCFilenamePrefix", "inputs": {"stage": "4_Wardrobe/armor/themes",
+        nodes["2"] = {"class_type": "STFilenamePrefix", "inputs": {"stage": "4_Wardrobe/armor/themes",
                                                                      "label": "Wardrobe_Alchemist", "engine": "Qwen21",
                                                                      "variant": "Alchemist"}}
         self.assertEqual(jobs.describe(nodes), {"person": "Models/x", "stage": "4_Wardrobe/armor/themes",
@@ -303,7 +303,7 @@ class JobsTests(unittest.TestCase):
     def test_a_hand_made_custom_prefix_without_a_stage_is_named_from_its_template(self):
         def custom(template):
             nodes = prompt("Sisters/Drakness/a.png")
-            nodes["2"] = {"class_type": "STPOCFilenamePrefix", "inputs": {
+            nodes["2"] = {"class_type": "STFilenamePrefix", "inputs": {
                 "layout": "Custom", "custom_template": template, "stage": "", "engine": "FireRed", "variant": ""}}
             return jobs.describe(nodes)
 
@@ -318,7 +318,7 @@ class JobsTests(unittest.TestCase):
 
     def test_a_blank_prefix_is_named_from_the_queued_workflows_path(self):
         nodes = prompt("Sisters/Drakness/a.png", model="qwen_image_2.1_int8.safetensors")
-        nodes["2"] = {"class_type": "STPOCFilenamePrefix", "inputs": {"layout": "Category and character folders",
+        nodes["2"] = {"class_type": "STFilenamePrefix", "inputs": {"layout": "Category and character folders",
                                                                      "stage": "", "label": "", "engine": "", "variant": ""}}
         stamp = {"extra_pnginfo": {"workflow": {"extra": {
             "st_source": "_custom/Curated/Drakness/0_Edit/0b_Background/0b_Background_Basic.json"}}}}

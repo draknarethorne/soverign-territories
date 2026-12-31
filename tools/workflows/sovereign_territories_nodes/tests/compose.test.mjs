@@ -1,4 +1,4 @@
-// Run: node tools/workflows/filename_node/tests/compose.test.mjs (also run by test_naming.py when Node is available).
+// Run: node tools/workflows/sovereign_territories_nodes/tests/compose.test.mjs (also run by test_naming.py when Node is available).
 // test_batch_queue.py checks composeWorkflow against the generated engine workflows; these are the edge cases.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -34,7 +34,7 @@ for (const [own, copy] of [
   assert.equal(enginePath(own, "firered", "FireRed"), copy);
   assert.equal(qwenPath(copy, "firered", "FireRed"), own);
 }
-assert.equal(templatePath({ nodes: [{ type: "STPOCFilenamePrefix" }] }, { template: "ST3_FireRed_Final" }),
+assert.equal(templatePath({ nodes: [{ type: "STFilenamePrefix" }] }, { template: "ST3_FireRed_Final" }),
   "_templates/ST3_FireRed_Final_V2.json");
 assert.equal(templatePath({ nodes: [] }, { template: "ST3_FireRed_Final" }), "_templates/ST3_FireRed_Final.json");
 
@@ -66,8 +66,8 @@ assert.throws(() => composeWorkflow({ nodes: [] }, { nodes: [] }, qwen, "firered
 const graph = (prefix, fields, layout = "Custom") => ({
   definitions: { subgraphs: [{ id: "sg", nodes: [] }] },
   nodes: [{ type: "sg", widgets_values: ["pos", "neg"] }, { type: "SaveImage", widgets_values: [prefix] },
-    { type: "STPOCLoadImage", widgets_values: ["a.png"] },
-    { type: "STPOCFilenamePrefix", widgets_values: [layout, ...fields] }],
+    { type: "STLoadImage", widgets_values: ["a.png"] },
+    { type: "STFilenamePrefix", widgets_values: [layout, ...fields] }],
 });
 // A hand-edited prefix node keeps its own naming and gains the engine (and variant), placed as the standard layout does.
 assert.equal(withEngine("{name}/mine_{id}"), "{name}/{engine}/{variant}/mine_{Engine}_{id}");

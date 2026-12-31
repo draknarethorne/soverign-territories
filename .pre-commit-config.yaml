@@ -78,10 +78,10 @@ repos:
 
       - id: filename-node-tests
         name: Filename-naming custom node and V2 conversion tests
-        entry: python -m unittest discover -s tools/workflows/filename_node/tests
+        entry: python -m unittest discover -s tools/workflows/sovereign_territories_nodes/tests
         language: python
         pass_filenames: false
-        files: ^tools/workflows/(filename_node/|v2_workflows\.py)
+        files: ^tools/workflows/(sovereign_territories_nodes/|v2_workflows\.py)
         stages: [manual]
 
       - id: generator-tests

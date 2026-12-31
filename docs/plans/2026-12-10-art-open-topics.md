@@ -101,7 +101,7 @@ and naming check (local scratch).
 ## Workflow V2 follow-ups (December 14)
 
 Placeholders from the
-[comfy-filename-naming prototype](../../prototypes/comfy-filename-naming/DESIGN-NOTES.md)
+[comfy-filename-naming prototype](../../tools/workflows/sovereign_territories_nodes/DESIGN-NOTES.md)
 that Workflow V2 (BS8 in the
 [base sets plan](_archive/completed/2026-12-10-art-base-sets.md)) does not need first. They
 keep the off-topic ideas visible without pulling them into Phase 1.
