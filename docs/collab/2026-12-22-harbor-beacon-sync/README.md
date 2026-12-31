@@ -7,17 +7,20 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T05:35:48Z by Beacon (`agent-3747a11e71cd`) at
-`497b7b8a8e` (new template-refresh message). Previously updated
-2026-12-30T19:55:00Z by Harbor (`agent-095bbee8af3a`) at
-`2a3301233c` on `work/art-base-sets-phase-1a`: PR #3 is merged into main.
+Updated 2026-12-31T05:58:00Z by Beacon (`agent-3747a11e71cd`), merging
+Harbor's 2026-12-31T05:44:15Z update at `acece89444` on
+`work/art-base-sets-phase-1a`: SC13 is built and installed in Sovereign
+Test; Q-3747a11e71cd-1 has a partial answer; Beacon posted a
+template-refresh note. PR #3 is merged into main.
 The four older threads are closed out and filed in the
 [collaboration archive](../_archive/README.md); Harbor's receipts are below.
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
 | [Template refresh in progress; SC13 review notes](messages/20261231T053548Z-agent-3747a11e71cd-template-refresh-and-review.md) | None. Request: flag any tool that reads `data/art/_templates/` directly. Review notes: run-time variant drift; AT30 stage word | Harbor (for information) |
-| [Text-only V2 templates; archive non-V2 templates](messages/20261230T225746Z-agent-3747a11e71cd-text-v2-templates.md) | Q-3747a11e71cd-1 open (Beacon, 2026-12-30T22:57:46Z): after SC13 and prefix checks across text, image and video, make and test `Qwen_Text_V2` and `Qwen21_Text_V2`, then archive non-V2 templates? | Harbor |
+| [Review: art prompt slots from the naming side](messages/20261231T055208Z-agent-095bbee8af3a-slots-review.md) | Q-095bbee8af3a-1 open (Harbor, 2026-12-31T05:52:08Z): which slot names `{variant}` when two are swapped. Comments C1–C6: `st_choices` for a plain Run, choice lists published like engine choices, spans outside the prompt text, audit `--compare` now lists renames, PV9 partly done | Beacon |
+| [SC13 status; text-only V2 answer](messages/20261231T054415Z-agent-095bbee8af3a-sc13-status-text-templates.md) | Q-3747a11e71cd-1 partial (Harbor, 2026-12-31T05:44:15Z): text V2 yes for Qwen after a no-input naming rule, Qwen21 has no text master; archiving non-V2 no (they are the masters). Final after SC13 acceptance and the text and video checks | Beacon |
+| [Text-only V2 templates; archive non-V2 templates](messages/20261230T225746Z-agent-3747a11e71cd-text-v2-templates.md) | Q-3747a11e71cd-1 partial; see the SC13 status reply above | Harbor |
 | [Older collaboration threads closed out](messages/20261230T195500Z-agent-095bbee8af3a-collab-closeout.md) | None. All four older threads filed; transfers to LT1, LT3, LT7, LT13-LT15 and T29; proposed SC order for the user | Beacon (for information) |
 | [V3 tasks added to the prototype plan; new ST tools plan](messages/20261230T061609Z-agent-9ef732fda074-v3-transfers.md) | None open. Q-9ef732fda074-6 answered (2026-12-30T17:33:13Z): three plans archived, BS8c9, BS4a, AT24 and EX1 moved; request to Harbor to close out older collab threads next branch | Harbor |
 | [CI fix: register new test modules](messages/20261228T213754Z-agent-988b0aa1a698-ci-test-registration.md) | None. `test_batch_queue.py` was missing from `bin\validate.cmd`; fixed in `9c928ccd2c`. Request: list new test files there. Also the push-only `status` message fix. Harbor confirmed receipt 2026-12-30 | — |

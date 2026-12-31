@@ -90,6 +90,22 @@ def hand_made(rel):
     return rel.parts[0].startswith("_")
 
 
+GENERIC_HEROES = {"female", "male"}  # generic sets run on any character's input
+
+
+def run_character(rel, saved=""):
+    """The character whose input a workflow runs on: the saved field, else a generated workflow's own named hero (its
+    hero folder and name word, as deploy once wrote into the field), else blank (the sample input's character). With
+    blank fields after deploy, this keeps a before-and-after compare on the same input."""
+    if saved or hand_made(rel):
+        return saved
+    name = parse_workflow_name(rel.stem, engines())
+    hero = name.hero if name else ""
+    if not hero or hero.casefold() in GENERIC_HEROES or rel.parts[0].casefold() != hero.casefold():
+        return ""
+    return hero
+
+
 def proposed_name(rel, words_engines, collections_=()):
     """(new stem or None, reasons) for a hand-made workflow: every leading word repeating a folder name in its path or a
     hand-made collection folder (Curated) dropped, a hero included when its own folder is in the path
@@ -170,7 +186,7 @@ def audit(workflows_root, workspace, before_module, after_module, photo=PHOTO):
             listing[path.parent] = [p.name for p in path.parent.iterdir() if p.is_file()]
         if nodes:
             values = nodes[0].get("widgets_values") or []
-            character = str(values[7]).strip() if len(values) > 7 and values[7] else ""
+            character = run_character(rel, str(values[7]).strip() if len(values) > 7 and values[7] else "")
             sample = character_photo(photo, character)
             before, before_notes = resolve(before_module, values, photo=sample)
             try:
@@ -302,8 +318,8 @@ def markdown(report):
              f"| {len(rows)} | workflows resolved ({sum(r['hand_made'] for r in rows)} hand-made) |",
              *[f"| {n} | skipped: {why} |" for why, n in sorted(report["skipped"].items())],
              f"| {len(diff)} | before and after differ |",
-             f"| {sum(bool(r.get('character_field')) for r in rows)} | saved character field (blank after: the "
-             "input names the character; compared on that character's input) |",
+             f"| {sum(bool(r.get('character_field')) for r in rows)} | run on a named hero's input (the saved character "
+             "field, or a generated workflow's own hero; blank after: the input names the character) |",
              f"| {sum(r['before'] is None for r in rows)} | before fails (for example blank fields) |",
              f"| {len(left_out)} | after: a value left out of the path |",
              f"| {len(mismatch)} | after: engine mismatch (model against name or folder) |",
@@ -377,12 +393,24 @@ def compare(report, previous):
             if r["rel"] in old and old[r["rel"]] != r["after"]]
 
 
+def added_and_removed(report, previous):
+    """(removed, added) since a previous report: a renamed or merged workflow is one of each, so compare() alone would
+    miss it. A removed workflow names the new ones that now write its old path ("taken_by")."""
+    old = {r["rel"]: r["after"] for r in previous["rows"]}
+    now = {r["rel"]: r["after"] for r in report["rows"]}
+    added = [{"rel": rel, "now": after} for rel, after in now.items() if rel not in old]
+    removed = [{"rel": rel, "was": after, "taken_by": sorted(a["rel"] for a in added if a["now"] == after)}
+               for rel, after in old.items() if rel not in now]
+    return removed, added
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-w", "--workspace", required=True, help='workspace name in workflows/workspaces.json')
     parser.add_argument("--photo", default=PHOTO, help="the sample input path every workflow resolves")
     parser.add_argument("--before-node", help="node package folder for the before side (default: the install's)")
-    parser.add_argument("--compare", help="a previous JSON report: list the after paths that changed since")
+    parser.add_argument("--compare", help="a previous JSON report: list the after paths that changed since, and the "
+                                          "workflows removed (or renamed) and added since")
     parser.add_argument("--out", default=str(OUT), help="report folder (default tmp/prefix-audit)")
     args = parser.parse_args(argv)
     import comfy_workflows  # the workspace's install paths (deferred: it loads the whole deploy tool)
@@ -400,7 +428,9 @@ def main(argv=None):
     report = audit(workflows_root, args.workspace, load_naming(before_node, "prefix_audit_before"),
                    load_naming(REPO_NODE, "prefix_audit_after"), args.photo)
     if args.compare:
-        report["changed_since"] = compare(report, json.loads(pathlib.Path(args.compare).read_text(encoding="utf-8")))
+        previous = json.loads(pathlib.Path(args.compare).read_text(encoding="utf-8"))
+        report["changed_since"] = compare(report, previous)
+        report["removed_since"], report["added_since"] = added_and_removed(report, previous)
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     stem = f"{args.workspace.lower().replace(' ', '-')}-{datetime.datetime.now():%Y%m%d-%H%M%S}"
@@ -409,6 +439,11 @@ def main(argv=None):
     if args.compare:
         text += f"\n## Changed since {args.compare} ({len(report['changed_since'])})\n\n" + "".join(
             f"- `{c['rel']}`\n  - was: `{c['was']}`\n  - now: `{c['now']}`\n" for c in report["changed_since"])
+        text += f"\n## Removed or renamed since ({len(report['removed_since'])})\n\n" + "".join(
+            f"- `{c['rel']}`\n  - was: `{c['was']}`\n"
+            + "".join(f"  - same path now from: `{t}`\n" for t in c["taken_by"]) for c in report["removed_since"])
+        text += f"\n## New since ({len(report['added_since'])})\n\n" + "".join(
+            f"- `{c['rel']}`\n  - now: `{c['now']}`\n" for c in report["added_since"])
     (out / f"{stem}.md").write_text(text, encoding="utf-8")
     print(text.split("\n## ")[0].rstrip())
     print(f"\nReport: {out / stem}.md (and .json)")

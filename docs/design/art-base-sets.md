@@ -1702,15 +1702,17 @@ standard-node "back door" until the user retires it.
 - **Deploy derives V2.** In a workspace with `"v2": true` in
   `workflows/workspaces.json`, deploy converts each workflow it writes at
   the workspace root: the loader becomes the filename loader, and the
-  prefix node and the "Resolved filename prefix" preview are added. The
-  prefix node gets `group`, `stage` and `label` from the generated prefix,
-  and `character` for a named hero (blank for Female and Male, so the input
-  folder decides). Prompt, prefix, size, seed and denoise updates then
-  patch V2 files exactly as they patch static ones, and the prefix node's
-  fields follow the patched prefix. Proposed change (SC13, decided
-  December 30): generated workflows keep only their set's `group`; stage,
-  label, engine and variant are saved blank and derived at run time (see
-  the [filename prefix design](st-filename-prefix.md)). An existing static root workflow is
+  prefix node and the "ST Resolved Filename" preview are added. Since SC13
+  (December 31) the prefix node keeps only its set's `group` (the first
+  folder of the generated prefix), with the "Category and character
+  folders" layout. Stage, label, character, engine and variant are saved
+  blank and worked out at run time from the queue-time path stamp, the
+  input and the model loaded (see the
+  [filename prefix design](st-filename-prefix.md)). Before SC13 deploy
+  filled `group`, `stage`, `label` and a named hero's `character`. Prompt,
+  prefix, size, seed and denoise updates patch V2 files exactly as they
+  patch static ones, and the shared conversion rule re-applies to the
+  prefix node on each deploy. An existing static root workflow is
   converted in place after a backup, keeping its input and edits. Graphs
   without exactly one top-level loader and saver, such as text-to-image,
   stay standard at the root.

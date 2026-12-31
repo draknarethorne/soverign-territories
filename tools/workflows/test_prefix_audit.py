@@ -100,6 +100,16 @@ class PrefixAuditTest(unittest.TestCase):
             with self.subTest(rel=rel):
                 self.assertEqual(prefix_audit.short_name(pathlib.PurePosixPath(rel)), expected)
 
+    def test_blank_fields_compare_on_the_generated_workflows_own_hero(self):
+        sarazin = self.rows["Sarazin/1_Alpha/Sarazin_Qwen_Alpha_Bare.json"]
+        self.assertEqual(sarazin["character_field"], "Sarazin")
+        self.assertIn("/Sisters/Sarazin/1_Alpha/", sarazin["after"])
+        for rel, saved, expected in (("Female/1_Alpha/Female_Qwen_Alpha.json", "", ""),
+                                     ("_originals/Drakness/2_Scene/Drakness_Qwen_Scene_Eclipse.json", "", ""),
+                                     ("Sarazin/1_Alpha/Sarazin_Qwen_Alpha_Bare.json", "Nizaras", "Nizaras")):
+            with self.subTest(rel=rel):
+                self.assertEqual(prefix_audit.run_character(pathlib.PurePosixPath(rel), saved), expected)
+
     def test_markdown_and_compare_list_the_changes(self):
         text = prefix_audit.markdown(self.report)
         self.assertIn("output folders shared by more than one workflow", text)
@@ -107,6 +117,17 @@ class PrefixAuditTest(unittest.TestCase):
         previous["rows"][0]["after"] = "elsewhere/x"
         changed = prefix_audit.compare(self.report, previous)
         self.assertEqual(len(changed), 1)
+
+    def test_compare_reports_a_renamed_workflow_as_removed_and_added(self):
+        previous = json.loads(json.dumps(self.report))
+        row = previous["rows"][0]
+        current = json.loads(json.dumps(self.report))
+        current["rows"][0] = {**current["rows"][0], "rel": "Renamed/" + row["rel"]}
+        self.assertEqual(prefix_audit.compare(current, previous), [])
+        removed, added = prefix_audit.added_and_removed(current, previous)
+        self.assertEqual([r["rel"] for r in removed], [row["rel"]])
+        self.assertEqual(removed[0]["taken_by"], ["Renamed/" + row["rel"]])
+        self.assertEqual([a["rel"] for a in added], ["Renamed/" + row["rel"]])
 
 
 if __name__ == "__main__":

@@ -1,14 +1,16 @@
 # ST filename prefix node: design
 
-**Status:** approved, not built. The direction was decided with the user
-on 2026-12-30 and the plan approved the same day. Work: SC13 in the
+**Status:** built (SC13, December 30–31, 2026): implemented, tested and
+installed in Sovereign Test, where the user checked a hand-made
+workflow's output path in the browser on December 31. The other installs
+wait for the user (SC13j and SC13k). The direction was decided with the
+user on 2026-12-30. Work: SC13 in the
 [ST ComfyUI tools plan](../plans/2026-12-30-st-comfyui-tools.md#sc13-field-free-prefix-node),
 which keeps the user's words. Evidence: the
 [prefix-field analysis](../analysis/st-comfyui/2026-12-30-prefix-fields.md).
-Today's (as-built) behavior is in the
-[filename node README](../../tools/workflows/sovereign_territories_nodes/README.md)
-and the [ST ComfyUI panels](st-comfyui-panels.md); this document replaces
-those rules once SC13 is delivered.
+Operating details are in the
+[filename node README](../../tools/workflows/sovereign_territories_nodes/README.md);
+the [ST ComfyUI panels](st-comfyui-panels.md) design covers the tabs.
 
 ## Goal
 
@@ -16,10 +18,10 @@ A prefix node (`STFilenamePrefix`, `tools/workflows/sovereign_territories_nodes/
 that needs no field filled in. It works out every value when it runs.
 A filled field is an override, never a requirement.
 
-Today ST Upgrade and deploy `convert` write layout `Custom` with a
-hard-coded template and leave `group`, `stage` and `label` blank, so
-`resolve_prefix` stops with "Fill in the node's ... field(s)". Generated
-workflows avoid this only because deploy pre-populates every field.
+Before SC13, ST Upgrade and deploy `convert` wrote layout `Custom` with a
+hard-coded template and left `group`, `stage` and `label` blank, so
+`resolve_prefix` stopped with "Fill in the node's ... field(s)". Generated
+workflows avoided this only because deploy pre-populated every field.
 
 ## Guiding principle
 
