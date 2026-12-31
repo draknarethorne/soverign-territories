@@ -87,8 +87,8 @@ token, label and list of choices everywhere, so that:
 | Background | `Background:` | `BACKGROUND` | `backgrounds/*` | | Yes |
 | Setting | `Setting:` | `SETTING` | `realms`, `themes` | | Later |
 | Lighting | `Lighting:` | `LIGHTING` | `studio/lighting` | | Yes |
-| Camera | `Camera:` | `CAMERA` | `studio/photography` | | Later |
-| Framing | `Framing:` | `FRAMING` | `studio/framing` | | Later |
+| Camera | `Camera:` | `CAMERA` | `studio/framing` (758 cards); `edits/policies/framing-*` (82 cards, a second home to fold in) | | Later |
+| Framing | `Framing:` | `FRAMING` | Card category data; only `cards/card-art.txt` uses it. Hero templates carry framing in `Camera:` | | Later |
 | Build | `Build:` | `BUILD` | Hero physique | | Test subjects |
 | Bust or chest | `Bust:` or `Chest:` | `BUST`, `CHEST` | Hero physique | | Test subjects |
 | Legs | `Legs:` | `LEGS` | Hero physique | | Test subjects |

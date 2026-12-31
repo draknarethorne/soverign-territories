@@ -255,6 +255,15 @@ Direction so far (details and sources in the analysis):
     for user review.
   - Unwind joined tags slot by slot, as each slot becomes swappable, and
     check the result against the rendered prompts from before.
+  - Runtime record (Harbor's review C1 and C3, December 31; fits this
+    design, pending user review): the generator writes the default
+    choices into `workflow.extra.st_choices` and the client updates them
+    on a swap, so a plain Run names the variant too; each slot's span is
+    recorded outside the prompt text, so unlabelled Qwen21 forms and
+    compose's per-engine rewrites keep working. Choice lists are
+    published like `st-engine-choices.json`, with a drift test. Open:
+    which slot names `{variant}` when two are swapped
+    (Q-095bbee8af3a-1).
   - Check each proposed label and tag form on Qwen21 before standardising
     on it. Whether labels, sentence openers or paragraphs suit Qwen21 is
     part of PV2 and waits for renders (see the design's "Labels are a
