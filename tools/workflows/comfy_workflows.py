@@ -684,7 +684,9 @@ def node_changes(cfg, ws, root=None):
 
 
 def as_format(wf, v2, hero):
-    """The workflow in the workspace's root format: converted for v2 (when eligible), standard otherwise. Returns (workflow, changed)."""
+    """The workflow in the workspace's root format: converted for v2 (when eligible), standard otherwise. Returns (workflow, changed).
+    Nodes saved under the pre-SC13k type names are renamed first (v2_workflows.rename_old_nodes)."""
+    renamed = bool(v2_workflows.rename_old_nodes(wf))
     try:
         if v2 and not v2_workflows.is_v2(wf):
             converted, _, _ = v2_workflows.convert(wf, hero=hero, layout=v2_layout(), arranged=v2_arrangements())
@@ -693,7 +695,7 @@ def as_format(wf, v2, hero):
             return v2_workflows.revert(wf), True
     except v2_workflows.Skip:
         pass
-    return wf, False
+    return wf, renamed
 
 
 def standard_form(wf):
@@ -1048,11 +1050,12 @@ def engine_models(cfg):
 
 
 def qwen_templates(cfg):
-    """The Qwen image stage templates by their stems (templates in workspaces.json, without text): what ST Upgrade rebuilds a
-    hand-made Qwen workflow on, chosen by its stage as workflow_template does."""
+    """The Qwen stage templates by their stems (templates in workspaces.json): what ST Upgrade rebuilds a hand-made Qwen
+    workflow on, chosen by its stage as workflow_template does; text is the text-to-image template whose V2 prefix and
+    preview nodes ST Upgrade adds to a text workflow converted in place (SC16b)."""
     stem = lambda path: pathlib.PurePosixPath(path).stem  # noqa: E731
     templates = cfg.get("templates", {})
-    out = {key: stem(templates[key]) for key in ("default", "poses") if templates.get(key)}
+    out = {key: stem(templates[key]) for key in ("default", "poses", "text") if templates.get(key)}
     return {**out, "byStage": {stage: stem(path) for stage, path in templates.get("byStage", {}).items()}}
 
 

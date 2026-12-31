@@ -37,6 +37,10 @@ from prefix_naming import folder_key  # noqa: E402
 LOADER = "STLoadImage"
 PREFIX = "STFilenamePrefix"
 LOADER_TITLE, PREFIX_TITLE = "ST Load Image", "ST Filename Prefix"
+# The node types before the SC13k rename (no longer registered): a workflow saved with them is renamed before it is
+# converted, so an early V2 file found outside the installs still converts (SC16a).
+OLD_TYPES = {"STPOCLoadImage": LOADER, "STPOCFilenamePrefix": PREFIX}
+OLD_TITLES = {"ST POC Load Image + Filename": LOADER_TITLE, "ST POC Filename Prefix": PREFIX_TITLE}
 PREVIEW = "PreviewAny"  # core "Preview as Text": shows the resolved prefix after a run
 QUEUE = "STFolderQueue"  # browser-only batch control; never part of a job
 QUEUE_WIDGETS = (("queue_folder", "COMBO", "(all categories)"), ("max_images_per_character", "INT", 10),
@@ -202,6 +206,25 @@ def loader_node(workflow):
 
 def is_v2(workflow):
     return bool(top(workflow, PREFIX))
+
+
+def rename_old_nodes(workflow):
+    """Give nodes saved under the pre-SC13k type names (OLD_TYPES) their current type, search name and title, in the
+    graph and its subgraphs; returns how many were renamed (0 leaves the workflow untouched)."""
+    groups = [workflow.get("nodes") or []] + [g.get("nodes") or [] for g in (workflow.get("definitions") or {}).get("subgraphs") or []]
+    renamed = 0
+    for node in (n for nodes in groups for n in nodes if isinstance(n, dict)):
+        kind = OLD_TYPES.get(node.get("type"))
+        if not kind:
+            continue
+        node["type"] = kind
+        properties = node.get("properties")
+        if isinstance(properties, dict) and properties.get("Node name for S&R") in OLD_TYPES:
+            properties["Node name for S&R"] = kind
+        if node.get("title") in OLD_TITLES:
+            node["title"] = OLD_TITLES[node["title"]]
+        renamed += 1
+    return renamed
 
 
 def upgrade_prefix(workflow, node):
@@ -561,12 +584,15 @@ def plan(source_root, match, layout=None, arranged=None, stamp_root=None):
             continue
         try:
             workflow = json.loads(path.read_text(encoding="utf-8"))
+            renamed = rename_old_nodes(workflow)
             if is_v2(workflow):
                 converted, action = copy.deepcopy(workflow), "normalize"
                 changed, replaced = normalize(converted)
-                if not changed:
+                if not changed and not renamed:
                     raise Skip("already current")
                 lines = [f"! custom template {replaced} replaced by the default layout"] if replaced else []
+                if renamed:
+                    lines.insert(0, f"! {renamed} node(s) renamed from the old ST POC types")
             else:
                 converted, _, lines = convert(workflow, stem=path.stem, layout=layout, arranged=arranged, group="")
                 action, lines = "convert", [f"! {w}" for w in lines]

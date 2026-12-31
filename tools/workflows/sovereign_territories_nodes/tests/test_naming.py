@@ -936,6 +936,35 @@ class ConvertTests(unittest.TestCase):
             with redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
                 convert.main(["copy", str(root / "_custom"), str(root / "out"), "--root", str(root / "_raw")])
 
+    def test_an_early_v2_saved_under_the_old_poc_names_is_renamed_and_normalized(self):
+        """SC16a: every older generation upgrades, including V2 workflows saved before the SC13k node rename."""
+        v2, _, _ = convert.convert(self.static(), stem="Background")
+        for node in v2["nodes"]:
+            old = {"STLoadImage": ("STPOCLoadImage", "ST POC Load Image + Filename"),
+                   "STFilenamePrefix": ("STPOCFilenamePrefix", "ST POC Filename Prefix")}.get(node["type"])
+            if old:
+                node["type"], node["title"] = old
+                node.setdefault("properties", {})["Node name for S&R"] = old[0]
+        convert.top(v2, "STPOCFilenamePrefix")[0]["widgets_values"][:2] = ["Custom", "Drakness/0_Edit/{name}_{id}"]
+        old = json.dumps(v2)
+        self.assertFalse(convert.is_v2(v2))
+        self.assertEqual(convert.rename_old_nodes(v2), 2)
+        self.assertTrue(convert.is_v2(v2))
+        for node in convert.top(v2, "STLoadImage") + convert.top(v2, "STFilenamePrefix"):
+            self.assertEqual(node["properties"]["Node name for S&R"], node["type"])
+            self.assertNotIn("POC", node["title"])
+        self.assertEqual(convert.rename_old_nodes(v2), 0)
+        (ROOT / "tmp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
+            source = Path(scratch, "_custom", "0_Edit", "Drakness_Edit_Bg.json")
+            source.parent.mkdir(parents=True)
+            source.write_text(old, encoding="utf-8")
+            (rel, converted, action, reason, lines), = convert.plan(Path(scratch, "_custom"), None, stamp_root=Path(scratch))
+        self.assertEqual((action, reason), ("normalize", None))
+        self.assertIn("! 2 node(s) renamed from the old ST POC types", lines)
+        self.assertEqual(convert.top(converted, "STFilenamePrefix")[0]["widgets_values"][:2], [DEFAULT_LAYOUT, DEFAULT_TEMPLATE])
+        assert_wired(self, converted)
+
 
 class UpgradeWriteTests(unittest.TestCase):
     """ST Upgrade's server side: everything replaced or moved away is backed up first; protected folders are refused."""

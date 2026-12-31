@@ -1,7 +1,8 @@
 // ST Upgrade planning (NT10): which hand-made workflows a folder holds and what upgrading each to the chosen engines
 // writes, moves or skips. Pure (no ComfyUI imports) so it can be tested with plain Node; upgrade_panel.js reads the
 // files and posts the plan to /sovereign/upgrade (upgrade.py), which backs up everything it replaces or removes.
-import { graphEngine, prefixNote, STANDARD, STANDARD_LABEL, upgradeActions, upgradeTemplate, upgradeWorkflow } from "./compose.js";
+import { graphEngine, isTextWorkflow, prefixNote, renameOldNodes, STANDARD, STANDARD_LABEL, upgradeActions, upgradeTemplate,
+  upgradeWorkflow } from "./compose.js";
 
 // Never upgraded: downloaded originals, deploy's templates and archives (upgrade.py refuses them too).
 const PROTECTED = ["_raw", "_templates", "_archive"];
@@ -38,8 +39,10 @@ export function planUpgrade(sources, templates, choices, opts, paths) {
   const known = new Set(paths);
   const claimed = new Set();
   const needed = new Set();
-  const plan = sources.map(({ path, workflow }) => {
-    if (!workflow) return { path, from: null, rows: [], error: "cannot read it" };
+  const plan = sources.map(({ path, workflow: saved }) => {
+    if (!saved) return { path, from: null, rows: [], error: "cannot read it" };
+    const workflow = renameOldNodes(saved);  // an early V2 saved under the old POC node names (SC16a)
+    const text = isTextWorkflow(workflow);
     const from = graphEngine(workflow, choices.engines);
     if (!from) return { path, from, rows: [], error: "no known engine model in it (workspaces.json engines.<engine>.models)" };
     const targets = [...new Set([...(opts.own ? [from] : []), ...opts.engines])];
@@ -47,9 +50,12 @@ export function planUpgrade(sources, templates, choices, opts, paths) {
     const rows = upgradeActions(path, from, targets, choices.engines, (p) => known.has(p) || claimed.has(p), opts.replace)
       .map((row) => {
         if (row.action === "conflict") return row;
+        if (text && row.engine !== from) {
+          return { ...row, action: "conflict", reason: "a text-to-image workflow is upgraded in place only (its own engine)" };
+        }
         if (claimed.has(row.path)) return { ...row, action: "conflict", reason: "another workflow above upgrades to it" };
         const rule = ruleFor(row.engine, choices);
-        const template = rule && upgradeTemplate(path, row.engine, choices);
+        const template = rule && upgradeTemplate(path, row.engine, choices, text);
         if (!template) return { ...row, action: "conflict", reason: `no ${row.engine} template is published` };
         if (!templates[template]) {
           needed.add(template);

@@ -9,6 +9,10 @@ import ENGINES from "./engines.js";
 const PREFIX = "STFilenamePrefix";
 const LOADER = "STLoadImage";
 const LOADERS = ["LoadImage", LOADER];
+// v2_workflows.OLD_TYPES: node types before the SC13k rename, no longer registered; renamed before an upgrade (SC16a).
+const OLD_TYPES = { STPOCLoadImage: LOADER, STPOCFilenamePrefix: PREFIX };
+const OLD_TITLES = { "ST POC Load Image + Filename": "ST Load Image", "ST POC Filename Prefix": "ST Filename Prefix" };
+const PREVIEW = "PreviewAny";
 const SAVERS = ["SaveImage", "SaveImageAdvanced", "SaveVideo"];  // first found names the output, as save_node
 const PREFIX_WIDGETS = ["layout", "custom_template", "fallback_name", "fallback_id", "group", "stage", "label", "character",
   "engine", "variant"];
@@ -431,9 +435,14 @@ export function upgradeActions(sourcePath, from, targets, engines, exists, repla
 }
 
 // The _templates V2 file an upgrade to `engine` rebuilds on: that engine's stage template, or for Qwen the stage template
-// the workflow's name or folder words call for (comfy_workflows.workflow_template), the name's last words first; null
-// when choices (the published st-engine-choices.json) name none.
-export function upgradeTemplate(sourcePath, engine, choices) {
+// the workflow's name or folder words call for (comfy_workflows.workflow_template), the name's last words first; for a
+// text-to-image workflow (`text`) the published text template; null when choices (the published st-engine-choices.json)
+// name none.
+export function upgradeTemplate(sourcePath, engine, choices, text = false) {
+  if (text) {
+    const stem = engine === STANDARD ? choices.qwenTemplates?.text : null;
+    return stem ? `_templates/${stem}_V2.json` : null;
+  }
   if (engine !== STANDARD) {
     const stem = choices.compose?.[engine]?.template;
     return stem ? `_templates/${stem}_V2.json` : null;
@@ -446,13 +455,101 @@ export function upgradeTemplate(sourcePath, engine, choices) {
   return stem ? `_templates/${stem}_V2.json` : null;
 }
 
+// v2_workflows.rename_old_nodes: a copy with nodes saved under the pre-SC13k type names (OLD_TYPES) given their current
+// type, search name and title, in the graph and its subgraphs (the workflow itself when none are found).
+export function renameOldNodes(wf) {
+  const old = (n) => Object.hasOwn(OLD_TYPES, n?.type);
+  if (![...(wf.nodes ?? []), ...subgraphNodes(wf)].some(old)) return wf;
+  const out = structuredClone(wf);
+  for (const node of [...(out.nodes ?? []), ...subgraphNodes(out)].filter(old)) {
+    node.type = OLD_TYPES[node.type];
+    if (node.properties && Object.hasOwn(OLD_TYPES, node.properties["Node name for S&R"])) {
+      node.properties["Node name for S&R"] = node.type;
+    }
+    if (Object.hasOwn(OLD_TITLES, node.title)) node.title = OLD_TITLES[node.title];
+  }
+  return out;
+}
+
+// A text-to-image graph (v2_workflows.convert's text mode): no image loader anywhere and one SaveImage.
+export function isTextWorkflow(wf) {
+  const loaders = [...(wf.nodes ?? []), ...subgraphNodes(wf)].filter((n) => LOADERS.includes(n.type)).length;
+  const savers = (wf.nodes ?? []).filter((n) => SAVERS.includes(n.type));
+  return loaders === 0 && savers.length === 1 && savers[0].type === "SaveImage";
+}
+
+// SC16b: a text-to-image workflow upgraded in place, as v2_workflows.convert's text mode does: its own graph, size,
+// sampler and prompt kept; any prefix node (and the preview it feeds) replaced by the text template's, unlinked from
+// any input, its fields converted by the shared rule (convertedPrefix; the group left to the workspace).
+function upgradeText(source, template) {
+  const proto = top(template, [PREFIX])[0];
+  if (!proto) throw new Error("the text template is not a V2 template");
+  const protoPreview = top(template, [PREVIEW])[0];
+  const wf = structuredClone(source);
+  const old = top(wf, [PREFIX]);
+  if (old.length > 1) throw new Error(`it has ${old.length} filename prefix nodes`);
+  const links = wf.links ?? [];
+  const oldIds = new Set(old.map((n) => n.id));
+  for (const link of links) {
+    const target = (wf.nodes ?? []).find((n) => n.id === link[3]);
+    if (oldIds.has(link[1]) && target?.type === PREVIEW) oldIds.add(target.id);
+  }
+  const values = convertedPrefix(old[0]?.widgets_values ?? [DEFAULT_LAYOUT, DEFAULT_TEMPLATE, "Unknown", ""], "");
+  if (!values) throw new Error("its filename prefix node has unexpected fields");
+  const place = old[0] ? { pos: old[0].pos, size: old[0].size } : null;
+  const gone = new Set(links.filter((l) => oldIds.has(l[1]) || oldIds.has(l[3])).map((l) => l[0]));
+  wf.nodes = (wf.nodes ?? []).filter((n) => !oldIds.has(n.id));
+  wf.links = links.filter((l) => !gone.has(l[0]));
+  for (const node of wf.nodes) {
+    for (const item of node.inputs ?? []) if (gone.has(item.link)) item.link = null;
+    for (const out of node.outputs ?? []) {
+      const kept = (out.links ?? []).filter((i) => !gone.has(i));
+      if (out.links) out.links = kept.length ? kept : null;
+    }
+  }
+  const saver = top(wf, ["SaveImage"])[0];
+  let slot = (saver.inputs ?? []).findIndex((i) => i.name === "filename_prefix");
+  if (slot < 0) {
+    saver.inputs = [...(saver.inputs ?? []), { localized_name: "filename_prefix", name: "filename_prefix", type: "STRING",
+      widget: { name: "filename_prefix" }, link: null }];
+    slot = saver.inputs.length - 1;
+  }
+  const nodeId = Math.max(wf.last_node_id ?? 0, ...wf.nodes.map((n) => n.id)) + 1;
+  const linkId = Math.max(wf.last_link_id ?? 0, ...wf.links.map((l) => l[0])) + 1;
+  const [x, y] = saver.pos ?? [0, 0];
+  const pos = place?.pos ?? [x, y + (saver.size?.[1] ?? 320) + 60];
+  const size = place?.size ?? proto.size ?? [480, 430];
+  const prefix = { ...structuredClone(proto), id: nodeId, pos, size, order: wf.nodes.length };
+  prefix.inputs = (prefix.inputs ?? []).map((i) => ({ ...i, link: null }));
+  const summary = prefix.outputs.findIndex((o) => o.name === "summary");
+  prefix.outputs = prefix.outputs.map((o, i) => ({ ...o, links: i === 0 ? [linkId] : i === summary && protoPreview ? [linkId + 1] : null }));
+  setPrefixValues(prefix, values[0]);
+  saver.inputs[slot].link = linkId;
+  wf.nodes.push(prefix);
+  wf.links.push([linkId, nodeId, 0, saver.id, slot, "STRING"]);
+  if (protoPreview) {
+    const preview = { ...structuredClone(protoPreview), id: nodeId + 1, pos: [pos[0], pos[1] + size[1] + 40], order: wf.nodes.length };
+    preview.inputs = (preview.inputs ?? []).map((i, n) => ({ ...i, link: n === 0 ? linkId + 1 : null }));
+    preview.outputs = (preview.outputs ?? []).map((o) => ({ ...o, links: null }));
+    wf.nodes.push(preview);
+    wf.links.push([linkId + 1, nodeId, summary, nodeId + 1, 0, "STRING"]);
+  }
+  wf.last_node_id = nodeId + (protoPreview ? 1 : 0);
+  wf.last_link_id = linkId + (protoPreview ? 1 : 0);
+  return wf;
+}
+
 // NT10 upgrade: a hand-made workflow (a standard one, or V2 with a prefix node of any age) rebuilt on an engine's current
 // V2 template, keeping its prompts, image and denoise; its prefix node converted by the shared rule (convertedPrefix), a
-// standard workflow getting the default layout with blank fields. Throws an Error naming what it cannot read.
+// standard workflow getting the default layout with blank fields. A text-to-image workflow is upgraded in place on the
+// text template's prefix node instead (upgradeText), and nodes under the old POC names are renamed first. Throws an
+// Error naming what it cannot read.
 export function upgradeWorkflow(source, template, sourcePath, engine, info, megapixels, engines) {
+  source = renameOldNodes(source);
+  if (isTextWorkflow(source)) return upgradeText(source, template);
   const loaders = (source.nodes ?? []).filter((n) => LOADERS.includes(n.type)).length;
   if (loaders !== 1) {
-    throw new Error(loaders ? `it has ${loaders} image loaders` : "it has no image loader (text to image is not upgraded yet)");
+    throw new Error(loaders ? `it has ${loaders} image loaders` : "it has no image loader and is not a text-to-image workflow");
   }
   if (!isV2(template)) throw new Error("the template is not a V2 template");
   let from = source;

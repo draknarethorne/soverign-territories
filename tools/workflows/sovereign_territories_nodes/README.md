@@ -12,7 +12,9 @@
 > ("ST POC Filename Prefix") in the installed folder `st_filename_naming_poc`.
 > Every workspace was migrated on December 31, 2026 (SC13k) and the old names,
 > their aliases and the old folder's retirement were then removed: a workflow
-> still saved under an old name no longer loads.
+> still saved under an old name no longer loads as is. ST Upgrade, deploy and
+> `v2_workflows.py` rename those nodes first and then convert them by the
+> shared rule (SC16a), so an early V2 found later still upgrades in place.
 
 Originally a standalone custom-node prototype.
 The matching workflow is

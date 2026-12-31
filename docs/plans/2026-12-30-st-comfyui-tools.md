@@ -178,8 +178,40 @@ task links its source, which keeps the detail.
   [SC16 source](#sc16-source-verbatim). ST Upgrade still refuses a text
   workflow: rebuilding one on `ST0_Qwen_Text_V2` would replace its own
   image size and graph, so hand-made text workflows convert in place
-  with `v2_workflows.py inplace` instead. Whether ST Upgrade should
-  rebuild them waits for the user.
+  with `v2_workflows.py inplace` instead. Decided December 31 (user,
+  question form; source below the [SC16 source](#sc16-source-verbatim)):
+  ST Upgrade must handle text workflows too (SC16b).
+- [x] **P1 ai** SC16a Early V2 files (December 31, user): a workflow saved
+  before the SC13k rename still has `STPOCLoadImage` and
+  `STPOCFilenamePrefix`, which no longer load, and neither ST Upgrade,
+  deploy nor `v2_workflows.py` converted it (Harbor checked: the
+  converter stopped at "prefix is already linked"). One rename step, run
+  first by every route, gives the old types their current names; the
+  shared conversion rule then updates the widgets. The old names are
+  never registered as node types again. Tests cover each generation: an
+  original, a text-only one, an early-POC V2, an older V2 node and a
+  current one. Done December 31 (Harbor): `rename_old_nodes` in
+  `v2_workflows.py` (run by `plan()` for `copy`/`inplace` and by deploy's
+  `as_format`) and `renameOldNodes` in `compose.js` (run first by ST
+  Upgrade's plan); type, search name and title are renamed in the graph
+  and its subgraphs. Tests: `test_naming.py` (52 passed),
+  `upgrade.test.mjs` (passed) and `test_comfy_workflows.py` (166 passed).
+- [x] **P1 ai** SC16b ST Upgrade converts a text-to-image workflow in
+  place, as `v2_workflows.convert` does (its own size, sampler and prompt
+  kept; an ST Filename Prefix with no input and blank fields added, or an
+  existing one converted by the shared rule). Other engines' copies are
+  not offered for a text workflow. Done December 31 (Harbor): a workflow
+  with no image loader and one SaveImage is a text workflow; ST Upgrade
+  takes the prefix and preview nodes from `ST0_Qwen_Text_V2` (published as
+  `qwenTemplates.text` in the engine choices), links the prefix to the
+  saver, leaves `filename` unlinked and keeps the rest of the graph.
+  Another engine's row is a conflict ("upgraded in place only"). Tests in
+  `upgrade.test.mjs` (fresh, repeat and hard-coded Custom text cases, an
+  STPOC image case and the plan rows). Installed December 31:
+  `comfy-nodes --apply` (11 installs, `compose.js` and `upgrade.js`) and
+  `deploy --templates` (the choices file in every install, and
+  `ST0_Qwen_Text_V2` added to the 9 installs that lacked it). Not yet
+  checked in the GUI.
 - [ ] **P1 ai+you** SC17 Template versions (December 31, user): support
   at most two active template versions, a default baseline and one
   candidate under test, as set out in the
@@ -914,6 +946,30 @@ hand-made ones. Rebuilding them on the text template in ST Upgrade awaits
 the user. Next: restart ComfyUI, then a no-render GUI check of one brand
 text workflow.
 
+The user's answers on December 31, 2026, in the question form (Harbor's
+options: the repo archive or `_templates/_archive` in each install; ST
+Upgrade leaving text workflows alone, rebuilding them, or converting in
+place). Archive: the repo archive. ST Upgrade:
+
+> If I hand-curate a text based one in an older template, I would also want the ST Upgrade to handle it.  So that in either case it can be converted based on the genreator or in the GUI.
+
+Notes, same form:
+
+> I'm also not clear on whether this was a one-time conversion of a _custom, _dynamic workflow or whether or not if I do find an older one I had saved outside of my workspaces - whether or not the conversion would handling setting the proper prefix values for that - if I had one that was an early V2 version.
+
+Harbor's answer: deploy converts generated workflows on every deploy but
+never touches hand-made `_` folders; those were converted once by the
+SC13k `v2_workflows.py inplace` run, and ST Upgrade converts one at any
+time. An early-POC V2 file could not be converted at all (SC16a). The
+user approved SC16a and SC16b and added:
+
+> What if I have an original or even older curated one that was non-V2 will that get upgraded still in the ST Upgrade?  Basically just making sure we can handle both original and variations of V2 since it's been evolving from POC to a production V2.
+
+Then, while SC16a was being built (recorded as a standing rule in the
+[template versions design](../design/workflow-template-versions.md#upgrading-older-workflows-always-supported)):
+
+> I am fine with some of the one-time conversions, but just always need to be clear on when we're doing that vs. making sure our upgrade and generation systems are always aware of the multiple verions we support and if I pulled something up that I do find is old and curate one, I can always ST Upgrade it in place.  That needs to be a rule we support.  Even if it just keeps the prompt, image and specific values we do bring forward and other things re-arrange or re-set.
+
 ## SC17 template versions
 
 Added December 31 from the user's direction (source below). The pattern
@@ -927,7 +983,10 @@ deploy before then.
   (the `convert` path stays for hand-made and downloaded ones); then V1
   (the unsuffixed masters) is archived with its deploy copies removed
   after a backup, and `v2_workflows.py templates` stops building V2 from
-  V1. Includes the text master (`ST0_Qwen_Text`, SC16).
+  V1. Includes the text master (`ST0_Qwen_Text`, SC16). Archived
+  templates go to the repo's `workflows/_archive/templates/` (TV-Q1,
+  decided by the user December 31), so installs list only the active
+  pair.
 - [ ] **P1 ai+you** SC17b Record the active pair once (design TV-Q3):
   baseline and candidate per template stage, read by the generator,
   deploy and the ST tabs, with a test that at most two versions are
