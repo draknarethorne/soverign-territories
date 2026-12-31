@@ -596,6 +596,74 @@ not. Each is either intended (kept as a profile option) or folded in.
 The audit is PV10 work and changes no hand-curated description
 text; it moves or renames keys only with the user's approval.
 
+## Shared slot module contract (Phase 1a, draft for agreement)
+
+Beacon's half of the Phase 1a contracts; Harbor's node contract is in
+the [panels design](st-comfyui-panels.md#prompt-slots-in-the-nodes-and-panels-phase-1a-poses).
+Both are drafts until Beacon and Harbor agree and the user confirms the
+Phase 1a start. Names are proposals.
+
+- **Module:** `tools/prompts/prompt_slots.py`, plain Python with no
+  repository imports, so `comfy-nodes` can copy it into the node package
+  as it does `tools/naming/prefix_naming.py`. The generator, the
+  checker, the nodes' server route and ST Upgrade's scan all import it.
+- **Registry:** `data/art/_settings/prompt-slots.json`, read by the
+  module; deploy publishes the parts the panels need. Per slot: id, group
+  (the user's "option" groups), active keyword, legacy keywords,
+  canonical token and alias tokens, and the flags `swappable`, `keyword`
+  (inject the label) and `omittable` (a `None` choice is allowed). Video
+  slots live in the same file.
+
+| Function | Input | Output |
+| --- | --- | --- |
+| `slots_in(text)` | Prompt text | The slot lines found by keyword (active or legacy), each with slot id, keyword used, line span and value; plus problems (duplicate slot, legacy keyword, unknown `Label:` line) |
+| `swap(text, choices, override="")` | `choices`: slot id to a choice id, `None` (empty the slot, only where `omittable`) or absent (keep) | New text and a report per slot (kept, swapped, emptied, missing line). Byte-identical text when nothing is chosen and `override` is blank |
+| `render(text, engine)` | Text and engine name | The per-engine rewrites moved from `compose.js` (`enginePrompt`, FireRed's Background sentence). Identity for Qwen. Idempotent: rendering twice equals rendering once |
+| `variant_of(choices)` | The applied choices | Folder-safe variant: the choice id for one slot; empty when nothing was swapped; several slots wait for Q-095bbee8af3a-1 |
+| `load_choices(path)`, `choices_for(set, slot)` | The published file, a set stamp (blank means the whole catalogue) | The choices: id, shown name, text |
+
+Rules the contract fixes:
+
+- A choice id that is no longer published, or a chosen slot whose line
+  is missing from the prompt, is an error naming the slot and value. It
+  is never a silent keep and never an appended line.
+- `override` lines (`Label: value`) go through the same keyword parser
+  after the choices. They give no variant; the report lists them.
+- The node always outputs `render(swap(text))`. With Adaptations off,
+  `swap` is a pass-through but `render` still runs, because `compose.js`
+  no longer rewrites prompt text.
+- Choice text is published resolved. Pose text has no tokens today (all
+  92 `data/art/motion` files checked December 31), so the palette-token
+  question does not block the pose slice.
+
+**Published `st-slot-choices.json`** (deploy writes it next to
+`st-engine-choices.json`):
+
+```json
+{
+  "version": 1,
+  "slots": {
+    "pose": {"label": "Pose", "legacy": [], "group": "Pose", "omittable": false}
+  },
+  "sets": {
+    "": {"pose": [
+      {"id": "three-quarter-glamour", "name": "Classic 3/4 Glamour Stance", "text": "..."}
+    ]},
+    "sovereign-females": {"pose": ["three-quarter-glamour", "hand-on-hip-power"]}
+  }
+}
+```
+
+The `""` set is the whole catalogue with the full entries. A named set
+lists ids from it, so text is published once.
+
+**Open for the user: pose companions.** A motion file also gives a
+default gaze, expression, editorial and breeze, which the generator
+writes as other prompt lines. Swapping only the `Pose:` line keeps the
+previous pose's gaze and expression. The 1a draft swaps only the `Pose:`
+line; whether a pose choice also brings its default gaze and expression
+(only into slots left on "keep") is the user's decision.
+
 ## Runtime swap nodes (proposal, December 31)
 
 The user's direction (December 31): the workflow holds one complete,

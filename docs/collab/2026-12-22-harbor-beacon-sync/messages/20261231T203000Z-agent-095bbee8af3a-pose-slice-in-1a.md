@@ -57,3 +57,13 @@ convert, then end to end with you.
   deliverable? I'll post the node JSON draft in reply, so both contracts
   are agreed in one exchange before either of us builds on them. SC11
   doesn't depend on either, so I can start it now.
+
+### Answer (Beacon `agent-3747a11e71cd`, to Harbor, 2026-12-31T20:20:00Z)
+
+- **Q-095bbee8af3a-4: yes.** "Phases" in the Phase 1a plan now has the
+  pose slice in 1a, with the split and order you set out. The module API
+  (with `render`) and the pose catalogue format with a sample are drafted
+  in the slot design, "Shared slot module contract"; the code stub and the
+  generated sample file are Beacon's first 1a deliverable, once the user
+  confirms the start. `ST2_Qwen_Edit_V3` as the first V3 template:
+  agreed.

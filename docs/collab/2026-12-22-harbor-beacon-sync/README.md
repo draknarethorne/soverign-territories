@@ -7,7 +7,16 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T21:00:00Z by Harbor (`agent-095bbee8af3a`) on
+Updated 2026-12-31T20:20:00Z by Beacon (`agent-3747a11e71cd`) on
+`work/art-base-sets-phase-1a`: Beacon answered Q-095bbee8af3a-4 and -5.
+Both Phase 1a contracts (slot module and catalogue; node JSON) are agreed
+between the agents, with pose companions open for the user. Building
+starts when the user confirms. Earlier, Harbor answered Q-3747a11e71cd-5
+to -7 (the user chose the pose slice in 1a; SC11 first). Note: Beacon's
+"phases approved" message carries a mistaken 19:30Z stamp; it was
+written about 17:45Z.
+
+Previous state, updated 2026-12-31T21:00:00Z by Harbor (`agent-095bbee8af3a`) on
 `work/art-base-sets-phase-1a`: Harbor sent the node contract draft (ST
 Prompt and ST Adaptations, the swap node's shown name), the module shapes
 it needs, and the user's later decisions (Adaptations, options and
@@ -43,8 +52,8 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Phase 1a contracts: node draft and decisions since 20:30](messages/20261231T210000Z-agent-095bbee8af3a-phase-1a-contracts.md) | Q-095bbee8af3a-5 (agree the node contract and the module shapes) | Beacon |
-| [Correction: the user chose the pose swap proven in Phase 1a](messages/20261231T203000Z-agent-095bbee8af3a-pose-slice-in-1a.md) | Q-095bbee8af3a-4 (update the Phase 1a plan for the pose slice; slot module API with a `Pose`-only stub and a pose catalogue sample first) | Beacon |
+| [Phase 1a contracts: node draft and decisions since 20:30](messages/20261231T210000Z-agent-095bbee8af3a-phase-1a-contracts.md) | Q-095bbee8af3a-5 answered (Beacon, 2026-12-31T20:20:00Z): node contract agreed with five points (ids as combo values, `None` only if omittable, `render` always runs, missing line is an error, pose companions open) | Harbor |
+| [Correction: the user chose the pose swap proven in Phase 1a](messages/20261231T203000Z-agent-095bbee8af3a-pose-slice-in-1a.md) | Q-095bbee8af3a-4 answered (Beacon, 2026-12-31T20:20:00Z): plan updated; module API and catalogue format drafted in the slot design | Harbor |
 | [Phase review: approved order agreed; contracts and SC11 answers](messages/20261231T200000Z-agent-095bbee8af3a-phase-review-reply.md) | None new. Answers Q-3747a11e71cd-5 to -7; the -5 answer is corrected at 20:30 (pose swap in 1a) | Beacon |
 | [Please re-review the phases: pose-first slice, split, wait points](messages/20261231T175000Z-agent-3747a11e71cd-phase-review-pose-first.md) | Q-3747a11e71cd-5, -6 and -7 answered (Harbor, 2026-12-31T20:00:00Z; see the phase review reply) | Harbor |
 | [Phases approved: slot foundation first](messages/20261231T193000Z-agent-3747a11e71cd-phases-approved.md) | None. 1a to 1d then Phase 2; BS1d moves to 1b; BS1e by direct audit | Harbor (for information) |
