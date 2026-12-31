@@ -66,8 +66,7 @@ fallback, to build only if ComfyUI's native limits are reached
 
 | Component | Files (`tools/workflows/sovereign_territories_nodes/`) | Role |
 | --- | --- | --- |
-| ST Batch tab | `web/batch_queue_panel.js`, `web/batch_queue.js`; CLI `tools/workflows/batch_queue.py`, route `batch.py` | Workflow folders × input folders × engines (and templates), with a per-character cap, runs per image, a job count and a time estimate. Queues every job in one reused "ST Batch" editor tab. The CLI previews the same selection and, with `--apply`, posts the plan to the route for the open browser to claim (withdrawn after 60 s); `--yes` skips the panel's confirmation. |
-| ST Queue tab | `web/single_queue_panel.js`, `web/single_queue.js` | The open workflow (unsaved edits included) or chosen workflows × inputs × engines, with the same composition rules. |
+| ST Queue tab | `web/single_queue_panel.js`, `web/single_queue.js`, `web/batch_queue.js`; CLI `tools/workflows/batch_queue.py`, route `batch.py` | One tab (SC11; ST Batch merged in December 31). **Workflows from**: the open workflow (unsaved edits included), workflows chosen across folders, or every workflow under chosen folders × input folders × engines (and templates), with a per-character cap, runs per image, a job count and a time estimate. Queues every job in one reused "ST Queue" editor tab. Choices survive switching sidebar tabs; the option is remembered by the browser. The CLI previews the same folder selection and, with `--apply`, posts the plan to the route for the open browser to claim (withdrawn after 60 s); `--yes` skips the panel's confirmation. |
 | Shared queueing | `web/queue_common.js`, `web/st_ui.js` | Loading, image setting, queueing, the shared busy lock, the large-batch confirmation, the view framing, and shared header, marker, progress and thumbnail widgets. |
 | Composition | `web/compose.js`, `web/templates.js`, `web/engines.js` | Builds engine copies at queue time, injects `{engine}`/`{variant}` into hand-made prefixes, and lists `_templates` templates (`ST<n>_<Engine>_<Stage>[_V<k>]`; a non-V2 version becomes part of the engine name, for example `Qwen_V3`). |
 | ST Jobs tab | `web/jobs_panel.js`, `web/jobs_view.js`; route `jobs.py` | Next up, running, last finished with thumbnails, batches, and timings by engine and by stage and engine. Estimates use only matching stage and engine timings (3+ jobs), never borrowed. A light summary from ComfyUI's `/api/jobs` is used before the route is loaded. A sidebar badge counts the queued jobs. |
@@ -114,8 +113,8 @@ Qwen is pre-ticked everywhere; Qwen21 is pre-ticked for Sovereign Test's
   log under the install's `.sovereign\` folder. ST Jobs estimates and the
   engine trials would then use real durations across restarts and machines
   instead of output timestamps.
-- **One ST Queue tab** (proposed, December 30, user): merge ST Batch
-  into ST Queue; see [below](#one-st-queue-tab-proposed).
+- **One ST Queue tab** (proposed December 30, user; built December 31,
+  SC11): ST Batch merged into ST Queue; see [below](#one-st-queue-tab).
 - **Field-free prefix node** (decided December 30, user; built
   December 31, SC13): the default preset instead of Custom, blank advanced
   fields, the group from the set or the workspace name, stage, label and
@@ -132,11 +131,27 @@ Qwen is pre-ticked everywhere; Qwen21 is pre-ticked for Sovereign Test's
   Queue tab SC11, field-free prefix node SC13); V3 templates in the
   [V2 prompts prototype plan](../plans/2026-12-22-art-workflow-v2-prompts-prototype.md#transfers-from-the-candidate-templates-plan-december-30).
 
-## One ST Queue tab (proposed)
+## One ST Queue tab
 
 **Status:** proposed December 30, 2026 (user: "combine the ST Queue and
-ST Batch tabs into ST Queue"); not built. Task: SC11 in the
-[ST ComfyUI tools plan](../plans/2026-12-30-st-comfyui-tools.md#tasks).
+ST Batch tabs into ST Queue"); built December 31 (SC11): installed in
+every ST and Viper install and checked in Sovereign Test's browser
+(chosen workflows across two folders kept through a sidebar switch;
+Preview for each option; nothing queued). The command-line hand-off is
+covered by tests, not yet by a live `--apply`. The photo-in-the-open-
+workflow choice and the floating run bar below are not built. Task: SC11
+in the [ST ComfyUI tools plan](../plans/2026-12-30-st-comfyui-tools.md#tasks).
+
+**As built.** The source interface below became pure functions in
+`single_queue.js` rather than objects: `SOURCES` (the three options),
+`choose` (picks per browsed folder; other folders' picks stay),
+`sourceEngines` and `planJobs` (every option returns
+`{jobs: [{engine, path, how, ...}], skipped}`, template jobs included),
+and `folderJobs`, which the command-line batch uses too. The panel keeps
+its choices in a module-level object, so `render()` restores them.
+`batch_queue_panel.js` is deleted; `bin\comfy-nodes.cmd` removes an
+installed copy (after a backup) through `RETIRED_NODE_FILES`, so ComfyUI
+stops registering the old tab.
 
 **Why.** The two tabs already share every control except the workflow
 choice: input image folders, the per-character cap, runs per image,
@@ -186,8 +201,9 @@ queue and one place to add future options.
   (`batch_queue.py`, `batch.py`, `bin\batch-queue.cmd`, `bin\help.cmd`)
   say "ST Queue".
 - The editor tab jobs are built in is "ST Queue" for every option.
-  `ST_TABS` and `SIDEBAR_IDS` keep "ST Batch" for one release, so a saved
-  layout or a scratch tab from before the merge is still recognised.
+  `ST_TABS` keeps "ST Batch" for one release, so a scratch tab from
+  before the merge is still recognised (as built, `SIDEBAR_IDS` names
+  only ST Queue: the badge belongs to the one sidebar tab).
 
 **Code shape.** `single_queue_panel.js` becomes the one panel. Each
 option is a small source object with the same interface, so a fourth

@@ -1,7 +1,7 @@
-"""Batches sent from the command line (tools/workflows/batch_queue.py) to the ST Batch panel. Pure: no ComfyUI imports.
+"""Batches sent from the command line (tools/workflows/batch_queue.py) to the ST Queue panel. Pure: no ComfyUI imports.
 
 The command line posts a plan (workflow paths, input images, runs). Every open browser hears of it; the first to claim
-it confirms and queues it through the ST Batch tab, then reports the result, which the command line reads back."""
+it confirms and queues it through the ST Queue tab, then reports the result, which the command line reads back."""
 
 import threading
 import uuid

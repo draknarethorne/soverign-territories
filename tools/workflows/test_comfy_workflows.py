@@ -1744,6 +1744,13 @@ class V2WorkspaceTests(unittest.TestCase):
             self.assertFalse(list(w.dir("A-Home").rglob("*.json")))
             w.run("nodes", "-w", "A-Home")
             self.assertEqual(cw.node_changes(w.cfg, "A-Home"), [])
+            node_dir = cw.comfy_dir(w.cfg, "A-Home") / "custom_nodes" / cw.NODE_PACKAGE
+            retired = node_dir / cw.RETIRED_NODE_FILES[0]
+            retired.write_text("// old panel", encoding="utf-8")
+            self.assertEqual(cw.node_changes(w.cfg, "A-Home"), [(cw.RETIRED_NODE_FILES[0], "remove")])
+            w.run("nodes", "-w", "A-Home")
+            self.assertFalse(retired.exists(), "a retired node file is removed so ComfyUI stops loading it")
+            self.assertEqual(cw.node_changes(w.cfg, "A-Home"), [])
             installed = cw.comfy_dir(w.cfg, "A-Home") / "custom_nodes" / cw.NODE_PACKAGE / "prefix_naming.py"
             self.assertEqual(installed.read_bytes(), (cw.ROOT / "tools" / "naming" / "prefix_naming.py").read_bytes(),
                              "the shared naming rules ship inside the node package")

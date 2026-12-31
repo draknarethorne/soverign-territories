@@ -97,7 +97,7 @@ Prefix tokens:
 Any other empty value is left out of the path with a status note instead of
 failing the run. Status (SC13 in the
 [ST ComfyUI tools plan](../../../docs/plans/2026-12-30-st-comfyui-tools.md)):
-implemented and installed in Sovereign Test. Run, ST Queue, ST Batch and the
+implemented and installed in Sovereign Test. Run, ST Queue and the
 command-line batch all add the path stamp (SC13e), and `comfy-nodes --apply`
 and deploy publish the workspace file (SC13d). A workflow queued some other
 way has no stamp and uses the no-path layout.

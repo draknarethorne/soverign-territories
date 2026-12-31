@@ -1,4 +1,4 @@
-// The template list of ST Queue and ST Batch: any ST template in the install's _templates folder, picked by name and
+// The template list of ST Queue: any ST template in the install's _templates folder, picked by name and
 // run as its own job beside (or instead of) the engine checkboxes, so a new template (a V3 one included) is usable as
 // soon as it is deployed. Pure (no ComfyUI imports) so it can be tested with plain Node.
 import { enginePath } from "./compose.js";

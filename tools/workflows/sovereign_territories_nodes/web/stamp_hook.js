@@ -1,4 +1,4 @@
-// Stamps every prompt queued from this browser (Run, ST Queue, ST Batch, the command-line batch and the folder queue
+// Stamps every prompt queued from this browser (Run, ST Queue, the command-line batch and the folder queue
 // button all reach api.queuePrompt) with its workflow path and the prefix node's cache key (stamp.js).
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";

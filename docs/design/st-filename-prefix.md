@@ -244,11 +244,11 @@ re-queue reuses the cache and saves no duplicate, while a changed path or
 model runs the node again. `IS_CHANGED` cannot help here: ComfyUI calls it
 without the hidden inputs.
 
-- Every queue route stamps: the standard Run button, ST Queue, ST Batch
-  and the command-line batch (`bin\batch-queue.cmd --apply`, which queues
-  through the browser).
-- ST Queue and ST Batch stamp each job with the source workflow's path.
-  Their reused editor tabs (`ST_TABS`) and ST Live keep the stamp a job was
+- Every queue route stamps: the standard Run button, ST Queue (which
+  absorbed ST Batch, SC11) and the command-line batch
+  (`bin\batch-queue.cmd --apply`, which queues through the browser).
+- ST Queue stamps each job with the source workflow's path.
+  Its reused editor tab (`ST_TABS`) and ST Live keep the stamp a job was
   built with; the Run hook never overwrites it with the scratch tab's own
   path.
 - A prompt with no stamp (another tool or the API) falls back to

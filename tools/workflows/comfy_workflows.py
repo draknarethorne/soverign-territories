@@ -626,10 +626,12 @@ STATIC_DIR = "_static"  # generated standard-node mirror of the root in "static"
 NODE_PACKAGE = "sovereign_territories_nodes"  # installed folder name (custom_nodes/<this>)
 NODE_SOURCE = pathlib.Path(__file__).resolve().parent / "sovereign_territories_nodes"
 NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "upgrade.py", "web/presets.js", "web/preset_sync.js",
-              "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/batch_queue_panel.js", "web/compose.js",
+              "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/compose.js",
               "web/queue_common.js", "web/single_queue.js", "web/single_queue_panel.js", "web/templates.js",
               "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js", "web/upgrade.js", "web/upgrade_panel.js", "web/engines.js",
               "web/stamp.js", "web/stamp_hook.js")
+# Node files no longer shipped; comfy-nodes removes installed copies (after a backup) so ComfyUI stops loading them.
+RETIRED_NODE_FILES = ("web/batch_queue_panel.js",)  # SC11: ST Batch merged into ST Queue
 ENGINES_MODULE = NODE_SOURCE / "web" / "engines.js"
 # Node files kept outside the node source: the shared naming rules (docs/design/st-filename-prefix.md), copied unchanged.
 NODE_SHARED = {"prefix_naming.py": ROOT / "tools" / "naming" / "prefix_naming.py"}
@@ -671,7 +673,7 @@ def comfy_dir(cfg, ws, root=None):
 
 
 def node_changes(cfg, ws, root=None):
-    """[(relative file, 'new'|'update')] that would bring the workspace's filename node in line with the repository."""
+    """[(relative file, 'new'|'update'|'remove')] that would bring the workspace's filename node in line with the repository."""
     target = comfy_dir(cfg, ws, root) / "custom_nodes" / NODE_PACKAGE
     out = []
     for rel in (*NODE_FILES, *NODE_SHARED):
@@ -680,6 +682,7 @@ def node_changes(cfg, ws, root=None):
             out.append((rel, "new"))
         elif installed.read_bytes() != node_file_source(rel).read_bytes():
             out.append((rel, "update"))
+    out.extend((rel, "remove") for rel in RETIRED_NODE_FILES if (target / rel).is_file())
     return out
 
 
@@ -3354,12 +3357,15 @@ def cmd_nodes(args):
             print(f"  {kind:<8} {ws}/custom_nodes/{NODE_PACKAGE}/{rel}")
             if args.dry_run:
                 continue
-            if kind == "update" and not started:
+            if kind in ("update", "remove") and not started:
                 start_backup_run(workspace_backup_root(cfg, ws, args.root), stamp)
                 started = True
             path = target / rel
-            if kind == "update":
+            if kind in ("update", "remove"):
                 workspace_backup(cfg, stamp, workspace_backup_root(cfg, ws, args.root), comfy, path)
+            if kind == "remove":
+                path.unlink()
+                continue
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(node_file_source(rel), path)
         print(f"{ws}: {len(changes)} node change(s) " + ("to make (dry run)" if args.dry_run else "made; restart ComfyUI and hard-refresh the browser"))

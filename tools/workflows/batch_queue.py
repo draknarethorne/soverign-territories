@@ -1,8 +1,8 @@
 """Batch-queue many workflows x many input images in a running ComfyUI workspace (NT11), from the command line.
 
 Preview (default) reads the workspace's saved workflows and input folders and prints the jobs. --apply sends that exact
-plan to the running ComfyUI; the ST Batch panel in an open browser on that workspace asks once, queues every workflow x
-image through its "ST Batch" tab (so subgraphs and custom nodes work as by hand) and reports back here.
+plan to the running ComfyUI; the ST Queue panel in an open browser on that workspace asks once, queues every workflow x
+image through its "ST Queue" tab (so subgraphs and custom nodes work as by hand) and reports back here.
 
     batch_queue.py -w "Sovereign Test" --list
     batch_queue.py -w "Sovereign Test" --images Models Angels Sisters --workflows Female/0_Edit/background --engines qwen21
@@ -220,7 +220,7 @@ def send(url: str, plan: dict, input_root, ws: str, claim_timeout: float, wait_t
         state = info.get("state", "unknown") if status == 200 else "unknown"
         if state != last:
             if state == "claimed":
-                out("Claimed by a browser; queueing in its ST Batch tab (stay on that tab).")
+                out("Claimed by a browser; queueing in its ST Queue tab (stay on that tab).")
             last = state
         if state == "done":
             result = info["result"]
@@ -239,7 +239,7 @@ def send(url: str, plan: dict, input_root, ws: str, claim_timeout: float, wait_t
                 "(hard-refresh after a node update) and retry.")
             return 1
         if waited >= wait_timeout:
-            out(f"Still {state} after {wait_timeout:g}s; the browser carries on, check its ST Batch tab.")
+            out(f"Still {state} after {wait_timeout:g}s; the browser carries on, check its ST Queue tab.")
             return 1
         sleep(1)
         waited += 1
@@ -257,7 +257,7 @@ def main(argv=None) -> int:
                              "workspaces.json engineChoices)")
     parser.add_argument("--cap", type=int, default=CAP, help=f"at most images per character (default {CAP})")
     parser.add_argument("--runs", type=int, default=1, help="runs per image (default 1)")
-    parser.add_argument("--apply", action="store_true", help="send to the running workspace's ST Batch panel (default: preview)")
+    parser.add_argument("--apply", action="store_true", help="send to the running workspace's ST Queue panel (default: preview)")
     parser.add_argument("--yes", action="store_true",
                         help="with --apply, queue without the browser's confirmation (unattended runs); a large batch still asks")
     parser.add_argument("--url", default=DEFAULT_URL, help=f"the workspace's ComfyUI (default {DEFAULT_URL})")

@@ -232,7 +232,7 @@ echo                                    _ folders ^(default all; for example _cu
 echo                                    --apply, which backs each file up into the install's .sovereign\workflow-backups first; never _raw, _templates, _archive
 echo    batch-queue.cmd -w "WS" --list ^| --images Models Angels --workflows Female/0_Edit/background [more folders] [--engines qwen21] [--cap N] [--runs N] [--apply [--yes]]
 echo                      queue every chosen workflow x image in the running workspace; preview unless --apply, which
-echo                      the open browser's ST Batch panel confirms and queues ^(same as its sidebar tab^); --url for another port
+echo                      the open browser's ST Queue panel confirms and queues ^(as its Folders option^); --url for another port
 echo                      --yes skips that confirmation for unattended runs ^(a large batch still asks^)
 echo                      engines default to those workspaces.json engineChoices pre-selects; unoffered ones are refused
 echo                      an offered engine with no installed copy of a Qwen workflow is composed at queue time ^(marked * ; workflows\README.md^)

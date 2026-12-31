@@ -1,4 +1,4 @@
-"""Tests for the command-line batch queue and the batch board it shares with the ST Batch panel. Run from the repo root."""
+"""Tests for the command-line batch queue and the batch board it shares with the ST Queue panel. Run from the repo root."""
 
 import http.server
 import json

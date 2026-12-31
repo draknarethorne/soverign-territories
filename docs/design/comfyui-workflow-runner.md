@@ -103,7 +103,8 @@ One launcher with subcommands, each with a read-only preview:
 
 **Realized differently (December 27–30, 2026).** What was built is this
 runner as the command line (`bin\batch-queue.cmd`, deploy and the generator)
-plus sidebar tabs inside ComfyUI (ST Batch, ST Queue, ST Jobs, ST Live and
+plus sidebar tabs inside ComfyUI (ST Queue, which absorbed ST Batch in
+SC11, ST Jobs, ST Live and
 ST Upgrade). The tabs queue through the ComfyUI editor itself, so open
 decisions 2–4 below did not need answering. See the
 [ST ComfyUI panels design](st-comfyui-panels.md). The standalone local GUI

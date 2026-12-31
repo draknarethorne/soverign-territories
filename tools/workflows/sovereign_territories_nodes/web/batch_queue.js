@@ -1,4 +1,4 @@
-// The ST Batch panel's logic: choose workflows and input images, then queue every pair in one pass.
+// The ST Queue panel's Folders option logic (formerly the ST Batch tab): choose workflows and input images, then queue every pair in one pass.
 // Pure (no ComfyUI imports) so it can be tested with plain Node.
 import { enginePath, qwenPath } from "./compose.js";
 import ENGINES from "./engines.js";
@@ -178,7 +178,7 @@ export function largeBatchWarning(jobs, seconds) {
 // load(path) shows the workflow in the batch tab and resolves its single image loader, or an error message.
 // queue(image, runs) sets the image and queues; it resolves true once ComfyUI accepts the job.
 // isActive() must stay true (the batch tab is still showing); cancelled() stops between jobs; tab names it in messages.
-export async function runBatch(workflows, images, runs, { load, queue, isActive, cancelled, progress, tab = "ST Batch" }) {
+export async function runBatch(workflows, images, runs, { load, queue, isActive, cancelled, progress, tab = "ST Queue" }) {
   const result = { queued: 0, skipped: [], stopped: "" };
   const total = jobCount(workflows, images, runs);
   for (const path of workflows) {

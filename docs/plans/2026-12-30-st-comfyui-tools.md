@@ -107,20 +107,34 @@ task links its source, which keeps the detail.
   turbo against full quality, and plain Qwen without the 4-step turbo
   LoRA (20 to 40 steps) against Qwen21. Record results in the
   [engine trials](../analysis/art-engines/README.md).
-- [ ] **P2 ai** SC11 One ST Queue tab (December 30, user): merge ST Batch
+- [x] **P2 ai** SC11 One ST Queue tab (December 30, user): merge ST Batch
   into ST Queue, whose "Workflows from" drop-down offers the user's three
   selections: the open workflow, chosen workflows (selected directly,
   now across folders) and folders (today's ST Batch). The command-line
   hand-off (`bin\batch-queue.cmd --apply`)
-  queues through it. With the open workflow, the photo already in its
-  Load Image node can be the input (like the standard Run, but fanned out
-  across the chosen engines), also offered from a small floating run bar
-  (December 30, user). Do it before SC1 and SC7, so picked images, keepers
+  queues through it. Do it before SC1 and SC7, so picked images, keepers
   and the layout polish are built once. Design:
-  [one ST Queue tab](../design/st-comfyui-panels.md#one-st-queue-tab-proposed).
+  [one ST Queue tab](../design/st-comfyui-panels.md#one-st-queue-tab).
   Phase 1a (December 31, user: pose swap proven in 1a): SC11 comes first
   in Harbor's pose slice, and keeps panel state (selections, ticked
   engines, expanded folders) across sidebar switches.
+  Done December 31 (Harbor): `single_queue.js` gained `SOURCES`, `choose`,
+  `sourceEngines`, `planJobs` and `folderJobs` (tests in
+  `single_queue.test.mjs`: every option plans one shape, the command-line
+  list maps to the folders option, picks survive browsing another
+  folder); `single_queue_panel.js` is the one tab and takes the
+  `sovereign-batch` command-line event; `batch_queue_panel.js` is deleted
+  and `comfy-nodes` removes installed copies (`RETIRED_NODE_FILES`, with a
+  backup; tested). Installed in all 11 installs; checked in Sovereign
+  Test's browser (two folders' picks kept through a sidebar switch,
+  Preview for chosen and folders, "Queue all" label; nothing queued).
+  A live `batch-queue.cmd --apply` was not run (it would render).
+- [ ] **P3 ai** SC11b Run the open workflow on its own photo (December 30,
+  user; split from SC11): with the open workflow, the photo already in its
+  Load Image node can be the input (like the standard Run, but fanned out
+  across the chosen engines), also offered from a small floating run bar
+  (December 30, user). Whether the run bar is still wanted is open.
+  Design: [one ST Queue tab](../design/st-comfyui-panels.md#one-st-queue-tab).
 - [ ] **P3 ai+you** SC12 Library-driven execution (was EX1 in the
   [ComfyUI execution plan](_archive/superseded-prompts/2026-12-07-comfyui-execution.md#holding-item),
   archived December 30, user, final branch review): pick a batch of
@@ -1111,6 +1125,14 @@ Beacon's
 records that decision: a pose replaces the `Stance:` (renamed from
 `Body:`), `Head:` and `Pose:` lines; `Gaze:` and `Expression:` stay in
 1a. Harbor starts SC11.
+
+While Harbor built SC11 the user stepped away (December 31):
+
+> Go ahead and build as much as you can without me - I'll be back to check later and you can commit and push back and forth with Beacon - checking every hour for updates or stopping when you two are both blocked.  As eachother for help if I am not available.
+
+and:
+
+> There's also probably apis to comfy if you need to stop and start the server while I am gone - so you don't even need me for that.
 
 ## SC17 template versions
 

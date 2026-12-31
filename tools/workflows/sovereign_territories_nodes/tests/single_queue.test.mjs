@@ -1,6 +1,8 @@
 // Run: node tools/workflows/sovereign_territories_nodes/tests/single_queue.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
-import { baseOf, describeJobs, enginesFor, plainCopy, queueJobs, workflowsIn } from "../web/single_queue.js";
+import { enginesUnder, preselectedUnder, selectWorkflows } from "../web/batch_queue.js";
+import { baseOf, choose, describeJobs, enginesFor, folderJobs, planJobs, plainCopy, queueJobs, SOURCES, sourceEngines, sourceOf,
+  workflowsIn } from "../web/single_queue.js";
 
 const D = "Female/1_Alpha/1_Prime";
 const qwen = `${D}/Female_Qwen_Alpha_1_Prime.json`;
@@ -70,6 +72,48 @@ assert.equal(baseOf(minimax), minimax);
 
 assert.deepEqual(describeJobs([{ engine: "ideogram", path: ideogram, how: "from-open" }]),
   [`  ideogram: ${ideogram} (composed from the open workflow)`]);
+
+// SC11: chosen workflows survive browsing another folder; reselecting in a folder replaces only that folder's picks.
+const other = "Female/2_Beta/Female_Qwen_Beta.json";
+let chosen = choose([], [qwen, `${D}/Female_Qwen_Alpha_1_Prime_Pose.json`], [qwen]);
+chosen = choose(chosen, [other], [other]);
+assert.deepEqual(chosen, [qwen, other]);
+assert.deepEqual(choose(chosen, [qwen, `${D}/Female_Qwen_Alpha_1_Prime_Pose.json`], []), [other]);
+assert.deepEqual(choose(chosen, [other], ["not/in/this/folder.json"]), [qwen], "a pick must belong to the browsed folder");
+
+// Every source plans the same shape: {jobs: [{engine, path, how, ...}], skipped}, with template jobs added alike.
+const withTemplate = [...paths, "_templates/ST2_Qwen21_Edit_V2.json"];
+const shape = (plan) => ({ keys: Object.keys(plan).sort(), job: plan.jobs.every((j) => "engine" in j && "path" in j && "how" in j) });
+const plans = {
+  open: planJobs("open", { bases: [qwen], engines: ["qwen"], templates: ["ST2_Qwen21_Edit_V2"], paths: withTemplate, choices,
+    open: { path: qwen, modified: true } }),
+  chosen: planJobs("chosen", { bases: [qwen], engines: ["qwen"], templates: ["ST2_Qwen21_Edit_V2"], paths: withTemplate, choices }),
+  folders: planJobs("folders", { folders: [D], engines: ["qwen"], templates: ["ST2_Qwen21_Edit_V2"], paths: withTemplate, choices }),
+};
+for (const plan of Object.values(plans)) assert.deepEqual(shape(plan), { keys: ["jobs", "skipped"], job: true });
+assert.deepEqual(plans.open.jobs.map((j) => j.how), ["open", "template-open"]);
+assert.deepEqual(plans.chosen.jobs.map((j) => j.how), ["installed", "template"]);
+assert.deepEqual(plans.folders.jobs.map((j) => [j.how, j.path]), [["installed", qwen],
+  ["installed", `${D}/sub/Female_Qwen_Alpha_1_Prime_Other.json`], ["template", plans.chosen.jobs[1].path],
+  ["template", `${D}/sub/qwen21/Female_Qwen21_Alpha_1_Prime_Other.json`]]);
+assert.throws(() => planJobs("chosen", { engines: ["qwen"], paths, choices }), /Choose at least one workflow/);
+assert.throws(() => planJobs("folders", { engines: ["qwen"], paths, choices }), /Choose at least one workflow folder/);
+assert.equal(planJobs("open", { engines: [], templates: ["ST2_Qwen21_Edit_V2"], paths: withTemplate, choices,
+  open: { path: null, modified: true } }).skipped.length, 1, "a never-saved workflow has no name to compose a template from");
+
+// The command-line batch sends the folders option's workflow list: it maps to the same jobs.
+const sent = selectWorkflows(paths, [D], ["qwen", "firered", "ideogram"], choices);
+assert.deepEqual(folderJobs(sent, paths, choices),
+  planJobs("folders", { folders: [D], engines: ["qwen", "firered", "ideogram"], paths, choices }).jobs);
+assert.ok(folderJobs(sent, paths, choices).some((j) => j.engine === "ideogram" && j.how === "composed"));
+
+// Engines per source: folders use what is under them; the others the chosen bases.
+assert.deepEqual(sourceEngines("folders", { folders: [D], paths, choices }),
+  { shown: enginesUnder(paths, [D], choices), ticked: preselectedUnder(paths, [D], choices) });
+assert.deepEqual(sourceEngines("chosen", { bases: [qwen], paths, choices }), enginesFor([qwen], paths, choices));
+assert.equal(sourceOf("folders"), "folders");
+assert.equal(sourceOf("folder"), "open", "an unknown remembered choice falls back to the open workflow");
+assert.deepEqual(SOURCES.map((s) => s.id), ["open", "chosen", "folders"]);
 console.log("single_queue tests passed");
 
 // The open workflow's state is a reactive proxy: structuredClone rejects it, so the queue copies it through JSON.

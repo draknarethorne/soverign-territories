@@ -1,6 +1,6 @@
-// What the ST Batch and ST Queue tabs share: reading the workspace through ComfyUI's API, building a job's graph
-// (installed or composed, NT12 slice 3) and queueing jobs through a reused workflow tab. Only one of the two tabs
-// queues at a time (`busy`), since both drive the active workflow.
+// What the ST Queue tab's options share: reading the workspace through ComfyUI's API, building a job's graph
+// (installed or composed, NT12 slice 3) and queueing jobs through a reused workflow tab. Only one queueing pass runs
+// at a time (`busy`), since it drives the active workflow.
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { findLoader } from "./folder_queue.js";
@@ -137,13 +137,13 @@ export function setBadge(id, value) {
   const tab = app.extensionManager.getSidebarTabs?.().find((t) => t.id === id);
   if (tab) tab.iconBadge = value > 0 ? Number(value).toLocaleString() : "";
 }
-const SIDEBAR_IDS = { "ST Queue": "sovereign-single-queue", "ST Batch": "sovereign-batch-queue" };
+const SIDEBAR_IDS = { "ST Queue": "sovereign-single-queue" };
 let viewTimer = null;
 
 // Loads each job's graph (build(key) -> graph, or throws a message) into the reused workflow tab `tabName`, sets its
 // image and queues; returns runBatch's result. keys name the jobs in progress and skip messages.
 export async function queueInTab(tabName, keys, images, runs, build, progress) {
-  if (busy.running) throw new Error("The other ST tab is still queueing; wait for it or cancel it.");
+  if (busy.running) throw new Error("ST Queue is still queueing; wait for it or cancel it.");
   busy.running = true;
   busy.cancel = false;
   changed();
@@ -188,9 +188,10 @@ export async function queueInTab(tabName, keys, images, runs, build, progress) {
 // Follow finished jobs: each job that finishes is loaded into the "ST Live" tab with its saved images, compares and
 // prefix values, as each ComfyUI queue change is reported. Those status events reach every browser session, unlike a
 // job's start and image events, which ComfyUI sends only to the session that queued it. It only takes over the
-// canvas while one of the ST tabs (ST Live, ST Queue, ST Batch) is showing, never a workflow being edited, and never
+// canvas while one of the ST tabs (ST Live, ST Queue) is showing, never a workflow being edited, and never
 // while jobs are being queued.
 export const LIVE = "ST Live";
+// "ST Batch" (merged into ST Queue, SC11) stays one release so a scratch tab left from before is still recognised.
 export const ST_TABS = new Set([LIVE, "ST Queue", "ST Batch"]);
 const FOLLOW_KEY = "Sovereign.followRunningJob";
 const VIEW_KEY = "Sovereign.liveView";
@@ -330,7 +331,7 @@ export function followControls(element, button, report) {
   const box = element("input", { type: "checkbox", checked: follow.enabled });
   box.onchange = () => { follow.enabled = box.checked; };
   box.title = `Load each job into the "${LIVE}" tab as it finishes, with its images, while an ST tab is showing.`;
-  const view = element("select", { title: `How "${LIVE}" and the ST Queue and ST Batch tabs frame each job` }, [
+  const view = element("select", { title: `How "${LIVE}" and the ST Queue tab frame each job` }, [
     element("option", { value: "focus", textContent: "Images and prefix" }),
     element("option", { value: "fit", textContent: "Fit whole graph" }),
     element("option", { value: "saved", textContent: "Workflow's saved view" })]);

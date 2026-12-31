@@ -1,23 +1,34 @@
-// The ST Queue sidebar tab (NT12 slice 4): queue one workflow, the one open now or a few picked from a folder, for
-// several engines and input images. ST Batch stays the tab for whole folders. Selection logic: single_queue.js.
+// The ST Queue sidebar tab (NT12 slice 4, SC11): queue the workflow open now, workflows chosen across folders, or
+// every workflow under chosen folders (formerly the ST Batch tab), for several engines and input images. It also
+// takes batches sent by the command line (bin\batch-queue.cmd). Selection logic: single_queue.js and batch_queue.js.
 import { app } from "../../scripts/app.js";
+import { api } from "../../scripts/api.js";
 import { engineOf, imagesByFolder, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
 import { stampGraph } from "./stamp.js";
-import { addTemplateJobs, busy, composeFrom, composeWith, confirmLarge, engineChoices, estimateText, folderImages,
-  followControls, followRunningJobs, imageFolders, jobSummary, listWorkflows, outcome, queueInTab, readJob, readWorkflow,
+import { busy, composeFrom, composeWith, confirmLarge, engineChoices, estimateText, folderImages, followControls,
+  followRunningJobs, imageFolders, jobSummary, listWorkflows, outcome, post, queueInTab, readJob, readWorkflow,
   showChosenImages, skippedText, ST_TABS, templateSelect } from "./queue_common.js";
-import { baseOf, describeJobs, enginesFor, plainCopy, queueJobs, workflowsIn } from "./single_queue.js";
+import { baseOf, choose, describeJobs, folderJobs, planJobs, plainCopy, SOURCES, sourceEngines, sourceOf,
+  workflowsIn } from "./single_queue.js";
 import { button, element, ensureStyle, field, title } from "./st_ui.js";
 
 const TAB = "ST Queue";
-const SCRATCH = ST_TABS;
-const state = { changed: null };
+const EVENT = "sovereign-batch";
+const SOURCE_KEY = "Sovereign.queueSource";
+const state = { changed: null, show: null };
+// What the user chose, kept while the sidebar shows another tab (render() rebuilds the panel each time it opens).
+const memory = { chosen: [], browse: "", folders: [], images: [], cap: 10, runs: 1, templates: [], ticks: new Map(),
+  summary: "" };
+const show = (text) => {
+  memory.summary = text;
+  state.show?.(text);
+};
 
 // The workflow open in ComfyUI: {path (null if never saved), modified, filename, workflow}, or an error message.
 function openWorkflow() {
   const wf = app.extensionManager.workflow?.activeWorkflow;
   if (!wf) return "No workflow is open.";
-  if (SCRATCH.has(wf.filename)) return `The "${wf.filename}" tab is where jobs are queued; open the workflow to queue.`;
+  if (ST_TABS.has(wf.filename)) return `The "${wf.filename}" tab is where jobs are queued; open the workflow to queue.`;
   wf.changeTracker?.checkState?.();
   return { path: wf.isTemporary ? null : wf.path.replace(/^workflows\//, ""), modified: Boolean(wf.isModified),
     filename: wf.filename, workflow: wf };
@@ -26,6 +37,62 @@ function openWorkflow() {
 // The open graph as it is now (unsaved edits included), copied before any job replaces what the canvas shows.
 const snapshot = (open) => plainCopy(open.workflow.activeState ?? app.rootGraph.serialize());
 
+// One job's graph. graph/openPath: the open workflow's snapshot and path, for jobs built from it.
+async function buildJob(job, paths, choices, graph = null, openPath = null) {
+  if (job.how === "open") return stampGraph(plainCopy(graph), openPath);
+  if (job.how === "from-open") return await composeFrom(plainCopy(graph), openPath, job.engine, choices);
+  if (job.how === "template-open") {
+    return await composeWith(plainCopy(graph), openPath, job.engine, job.info, choices?.megapixels, choices?.engines);
+  }
+  if (job.how === "template") {
+    return await composeWith(await readWorkflow(job.source), job.source, job.engine, job.info, choices?.megapixels,
+      choices?.engines);
+  }
+  return await readJob(job.path, paths, choices);
+}
+
+// Queues the jobs one by one in the reused "ST Queue" tab; returns runBatch's result.
+function execute(jobs, images, runs, build) {
+  const keys = jobs.map((j) => j.path ?? "(unsaved open workflow)");
+  const byKey = new Map(jobs.map((j, i) => [keys[i], j]));
+  return queueInTab(TAB, keys, images, runs, (key) => build(byKey.get(key)),
+    (done, total, key) => show(`Queued ${done} of ${total}\n${key}`));
+}
+
+// A batch sent by tools/workflows/batch_queue.py: the first browser to claim it asks here (unless sent with --yes),
+// queues it as a folders selection and reports back. A large batch still asks. The panel need not be open.
+async function fromCommandLine({ id, jobs }) {
+  if (busy.running) return;
+  let p;
+  try { p = await post(`/sovereign/batch/${id}/claim`); } catch { return; }  // another browser took it
+  let result = { queued: 0, skipped: [], stopped: "" };
+  try {
+    if (!p.approved && !window.confirm(`The command line asks to queue ${jobs} job(s):\n${p.workflows.length} workflow(s) × `
+        + `${p.images.length} image(s) × ${p.runs} run(s).\nThe workflows load one by one in the "${TAB}" tab; `
+        + "stay on it until queueing finishes.")) {
+      result.stopped = "Declined in the browser.";
+    } else if (!await confirmLarge(p, jobs)) {
+      result.stopped = "Large batch declined in the browser.";
+    } else {
+      const [paths, choices] = await Promise.all([listWorkflows(), engineChoices()]);
+      result = await execute(folderJobs(p.workflows, paths, choices), p.images, p.runs,
+        (job) => buildJob(job, paths, choices));
+    }
+  } catch (e) {
+    result.stopped = String(e.message ?? e);
+  }
+  const text = outcome(result, jobs);
+  show(text);
+  app.extensionManager.toast?.add({ severity: result.stopped ? "warn" : "info", summary: TAB, detail: text, life: 10000 });
+  await post(`/sovereign/batch/${id}/result`, result).catch(() => {});
+}
+
+const selected = (select) => [...select.selectedOptions].map((o) => o.value);
+const reselect = (select, values) => {
+  const want = new Set(values);
+  for (const o of select.options) o.selected = want.has(o.value);
+};
+
 function render(root) {
   ensureStyle();
   root.replaceChildren();
@@ -33,61 +100,75 @@ function render(root) {
   root.append(box);
   const inputStyle = "width:100%;background:var(--comfy-input-bg);color:var(--input-text);border:1px solid var(--border-color)";
   const source = element("select", { style: inputStyle });
-  source.append(element("option", { value: "open", textContent: "The workflow open now" }),
-    element("option", { value: "folder", textContent: "Workflows picked from a folder" }));
+  source.append(...SOURCES.map((s) => element("option", { value: s.id, textContent: s.label })));
+  source.value = sourceOf(localStorage.getItem(SOURCE_KEY));
   const openLine = element("div", { style: "white-space:pre-wrap;opacity:.9" });
-  const folder = element("select", { size: 8, style: inputStyle });
+  const browse = element("select", { size: 8, style: inputStyle });
   const picks = element("select", { multiple: true, size: 10, style: inputStyle });
+  const chosenLine = element("div", { style: "white-space:pre-wrap;opacity:.85" });
+  const clear = button("Clear chosen");
+  const folders = element("select", { multiple: true, size: 10, style: inputStyle });
   const images = element("select", { multiple: true, size: 8, style: inputStyle });
   const imagesChosen = element("div", { style: "opacity:.85" });
-  const cap = element("input", { type: "number", min: 1, max: 500, value: 10, style: inputStyle });
-  const runs = element("input", { type: "number", min: 1, max: 64, value: 1, style: inputStyle });
+  const cap = element("input", { type: "number", min: 1, max: 500, value: memory.cap, style: inputStyle });
+  const runs = element("input", { type: "number", min: 1, max: 64, value: memory.runs, style: inputStyle });
   const engines = element("div", { style: "display:flex;flex-wrap:wrap;gap:8px" });
   const templates = templateSelect(element, inputStyle);
   const summary = element("div", { style: "white-space:pre-wrap;margin-top:6px" });
   const preview = button("Preview");
   const queue = button("Queue", "primary");
   const cancel = button("Cancel", "danger");
-  const openPart = element("div", {}, [openLine]);
-  const folderPart = element("div", {}, [field("Workflow folder", folder),
-    field("Workflows (Ctrl+click for several; engine copies are chosen below)", picks)]);
+  const parts = {
+    open: element("div", {}, [openLine]),
+    chosen: element("div", {}, [field("Browse a folder", browse),
+      field("Its workflows (Ctrl+click for several; picks in other folders stay chosen; engine copies are chosen below)",
+        picks), element("div", { style: "display:flex;gap:6px;align-items:center" }, [chosenLine, clear])]),
+    folders: element("div", {}, [field("Workflow folders, subfolders included (Ctrl+click for several)", folders)]),
+  };
   box.append(
-    title("Queue chosen workflows for several engines and images."),
+    title("Queue workflows for several engines and images."),
     field("Input images (Ctrl+click for several)", images), imagesChosen,
     field("At most images per character", cap),
     field("Runs per image", runs),
-    field("Workflows", source), openPart, folderPart,
+    field("Workflows from", source), parts.open, parts.chosen, parts.folders,
     field("Engines", engines),
     field("Templates, each as its own engine (Ctrl+click for several, optional)", templates.select),
     element("div", { style: "display:flex;gap:6px;margin-top:6px" }, [preview, queue, cancel]),
     followControls(element, button, (text) => { summary.textContent = text; }),
     summary,
   );
-  images.onchange = () => showChosenImages(images, imagesChosen);
+  summary.textContent = memory.summary;
+  state.show = (text) => { summary.textContent = text; };
 
   let paths = [];
   let choices = null;
   let open = null;  // the open workflow used, as openWorkflow() returned it
-  const shown = new Map();  // engine -> ticked, kept while the workflow choice changes
-  const isOpen = () => source.value === "open";
-  const bases = () => (isOpen() ? (open?.path ? [baseOf(open.path)] : []) : [...picks.selectedOptions].map((o) => o.value));
+  const now = () => source.value;
+  const bases = () => (now() === "open" ? (open?.path ? [baseOf(open.path)] : []) : now() === "chosen" ? memory.chosen : []);
   const chosenEngines = () => [...engines.querySelectorAll("input:checked")].map((c) => c.value);
   // The open workflow's own engine, always offered and ticked for it (a never-saved workflow counts as Qwen).
-  const ownEngine = () => (isOpen() && open ? engineOf(open.path ?? "") : null);
+  const ownEngine = () => (now() === "open" && open ? engineOf(open.path ?? "") : null);
 
   const showEngines = () => {
-    for (const c of engines.querySelectorAll("input")) shown.set(c.value, c.checked);
-    const { shown: list, ticked } = enginesFor(bases(), paths, choices, ownEngine());
+    for (const c of engines.querySelectorAll("input")) memory.ticks.set(c.value, c.checked);
+    const { shown: list, ticked } = sourceEngines(now(), { bases: bases(), folders: memory.folders, paths, choices,
+      own: ownEngine() });
     engines.replaceChildren(...list.map((engine) => {
       const c = element("input", { type: "checkbox", value: engine,
-        checked: shown.has(engine) ? shown.get(engine) : ticked.includes(engine) });
+        checked: memory.ticks.has(engine) ? memory.ticks.get(engine) : ticked.includes(engine) });
+      c.onchange = () => memory.ticks.set(engine, c.checked);
       return element("label", {}, [c, ` ${engine}`]);
     }));
   };
-
+  const showChosen = () => {
+    const n = memory.chosen.length;
+    chosenLine.textContent = `Chosen: ${n} workflow(s)${n ? `\n  ${memory.chosen.slice(0, 8)
+      .map((b) => b.split("/").at(-1).replace(/\.json$/, "")).join("\n  ")}${n > 8 ? `\n  ... and ${n - 8} more` : ""}` : ""}`;
+    clear.disabled = !n;
+  };
   const showSource = () => {
-    openPart.style.display = isOpen() ? "" : "none";
-    folderPart.style.display = isOpen() ? "none" : "";
+    for (const [id, part] of Object.entries(parts)) part.style.display = id === now() ? "" : "none";
+    queue.textContent = now() === "folders" ? "Queue all" : "Queue";
     showEngines();
   };
   const readOpen = () => {
@@ -96,14 +177,44 @@ function render(root) {
     openLine.textContent = typeof found === "string" ? found
       : `${found.path ?? `${found.filename} (never saved: queued as it is, Qwen only)`}`
         + `${found.modified ? "\nUnsaved edits are included: other engines are composed from this graph where they can be." : ""}`;
-    showEngines();
+    if (now() === "open") showEngines();
   };
   const showPicks = () => {
-    picks.replaceChildren(...workflowsIn(paths, folder.value, choices).map((w) => element("option", { value: w.base,
+    picks.replaceChildren(...workflowsIn(paths, browse.value, choices).map((w) => element("option", { value: w.base,
       textContent: `${w.name}  [${w.engines.join(", ")}]${w.installed ? "" : " (no Qwen workflow)"}` })));
+    reselect(picks, memory.chosen);
+  };
+  source.onchange = () => {
+    localStorage.setItem(SOURCE_KEY, now());
+    showSource();
+  };
+  browse.onchange = () => {
+    memory.browse = browse.value;
+    showPicks();
+  };
+  picks.onchange = () => {
+    memory.chosen = choose(memory.chosen, [...picks.options].map((o) => o.value), selected(picks));
+    showChosen();
     showEngines();
   };
-  source.onchange = showSource;
+  clear.onclick = () => {
+    memory.chosen = [];
+    reselect(picks, []);
+    showChosen();
+    showEngines();
+  };
+  folders.onchange = () => {
+    memory.folders = selected(folders);
+    showEngines();
+  };
+  images.onchange = () => {
+    memory.images = selected(images);
+    showChosenImages(images, imagesChosen);
+  };
+  cap.onchange = () => { memory.cap = cap.value; };
+  runs.onchange = () => { memory.runs = runs.value; };
+  templates.select.onchange = () => { memory.templates = templates.chosen(); };
+
   // Follow the open tab while the panel is shown; refresh only when it changes, so ticked engines are kept.
   const openKey = () => {
     const wf = app.extensionManager.workflow?.activeWorkflow;
@@ -115,83 +226,56 @@ function render(root) {
     const key = openKey();
     if (key !== lastOpen) { lastOpen = key; readOpen(); }
   }, 1000);
-  folder.onchange = showPicks;
-  picks.onchange = showEngines;
 
   async function plan() {
-    if (isOpen()) {
+    if (now() === "open") {
       readOpen();
       if (!open) throw new Error(openLine.textContent);
     }
-    const chosen = bases();
-    if (!isOpen() && !chosen.length) throw new Error("Pick at least one workflow.");
-    const jobs = queueJobs(chosen, chosenEngines(), paths, choices, isOpen() ? { path: open.path, modified: open.modified } : null);
-    const named = templates.chosen();
-    let added = { jobs: [], skipped: [] };
-    if (named.length && isOpen() && !open.path) {
-      added.skipped.push(`${open.filename}: never saved, so it has no Qwen workflow name to compose a template from`);
-    } else if (named.length) {
-      added = addTemplateJobs(chosen, named, paths, choices, jobs.map((j) => j.path));
-      // The open Qwen workflow with unsaved edits: the template is composed from the graph as it is now.
-      if (isOpen() && open.modified && open.path === chosen[0]) {
-        added.jobs = added.jobs.map((j) => ({ ...j, how: "template-open" }));
-      }
+    let planned;
+    try {
+      planned = planJobs(now(), { bases: bases(), folders: memory.folders, engines: chosenEngines(),
+        templates: templates.chosen(), paths, choices, open: open && { path: open.path, modified: open.modified } });
+    } catch (e) {
+      throw new Error(`${e.message}${skippedText(e.skipped ?? [])}`);
     }
-    jobs.push(...added.jobs);
-    if (!jobs.length) {
-      throw new Error(`No jobs: tick at least one engine the chosen workflows have, or pick a template.${
-        skippedText(added.skipped)}`);
-    }
-    const folders = [...images.selectedOptions].map((o) => o.value);
-    if (!folders.length) throw new Error("Choose at least one input image folder.");
+    const imageFolders_ = selected(images);
+    if (!imageFolders_.length) throw new Error("Choose at least one input image folder.");
     const n = Math.max(1, Math.floor(Number(runs.value) || 1));
-    const all = mergeImages(await Promise.all(folders.map((f) => folderImages(f, Math.floor(Number(cap.value) || 10)))));
-    const keys = jobs.map((j) => j.path ?? "(unsaved open workflow)");
-    const engineByKey = new Map(jobs.map((j, i) => [keys[i], j.engine]));
-    return { jobs, keys, workflows: keys, folders, images: all, runs: n, total: jobCount(keys, all, n),
-      skipped: added.skipped, engineFor: (k) => engineByKey.get(k) ?? engineOf(k) };
+    const all = mergeImages(await Promise.all(imageFolders_.map((f) => folderImages(f, Math.floor(Number(cap.value) || 10)))));
+    const keys = planned.jobs.map((j) => j.path ?? "(unsaved open workflow)");
+    const engineByKey = new Map(planned.jobs.map((j, i) => [keys[i], j.engine]));
+    return { ...planned, keys, workflows: keys, imageFolders: imageFolders_, images: all, runs: n,
+      total: jobCount(keys, all, n), engineFor: (k) => engineByKey.get(k) ?? engineOf(k) };
   }
   const describe = (p, summaryData) => `${p.jobs.length} workflow job(s) × ${p.images.length} image(s) × ${p.runs} `
-    + `run(s) = ${p.total} job(s)\n${estimateText(p, summaryData)}\nImages from: ${p.folders.join(", ")} `
+    + `run(s) = ${p.total} job(s)\n${estimateText(p, summaryData)}\nImages from: ${p.imageFolders.join(", ")} `
     + `(${imagesByFolder(p.images)})\n`
+    + `${now() === "folders" ? `Workflow folders: ${memory.folders.join(", ")}\n` : ""}`
     + `Workflows:\n${describeJobs(p.jobs).join("\n")}${skippedText(p.skipped)}`;
 
   preview.onclick = async () => {
     try {
       const [p, jobs] = await Promise.all([plan(), jobSummary()]);
-      summary.textContent = describe(p, jobs);
-    } catch (e) { summary.textContent = String(e.message ?? e); }
+      show(describe(p, jobs));
+    } catch (e) { show(String(e.message ?? e)); }
   };
 
   queue.onclick = async () => {
     if (busy.running) return;
     let p;
-    try { p = await plan(); } catch (e) { summary.textContent = String(e.message ?? e); return; }
+    try { p = await plan(); } catch (e) { show(String(e.message ?? e)); return; }
     let graph = null;
-    try { if (isOpen()) graph = snapshot(open); } catch (e) { summary.textContent = `Could not copy the open workflow: ${e.message ?? e}`; return; }
+    try { if (now() === "open") graph = snapshot(open); } catch (e) { show(`Could not copy the open workflow: ${e.message ?? e}`); return; }
     const openPath = open?.path;
     if (!window.confirm(`Queue ${p.total} job(s)?\n${p.jobs.length} workflow job(s) × ${p.images.length} image(s) × `
-        + `${p.runs} run(s).\nImages chosen: ${p.folders.join(", ")} (${imagesByFolder(p.images)})`
+        + `${p.runs} run(s).\nImages chosen: ${p.imageFolders.join(", ")} (${imagesByFolder(p.images)})`
         + `\nThe workflows load one by one in the "${TAB}" tab; stay on it until queueing finishes.`)) return;
     if (!await confirmLarge(p, p.total)) return;
-    const byKey = new Map(p.jobs.map((j, i) => [p.keys[i], j]));
-    const build = async (key) => {
-      const job = byKey.get(key);
-      if (job.how === "open") return stampGraph(plainCopy(graph), openPath);
-      if (job.how === "from-open") return await composeFrom(plainCopy(graph), openPath, job.engine, choices);
-      if (job.how === "template-open") {
-        return await composeWith(plainCopy(graph), openPath, job.engine, job.info, choices?.megapixels, choices?.engines);
-      }
-      if (job.how === "template") {
-        return await composeWith(await readWorkflow(job.source), job.source, job.engine, job.info, choices?.megapixels, choices?.engines);
-      }
-      return await readJob(job.path, paths, choices);
-    };
     try {
-      summary.textContent = outcome(await queueInTab(TAB, p.keys, p.images, p.runs, build,
-        (done, total, key) => { summary.textContent = `Queued ${done} of ${total}\n${key}`; }), p.total);
+      show(outcome(await execute(p.jobs, p.images, p.runs, (job) => buildJob(job, paths, choices, graph, openPath)), p.total));
     } catch (e) {
-      summary.textContent = `Stopped: ${e.message ?? e}`;
+      show(`Stopped: ${e.message ?? e}`);
     }
   };
   cancel.onclick = () => { busy.cancel = true; };
@@ -202,30 +286,44 @@ function render(root) {
   };
   busy.listeners.add(state.changed);
   state.changed();
+  showChosen();
 
-  Promise.all([listWorkflows(), imageFolders(), engineChoices()]).then(([workflowPaths, folders, engineChoice]) => {
+  Promise.all([listWorkflows(), imageFolders(), engineChoices()]).then(([workflowPaths, imageList, engineChoice]) => {
     paths = workflowPaths;
     choices = engineChoice;
     engines.title = choices ? "Offered and pre-ticked per stage by workspaces.json engineChoices (published by deploy)."
       : "No engine choices published yet (deploy writes them); every engine is offered.";
-    images.replaceChildren(...folders.map((f) => element("option", { value: f, textContent: f })));
+    images.replaceChildren(...imageList.map((f) => element("option", { value: f, textContent: f })));
+    reselect(images, memory.images);
     showChosenImages(images, imagesChosen);
-    folder.replaceChildren(...workflowFolders(paths).map((f) => element("option", { value: f, textContent: f })));
+    const all = workflowFolders(paths);
+    const options = () => all.map((f) => element("option", { value: f, textContent: f }));
+    browse.replaceChildren(...options());
+    folders.replaceChildren(...options());
+    if (memory.browse) browse.value = memory.browse;
+    reselect(folders, memory.folders);
+    memory.folders = selected(folders);
+    memory.chosen = memory.chosen.filter((b) => paths.includes(b) || workflowsIn(paths, b.split("/").slice(0, -1).join("/"),
+      choices).some((w) => w.base === b));
     templates.fill(paths);
+    reselect(templates.select, memory.templates);
+    showPicks();
+    showChosen();
     readOpen();
     showSource();
-  }).catch((e) => { summary.textContent = `Could not read the workspace: ${e.message ?? e}`; });
+  }).catch((e) => { show(`Could not read the workspace: ${e.message ?? e}`); });
 }
 
 app.registerExtension({
   name: "Sovereign.SingleQueue",
   setup() {
+    api.addEventListener(EVENT, ({ detail }) => { fromCommandLine(detail); });
     followRunningJobs();
     app.extensionManager.registerSidebarTab({
       id: "sovereign-single-queue",
       icon: "pi pi-play-circle",
       title: TAB,
-      tooltip: "Sovereign queue: chosen workflows × engines × images",
+      tooltip: "Sovereign queue: the open workflow, chosen workflows or whole folders × engines × images",
       type: "custom",
       render: render,
     });

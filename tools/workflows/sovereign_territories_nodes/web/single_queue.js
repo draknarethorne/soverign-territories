@@ -1,9 +1,11 @@
-// The ST Queue panel's logic (NT12 slice 4): one or more chosen workflows, or the one open in ComfyUI, queued for
-// several engines and images. Workflows are grouped by their Qwen workflow (the "base"): an engine's copy and the
-// Qwen workflow it comes from are one choice, and the engine checkboxes pick the copies. Engines follow ST Batch:
-// installed copies, or ones composed at queue time (slice 3), offered per stage by the workspace's engine choices.
-// Pure (no ComfyUI imports) so it can be tested with plain Node.
-import { ENGINE_FOLDERS, ORIGINAL, candidates, composedFrom, engineOf, offered, choicesFor } from "./batch_queue.js";
+// The ST Queue panel's logic (NT12 slice 4, SC11): the workflow open in ComfyUI, workflows chosen across folders, or
+// every workflow under chosen folders, queued for several engines and images. Workflows are grouped by their Qwen
+// workflow (the "base"): an engine's copy and the Qwen workflow it comes from are one choice, and the engine
+// checkboxes pick the copies. Engines are installed copies, or ones composed at queue time (slice 3), offered per
+// stage by the workspace's engine choices. Pure (no ComfyUI imports) so it can be tested with plain Node.
+import { ENGINE_FOLDERS, ORIGINAL, candidates, composedFrom, engineOf, enginesUnder, offered, choicesFor,
+  preselectedUnder, qwenUnder, selectWorkflows } from "./batch_queue.js";
+import { templateJobs } from "./templates.js";
 
 const parent = (path) => path.split("/").slice(0, -1).join("/");
 
@@ -90,6 +92,67 @@ export function describeJobs(jobs) {
     "template-open": " (template %s, composed from the open workflow)" };
   return jobs.map((j) => `  ${j.engine}: ${j.path ?? "(unsaved open workflow)"}${
     note[j.how].replace("%s", j.info?.template ?? "")}`);
+}
+
+// The three "Workflows from" options, in the order the drop-down lists them.
+export const SOURCES = [
+  { id: "open", label: "The open workflow" },
+  { id: "chosen", label: "Chosen workflows" },
+  { id: "folders", label: "Folders (every workflow, subfolders included)" },
+];
+export const sourceOf = (id) => (SOURCES.some((s) => s.id === id) ? id : SOURCES[0].id);
+
+// Chosen workflows across folders: what is selected in the folder being browsed (inFolder: that folder's bases)
+// replaces that folder's earlier picks, and picks made in other folders stay. Returns the new sorted list.
+export function choose(chosen, inFolder, selected) {
+  const here = new Set(inFolder);
+  return [...new Set([...chosen.filter((b) => !here.has(b)), ...selected.filter((b) => here.has(b))])].sort();
+}
+
+// The folders option's jobs, in queueJobs' shape: every offered workflow under the folders for the ticked engines.
+// The command-line batch (bin\batch-queue.cmd) sends the same workflow list, so it goes through here too.
+export const folderJobs = (workflows, paths, choices = null) => workflows
+  .map((path) => ({ engine: engineOf(path), path, how: composedFrom(path, paths, choices) ? "composed" : "installed" }));
+
+// The engines shown and pre-ticked for a source: the open and chosen workflows by their bases, folders by what is
+// under them.
+export function sourceEngines(source, { bases = [], folders = [], paths, choices = null, own = null }) {
+  if (source !== "folders") return enginesFor(bases, paths, choices, own);
+  return { shown: enginesUnder(paths, folders, choices), ticked: preselectedUnder(paths, folders, choices) };
+}
+
+// Every source's jobs, one shape: {jobs: [{engine, path, how, source?, info?}], skipped}. Template jobs (the template
+// list) are added for the chosen bases, or every Qwen workflow under the folders, unless a job already has that path.
+// open: {path, modified} of the open workflow for the "open" source. Throws a message when there is nothing to queue.
+export function planJobs(source, { bases = [], folders = [], engines, templates = [], paths, choices = null, open = null }) {
+  let jobs;
+  let from = bases;
+  if (source === "folders") {
+    if (!folders.length) throw new Error("Choose at least one workflow folder.");
+    jobs = folderJobs(selectWorkflows(paths, folders, engines, choices), paths, choices);
+    from = qwenUnder(paths, folders);
+  } else {
+    if (source === "chosen" && !bases.length) throw new Error("Choose at least one workflow.");
+    jobs = queueJobs(bases, engines, paths, choices, source === "open" ? open : null);
+  }
+  let skipped = [];
+  if (templates.length && source === "open" && !open?.path) {
+    skipped = ["the open workflow: never saved, so it has no Qwen workflow name to compose a template from"];
+  } else if (templates.length) {
+    const added = templateJobs(from, templates, paths, choices);
+    const have = new Set(jobs.map((j) => j.path));
+    // The open Qwen workflow with unsaved edits: the template is composed from the graph as it is now.
+    const fromOpen = source === "open" && open.modified && open.path === from[0];
+    jobs.push(...added.jobs.filter((j) => !have.has(j.path) && have.add(j.path))
+      .map((j) => (fromOpen ? { ...j, how: "template-open" } : j)));
+    skipped = added.skipped;
+  }
+  if (!jobs.length) {
+    const what = source === "folders" ? "No workflows in those folders for the chosen engines or templates."
+      : "No jobs: tick at least one engine the chosen workflows have, or pick a template.";
+    throw Object.assign(new Error(what), { skipped });
+  }
+  return { jobs, skipped };
 }
 
 // A plain copy of a graph. ComfyUI keeps the open workflow's state behind reactive proxies, which structuredClone
