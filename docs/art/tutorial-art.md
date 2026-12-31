@@ -237,9 +237,7 @@ Pick the template by the job:
 
 | Template | Use it for |
 | --- | --- |
-| `scene-with-outfit-human.txt` | Default: A-pose in, outfit and scene out |
-| `scene-with-companion-human.txt` | The same plus a bonded dragon or pet (`components.companion`) |
-| `scene-glamour-human.txt` | Daily-post glamour shots, understated magic |
+| `scene-with-outfit-human.txt` | Default: A-pose in, outfit and scene out. Add `components.companion` for a bonded dragon or pet; set `components.photo_style` to `data/art/studio/photography/scene-glamour-85mm.json` for daily-post glamour shots |
 | `scene-combat-human.txt` | Martial heroes, no eye-glow line |
 | `scene-minimal-human.txt` | Quick, simple scenes |
 | `scene-staged-human.txt` | Edits a finished render; only adds atmosphere |

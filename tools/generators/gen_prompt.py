@@ -265,6 +265,7 @@ SLOT_DEFAULTS = {
         for stage in ("pose", "head", "hair", "motion", "armor", "clothing")
     },
     "realm": {"scene": "data/art/realms/fantasy.json"},
+    "photo_style": {"scene": "data/art/studio/photography/scene-full-body-85mm.json"},
     "framing": {"*": "data/art/studio/framing/bust-up.json"},
     "view": {
         "head": "data/art/studio/views/head/front.json",
@@ -380,8 +381,8 @@ TEMPLATE_KEY_DEFAULTS = {
 }
 # The edit stages run at a high denoise (_templates/heroes/*.txt, 0.7 to 0.95), where the incoming image no longer pins the likeness, so they state it too: the same
 # hair, eyes, skin and own-bust lines as the Prime and Bare steps. Hair edits do not restate the hair; a staged scene only restates the face.
-for _t in ("wardrobe-human.txt", "scene-combat-human.txt", "scene-glamour-human.txt", "scene-minimal-human.txt", "scene-with-companion-human.txt",
-           "scene-with-outfit-human.txt", "showcase-human.txt", "showcase-photo-human.txt", "pose-view-human.txt", "motion-human.txt"):
+for _t in ("wardrobe-human.txt", "scene-combat-human.txt", "scene-minimal-human.txt", "scene-with-outfit-human.txt",
+           "showcase-human.txt", "showcase-photo-human.txt", "pose-view-human.txt", "motion-human.txt"):
     TEMPLATE_KEY_DEFAULTS[_t] = ["hair", "ownBust", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["head-human.txt"] = ["hair", "eyes", "skin"]
 TEMPLATE_KEY_DEFAULTS["hair-human.txt"] = ["eyes", "skin"]
@@ -981,7 +982,7 @@ def generate(card_path, tokens_only=False, dry_run=False):
         toks["ORDERED_KEY_BLOCK"] = toks.get("KEY_BEFORE_BUST", "") if split_key_details else toks.get("KEY_BLOCK", "")
     if denoise is not None:
         toks["DENOISE"] = denoise
-    for neg_token in ("FOOTWEAR_NEG", "UNDERLAYER_NEG", "WEARING_NEG", "EXPRESSION_NEG", "BASE_LAYER_NEG", "BARE_BASE_NEG"):
+    for neg_token in ("FOOTWEAR_NEG", "UNDERLAYER_NEG", "WEARING_NEG", "EXPRESSION_NEG", "BASE_LAYER_NEG", "BARE_BASE_NEG", "PHOTO_STYLE_NEG"):
         if "{{" + neg_token + "}}" in template:
             toks.setdefault(neg_token, "")  # only a piece that carries negatives (barefoot, bareskin) fills it
     # A makeup piece (components.makeup) replaces the default studio face-styling line everywhere,

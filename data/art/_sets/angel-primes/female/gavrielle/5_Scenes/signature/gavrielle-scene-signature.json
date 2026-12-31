@@ -3,7 +3,7 @@
   "kind": "base-set",
   "stage": "scene",
   "heroArt": "data/art/heroes/angel-primes/female/gavrielle.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-companion-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
   "name": "Signature",
   "components": {
     "pose": "data/art/motion/standing/three-quarter-glamour.json",

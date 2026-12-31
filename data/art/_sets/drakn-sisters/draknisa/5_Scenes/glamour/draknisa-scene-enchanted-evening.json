@@ -13,6 +13,6 @@
     "companion": "data/art/heroes/drakn-sisters/draknisa/companion/her-aligned-elder-dragon-aquaria-a-distant.json",
     "background": "data/art/heroes/drakn-sisters/draknisa/backgrounds/fantasy/evening/seaside-marble-terrace.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-companion-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
   "notes": "Complete (unstaged) Enchanted Evening: the same pose, ambient glow, companion and terrace as the staged card, with the gown named as a library piece so it runs straight from the A-pose."
 }

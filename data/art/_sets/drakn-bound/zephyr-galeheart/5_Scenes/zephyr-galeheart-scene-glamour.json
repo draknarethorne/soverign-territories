@@ -5,6 +5,7 @@
   "heroArt": "data/art/heroes/drakn-bound/zephyr-galeheart.json",
   "name": "Glamour",
   "components": {
+    "photo_style": "data/art/studio/photography/scene-glamour-85mm.json",
     "pose": "He stands angled about 45 degrees to the camera in a heroic three-quarter pose, weight on the back leg, one shoulder forward, glancing toward the camera with a bold, confident look and a slight smirk, the wind streaming through his hair.",
     "wearing": "data/art/heroes/drakn-bound/zephyr-galeheart/clothing/armor-default-wearing.json",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
@@ -13,6 +14,6 @@
     "eye_effect": "data/art/wardrobe/effects/eyes/iris-kindling.json",
     "background": "data/art/backgrounds/fantasy/highlands/windswept-cliffs.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-glamour-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
   "notes": "Daily-post glamour shot: signature armor, heroic three-quarter pose, element-matched background, light magic only."
 }

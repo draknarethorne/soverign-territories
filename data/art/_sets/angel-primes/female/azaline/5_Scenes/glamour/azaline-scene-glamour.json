@@ -3,9 +3,10 @@
   "kind": "base-set",
   "stage": "scene",
   "heroArt": "data/art/heroes/angel-primes/female/azaline.json",
-  "template": "data/art/_templates/heroes/5_Scenes/scene-glamour-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
   "name": "Glamour",
   "components": {
+    "photo_style": "data/art/studio/photography/scene-glamour-85mm.json",
     "pose": "data/art/motion/romantic/windswept-dreamy.json",
     "wearing": "data/art/wardrobe/clothing/dresses/sheath-dress.json",
     "jewelry": "data/art/wardrobe/jewelry/necklaces/body-chain.json",

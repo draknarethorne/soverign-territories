@@ -15,6 +15,6 @@
     "companion": "data/art/heroes/drakn-sisters/draknara/companion/her-aligned-elder-dragon-terrador-visible-in.json",
     "background": "data/art/heroes/drakn-sisters/draknara/backgrounds/fantasy/signature/spirit-totem-grove.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-companion-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
   "notes": "First-pass minimal signature scene — reuses proven cross-cutting wardrobe pieces (gown, jewelry set, heels, ambient glow) in Draknara's own Deep Burnt Sienna/Vivid Turquoise palette, with her own spirit-totem signature staff, plus the existing ancient-grove background (fits Earth/Shaman thematically)."
 }

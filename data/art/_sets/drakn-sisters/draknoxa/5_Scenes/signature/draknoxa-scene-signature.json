@@ -15,6 +15,6 @@
     "companion": "data/art/heroes/drakn-sisters/draknoxa/companion/her-aligned-elder-dragon-venomis-visible-driftin.json",
     "background": "data/art/heroes/drakn-sisters/draknoxa/backgrounds/fantasy/signature/alchemist-catacomb-lab.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-companion-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
   "notes": "First-pass minimal signature scene — reuses proven cross-cutting wardrobe pieces in Draknoxa's own Toxic Orchid Magenta/Vibrant Acid Lime palette, plus the existing ossuary background (dark, toxic fit for Poison/Alchemist). Shortcut per explicit instruction."
 }

@@ -25,7 +25,7 @@ The folders carry the numbers of the stage folders in `data/art/_sets/<group>/<h
 | `1_Alpha/experiments/` | `bare-base-human` (Bare Base: the bare figure straight from the photo), `bare-neutral-human` (Bare Neutral: a skin-tone base layer from the photo). Same labeled lines as the pose templates; the wearing comes from the `bare_base` / `base_layer` slots | `1_Alpha/2_Bare/base` and `1_Alpha/2_Bare/neutral`; both retain their original-photo input. Replacement/retirement is owned by the [art base sets plan](../../../docs/plans/_archive/completed/2026-12-10-art-base-sets.md) |
 | `2_Studies/` | `hair-human`, `head-human` (close-up), `pose-view-human` (3/4, profile, back views), `motion-human` and its preservation variant | `2_Studies`, including `motions` |
 | `4_Wardrobe/` | `wardrobe-human` (clothing and armor; armor cards fill the optional `Back:` and `Holding` lines), `showcase-human`, `showcase-photo-human` | `4_Wardrobe` |
-| `5_Scenes/` | `scene-with-outfit`, `scene-with-companion`, `scene-glamour`, `scene-staged`, `scene-combat`, `scene-minimal` (all `-human`) | `5_Scenes` |
+| `5_Scenes/` | `scene-with-outfit` (also companion and glamour scenes), `scene-staged`, `scene-combat`, `scene-minimal` (all `-human`) | `5_Scenes` |
 | `6_Finish/` | `polish-human` (light detail pass), `final-human` (the terminal look on a polished image) | `6_Finish` |
 
 The first section of every template (above `prompt:`) says what image comes in and the denoise range; the denoise rule reads it from there.

@@ -316,6 +316,18 @@ Direction so far (details and sources in the analysis):
       "critical" when the card has a key-details block, "preserve" when
       it sets `keyDetails: []` (the five preserve cards). 115 prompts
       changed, header only (the two-line header became one line).
+    - Done: `scene-with-companion` and `scene-glamour` merged into
+      `5_Scenes/scene-with-outfit-human.txt`: optional `Companion:` and
+      `Jewelry:` lines, and the photography sentence now comes from
+      `components.photo_style` (default
+      `studio/photography/scene-full-body-85mm.json`; glamour cards set
+      `scene-glamour-85mm.json`, which also carries the glamour
+      negatives). 2,103 scene prompts changed in the header only; the 47
+      glamour prompts also gain one blank line before `Jewelry:`.
+    - Open (user decision): `scene-combat` and `scene-minimal` stay
+      separate. Merging them would add the casting eye-effect line and
+      the figure negatives to their 150 prompts; minimal's modern scenes
+      negate "glowing effects", so that would contradict them.
     - Next: the `bare-base` and
       `bare-neutral` pair also differ in the instruction sentence, the
       `Wearing` label and key-detail defaults (`ownBust` against `bust`

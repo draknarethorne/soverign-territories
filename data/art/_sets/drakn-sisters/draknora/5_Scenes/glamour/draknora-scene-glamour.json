@@ -5,6 +5,7 @@
   "heroArt": "data/art/heroes/drakn-sisters/draknora-thorne.json",
   "name": "Glamour",
   "components": {
+    "photo_style": "data/art/studio/photography/scene-glamour-85mm.json",
     "pose": "data/art/motion/romantic/playful-wink.json",
     "wearing": "data/art/wardrobe/clothing/dresses/fitted-cocktail-dress.json",
     "jewelry": "data/art/wardrobe/jewelry/sets/metal-gem-set.json",
@@ -13,6 +14,6 @@
     "eye_effect": "data/art/wardrobe/effects/eyes/iris-kindling.json",
     "background": "data/art/heroes/drakn-sisters/draknora/backgrounds/fantasy/throne/molten-iron-throne-hall.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-glamour-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
   "notes": "Daily-post glamour shot: elegant dress, enticing pose, element-matched background, light magic only."
 }

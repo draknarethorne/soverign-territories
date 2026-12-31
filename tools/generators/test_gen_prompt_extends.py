@@ -805,6 +805,27 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                     self.assertIn(keep, positive)
                     self.assertNotIn("{{", positive)
 
+    def test_scene_photography_comes_from_photo_style(self):
+        root = pathlib.Path(__file__).resolve().parents[2]
+        card = gp.load_card(root / "data/art/_sets/angel-primes/female/angelica/5_Scenes/glamour/angelica-scene-glamour.json")
+        with tempfile.TemporaryDirectory(dir=root / "tmp") as tmp:
+            path = source_file(tmp, "scene")
+            for glamour in (True, False):
+                if not glamour:
+                    del card["components"]["photo_style"]
+                path.write_text(json.dumps(card), encoding="utf-8")
+                with self.subTest(glamour=glamour), \
+                     mock.patch.object(pathlib.Path, "mkdir"), \
+                     mock.patch.object(pathlib.Path, "write_text", autospec=True) as write, \
+                     mock.patch("builtins.print"):
+                    gp.generate(path)
+                    positive, negative = write.call_args.args[1].split("\nprompt:", 1)[1].split("negative prompt:", 1)
+                    self.assertEqual(glamour, "Photo-realistic glamour portrait" in positive)
+                    self.assertIn("Photo-realistic", positive)
+                    self.assertEqual(glamour, "busy effects" in negative)
+                    self.assertNotIn(", ,", negative)
+                    self.assertNotIn("{{", positive + negative)
+
     def test_alpha_can_repeat_a_selected_face_anchor(self):
         root = pathlib.Path(__file__).resolve().parents[2]
         source = root / "data/art/_sets/sovereign-females/female/1_Alpha/1_Prime/ordered/female-alpha-prime-ordered.json"

@@ -1,10 +1,10 @@
-=== {{HERO}} · Scene (Outfit + Effects): {{NAME}} (group: Scene, complete from the A-pose) — Edit (img2img) ===
-Incoming image: an A-pose of {{HERO}} (chosen hair). Apply the outfit, casting effect, and full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
+=== {{HERO}} · Scene: {{NAME}} (group: Scene, complete from the A-pose) — Edit (img2img) ===
+Incoming image: an A-pose of {{HERO}} (chosen hair). Apply the outfit, effects, any companion and the full scene together; keep face, body, and hair from the incoming image. Denoise ~0.8-0.9.
 
 ----------------------------------------------------------------
 prompt:
 
-Photo-realistic full-body shot, head to toe, 85mm portrait photography, razor-sharp focus, soft depth of field.
+{{PHOTO_STYLE}}
 
 {{KEEP_LINE}}
 
@@ -20,7 +20,7 @@ Wearing {{WEARING}}.
 
 ?Headwear: {{HEADWEAR}}.
 
-Jewelry: {{JEWELRY}}.
+?Jewelry: {{JEWELRY}}.
 ?Arms: {{ARMS}}.
 ?Back: {{BACK}}.
 Legs & feet: {{LEGS_FEET}}.
@@ -35,7 +35,9 @@ Legs & feet: {{LEGS_FEET}}.
 
 ?{{MAKEUP_LINE}}
 
+?Companion: {{COMPANION}}.
+
 ----------------------------------------------------------------
 negative prompt:
 
-extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, {{EYE_NEG}}, {{HERO_NEG}}, bald, shaved head, thinning hair, {{SKIN_NEG}}, {{REALM_NEG}}, {{FIGURE_NEG}}, text, wording, watermark, logo.
+extra people, extra limbs, extra digits, deformed hands, extra feet, recolored eyes, {{EYE_NEG}}, {{HERO_NEG}}, bald, shaved head, thinning hair, {{SKIN_NEG}}, {{REALM_NEG}}, {{FIGURE_NEG}}, {{PHOTO_STYLE_NEG}}, text, wording, watermark, logo.

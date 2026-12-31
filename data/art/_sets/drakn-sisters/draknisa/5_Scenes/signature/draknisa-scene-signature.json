@@ -15,6 +15,6 @@
     "companion": "data/art/heroes/drakn-sisters/draknisa/companion/her-aligned-elder-dragon-aquaria-visible-over.json",
     "background": "data/art/heroes/drakn-sisters/draknisa/backgrounds/fantasy/signature/tidal-sea-temple-terrace.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-with-companion-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
   "notes": "First-pass minimal signature scene — reuses proven cross-cutting wardrobe pieces in Draknisa's own Deep Oceanic Blue/Deep Teal palette, plus the existing moonlit-terrace background (moonlit water fits Water/Enchanter). Shortcut per explicit instruction."
 }

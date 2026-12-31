@@ -5,6 +5,7 @@
   "heroArt": "data/art/heroes/drakn-bound/corin-tidewalker.json",
   "name": "Glamour",
   "components": {
+    "photo_style": "data/art/studio/photography/scene-glamour-85mm.json",
     "pose": "He stands relaxed but coiled, weight on one leg, head tilted slightly, an intense, knowing gaze toward the camera and a sly half-smile, sea wind stirring his hair.",
     "wearing": "data/art/heroes/drakn-bound/corin-tidewalker/clothing/armor-default-wearing.json",
     "legs_feet": "data/art/wardrobe/footwear/boots/combat-boots.json",
@@ -13,6 +14,6 @@
     "eye_effect": "data/art/wardrobe/effects/eyes/iris-kindling.json",
     "background": "data/art/backgrounds/fantasy/coast/sea-cliff-harbor-moonrise.json"
   },
-  "template": "data/art/_templates/heroes/5_Scenes/scene-glamour-human.txt",
+  "template": "data/art/_templates/heroes/5_Scenes/scene-with-outfit-human.txt",
   "notes": "Daily-post glamour shot: signature armor, coiled confident stance, element-matched background, light magic only."
 }
