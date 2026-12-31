@@ -509,6 +509,11 @@ generated-name pattern; curated files keep a `Curated_` prefix so their
 basenames never clash with generated workflows. Root-level loose workflows
 are personal scratch, not pull candidates.
 
+`_custom\<Workspace>\Snaps` is a Kind name for hand-saved workflows kept
+as they are. It is not the planned `0_Edit/_snap` folder, which holds a
+panel combination to be turned into a pre-generated `data/art` preset and
+then removed (see [art prompt slots](../docs/design/art-prompt-slots.md)).
+
 A `zz_` folder is treated as hand-made scratch: never generated, deployed,
 pulled, moved or removed. The `zz_` migration was retired on December 23,
 once no workspace had one; use `_custom` for anything worth keeping.

@@ -1746,7 +1746,10 @@ standard-node "back door" until the user retires it.
   and the standard twins in `_static\`. Hand-made workflows live in
   `_custom\<Kind>\` (`Curated`, `Shots`, `Snaps`, or any kind the operator
   chooses), mirrored to `workflows\_custom\<Workspace>\<Kind>\`; the repo
-  mirror is the master the operator prunes. Old `zz_` folders are legacy:
+  mirror is the master the operator prunes. (The `Snaps` kind keeps
+  hand-saved workflows as they are; the planned `0_Edit/_snap` folder in
+  [art prompt slots](art-prompt-slots.md) is different: its combinations
+  become `data/art` presets.) Old `zz_` folders are legacy:
   never treated as generated, never deployed or pulled, and pull refuses a
   workspace that still has one. `deploy --all --prune-customs` moves them,
   and any `_custom` file the mirror no longer has, to

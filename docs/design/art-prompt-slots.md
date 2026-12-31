@@ -524,7 +524,11 @@ tested on Qwen21; these set the direction for the build and the tests.
    a combination to reuse. Once it is brought into `data/art` and the
    generation rebuilds it everywhere, the `_snap` copy is removed from
    the workspace it was taken in. (`_snap` is this saved-combination
-   folder; generated images kept for reuse remain "keepers".)
+   folder; generated images kept for reuse remain "keepers". It differs
+   from the older `_custom\<Workspace>\Snaps` kind, where hand-saved
+   workflows are only copied into the repo and kept: a `_snap` becomes a
+   new pre-generated `data/art` file. Save-back is later work, beyond
+   Phase 1a.)
 6. **One line per detail**: engines work best with a single `Eyes:`
    line, so colour and definition merge into one Eyes slot with levels
    (basic or detailed definition). Framing picks the default level; the
@@ -553,10 +557,12 @@ Pre-generated versus panel choice, by family (user, December 31):
 | Outfits (wardrobe) | Keep many pre-generated workflows for now, as easy presets to batch, with pose and background changed in the panel |
 | Hairstyles, motions | Likely the same as outfits until GUI selection is tested |
 
-The image decides what a run repeats: a raw image needs hair, body and
-eyes applied with the motion; an image already through 0_Edit needs only
-the motion, with the rest omitted. So a preset or the panel chooses
-apply, keep or omit per slot for the incoming image, not per family.
+What a run applies is chosen per slot for the incoming image, not per
+family. A hair-only test on a raw image applies Hair and keeps Eyes,
+Skin, Bust and Body as in the incoming image; other runs apply a few
+details or all of them. A motion run on an image already through 0_Edit
+applies only the motion and keeps or omits the details it has already
+settled. So a preset or the panel sets apply, keep or omit per slot.
 
 Custom policies are slot choices. A custom policy is already a per-slot
 override (`target` names the slot, `mode` is `replace` or extend; for
