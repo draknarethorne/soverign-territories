@@ -127,9 +127,25 @@ export function showChosenImages(select, line) {
     : `Selected: ${chosen.join(", ")}${chosen.some((c) => c.startsWith("(")) ? " (every folder)" : ""}`;
 }
 
-// Shared by both tabs; `listeners` are called when `running` changes so each can enable or disable its buttons.
+// Shared by both tabs and the folder queue button; `listeners` are called when `running` changes so each can enable or
+// disable its buttons.
 export const busy = { running: false, cancel: false, listeners: new Set() };
 const changed = () => busy.listeners.forEach((f) => f());
+
+// Runs one queueing pass (it drives the active workflow tab), refusing while another is running: ST Queue's and the
+// folder queue button's passes would otherwise queue each other's workflow.
+export async function exclusively(task) {
+  if (busy.running) throw new Error("jobs are still being queued (ST Queue or a folder queue); wait for it or cancel it.");
+  busy.running = true;
+  busy.cancel = false;
+  changed();
+  try {
+    return await task();
+  } finally {
+    busy.running = false;
+    changed();
+  }
+}
 
 // The number on a sidebar tab's icon ("" hides it). ComfyUI's sidebar tab list is reactive, so the icon updates as
 // soon as the value changes.
@@ -143,10 +159,10 @@ let viewTimer = null;
 // Loads each job's graph (build(key) -> graph, or throws a message) into the reused workflow tab `tabName`, sets its
 // image and queues; returns runBatch's result. keys name the jobs in progress and skip messages.
 export async function queueInTab(tabName, keys, images, runs, build, progress) {
-  if (busy.running) throw new Error("ST Queue is still queueing; wait for it or cancel it.");
-  busy.running = true;
-  busy.cancel = false;
-  changed();
+  return exclusively(() => queueEach(tabName, keys, images, runs, build, progress));
+}
+
+async function queueEach(tabName, keys, images, runs, build, progress) {
   const workflowStore = app.extensionManager.workflow;
   let tab = workflowStore.openWorkflows.find((w) => w.filename === tabName);
   let loader;
@@ -180,8 +196,6 @@ export async function queueInTab(tabName, keys, images, runs, build, progress) {
     });
   } finally {
     if (badge) setBadge(badge, 0);
-    busy.running = false;
-    changed();
   }
 }
 

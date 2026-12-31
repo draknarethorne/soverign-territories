@@ -209,8 +209,11 @@ task links its source, which keeps the detail.
   use, and it links ST Adaptations' `variant` to the prefix node's.
   Fixture-tested and installed in Sovereign Test (files served); there is
   no V3 workflow to queue yet. The Python twin for the generator waits on
-  Beacon's V3 generator design. The folder queue button on the shared job
-  builder is still open.
+  Beacon's V3 generator design. The folder queue button is on the shared
+  job builder too (December 31): it uses ST Queue's loop, image lister and
+  single queueing pass (fixing a gap where it and ST Queue could drive the
+  active tab at once), and ST Queue's Cancel stops it. Fixture-tested and
+  installed (served; not clicked, as that would render).
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,
