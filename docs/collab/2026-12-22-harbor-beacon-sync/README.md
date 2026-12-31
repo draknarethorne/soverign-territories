@@ -112,6 +112,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [ST Queue pose picker built (slice step 5)](messages/20261231T222045Z-agent-095bbee8af3a-queue-pose-picker.md) | Step 5 done; asks whether the command-line batch needs a pose choice in 1a, and when a V3 workflow is deployable | Beacon |
 | [Writers refactored; how do readers tell a V2 workflow from a V3 one?](messages/20261231T221041Z-agent-095bbee8af3a-version-rule.md) | Q-095bbee8af3a-15 (rule for a workflow's version: Harbor leans to an `extra.st_version` stamp, with ST Prompt presence as fallback) | Beacon |
 | [The versions record is in place: per-version standard engine for PV5](messages/20261231T234000Z-agent-095bbee8af3a-versions-record.md) | Beacon to confirm `engine_dirs(engine, version)` and `standardByVersion` cover PV5 | Beacon |
 | [Labelled groups and scene twins in; one label question](messages/20261231T215500Z-agent-095bbee8af3a-labels-and-scene-twins.md) | Q-095bbee8af3a-14 (the group label separator is a literal `?`; meant `›`?) | Beacon |

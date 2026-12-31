@@ -5,9 +5,11 @@ import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { engineOf, imagesByFolder, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
 import { stampGraph } from "./stamp.js";
+import { applyVariant, asksForChoices, expandJobs } from "./adaptation_jobs.js";
+import { adaptationsControls } from "./adaptations_panel.js";
 import { busy, composeFrom, composeWith, confirmLarge, engineChoices, estimateText, folderImages, followControls,
   followRunningJobs, imageFolders, jobSummary, listWorkflows, outcome, post, queueInTab, readJob, readWorkflow,
-  showChosenImages, skippedText, ST_TABS, templateSelect } from "./queue_common.js";
+  showChosenImages, skippedText, slotChoices, ST_TABS, templateSelect } from "./queue_common.js";
 import { baseOf, choose, describeJobs, folderJobs, planJobs, plainCopy, SOURCES, sourceEngines, sourceOf,
   workflowsIn } from "./single_queue.js";
 import { button, element, ensureStyle, field, title } from "./st_ui.js";
@@ -18,7 +20,7 @@ const SOURCE_KEY = "Sovereign.queueSource";
 const state = { changed: null, show: null };
 // What the user chose, kept while the sidebar shows another tab (render() rebuilds the panel each time it opens).
 const memory = { chosen: [], browse: "", folders: [], images: [], cap: 10, runs: 1, templates: [], ticks: new Map(),
-  summary: "" };
+  summary: "", adaptations: { on: false, options: {} } };
 const show = (text) => {
   memory.summary = text;
   state.show?.(text);
@@ -51,12 +53,18 @@ async function buildJob(job, paths, choices, graph = null, openPath = null) {
   return await readJob(job.path, paths, choices);
 }
 
-// Queues the jobs one by one in the reused "ST Queue" tab; returns runBatch's result.
-function execute(jobs, images, runs, build) {
-  const keys = jobs.map((j) => j.path ?? "(unsaved open workflow)");
-  const byKey = new Map(jobs.map((j, i) => [keys[i], j]));
-  return queueInTab(TAB, keys, images, runs, (key) => build(byKey.get(key)),
-    (done, total, key) => show(`Queued ${done} of ${total}\n${key}`));
+// The queue entries for jobs queued as saved (no Adaptations choices): one per job, keyed by its path.
+const entriesOf = (jobs) => jobs.map((job) => ({ key: job.path ?? "(unsaved open workflow)", job, values: null }));
+
+// Queues the entries ({key, job, values}) one by one in the reused "ST Queue" tab; returns runBatch's result. A job
+// built while planning (graphs, for Adaptations choices) is copied per entry with its choices set; others are built here.
+function execute(entries, images, runs, build, graphs = new Map()) {
+  const byKey = new Map(entries.map((e) => [e.key, e]));
+  return queueInTab(TAB, entries.map((e) => e.key), images, runs, async (key) => {
+    const { job, values } = byKey.get(key);
+    const graph = graphs.get(job);
+    return graph ? applyVariant(plainCopy(graph), values) : await build(job);
+  }, (done, total, key) => show(`Queued ${done} of ${total}\n${key}`));
 }
 
 // A batch sent by tools/workflows/batch_queue.py: the first browser to claim it asks here (unless sent with --yes),
@@ -75,7 +83,7 @@ async function fromCommandLine({ id, jobs }) {
       result.stopped = "Large batch declined in the browser.";
     } else {
       const [paths, choices] = await Promise.all([listWorkflows(), engineChoices()]);
-      result = await execute(folderJobs(p.workflows, paths, choices), p.images, p.runs,
+      result = await execute(entriesOf(folderJobs(p.workflows, paths, choices)), p.images, p.runs,
         (job) => buildJob(job, paths, choices));
     }
   } catch (e) {
@@ -114,6 +122,7 @@ function render(root) {
   const runs = element("input", { type: "number", min: 1, max: 64, value: memory.runs, style: inputStyle });
   const engines = element("div", { style: "display:flex;flex-wrap:wrap;gap:8px" });
   const templates = templateSelect(element, inputStyle);
+  const adaptations = adaptationsControls(memory.adaptations, inputStyle);
   const summary = element("div", { style: "white-space:pre-wrap;margin-top:6px" });
   const preview = button("Preview");
   const queue = button("Queue", "primary");
@@ -133,6 +142,7 @@ function render(root) {
     field("Workflows from", source), parts.open, parts.chosen, parts.folders,
     field("Engines", engines),
     field("Templates, each as its own engine (Ctrl+click for several, optional)", templates.select),
+    adaptations.root,
     element("div", { style: "display:flex;gap:6px;margin-top:6px" }, [preview, queue, cancel]),
     followControls(element, button, (text) => { summary.textContent = text; }),
     summary,
@@ -142,6 +152,7 @@ function render(root) {
 
   let paths = [];
   let choices = null;
+  let catalogue = null;  // the published ST Adaptations choices, or null
   let open = null;  // the open workflow used, as openWorkflow() returned it
   const now = () => source.value;
   const bases = () => (now() === "open" ? (open?.path ? [baseOf(open.path)] : []) : now() === "chosen" ? memory.chosen : []);
@@ -243,16 +254,32 @@ function render(root) {
     if (!imageFolders_.length) throw new Error("Choose at least one input image folder.");
     const n = Math.max(1, Math.floor(Number(runs.value) || 1));
     const all = mergeImages(await Promise.all(imageFolders_.map((f) => folderImages(f, Math.floor(Number(cap.value) || 10)))));
-    const keys = planned.jobs.map((j) => j.path ?? "(unsaved open workflow)");
-    const engineByKey = new Map(planned.jobs.map((j, i) => [keys[i], j.engine]));
-    return { ...planned, keys, workflows: keys, imageFolders: imageFolders_, images: all, runs: n,
-      total: jobCount(keys, all, n), engineFor: (k) => engineByKey.get(k) ?? engineOf(k) };
+    // Adaptations choices: each job's graph is built now (its set and ST Adaptations decide its choices) and kept for
+    // queueing; a job that cannot be built is queued as planned, where its build reports why.
+    let entries = entriesOf(planned.jobs);
+    let unchanged = [];
+    const graphs = new Map();
+    const adapted = asksForChoices(memory.adaptations);
+    if (adapted) {
+      const graph = now() === "open" ? snapshot(open) : null;
+      const built = await Promise.all(planned.jobs.map((j) => buildJob(j, paths, choices, graph, open?.path).catch(() => null)));
+      planned.jobs.forEach((j, i) => built[i] && graphs.set(j, built[i]));
+      ({ entries, unchanged } = expandJobs(planned.jobs, entries.map((e) => e.key), built, memory.adaptations, catalogue));
+    }
+    const keys = entries.map((e) => e.key);
+    const engineByKey = new Map(entries.map((e) => [e.key, e.job.engine]));
+    return { ...planned, entries, graphs, adapted, unchanged, keys, workflows: keys, imageFolders: imageFolders_,
+      images: all, runs: n, total: jobCount(keys, all, n), engineFor: (k) => engineByKey.get(k) ?? engineOf(k) };
   }
-  const describe = (p, summaryData) => `${p.jobs.length} workflow job(s) × ${p.images.length} image(s) × ${p.runs} `
+  const adaptationsText = (p) => (!p.adapted ? "" : `\nAdaptations: ${p.keys.length} job(s) from ${p.jobs.length} `
+    + `workflow job(s); ${p.jobs.length - p.unchanged.length} of ${p.jobs.length} have ST Adaptations.`
+    + (p.unchanged.length ? `\nRun as saved (no ST Adaptations, ${p.unchanged.length}):\n  ${p.unchanged.slice(0, 10)
+      .join("\n  ")}${p.unchanged.length > 10 ? `\n  ... and ${p.unchanged.length - 10} more` : ""}` : ""));
+  const describe = (p, summaryData) => `${p.keys.length} workflow job(s) × ${p.images.length} image(s) × ${p.runs} `
     + `run(s) = ${p.total} job(s)\n${estimateText(p, summaryData)}\nImages from: ${p.imageFolders.join(", ")} `
     + `(${imagesByFolder(p.images)})\n`
     + `${now() === "folders" ? `Workflow folders: ${memory.folders.join(", ")}\n` : ""}`
-    + `Workflows:\n${describeJobs(p.jobs).join("\n")}${skippedText(p.skipped)}`;
+    + `Workflows:\n${describeJobs(p.jobs).join("\n")}${adaptationsText(p)}${skippedText(p.skipped)}`;
 
   preview.onclick = async () => {
     try {
@@ -268,12 +295,13 @@ function render(root) {
     let graph = null;
     try { if (now() === "open") graph = snapshot(open); } catch (e) { show(`Could not copy the open workflow: ${e.message ?? e}`); return; }
     const openPath = open?.path;
-    if (!window.confirm(`Queue ${p.total} job(s)?\n${p.jobs.length} workflow job(s) × ${p.images.length} image(s) × `
+    if (!window.confirm(`Queue ${p.total} job(s)?\n${p.keys.length} workflow job(s) × ${p.images.length} image(s) × `
         + `${p.runs} run(s).\nImages chosen: ${p.imageFolders.join(", ")} (${imagesByFolder(p.images)})`
         + `\nThe workflows load one by one in the "${TAB}" tab; stay on it until queueing finishes.`)) return;
     if (!await confirmLarge(p, p.total)) return;
     try {
-      show(outcome(await execute(p.jobs, p.images, p.runs, (job) => buildJob(job, paths, choices, graph, openPath)), p.total));
+      show(outcome(await execute(p.entries, p.images, p.runs, (job) => buildJob(job, paths, choices, graph, openPath),
+        p.graphs), p.total));
     } catch (e) {
       show(`Stopped: ${e.message ?? e}`);
     }
@@ -288,9 +316,12 @@ function render(root) {
   state.changed();
   showChosen();
 
-  Promise.all([listWorkflows(), imageFolders(), engineChoices()]).then(([workflowPaths, imageList, engineChoice]) => {
+  Promise.all([listWorkflows(), imageFolders(), engineChoices(), slotChoices()]).then(([workflowPaths, imageList,
+    engineChoice, published]) => {
     paths = workflowPaths;
     choices = engineChoice;
+    catalogue = published;
+    adaptations.load(published);
     engines.title = choices ? "Offered and pre-ticked per stage by workspaces.json engineChoices (published by deploy)."
       : "No engine choices published yet (deploy writes them); every engine is offered.";
     images.replaceChildren(...imageList.map((f) => element("option", { value: f, textContent: f })));

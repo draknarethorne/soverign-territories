@@ -34,6 +34,8 @@ export const folderImages = async (folder, cap) =>
   (await json(`/sovereign/queue_folder?folder=${encodeURIComponent(folder)}&cap=${encodeURIComponent(cap)}`)).images;
 // The ST Jobs summary (recent timings, what is already waiting), or null on a ComfyUI not yet restarted for it.
 export const jobSummary = () => json("/sovereign/jobs?recent=0&upcoming=0").catch(() => null);
+// The published ST Adaptations catalogue (st-slot-choices.json), or null when the install has none yet.
+export const slotChoices = () => json("/sovereign/slot_choices").catch(() => null);
 
 // "≈ 3h 10m (qwen21 2h 40m, sensenova 30m); after the 1,200 already waiting, done ≈ 23:05"
 export function estimateText(p, summary) {

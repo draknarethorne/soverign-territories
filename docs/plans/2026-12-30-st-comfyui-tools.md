@@ -214,6 +214,16 @@ task links its source, which keeps the detail.
   single queueing pass (fixing a gap where it and ST Queue could drive the
   active tab at once), and ST Queue's Cancel stops it. Fixture-tested and
   installed (served; not clicked, as that would render).
+  **Slice step 5, ST Queue pose picker (2026-12-31, Harbor):** ST Queue
+  has an Adaptations control (switch, and per option: workflow setting,
+  current, all poses, or picked choices). Picked choices multiply the
+  jobs, and workflows without ST Adaptations run as saved and are listed
+  ([as built](../design/st-comfyui-panels.md#as-built-st-prompt-and-st-adaptations)).
+  New pure `web/adaptation_jobs.js` with its fixture test, and
+  `web/adaptations_panel.js`. Fixture-tested and installed in Sovereign
+  Test (files served byte-identical); not queued, as there is no V3
+  workflow yet and queueing would render. The command-line batch still
+  queues as saved.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,

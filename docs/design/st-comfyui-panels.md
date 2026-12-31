@@ -476,6 +476,18 @@ the pose list shows `Action › Bow Draw and Aim`, and the
   2. The catalogue publishes each group's label (`groups.<slot>` as
      `[{id, label}]`, display order). The picker shows the published
      label as `label › name`; a group without one shows its folder id.
+- **ST Queue pose picker (slice step 5).** ST Queue has an Adaptations
+  control after Templates (`web/adaptations_panel.js`): an on/off switch
+  (off is "Use current prompt": jobs queue as saved) and, for each option,
+  `Use workflow setting` (default), `Use current`, `(all poses)` or one or
+  several picked choices from the published catalogue. The pure rules are
+  in `web/adaptation_jobs.js` (`expandJobs`): each picked choice
+  multiplies a job, keyed `<job> [Pose: <name>]`; a workflow without ST
+  Adaptations runs as saved and is listed as unchanged in Preview and the
+  confirm; a job whose graph could not be built keeps one entry so
+  queueing reports why. A chosen value turns the node's `adaptations`
+  switch on in the queued copy only; the saved workflow is not changed.
+  The command-line batch still queues as saved.
 
 **Pose companions (decided December 31, user, with Beacon).** A pose
 choice replaces three lines together: `Stance:` (the body angle, renamed
