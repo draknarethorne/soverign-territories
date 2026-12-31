@@ -375,7 +375,12 @@ accepted by the user, and the migration has run in every install.
   names, and six `9_Heroes` pairs of different heroes (Drakness beside
   Draknora or Drakneta) that the audit resolves on one Drakness input; each
   runs on its own hero's input, so no output collides. The
-  after-regeneration run is part of SC13j.
+  after-regeneration run is part of SC13j. The `4_Wardrobe` pair needs no
+  new rule (user, December 30): the SC13k rename drops the leading
+  `Curated_` (the `Drakness` hero word stays as the generated-name hero),
+  so `Drakness_Qwen_Armor_Raven_Stance` beside `Drakness_Qwen_Armor_Raven`
+  gets the neighbour variant `Stance` and its own `…/4_Wardrobe/Stance/qwen/`
+  folder; checked with `derive_workflow`.
 - [ ] **P1 you** SC13i Restart the ComfyUI installs after `comfy-nodes
   --apply` and check the node in Sovereign Test (blank fields resolve, the
   advanced toggle hides the optional inputs). Never cancel the Sovereign
@@ -659,6 +664,14 @@ The label's stage word:
 Notes:
 
 > Glad we caught this early and why I wanted the audit and now a re-audit.  It'll be fine to have some duplicate workflow names as long as the output doesn't collide - that's primary key.  Secondary is making sure I don't mix the output from hand curated up with a generated one - and the _ directories will be the key pattern.  It's possible that in certain cases - I may use a hand curated one to force things into a final scene or effects or something, but that's why we want the filenames to align and we want the meta-data to be stored so that if I look at an image I will know if it was from generated workflows pre/dynamic or from a hand-curated one.
+
+After the re-audit, on the shared `_originals/Drakness/4_Wardrobe` folder:
+
+> I'll take the one collision in Drakness/4_Wardrobe - but what are the two files there and let's think about a rule to use if one makes sense - if not, then I just live with renaming things so that the other rules we have will apply.  That's not a primary use case, but it did happen so just want to re-asse it.
+
+The user's form answer (rule), with the move declined:
+
+> During a rename - it would drop both Curated_Drakness and Drakness from those files - correct, since both are part of the stage path already - so then the other rule would apply and _Stance would be the variant - is that correct in how it will work after I upgrade them with the convert?
 
 ## SC14 source (verbatim)
 
