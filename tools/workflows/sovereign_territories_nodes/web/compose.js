@@ -5,6 +5,7 @@
 // generated workflows. Pure (no ComfyUI imports) so it can be tested with plain Node.
 
 import ENGINES from "./engines.js";
+import { SWAP_WIDGETS, linkPromptNodes, promptTexts, swapValues } from "./prompt_link.js";
 
 const PREFIX = "STFilenamePrefix";
 const LOADER = "STLoadImage";
@@ -181,8 +182,24 @@ function patchPrompt(wf, pos, neg, prefix) {
   if (hasNeg) n.widgets_values[1] = neg;
   setNamed(n, "prompt", pos, true);
   if (hasNeg) setNamed(n, "prompt_1", neg, true);
-  s.widgets_values[0] = prefix;
-  setNamed(s, "filename_prefix", prefix);
+  setPrefix(s, prefix);
+}
+
+function setPrefix(saver, prefix) {
+  saver.widgets_values[0] = prefix;
+  setNamed(saver, "filename_prefix", prefix);
+}
+
+// A V3 source's prompt nodes carried into the engine copy with all their widgets, linked to its prompt subgraph; the
+// swap node renders for the engine at run time. An engine the source names explicitly is cleared for another engine.
+function carryPromptNodes(wf, source, pos, neg, prefix, sameEngine) {
+  const target = promptNode(wf);
+  const s = saverOf(wf);
+  if (!target || !s) throw new Error("the engine template has no prompt subgraph or save node");
+  const swap = swapValues(source);
+  if (!sameEngine) swap[SWAP_WIDGETS.indexOf("engine")] = "";
+  linkPromptNodes(wf, target, { prompt: pos, negative: neg ?? "", swap });
+  setPrefix(s, prefix);
 }
 
 function setTurbo(wf, on) {
@@ -369,7 +386,8 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   const prompt = promptNode(source);
   const saver = saverOf(source);
   const loader = loaderOf(source);
-  const [pos, neg] = prompt ? sourcePrompts(prompt) : [null, null];
+  const v3 = promptTexts(source);
+  const [pos, neg] = v3 ?? (prompt ? sourcePrompts(prompt) : [null, null]);
   if (!prompt || !saver || !loader || typeof pos !== "string") {
     throw new Error("it has no prompt subgraph, save node and image loader to take values from");
   }
@@ -381,8 +399,9 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   }
   prefix ??= handPrefix(saver.widgets_values[0], engine, info.label, fromEngine);
   const wf = structuredClone(template);
+  if (v3) carryPromptNodes(wf, source, pos, neg, prefix, fromEngine === engine);
   // A prompt already written for this engine keeps its own wording (no second effects paragraph).
-  patchPrompt(wf, fromEngine === engine ? pos : enginePrompt(info, pos, qwenName, sourceDir), neg, prefix);
+  else patchPrompt(wf, fromEngine === engine ? pos : enginePrompt(info, pos, qwenName, sourceDir), neg, prefix);
   if (typeof info.turbo === "boolean") setTurbo(wf, info.turbo);
   carryDenoise(wf, source);
   alignSize(wf, megapixels);

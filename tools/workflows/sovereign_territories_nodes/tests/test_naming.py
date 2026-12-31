@@ -448,7 +448,7 @@ class NodeIntegrationTests(unittest.TestCase):
     def test_queue_folder_script_queues_each_image_and_restores_the_selection(self):
         for script in ("folder_queue.test.mjs", "batch_queue.test.mjs", "jobs_view.test.mjs", "compose.test.mjs",
                        "single_queue.test.mjs", "templates.test.mjs", "upgrade.test.mjs", "stamp.test.mjs",
-                       "queue_routes.test.mjs"):
+                       "queue_routes.test.mjs", "adaptations.test.mjs", "prompt_link.test.mjs"):
             result = subprocess.run(["node", str(PACKAGE / "tests" / script)], capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, f"{script}: {result.stderr}")
 

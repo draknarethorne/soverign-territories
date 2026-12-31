@@ -1,0 +1,80 @@
+"""ST Adaptations (adaptations.py): pass-through, a Pose swap, the override, engine rendering and the variant."""
+
+from pathlib import Path
+import sys
+import unittest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+
+from adaptations import USE_CURRENT, adapt, engine_rule, option_values, workflow_stem  # noqa: E402
+from slot_registry import SlotError  # noqa: E402
+
+CATALOGUE = {
+    "slots": {"pose": {"label": "Pose", "primary": "pose", "lines": [
+        {"key": "stance", "keyword": "Stance"}, {"key": "head", "keyword": "Head"}, {"key": "pose", "keyword": "Pose"}]}},
+    "choices": {"pose": [
+        {"id": "slow-walk", "name": "Slow walk", "group": "Walking",
+         "lines": {"stance": "mid-stride.", "head": "level", "pose": "arms swinging."}},
+        {"id": "hand-on-hip", "name": "Hand on hip", "group": "Standing", "lines": {"pose": "one hand on her hip."}}]},
+    "sets": {"sovereign-females": {"pose": ["hand-on-hip"]}},
+}
+TEXT = ("Maintain strict fidelity to the incoming image.\n\n"
+        "Environment: a moonlit garden.\n"
+        "Stance: standing.\nHead: tilted.\nPose: arms folded.\nGaze: soft.\n")
+FX = "Keep the lighting soft."
+ENGINES = {"engineWords": ["Qwen", "FireRed", "Qwen21"],
+           "compose": {"firered": {"label": "FireRed", "envFirst": ["Garden"], "fx": FX}}}
+SOURCE = "Sovereign/0_Edit/Ava/Ava_Scene_Garden.json"
+
+
+class AdaptTests(unittest.TestCase):
+    def test_off_is_exact_pass_through_even_with_picks_and_override(self):
+        out, variant, note = adapt(TEXT, False, {"pose": "slow-walk"}, "Pose: x", CATALOGUE)
+        self.assertEqual((out, variant), (TEXT, ""))
+        self.assertIn("off", note)
+
+    def test_on_with_nothing_chosen_needs_no_catalogue(self):
+        self.assertEqual(adapt(TEXT, True, {"pose": USE_CURRENT}, "", None)[:2], (TEXT, ""))
+
+    def test_pose_swap_replaces_its_lines_and_gives_the_variant(self):
+        out, variant, note = adapt(TEXT, True, {"pose": "slow-walk"}, "", CATALOGUE)
+        self.assertIn("Stance: mid-stride.\nHead: level\nPose: arms swinging.\nGaze: soft.\n", out)
+        self.assertEqual(variant, "slow-walk")
+        self.assertIn("Pose: Slow walk", note)
+
+    def test_unknown_choice_and_missing_catalogue_are_named_errors(self):
+        with self.assertRaisesRegex(SlotError, "gone"):
+            adapt(TEXT, True, {"pose": "gone"}, "", CATALOGUE)
+        with self.assertRaisesRegex(SlotError, "comfy-nodes"):
+            adapt(TEXT, True, {"pose": "slow-walk"}, "", None)
+
+    def test_override_applies_without_a_variant(self):
+        out, variant, _ = adapt(TEXT, True, {"pose": USE_CURRENT}, "Head: looking up", CATALOGUE)
+        self.assertIn("Head: looking up\n", out)
+        self.assertEqual(variant, "")
+
+    def test_engine_rendering_by_key_or_label_and_idempotent(self):
+        for engine in ("firered", "FireRed"):
+            out = adapt(TEXT, False, {}, "", None, engine, ENGINES, SOURCE)[0]
+            self.assertTrue(out.endswith("\n\n" + FX))
+            self.assertIn("Background: replace the plain studio backdrop", out)
+            self.assertEqual(adapt(out, False, {}, "", None, engine, ENGINES, SOURCE)[0], out)
+        self.assertEqual(adapt(TEXT, False, {}, "", None, "Qwen", ENGINES, SOURCE)[0], TEXT)
+
+    def test_engine_copy_stem_drops_its_engine_word(self):
+        words = ENGINES["engineWords"]
+        self.assertEqual(workflow_stem("a/Ava_Scene_Garden_FireRed.json", words), "Ava_Scene_Garden")
+        self.assertEqual(workflow_stem("a/Ava_Scene_Garden_Qwen21.json", words), "Ava_Scene_Garden")
+        self.assertEqual(workflow_stem("", words), "")
+        self.assertEqual(engine_rule("", ENGINES), ("", None))
+
+
+class OptionTests(unittest.TestCase):
+    def test_values_list_the_whole_library_after_use_current(self):
+        self.assertEqual(option_values(CATALOGUE, "pose"), [USE_CURRENT, "slow-walk", "hand-on-hip"])
+        self.assertEqual(option_values(None, "pose"), [USE_CURRENT])
+
+
+if __name__ == "__main__":
+    unittest.main()

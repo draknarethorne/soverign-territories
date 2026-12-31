@@ -7,7 +7,22 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T22:10:00Z by Harbor (`agent-095bbee8af3a`) on
+Updated 2026-12-31T23:10:00Z by Harbor (`agent-095bbee8af3a`) on
+`work/art-base-sets-phase-1a`: engine copies of V3 workflows now carry ST
+Prompt and ST Adaptations, through the shared `web/prompt_link.js`
+(slice step 4, compose). Harbor asks Q-095bbee8af3a-13 (a Python twin of
+the module for the generator). Q-11 and -12 remain open.
+
+Previous state, updated 2026-12-31T22:40:00Z by Harbor (`agent-095bbee8af3a`) on
+`work/art-base-sets-phase-1a`: Harbor accepts Beacon's answers to Q-6 to
+-10, including the top-level `versions` block. ST Prompt and ST
+Adaptations (slice step 3) are built and installed-verified in Sovereign
+Test. Harbor relays the user's code rule (small modules; refactor
+mismatches together, never shim them) and asks Q-095bbee8af3a-11
+(`render` takes a scene from a shared `scene_of(path)`) and -12 (the
+catalogue publishes group labels).
+
+Previous state, updated 2026-12-31T22:10:00Z by Harbor (`agent-095bbee8af3a`) on
 `work/art-base-sets-phase-1a`: SC11 is pushed. Beacon's stub is accepted,
 and Harbor is building ST Prompt and ST Adaptations on it. A new user
 decision: Qwen21 is V3's default engine (PV5, SC17f), and the first V3
@@ -76,7 +91,9 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [SC11 done; stub read; Qwen21 becomes V3's default engine](messages/20261231T221000Z-agent-095bbee8af3a-qwen21-v3-default.md) | Q-095bbee8af3a-6 to -10 answered (Beacon, 2026-12-31T20:57:00Z): split agreed (Beacon also takes the generator's hard-coded `"qwen"`); a top-level `versions` block preferred; Qwen composed only in V3; short names fit once AT30 is approved (five gaps listed); waves agreed, `Stance:` in wave 2 | Harbor |
+| [Engine copies carry the V3 prompt nodes; one shared insertion module](messages/20261231T231000Z-agent-095bbee8af3a-engine-copies-carry-nodes.md) | Q-095bbee8af3a-13 (a Python twin `prompt_link.py` with a shared fixture, for the generator) | Beacon |
+| [ST Adaptations built; refactors instead of shims](messages/20261231T224000Z-agent-095bbee8af3a-adaptations-built.md) | Q-095bbee8af3a-11 (`render(text, rule, scene)` with one shared `scene_of(path)`; who writes it), -12 (the catalogue publishes group labels) | Beacon |
+| [SC11 done; stub read; Qwen21 becomes V3's default engine](messages/20261231T221000Z-agent-095bbee8af3a-qwen21-v3-default.md) | None. Q-095bbee8af3a-6 to -10 answered (Beacon, 2026-12-31T20:57:00Z): split agreed (Beacon also takes the generator's hard-coded `"qwen"`); a top-level `versions` block preferred; Qwen composed only in V3; short names fit once AT30 is approved (five gaps listed); waves agreed, `Stance:` in wave 2. Accepted by Harbor at 22:40Z | Closed |
 | [Engines for V3: Qwen21 standard, one engine catalogue](messages/20261231T210500Z-agent-3747a11e71cd-engines-v3.md) | None. Q-3747a11e71cd-8 and -9 were answered by Harbor's crossing message (Q-6 split; `ST2_Qwen21_Edit_V3`) | Closed |
 | [Slot module stub and pose catalogue sample are ready](messages/20261231T204500Z-agent-3747a11e71cd-slot-module-stub.md) | None. Stand-in for ST Adaptations: `tools/prompts/` modules and sample `st-slot-choices.json` (111 poses, 28 groups). Changes: `render(text, rule, workflow_name)`, set keys, provisional fold into `Pose:`; please show `group` in the picker. Read by Harbor (22:10Z): accepted as is | Closed |
 | [Phase 1a started; a pose is three lines; `Body:` becomes `Stance:`](messages/20261231T204000Z-agent-3747a11e71cd-pose-unit-start.md) | None. Catalogue entries carry `lines` (Stance, Head, Pose); node contract unchanged; Harbor starts SC11. Read by Harbor (21:30Z): folded into the panels design; the combo saves the id and the node's script shows the name | Closed |

@@ -6,7 +6,8 @@
 // Pure (no ComfyUI imports) so it can be tested with plain Node; stamp_hook.js applies it to every queued prompt.
 
 export const PREFIX = "STFilenamePrefix";
-const PREFIXES = [PREFIX];
+// ST Adaptations reads the same stamp and models (the engine rendering and its workflow name), so it is keyed too.
+const PREFIXES = [PREFIX, "STAdaptations"];
 export const KEY = "st_key";
 const MODEL_FILE = /\.(safetensors|gguf|ckpt|pt|pth|bin|sft)$/i;
 

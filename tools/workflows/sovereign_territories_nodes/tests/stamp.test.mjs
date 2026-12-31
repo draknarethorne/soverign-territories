@@ -43,6 +43,10 @@ assert.equal(run.workflow.extra.st_source, "_custom/A/B.json");
 const key = run.output[3].inputs[KEY];
 assert.deepEqual(JSON.parse(key), ["_custom/A/B.json", ["Lightning-4steps.safetensors", "qwen_image_2.1_edit_fp8.safetensors"]]);
 assert.equal(run.output[1].inputs[KEY], undefined);
+// ST Adaptations reads the stamp and the model too, so it gets the same key.
+const adapted = payload();
+adapted.output[6] = { class_type: "STAdaptations", inputs: { prompt: ["7", 0], adaptations: false, pose: "Use current" } };
+assert.equal(stampPayload(adapted, "_custom/A/B.json").output[6].inputs[KEY], key);
 // The same workflow re-queued keys the same (ComfyUI reuses the cached prefix); a moved workflow or another model not.
 assert.equal(stampPayload(payload(), "_custom/A/B.json").output[3].inputs[KEY], key);
 assert.notEqual(stampPayload(payload(), "_custom/A/C.json").output[3].inputs[KEY], key);

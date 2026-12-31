@@ -629,12 +629,16 @@ NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "
               "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/compose.js",
               "web/queue_common.js", "web/single_queue.js", "web/single_queue_panel.js", "web/templates.js",
               "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js", "web/upgrade.js", "web/upgrade_panel.js", "web/engines.js",
-              "web/stamp.js", "web/stamp_hook.js")
+              "web/stamp.js", "web/stamp_hook.js", "adaptations.py", "prompt_nodes.py", "web/adaptations.js",
+              "web/adaptations_hook.js", "web/prompt_link.js")
 # Node files no longer shipped; comfy-nodes removes installed copies (after a backup) so ComfyUI stops loading them.
 RETIRED_NODE_FILES = ("web/batch_queue_panel.js",)  # SC11: ST Batch merged into ST Queue
 ENGINES_MODULE = NODE_SOURCE / "web" / "engines.js"
 # Node files kept outside the node source: the shared naming rules (docs/design/st-filename-prefix.md), copied unchanged.
-NODE_SHARED = {"prefix_naming.py": ROOT / "tools" / "naming" / "prefix_naming.py"}
+NODE_SHARED = {"prefix_naming.py": ROOT / "tools" / "naming" / "prefix_naming.py",
+               # The prompt slot rules ST Adaptations applies (docs/design/st-comfyui-panels.md).
+               **{name: ROOT / "tools" / "prompts" / name
+                  for name in ("slot_registry.py", "slot_text.py", "slot_choices.py", "engine_render.py")}}
 
 
 def node_file_source(rel):
@@ -1078,6 +1082,31 @@ def publish_engine_choices(cfg, ws, root=None, dry_run=False):
     """Writes the workspace's engine choices for its ST tabs; True when the file was (or would be) new or changed."""
     path = comfy_dir(cfg, ws, root) / "user" / "default" / ENGINE_CHOICES_FILE
     text = json.dumps(engine_choices_doc(cfg, ws), indent=2) + "\n"
+    if path.is_file() and path.read_text(encoding="utf-8") == text:
+        return False
+    if not dry_run:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+    return True
+
+
+SLOT_CHOICES_FILE = "st-slot-choices.json"  # ST Adaptations' options and choices, built from data/art (Beacon's builder)
+
+
+@functools.cache
+def slot_choices_text():
+    """The published choices catalogue (tools/prompts/build_slot_choices.py build()), as written."""
+    sys.path.insert(0, str(ROOT / "tools" / "prompts"))
+    import build_slot_choices
+
+    catalogue, _ = build_slot_choices.build()
+    return json.dumps(catalogue, indent=2, ensure_ascii=False) + "\n"
+
+
+def publish_slot_choices(cfg, ws, root=None, dry_run=False, text=None):
+    """Writes the install's ST Adaptations catalogue; True when the file was (or would be) new or changed."""
+    path = comfy_dir(cfg, ws, root) / "user" / "default" / SLOT_CHOICES_FILE
+    text = text if text is not None else slot_choices_text()
     if path.is_file() and path.read_text(encoding="utf-8") == text:
         return False
     if not dry_run:
@@ -2428,6 +2457,9 @@ def cmd_deploy(args):
         if v2 and publish_workspace_name(cfg, ws, args.root, args.dry_run):
             print(f"  name     {ws}/ComfyUI/user/default/{WORKSPACE_FILE}  (the prefix node's default group)")
             changes += 1
+        if v2 and publish_slot_choices(cfg, ws, args.root, args.dry_run):
+            print(f"  choices  {ws}/ComfyUI/user/default/{SLOT_CHOICES_FILE}  (ST Adaptations' options)")
+            changes += 1
 
         def backup_before_change(path):
             nonlocal local_run_started
@@ -3347,6 +3379,8 @@ def cmd_nodes(args):
             continue
         if publish_workspace_name(cfg, ws, args.root, args.dry_run):
             print(f"  name     {ws}/ComfyUI/user/default/{WORKSPACE_FILE}" + ("  (dry run)" if args.dry_run else ""))
+        if publish_slot_choices(cfg, ws, args.root, args.dry_run):
+            print(f"  choices  {ws}/ComfyUI/user/default/{SLOT_CHOICES_FILE}" + ("  (dry run)" if args.dry_run else ""))
         changes = node_changes(cfg, ws, args.root)
         if not changes:
             print(f"{ws}: filename node current")
