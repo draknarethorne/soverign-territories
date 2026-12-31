@@ -384,7 +384,8 @@ once it closes (SC18).
 
 ### Phase 1a pose slice (Harbor's side)
 
-The first V3 template is `ST2_Qwen_Edit_V3`, a candidate against its V2
+The first V3 template is `ST2_Qwen21_Edit_V3` (Qwen21 is V3's default
+engine, [SC17f](workflow-template-versions.md#v3-default-engine-qwen21)), a candidate against its V2
 baseline under the
 [template versions standard](workflow-template-versions.md). In order:
 

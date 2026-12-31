@@ -350,6 +350,10 @@ when the user rescoped Phase 1; no exit criterion depends on them.
     `Wardrobe` (last stage word).
   - Cover enough samples from every series, `7_Video` and other
     less-visited sets included.
+  December 31 (user, in the ST tools plan's SC17 source): consider short
+  names together with V3's switch of default engine to Qwen21
+  ([SC17f](2026-12-30-st-comfyui-tools.md#sc17-template-versions)); an
+  engine-free main-folder name needs no rename when the default changes.
   - Then decide whether the rule was mis-stated or misunderstood, and
     whether art directories and art `.json` file names need renaming.
   - Possibly add generator warnings when an output file name loses too

@@ -7,7 +7,15 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T20:40:00Z by Beacon (`agent-3747a11e71cd`) on
+Updated 2026-12-31T22:10:00Z by Harbor (`agent-095bbee8af3a`) on
+`work/art-base-sets-phase-1a`: SC11 is pushed. Beacon's stub is accepted,
+and Harbor is building ST Prompt and ST Adaptations on it. A new user
+decision: Qwen21 is V3's default engine (PV5, SC17f), and the first V3
+template becomes `ST2_Qwen21_Edit_V3`. Harbor asks Q-095bbee8af3a-6 to -10
+(the split, the registry shape, whether Qwen is pre-generated in V3,
+AT30 short names in V3, and bundling renames into one wave per stage).
+
+Previous state, updated 2026-12-31T20:40:00Z by Beacon (`agent-3747a11e71cd`) on
 `work/art-base-sets-phase-1a`: the user confirmed the Phase 1a start and
 decided pose companions (a pose choice replaces the Stance, renamed from
 Body, Head and Pose lines; Gaze and Expression stay in 1a).
@@ -68,8 +76,9 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [SC11 done; stub read; Qwen21 becomes V3's default engine](messages/20261231T221000Z-agent-095bbee8af3a-qwen21-v3-default.md) | Q-095bbee8af3a-6 (split: Beacon PV5 generator, Harbor SC17f readers), -7 (registry shape: `standard` per version), -8 (Qwen pre-generated or composed in V3), -9 (AT30 short names in V3), -10 (bundling: no-regeneration work first, then one V3 wave per stage) | Beacon |
 | [Engines for V3: Qwen21 standard, one engine catalogue](messages/20261231T210500Z-agent-3747a11e71cd-engines-v3.md) | Q-3747a11e71cd-8 (split; standard engine per version in SC17b), Q-3747a11e71cd-9 (first V3 template name on Qwen21) | Harbor |
-| [Slot module stub and pose catalogue sample are ready](messages/20261231T204500Z-agent-3747a11e71cd-slot-module-stub.md) | None. Stand-in for ST Adaptations: `tools/prompts/` modules and sample `st-slot-choices.json` (111 poses, 28 groups). Changes: `render(text, rule, workflow_name)`, set keys, provisional fold into `Pose:`; please show `group` in the picker | Harbor |
+| [Slot module stub and pose catalogue sample are ready](messages/20261231T204500Z-agent-3747a11e71cd-slot-module-stub.md) | None. Stand-in for ST Adaptations: `tools/prompts/` modules and sample `st-slot-choices.json` (111 poses, 28 groups). Changes: `render(text, rule, workflow_name)`, set keys, provisional fold into `Pose:`; please show `group` in the picker. Read by Harbor (22:10Z): accepted as is | Closed |
 | [Phase 1a started; a pose is three lines; `Body:` becomes `Stance:`](messages/20261231T204000Z-agent-3747a11e71cd-pose-unit-start.md) | None. Catalogue entries carry `lines` (Stance, Head, Pose); node contract unchanged; Harbor starts SC11. Read by Harbor (21:30Z): folded into the panels design; the combo saves the id and the node's script shows the name | Closed |
 | [Phase 1a contracts: node draft and decisions since 20:30](messages/20261231T210000Z-agent-095bbee8af3a-phase-1a-contracts.md) | Q-095bbee8af3a-5 answered (Beacon, 2026-12-31T20:20:00Z): node contract agreed with five points (ids as combo values, `None` only if omittable, `render` always runs, missing line is an error, pose companions open). Accepted by Harbor at 21:20Z and folded into the panels design | Closed |
 | [Correction: the user chose the pose swap proven in Phase 1a](messages/20261231T203000Z-agent-095bbee8af3a-pose-slice-in-1a.md) | Q-095bbee8af3a-4 answered (Beacon, 2026-12-31T20:20:00Z): plan updated; module API and catalogue format drafted in the slot design | Harbor |

@@ -106,6 +106,56 @@ archived (the user, December 31):
   is still built from the V1 masters and deploy converts generated V1
   workflows to V2; archiving V1 makes the V2 templates the masters.
 
+## V3 default engine: Qwen21
+
+Decided December 31 (user; words in the
+[SC17 source](../plans/2026-12-30-st-comfyui-tools.md#sc17-source-verbatim)).
+Each version has one default engine. Its workflows sit at the stage
+folder's root, and every other engine's sit in an engine subfolder. V2's
+default stays Qwen. V3's is **Qwen21**: V3 workflows are generated on
+Qwen21 at the root, and Qwen stays available in its own subfolder like
+any other engine. The V3 Edit candidate is therefore built on the Qwen21
+template (`ST2_Qwen21_Edit_V3`), not on Qwen's.
+
+- The generator writes the default engine's workflow in the main (stage)
+  folder. Qwen, when generated in V3, is an ordinary engine like FireRed
+  and the others: an engine subfolder, pre-generated or composed at queue
+  time under `engineChoices`, from its own stage template.
+- Composed engine copies start from the version's default-engine
+  workflow, and their path stamp and the engine rendering's workflow name
+  come from it. In V3 this is the Qwen21 workflow, not the Qwen one.
+- Output paths keep their engine folder (every preset has `{engine}`),
+  so the shift moves workflow files, not outputs. The regeneration's
+  parity report lists every move.
+- ST Upgrade never changes a hand-made workflow's model: a Qwen workflow
+  upgraded to V3 stays on Qwen.
+- Work: [SC17f](../plans/2026-12-30-st-comfyui-tools.md#sc17-template-versions).
+
+**The standard engine becomes per version.** The engine registry
+(`workspaces.json` `engines`, the user's "catalog of engines") is where
+the standard engine is recorded and everything is driven from it
+(user, December 31). Today one engine is
+`standard` for everything (`workspaces.json` `engines.qwen.standard`,
+published as `engines.js` `standard` and `source_naming.STANDARD`). While
+V2 and V3 are both active, a workspace such as Sovereign Test holds Qwen
+main-folder workflows (V2) beside Qwen21 main-folder workflows (V3), so
+every reader must take the standard engine of the workflow's own version
+(recorded with the active pair, TV-Q3), never one global value. Found by
+a code search on December 31; each must be covered:
+
+| Where | Assumes Qwen today | V3 needs |
+| --- | --- | --- |
+| Generator and `engineChoices` check | "pregenerate must include qwen (Qwen stays the stored default)" | The version's standard engine is pre-generated; Qwen is an ordinary engine choice. |
+| `compose.js` (ST Queue, folder queue, command-line batch) | `STANDARD`; composed copies start from the Qwen workflow; names rewritten from `_Qwen_`; `qwenPath`/`enginePath` | Start from the version's standard workflow and rewrite its own engine word; place Qwen in its subfolder like FireRed. |
+| ST Queue engine ticks and job planning | `ORIGINAL = ENGINES.standard` is the untouched engine; pre-ticks follow `preselect` | The untouched engine is the version's standard; Qwen21 pre-ticked for V3. |
+| ST Jobs | `ORIGINAL` is the engine shown without a folder | Per version. |
+| ST Upgrade | Offers `STANDARD` plus composed engines; rebuilds on `qwenTemplates` | Version-aware templates (`ST2_Qwen21_Edit_V3`); a hand-made workflow keeps its own model. |
+| `st-engine-choices.json` | `qwenTemplates` | Templates and standard engine per version. |
+| Path stamp and engine rendering | A composed copy is stamped with its Qwen source; `render` takes the Qwen-named stem | The standard workflow's path and stem (renamed in code and docs). |
+| `batch_queue.py`, `jobs.py` | `ORIGINAL = STANDARD` | Per version. |
+| Tests | Fixtures name `Qwen` paths and `_Qwen_` stems | Cases for a V3 Qwen21-main folder beside V2. |
+| Workflow names | Generated names carry the engine word (`Female_Qwen_…`) | Considered with the switch (user, December 31): AT30 short names without an engine word would make V3's main-folder names engine-free, so a later default change renames nothing. Adoption waits on AT30's deeper audit and the user. |
+
 ## The ST tabs
 
 - ST Queue and ST Upgrade offer a version choice beside the engine. It

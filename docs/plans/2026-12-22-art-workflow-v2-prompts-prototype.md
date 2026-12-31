@@ -210,7 +210,14 @@ then. Learning behind these tasks:
   Compare Images and the other nodes, so it stays available; a workflow
   opened and run by hand should be the Qwen21 one; rethink how the
   folders are organized. Every V3 image template carries Compare Images
-  (December 29).
+  (December 29). December 31 (user, recorded in Harbor's
+  [SC17f](2026-12-30-st-comfyui-tools.md#sc17-template-versions)): Qwen21
+  is V3's default engine, generated in the main folder; Qwen, when
+  generated, becomes an ordinary engine like FireRed. The engine registry
+  records the standard engine per version and drives the generator and
+  the ST tabs ([design](../design/workflow-template-versions.md#v3-default-engine-qwen21)).
+  Beacon: data and generator; Harbor (SC17f): registry readers, deploy and
+  the ST tabs.
 - [ ] **P3 ai** PV6 V3 template gaps found by the ST Upgrade survey
   (December 30): text-to-image workflows (no V2 text template) and
   workflows with two image loaders are reported but not upgraded.

@@ -183,7 +183,7 @@ task links its source, which keeps the detail.
   the per-workflow quick run on the shared job builder; engine rendering
   at run time in the swap node (`compose.js` only rewires); a generator
   `set` stamp; the variant linked to the prefix node. The swap is proven
-  for `Pose` end to end in Phase 1a on `ST2_Qwen_Edit_V3`. Steps:
+  for `Pose` end to end in Phase 1a on `ST2_Qwen21_Edit_V3` (SC17f). Steps:
   [Phase 1a pose slice](../design/st-comfyui-panels.md#phase-1a-pose-slice-harbors-side).
   Words the user sees (December 31, user): the switch is **Adaptations**
   (off: "Use current prompt"); each thing that can change (Pose,
@@ -1134,6 +1134,13 @@ and:
 
 > There's also probably apis to comfy if you need to stop and start the server while I am gone - so you don't even need me for that.
 
+After SC11 was pushed, on documentation (December 31):
+
+> As you are doing the work - any docs/analysis, docs/art, docs/plans, docs/design also need to be kept in sync with the work, findings, changes to design etc....
+
+Each Phase 1a slice therefore updates its owning design, analysis, art
+and plan documents in the same commit as the code.
+
 ## SC17 template versions
 
 Added December 31 from the user's direction (source below). The pattern
@@ -1166,6 +1173,42 @@ deploy before then.
   read-only check: promote the candidate, archive the version before the
   baseline, regenerate and redeploy with a parity report. Documented in
   the workflows README and `bin\help.cmd`.
+- [ ] **P1 ai+you** SC17f Qwen21 is V3's default engine (user, December
+  31; [design](../design/workflow-template-versions.md#v3-default-engine-qwen21)).
+  V3 workflows are generated on Qwen21 in the stage's main folder, and Qwen
+  becomes an ordinary engine like FireRed (an engine subfolder,
+  pre-generated or composed at queue time), so V3 needs no
+  `ST2_Qwen_Edit_V3`: the Phase 1a candidate is `ST2_Qwen21_Edit_V3`
+  (to confirm with Beacon). This covers the generator's default engine
+  and its "pregenerate must include qwen" check; the `qwenTemplates` and
+  "Qwen source" of composed engine copies (the stamp, `compose.js`,
+  `engine_render.render`'s workflow name); and ST Upgrade, which keeps a
+  hand-made workflow's own model. V2 stays on Qwen until it retires.
+  Output paths keep their engine folder (`{engine}` is in every preset), so
+  only workflow file locations move; a parity report lists every move.
+  The standard (main-folder) engine becomes a per-version setting, since
+  V2 and V3 sit side by side; every place that assumes Qwen (generator
+  check, `compose.js`, ST Queue, ST Jobs, ST Upgrade, the published
+  choices, the stamp, `batch_queue.py`, `jobs.py`, tests) is listed in the
+  [design table](../design/workflow-template-versions.md#v3-default-engine-qwen21)
+  and each gets a test. Depends on SC17b (the active-pair record).
+  This is the tools side of Beacon's
+  [PV5](2026-12-22-art-workflow-v2-prompts-prototype.md) (Qwen21 as the
+  standard engine). The engine registry (the "catalog of engines",
+  `workspaces.json` `engines`) records which engine is standard for each
+  version, and everything is driven from it: the generator, `engines.js`,
+  `st-engine-choices.json` and the ST tabs. Split and registry shape are
+  agreed with Beacon in the
+  [sync thread](../collab/2026-12-22-harbor-beacon-sync/README.md).
+  Workflow names are considered together with the switch (user, December
+  31): the open-topics plan's
+  [AT30](2026-12-10-art-open-topics.md) short names (no hero or engine
+  word, the path and model supplying them) would let V3's main-folder
+  workflow carry no engine word at all, so a later change of default
+  engine renames nothing. Lean: V3 generated workflows take AT30 short
+  names while V2 keeps today's names, after AT30's deeper audit and the
+  user's approval; `compose.js`'s `_Qwen_` name rewrite and the prefix
+  audit must then handle names without an engine word.
 
 ### SC17 source (verbatim)
 
@@ -1175,3 +1218,51 @@ The user, in chat on December 31, 2026, while SC16 was being built:
 > So as we roll out and start testing V3, we still have V2 as the default and only use V3 for the things we're ready to test with.  Those details will come as we go - so that we don't explode the number of pre-generated workflows with having BOTH versions pre-generated - which I will likely ask for in 0_Edit as we start ... the testing of V3 work and all the new nodes we'll be adding.
 > Basically, keeping a baseline of V2 active while V3 is being tested in Sovereign Test - but all others remain on V2 if we do any deployed UNTIL we start to upgrade them all.  We definitely need a standard for this as we'll build V4 at some point and want to _archive V2 and still support V3 while V4 is being worked on.
 > Hope this makes sense in how I think about just how many "active" templates we support at a time.  So this can be written up as a docs/design or some other docs/art - depending on where it should reside.  I mean the pattern for how we support templates - and we also need tasks to handle this during the upcoming work.
+
+The user, December 31, while Harbor built the Phase 1a nodes (SC17f):
+
+> I'm also of a mind that V3 default should be Qwen21 as the one we're using - so, that's also something we need to do as we build V3 versions - Qwen is still available, but would then exist in the Qwen subdirectory - it's a shift, but that was also supposed to be part of V3 work.
+
+and:
+
+> That would change the generator in which one is in the main directory and that qwen if generated now would be like firered and others.
+
+and:
+
+> Probably has other implications in the ST panels for what is default and such ... so we'll need to ensure all items are covered.  Sorry for confusion.
+
+and:
+
+> It also brings up the catalog of engines - which is in the plans as well to be able to specify in the catalog of engines which is default and drive from that.
+
+and:
+
+> You'll have to communicate and coordinate this with beacon - pushing and pulling while I'm not here.
+
+and:
+
+> As we do this, we'll also have to consider the short names of workflows as we switch the default engine - also already in the plans.
+
+and:
+
+> There's many things going in parallel - mainly to control the regeneration effects and re-naming of things, but use your judgement on when to apply the various pieces together - and talk to Beacon as well.
+
+**Bundling (Harbor's judgement, December 31; proposed to Beacon as
+Q-095bbee8af3a-10).** Work that changes no generated file lands as it is
+built. Everything that renames or regenerates goes out together, once
+per stage, with one parity report:
+
+1. **No regeneration (now).** The ST Prompt and ST Adaptations nodes, tested
+   on a hand-built Qwen21 workflow. The SC17f readers made
+   version-aware with V2 unchanged: the prefix audit `--compare` shows
+   zero differences. Beacon's inline-pose move into motion files, proven
+   by unchanged generated prompts.
+2. **One V3 wave in Sovereign Test `0_Edit`.** `ST2_Qwen21_Edit_V3`, Qwen21
+   in the main folder with Qwen as an engine copy, AT30 short names if the
+   user approves them after the deeper audit, and the `Stance:` rename.
+   This is one regeneration and one deploy, with `bin\audit.cmd prefix
+   --compare` before and after and one rename-only commit to limit
+   history loss. V2 everywhere else is untouched. The user renders and
+   archives old outputs by hand.
+3. **Later waves** extend V3 stage by stage under SC17c, each with the same
+   report. No wave mixes in an unrelated rename.
