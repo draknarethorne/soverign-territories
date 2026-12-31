@@ -300,8 +300,13 @@ can move into a subgraph, as the downloaded templates' nodes did.
 
 ### Panels
 
-- **ST Queue (after SC11)** gains slot pickers. For each slot: `Use
-  current`, one choice or several. Each extra choice multiplies the jobs,
+- **ST Queue (after SC11)** gains slot pickers. For each slot:
+  `Use workflow setting` (the default), `Use current`, one choice or
+  several. `Use workflow setting` queues each workflow with what its own
+  swap node has saved, whether the generator preset it or the user set it
+  by hand, so each workflow can run with different selections in one
+  batch. `Use current` forces the prompt's own text (no swap) for that
+  slot in every job. Each extra choice multiplies the jobs,
   and the job count and the large-batch confirmation include it. With
   several workflows selected, it shows the union of their slots with a
   count ("Pose: 7 of 12 workflows"). A choice goes to every job whose
@@ -342,6 +347,13 @@ baseline under the
    proven pose duplicates are retired in one set (Beacon's data; Harbor's
    deploy and status checks).
 
+**Workflow-run nodes** (user, December 31: keep the folder queue node).
+ST Folder Queue is the first of possibly several in-workflow nodes that
+hold run settings (toggles, caps, presets) saved with the workflow. Each
+is optional: without it the workflow runs as before. The panels honour
+them through `Use workflow setting`, and every such node builds its jobs
+with the shared job builder, never its own path.
+
 **Open.** The variant with several swapped slots (Q-095bbee8af3a-1). Whether
-the floating run bar (SC11) and the folder queue node both stay once both
-exist. How far back V3 upgrades reach.
+the floating run bar (SC11) is still needed beside the folder queue node.
+Which other workflow-run nodes V3 needs. How far back V3 upgrades reach.

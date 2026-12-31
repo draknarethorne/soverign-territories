@@ -968,6 +968,10 @@ Then (December 31, chat):
 
 > Which my last comment brings up a question - I assume that we'll be able to handle the fact that in a workflow with the new prompt nodes that they can have preset selections and I can override them in a workflow and it will save them locally in the workspace - so if I do run that workflow for any engine, those settings pass throug - not just the prompts and images injected.  So our dynamic creation of Ideogram or Nova would also carry through the slot selections.
 
+Then (December 31, chat, after Harbor's answer):
+
+> So with that answer, I think I do want to keep the ST Queue Folder and it's possible we want to have other nodes like that as we advance on V3 so that I can pre-set toggles in the workflow and the panels can have option to "use workflow setting" for any slot so it queue's up using what I do have pre-selected in those workflows - whether it's preselected by the genreator or I did it by hand locally for testing.
+
 Harbor's resulting design (two nodes, the folder queue kept as the
 per-workflow quick run on the shared job builder, panel state kept across
 sidebar switches, the Phase 1a pose slice) is in
