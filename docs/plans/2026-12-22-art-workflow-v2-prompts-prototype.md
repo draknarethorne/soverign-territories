@@ -552,6 +552,66 @@ Beacon's recommendation, for user review:
 6. Settle the `Wearing:` and `Footwear:` labels for every template as part
    of PV7, and check them on Qwen21 before adopting them.
 
+**Footwear decisions (user, December 30, evening):**
+
+- The recommendation is approved, together with fixing tag drift while
+  standardising: templates often lacked a tag, so its content was pushed
+  into other `data/art` pieces to make them work.
+- Footwear describes only the footwear. Foot placement belongs to the pose
+  tags. A separate Legs slot can be added if needed.
+- Garment text that refers to footwear is reworded neutrally (for example
+  "breeches tucked into the footwear"), so any footwear choice fits.
+- Labels: `Footwear:` and `Wearing:` everywhere, checked on Qwen21 first.
+
+**Pose, view, gaze and expression audit (Beacon, December 30).** Same
+sources as the footwear audit. Noise such as "sultry" hair, "standing
+stones" and "lean legs" was checked by hand and excluded.
+
+| Finding | Evidence |
+| --- | --- |
+| Pieces | 49 `view` (34 body, 9 head, and 6 in `studio/gesture` that are mislabelled `kind: view`), 103 `motion` (46 generic, 57 theme), 8 `pose`, 7 `gaze`, 67 `expression` (33 generic, 19 theme, 15 hero) |
+| Card slot use | 905 cards use `view` (702 with a `gaze`), 988 use `pose` (300 with an `expression`); `gesture` appears once |
+| Two template families | Alpha, edit and study templates use `{{VIEW}}`; wardrobe, scene and motion templates use `{{POSE}}` |
+| Label drift | `Pose: {{VIEW}}` (9), bare `{{VIEW}}` (5), `Pose: {{POSE}}` (3), bare `{{POSE}}` (9), `Expression:` with and without a full stop |
+| Missing slots | Only 4 templates have a `Gaze:` line and 10 an `Expression:` line; wardrobe and scene templates have neither, so gaze and expression ride inside the motion text that fills `{{POSE}}` |
+| Motions embed defaults | Motion pieces carry `defaultGaze` and `defaultExpression` and join them into one `Pose:` string (combined-tags survey item 1) |
+| View pieces carry a pseudo-label and an edit instruction | `standing-a-pose-legacy-female.json` starts "Standing A-pose:" and ends "(replace the source photo's pose, head tilt and body angle entirely)"; 1,456 rendered lines |
+| Static pose text in templates | `pose-view-human.txt` ("Standing A-pose, the same stance as the incoming image…", 345 prompts) and `alpha-reference-human.txt`'s variant line combine fixed pose text with `{{VIEW}}` |
+| Fixed gaze | `pose-female-human.txt`, `pose-male-human.txt` and two experiments fix "looking straight at the camera" in an `Eyes:` line |
+| Stance inside wearing | `barefoot-a-pose` nested through `{{FOOTWEAR}}` puts "bare feet planted flat on the floor…" into 973 `Wearing:` lines |
+| Pose-coupled pieces in other slots | `edits/deluxe/outfit-seated*.json` and `outfit-reclining.json` ("for the selected seated pose", 138 prompts); `studio/shots/seated-three-quarter.json` ("framed from the knees up while she sits", 184 prompts, also female-only wording) |
+| Scene beat lines | Curated scene lines carry gaze, expression and pose together ("glancing back with an excited smile…"); the 28 backstage `effects` literals are the same pattern |
+
+Beacon's recommendation, for user review:
+
+1. Use one rule for every slot: **a piece may declare defaults for
+   other slots, but never embeds their text.** A motion declares its
+   default gaze and expression the way an outfit declares its default
+   footwear. The generator renders each one on its own labelled line, and
+   the client can override each.
+2. Every pose-family template gets `Pose:`, `Gaze:` and `Expression:`
+   lines. Each needs a Qwen21 check before the change is adopted.
+3. View pieces drop their "Standing A-pose:" pseudo-label. The "replace
+   the source photo's pose" instruction moves into the edit task.
+   Templates drop static pose text and the fixed "looking straight at the
+   camera" line in favour of the Pose and Gaze slots.
+4. Fix the 6 gesture pieces to `kind: gesture`.
+5. Reword pose-coupled pieces neutrally, for example "for the selected
+   pose" and a framing without "while she sits". Where wording must match
+   a pose, the piece locks that pose.
+6. Curated scene beat lines stay as written and lock their pose, gaze
+   and expression slots. This joins the protected-slots open topic
+   ([AT29](2026-12-10-art-open-topics.md#branch-close-transfers-december-30)).
+
+**Template slot rule (user, December 30, evening):** optional `?` lines
+now exist, which they did not when content was pushed into other
+`data/art` pieces. So every template can always carry each standard slot
+line (for example `?Footwear:`). When neither the card nor the GUI
+supplies a value, the line renders nothing and the model follows the
+incoming image. This makes it easy to see what each template can accept.
+Beacon's next audits: a template slot-coverage matrix (which standard
+slot lines each template has) and the `Figure:` contents and drift.
+
 ### Tasks
 
 - [ ] **P1 ai+you** PV7 Shared slot vocabulary, ahead of PV1.
@@ -657,6 +717,14 @@ Pilot form answers: footwear=both, view=Those would be handled by Poses and not 
 
 ``````text
 Footwear/negatives/stages/scope form answers: footwearLeak=I am not entire sure what makes the most sense and how many places where we bundle in footwear into an outfit vs. having the outfit just focus on the bodywear.  I guess, I am not sure the best way.  I'd want to understand just how many place specify footwear as a separte item vs. buried in their prompts so we can eliminate duplication and come up with the best approach.  You recommendation after the audit iwll be key., negatives=Nah - I think that the negative is mainly targeted at the general prompt.  If we have ones that are so specific - those negatives may need to be adjusted anyway as what I have found is the best focus is on most common negatives to avoid ALWAYS and it's rare that a negative impacts the final output., stages=drop, pilotScope=female-alpha
+``````
+
+``````text
+Footwear decision form answers: approach=I approve the recommendation and we also need to address the drift in the tags as we standardize on it.  Footwear should just describe the footwear the other tags describe placement of feet.  If we need Legs separate we can do that as well.  There's a bunch of places where the templates didn't use all the tags and hence things were just thrown into other data art to get them to work, coupled=neutral, labels=footwear-wearing, next=pose-audit
+``````
+
+``````text
+Once you're done with the audit, we can do Q&A and figure out what else to audit - many other things are a bit more consistent - but there may still be drift in Figure and how that all worked and what things it did and didn't include.  Again more template drift that should be fixed.  Just so we can we more consistent and it's easy to see what a template can and can't allow to be injected.  And now that we have the ? optional portion of tags (which we did not when certain other things were included in data/art) we can always include a footwear tag and if it's not provided in the art or picked in the gui - then it just doesn't show anything and it let's the model figure out what it wants to do based on the imcoming image
 ``````
 
 <!-- markdownlint-enable MD013 -->
