@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "notes": "Prompt slot registry (docs/design/art-prompt-slots.md, 'Shared slot module contract'). Phase 1a holds Pose only; other slots join in later phases. A slot's lines are found by keyword (active or legacy); 'primary' is the line other parts fold into when their own line is absent.",
+  "slots": {
+    "pose": {
+      "label": "Pose",
+      "group": "Pose",
+      "swappable": true,
+      "omittable": false,
+      "primary": "pose",
+      "lines": [
+        {"key": "stance", "keyword": "Stance", "legacy": []},
+        {"key": "head", "keyword": "Head", "legacy": []},
+        {"key": "pose", "keyword": "Pose", "legacy": []}
+      ]
+    }
+  }
+}
