@@ -666,7 +666,9 @@ Rules the contract fixes:
       {"key": "stance", "keyword": "Stance", "legacy": []},
       {"key": "head", "keyword": "Head", "legacy": []},
       {"key": "pose", "keyword": "Pose", "legacy": []}]}},
-  "groups": {"pose": ["action", "standing", "...", "themes/eastern/ninja", "heroes/drakn-sisters/drakness"]},
+  "groups": {"pose": [{"id": "action", "label": "Action"}, {"id": "scene/story", "label": "Scene ? Story"}, "...",
+    {"id": "themes/eastern/ninja", "label": "Eastern ? Ninja"},
+    {"id": "heroes/drakn-sisters/drakness", "label": "Drakn Sisters ? Drakness"}]},
   "choices": {"pose": [
     {"id": "three-quarter-glamour", "name": "Classic 3/4 Glamour Stance",
      "group": "standing", "source": "data/art/motion/standing/three-quarter-glamour.json",
@@ -676,8 +678,10 @@ Rules the contract fixes:
 }
 ```
 
-`choices` is the whole catalogue with the full entries, text published
-once; a set lists the ids its cards reference. Choice lines are keyed by
+`groups.pose` lists the groups in display order as `{id, label}`; the
+label is data (the builder title-cases the folders and drops the `heroes/`
+or `themes/` kind), so the picker shows it as published. `choices` is the
+whole catalogue with the full entries, text published once; a set lists the ids its cards reference. Choice lines are keyed by
 line key, not keyword. Set keys are the first folder under `_sets`, or
 `_base_sets/<folder>` (provisional, to match the nodes' `set` stamp).
 

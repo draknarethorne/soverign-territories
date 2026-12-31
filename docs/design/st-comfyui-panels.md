@@ -456,16 +456,21 @@ the pose list shows `Action › Bow Draw and Aim`, and the
   `compose.js` uses it for a V3 source instead of its queue-time
   rendering. Every widget travels with the nodes, except that a filled
   `engine` is cleared when the copy runs another engine.
-  ST Upgrade and convert are to use the same module, and the generator a
-  Python twin with a parity test.
-- **Stand-ins to refactor with Beacon** (not shims to keep):
-  1. `render` reads the scene from a workflow name, so the node strips a
-     trailing engine word from the stamped stem. Proposed instead: `render`
-     takes the scene, and one shared `scene_of(path)` reads it from the
-     folder layout, which AT30 short names also need.
-  2. The catalogue's groups are bare folder names, so the picker
-     title-cases them. Proposed instead: the catalogue publishes each
-     group's label.
+  ST Upgrade and convert are to use the same module, and the V3 generator
+  a Python twin (`prompt_link.py`, Harbor) with a shared fixture. The
+  generator starts from a V3 template that has the nodes and refills them
+  through it (Q-095bbee8af3a-13, agreed by Beacon December 31).
+- **Shared rules, no stand-ins (refactored with Beacon, December 31).**
+  1. The scene is read once: `tools/naming/scene_naming.scene_of(path,
+     engine_words)` (Beacon; copied into the node package) and its JS twin
+     `web/scene_naming.js` `sceneOf`. `render(text, rule, scene)` takes
+     the scene (`tools/prompts/engine_render.py`, JS twin
+     `web/engine_render.js`, idempotent). `compose.js` `enginePrompt`
+     delegates to the twins, so the panels hold no copy of the rule. The
+     fixture `tests/scene_render_cases.json` checks both languages.
+  2. The catalogue publishes each group's label (`groups.<slot>` as
+     `[{id, label}]`, display order). The picker shows the published
+     label as `label › name`; a group without one shows its folder id.
 
 **Pose companions (decided December 31, user, with Beacon).** A pose
 choice replaces three lines together: `Stance:` (the body angle, renamed

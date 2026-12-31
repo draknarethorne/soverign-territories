@@ -1,6 +1,7 @@
 """ST Adaptations (adaptations.py): pass-through, a Pose swap, the override, engine rendering and the variant."""
 
 from pathlib import Path
+import json
 import sys
 import unittest
 
@@ -69,6 +70,14 @@ class AdaptTests(unittest.TestCase):
         self.assertEqual(scene_of("a/Ava_Qwen_Alpha_1_Prime.json", words), "")
         self.assertEqual(scene_of("", words), "")
         self.assertEqual(engine_rule("", ENGINES), ("", None))
+
+    def test_scene_and_render_match_the_shared_fixture_the_js_twins_use(self):
+        from engine_render import render  # importable once adaptations has set up its shared modules
+        cases = json.loads((HERE / "scene_render_cases.json").read_text(encoding="utf-8"))
+        for path, scene in cases["scene"]:
+            self.assertEqual(scene_of(path, cases["words"]), scene, path)
+        for c in cases["render"]:
+            self.assertEqual(render(c["text"], c["rule"], c["scene"]), c["expected"], c)
 
 
 class OptionTests(unittest.TestCase):

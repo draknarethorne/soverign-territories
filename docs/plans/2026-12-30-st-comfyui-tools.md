@@ -211,6 +211,13 @@ task links its source, which keeps the detail.
   no V3 workflow to queue yet. The Python twin for the generator waits on
   Beacon's V3 generator design. The folder queue button on the shared job
   builder is still open.
+  **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
+  shared `scene_of` and `render(text, rule, scene)` and published labelled
+  groups; Harbor added the JS twins (`web/scene_naming.js`,
+  `web/engine_render.js`, one fixture for both languages), made
+  `compose.js` delegate to them, and switched the picker to the published
+  labels. Beacon agreed the generator refills a V3 template's nodes
+  through a Python `prompt_link.py`, which Harbor writes next.
 - [ ] **P3 ai** SC18 Adaptations picker pop-ups (December 31, user:
   "That's not an immediate need", to add to the plan). Options with
   several choices open in a larger pop-up, like the Load Image node's

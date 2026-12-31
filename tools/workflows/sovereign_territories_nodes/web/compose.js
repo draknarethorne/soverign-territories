@@ -5,7 +5,9 @@
 // generated workflows. Pure (no ComfyUI imports) so it can be tested with plain Node.
 
 import ENGINES from "./engines.js";
+import { render } from "./engine_render.js";
 import { SWAP_WIDGETS, linkPromptNodes, promptTexts, swapValues } from "./prompt_link.js";
+import { sceneOf } from "./scene_naming.js";
 
 const PREFIX = "STFilenamePrefix";
 const LOADER = "STLoadImage";
@@ -137,23 +139,9 @@ export function enginePrefix(prefix, sourceDir, qwenName, engineName, engine) {
   throw new Error(`its output folder ${dirs.join("/")} does not follow its workflow folder ${sourceDir}`);
 }
 
-// engine_prompt: a scene's Environment moved up (envFirst) and the magic-effects paragraph appended (fx).
-export function enginePrompt(info, pos, qwenName, sourceDir) {
-  const scene = qwenName.match(/_Scene_(.+)$/);
-  if (!scene || !(info.envFirst || info.fx)) return pos;
-  if ((info.envFirst ?? []).includes(scene[1])) {
-    const env = pos.match(/^Environment: (.*)\n\n?/m);
-    if (env) {
-      const rest = pos.slice(0, env.index) + pos.slice(env.index + env[0].length);
-      const anchor = rest.match(/^Maintain strict fidelity.*\n\n/m);
-      if (anchor) {
-        const end = anchor.index + anchor[0].length;
-        pos = `${rest.slice(0, end)}Background: replace the plain studio backdrop of the incoming image completely with this `
-          + `environment: ${env[1]}\n\n${rest.slice(end)}`;
-      }
-    }
-  }
-  return info.fx ? `${pos}\n\n${info.fx}` : pos;
+// engine_prompt: the shared engine rendering (engine_render.js) of the source workflow's scene (scene_naming.js).
+export function enginePrompt(info, pos, qwenName) {
+  return render(pos, info, sceneOf(qwenName));
 }
 
 function setNamed(node, key, value, always = false) {
@@ -401,7 +389,7 @@ export function composeWorkflow(source, template, sourcePath, engine, info, mega
   const wf = structuredClone(template);
   if (v3) carryPromptNodes(wf, source, pos, neg, prefix, fromEngine === engine);
   // A prompt already written for this engine keeps its own wording (no second effects paragraph).
-  else patchPrompt(wf, fromEngine === engine ? pos : enginePrompt(info, pos, qwenName, sourceDir), neg, prefix);
+  else patchPrompt(wf, fromEngine === engine ? pos : enginePrompt(info, pos, qwenName), neg, prefix);
   if (typeof info.turbo === "boolean") setTurbo(wf, info.turbo);
   carryDenoise(wf, source);
   alignSize(wf, megapixels);

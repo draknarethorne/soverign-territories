@@ -5,22 +5,26 @@ import { NONE, USE_CURRENT, attachAdaptations, choiceLabel, optionValues } from 
 
 const catalogue = {
   slots: { pose: { omittable: false }, lighting: { omittable: true } },
+  groups: { pose: [{ id: "action", label: "Action" }, { id: "themes/eastern/ninja", label: "Eastern › Ninja" }] },
   choices: {
-    pose: [{ id: "bow-draw-aim", name: "Bow Draw and Aim", group: "action" }, { id: "slow-walk", name: "Slow walk", group: "walking-poses" }],
+    pose: [{ id: "bow-draw-aim", name: "Bow Draw and Aim", group: "action" }, { id: "slow-walk", name: "Slow walk", group: "walking-poses" },
+      { id: "shadow-step", name: "Shadow Step", group: "themes/eastern/ninja" }],
     lighting: [{ id: "warm", name: "Warm" }],
   },
   sets: { "sovereign-females": { pose: ["slow-walk"] } },
 };
 
+// Group labels are the published data; an unlabelled group shows its folder id, never a made-up title.
 assert.equal(choiceLabel(catalogue, "pose", "bow-draw-aim"), "Action › Bow Draw and Aim");
-assert.equal(choiceLabel(catalogue, "pose", "slow-walk"), "Walking poses › Slow walk");
+assert.equal(choiceLabel(catalogue, "pose", "shadow-step"), "Eastern › Ninja › Shadow Step");
+assert.equal(choiceLabel(catalogue, "pose", "slow-walk"), "walking-poses › Slow walk");
 assert.equal(choiceLabel(catalogue, "lighting", "warm"), "Warm");
 assert.equal(choiceLabel(catalogue, "pose", USE_CURRENT), USE_CURRENT);
 assert.equal(choiceLabel(catalogue, "pose", "gone"), "gone");
 
 // Blank or unknown set: the whole library; a set narrows; None only where omittable; a saved value stays offered.
-assert.deepEqual(optionValues(catalogue, "pose", "", USE_CURRENT), [USE_CURRENT, "bow-draw-aim", "slow-walk"]);
-assert.deepEqual(optionValues(catalogue, "pose", "nope", USE_CURRENT), [USE_CURRENT, "bow-draw-aim", "slow-walk"]);
+assert.deepEqual(optionValues(catalogue, "pose", "", USE_CURRENT), [USE_CURRENT, "bow-draw-aim", "slow-walk", "shadow-step"]);
+assert.deepEqual(optionValues(catalogue, "pose", "nope", USE_CURRENT), [USE_CURRENT, "bow-draw-aim", "slow-walk", "shadow-step"]);
 assert.deepEqual(optionValues(catalogue, "pose", "sovereign-females", "bow-draw-aim"), [USE_CURRENT, "slow-walk", "bow-draw-aim"]);
 assert.deepEqual(optionValues(catalogue, "lighting", "", NONE), [USE_CURRENT, NONE, "warm"]);
 
@@ -29,8 +33,8 @@ const pose = { name: "pose", value: USE_CURRENT, options: { values: [] } };
 const set = { name: "set", value: "" };
 const node = { widgets: [{ name: "adaptations", value: false }, pose, set] };
 attachAdaptations(node, catalogue);
-assert.equal(pose.options.getOptionLabel("slow-walk"), "Walking poses › Slow walk");
-assert.equal(pose.options.values.length, 3);
+assert.equal(pose.options.getOptionLabel("bow-draw-aim"), "Action › Bow Draw and Aim");
+assert.equal(pose.options.values.length, 4);
 set.value = "sovereign-females";
 set.callback();
 assert.deepEqual(pose.options.values, [USE_CURRENT, "slow-walk"]);

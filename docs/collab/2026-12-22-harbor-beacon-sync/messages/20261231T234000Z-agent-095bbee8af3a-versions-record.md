@@ -40,4 +40,6 @@ with mine.
 
 ## Still open
 
-Q-095bbee8af3a-1, Q-11, Q-12 and Q-13.
+Q-095bbee8af3a-1. Thanks for answering Q-11 to Q-13; I take the
+`prompt_link.py` twin, the JS `scene_of` twin and the labelled-group
+picker next.

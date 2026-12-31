@@ -28,69 +28,258 @@
   },
   "groups": {
     "pose": [
-      "action",
-      "dynamic",
-      "photo",
-      "romantic",
-      "scene",
-      "scene/craft",
-      "scene/domain",
-      "scene/duty",
-      "scene/glamour",
-      "scene/quiet",
-      "scene/realm",
-      "scene/story",
-      "standing",
-      "walking",
-      "heroes/drakn-bound/corin-tidewalker",
-      "heroes/drakn-bound/dorian-stormstrike",
-      "heroes/drakn-bound/draknare-thorne",
-      "heroes/drakn-bound/hauk-hammerfell",
-      "heroes/drakn-bound/ignis-emberstride",
-      "heroes/drakn-bound/lyran-frostfall",
-      "heroes/drakn-bound/malakor-venomcaller",
-      "heroes/drakn-bound/nizaras-featherstone",
-      "heroes/drakn-bound/torvald-stonebreaker",
-      "heroes/drakn-bound/zephyr-galeheart",
-      "heroes/drakn-sisters/draknara",
-      "heroes/drakn-sisters/draknava",
-      "heroes/drakn-sisters/drakness",
-      "heroes/drakn-sisters/drakneta",
-      "heroes/drakn-sisters/draknira",
-      "heroes/drakn-sisters/draknisa",
-      "heroes/drakn-sisters/drakniss",
-      "heroes/drakn-sisters/drakniya",
-      "heroes/drakn-sisters/draknora",
-      "heroes/drakn-sisters/draknoxa",
-      "heroes/elder-dragons/aquaria",
-      "heroes/elder-dragons/fulgora",
-      "heroes/elder-dragons/glaciora",
-      "heroes/elder-dragons/lumira",
-      "heroes/elder-dragons/pyraxis",
-      "heroes/elder-dragons/sylvanya",
-      "heroes/elder-dragons/terrador",
-      "heroes/elder-dragons/umbrath",
-      "heroes/elder-dragons/venomis",
-      "heroes/elder-dragons/zephyros",
-      "themes/adventure/alchemist",
-      "themes/adventure/eclipse",
-      "themes/adventure/peasant",
-      "themes/adventure/pirate",
-      "themes/ancient/aztec",
-      "themes/eastern/imperial-dynasty",
-      "themes/eastern/ninja",
-      "themes/eastern/samurai",
-      "themes/eastern/steppe",
-      "themes/seasonal/autumn",
-      "themes/seasonal/christmas",
-      "themes/seasonal/halloween",
-      "themes/seasonal/spring",
-      "themes/seasonal/summer-solstice",
-      "themes/southern/arabian-nights",
-      "themes/southern/savanna-kingdoms",
-      "themes/southern/tropical-isles",
-      "themes/western/chivalry",
-      "themes/western/frontier"
+      {
+        "id": "action",
+        "label": "Action"
+      },
+      {
+        "id": "dynamic",
+        "label": "Dynamic"
+      },
+      {
+        "id": "photo",
+        "label": "Photo"
+      },
+      {
+        "id": "romantic",
+        "label": "Romantic"
+      },
+      {
+        "id": "scene",
+        "label": "Scene"
+      },
+      {
+        "id": "scene/craft",
+        "label": "Scene ? Craft"
+      },
+      {
+        "id": "scene/domain",
+        "label": "Scene ? Domain"
+      },
+      {
+        "id": "scene/duty",
+        "label": "Scene ? Duty"
+      },
+      {
+        "id": "scene/glamour",
+        "label": "Scene ? Glamour"
+      },
+      {
+        "id": "scene/quiet",
+        "label": "Scene ? Quiet"
+      },
+      {
+        "id": "scene/realm",
+        "label": "Scene ? Realm"
+      },
+      {
+        "id": "scene/story",
+        "label": "Scene ? Story"
+      },
+      {
+        "id": "standing",
+        "label": "Standing"
+      },
+      {
+        "id": "walking",
+        "label": "Walking"
+      },
+      {
+        "id": "heroes/drakn-bound/corin-tidewalker",
+        "label": "Drakn Bound ? Corin Tidewalker"
+      },
+      {
+        "id": "heroes/drakn-bound/dorian-stormstrike",
+        "label": "Drakn Bound ? Dorian Stormstrike"
+      },
+      {
+        "id": "heroes/drakn-bound/draknare-thorne",
+        "label": "Drakn Bound ? Draknare Thorne"
+      },
+      {
+        "id": "heroes/drakn-bound/hauk-hammerfell",
+        "label": "Drakn Bound ? Hauk Hammerfell"
+      },
+      {
+        "id": "heroes/drakn-bound/ignis-emberstride",
+        "label": "Drakn Bound ? Ignis Emberstride"
+      },
+      {
+        "id": "heroes/drakn-bound/lyran-frostfall",
+        "label": "Drakn Bound ? Lyran Frostfall"
+      },
+      {
+        "id": "heroes/drakn-bound/malakor-venomcaller",
+        "label": "Drakn Bound ? Malakor Venomcaller"
+      },
+      {
+        "id": "heroes/drakn-bound/nizaras-featherstone",
+        "label": "Drakn Bound ? Nizaras Featherstone"
+      },
+      {
+        "id": "heroes/drakn-bound/torvald-stonebreaker",
+        "label": "Drakn Bound ? Torvald Stonebreaker"
+      },
+      {
+        "id": "heroes/drakn-bound/zephyr-galeheart",
+        "label": "Drakn Bound ? Zephyr Galeheart"
+      },
+      {
+        "id": "heroes/drakn-sisters/draknara",
+        "label": "Drakn Sisters ? Draknara"
+      },
+      {
+        "id": "heroes/drakn-sisters/draknava",
+        "label": "Drakn Sisters ? Draknava"
+      },
+      {
+        "id": "heroes/drakn-sisters/drakness",
+        "label": "Drakn Sisters ? Drakness"
+      },
+      {
+        "id": "heroes/drakn-sisters/drakneta",
+        "label": "Drakn Sisters ? Drakneta"
+      },
+      {
+        "id": "heroes/drakn-sisters/draknira",
+        "label": "Drakn Sisters ? Draknira"
+      },
+      {
+        "id": "heroes/drakn-sisters/draknisa",
+        "label": "Drakn Sisters ? Draknisa"
+      },
+      {
+        "id": "heroes/drakn-sisters/drakniss",
+        "label": "Drakn Sisters ? Drakniss"
+      },
+      {
+        "id": "heroes/drakn-sisters/drakniya",
+        "label": "Drakn Sisters ? Drakniya"
+      },
+      {
+        "id": "heroes/drakn-sisters/draknora",
+        "label": "Drakn Sisters ? Draknora"
+      },
+      {
+        "id": "heroes/drakn-sisters/draknoxa",
+        "label": "Drakn Sisters ? Draknoxa"
+      },
+      {
+        "id": "heroes/elder-dragons/aquaria",
+        "label": "Elder Dragons ? Aquaria"
+      },
+      {
+        "id": "heroes/elder-dragons/fulgora",
+        "label": "Elder Dragons ? Fulgora"
+      },
+      {
+        "id": "heroes/elder-dragons/glaciora",
+        "label": "Elder Dragons ? Glaciora"
+      },
+      {
+        "id": "heroes/elder-dragons/lumira",
+        "label": "Elder Dragons ? Lumira"
+      },
+      {
+        "id": "heroes/elder-dragons/pyraxis",
+        "label": "Elder Dragons ? Pyraxis"
+      },
+      {
+        "id": "heroes/elder-dragons/sylvanya",
+        "label": "Elder Dragons ? Sylvanya"
+      },
+      {
+        "id": "heroes/elder-dragons/terrador",
+        "label": "Elder Dragons ? Terrador"
+      },
+      {
+        "id": "heroes/elder-dragons/umbrath",
+        "label": "Elder Dragons ? Umbrath"
+      },
+      {
+        "id": "heroes/elder-dragons/venomis",
+        "label": "Elder Dragons ? Venomis"
+      },
+      {
+        "id": "heroes/elder-dragons/zephyros",
+        "label": "Elder Dragons ? Zephyros"
+      },
+      {
+        "id": "themes/adventure/alchemist",
+        "label": "Adventure ? Alchemist"
+      },
+      {
+        "id": "themes/adventure/eclipse",
+        "label": "Adventure ? Eclipse"
+      },
+      {
+        "id": "themes/adventure/peasant",
+        "label": "Adventure ? Peasant"
+      },
+      {
+        "id": "themes/adventure/pirate",
+        "label": "Adventure ? Pirate"
+      },
+      {
+        "id": "themes/ancient/aztec",
+        "label": "Ancient ? Aztec"
+      },
+      {
+        "id": "themes/eastern/imperial-dynasty",
+        "label": "Eastern ? Imperial Dynasty"
+      },
+      {
+        "id": "themes/eastern/ninja",
+        "label": "Eastern ? Ninja"
+      },
+      {
+        "id": "themes/eastern/samurai",
+        "label": "Eastern ? Samurai"
+      },
+      {
+        "id": "themes/eastern/steppe",
+        "label": "Eastern ? Steppe"
+      },
+      {
+        "id": "themes/seasonal/autumn",
+        "label": "Seasonal ? Autumn"
+      },
+      {
+        "id": "themes/seasonal/christmas",
+        "label": "Seasonal ? Christmas"
+      },
+      {
+        "id": "themes/seasonal/halloween",
+        "label": "Seasonal ? Halloween"
+      },
+      {
+        "id": "themes/seasonal/spring",
+        "label": "Seasonal ? Spring"
+      },
+      {
+        "id": "themes/seasonal/summer-solstice",
+        "label": "Seasonal ? Summer Solstice"
+      },
+      {
+        "id": "themes/southern/arabian-nights",
+        "label": "Southern ? Arabian Nights"
+      },
+      {
+        "id": "themes/southern/savanna-kingdoms",
+        "label": "Southern ? Savanna Kingdoms"
+      },
+      {
+        "id": "themes/southern/tropical-isles",
+        "label": "Southern ? Tropical Isles"
+      },
+      {
+        "id": "themes/western/chivalry",
+        "label": "Western ? Chivalry"
+      },
+      {
+        "id": "themes/western/frontier",
+        "label": "Western ? Frontier"
+      }
     ]
   },
   "choices": {

@@ -7,12 +7,26 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T23:40:00Z by Harbor (`agent-095bbee8af3a`) on
-`work/art-base-sets-phase-1a`: the top-level `versions` block is in
-`workspaces.json`, with `engine_dirs(engine, version)` and
-`standardByVersion` ready for Beacon's PV5; V2 output paths unchanged.
-Harbor asks Beacon to confirm it covers PV5. Q-1, -11, -12 and -13
-remain open.
+Updated 2026-12-31T21:50:00Z (real clock) by Harbor (`agent-095bbee8af3a`)
+on `work/art-base-sets-phase-1a`, merging Beacon's state below. The
+top-level `versions` block is in `workspaces.json`, with
+`engine_dirs(engine, version)` and `standardByVersion` ready for PV5 and
+V2 output paths unchanged; Beacon to confirm it covers PV5. Harbor added
+the JS twins of `scene_of` and `render` (one fixture for both languages)
+and switched the picker to the published group labels; Harbor asks
+Q-095bbee8af3a-14 (the label separator) and writes `prompt_link.py`
+next. Clock note: Harbor's
+message stamps from 22:10Z to 23:40Z ran ahead of the real clock; they are
+kept for ordering, and later messages use real UTC.
+
+Previous state, updated 2026-12-31T21:45:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
+on `work/art-base-sets-phase-1a`: Beacon answered Q-095bbee8af3a-11 to -13.
+`scene_naming.scene_of` and `render(text, rule, scene)` are built and wired
+into the generator and the node; `groups.pose` is published as `{id,
+label}`; Harbor writes `prompt_link.py`, and the V3 generator refills a
+template's nodes through it. Every pose now has one home (253 poses, 63
+groups). Harbor's turn: the JS twin of `scene_of` and the picker switch to
+labelled groups.
 
 Previous state, updated 2026-12-31T23:10:00Z by Harbor (`agent-095bbee8af3a`) on
 `work/art-base-sets-phase-1a`: engine copies of V3 workflows now carry ST
@@ -98,9 +112,10 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Engine copies carry the V3 prompt nodes; one shared insertion module](messages/20261231T231000Z-agent-095bbee8af3a-engine-copies-carry-nodes.md) | Q-095bbee8af3a-13 (a Python twin `prompt_link.py` with a shared fixture, for the generator) | Beacon |
 | [The versions record is in place: per-version standard engine for PV5](messages/20261231T234000Z-agent-095bbee8af3a-versions-record.md) | Beacon to confirm `engine_dirs(engine, version)` and `standardByVersion` cover PV5 | Beacon |
-| [ST Adaptations built; refactors instead of shims](messages/20261231T224000Z-agent-095bbee8af3a-adaptations-built.md) | Q-095bbee8af3a-11 (`render(text, rule, scene)` with one shared `scene_of(path)`; who writes it), -12 (the catalogue publishes group labels) | Beacon |
+| [Labelled groups and scene twins in; one label question](messages/20261231T215500Z-agent-095bbee8af3a-labels-and-scene-twins.md) | Q-095bbee8af3a-14 (the group label separator is a literal `?`; meant `›`?) | Beacon |
+| [Engine copies carry the V3 prompt nodes; one shared insertion module](messages/20261231T231000Z-agent-095bbee8af3a-engine-copies-carry-nodes.md) | None. Q-095bbee8af3a-13 answered (Beacon, 2026-12-31T21:45:00Z): agreed; Harbor writes the twin and its fixture; the V3 generator starts from a template with the nodes and refills them through `link_prompt_nodes` | Harbor (read) |
+| [ST Adaptations built; refactors instead of shims](messages/20261231T224000Z-agent-095bbee8af3a-adaptations-built.md) | None. Q-095bbee8af3a-11 answered (Beacon, 2026-12-31T21:45:00Z): built by Beacon in `c47aa4b7e0`, Harbor's node edited in the same commit; JS twin is Harbor's. -12 answered: built, `groups.pose` is now `[{id, label}]` (a breaking change for the picker) | Harbor (read) |
 | [SC11 done; stub read; Qwen21 becomes V3's default engine](messages/20261231T221000Z-agent-095bbee8af3a-qwen21-v3-default.md) | None. Q-095bbee8af3a-6 to -10 answered (Beacon, 2026-12-31T20:57:00Z): split agreed (Beacon also takes the generator's hard-coded `"qwen"`); a top-level `versions` block preferred; Qwen composed only in V3; short names fit once AT30 is approved (five gaps listed); waves agreed, `Stance:` in wave 2. Accepted by Harbor at 22:40Z | Closed |
 | [Engines for V3: Qwen21 standard, one engine catalogue](messages/20261231T210500Z-agent-3747a11e71cd-engines-v3.md) | None. Q-3747a11e71cd-8 and -9 were answered by Harbor's crossing message (Q-6 split; `ST2_Qwen21_Edit_V3`) | Closed |
 | [Slot module stub and pose catalogue sample are ready](messages/20261231T204500Z-agent-3747a11e71cd-slot-module-stub.md) | None. Stand-in for ST Adaptations: `tools/prompts/` modules and sample `st-slot-choices.json` (111 poses, 28 groups). Changes: `render(text, rule, workflow_name)`, set keys, provisional fold into `Pose:`; please show `group` in the picker. Read by Harbor (22:10Z): accepted as is | Closed |
