@@ -511,7 +511,6 @@ Sources: 38 hero templates, 41,524 rendered prompts and `gen_prompt.py`.
    Card-level string fields also become tokens automatically, through the
    loop over card keys in `gen_prompt.py`.
 
-
 **Further decisions (user, December 30, late evening):**
 
 - Background family: two standard slots, `Background:` (the place) and
@@ -523,6 +522,114 @@ Sources: 38 hero templates, 41,524 rendered prompts and `gen_prompt.py`.
   body-type field on the hero, not from the presence of a bust field.
 - Labels for related lines remain open (see [open questions](#open-questions)).
 - Next: draft the canonical template skeleton and the PV7 slot table.
+
+## Label inventory (Beacon, December 30)
+
+Every `Label: {{TOKEN}}` line in the prompt part of the 38 hero templates
+(file counts in brackets):
+
+- One slot, several labels:
+  - `BACKGROUND` uses Background (20), Environment (7), Background and
+    lighting (2), Location (2) and Studio backdrop (1).
+  - `WEARING` uses Wearing (4), Clothing (2) and Result (4).
+  - `LEGS_FEET` uses Legs & feet (9), Footwear (3) and Legs and feet (2).
+  - `FIGURE` uses Body (4) and Figure (4).
+  - `FRAMING` uses Framing (2) and Shot (2).
+- One label, several slots:
+  - `Pose:` holds `VIEW` (11) or `POSE` (3).
+  - `Eyes:` holds `EYE_COLOR_PART` (3), `LASH` (4), `EYE_DETAIL` (2) or
+    `EYE` (1).
+  - `Skin:` holds `SKIN`, `SKIN_EDIT` or `SKIN_LINE`.
+  - `Hair:` holds `ALPHA_HAIR` or `HAIR_POLICY`.
+  - `Body:` holds `BODY`, `FIGURE` or `ALPHA_BODY_KEEP`, and `Physique:`
+    holds `BODY_POLICY`.
+- Unlabelled tokens on their own line: `KEY_BLOCK` (26), `KEEP_LINE` (17),
+  `PHOTO_STYLE` (11), `BODY_CONTOUR` (10), `POSE` (9), `REALM` (9),
+  `EFFECTS` (8), `EYE_EFFECT` (8), `MAKEUP_LINE` (7), `VIEW` (7), `STRIP`
+  (5), `BREEZE` (4) and `EXTRAS` (4). The `CUSTOM_*` tokens appear once
+  each.
+
+## Proposal: template skeleton and slot table (Beacon, December 30)
+
+A proposal for review, not a decision. Every hero template would draw its
+prompt lines from one skeleton. A template keeps the lines it needs and
+leaves out none of the swappable slots: each one is an optional `?` line,
+so an empty value renders nothing, and the generator always fills a
+default (see the decisions above). Fixed instructions (the task, preserve
+and result sentences) stay template text around the slots. The order
+below follows today's most common order (task, subject, wardrobe, pose,
+scene, camera, result); whether order matters on Qwen21 needs a test.
+
+```text
+{{EDIT_TASK}}                      fixed task sentence (template text)
+?Likeness: {{LIKENESS}}
+?{{KEY_BLOCK}}                     key-detail block, generator-built
+?Body: {{BODY}}                    one line per physique field (see table)
+?Skin: {{SKIN}}
+?Hair: {{HAIRSTYLE}}
+?Hair color: {{HAIR_COLOR}}
+?Eyes: {{EYE_COLOR}}
+?Makeup: {{MAKEUP}}
+?Wearing: {{WEARING}}
+?Headwear: {{HEADWEAR}}
+?Jewelry: {{JEWELRY}}
+?Arms: {{ARMS}}
+?Back: {{BACK}}
+?Footwear: {{FOOTWEAR}}
+?Pose: {{POSE}}
+?Gesture: {{GESTURE}}
+?Expression: {{EXPRESSION}}
+?Gaze: {{GAZE}}
+?Background: {{BACKGROUND}}
+?Setting: {{SETTING}}
+?Lighting: {{LIGHTING}}
+?Camera: {{CAMERA}}
+?Framing: {{FRAMING}}
+?Palette: {{PALETTE}}
+?Effects: {{EFFECTS}}
+?Eyes effect: {{EYE_EFFECT}}
+?Companion: {{COMPANION}}
+?Style: {{PHOTO_STYLE}}
+{{RESULT}}                         fixed result sentence (template text)
+```
+
+| Slot | Label | Today's labels and tokens | Choice source | Default coupling | Swappable |
+| --- | --- | --- | --- | --- | --- |
+| Pose | `Pose:` | `Pose:` with `VIEW` or `POSE`; bare `POSE`, `VIEW` | `studio/views`, `motion/*` | Brings Expression and Gaze | Yes (one dropdown) |
+| Gesture | `Gesture:` | `Gesture:` (2) | `studio/gesture` | None | Later |
+| Expression | `Expression:` | `Expression:` (10) | `motion/expressions` | From the pose | Yes |
+| Gaze | `Gaze:` | `Gaze:` (4); inside `Eyes:` | `motion/gaze` | From the pose | Yes |
+| Wearing | `Wearing:` | Wearing, Clothing, Result; `Wearing` with no colon | `wardrobe/clothing`, `wardrobe/swimwear`, `wardrobe/armor` | Brings Footwear | Yes (pilot) |
+| Footwear | `Footwear:` | Legs & feet, Legs and feet, Footwear | `wardrobe/footwear` | From the outfit | Yes |
+| Headwear, Jewelry, Arms, Back | Same | Same (6 to 11 each) | `wardrobe/*` | From the outfit, where a card sets it | Later |
+| Background | `Background:` | Background, Environment, Location, Studio backdrop, Background and lighting | `backgrounds/*` | None | Yes |
+| Setting | `Setting:` | Bare `REALM`; `Setting`, `World` in scene beats | `realms`, `themes` | None | Later |
+| Lighting | `Lighting:` | `Lighting:` (13) | `studio/lighting` | None | Yes |
+| Camera, Framing | `Camera:`, `Framing:` | Camera; Framing or Shot | `studio/photography`, `studio/framing` | None | Later |
+| Body fields | `Body:` lines, or one label per field (open) | Body, Figure, Physique, Bust; bare `BODY_CONTOUR` | Hero card physique, explicit body type | Fixed for named heroes | Test subjects only |
+| Hair | `Hair:` and `Hair color:` (open) | `Hair:` used twice; `ALPHA_HAIR`, `HAIR_POLICY` joins | Hero card; `cosmetics/highlights` | Fixed for named heroes | Later |
+| Eyes | `Eyes:` and `Eyes effect:` (open) | `Eyes:` for colour, lashes, detail or gaze; bare `EYE_EFFECT` | Hero card | Fixed | No |
+| Makeup | `Makeup:` | Bare `MAKEUP_LINE` (carries its own label) | `cosmetics/makeup` | Hero default | Later |
+| Effects | `Effects:` | Bare `EFFECTS` (8) | `wardrobe/effects` | None | Later |
+| Style | `Style:` (open) | Bare `PHOTO_STYLE` (11) | `studio/photography` | None | No |
+
+Notes on the proposal:
+
+- The `Hair color:` and `Eyes effect:` forms follow the user's "standard
+  label plus a qualifier" idea (`Hair <qualifier>:`); the qualifier set
+  is not settled (see [open questions](#open-questions)).
+- Retired labels: Environment, Location, Studio backdrop, Background and
+  lighting, Clothing, Legs & feet, Legs and feet, Figure, Physique and
+  Shot. `Result:` stays a fixed sentence, not a slot label.
+- `KEEP_LINE`, `STRIP`, `EXTRAS`, `BREEZE` and the `ALPHA_*` sentences are
+  generator-built instructions, not slots; they stay as template text or
+  move into the task sentence.
+- "Swappable" marks the first client dropdowns (the pilot is Female
+  1_Alpha outfits); "Later" slots follow the same skeleton but are filled
+  only by the generator for now.
+- Choice sources are today's `data/art` folders. How a set or base set
+  limits a list (for example only dresses and gowns) is still open, as
+  the user noted in the choice-sources answer.
 
 ## User source (verbatim, December 30)
 
