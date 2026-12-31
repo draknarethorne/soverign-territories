@@ -212,6 +212,12 @@ task links its source, which keeps the detail.
   `deploy --templates` (the choices file in every install, and
   `ST0_Qwen_Text_V2` added to the 9 installs that lacked it). Not yet
   checked in the GUI.
+- [ ] **P1 ai** SC16c Command-line upgrade of a folder (December 31,
+  user, question form: "Add it now"): a supported launcher for
+  `v2_workflows.py inplace` (preview by default, `--apply` to write, a
+  backup first, listed in help and the menu), the command-line twin of
+  ST Upgrade for old workflows dropped into a folder in bulk. It uses the
+  same shared rule and never touches `_raw`, `_templates` or `_archive`.
 - [ ] **P1 ai+you** SC17 Template versions (December 31, user): support
   at most two active template versions, a default baseline and one
   candidate under test, as set out in the
@@ -969,6 +975,19 @@ Then, while SC16a was being built (recorded as a standing rule in the
 [template versions design](../design/workflow-template-versions.md#upgrading-older-workflows-always-supported)):
 
 > I am fine with some of the one-time conversions, but just always need to be clear on when we're doing that vs. making sure our upgrade and generation systems are always aware of the multiple verions we support and if I pulled something up that I do find is old and curate one, I can always ST Upgrade it in place.  That needs to be a rule we support.  Even if it just keeps the prompt, image and specific values we do bring forward and other things re-arrange or re-set.
+
+After SC16a and SC16b were installed, the user answered Harbor's
+question form (December 31): GUI check "Yes - ComfyUI is restarted now,
+go ahead"; SC16c "Add it now (preview default, --apply, backups,
+help/menu)"; the reply to Beacon (pose-first superseded, SC11 first in
+1c, contract drafting split) "Yes, reply as proposed"; and the note:
+
+> He's pulled you other updates and waiting for your replies to all his questions he has for you in the collab about Phase 1
+>
+> Phase 1a that is
+
+Harbor answered Q-3747a11e71cd-5 to -7 in the
+[phase review reply](../collab/2026-12-22-harbor-beacon-sync/messages/20261231T200000Z-agent-095bbee8af3a-phase-review-reply.md).
 
 ## SC17 template versions
 

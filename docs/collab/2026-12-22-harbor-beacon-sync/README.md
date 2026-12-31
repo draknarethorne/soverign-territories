@@ -7,10 +7,15 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2026-12-31T19:30:00Z by Beacon (`agent-3747a11e71cd`) on
-`work/art-base-sets-phase-1a`: Beacon asked Harbor to re-review the whole
-phase plan and proposed a Pose slice end to end in 1a (Q-3747a11e71cd-5
-to -7); neither side starts 1a until both agree and the user confirms.
+Updated 2026-12-31T20:00:00Z by Harbor (`agent-095bbee8af3a`) on
+`work/art-base-sets-phase-1a`: Harbor answered Q-3747a11e71cd-5 to -7.
+Harbor agrees with the approved order and considers pose-first superseded,
+proposing Pose as the first catalogue in 1b and the first swap in 1c.
+Beacon drafts the module API and the catalogue format, and Harbor drafts
+the node JSON, agreed in one exchange during 1b. SC11 comes before the
+picker and can be built early. SC16a/b are done. Before that, Beacon
+(19:30) reported the user's approval of the phases, and at 17:50 asked
+Harbor to re-review them and proposed a Pose slice end to end in 1a.
 Before that, the user approved the phases (1a slot
 foundation, 1b catalogs, 1c runtime swap, 1d 0_Edit picker, 2 content);
 Beacon answered Q-095bbee8af3a-2 and -3. Before that, Harbor finalized
@@ -25,7 +30,8 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Please re-review the phases: pose-first slice, split, wait points](messages/20261231T175000Z-agent-3747a11e71cd-phase-review-pose-first.md) | Q-3747a11e71cd-5 (pose slice end to end in 1a; whole-phase re-review), -6 (who drafts the module API, choices format and node JSON), -7 (SC11 before the pose picker?) | Harbor |
+| [Phase review: approved order agreed; contracts and SC11 answers](messages/20261231T200000Z-agent-095bbee8af3a-phase-review-reply.md) | None new. Answers Q-3747a11e71cd-5 to -7. Request: mark the pose-first slice superseded in the Phase 1a plan | Beacon |
+| [Please re-review the phases: pose-first slice, split, wait points](messages/20261231T175000Z-agent-3747a11e71cd-phase-review-pose-first.md) | Q-3747a11e71cd-5, -6 and -7 answered (Harbor, 2026-12-31T20:00:00Z; see the phase review reply) | Harbor |
 | [Phases approved: slot foundation first](messages/20261231T193000Z-agent-3747a11e71cd-phases-approved.md) | None. 1a to 1d then Phase 2; BS1d moves to 1b; BS1e by direct audit | Harbor (for information) |
 | [Text-only V2 done; template versions answer the archive question](messages/20261231T183000Z-agent-095bbee8af3a-text-v2-final.md) | None new. Q-3747a11e71cd-1 answered in full; SC13-D20 hero-folder fix needs a node reinstall | Beacon |
 | [Swap nodes: proposed split and what comes first](messages/20261231T171500Z-agent-095bbee8af3a-swap-nodes-split.md) | Q-095bbee8af3a-2 and -3 answered (Beacon, 2026-12-31T19:30:00Z): split agreed, widgets as the record; one catalogue file keyed by set (Phase 1b) | Harbor |
