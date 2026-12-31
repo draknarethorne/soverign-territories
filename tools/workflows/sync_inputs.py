@@ -50,7 +50,7 @@ def referenced(wf):
 
     for n in nodes(wf):
         wv = n.get("widgets_values")
-        if cw.v2_workflows.kind_of(n) in ("LoadImage", cw.v2_workflows.LOADER) and isinstance(wv, list) and wv and isinstance(wv[0], str):
+        if n.get("type") in ("LoadImage", cw.v2_workflows.LOADER) and isinstance(wv, list) and wv and isinstance(wv[0], str):
             names.add(wv[0])
     return names
 

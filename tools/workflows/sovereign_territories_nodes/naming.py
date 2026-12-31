@@ -30,9 +30,9 @@ MODEL_LOADERS = ("UNETLoader", "UnetLoaderGGUF", "CheckpointLoaderSimple")
 MODEL_INPUTS = ("unet_name", "ckpt_name")
 # Input layout: <Category>/<Character or person folder>/<person>_image_<id>_944x1104.png (Models use the person as the folder).
 CATEGORIES = ("Sisters", "Angels", "Models", "Prospects", "Potentials", "Artists", "Various")
-# The ST node types, each with its prototype name (STPOC*, a deprecated alias until SC13k migrates the workspaces).
-LOADERS = ("LoadImage", "STLoadImage", "STPOCLoadImage")
-PREFIX_TYPES = ("STFilenamePrefix", "STPOCFilenamePrefix")
+# The ST node types.
+LOADERS = ("LoadImage", "STLoadImage")
+PREFIX_TYPES = ("STFilenamePrefix",)
 GENERIC_NAMES = {
     "alpha", "facebook", "female", "image", "input", "male", "output",
     "photo", "pic", "shot", "unknown", "various",

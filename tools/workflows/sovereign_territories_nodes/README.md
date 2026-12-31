@@ -10,9 +10,9 @@
 > point at the current location. Until December 30 the nodes were
 > `STPOCLoadImage` ("ST POC Load Image + Filename") and `STPOCFilenamePrefix`
 > ("ST POC Filename Prefix") in the installed folder `st_filename_naming_poc`.
-> Those type names still load as hidden deprecated aliases until every
-> workspace is migrated (SC13k); deploy, convert and ST Upgrade rewrite them,
-> and `bin\comfy-nodes.cmd --apply` backs up and removes the old folder.
+> Every workspace was migrated on December 31, 2026 (SC13k) and the old names,
+> their aliases and the old folder's retirement were then removed: a workflow
+> still saved under an old name no longer loads.
 
 Originally a standalone custom-node prototype.
 The matching workflow is

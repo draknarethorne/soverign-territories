@@ -1,7 +1,7 @@
 import { app } from "../../scripts/app.js";
 import { attachPresets } from "./preset_sync.js";
 
-const NODES = ["STFilenamePrefix", "STPOCFilenamePrefix"];  // with the prototype's name (SC13m)
+const NODES = ["STFilenamePrefix"];
 
 app.registerExtension({
   name: "Sovereign.FilenamePrefixPresets",

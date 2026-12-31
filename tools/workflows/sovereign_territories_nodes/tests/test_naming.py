@@ -438,14 +438,6 @@ class NodeIntegrationTests(unittest.TestCase):
         self.assertIn("No reliable image ID", out["status"])
         self.assertEqual(list(self.module.STFilenamePrefix.RETURN_NAMES), list(convert.OUTPUTS))
 
-    def test_prototype_node_names_still_load_but_are_hidden(self):
-        mappings, names = self.module.NODE_CLASS_MAPPINGS, self.module.NODE_DISPLAY_NAME_MAPPINGS
-        self.assertEqual((names["STLoadImage"], names["STFilenamePrefix"]), ("ST Load Image", "ST Filename Prefix"))
-        for old, new in convert.OLD_TYPES.items():
-            self.assertTrue(issubclass(mappings[old], mappings[new]))
-            self.assertTrue(getattr(mappings[old], "DEPRECATED", False))
-            self.assertFalse(getattr(mappings[new], "DEPRECATED", False))
-
     def test_engine_and_variant_are_fields_of_their_own_and_appear_once(self):
         node = self.module.STFilenamePrefix()
         source = "Models/victorya_vale/victorya_vale_image_7527116104757984298_944x1104.png"
@@ -725,26 +717,6 @@ class ConvertTests(unittest.TestCase):
                 else:
                     self.assertEqual(convert.converted_prefix(case["values"], case["group"]),
                                      (case["expected"], case["replaced"]))
-
-    def test_normalize_retypes_prototype_nodes_and_titles(self):
-        converted, _, _ = convert.convert(self.static(), hero="Female", group="")
-        loader, prefix = convert.top(converted, "STLoadImage")[0], convert.top(converted, "STFilenamePrefix")[0]
-        preview = convert.top(converted, "PreviewAny")[0]
-        for node, kind, title in ((loader, "STPOCLoadImage", "ST POC Load Image + Filename"),
-                                  (prefix, "STPOCFilenamePrefix", "ST POC Filename Prefix"),
-                                  (preview, "PreviewAny", "Resolved filename values")):
-            node["type"], node["title"] = kind, title
-            node["properties"]["Node name for S&R"] = kind
-        self.assertTrue(convert.is_v2(converted), "the old names are read as today's")
-        self.assertRaises(convert.Skip, convert.convert, converted)
-        self.assertEqual(convert.normalize(converted), (True, ""))
-        self.assertEqual([(n["type"], n["title"], n["properties"]["Node name for S&R"]) for n in (loader, prefix, preview)],
-                         [("STLoadImage", "ST Load Image", "STLoadImage"),
-                          ("STFilenamePrefix", "ST Filename Prefix", "STFilenamePrefix"),
-                          ("PreviewAny", "ST Resolved Filename", "PreviewAny")])
-        self.assertEqual(convert.normalize(converted), (False, ""))
-        prefix["title"] = "My prefix"
-        self.assertFalse(convert.retype(converted), "a title someone chose is kept")
 
     def test_normalize_saves_the_updated_layout_and_replaces_literal_templates(self):
         converted, _, _ = convert.convert(self.static(), hero="Female")

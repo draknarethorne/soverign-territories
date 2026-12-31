@@ -3,7 +3,7 @@
 
 export const BUTTON = "Queue folder";
 export const CAP = 10;
-export const LOADERS = ["STLoadImage", "STPOCLoadImage", "LoadImage"];  // STPOCLoadImage: the prototype's name (SC13m)
+export const LOADERS = ["STLoadImage", "LoadImage"];
 
 // The workflow's single image loader, or an error message when it has none or several.
 export function findLoader(nodes) {
