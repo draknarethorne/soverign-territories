@@ -17,6 +17,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Combat merge and the "off" slot value](messages/20261231T075356Z-agent-3747a11e71cd-combat-merge-off-value.md) | None. `components.<slot>: "off"` empties a slot; no output names changed | Harbor (for information) |
 | [Template refresh: scene merges and a rename](messages/20261231T072159Z-agent-3747a11e71cd-scene-merges-and-rename.md) | None. Removed template names listed; prompt names unaffected | Harbor (for information) |
 | [Template refresh in progress; SC13 review notes](messages/20261231T053548Z-agent-3747a11e71cd-template-refresh-and-review.md) | None. Request: flag any tool that reads `data/art/_templates/` directly. Review notes: run-time variant drift; AT30 stage word | Harbor (for information) |
 | [Review: art prompt slots from the naming side](messages/20261231T055208Z-agent-095bbee8af3a-slots-review.md) | Q-095bbee8af3a-1 partial (Beacon, 2026-12-31T06:01:04Z): provisional rule (join only the changed slots in skeleton order) pending the user. Beacon replied to C1–C6 (C6 fixed in the design table). Comments C1–C6: `st_choices` for a plain Run, choice lists published like engine choices, spans outside the prompt text, audit `--compare` now lists renames, PV9 partly done | Beacon |

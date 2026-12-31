@@ -343,6 +343,27 @@ Direction so far (details and sources in the analysis):
       and `legs`), so a byte-identical merge needs those to come from the
       wearing piece; Beacon will propose it rather than change the
       experiments' text.
+    - Decisions for the user (Beacon, December 31):
+      1. `scene-minimal`: merge it with the bust negatives added (140
+         prompts gain them), or keep it separate?
+      2. `bare-base`/`bare-neutral`: move their differing sentences into
+         the wearing pieces so one template serves both?
+      3. `pose-female`/`pose-male` drift beyond the pronoun: the female
+         copy has the key-details block, an optional skin line, toenails,
+         a lash and lip line and a "Critical details override the
+         reference" sentence; the male copy has none of these. Align them
+         to one template with optional lines, or keep both?
+      4. Framing has several homes: `studio/framing` pieces (the
+         `framing` slot), `edits/policies/framing-full-length.json`
+         (defaulted into the `camera` slot), and fixed sentences in
+         `scene-staged`, the `bare-*` experiments and
+         `firered-prime-face-lock`. Make the `framing` pieces the single
+         home?
+      5. Renames: Beacon renamed `scene-with-outfit` to `scene-complete`
+         without proposing it first (`6bfde85734`; easy to revert).
+         Further candidates: `pose-*` to `alpha-pose-*`; clarify
+         `showcase` against `showcase-photo`; archive
+         `firered-prime-face-lock.txt` (0 cards).
 
   **Gate:** prompt comparison per chunk; user review before deployment.
 - [ ] **P2 ai+you** PV8 Wardrobe choices after PV1.
