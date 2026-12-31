@@ -510,6 +510,48 @@ reconsidered only if this per-slot approach stalls.
 - The wearing text carries palette tokens (`{{PRIMARY}}`, `{{METAL}}`),
   so the client's token map is needed even in the pilot.
 
+**Later answers (December 30, evening):** negatives stay general (no
+per-choice negative fragments; slot-specific negatives get reviewed and
+trimmed instead); choice lists do not filter by `compatibleStages`; the
+pilot is Female `1_Alpha/4_Outfits` only; footwear waits for this audit.
+
+**Footwear audit (Beacon, December 30).** Scanned every `data/art` piece,
+2,931 `_base_sets`/`_sets` cards, the hero templates and 41,524 rendered
+prompts:
+
+| Finding | Evidence |
+| --- | --- |
+| Footwear pieces | 84 under `wardrobe/footwear` (`kind: legs_feet`); 129 `legs_feet` pieces in all |
+| Wearing pieces that name footwear in their own text | 44 of 595 (for example "matching flat trainers", "matching open-toed high heels", "breeches tucked into the boots") |
+| Wearing pieces that nest `{{FOOTWEAR}}` | 25 (101 cards); one also names heels and bare feet |
+| Cards with wearing that names footwear **and** a separate `legs_feet` | 63 cards, 18 wearing pieces; the leggings card renders "matching flat trainers" and "Footwear: … canvas sneakers" |
+| Cards with wearing but no `legs_feet` | 487; footwear comes only from the wearing text, or is absent |
+| Rendered `Wearing` lines naming footwear | about 5,800 prompts ("bare feet" 3,574, heels 667, sandals 529, shoes 447, sneakers 276) |
+| Footwear label spellings | `Footwear:`, `Legs & feet:` and `Legs and feet:`; tokens `{{LEGS_FEET}}` and `{{FOOTWEAR}}` |
+| Wearing label spellings | `Wearing:`, `Wearing` (no colon), `Clothing:`, and `Result: she is wearing` |
+| Pose wording in a footwear piece | `wardrobe/footwear/barefoot/barefoot-a-pose.json` ("planted flat on the floor, slightly apart with the toes pointing the same way as the hips"); 20 cards, 325 rendered prompts |
+| Templates without a footwear line | `scene-minimal-human.txt` relies on the wearing text |
+
+Beacon's recommendation, for user review:
+
+1. Footwear lives only in its own slot: one label (`Footwear:`) and one
+   token (`{{FOOTWEAR}}`, with `LEGS_FEET` kept as an alias until the
+   templates are converted).
+2. Each wearing piece may declare a default footwear piece. The generator
+   fills `Footwear:` from the card, then from the outfit's default; the
+   client's Footwear dropdown overrides it. This is the agreed "outfit
+   default plus override".
+3. Remove footwear words from the 44 wearing pieces and the `{{FOOTWEAR}}`
+   nesting from the 25. Where the outfit names its footwear ("matching
+   flat trainers"), move it into an existing or new footwear piece and set
+   that piece as the outfit's default.
+4. Garment text that only refers to footwear ("tucked into the boots") is
+   a coupling question for the user, not an automatic strip.
+5. Move the stance wording out of `barefoot-a-pose` into the pose (view)
+   slot, and leave a plain bare-feet piece.
+6. Settle the `Wearing:` and `Footwear:` labels for every template as part
+   of PV7, and check them on Qwen21 before adopting them.
+
 ### Tasks
 
 - [ ] **P1 ai+you** PV7 Shared slot vocabulary, ahead of PV1.
@@ -611,6 +653,10 @@ One other option is we unwind some or all of the concatenation and we fix all th
 
 ``````text
 Pilot form answers: footwear=both, view=Those would be handled by Poses and not outfit x choice - since those are all pre-wired poses.  So the outfit choice is separate from the pose choice which both are built into that single workflow, categories=tidy-folders, figureOverrides=Those items are beyond the poses - but yes, some of them are likely to be swappable - but when we get to a character, typically they are pre-defined for the character in their main .json so we might now want to swap - but general ones in Test like Female and Male and even Sarazin and Nizaras should be more flexible as those are truly places to test things on different incoming characters., gazeLines=swappable, pilot=I am open to working on either outfits or poses - which ever is the least complicated to pilot this with and not make it overly complicated and prove the drop-down and swappable pieces., notes=Keep on digging and asking questions
+``````
+
+``````text
+Footwear/negatives/stages/scope form answers: footwearLeak=I am not entire sure what makes the most sense and how many places where we bundle in footwear into an outfit vs. having the outfit just focus on the bodywear.  I guess, I am not sure the best way.  I'd want to understand just how many place specify footwear as a separte item vs. buried in their prompts so we can eliminate duplication and come up with the best approach.  You recommendation after the audit iwll be key., negatives=Nah - I think that the negative is mainly targeted at the general prompt.  If we have ones that are so specific - those negatives may need to be adjusted anyway as what I have found is the best focus is on most common negatives to avoid ALWAYS and it's rare that a negative impacts the final output., stages=drop, pilotScope=female-alpha
 ``````
 
 <!-- markdownlint-enable MD013 -->
