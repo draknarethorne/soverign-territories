@@ -15,7 +15,7 @@ delivered `0_Edit`; remaining work is in the
 | Workflow | Engine | Input |
 | --- | --- | --- |
 | `Hero_Qwen_Alpha_1_Prime` | Qwen | the hero's chosen scaled photo |
-| `Hero_FireRed_Alpha_1_Prime` | FireRed | the hero's chosen scaled photo, with the identity lock below |
+| `Hero_FireRed_Alpha_1_Prime` | FireRed | the hero's chosen scaled photo |
 
 The normal Prime path is used for full-length and partial-body source photos.
 The prompt asks the model to continue a partial image into a full figure; if a
@@ -23,28 +23,16 @@ source is not suitable, choose another photo. No partial-body frame is made or
 configured. Using the maintained chest crop (`944x1104\gallery\chest`) as a Prime input
 is only a future experiment and is not implemented.
 
-FireRed sometimes invents a face instead of using the one in the photo,
-especially when the head is turned. Its Prime prompt therefore starts with an
-identity lock (`data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt`,
-set by `engines.firered.primeFace`).
+FireRed's Prime prompt is the same as Qwen's. The FireRed-only identity
+lock that used to be put in front of it (`engines.firered.primeFace`) was an
+experiment; it was retired on December 31, 2026 and its text archived at
+`data/art/_templates/_archive/heroes/1_Alpha/firered-prime-face-lock.txt`.
 
-Face preservation is not FireRed-only: Edit and Alpha can select the shared
+Face preservation is shared by both engines: Edit and Alpha can select the
 [`preserve-face-shape` piece](../../data/art/reference/appearance/preserve-face-shape.json),
-and the shared pose shells can select it too. Both engines receive selected
-prompt instructions. The FireRed Prime prefix is an additional early anchor,
-not the shared face policy: it also mentions skin, head orientation and
-full-body framing. Applying it unchanged to every model or phase could
-conflict with deliberate skin changes, close-ups or other framing. Compare
-matched sources and prompts before removing or generalizing that prefix;
-rendered likeness and the effect of repetition remain unverified.
-The full-body prefix no longer requires standing, so it does not contradict a
-selected crouch. The ordered Alpha shell also allows an optional final
-`face_policy` anchor when an assembly deliberately selects one.
-
-Edit the file to tune it, then preview and run
-`bin\refresh.cmd HERO --engine firered --stage alpha --dry-run` and
-`bin\refresh.cmd HERO --engine firered --stage alpha`. Remove `primeFace`
-from the settings to switch it off.
+and the shared pose shells can select it too. The ordered Alpha shell also
+allows an optional final `face_policy` anchor when an assembly deliberately
+selects one.
 
 ## Comparing Prime renders
 

@@ -9,12 +9,12 @@ const paths = ["_templates/ST2_Qwen_Edit.json", "_templates/ST2_Qwen_Edit_V2.jso
 assert.deepEqual(templateNames(paths), ["ST2_Qwen_Edit_V2", "ST2_Qwen_Edit_V3", "ST7_MiniMax_Video"]);
 
 // Engine: the standard version is the plain engine; another version is part of it; a known engine's rules carry over.
-const choices = { compose: { firered: { label: "FireRed", template: "ST3_FireRed_Final", primeFace: "LOCK" } } };
+const choices = { compose: { firered: { label: "FireRed", template: "ST3_FireRed_Final", turbo: true } } };
 assert.deepEqual(templateEngine("ST2_Qwen_Edit_V3"), { engine: "qwen_v3",
   info: { label: "Qwen_V3", template: "ST2_Qwen_Edit_V3", file: "ST2_Qwen_Edit_V3.json" } });
 assert.equal(templateEngine("ST2_Qwen21_Edit_V2").engine, "qwen21");
 assert.deepEqual(templateEngine("ST3_FireRed_Edit_V2", choices).info, { label: "FireRed", template: "ST3_FireRed_Edit_V2",
-  primeFace: "LOCK", file: "ST3_FireRed_Edit_V2.json" });
+  turbo: true, file: "ST3_FireRed_Edit_V2.json" });
 assert.equal(templateEngine("image_flux_basic"), null);
 
 // Jobs: each chosen workflow with each template, beside it in the engine's folder (a hand-named one with the engine as

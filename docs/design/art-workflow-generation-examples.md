@@ -145,7 +145,7 @@ selected path; it never remaps destinations.
 
 | Source | Current name predicate | Standard (source folder) |
 | --- | --- | --- |
-| FireRed `1_Alpha\1_Prime\angelica-alpha-prime-3qg` | Face lock (`_Alpha_1_Prime` in stem) | Face lock (under `1_Prime`); identical for every FireRed item |
+| FireRed `1_Alpha\1_Prime\angelica-alpha-prime-3qg` | Face lock (`_Alpha_1_Prime` in stem) | Face lock (under `1_Prime`); identical for every FireRed item. The face lock was retired December 31, 2026. |
 | `1_Alpha\2_Bare\base\angelica-alpha-bare-base` | First shot (`_Alpha_2_BareBase`) | First shot (under `2_Bare\base`) |
 | `1_Alpha\1_Prime\ordered\angelica-alpha-prime-ordered-audition` | Not a first shot | First shot; 1 of 35 listed deltas |
 | Female `3_Footwear\barefoot\female-alpha-barefoot-prime-input-a` | `output` gives `Female_Alpha_3_Barefoot_Prime_A`; exact-name `inputRoleOverrides` -> `prime` | Renamed to `female-alpha-barefoot-prime-a`, so the name stays `Female_Alpha_3_Barefoot_Prime_A`; override deleted; LoadImage pre-fill follows the footwear folder (`bare`), and the user picks the image |

@@ -200,8 +200,8 @@ and zero duplicate source stems across both trees.
    specific image (approved December 6). `art.artIdentity` in gameplay cards points to identity files
    outside `_sets` and is unaffected. Old/new lists remain one-time preview evidence.
 8. **Semantics from the source folder, not names.**
-   - FireRed face lock applies only to FireRed sources under `1_Alpha\1_Prime\`.
-     This matches the current name predicate for every FireRed item.
+   - FireRed face lock: retired December 31, 2026 (no engine-specific Prime
+     prefix remains).
    - A first shot is under `1_Alpha\1_Prime\` or `1_Alpha\2_Bare\base|neutral\`.
      It uses the pose template, takes the photo and can use flows. It differs
      from today's predicate for 35 sources: 32 `1_Prime\ordered\*-audition`

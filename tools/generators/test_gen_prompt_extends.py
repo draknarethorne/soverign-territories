@@ -1599,7 +1599,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                                 ({"denoise": "~0.8-0.4"}, "denoise must be a range"),
                                 ({"denoise": "~0.8-1.2"}, "denoise must be a range"),
                                 ({"denoise_hint": "{{DENOISE}}"}, "denoise_hint is retired"),
-                                ({"denoise": "~0.5-0.7", "template": "data/art/_templates/heroes/1_Alpha/firered-prime-face-lock.txt"},
+                                ({"denoise": "~0.5-0.7", "template": "data/art/_templates/cards/card-art.txt"},
                                  "denoise has no effect")):
             card = dict(original, **change)
 
@@ -2139,7 +2139,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
         templates = root / "data/art/_templates"
         count = 0
         for path in cards_under(templates, "*.txt"):
-            if "_archive" in path.parts or path.name == "firered-prime-face-lock.txt":
+            if "_archive" in path.parts:
                 continue
             template = path.read_text(encoding="utf-8")
             positive = template.split("prompt:", 1)[1].split("negative prompt:", 1)[0]

@@ -17,6 +17,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [FireRed face lock retired; slot storage proposal](messages/20261231T152003Z-agent-3747a11e71cd-face-lock-retired-slot-storage.md) | Q-3747a11e71cd-2 open: label-anchored slot lookup instead of recorded spans. Face lock removed from `compose.js`; nodes need a reinstall at the next deploy | Harbor |
 | [Combat merge and the "off" slot value](messages/20261231T075356Z-agent-3747a11e71cd-combat-merge-off-value.md) | None. `components.<slot>: "off"` empties a slot; no output names changed | Harbor (for information) |
 | [Template refresh: scene merges and a rename](messages/20261231T072159Z-agent-3747a11e71cd-scene-merges-and-rename.md) | None. Removed template names listed; prompt names unaffected | Harbor (for information) |
 | [Template refresh in progress; SC13 review notes](messages/20261231T053548Z-agent-3747a11e71cd-template-refresh-and-review.md) | None. Request: flag any tool that reads `data/art/_templates/` directly. Review notes: run-time variant drift; AT30 stage word | Harbor (for information) |

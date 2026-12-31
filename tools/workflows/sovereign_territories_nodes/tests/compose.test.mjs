@@ -50,9 +50,9 @@ assert.throws(() => enginePrefix("g/female/other/Female_Qwen_X", "Female/moved",
 assert.throws(() => enginePrefix("g/female/x/Renamed", "x", "Female_Qwen_X", "Female_FireRed_X", "firered"),
   /is not its workflow name/);
 
-// FireRed prompts: identity lock before a Prime; Signature's environment moved up, effects appended to scenes.
-const fr = { primeFace: "LOCK", envFirst: ["Signature"], fx: "FX" };
-assert.equal(enginePrompt(fr, "P", "Female_Qwen_Alpha_1_Prime", "Female/1_Alpha/1_Prime"), "LOCK\n\nP");
+// FireRed prompts: a Prime is unchanged; Signature's environment moved up, effects appended to scenes.
+const fr = { envFirst: ["Signature"], fx: "FX" };
+assert.equal(enginePrompt(fr, "P", "Female_Qwen_Alpha_1_Prime", "Female/1_Alpha/1_Prime"), "P");
 assert.equal(enginePrompt(fr, "P", "Female_Qwen_Scene_Pool", "5_Scenes/glamour"), "P\n\nFX");
 assert.equal(enginePrompt(fr, "Maintain strict fidelity.\n\nShe stands.\nEnvironment: a hall\n\nLight.",
   "Female_Qwen_Scene_Signature", "5_Scenes/signature"),

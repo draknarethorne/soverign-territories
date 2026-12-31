@@ -5,7 +5,7 @@ import { upgradeActions, upgradeBase, upgradeTemplate, upgradeWorkflow } from ".
 import { planUpgrade, upgradeFolders, upgradeRequest, upgradeSources } from "../web/upgrade.js";
 
 const engines = { qwen: { label: "Qwen", models: ["qwen_image_edit"] }, firered: { label: "FireRed", models: ["firered"] } };
-const FIRE = { label: "FireRed", template: "ST3_FireRed_Final", turbo: true, primeFace: "LOCK" };
+const FIRE = { label: "FireRed", template: "ST3_FireRed_Final", turbo: true };
 const QWEN = { label: "Qwen" };
 // A standard (V1) workflow: prompt subgraph running `model`, one loader and a saver with a literal prefix. A FireRed
 // prompt node is positive-only (its second value is the turbo switch).
@@ -42,8 +42,8 @@ assert.deepEqual(upgradeActions(path, "qwen", ["qwen"], engines, () => true), [
 assert.equal(upgradeActions(path, "qwen", ["firered"], engines, () => false)[0].path,
   "_originals/0_Edit/0b_Background/firered/Edit_0b_Background_FireRed_Bare.json");
 
-// A hero's FireRed workflow beside Qwen ones (positive prompt only): its FireRed upgrade keeps its own prompt (no
-// second identity lock) and moves into firered/; its Qwen copy takes the folder's place with the template's negative.
+// A hero's FireRed workflow beside Qwen ones (positive prompt only): its FireRed upgrade keeps its own prompt and
+// moves into firered/; its Qwen copy takes the folder's place with the template's negative.
 const hero = v1("firered_edit.safetensors", "Drakness/Drakness_FireRed_Elegant", true);
 const heroPath = "_originals/1_Alpha/1_Prime/Drakness_FireRed_Elegant.json";
 const f = upgradeWorkflow(hero, template(true), heroPath, "firered", FIRE, 1, engines);
@@ -75,9 +75,9 @@ assert.equal(fields(retyped)[0], "Engine first");
 assert.deepEqual(upgradeActions(heroPath, "firered", ["firered", "qwen"], engines, () => false), [
   { engine: "firered", path: "_originals/1_Alpha/1_Prime/firered/Drakness_FireRed_Elegant.json", action: "move", reason: "" },
   { engine: "qwen", path: "_originals/1_Alpha/1_Prime/Drakness_Qwen_Elegant.json", action: "create", reason: "" }]);
-// A Qwen workflow's FireRed copy gains the identity lock before a Prime, as the generator's does.
+// A Qwen workflow's FireRed copy of a Prime keeps its prompt unchanged, as the generator's does.
 assert.equal(prompt(upgradeWorkflow(old, template(true), "_o/1_Alpha/1_Prime/Hero_Qwen_X.json", "firered", FIRE, 1,
-  engines))[0], "LOCK\n\nown pos");
+  engines))[0], "own pos");
 
 // Unreadable shapes are reported, not guessed.
 assert.throws(() => upgradeWorkflow(v1("qwen_image_edit", "a/b", false, 2), template(false), path, "qwen", QWEN, 1, engines),

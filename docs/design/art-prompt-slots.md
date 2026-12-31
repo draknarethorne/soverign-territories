@@ -208,3 +208,11 @@ templates use labelled lines.
 - How a set or base set limits a choice list.
 - Whether line order matters on Qwen21, and whether labels help or hurt
   (PV2, with renders).
+- Hand-curated prompts (user, December 31). A hand-written template `.txt`
+  that uses the skeleton's slot lines and tokens works as is: a card names
+  it and the generator records its slots like any other. Two gaps remain:
+  generator facts still keyed on template file names (rule 10's header
+  block removes them), and hand-made workflows edited in ComfyUI, which
+  have no generator record of their slots. Beacon now proposes finding
+  every slot by its label line at queue time, generated or not (see the
+  plan's swap POC item); this needs labelled, one-line-per-slot prompts.

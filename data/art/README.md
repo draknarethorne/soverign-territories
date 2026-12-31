@@ -1104,8 +1104,8 @@ The reusable `reference/appearance/preserve-face-shape` piece is selectable
 in Edit, Alpha and pose-stage shells exposing `likeness`. The shared pose
 shell emits its positive instruction but does not currently emit that
 piece's negatives. Selecting it in later poses is opt-in; existing pose
-cards are not changed. FireRed Prime also prepends a separate engine-specific
-identity lock; see [Prime inputs](../../docs/art/prime-flows.md).
+cards are not changed. FireRed Prime uses the same prompt as Qwen; see
+[Prime inputs](../../docs/art/prime-flows.md).
 
 Every hero's A-pose (Alpha 1 Prime, then the Bare and Barefoot images) is the baseline; a library of studio references is derived from it so a specific close-up or
 angle can later be fed in as an image reference instead of re-describing the face with JSON. The studio cards are

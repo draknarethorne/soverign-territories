@@ -264,6 +264,26 @@ Direction so far (details and sources in the analysis):
     published like `st-engine-choices.json`, with a drift test. Open:
     which slot names `{variant}` when two are swapped
     (Q-095bbee8af3a-1).
+  - Hand-made and moved prompts (user, December 31): the user's older
+    ComfyUI workflows, and generated ones whose lines were moved by hand,
+    must be adaptable. A read-only scan of the 247 `workflows/_custom`
+    workflows found labelled lines in 246 (Background 129, Pose 120,
+    Lighting 114, Wearing 110, Expression 46, Footwear 3). Beacon's
+    proposal, for discussion with the user and Harbor: find a slot by its
+    label line at queue time, not by a recorded position, so moved lines
+    keep working. `st_choices` then stores only the chosen choice per
+    slot. An alias map covers old labels (`Environment` as Background);
+    a missing label disables that dropdown; two lines with the same label
+    are reported. An upgrade pass reads older workflows and writes their
+    `st_choices` as "custom" (current text kept), with a read-only report
+    first. Caveat: if Qwen21 prefers prompts without labels, the stored
+    prompt keeps them and compose removes them at queue time.
+  - [ ] Swap POC (user, December 31): before building it into the nodes,
+    show the user a worked example offline (generation into `tmp`, no
+    deploy): the pilot workflow with its stored `st_choices`, the
+    published choice list, the prompt before and after one swap, and the
+    label scan of `_custom` per file. **Gate:** user and Harbor agree the
+    storage approach.
   - Check each proposed label and tag form on Qwen21 before standardising
     on it. Whether labels, sentence openers or paragraphs suit Qwen21 is
     part of PV2 and waits for renders (see the design's "Labels are a
@@ -356,19 +376,18 @@ Direction so far (details and sources in the analysis):
       4. Framing has several homes: `studio/framing` pieces (the
          `framing` slot), `edits/policies/framing-full-length.json`
          (defaulted into the `camera` slot), and fixed sentences in
-         `scene-staged`, the `bare-*` experiments and
-         `firered-prime-face-lock`. Make the `framing` pieces the single
-         home?
+         `scene-staged` and the `bare-*` experiments. Make the `framing`
+         pieces the single home?
       5. Renames: Beacon renamed `scene-with-outfit` to `scene-complete`
          without proposing it first (`6bfde85734`; easy to revert).
          Further candidates: `pose-*` to `alpha-pose-*`; clarify
-         `showcase` against `showcase-photo`. Do not archive
-         `firered-prime-face-lock.txt`: no card uses it, but
-         `workspaces.json` `engines.firered.primeFace` puts it in front of
-         every FireRed Prime prompt (`comfy_workflows.py` and
-         `compose.js`). It is a prefix paragraph, not a template, so it
-         could move to a policy piece; the Prime test is duplicated
-         (Python `is_prime`, JavaScript `/1_Alpha/1_Prime/`).
+         `showcase` against `showcase-photo`.
+      - Done (December 31): the FireRed Prime face lock was retired at the
+        user's request (experiment finished, unused). The paragraph is
+        archived under `_templates/_archive/heroes/1_Alpha/`;
+        `engines.firered.primeFace`, its use in `comfy_workflows.py` and
+        `compose.js`, and its tests were removed. FireRed Prime workflows
+        change at the next deploy; generated prompts do not.
 
   **Gate:** prompt comparison per chunk; user review before deployment.
 - [ ] **P2 ai+you** PV8 Wardrobe choices after PV1.
