@@ -154,6 +154,12 @@ class Derived:
     engine: str = ""
     name_engine: str = ""  # the engine word in the file name itself, checked against the model's engine
     note: str = ""
+    hero: str = ""  # a generated workflow's hero (Angelica in Angelica_Qwen_...), which names a text-only render
+
+
+def folder_key(text):
+    """A folder or hero name compared loosely: corin-tidewalker, Corin_Tidewalker and CorinTidewalker match."""
+    return re.sub(r"[-_ ]+", "", text).casefold()
 
 
 def names_stage(words, folder):
@@ -169,8 +175,8 @@ def derive_workflow(source, neighbours, engines):
     """Stage, label, variant and engine from a workflow's path relative to the install's workflows folder.
 
     stage: every folder up to an engine folder, including a hand-made root (_custom, _originals ...) and any folder
-    below it (Curated); only a generated workflow's hero folder (named like the file) is left out. engine: that
-    folder, or an engine word in the name.
+    below it (Curated); only a generated workflow's hero folder (named like the file, loosely) and any folders above it
+    are left out. engine: that folder, or an engine word in the name.
     variant: folders below the engine folder, then the neighbour rule (neighbour_variant) among `neighbours`, the file
     names in the workflow's folder. label: the name without a hero and the engine, led by the last stage folder's word
     when the name does not already hold that folder (names_stage: Armor_Raven in 4_Wardrobe -> Wardrobe_Armor_Raven;
@@ -186,9 +192,14 @@ def derive_workflow(source, neighbours, engines):
     if at is not None:
         engine, parts, below = engines[parts[at].casefold()], parts[:at], parts[at + 1:]
     # A hand-made branch (_custom, _dynamic, _originals ...) keeps every folder, so copies in different branches never
-    # share an output folder (user, December 30); only a generated workflow's hero folder is left out.
-    if name.hero and parts and parts[0].casefold() == name.hero.casefold():
-        parts = parts[1:]
+    # share an output folder (user, December 30). Only a generated workflow's hero folder is left out, with any deploy
+    # folders above it (Angel Primes' female/Angelica) and matched loosely (Drakn Bound's corin-tidewalker for
+    # CorinTidewalker); it sits before the first stage folder.
+    if name.hero and parts and not parts[0].startswith("_"):
+        coded = next((i for i, p in enumerate(parts) if STAGE_CODE.match(p)), len(parts))
+        at = next((i for i, p in enumerate(parts[:coded]) if folder_key(p) == folder_key(name.hero)), None)
+        if at is not None:
+            parts = parts[at + 1:]
     note = ""
     try:
         subsection = neighbour_variant(directory, name, neighbours, engines)
@@ -199,7 +210,7 @@ def derive_workflow(source, neighbours, engines):
     coded = next((p for p in reversed(parts) if STAGE_CODE.match(p)), "")
     if coded and label and not name.hero and not names_stage(name.words, coded):
         label = f"{STAGE_CODE.sub('', coded)}_{label}"
-    return Derived("/".join(parts), label, variant, engine, name.engine, note)
+    return Derived("/".join(parts), label, variant, engine, name.engine, note, name.hero)
 
 
 # The prefix node's layouts (sovereign_territories_nodes/naming.py re-exports them; web/compose.js keeps a copy that the node tests

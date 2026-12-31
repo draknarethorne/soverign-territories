@@ -200,6 +200,15 @@ def parse_identity(filename: str, fallback_name: str = "Unknown", fallback_id: s
     return Identity(name, image_id, source_stem, tuple(warnings), character or name, category)
 
 
+def no_input_identity(character: str, hero: str, fallback_name: str, fallback_id: str) -> Identity:
+    """The identity of a workflow with no input image (a text-to-image prompt): named by the character field, else the
+    generated workflow's hero, else the fallback name; the id is the fallback id or none, and there is no category."""
+    who = safe_component(character) if character.strip() else safe_component(hero) if hero.strip() else ""
+    name = who or (safe_component(fallback_name) if fallback_name.strip() else "")
+    image_id = safe_component(fallback_id) if fallback_id.strip() else ""
+    return Identity(name, image_id, "", (), who, "")
+
+
 def split_engine(stage: str, label: str, engine: str = "", variant: str = "",
                  engine_from_label: bool = True) -> tuple[str, str, str, str]:
     """(stage, Engine, variant, label) with the engine kept out of the stage folders and the label.
@@ -381,6 +390,9 @@ def resolve_prefix(
     - engine: the model the prompt loads (prompt_engine), else an engine word leading a filled label, else the path;
       a label or path naming another engine than the model gives a note.
     A value still empty is left out of the path with a note; an empty variant silently.
+    filename blank (a text-to-image workflow, no input image): no_input_identity names the render by the character
+    field, else the generated workflow's hero, else the fallback name; category, character, id and source_stem are left
+    out when empty.
 
     find_category(character, name) supplies the category for an image outside any category folder (a root photo)."""
     if layout == CUSTOM:
@@ -390,9 +402,12 @@ def resolve_prefix(
     else:
         raise ValueError(f"Unknown prefix layout: {layout!r}.")
 
-    identity = parse_identity(filename, fallback_name, fallback_id, character)
-    if not identity.category and find_category:
-        identity = replace(identity, category=find_category(identity.character, identity.name) or "")
+    identity = None
+    no_input = not clean_filename(filename)
+    if not no_input:
+        identity = parse_identity(filename, fallback_name, fallback_id, character)
+        if not identity.category and find_category:
+            identity = replace(identity, category=find_category(identity.character, identity.name) or "")
     for _, field, format_spec, conversion in Formatter().parse(template):
         if field is not None and (field not in FIELDS or format_spec or conversion):
             raise ValueError("Use only " + ", ".join("{%s}" % f for f in FIELDS) + ", without formatting or conversions.")
@@ -401,7 +416,9 @@ def resolve_prefix(
     notes = []
     group = group.strip() or workspace_group(workspace)
     from_label, stage_filled = bool(label.strip()), bool(stage.strip())
-    derived = derive_source(source) if source.strip() and not (stage.strip() and label.strip()) else Derived()
+    derived = derive_source(source) if source.strip() and (no_input or not (stage.strip() and label.strip())) else Derived()
+    if no_input:
+        identity = no_input_identity(character, derived.hero, fallback_name, fallback_id)
     stage, label = stage.strip() or without_character(derived.stage, identity), label.strip() or derived.label
     variant = variant.strip() or derived.variant
     if not source.strip() and any(f in used and not v for f, v in (("stage", stage), ("label", label))):
@@ -423,11 +440,15 @@ def resolve_prefix(
     path_engine = shown if used & {"engine", "Engine"} else engine.strip() or label_engine
     values = {
         "name": identity.name, "id": identity.image_id, "source_stem": identity.source_stem,
-        "character": identity.character, "category": identity.category or "Unsorted",
+        "character": identity.character, "category": "" if no_input else identity.category or "Unsorted",
         **workflow_values(template, group, stage, label, path_engine, variant, from_label, stage_filled),
     }
     if not values["variant"]:
         template = drop_field(template, "variant")
+    if no_input:  # a text-to-image render: no input folder, person or image ID to show
+        for field in ("category", "character", "name", "id", "source_stem"):
+            if not values[field]:
+                template = drop_field(template, field)
     for field in ("group", "stage", "engine", "label"):
         tags = ("engine", "Engine") if field == "engine" else (field,)
         if not values[field] and used & set(tags):

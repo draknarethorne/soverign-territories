@@ -194,9 +194,14 @@ reference and its design history. `inputs reset`, `inputs photos` and
 The filename-naming templates are available for manual work and need the
 filename-naming node (see above); the generator does not select them.
 [ST2_Qwen_Edit_V2.json](_templates/ST2_Qwen_Edit_V2.json) is hand-arranged.
-The other `_V2` templates (ST1 A Pose, ST3 FireRed, ST4 Qwen Polish, ST6
+The other `_V2` templates (ST0 Qwen Text, ST1 A Pose, ST3 FireRed, ST4 Qwen Polish, ST6
 Match and Reel) are built from their standard masters but keep their own
-hand arrangement. Each `_V2` template is the layout for its engine: the
+hand arrangement. `ST0_Qwen_Text_V2` has no image loader: its prefix
+node's `filename` input stays unlinked and the node names the render from
+the workflow. At most two template versions are active at a time (a
+default baseline and one candidate under test); see the
+[template versions design](../docs/design/workflow-template-versions.md).
+Each `_V2` template is the layout for its engine: the
 templates command copies its node positions, sizes, group boxes and canvas
 view onto its standard master, and a V2 conversion of a workflow built from
 that master takes the whole arrangement (a workflow matching no master falls

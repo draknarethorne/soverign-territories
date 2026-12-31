@@ -175,12 +175,27 @@ generated one) keeps its saved naming and gains no variant from its path.
 
 | Value | From |
 | --- | --- |
-| `stage` | Every folder of the workflow's path up to an engine folder. A hand-made branch keeps its `_` root and every folder below it, coded or not (`_custom/Curated/0_Edit/0b_Background/x.json` gives `_custom/Curated/0_Edit/0b_Background`), so copies in `_custom`, `_dynamic` or a new `_` folder never share output with each other or with generated workflows. Left out: a generated workflow's hero folder, and any folder naming the input's character or person (`_originals/Drakness/4_Wardrobe` gives `_originals/4_Wardrobe` for a Drakness input), as `{character}` already shows it. Nothing depends on a folder having a stage code (user, December 30) |
+| `stage` | Every folder of the workflow's path up to an engine folder. A hand-made branch keeps its `_` root and every folder below it, coded or not (`_custom/Curated/0_Edit/0b_Background/x.json` gives `_custom/Curated/0_Edit/0b_Background`), so copies in `_custom`, `_dynamic` or a new `_` folder never share output with each other or with generated workflows. Left out: a generated workflow's hero folder, matched loosely (`corin-tidewalker` for `CorinTidewalker`), with every deploy folder above it (Angel Primes' `female/Angelica`, Sovereign Territories' `sovereign-territories`; SC13-D20), and any folder naming the input's character or person (`_originals/Drakness/4_Wardrobe` gives `_originals/4_Wardrobe` for a Drakness input), as `{character}` already shows it. Nothing depends on a folder having a stage code (user, December 30) |
 | `label` | The file stem without the engine, led by the word of the LAST stage-coded folder unless the name already holds that folder's code or word, a trailing `s` aside (`0b_Background_Basic` in `0b_Background` stays `0b_Background_Basic`; `Scene_Battle` in `5_Scenes` stays; `Armor_Raven` in `4_Wardrobe` gives `Wardrobe_Armor_Raven`; no coded folder, no stage word). A generated `Hero_Engine_label` stem gives just its label (`Sarazin_Qwen_Alpha_1_Prime` gives `Alpha_1_Prime`). So a name can leave out its stage and the output file still shows it (SC13-D18). A trailing ComfyUI counter (`_00038_`) is ignored |
 | `variant` | The neighbour rule ([Variant](#variant), rule 5) |
 | `engine` | The queued prompt's model loader (hidden `PROMPT` input; a Python port of `graphEngine`); else the path's engine folder or file-name word. A label or file name naming another engine gives a status warning so the name can be fixed (SC13-D11). The status always shows the engine, even when the layout has no engine tag |
 | `group` | The per-install workspace name (above) |
-| name, id, character, category | The input image, as today |
+| name, id, character, category | The input image, as today; for a text-to-image workflow see below |
+
+### Text-to-image workflows
+
+A text-to-image workflow (no image loader, one `SaveImage`, such as
+`ST0_Qwen_Text_V2` and the Sovereign Territories brand workflows) has no
+input image, so its prefix node's `filename` input stays unlinked (SC16).
+The render is named by the character field, else the generated
+workflow's hero, else the fallback name; the id is the fallback ID or
+none, and category, character and ID are left out of the path when
+empty. `SaveImage`'s own counter keeps repeated renders apart. A brand
+icon in Sovereign Territories gives
+`sovereign-territories/SovereignTerritories/brand/icon/qwen/SovereignTerritories_Qwen_Brand_Icon_Darkness`.
+Its status reads "No input image: named from the workflow." rather than a
+warning. A text graph converts with no folder queue (that queues input
+images).
 
 ## Shared naming module
 

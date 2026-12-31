@@ -175,6 +175,11 @@ set to `Sarazin` it keeps `petra_cole` and the photo ID.
   outputs, immediately before `_Qwen_`. The counter is never the ID.
 - Fallbacks are independent, with warnings in the ComfyUI console and the
   `status` output. Other generated filename conventions are not guessed.
+- A text-to-image workflow (`ST0_Qwen_Text_V2`, no image loader) leaves
+  `filename` unlinked: the render is named by the character field, else
+  the generated workflow's hero, else `fallback_name`, with no category or
+  ID unless `fallback_id` is set; the status reads "No input image: named
+  from the workflow."
 - Names are sanitized for Windows paths. Absolute paths, traversal, reserved
   path components and unsupported placeholders fail explicitly.
 

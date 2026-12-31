@@ -163,15 +163,15 @@ class STFilenamePrefix:
                    "(the <Category>/<Folder>/ the image sits in, or for a root photo the one category holding its person's "
                    "folder). From this workflow: {group} (blank: the workspace name, e.g. sovereign-test), and "
                    "{stage} {variant} {label} from the workflow's saved path and {engine}/{Engine} from the model it "
-                   "loads. The advanced inputs override any of these when filled. The summary output lists every tag's "
-                   "value after a run.")
+                   "loads. The advanced inputs override any of these when filled. A text-to-image workflow leaves "
+                   "filename unlinked: its render is named from the workflow, without an image ID. The summary output "
+                   "lists every tag's value after a run.")
 
     @classmethod
     def INPUT_TYPES(cls):
         # New widgets go after the December 14 ones so saved workflows keep their values in place.
         return {
             "required": {
-                "filename": ("STRING", {"forceInput": True}),
                 # web/presets.js reads "presets" to show the chosen pattern in custom_template.
                 "layout": (LAYOUT_CHOICES, {
                     "default": DEFAULT_LAYOUT,
@@ -183,6 +183,8 @@ class STFilenamePrefix:
                 "fallback_id": ("STRING", {"default": ""}),
             },
             "optional": {
+                # Unlinked in a text-to-image workflow (no input image): the render is named from the workflow.
+                "filename": ("STRING", {"forceInput": True}),
                 "group": ("STRING", {"default": "", "tooltip": (
                     "{group}: the output group folder. Blank: the workspace name, e.g. sovereign-test")}),
                 "stage": ("STRING", {"default": "", "advanced": True, "tooltip": (
@@ -202,7 +204,8 @@ class STFilenamePrefix:
             "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
         }
 
-    def make_prefix(self, filename: str, layout: str, custom_template: str, fallback_name: str, fallback_id: str,
+    def make_prefix(self, filename: str = "", layout: str = DEFAULT_LAYOUT, custom_template: str = DEFAULT_TEMPLATE,
+                    fallback_name: str = "Unknown", fallback_id: str = "",
                     group: str = "", stage: str = "", label: str = "", character: str = "", engine: str = "",
                     variant: str = "", prompt=None, extra_pnginfo=None):
         # No IS_CHANGED (ComfyUI calls it without the hidden inputs): the front end adds an undeclared st_key input
@@ -217,7 +220,9 @@ class STFilenamePrefix:
             warnings += (f"No published workspace name ({WORKSPACE_FILE}); group from the install folder {workspace!r}.",)
         for warning in warnings:
             LOGGER.warning("ST Filename Prefix: %s", warning)
-        status = "\n".join(warnings) if warnings else "Name and image ID recognized."
+        recognized = "Name and image ID recognized." if values["id"] or values["source_stem"] else (
+            "No input image: named from the workflow.")
+        status = "\n".join(warnings) if warnings else recognized
         status += f"\nEngine: {values['Engine'] or '(none found)'}"
         return (prefix, summary(values, prefix), values["group"], values["category"], values["character"],
                 values["stage"], values["Engine"], values["variant"], values["name"], values["label"], values["id"],

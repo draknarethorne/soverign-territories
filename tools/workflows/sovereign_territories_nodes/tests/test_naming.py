@@ -324,6 +324,31 @@ class FilenameNamingTests(unittest.TestCase):
         identity = parse_identity(keeper)
         self.assertEqual((identity.name, identity.image_id), ("molly_duval", "file-11930f4f90a8"))
 
+    def test_a_generated_heros_folder_and_deploy_folders_above_it_leave_the_stage(self):
+        for source, stage in (
+            ("female/Angelica/7_Video/backstage/Angelica_MiniMax_Video_Backstage_Fitting.json", "7_Video/backstage"),
+            ("corin-tidewalker/1_Alpha/1_Prime/CorinTidewalker_Qwen_Alpha_1_Prime.json", "1_Alpha/1_Prime"),
+            ("sovereign-territories/brand/icon/SovereignTerritories_Qwen_Brand_Icon_Darkness.json", "brand/icon"),
+            # A hand-made branch keeps every folder, a hero-named one included.
+            ("_custom/Curated/Angelica/0_Edit/Angelica_Qwen_Edit_Basic.json", "_custom/Curated/Angelica/0_Edit"),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(derive_source(source, []).stage, stage)
+
+    def test_a_text_to_image_render_is_named_from_the_workflow(self):
+        brand = "sovereign-territories/brand/icon/SovereignTerritories_Qwen_Brand_Icon_Darkness.json"
+        with patch.object(naming, "neighbour_files", return_value=[]):
+            prefix, identity = build_prefix("", DEFAULT_LAYOUT, workspace="Sovereign Territories", source=brand)
+            self.assertEqual(prefix, "sovereign-territories/SovereignTerritories/brand/icon/qwen/"
+                                     "SovereignTerritories_Qwen_Brand_Icon_Darkness")
+            self.assertEqual(identity.warnings, ())
+            prefix, _ = build_prefix("", DEFAULT_LAYOUT, character="Crest", workspace="Sovereign Territories", source=brand)
+            self.assertEqual(prefix, "sovereign-territories/Crest/brand/icon/qwen/Crest_Qwen_Brand_Icon_Darkness")
+            # A hand-made text workflow has no hero: the fallback name, and a fallback id when one is given.
+            prefix, _ = build_prefix("", DEFAULT_LAYOUT, fallback_id="v1", workspace="Sovereign Test",
+                                     source="_custom/Curated/SovereignTerritories/Qwen_Logo_Text.json")
+            self.assertEqual(prefix, "sovereign-test/_custom/Curated/SovereignTerritories/qwen/Unknown_Qwen_Logo_Text_v1")
+
 
 class FakeLoadImage:
     RETURN_TYPES = ("IMAGE", "MASK")
@@ -515,6 +540,13 @@ class NodeIntegrationTests(unittest.TestCase):
             out = dict(zip(node.RETURN_NAMES, node.make_prefix(photo, *mine, prompt=prompt, extra_pnginfo=stamp)))
         self.assertTrue(out["filename_prefix"].startswith("sovereign-females/Sisters/Drakness/_custom/Curated/0_Edit/"),
                         out)
+        # A text-to-image workflow has no filename input to link: the node names the render from the workflow.
+        text = {"workflow": {"extra": {"st_source": "_custom/Curated/SovereignTerritories/Qwen_Logo_Text.json"}}}
+        with patch.object(self.module, "install_workspace", return_value=("Sovereign Test", True)), \
+                patch.object(self.module.naming, "neighbour_files", return_value=[]):
+            out = dict(zip(node.RETURN_NAMES, node.make_prefix(extra_pnginfo=text)))
+        self.assertEqual(out["filename_prefix"], "sovereign-test/_custom/Curated/SovereignTerritories/qwen/Unknown_Qwen_Logo_Text")
+        self.assertEqual(out["status"], "No input image: named from the workflow.\nEngine: Qwen")
 
     def test_root_photo_takes_the_category_of_its_person_folder_in_the_inputs(self):
         node = self.module.STFilenamePrefix()
@@ -554,7 +586,8 @@ class NodeIntegrationTests(unittest.TestCase):
         self.assertEqual((result["character"], result["category"]), ("Sarazin", "Models"))
         widgets = self.module.STFilenamePrefix.INPUT_TYPES()
         order = list(widgets["required"]) + list(widgets["optional"])
-        self.assertEqual(order[1:], list(convert.WIDGETS))
+        self.assertEqual([name for name in order if name != "filename"], list(convert.WIDGETS))
+        self.assertTrue(widgets["optional"]["filename"][1]["forceInput"])
         presets = widgets["required"]["layout"][1]["presets"]
         fields = dict(group="g", stage="s", label="l", engine="E", variant="v")
         for layout in widgets["required"]["layout"][0][1:]:
@@ -773,6 +806,23 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(prefix["widgets_values"], self.blank("sovereign-test"))
         self.assertEqual(convert.revert(converted)["links"], original["links"])
 
+    def test_text_to_image_converts_without_a_loader_and_reverts(self):
+        path = ROOT / "workflows" / "sovereign-territories" / "SovereignTerritories" / "SovereignTerritories_Qwen_Brand_Logo_Emblem.json"
+        original = json.loads(path.read_text(encoding="utf-8"))
+        converted, template, _ = convert.convert(original, stem=path.stem)
+        self.assertEqual(template, DEFAULT_TEMPLATE)
+        types = collections.Counter(node["type"] for node in converted["nodes"])
+        self.assertEqual((types["STFilenamePrefix"], types["PreviewAny"], types["STLoadImage"], types["STFolderQueue"]),
+                         (1, 1, 0, 0))
+        prefix = next(node for node in converted["nodes"] if node["type"] == "STFilenamePrefix")
+        self.assertEqual(prefix["widgets_values"], self.blank("sovereign-territories"))
+        self.assertIsNone(next(i for i in prefix["inputs"] if i["name"] == "filename")["link"])
+        saver = next(node for node in converted["nodes"] if node["type"] == "SaveImage")
+        link = next(i for i in saver["inputs"] if i["name"] == "filename_prefix")["link"]
+        self.assertEqual(next(item for item in converted["links"] if item[0] == link)[1], prefix["id"])
+        reverted = convert.revert(converted)
+        self.assertEqual((reverted["links"], len(reverted["nodes"])), (original["links"], len(original["nodes"])))
+
     def test_v2_templates_are_current_conversions_of_their_masters(self):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(convert.build_templates(apply=False), [])
@@ -782,6 +832,10 @@ class ConvertTests(unittest.TestCase):
             self.assertEqual(prefix["widgets_values"], self.blank())
             master = json.loads((convert.TEMPLATES / f"{name}.json").read_text(encoding="utf-8"))
             self.assertNotEqual(workflow["id"], master["id"])
+        text = json.loads((convert.TEMPLATES / "ST0_Qwen_Text_V2.json").read_text(encoding="utf-8"))
+        prefix = next(node for node in text["nodes"] if node["type"] == "STFilenamePrefix")
+        self.assertEqual(prefix["widgets_values"], self.blank())
+        self.assertFalse(any(node["type"] in ("STLoadImage", "STFolderQueue") for node in text["nodes"]))
 
     def test_every_stage_template_has_its_own_workflow_id(self):
         ids = collections.Counter(json.loads(path.read_text(encoding="utf-8")).get("id")
@@ -792,7 +846,7 @@ class ConvertTests(unittest.TestCase):
         name = convert.V2_TEMPLATES[0]
         with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
             folder = Path(scratch)
-            for stem in convert.V2_TEMPLATES:
+            for stem in convert.V2_TEMPLATES + convert.V2_TEXT_TEMPLATES:
                 for suffix in ("", "_V2"):
                     shutil.copy2(convert.TEMPLATES / f"{stem}{suffix}.json", folder / f"{stem}{suffix}.json")
             v2 = json.loads((folder / f"{name}_V2.json").read_text(encoding="utf-8"))
