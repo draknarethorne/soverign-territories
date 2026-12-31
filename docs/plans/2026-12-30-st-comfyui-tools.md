@@ -152,7 +152,7 @@ task links its source, which keeps the detail.
 - [ ] **P1 ai+you** SC15 Swap nodes, GUI side (December 31, user; the
   V3 template POC). Harbor builds the ComfyUI side of Beacon's
   [runtime swap nodes](../design/art-prompt-slots.md#runtime-swap-nodes-proposal-december-31):
-  the ST Prompt and ST Prompt Swap node classes and widgets, the server
+  the ST Prompt and ST Adaptations (the swap node) node classes and widgets, the server
   route that lists a workflow's slots, the ST Queue slot pickers (single
   and batch, the union across selected workflows), ST Upgrade and
   `convert` inserting the two nodes in front of an older prompt, the
@@ -177,12 +177,17 @@ task links its source, which keeps the detail.
   name; what is picked is a **choice**, with an "(all poses)"-style choice
   for each option
   ([what the user sees](../design/st-comfyui-panels.md#what-the-user-sees-adaptations)).
-- [ ] **P3 ai** SC18 Adaptations picker pop-up (December 31, user:
+  The swap node is shown as **ST Adaptations**. "Option" is a working
+  word until Beacon's slot registry defines the groups and their names.
+- [ ] **P3 ai** SC18 Adaptations picker pop-ups (December 31, user:
   "That's not an immediate need", to add to the plan). Options with
-  several choices open in a larger pop-up; on close, the panel lists what
-  is chosen for each, so the choices are visible without Preview.
-  **Gate:** SC15's pose picker in use, and enough options that the
-  in-panel lists get hard to read. Words in the
+  several choices open in a larger pop-up, like the Load Image node's
+  image picker, in the ST Adaptations node and in ST Queue; on close, the
+  node or panel lists what is chosen for each, so the choices are
+  visible without Preview. Part of reviewing the GUI with the user as
+  each slice is used (user: "I don't know what a good GUI experience is
+  like until I use it"). **Gate:** SC15's pose picker in use, and enough
+  options that the inline lists get hard to read. Words in the
   [SC15 source](#sc15-source-verbatim).
 - [ ] **P1 ai** SC16 Text-only V2 (December 31, user: "I agree we deal
   with text-only V2 workflow and get one created and it should be aligned
@@ -1004,6 +1009,10 @@ Harbor offered names (question form). The user answered, verbatim:
 - Off-state label:
 
   > Use current  prompt - feels like it's consistent with Use open workflow.  Basically, we'll need to sort out the proper way to have items specified like we do in Input Images (all categories) - so when I pick poses a choice could be (all poses) or (all backgrounds) or whatever.  If that makes sense.  I know I'm answering multiple questions in my head.
+
+Then (December 31, chat, after Harbor proposed "option" and "choice"):
+
+> I like ST Adaptations for the node that is selecting those.  We'll rely on Beacon to help define the groupings - so for now we can just use Options for now and we'll change as we define the entire group of slots and what we call them.  As we go - we'll also want to always check on how things are working and improvements to the GUI - if we find we can use pop-ups for things instead of all inline on the panel that might be useful - like with how the Load Image node brings up an image selection pop-up.  Again, I don't know what a good GUI experience is like until I use it and then want to know just how advanced the panels and GUI can get to.  If that makes sense in either a node or panel where we are choosing the adaptations.
 
 Harbor's resulting design (two nodes, the folder queue kept as the
 per-workflow quick run on the shared job builder, panel state kept across

@@ -258,7 +258,7 @@ queue directly from each workflow is also easy for me."
 | Node | Role |
 | --- | --- |
 | ST Prompt | The complete prompt as written (generated, hand-made or edited): positive and negative text. It is the only place the prompt is edited. Outputs `prompt` and `negative`. |
-| ST Prompt Swap | Takes `prompt`. An **Adaptations** switch (off: "Use current prompt"), then one drop-down per option, that is per slot (default `Use current`; `None` empties the slot), and a free-text `Label: value` override. Options sit in titled groups. The primary options stay visible (Pose first). The optional ones the user adds later sit behind "show advanced inputs", as on the prefix node. An advanced `set` field is stamped by the generator; blank (curated or hand-made) offers the whole catalogue. Outputs `prompt` (swapped, then rendered for the engine), `variant` and a `summary` for a preview. |
+| ST Adaptations | The swap node (shown title; "swap" stays the word in code). Takes `prompt`. An **Adaptations** switch (off: "Use current prompt"), then one drop-down per option, that is per slot (default `Use current`; `None` empties the slot), and a free-text `Label: value` override. Options sit in titled groups. The primary options stay visible (Pose first). The optional ones the user adds later sit behind "show advanced inputs", as on the prefix node. An advanced `set` field is stamped by the generator; blank (curated or hand-made) offers the whole catalogue. Outputs `prompt` (swapped, then rendered for the engine), `variant` and a `summary` for a preview. |
 | Engine subgraph | Its prompt and negative become linked inputs, so they cannot be edited there. The negative is linked only when the engine uses one (an engine-registry flag). |
 | ST Filename Prefix | Its `variant` takes the swap node's `variant`. Empty when nothing is swapped, so the SC13 path-stamp variant still applies. With one swapped slot the variant is that choice (for example the pose name); several slots wait on Q-095bbee8af3a-1. |
 | ST Load Image | Unchanged. |
@@ -289,7 +289,7 @@ can move into a subgraph, as the downloaded templates' nodes did.
   selections.
 - **Selections travel with every engine.** An engine copy built at queue
   time (Ideogram, Nova, FireRed and the others) carries ST Prompt and ST
-  Prompt Swap with all their widgets: the text, toggle, slot selections,
+  Adaptations with all their widgets: the text, toggle, slot selections,
   override and `set`. It never carries only the rendered prompt. The swap
   and that engine's rendering then run in the copy, so a slot chosen and
   saved in the Qwen workflow gives the same pose on every ticked engine.
@@ -308,7 +308,17 @@ and panels never show them. Two names are shown, the same in the node,
 the panel and user-facing docs: **Adaptations** is the switch, and each
 thing that can change (Pose, Background, Outfit, Lighting) is an
 **option**. What is picked for an option is a **choice** (Pose:
-Kneeling). One option is one slot in code.
+Kneeling). One option is one slot in code. The swap node is shown as
+**ST Adaptations** (user, December 31). "Option" is a working word: the
+groups and their names come from Beacon's slot registry and may rename
+it.
+
+**GUI reviewed as it is used.** The user judges the GUI by using it, so
+each slice ends with a review of how the node and panel work in practice.
+Where inline lists get crowded, a pop-up picker (like the Load Image
+node's image picker) is preferred, in the node or the panel: the
+pop-up gives room to choose, and the node or panel lists what is chosen
+once it closes (SC18).
 
 | Shown | Means |
 | --- | --- |
@@ -336,13 +346,13 @@ Kneeling). One option is one slot in code.
   prompt has that option; the others run unchanged and are listed. The
   panel sets the swap node's widgets in each job, as it already sets the
   prefix node. Later (SC18), options with several choices open in a larger
-  pop-up, and the panel lists what is chosen once it closes, so the
+  pop-up (in ST Queue and in the ST Adaptations node), and the panel lists what is chosen once it closes, so the
   choices are visible without Preview.
 - **Panel state survives switching sidebars** (user, December 31):
   selections, ticked engines and expanded folders are kept when the user
   switches to another sidebar and back, so a run needs no re-expanding.
 - **ST Upgrade** upgrades V2 to V3 in place. It inserts ST Prompt and ST
-  Prompt Swap in front of the existing prompt, moving its text unchanged,
+  Adaptations in front of the existing prompt, moving its text unchanged,
   and reports the slots it found first. Every older generation still
   upgrades
   ([upgrade rule](workflow-template-versions.md#upgrading-older-workflows-always-supported));
@@ -361,7 +371,7 @@ baseline under the
    final format.
 2. SC11 (one ST Queue tab), with panel state kept across sidebar
    switches.
-3. ST Prompt and ST Prompt Swap with only `Pose` enabled, the variant
+3. ST Prompt and ST Adaptations with only `Pose` enabled, the variant
    link and engine rendering moved out of `compose.js`.
 4. `compose.js` rewiring for engine copies, and the folder queue button on
    the shared job builder.
@@ -382,5 +392,4 @@ with the shared job builder, never its own path.
 **Open.** The variant with several swapped slots (Q-095bbee8af3a-1). Whether
 the floating run bar (SC11) is still needed beside the folder queue node.
 Which other workflow-run nodes V3 needs. How far back V3 upgrades reach.
-Whether the swap node's shown title becomes "ST Adaptations" to match
-the switch (the class name can stay).
+The option groups and their final names (Beacon's slot registry).
