@@ -1400,3 +1400,31 @@ per stage, with one parity report:
    archives old outputs by hand.
 3. **Later waves** extend V3 stage by stage under SC17c, each with the same
    report. No wave mixes in an unrelated rename.
+
+User, January 1, 2027, on the V3 template:
+
+> Did we create a _V3 template and publish to _templates?  I don't see it there ... so want to make sure we're not updating the V2 template with the items and we have a new ST2_xxx_Edit_V3 we're working on and using that.
+
+and:
+
+> I adjusted some locations of nodes in the V3 template - please pull it back and regen the V3 workflows
+
+**V3 template layout pulled (January 1, 2027, Harbor).**
+`pull --only templates --force` brought `ST2_Qwen21_Edit_V3` back from
+Sovereign Test. No other template differed. The template is built from
+its V2 twin (`v2_workflows.py templates`), and that build keeps a hand
+layout (`keep_layout`). So the file was rebuilt, which kept the eight
+moved nodes, and `make --version V3 --create --apply` then gave 40
+re-laid-out workflows. Both were deployed to Sovereign Test.
+
+The rebuild did not keep three other parts of the save:
+
+- the subgraph's input order, with the ten images first;
+- ST Adaptations' test pick `crouch-ready`, now `Use current` again;
+- ComfyUI's resave additions (`format.channels`, `widgets_values_named`).
+
+The saved file is kept as the ignored
+`tmp\ST2_Qwen21_Edit_V3.user-save-20270101.json`. Open, held for the
+user: should a template's subgraph input order count as layout? If it
+should, `keep_layout`, ST Upgrade and make must carry it, and the change
+needs Beacon's parity.
