@@ -1482,7 +1482,7 @@ class V3DeployTests(unittest.TestCase):
     def placement(w, short, stage_dir="scene", stage="scene"):
         repo = w.tmp / "v3" / "set-a" / "Alice" / stage_dir / short
         cw.write_wf(repo, {"nodes": [{"id": 1, "type": "LoadImage", "widgets_values": ["template.png", "image"]}],
-                           "extra": {"st_version": "V3"}})
+                           "extra": {"st_version": "V3", "st_set": "set-a"}})
         item = {"group": "set-a", "hero": "Alice", "stage": stage, "engine": "qwen21", "name": f"Alice_Qwen21_{short}"}
         return {"item": item, "repo": repo, "key": f"set-a/Alice/{stage_dir}/{short}",
                 "shared": pathlib.Path("alice", stage_dir, short), "own": pathlib.Path(stage_dir, short)}
@@ -1517,6 +1517,38 @@ class V3DeployTests(unittest.TestCase):
             self.assertEqual((len(rebuilt["nodes"]), cw.input_image(rebuilt)), (1, "mine.png"), "rebuilt, keeping the input")
             status, _ = w.run("status", "-w", "A-Home")
             self.assertNotIn("duplicate-generated (Glamour.json)", status, "V3 short names may repeat by path")
+
+    def test_a_workflow_make_no_longer_generates_is_removed_after_a_backup_and_hand_made_ones_stay(self):
+        with World() as w:
+            kept, retired = self.placement(w, "Pose.json"), self.placement(w, "Pose_Relaxed_Front.json")
+            self.run_deploy(w, [kept, retired], "--apply")
+            folder = w.dir("A-Home") / "alice" / "scene"
+            custom = w.dir("A-Home") / "alice" / "_custom" / "scene"
+            cw.write_wf(folder / "Mine.json", {"nodes": [], "extra": {"st_version": "V3"}})  # no set: not generated
+            cw.write_wf(custom / "Pose_Relaxed_Front.json", cw.read_wf(retired["repo"]))
+            self.assertIn("1 removed (dry run)", self.run_deploy(w, [kept], "--preview"))
+            self.assertTrue((folder / "Pose_Relaxed_Front.json").exists(), "a preview removes nothing")
+            out = self.run_deploy(w, [kept], "--apply")
+            self.assertIn("remove   A-Home/alice/scene/Pose_Relaxed_Front.json", out)
+            self.assertEqual(sorted(p.name for p in folder.glob("*.json")), ["Mine.json", "Pose.json"])
+            self.assertTrue((custom / "Pose_Relaxed_Front.json").exists(), "_custom is never touched")
+            self.assertTrue(list((w.tmp).rglob("Pose_Relaxed_Front.json")), "backed up first")
+
+    def test_placements_cover_a_collapsed_file_and_an_engine_copy_from_their_folders_source(self):
+        import types
+        import v3_deploy
+        import v3_workflows
+        item = {"group": "set-a", "hero": "Alice", "stage": "pose", "engine": "qwen21", "name": "Alice_Qwen21_Pose_Front"}
+        src = types.SimpleNamespace(dirs=("0_Edit", "pose"), install_dir="alice/0_Edit/pose")
+        files = {k: pathlib.Path(k) for k in ("set-a/Alice/0_Edit/pose/Pose.json", "set-a/Alice/0_Edit/pose/qwen/Pose.json",
+                                                "set-a/Alice/0_Edit/gone/Gone.json")}
+        with mock.patch.object(v3_workflows, "items", lambda cfg: [item]), \
+                mock.patch.object(v3_workflows, "relative_path", lambda i: pathlib.Path("0_Edit/pose/Pose_Front.json")), \
+                mock.patch.object(v3_workflows, "repo_workflows", lambda: files), \
+                mock.patch.object(cw, "source_of", lambda name: src):
+            got = {p["key"]: p["shared"].as_posix() for p in v3_deploy.placements({})}
+        self.assertEqual(got, {"set-a/Alice/0_Edit/pose/Pose.json": "alice/0_Edit/pose/Pose.json",
+                               "set-a/Alice/0_Edit/pose/qwen/Pose.json": "alice/0_Edit/pose/qwen/Pose.json"})
 
     def test_only_v3_is_known_and_it_takes_no_templates(self):
         with World() as w:

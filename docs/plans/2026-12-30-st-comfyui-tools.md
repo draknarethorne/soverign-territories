@@ -247,8 +247,10 @@ task links its source, which keeps the detail.
   `deploy --version V3` (`v3_deploy.py`) puts each V3 workflow in its V2
   twin's workspace folder; a differing file is kept unless `--mode
   rebuild`, and status no longer counts repeated stamped short names as
-  duplicates. Preview on Sovereign Test: 45 new under `female/0_Edit`.
-  Next: install the nodes, the user's restart, then deploy and step 7 end
+  duplicates. It places the files `_v3` holds (so Beacon's collapsed
+  `pose/Pose.json` deploys) and backs up then removes a stamped V3 file
+  `make` no longer generates, never `_custom`/`zz_`. Fixture-tested; all 42
+  current files place. Next: the user's restart, then deploy and step 7 end
   to end.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled

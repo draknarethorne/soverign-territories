@@ -288,7 +288,11 @@ engine folders (`female/0_Edit/background/Background.json` next to
 ST panels tell the versions apart by the `extra.st_version` stamp. New files
 are added; an existing file that differs is reported and kept, so a copy
 tested by hand survives, unless `--mode rebuild` (keeps its input image,
-backed up first) or `--mode overwrite`. V2 deploy and status leave V3 files
+backed up first) or `--mode overwrite`. A workflow `make` no longer
+generates (such as the pose copies collapsed into `pose/Pose.json`) is backed
+up and removed when it is stamped V3 with an art set; `_custom`, `zz_` and
+unstamped files are never touched, and a filtered run never retires the
+siblings it left out. V2 deploy and status leave V3 files
 alone, and status does not count repeated V3 short names as duplicates. Close
 the workflows' open ComfyUI tabs first and reload the list afterwards
 ([template versions design](../docs/design/workflow-template-versions.md)).
