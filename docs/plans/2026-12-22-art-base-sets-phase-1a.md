@@ -209,7 +209,13 @@ Rerun the chain on the current library before calling the audit v3f.
     puts `{{EYE_SOFT}}` mid-sentence, and for reference-image characters it
     resolves to a whole clause ("fading to the natural the reference
     image's own eye colour, unchanged, in clear irises at the rim"). It
-    also writes a second `Eyes:` line. Hand-curated text: user decision.
+    also writes a second `Eyes:` line. Fixed December 31 (user: "go ahead
+    with recommendations") in the generator, not the hand-curated piece:
+    `soft_eye` gives plain "eye colour" for a hero that keeps the
+    reference image's eyes ("fading to the natural eye colour at the
+    rim"); 463 prompt files and 463 workflows regenerated, 0 splices left.
+    The second `Eyes:` line stays: it is the effect's own line, open for
+    the slot fold rule (eyes slot in 1b).
   - *Keyword inventory:* 511 keywords, 509 unregistered; 406 are used in
     fewer than five texts and 334 are sentence openers of more than three
     words (`Wearing a classic French maid uniform ...:`). One body area has

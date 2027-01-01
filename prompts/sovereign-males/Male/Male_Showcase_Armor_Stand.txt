@@ -24,7 +24,7 @@ A candid high-fashion editorial shot, confident power stance. Light breeze. stan
 
 Behind him, curtains of soft white light hang in the air in a protective arc, gold light running through them.
 
-Eyes: irises softly aglow with gold light, brightest near the pupil and fading to the natural the reference image's own eye colour, unchanged, in clear irises at the rim, iris detail still visible, a gentle gold catchlight.
+Eyes: irises softly aglow with gold light, brightest near the pupil and fading to the natural eye colour at the rim, iris detail still visible, a gentle gold catchlight.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -249,7 +249,11 @@ def resolve_hairstyle_negatives(pal):
 
 def soft_eye(glamour):
     """Iris colour only (e.g. 'Deep violet irises'), dropping striations/limbal-ring detail.
-    Used by stages that preserve the incoming eyes, where the full glamour line over-emphasises them."""
+    Used by stages that preserve the incoming eyes, where the full glamour line over-emphasises them.
+    A hero that keeps the reference image's own eyes names no colour, so the soft form is plain 'eye colour'
+    (the eye effects read 'fading to the natural {{EYE_SOFT}} at the rim')."""
+    if "own eye colour" in glamour:
+        return "eye colour"
     m = re.match(r"(.*?\biris(?:es)?)\b", glamour)
     return decap(m.group(1) if m else glamour)
 

@@ -31,7 +31,7 @@ Holding a space helmet under one arm.
 
 On the moon: fine dust lifting slowly around her boots in low gravity, the Earth rising behind her.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

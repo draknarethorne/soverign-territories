@@ -29,7 +29,7 @@ He stands tall in a wide, grounded power stance, shoulders squared and chest ope
 
 Superhero key art: standing guard over the city, the cape snapping in the wind and the skyline glowing below.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

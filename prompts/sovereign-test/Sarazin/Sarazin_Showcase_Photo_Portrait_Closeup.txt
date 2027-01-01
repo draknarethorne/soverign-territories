@@ -27,7 +27,7 @@ Jewelry: a simple gold necklace and small matching earrings.
 
 A candid beauty portrait, soft natural light. Light breeze. shoulders relaxed and angled slightly away from the lens. head turned a few degrees toward the camera, chin level. directly into the lens, warm and engaged. a soft, natural smile with a hint of warmth in the eyes. one hand lightly touching the collarbone or the hair near the face.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

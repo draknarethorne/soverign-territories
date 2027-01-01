@@ -259,6 +259,13 @@ class MasculineTests(unittest.TestCase):
         self.assertEqual(gp.masculine("the choice is hers; she steadies herself"), "the choice is his; he steadies himself")
 
 
+class SoftEyeTests(unittest.TestCase):
+    def test_a_named_colour_keeps_its_irises_and_the_reference_eyes_read_as_eye_colour(self):
+        self.assertEqual(gp.soft_eye("Deep violet irises with fine striations"), "deep violet irises")
+        self.assertEqual(gp.soft_eye("the reference image's own eye colour, unchanged, in clear irises with crisp "
+                                     "definition"), "eye colour")
+
+
 class SlugFilterTests(unittest.TestCase):
     def test_video_accepts_the_same_slug_and_display_name_filters_as_art(self):
         paths = ga.iter_card_paths(group="drakn-sisters", slug="drakness")

@@ -26,7 +26,7 @@ A candid high-fashion editorial shot, elegant glamour posing. Light breeze. full
 
 Clean, flattering fashion lighting with soft shadows and gentle highlights on skin and fabric.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

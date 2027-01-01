@@ -31,7 +31,7 @@ Holding a rolled diploma tied with a ribbon.
 
 Graduation day: proud and beaming on the campus lawn, caps flying in the air behind her.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

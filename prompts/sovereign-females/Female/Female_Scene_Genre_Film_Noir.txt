@@ -29,7 +29,7 @@ A candid high-fashion editorial shot, dynamic natural movement, confident glamou
 
 Film-noir still: a mysterious glance back under the lone street lamp, rain glinting in the hard light.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

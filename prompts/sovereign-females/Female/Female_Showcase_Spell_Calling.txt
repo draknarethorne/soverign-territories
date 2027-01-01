@@ -28,7 +28,7 @@ Holding an ornate staff in one hand, raised, with a bright gold glow around a sk
 
 Around her, pale feathers and motes of light rise and circle, gold light streaming from the weapon in her hand, soft white light, drifting pale feathers and motes drifting in the rays.
 
-Eyes: irises softly aglow with gold light, brightest near the pupil and fading to the natural the reference image's own eye colour, unchanged, in clear irises at the rim, iris detail still visible, a gentle gold catchlight.
+Eyes: irises softly aglow with gold light, brightest near the pupil and fading to the natural eye colour at the rim, iris detail still visible, a gentle gold catchlight.
 
 ----------------------------------------------------------------
 negative prompt:

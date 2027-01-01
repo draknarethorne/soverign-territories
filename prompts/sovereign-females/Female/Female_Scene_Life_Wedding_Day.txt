@@ -31,7 +31,7 @@ Holding a bouquet of white roses and peonies.
 
 Wedding day: a long sheer veil drifting behind her under the floral arch, glowing with happiness.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

@@ -28,7 +28,7 @@ A candid high-fashion editorial shot, relaxed casual stroll, soft natural moveme
 
 Holding a woven straw sun hat.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

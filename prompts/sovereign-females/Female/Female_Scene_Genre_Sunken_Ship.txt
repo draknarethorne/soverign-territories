@@ -29,7 +29,7 @@ A candid high-fashion editorial shot, dynamic spinning motion with natural hair 
 
 Underwater shoot: floating beside the wreck, the silk gown billowing around her like smoke in the water.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

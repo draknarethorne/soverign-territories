@@ -29,7 +29,7 @@ A candid high-fashion editorial shot, bold runway strut, powerful stride. Breeze
 
 a faint gold glow lingers softly, ambient and understated.
 
-Eyes: irises softly aglow with gold light, brightest near the pupil and fading to the natural the reference image's own eye colour, unchanged, in clear irises at the rim, iris detail still visible, a gentle gold catchlight.
+Eyes: irises softly aglow with gold light, brightest near the pupil and fading to the natural eye colour at the rim, iris detail still visible, a gentle gold catchlight.
 
 ----------------------------------------------------------------
 negative prompt:

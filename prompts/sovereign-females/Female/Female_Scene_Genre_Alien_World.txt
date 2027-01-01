@@ -29,7 +29,7 @@ A candid high-fashion editorial shot, elegant glamour posing. Light breeze. full
 
 Science-fiction film still: an explorer on an alien world, twin suns rim-lighting her silhouette.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

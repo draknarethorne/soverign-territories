@@ -33,7 +33,7 @@ Holding a paper coffee cup with a plastic lid.
 
 Behind-the-scenes still: in full costume in the makeup chair between touch-ups, glancing at the camera with a relaxed, amused smile. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:

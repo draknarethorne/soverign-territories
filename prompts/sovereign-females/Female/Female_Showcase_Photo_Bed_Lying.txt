@@ -27,7 +27,7 @@ Legs & feet: bare feet.
 
 A candid lifestyle photograph from above, relaxed and dreamy, natural morning light. Light breeze. lying back on the bed, shoulders on the pillows, one knee bent, her hair spread across the linen. head resting on the pillow, turned toward the camera. up toward the camera, lazy and warm. a soft, dreamy smile. one arm stretched above her head, the other resting on her stomach.
 
-Eyes: natural the reference image's own eye colour, unchanged, in clear irises, exactly as in the incoming image, calm and clear with crisp catchlights.
+Eyes: natural eye colour, exactly as in the incoming image, calm and clear with crisp catchlights.
 
 ----------------------------------------------------------------
 negative prompt:
