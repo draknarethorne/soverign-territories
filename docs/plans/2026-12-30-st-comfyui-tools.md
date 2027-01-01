@@ -250,8 +250,12 @@ task links its source, which keeps the detail.
   duplicates. It places the files `_v3` holds (so Beacon's collapsed
   `pose/Pose.json` deploys) and backs up then removes a stamped V3 file
   `make` no longer generates, never `_custom`/`zz_`. Fixture-tested; all 42
-  current files place. Next: the user's restart, then deploy and step 7 end
-  to end.
+  current files place. **Deployed to Sovereign Test (2027-01-01, after the
+  user's restart):** 42 new under `Female/0_Edit`; the
+  `workflow_versions` route reports all 42 as V3; a command-line batch
+  preview of `Female/0_Edit/pose` lists `Pose.json` and the kept poses
+  under Qwen21 (the version's standard engine) and not under Qwen. No
+  renders. Next: step 7 in the panels by the user.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,
