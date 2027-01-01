@@ -638,7 +638,7 @@ NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "
               "web/folder_queue.js", "web/folder_queue_button.js", "web/batch_queue.js", "web/compose.js",
               "web/queue_common.js", "web/single_queue.js", "web/single_queue_panel.js", "web/templates.js",
               "web/st_ui.js", "web/jobs_view.js", "web/jobs_panel.js", "web/upgrade.js", "web/upgrade_panel.js", "web/engines.js",
-              "web/stamp.js", "web/stamp_hook.js", "adaptations.py", "prompt_nodes.py", "web/adaptations.js",
+              "web/stamp.js", "web/stamp_hook.js", "adaptations.py", "slot_negatives.py", "prompt_nodes.py", "web/adaptations.js",
               "web/adaptations_hook.js", "web/prompt_link.js", "web/scene_naming.js", "web/engine_render.js",
               "web/adaptation_jobs.js", "web/adaptations_panel.js", "web/workflow_stamps.js", "web/v3_upgrade.js",
               "workflow_versions.py")
