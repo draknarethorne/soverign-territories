@@ -44,5 +44,49 @@ class V3TemplateTests(unittest.TestCase):
             self.assertEqual(prompt_texts(v3), v3_upgrade.instance_prompts(v3_upgrade.prompt_instance(v2)))
 
 
+class V3WorkflowTests(unittest.TestCase):
+    """make --version V3 (v3_workflows): the generated workflow is its V3 template refilled, short-named and repeat-safe."""
+
+    def setUp(self):
+        import argparse
+
+        import comfy_workflows as cw
+        import v3_workflows
+        self.cw, self.v3 = cw, v3_workflows
+        self.cfg = cw.load_cfg()
+        self.args = argparse.Namespace(group=None, hero=None, stage=None, match="Pose_Relaxed_Front", create=True,
+                                       dry_run=False, verbose=False, input=None)
+
+    def test_generated_workflow_is_its_template_with_the_prompt_and_stamps(self):
+        from prompt_link import prompt_instance, prompt_texts
+        item = next(i for i in self.v3.items(self.cfg) if i["name"].endswith("_Edit_Pose_Relaxed_Front"))
+        template = self.cw.read_wf(self.v3.template_path(self.cfg, item["engine"]))
+        wf = self.v3.build(self.cfg, item, self.args, set(), template)
+        key = lambda g: sorted((n["id"], n["type"]) for n in g["nodes"])  # noqa: E731
+        self.assertEqual(key(wf), key(template))
+        self.assertEqual((wf["extra"]["st_version"], wf["extra"]["st_set"]), ("V3", "sovereign-females"))
+        self.assertTrue(prompt_texts(wf)[0].startswith("Pose:"))
+        self.assertEqual(prompt_instance(wf)["widgets_values"][0], "", "the linked subgraph prompt is emptied")
+        self.assertEqual(self.v3.relative_path(item).as_posix(), "0_Edit/pose/Pose_Relaxed_Front.json",
+                         "the standard engine sits in the main folder and the name carries no engine word")
+        self.assertEqual(self.v3.relative_path({**item, "engine": "qwen"}).as_posix(),
+                         "0_Edit/pose/qwen/Pose_Relaxed_Front.json")
+
+    def test_make_writes_by_path_and_a_second_run_changes_nothing(self):
+        import contextlib
+        import io
+        import shutil
+        import tempfile
+        root = Path(tempfile.mkdtemp(dir=self.cw.ROOT / "tmp"))
+        self.addCleanup(shutil.rmtree, root, True)
+        with contextlib.redirect_stdout(io.StringIO()):
+            first = self.v3.make(self.cfg, self.args, set(), root)
+            second = self.v3.make(self.cfg, self.args, set(), root)
+        self.assertEqual(first["created"], 1)
+        self.assertEqual((second["created"], second["updated"], second["unchanged"]), (0, 0, 1))
+        self.assertEqual(list(self.v3.repo_workflows(root)),
+                         ["sovereign-females/Female/0_Edit/pose/Pose_Relaxed_Front.json"])
+
+
 if __name__ == "__main__":
     unittest.main()

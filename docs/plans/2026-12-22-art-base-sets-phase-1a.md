@@ -72,7 +72,9 @@ on today's drifted tokens, labels and `data/art` keys.
 poses (PV1). 1a takes `Pose` through every step end to end: catalogue,
 generator (first V3 template `ST2_Qwen21_Edit_V3`: Qwen21 is V3's
 default engine, user December 31, Harbor's SC17f; template built
-December 31 by `v3_templates.py` from its V2 twin, tested current), the ST Prompt and ST
+December 31 by `v3_templates.py` from its V2 twin, tested current; first
+45 V3 workflows, Female `0_Edit`, generated January 1 by
+`make --version V3` under `workflows/_v3/` with AT30 short names), the ST Prompt and ST
 Adaptations nodes, SC11 then the ST Queue pose picker, ST Upgrade and
 `convert`, a user render, and retiring the pose duplicates in one set.
 1b and 1c repeat the path for the other slots. Contracts: Beacon's

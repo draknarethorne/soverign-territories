@@ -366,6 +366,12 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   0 duplicates, 0 collisions): the scene label drops `Scene` and adds the
   plural `Scenes`, and `1_Alpha/4_Outfits` names lose a bare `4` and
   `Outfit`, which are worth a look before adoption.
+  January 1 (user: "go ahead and I'll review after"): adopted for V3 only.
+  `make --version V3` writes the first 45 V3 workflows (Female `0_Edit`,
+  Qwen21) with short names under `workflows/_v3/`, keyed by path; their
+  resolved output names keep the engine (`drakness_Qwen21_Edit_Background_<id>`)
+  with 0 collisions. V2 names are unchanged. The user reviews the names
+  and the audit findings after the fact.
   - Then decide whether the rule was mis-stated or misunderstood, and
     whether art directories and art `.json` file names need renaming.
   - Possibly add generator warnings when an output file name loses too

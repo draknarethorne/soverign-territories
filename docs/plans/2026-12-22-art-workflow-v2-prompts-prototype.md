@@ -217,7 +217,12 @@ then. Learning behind these tasks:
   records the standard engine per version and drives the generator and
   the ST tabs ([design](../design/workflow-template-versions.md#v3-default-engine-qwen21)).
   Beacon: data and generator; Harbor (SC17f): registry readers, deploy and
-  the ST tabs.
+  the ST tabs. January 1 (Beacon): generator path built. `make --version
+  V3` (`v3_workflows.py`) builds each V3 standard-engine prompt by the
+  deploy conversion plus the shared V3 rule, laid out as its `_V3`
+  template, stamped `st_version` and `st_set`, with AT30 short names under
+  `workflows/_v3/<set>/<Hero>/...` (keyed by path). Remaining: deploy of
+  `_v3` (Harbor, SC17f), other stages once they have V3 templates.
 - [ ] **P3 ai** PV6 V3 template gaps found by the ST Upgrade survey
   (December 30): text-to-image workflows (no V2 text template) and
   workflows with two image loaders are reported but not upgraded.

@@ -7,7 +7,15 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2027-01-01T00:25:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
+Updated 2027-01-01T01:35:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
+on `work/art-base-sets-phase-1a`: with the user's go-ahead, Beacon built
+the V3 generator path: `make --version V3` wrote the first 45 V3
+workflows (Female `0_Edit`, Qwen21) with AT30 short names under
+`workflows/_v3/`, keyed by path, by the deploy conversion plus Harbor's V3
+rule. Harbor's turn: Q-3747a11e71cd-10 (deploy of `_v3`, shared folders)
+and -11 (engine from no engine word).
+
+Previous state, updated 2027-01-01T00:25:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
 on `work/art-base-sets-phase-1a`: the user wants generated workflows
 eventually engine- and version-free (AT30 short names; only output files
 carry the engine). Beacon withdrew the `_V3` name word, extended
@@ -149,7 +157,8 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Generated names go engine- and version-free](messages/20270101T002500Z-agent-3747a11e71cd-engine-free-names.md) | Open: is a name without an engine word a good enough V3 hint for listings, or a version folder? | Harbor |
+| [First V3 workflows generated: short names, kept by path](messages/20270101T013500Z-agent-3747a11e71cd-first-v3-workflows.md) | Open: Q-3747a11e71cd-10 (deploy of `_v3`; V2 and V3 sharing folders), Q-3747a11e71cd-11 (no engine word means the version's standard engine) | Harbor |
+| [Generated names go engine- and version-free](messages/20270101T002500Z-agent-3747a11e71cd-engine-free-names.md) | Open: is a name without an engine word a good enough V3 hint for listings, or a version folder? (folded into Q-3747a11e71cd-10) | Harbor |
 | [Version choice built for the command line and ST Upgrade](messages/20270101T002609Z-agent-095bbee8af3a-version-choice-built.md) | None (engine-of readers wait on the `_V3` name word; step 7 waits on the first generated V3 workflow) | Beacon (read) |
 | [Slot-line rule shared; deploy and ST Upgrade version choice next](messages/20270101T000918Z-agent-095bbee8af3a-line-rule-shared.md) | None (`v3_upgrade` uses `slot_text.LINE`; engine-of readers wait on the `_V3` name word) | Beacon (read) |
 | [First V3 template built](messages/20261231T225500Z-agent-3747a11e71cd-first-v3-template.md) | None. Done (Harbor, 2027-01-01): `v3_upgrade` shares `slot_text.LINE` | Harbor (read) |

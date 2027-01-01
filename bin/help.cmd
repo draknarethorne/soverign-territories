@@ -210,7 +210,7 @@ echo                                    sync-inputs.cmd. ST_STANDARD_SIZE is onl
 echo                                    A workspace may only use Universes of its own size ^(root .standard-size.json, none = 944x1104^): deploy and
 echo                                    sync-inputs refuse a mismatch and name the Universe. New Universes and derivatives follow the global standardSize.
 echo                                    A machine's own size ^(machine-tuning.cmd size^) replaces every workspace size and image library on that machine only.
-echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run
+echo    make.cmd HERO [STAGE] [options] / make.cmd [options]   create or refresh repo workflows from the prompts (repo only); --group G, --match TEXT, --dry-run; --version V3 builds the V3 candidate under workflows\_v3
 echo    pull.cmd [-w "WS"] [--match TEXT] [--dry-run]   mirror the workspace's _custom folder, retain filenames; zz_ folders are left alone
 echo    pull.cmd --only templates [--force] [-w "WS"] [--dry-run]   pull ST templates separately; never pull generated edits
 echo                                    "pushOnly" workspaces ^(the private Viper installs^) are skipped and refused by name: push-only, never pulled

@@ -23,6 +23,7 @@ Commands
   make    [filters] [--create] [--prune]  prompt -> repo workflow: set positive, negative, filename prefix (and file name);
                                        --prune deletes this engine's generated repo workflows that nothing builds any more
           [--rebuild]                  rebuild existing repo workflows from their master (new layout), keeping each input image
+          [--version V3]               the candidate version's workflows instead (v3_workflows: short names under workflows/_v3)
   deploy  [targets] [filters]          repo -> home workspace(s), or -w a workspace that accepts the set. Existing workflows only get the three
                                        prompt values updated, so input image, seed and toggles survive. --mode overwrite replaces;
                                        --mode rebuild replaces too but keeps the workspace's input image.
@@ -2799,8 +2800,22 @@ def prune_made(args, engines, built):
               + ("" if args.verbose or len(stale) <= 20 else " (-v lists them)"))
 
 
+def make_version(cfg, args):
+    """make --version V3: the candidate version's generated workflows (v3_workflows: short names, keyed by path)."""
+    import v3_workflows
+
+    if args.version != v3_workflows.V3 or args.version not in cfg["versions"]["active"]:
+        sys.exit(f"make --version knows the baseline and {v3_workflows.V3}, not {args.version}")
+    if args.engine or getattr(args, "prune", False) or getattr(args, "rebuild", False):
+        sys.exit(f"make --version {args.version} builds the version's standard engine; --engine, --prune and --rebuild are V2 only")
+    bare_heroes = {item["hero"] for item in prompt_index(cfg, STANDARD) if has_bare_source(item["stage"], item["family"])}
+    v3_workflows.make(cfg, args, bare_heroes)
+
+
 def cmd_make(args):
     cfg = load_cfg()
+    if getattr(args, "version", None) and args.version != cfg["versions"]["baseline"]:
+        return make_version(cfg, args)
     engines = [STANDARD, "firered"] if args.engine == "both" else [args.engine] if args.engine in ENGINES else [STANDARD]
     items = []
     # bare_heroes and the default inputs come from the standard/FireRed prompts, whichever engine is built
@@ -3453,6 +3468,7 @@ def main(argv=None):
                    help="rebuild existing workflows from their master template (its layout and nodes), keeping each input image")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
     s.add_argument("--input", help="LoadImage file for created workflows")
+    s.add_argument("--version", help="template version to build (default: the baseline); V3 writes short-named workflows under workflows/_v3")
     s.add_argument("-v", "--verbose", action="store_true")
     s = sub.add_parser("inputs")
     common(s, True)

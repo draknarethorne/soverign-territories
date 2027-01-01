@@ -256,6 +256,31 @@ graph. For new Qwen graphs, source text mode takes priority, then
 ordinary edit default. Existing graphs are patched in place, not rebuilt
 from a master; their selected input image is preserved.
 
+### V3 generated workflows (candidate)
+
+`make --version V3` (also `bin\make.cmd --version V3 --match TEXT`) builds
+the candidate version's workflows beside the V2 ones, for every prompt the
+V3 standard engine builds (the `versions` record: Qwen21, today the Female
+`0_Edit` series). Each is its prompt's master workflow converted to V2 as
+deploy converts it, upgraded to V3 by the shared ST Upgrade rule, laid out
+as its `_V3` template and stamped with its art set (`extra.st_set`), so the
+generator, deploy and ST Upgrade give the same graph. Names are the AT30
+short names, free of hero, engine and version words
+(`Female_Qwen21_Edit_Pose_Relaxed_Front` becomes `Pose_Relaxed_Front`); the
+output files still name the engine, which the prefix node reads from the
+model. Short names repeat across heroes and engine copies, so V3 workflows
+are kept by path, under
+`workflows/_v3/<set>/<Hero>/<source folders>/<engine folders>/<short>.json`:
+the V3 standard engine sits in the main folder and any other engine in its
+own. A second run changes nothing; an existing file keeps its input image.
+Deploying them is a separate, later step
+([template versions design](../docs/design/workflow-template-versions.md)).
+
+```text
+python tools\workflows\comfy_workflows.py make --version V3 --create           # preview
+python tools\workflows\comfy_workflows.py make --version V3 --create --apply   # write
+```
+
 ### FireRed engine
 
 FireRed is pre-generated only for the workflow phases listed in
