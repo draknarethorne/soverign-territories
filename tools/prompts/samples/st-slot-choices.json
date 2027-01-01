@@ -1403,11 +1403,14 @@
         "group": "views/body",
         "source": "data/art/studio/views/body/crouched-forward-camera.json",
         "lines": {
-          "pose": "Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera."
+          "pose": "Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat."
         },
         "negatives": [
           "hidden face",
-          "unbalanced stance"
+          "unbalanced stance",
+          "sitting",
+          "seated",
+          "chair"
         ]
       },
       {

@@ -5,7 +5,7 @@ Denoise ~0.9-1.0.
 ----------------------------------------------------------------
 prompt:
 
-Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
+Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
 
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
@@ -31,7 +31,7 @@ Body: lean, gentle, swimmer's build; long and fluid; smooth, lean, lightly defin
 ----------------------------------------------------------------
 negative prompt:
 
-hidden face, unbalanced stance,
+hidden face, unbalanced stance, sitting, seated, chair,
 changed background,
 cropped head, cropped hands, cropped feet, foreshortened legs,
 changed identity, altered facial features,

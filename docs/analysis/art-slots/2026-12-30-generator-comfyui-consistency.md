@@ -843,6 +843,15 @@ Found while making the V3 generator emit one workflow per pose group:
    workflows also differ in their `Wearing:`, edit and result lines, so
    they are pose and outfit pairs, not pose copies. They stay separate and
    are a candidate for the 1b Wearing swap.
+5. **Edit pose text must override the input's pose.** In Harbor's
+   end-to-end renders from a seated car photo, six picks changed the pose,
+   but `crouched-forward-camera` kept the seat across three seeds, even
+   though the swap itself was correct. A pose that reads as close to the
+   input's pose needs explicit grounding. The shared view now adds
+   "Crouch low on the ground with the weight on the balls of the feet,
+   clear of any seat" and the negatives `sitting, seated, chair`. This
+   keeps one home for the pose, so the fix reaches every set
+   (4,441 prompts and workflows regenerated) and the catalogue.
 
 ## User source (verbatim, December 30)
 

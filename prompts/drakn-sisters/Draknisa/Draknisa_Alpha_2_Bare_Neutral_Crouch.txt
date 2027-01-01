@@ -23,7 +23,7 @@ Legs: very long, slender legs with slim, tapering thighs.
 
 Framing: the whole body from the top of the head to the feet in the picture; where the reference shows only her head and upper body, continue the figure downward to the feet.
 
-Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
+Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
 
 Figure: lithe, slender, long-limbed build; slim waist; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy.
 Hair: hair fully let down and loose, parted in the exact centre, the front sections swept slightly back and away from the face so the eyes, brows and temples are fully clear, the rest falling forward over the front of both shoulders to rest on the shoulders and upper arms beside the breasts, full length and ends visible, keeping the subject's own natural texture; chest and décolletage open; a very slight lift from a light breeze below (fully replace the source photo's hairstyle).
@@ -40,6 +40,6 @@ Camera: Show the complete person from head to both feet with comfortable space a
 ----------------------------------------------------------------
 negative prompt:
 
-hidden face, unbalanced stance,
+hidden face, unbalanced stance, sitting, seated, chair,
 cropped head, cropped hands, cropped feet, foreshortened legs,
 , extra people, props, extra limbs, extra fingers, extra digits, deformed hands, extra feet, recolored eyes, glowing eyes, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, wide smile, broad grin, toothy smile, showing all teeth, laughing, cheeks pushed high, squinting smile, closed neutral mouth, flat expression, resting face, pout, asymmetrical eyes, crossed eyes, eyes looking away, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, hair covering breasts, ponytail, bun, updo, braids, hair tied back, hair pulled up, pinned-up hair, bangs, side part, hair covering eyes, hair across the face, all-over teal hair, all-over blue hair, fully dyed hair, pale skin, fair skin, washed-out skin, shoes, heels, high heels, sandals, boots, footwear, socks, stockings, heavy makeup, illustration, painting, 3d render, cgi, cartoon, anime, airbrushed, plastic skin, text, watermark, logo.
