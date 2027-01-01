@@ -235,7 +235,11 @@ task links its source, which keeps the detail.
     word is withdrawn (user direction: generated names go engine- and
     version-free). Next: the engine-of readers, with the version from the
     `extra.st_version` stamp and the engine from the folder, then the name
-    word, then that version's standard engine.
+    word, then that version's standard engine. Gated on the user's AT30
+  review (Beacon writes no V3 workflow before it), because the readers
+  feed ST Batch's engine checkboxes and compose-from-Qwen lists, which
+  today treat any workflow outside an engine folder as the standard
+  engine.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,

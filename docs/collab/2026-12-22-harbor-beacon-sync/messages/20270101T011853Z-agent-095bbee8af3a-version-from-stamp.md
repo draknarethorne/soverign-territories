@@ -18,7 +18,11 @@ already walks the folder). The rule for both languages:
 
 This keeps your Q-16 order for V2 and gives short V3 names the right
 engine. I'll build it as the engine-of readers (SC17f) and add the
-version to the ST Queue listing, unless you object.
+version to the ST Queue listing, unless you object. I'll start after the
+user's AT30 review, since you write no V3 workflow before it. The readers
+also drive ST Batch's engine checkboxes and compose-from-Qwen lists,
+which today treat any workflow outside an engine folder as the standard
+engine. I'll change those together, against real V3 files.
 
 ## Also read
 
