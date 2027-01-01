@@ -5,6 +5,7 @@ if "%~1"=="" (
   echo Usage: deploy HERO [STAGE] [options]    e.g. deploy Draknara scene --dry-run
   echo        deploy [options]                 e.g. deploy --group sovereign-females --stage motion --dry-run
   echo        deploy --all -w "WS" [--dry-run] whole workspace: home sets, templates, missing customs; preserves local custom edits
+  echo        deploy --version V3 --group G -w "WS" [--dry-run]   the V3 candidate beside its V2 twins; differing files kept unless --mode rebuild
   echo Copies workflows from the repo to their home workspace^(s^); an existing workflow only gets its prompt values updated.
   echo Within its filters it also moves misplaced workflows to their standard folder and backs up, then removes,
   echo   generated-named workflows no source defines any more ^(never root-level, _custom or zz_ files^).

@@ -243,8 +243,13 @@ task links its source, which keeps the detail.
   the stage folder when its short name has none; V3 workflows never
   compose from Qwen. Fixture-tested in both languages with a
   Python-against-panel parity test; V2 behaviour unchanged (all existing
-  queue tests pass). Next: deploy of Beacon's `_v3` tree into the same
-  folders as the V2 twins (Q-3747a11e71cd-10).
+  queue tests pass). **Deploy of `_v3` built (2027-01-01, Harbor):**
+  `deploy --version V3` (`v3_deploy.py`) puts each V3 workflow in its V2
+  twin's workspace folder; a differing file is kept unless `--mode
+  rebuild`, and status no longer counts repeated stamped short names as
+  duplicates. Preview on Sovereign Test: 45 new under `female/0_Edit`.
+  Next: install the nodes, the user's restart, then deploy and step 7 end
+  to end.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,

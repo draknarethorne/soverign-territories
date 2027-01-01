@@ -1475,6 +1475,57 @@ class DuplicateStatusTests(unittest.TestCase):
             self.assertIn("status check failed", code)
 
 
+class V3DeployTests(unittest.TestCase):
+    """deploy --version V3: path-keyed short names beside their V2 twins, conservative with differing files."""
+
+    @staticmethod
+    def placement(w, short, stage_dir="scene", stage="scene"):
+        repo = w.tmp / "v3" / "set-a" / "Alice" / stage_dir / short
+        cw.write_wf(repo, {"nodes": [{"id": 1, "type": "LoadImage", "widgets_values": ["template.png", "image"]}],
+                           "extra": {"st_version": "V3"}})
+        item = {"group": "set-a", "hero": "Alice", "stage": stage, "engine": "qwen21", "name": f"Alice_Qwen21_{short}"}
+        return {"item": item, "repo": repo, "key": f"set-a/Alice/{stage_dir}/{short}",
+                "shared": pathlib.Path("alice", stage_dir, short), "own": pathlib.Path(stage_dir, short)}
+
+    def run_deploy(self, w, placements, *extra):
+        import v3_deploy
+        w.cfg["workspaces"]["A-Home"]["v2"] = True
+        (w.tmp / "installs" / "A-Home" / "ComfyUI" / "custom_nodes").mkdir(parents=True, exist_ok=True)
+        w.run("nodes", "-w", "A-Home")
+        with mock.patch.object(v3_deploy, "placements", lambda cfg: placements):
+            out, code = w.run("deploy", "--version", "V3", "--hero", "Alice", "-w", "A-Home", *extra)
+        self.assertIsNone(code, out)
+        return out
+
+    def test_short_names_go_beside_their_twins_and_a_differing_file_is_kept_unless_rebuilt(self):
+        with World() as w:
+            one, other = self.placement(w, "Glamour.json"), self.placement(w, "Glamour.json", "other_scene")
+            self.assertIn("2 new (dry run)", self.run_deploy(w, [one, other], "--preview"))
+            self.assertFalse(list(w.dir("A-Home").rglob("Glamour.json")), "a preview writes nothing")
+            self.assertIn("2 new", self.run_deploy(w, [one, other], "--apply"))
+            target = w.dir("A-Home") / "alice" / "scene" / "Glamour.json"
+            self.assertEqual(cw.read_wf(target)["extra"]["st_version"], "V3")
+            edited = cw.read_wf(target)
+            edited["nodes"][0]["widgets_values"][0] = "mine.png"
+            edited["nodes"].append({"id": 2, "type": "Note"})
+            cw.write_wf(target, edited)
+            out = self.run_deploy(w, [one, other], "--apply")
+            self.assertIn("DIFFERS", out)
+            self.assertEqual(cw.read_wf(target), edited, "kept without --mode rebuild")
+            self.assertIn("1 updated", self.run_deploy(w, [one, other], "--apply", "--mode", "rebuild"))
+            rebuilt = cw.read_wf(target)
+            self.assertEqual((len(rebuilt["nodes"]), cw.input_image(rebuilt)), (1, "mine.png"), "rebuilt, keeping the input")
+            status, _ = w.run("status", "-w", "A-Home")
+            self.assertNotIn("duplicate-generated (Glamour.json)", status, "V3 short names may repeat by path")
+
+    def test_only_v3_is_known_and_it_takes_no_templates(self):
+        with World() as w:
+            _, code = w.run("deploy", "--version", "V9", "--hero", "Alice")
+            self.assertIn("knows the baseline", str(code))
+            _, code = w.run("deploy", "--version", "V3", "--templates")
+            self.assertIn("takes only the generated workflows", str(code))
+
+
 class StageClassTests(unittest.TestCase):
     def test_stage_classes_filter_folder_and_video_as_scene(self):
         studio = types.SimpleNamespace(stage="studio", engine=None)

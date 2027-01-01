@@ -35,6 +35,8 @@ Commands
                                        --prune-customs also retires _custom workflows the repo no longer has.
   pull    [-w WORKSPACE] [--match TEXT] mirror the workspace's _custom folder to workflows/_custom/<Workspace>/, keeping paths and names.
   deploy  ... --include KINDS          also restore custom workflows or include staged scenes; custom workspace edits are never overwritten.
+  deploy  ... --version V3             the V3 candidate (workflows/_v3) beside the V2 twins, "v2" workspaces only (v3_deploy);
+                                       a differing file is kept unless --mode rebuild or overwrite.
   inputs  set|reset|photos             the input image each hero's workflows read
   nodes   [-w WORKSPACE]               install or update the filename-naming custom node (default: workspaces with "v2": true)
 
@@ -1229,8 +1231,11 @@ def iter_install_files(cfg, ws, root=None):
 
 
 def install_duplicate_paths(cfg, ws, root=None):
-    """Physical duplicate basenames among generated workspace workflows; zz_ customs remain a separate role."""
-    return duplicate_paths(iter_install_files(cfg, ws, root))
+    """Physical duplicate basenames among generated workspace workflows; zz_ customs remain a separate role, and V3 short
+    names (stamped, keyed by path: v3_deploy) may repeat by design."""
+    import v3_deploy  # it imports this module
+    found = duplicate_paths(iter_install_files(cfg, ws, root))
+    return duplicate_paths(p for paths in found.values() for p in paths if not v3_deploy.is_versioned(p))
 
 
 def workspace_workflows(cfg, ws, root=None):
@@ -2382,6 +2387,17 @@ def sync_static(cfg, ws, dest, args, repo, root_paths, seeds, final, static, bac
 
 def cmd_deploy(args):
     cfg = load_cfg()
+    if args.version and args.version != cfg["versions"]["baseline"]:
+        import v3_deploy  # it imports this module
+        if args.version != v3_deploy.v3_workflows.V3 or args.version not in cfg["versions"]["active"]:
+            sys.exit(f"deploy --version knows the baseline and {v3_deploy.v3_workflows.V3}, not {args.version}")
+        if args.templates or args.all or args.custom or args.staged:
+            sys.exit(f"deploy --version {args.version} takes only the generated workflows (--hero, --group, --stage, --match)")
+        changes = v3_deploy.deploy(cfg, args)
+        if not args.dry_run:
+            print(f"deploy changes: {changes}")
+        print("Close the workflow's open tabs, then reload the workflow list to see changes.")
+        return
     repo = repo_files(cfg)
     if not args.templates and not (args.hero or args.group or args.stage or args.match or args.all):
         sys.exit("Deploy needs a filter (--hero, --group, --stage, --match) or --all, so a whole playground is never pushed by accident.")
@@ -3452,6 +3468,8 @@ def main(argv=None):
     s.add_argument("--prune-customs", action="store_true",
                    help="with --all or --include custom: move _custom workflows the repo no longer has to <install>/.sovereign/retired")
     s.add_argument("--apply", action="store_true", help="really do it (default: preview only)")
+    s.add_argument("--version", help="template version to deploy (default: the baseline); V3 adds workflows/_v3 beside their V2 twins, "
+                                     "keeping differing files unless --mode rebuild/overwrite")
     s.set_defaults(custom=False, staged=False, existing=False, new_only=False, overwrite=False, rebuild=False)
     s = sub.add_parser("pull")
     common(s, True)

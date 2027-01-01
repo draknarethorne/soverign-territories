@@ -204,6 +204,7 @@ echo    deploy.cmd HERO [STAGE] [options]   repo to the hero's home workspace(s)
 echo                                    misplaced workflows to their standard folder and backs up, then removes, stale generated names
 echo    deploy.cmd [options]            options pass through: --group G ^(a whole set^), -w "WS" ^(a temporary copy in a workspace that accepts the set^), --include custom^|staged, --templates, --mode new^|existing, --match TEXT, --dry-run
 echo    deploy.cmd --all -w "WS" --prune-customs [--dry-run]   also move _custom files the repo mirror no longer has to WS\.sovereign\retired
+echo    deploy.cmd --version V3 --group G [-w "WS"] [--mode rebuild^|overwrite] [--dry-run]   add the V3 candidate ^(workflows\_v3^) beside the V2 twins; a differing file is kept unless --mode
 echo    image size:                     workspaces.json standardSize ^(global, or per workspace^) sets each workspace's size; deploy points its resize nodes and
 echo                                    loaders ^(generated and _custom, never zz_^) at that size when the image exists there; revert = remove the setting, deploy,
 echo                                    sync-inputs.cmd. ST_STANDARD_SIZE is only for one-off trial Universes and runs, never workspaces.
