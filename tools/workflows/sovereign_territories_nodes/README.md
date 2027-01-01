@@ -64,7 +64,9 @@ while that installation is stopped. Existing outputs are not removed.
   `comfy-nodes --apply` and deploy publish. An engine copy built at queue
   time carries both nodes with all their widgets, linked to that engine's
   prompt subgraph (`web/prompt_link.js`), so the swap and the engine's
-  rendering run in the copy. Design and rules:
+  rendering run in the copy. The prompt box gets the node's room and the
+  negative box stays short; on any node a text box fed by a link shrinks to
+  its label (`web/node_fit.js`). Design and rules:
   [as built](../../../docs/design/st-comfyui-panels.md#as-built-st-prompt-and-st-adaptations).
 
 - **ST Load Image** (`STLoadImage`) subclasses core `LoadImage`, retaining its

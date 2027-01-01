@@ -329,6 +329,29 @@ can move into a subgraph, as the downloaded templates' nodes did.
   server route which slots a prompt has; the choice lists are a published
   file like `st-engine-choices.json`.
 
+### Node sizes and layout
+
+- **Columns follow the data.** A V3 template reads left to right: input
+  (Load Image, Folder Queue), prompt (ST Prompt, ST Adaptations, Get
+  Image Size), engine and naming (the engine subgraph, ST Filename
+  Prefix), output (Save Image, Resolved Filename), compare. Notes sit to
+  the left. Nodes in a column share a width, with the same gap between
+  nodes and columns.
+- **Sized to what shows.** Each node is as tall as what it shows, with
+  no empty band. A node's minimum size leaves out advanced inputs while
+  they are folded away (`Sovereign.NodeFit`, `web/node_fit.js`), so a
+  loaded workflow keeps its saved size; showing them grows the node.
+- **Text boxes by use.** The main prompt box gets the room; ST Prompt's
+  negative box stays short (56 to 110 px). A box fed by a link shows no
+  text, so it shrinks to its label on any node, and returns when
+  unlinked.
+- **Rare fields are advanced.** Inputs that are rarely changed, or that
+  only override what the workflow already supplies, sit behind "Show
+  advanced inputs": the prefix node's fallbacks and per-field overrides,
+  and ST Adaptations' override, `set` and `engine`. Marking an input
+  advanced never reorders the required inputs, so saved `widgets_values`
+  still load.
+
 ### What the user sees: Adaptations
 
 Decided December 31 (user; words in the

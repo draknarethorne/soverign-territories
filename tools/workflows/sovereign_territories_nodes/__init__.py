@@ -182,8 +182,11 @@ class STFilenamePrefix:
                     "tooltip": "Picking a preset copies its pattern into custom_template; editing that text switches to Custom.",
                 }),
                 "custom_template": ("STRING", {"default": DEFAULT_TEMPLATE, "multiline": True}),
-                "fallback_name": ("STRING", {"default": "Unknown"}),
-                "fallback_id": ("STRING", {"default": ""}),
+                # Advanced: rarely changed, so they sit behind "Show advanced inputs" (user, January 1, 2027).
+                "fallback_name": ("STRING", {"default": "Unknown", "advanced": True, "tooltip": (
+                    "{name} when the input gives none")}),
+                "fallback_id": ("STRING", {"default": "", "advanced": True, "tooltip": (
+                    "{id} when the input gives none")}),
             },
             "optional": {
                 # Unlinked in a text-to-image workflow (no input image): the render is named from the workflow.

@@ -297,6 +297,26 @@ task links its source, which keeps the detail.
   like until I use it"). **Gate:** SC15's pose picker in use, and enough
   options that the inline lists get hard to read. Words in the
   [SC15 source](#sc15-source-verbatim).
+- [ ] **P3 ai** SC19 Several poses in one queue (January 1, 2027, user:
+  "We'll eventually need to work on the multi-selection of poses in a
+  single queue as well"). Pick a top-level pose folder and queue its
+  subfolders, specific poses, or both, in one ST Queue run. Today one
+  choice per slot is queued from the node, and several choices of a slot
+  only from ST Queue's list. Likely shares SC18's pop-up picker.
+  **Gate:** the user's go-ahead, and Beacon's pose catalogue grouped into
+  folders. Words under [node sizes and layout](#node-sizes-and-layout).
+- [ ] **P3 ai** SC20 ST Image Sizer (January 1, 2027, user: "I might
+  also eventually want a better image size selector that could also
+  allow me to choose a size that's different from the incoming"). A node
+  that passes the input image's size by default, with a switch to choose
+  another size and its choices behind "show advanced inputs". Existing
+  patterns to start from (node types only, checked January 1):
+  `ResolutionSelector` (aspect ratio, megapixels, multiple) in
+  `ST6_MiniMax_Reel`, `ImageScaleToTotalPixels` in `ST6_MiniMax_Match`,
+  `ResizeImageMaskNode` in `ST2_Ideogram_Edit`, and the Qwen engine
+  subgraph's `custom_size` switch with width and height. **Gate:** the
+  user's go-ahead. Words under
+  [node sizes and layout](#node-sizes-and-layout).
 - [ ] **P1 ai** SC16 Text-only V2 (December 31, user: "I agree we deal
   with text-only V2 workflow and get one created and it should be aligned
   and I think we have some art to deal with"). A text-to-image graph (no
@@ -1509,3 +1529,47 @@ restart: the browser was served the running server's definitions without
 the two labels, and ST Live's ST Adaptations node drew a switch, in the
 same style as the Qwen node's `custom_size`, with the pose choice below
 it. The server itself still sends the labels until its next restart.
+
+### Node sizes and layout
+
+User, January 1, 2027:
+
+> Can we also make the negative prompt text fields smaller in the template as well.  You can look at the spacing of things in the GUI especially the V3 template and for main prompt it should be larger and negative text prompt smaller.  I like the enhancements so far and this is proving out the approach pretty well.  We'll eventually need to work on the multi-selection of poses in a single queue as well - so we can pick a top level of directories and potentially queue up subdirectories and/or specific poses.  If that makes sense.
+> Alway ensure the location of the nodes on the V3 template are well placed in some order that makes sense.  I did that initial placement in the template so ultimately that's what you need to do and to also look the side of all nodes and adjust if needed.  Even on the ST Filename we can move certain things to the advanced options that aren't used often.  It's all about what is and isn't necessary given how we have things connected or not.  But what we're doing is awesome so far.  I might also eventually want a better image size selector that could also allow me to choose a size that's different from the incoming.  I believe some other templates do have that - maybe in _raw or other places.  We could have an ST Image Sizer that allows advanced options and a toggle to do that.
+
+**Done (January 1, 2027, Harbor).** The rules are in the design under
+[node sizes and layout](../design/st-comfyui-panels.md#node-sizes-and-layout).
+
+- Text boxes: the frontend shares a node's spare height between its
+  multiline boxes. A new `Sovereign.NodeFit` extension
+  (`web/node_fit.js`, tested in `node_fit.test.mjs`) gives ST Prompt's
+  prompt box at least 160 px and keeps the negative box between 56 and
+  110 px. On any node, a box fed by a link shows no text, so it shrinks
+  to its label (the Qwen subgraph's two prompt boxes); it gets its size
+  back when unlinked.
+- Advanced inputs: the node's minimum size now leaves out advanced inputs
+  while they are folded behind "Show advanced inputs". Before, loading a
+  workflow stretched ST Adaptations from 180 to 244 px and the prefix
+  from 460 to 544 px, into the node below.
+- ST Filename Prefix: `fallback_name` and `fallback_id` moved behind
+  "Show advanced inputs", with tooltips. The required inputs keep their
+  order, so saved `widgets_values` are unchanged. Layout, custom
+  pattern and group stay visible; `variant` shows as its link.
+- The V3 template is laid out in five columns, left to right in the order
+  the data flows: input (Load Image, Folder Queue), prompt (ST Prompt,
+  ST Adaptations, Get Image Size), engine and naming (Qwen, ST Filename
+  Prefix), output (Save Image, Resolved Filename) and compare (Image
+  Compare, the collapsed Compare source). The two notes sit to the left.
+  Each node is sized to what it shows.
+- Regenerated the 40 V3 workflows (positions and sizes only; a second
+  run left all 40 unchanged) and deployed them and the template to
+  Sovereign Test. Checked in the browser: the template loads at the saved
+  sizes with no overlaps (`tmp\v3-layout-final.png`, not kept).
+  Tests: node suite 72, `test_v3_upgrade` and V3 deploy 10, JS tests
+  passed.
+- The Python change (advanced fallbacks) and the ST Adaptations switch
+  reach the node after the next Sovereign Test restart; the JavaScript is
+  live after a browser reload.
+- Later tasks from this message:
+  [SC19](#tasks) (several poses in one queue) and [SC20](#tasks) (ST
+  Image Sizer).

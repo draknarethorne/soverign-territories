@@ -449,7 +449,8 @@ class NodeIntegrationTests(unittest.TestCase):
         for script in ("folder_queue.test.mjs", "batch_queue.test.mjs", "jobs_view.test.mjs", "compose.test.mjs",
                        "single_queue.test.mjs", "templates.test.mjs", "upgrade.test.mjs", "stamp.test.mjs",
                        "queue_routes.test.mjs", "adaptations.test.mjs", "prompt_link.test.mjs", "scene_render.test.mjs",
-                       "adaptation_jobs.test.mjs", "workflow_stamps.test.mjs", "v3_upgrade.test.mjs"):
+                       "adaptation_jobs.test.mjs", "workflow_stamps.test.mjs", "v3_upgrade.test.mjs",
+                       "node_fit.test.mjs"):
             result = subprocess.run(["node", str(PACKAGE / "tests" / script)], capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, f"{script}: {result.stderr}")
 
@@ -506,6 +507,8 @@ class NodeIntegrationTests(unittest.TestCase):
         self.assertEqual(types["required"]["layout"][1]["default"], DEFAULT_LAYOUT)
         self.assertEqual([k for k, (_, options) in types["optional"].items() if options.get("advanced")],
                          ["stage", "label", "character", "engine", "variant"])
+        self.assertEqual([k for k, (_, options) in types["required"].items() if options.get("advanced")],
+                         ["fallback_name", "fallback_id"])
         self.assertEqual(types["hidden"], {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"})
         self.assertFalse(hasattr(node, "IS_CHANGED"))  # the queue-time st_key input keys ComfyUI's cache instead
         self.assertNotIn("st_key", {**types["required"], **types["optional"]})  # undeclared: validation ignores it
