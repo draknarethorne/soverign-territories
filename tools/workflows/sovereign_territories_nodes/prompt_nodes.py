@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .adaptations import CATALOGUE_FILE, SLOTS, USE_CURRENT, adapt, option_values, read_json
 from .naming import prompt_engine, source_stamp
+from .slot_negatives import swap_negative
 
 LOGGER = logging.getLogger(__name__)
 ENGINE_CHOICES_FILE = "st-engine-choices.json"  # published per install by deploy: the engines' prompt rules ("compose")
@@ -51,13 +52,14 @@ class STAdaptations:
     """Swaps the chosen options (slots in code) in ST Prompt's text, then renders it for the engine that runs it."""
 
     CATEGORY = "Sovereign"
-    RETURN_TYPES = ("STRING", "STRING", "STRING")
-    RETURN_NAMES = ("prompt", "variant", "summary")
+    RETURN_TYPES = ("STRING", "STRING", "STRING", "STRING")
+    RETURN_NAMES = ("prompt", "variant", "summary", "negative")  # negative last: saved links keep their slots
     FUNCTION = "adapt"
     DESCRIPTION = ("Adaptations off ('Use current prompt') passes the prompt through unchanged. On, each option set to a "
                    "choice replaces that option's lines (Pose: Stance, Head and Pose); 'Use current' keeps the "
                    "prompt's own text. The prompt is then written the way the running engine needs it. 'variant' is the "
-                   "swapped choice, for the filename prefix; blank when nothing is swapped.")
+                   "swapped choice, for the filename prefix; blank when nothing is swapped. 'negative' is ST Prompt's "
+                   "negative with the chosen option's negative line in place of the current one.")
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -79,6 +81,8 @@ class STAdaptations:
                     "(extra.st_set, written by the generator). Blank and unstamped: the whole catalogue.")}),
                 "engine": ("STRING", {"default": "", "advanced": True, "tooltip": (
                     "The engine to write the prompt for. Blank: the model the workflow loads.")}),
+                "negative": ("STRING", {"forceInput": True, "tooltip": (
+                    "ST Prompt's negative. The chosen option's negative line replaces the current one.")}),
             },
             # "queued": the whole queued prompt (its model loader names the engine); the node's own text is "prompt".
             "hidden": {"queued": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
@@ -90,11 +94,15 @@ class STAdaptations:
         return True
 
     def adapt(self, prompt: str, adaptations: bool = False, pose: str = USE_CURRENT, override: str = "",
-              set: str = "", engine: str = "", queued=None, extra_pnginfo=None, **_):  # noqa: A002 (the widget's name)
+              set: str = "", engine: str = "", negative: str = "", queued=None, extra_pnginfo=None,  # noqa: A002
+              **_):
         # The cache key: web/stamp.js adds st_key (path stamp and model files), as on the prefix node.
         picks = dict(zip(SLOTS, (pose,)))
-        text, variant, note = adapt(prompt, adaptations, picks, override, published(CATALOGUE_FILE),
+        catalogue = published(CATALOGUE_FILE)
+        text, variant, note = adapt(prompt, adaptations, picks, override, catalogue,
                                     engine.strip() or prompt_engine(queued), published(ENGINE_CHOICES_FILE),
                                     source_stamp(extra_pnginfo))
+        negative, negative_note = swap_negative(negative or "", adaptations, picks, catalogue)
+        note = "\n".join(n for n in (note, negative_note) if n)
         LOGGER.info("ST Adaptations: %s", note.replace("\n", "; "))
-        return (text, variant, note)
+        return (text, variant, note, negative)

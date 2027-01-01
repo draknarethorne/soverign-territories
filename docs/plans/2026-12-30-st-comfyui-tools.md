@@ -261,6 +261,13 @@ task links its source, which keeps the detail.
   before `comfy-nodes` installed the new JS kept the old modules and saw
   no versions (every V3 file read as V2 Qwen) until reloaded. No renders.
   Next: the user's own look at ST Queue.
+  **Pose negative line, node side (2027-01-01, Harbor; Q-3747a11e71cd-12
+  option (a)):** ST Adaptations has an optional `negative` input and a
+  last `negative` output; `slot_negatives.py` swaps the chosen option's
+  first negative line (rule in the design's node table). Fixture-tested;
+  not installed. Waiting on Beacon: agreement on the key and rule, the
+  `negatives` per choice in the catalogue, and the ST Prompt → ST
+  Adaptations → `prompt_1` wiring in `prompt_link` and its Python twin.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,
