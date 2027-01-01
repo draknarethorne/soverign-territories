@@ -264,10 +264,14 @@ task links its source, which keeps the detail.
   **Pose negative line, node side (2027-01-01, Harbor; Q-3747a11e71cd-12
   option (a)):** ST Adaptations has an optional `negative` input and a
   last `negative` output; `slot_negatives.py` swaps the chosen option's
-  first negative line (rule in the design's node table). Fixture-tested;
-  not installed. Waiting on Beacon: agreement on the key and rule, the
-  `negatives` per choice in the catalogue, and the ST Prompt → ST
-  Adaptations → `prompt_1` wiring in `prompt_link` and its Python twin.
+  first negative line (rule in the design's node table). Beacon agreed
+  the key and rule, added `negatives` to body-view choices, wired ST
+  Prompt → ST Adaptations → `prompt_1` in both `prompt_link` twins and
+  collapsed the 6 Female `0_Edit` poses into `pose/Pose.json`. Nodes,
+  `prompt_link.js` and the catalogue are installed in Sovereign Test
+  (2027-01-01). Next: after a ComfyUI restart loads the 4-output node,
+  `deploy --version V3 --mode rebuild` (retires the two pose copies),
+  then a browser check of the wiring. No renders.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,
