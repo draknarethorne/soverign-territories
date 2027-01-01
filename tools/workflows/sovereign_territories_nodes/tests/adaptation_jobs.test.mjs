@@ -45,6 +45,12 @@ assert.deepEqual(entries.map((e) => [e.key, e.values]), [["a.json [Pose: Action 
   ["a.json [Pose: Action › Leaping]", { pose: "leap" }], ["b.json", null]]);
 assert.deepEqual(unchanged, ["b.json"]);
 
+// Only workflows with ST Adaptations: the V2 graph is left out, still reported; a failed build still keeps its entry.
+const only = expandJobs([{ path: "a.json" }, { path: "b.json" }, { path: "c.json" }], ["a.json", "b.json", "c.json"],
+  [v3(), v2(), null], { ...on("pick", ["run"]), only: true }, catalogue);
+assert.deepEqual([only.entries.map((e) => e.key), only.unchanged],
+  [["a.json [Pose: Action › Running]", "c.json"], ["b.json"]]);
+
 // A job that could not be built keeps one entry (queueing reports why) and is not counted as unchanged.
 const failed = expandJobs([{ path: "c.json" }], ["c.json"], [null], on("all"), catalogue);
 assert.deepEqual([failed.entries.map((e) => e.key), failed.unchanged], [["c.json"], []]);

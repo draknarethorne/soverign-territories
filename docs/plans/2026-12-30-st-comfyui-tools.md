@@ -1586,3 +1586,32 @@ size and modification time of the choices and engine-rule files
 Installed; live after the next restart. Then Harbor re-renders only
 `crouched-forward-camera` at seed 1070478148268574 with the car photo
 ([reply](../collab/2026-12-22-harbor-beacon-sync/messages/20270101T200342Z-agent-095bbee8af3a-crouch-catalogue-installed.md)).
+
+**0_Edit pose matrix (January 1, 2027, Harbor).** The user wrote:
+
+> You can test again, restarted - then move onto next items as you see fit, assuming it's all working as we expect.
+
+Then:
+
+> We should try all the various 0_Edit variations to see how it works as well - basically going through each 0_Edit to see if the pose takes hold in them all ... might be quite a few - but it'll be useful.  And we should test with other images where a person is already standing and maybe just a head shot to see what happens with the poses in all of 0_Edit series.
+
+- The crouch re-render (Run route, seed 1070478148268574, car photo)
+  crouches, so the grounded catalogue and the swap cache key work.
+- Matrix queued from the real ST Queue panel: the 40 V3 `Female/0_Edit`
+  workflows (background 8, cleanup 7, deluxe 9, enhance 7, full 7,
+  pose 2) × 3 images, one per character folder at cap 1: a head shot
+  (catalina_moreno), a standing three-quarter photo (lora_cross) and the
+  seated car photo (victorya_vale). Adaptations on, pose
+  `crouched-forward-camera`; 120 jobs, all stamped.
+- The Folders source on `Female/0_Edit` also found the 45 older V2
+  `qwen21` copies, which have no ST Adaptations and would have run as
+  saved. ST Queue now has an **Only workflows with ST Adaptations**
+  switch (default on) that leaves them out and lists them in Preview
+  ([design](../design/st-comfyui-panels.md)); tested in
+  `adaptation_jobs.test.mjs`. Installed; live after a browser reload.
+- ST Jobs showed the variant as a raw link (`['485', 1]`) because the V3
+  prefix's `variant` is linked from ST Adaptations. `jobs.describe` now
+  reads a linked ST Adaptations as its pick (blank when off or "Use
+  current"); tested in `test_batch_queue.py`. Live after the next
+  restart.
+- Results per workflow and image are recorded here when the batch ends.

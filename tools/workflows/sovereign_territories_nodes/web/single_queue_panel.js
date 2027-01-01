@@ -266,6 +266,10 @@ function render(root) {
       const built = await Promise.all(planned.jobs.map((j) => buildJob(j, paths, choices, graph, open?.path).catch(() => null)));
       planned.jobs.forEach((j, i) => built[i] && graphs.set(j, built[i]));
       ({ entries, unchanged } = expandJobs(planned.jobs, entries.map((e) => e.key), built, memory.adaptations, catalogue));
+      if (!entries.length) {
+        throw new Error("None of these workflows has ST Adaptations, so none can take the chosen options. Switch off "
+          + "\"Only workflows with ST Adaptations\" to queue them as saved.");
+      }
     }
     const keys = entries.map((e) => e.key);
     const engineByKey = new Map(entries.map((e) => [e.key, e.job.engine]));
@@ -274,7 +278,8 @@ function render(root) {
   }
   const adaptationsText = (p) => (!p.adapted ? "" : `\nAdaptations: ${p.keys.length} job(s) from ${p.jobs.length} `
     + `workflow job(s); ${p.jobs.length - p.unchanged.length} of ${p.jobs.length} have ST Adaptations.`
-    + (p.unchanged.length ? `\nRun as saved (no ST Adaptations, ${p.unchanged.length}):\n  ${p.unchanged.slice(0, 10)
+    + (p.unchanged.length ? `\n${memory.adaptations.only ? "Left out" : "Run as saved"} (no ST Adaptations, `
+      + `${p.unchanged.length}):\n  ${p.unchanged.slice(0, 10)
       .join("\n  ")}${p.unchanged.length > 10 ? `\n  ... and ${p.unchanged.length - 10} more` : ""}` : ""));
   const describe = (p, summaryData) => `${p.keys.length} workflow job(s) × ${p.images.length} image(s) × ${p.runs} `
     + `run(s) = ${p.total} job(s)\n${estimateText(p, summaryData)}\nImages from: ${p.imageFolders.join(", ")} `

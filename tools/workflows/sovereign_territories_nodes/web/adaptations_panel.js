@@ -9,6 +9,11 @@ export function adaptationsControls(state, inputStyle) {
   const { input: toggle, row: toggleRow } = toggleSwitch("Adaptations", state.on,
     { title: "Off (Use current prompt): queue each prompt as saved. On: change the options below." });
   const note = element("span", { style: "opacity:.8" });
+  state.only ??= true;
+  const { input: onlyToggle, row: onlyRow } = toggleSwitch("Only workflows with ST Adaptations", state.only,
+    { title: "On: leave out workflows that cannot take the chosen options (no ST Adaptations node). "
+      + "Off: queue them as saved too." });
+  onlyToggle.onchange = () => { state.only = onlyToggle.checked; };
   const options = element("div", { style: "display:flex;flex-direction:column;gap:4px;padding-left:12px" });
   const root = element("div", { style: "margin:6px 0" }, [
     element("div", { style: "display:flex;gap:8px;align-items:center" }, [toggleRow, note]),
@@ -23,7 +28,7 @@ export function adaptationsControls(state, inputStyle) {
   };
   const draw = () => {
     options.style.display = state.on ? "" : "none";
-    options.replaceChildren(...(catalogue ? SLOTS : []).map((slot) => {
+    options.replaceChildren(...(catalogue ? [onlyRow] : []), ...(catalogue ? SLOTS : []).map((slot) => {
       const setting = (state.options[slot] ??= { mode: "workflow", picks: [] });
       const labels = modeLabels(catalogue, slot);
       const mode = element("select", { style: inputStyle });

@@ -345,6 +345,15 @@ class JobsTests(unittest.TestCase):
                                                 "engine": "qwen21", "variant": "Alchemist",
                                                 "label": "Wardrobe_Alchemist"})
 
+    def test_a_variant_linked_from_st_adaptations_is_its_pick_not_the_link(self):
+        nodes = prompt("Models/x/a.png")
+        nodes["2"] = {"class_type": "STFilenamePrefix", "inputs": {"stage": "0_Edit/pose", "engine": "Qwen21",
+                                                                     "variant": ["9", 1]}}
+        nodes["9"] = {"class_type": "STAdaptations", "inputs": {"adaptations": True, "pose": "crouch-ready"}}
+        self.assertEqual(jobs.describe(nodes)["variant"], "crouch-ready")
+        nodes["9"]["inputs"]["adaptations"] = False
+        self.assertEqual(jobs.describe(nodes)["variant"], "base")
+
     def test_a_hand_made_custom_prefix_without_a_stage_is_named_from_its_template(self):
         def custom(template):
             nodes = prompt("Sisters/Drakness/a.png")

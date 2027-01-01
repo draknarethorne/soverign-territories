@@ -558,8 +558,11 @@ the pose list shows `Action › Bow Draw and Aim`, and the
   several picked choices from the published catalogue. The pure rules are
   in `web/adaptation_jobs.js` (`expandJobs`): each picked choice
   multiplies a job, keyed `<job> [Pose: <name>]`; a workflow without ST
-  Adaptations runs as saved and is listed as unchanged in Preview and the
-  confirm; a job whose graph could not be built keeps one entry so
+  Adaptations is left out while **Only workflows with ST Adaptations** is
+  on (the default, shown under the switch when Adaptations is on) and runs
+  as saved when it is off. Either way Preview lists it. If that leaves no
+  job, Preview and Queue say so instead of asking to queue 0 jobs. A job
+  whose graph could not be built keeps one entry so
   queueing reports why. A chosen value turns the node's `adaptations`
   switch on in the queued copy only; the saved workflow is not changed.
   The command-line batch still queues as saved.

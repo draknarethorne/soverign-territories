@@ -45,6 +45,19 @@ def template_stage(template) -> str:
     return words or "/".join(p for p in parts[:-1] if "{" not in p)
 
 
+def _text(nodes, value) -> str:
+    """A prefix text input's value. A link ([node id, slot]) from ST Adaptations gives the variant it will output: its
+    picked choice id when switched on, else none; any other link is unknown until the job runs, so blank."""
+    if not isinstance(value, list):
+        return str(value or "").strip()
+    node = (nodes or {}).get(str(value[0])) if value else None
+    inputs = node.get("inputs") or {} if isinstance(node, dict) else {}
+    if not isinstance(node, dict) or node.get("class_type") != "STAdaptations" or inputs.get("adaptations") is not True:
+        return ""
+    pose = inputs.get("pose")
+    return pose.strip() if isinstance(pose, str) and pose.strip() not in ("", "Use current") else ""
+
+
 def describe(nodes, source: str = "") -> dict:
     """Person, stage, engine and variant of one queued or finished prompt (its node dict).
 
@@ -60,7 +73,7 @@ def describe(nodes, source: str = "") -> dict:
             image = inputs["image"]
         if not stage and kind in PREFIX_TYPES and isinstance(inputs.get("stage", ""), str):
             prefix, stage, label = True, str(inputs.get("stage") or ""), str(inputs.get("label") or "")
-            engine, variant = str(inputs.get("engine") or "").strip(), str(inputs.get("variant") or "").strip()
+            engine, variant = _text(nodes, inputs.get("engine")), _text(nodes, inputs.get("variant"))
             if inputs.get("layout") == "Custom" and not stage.strip():
                 template = str(inputs.get("custom_template") or "")
         if not model:

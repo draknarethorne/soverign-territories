@@ -69,8 +69,9 @@ export function applyVariant(graph, values) {
 }
 
 // Each job's entries for the queue: [{key, job, values}], keyed "<job key> [Pose: ...]" when a job has several or a
-// labelled variant; unchanged lists the job keys that run as saved although a choice was asked. A job whose graph is
-// null (it could not be built) keeps one entry, so queueing reports why.
+// labelled variant; unchanged lists the job keys that run as saved although a choice was asked, or that are left out
+// when the selection's `only` is set (only workflows that can take the choices). A job whose graph is null (it could
+// not be built) keeps one entry, so queueing reports why.
 export function expandJobs(jobs, keys, graphs, selection, catalogue) {
   const entries = [];
   const unchanged = [];
@@ -78,6 +79,7 @@ export function expandJobs(jobs, keys, graphs, selection, catalogue) {
     const { variants, unchanged: same } = graphs[i] ? graphVariants(graphs[i], selection, catalogue)
       : { variants: [{ values: null, label: "" }], unchanged: false };
     if (same) unchanged.push(keys[i]);
+    if (same && selection?.only) return;
     for (const v of variants) entries.push({ key: v.label ? `${keys[i]} [${v.label}]` : keys[i], job, values: v.values });
   });
   return { entries, unchanged };
