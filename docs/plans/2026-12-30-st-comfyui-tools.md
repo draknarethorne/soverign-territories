@@ -1504,4 +1504,8 @@ with "Use current prompt" cut off. Changes:
 
 The rule is [principle 7](../design/st-comfyui-panels.md#principles).
 Installed in Sovereign Test and checked in the browser (both tabs'
-switches draw and change state). The node switch needs a ComfyUI restart.
+switches draw and change state). The node switch was checked without a
+restart: the browser was served the running server's definitions without
+the two labels, and ST Live's ST Adaptations node drew a switch, in the
+same style as the Qwen node's `custom_size`, with the pose choice below
+it. The server itself still sends the labels until its next restart.
