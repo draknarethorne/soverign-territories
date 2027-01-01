@@ -392,9 +392,13 @@ once it closes (SC18).
   `slot_text`'s line rule (Python imports it; the JS copy is tested
   equal). A graph that
   already holds ST Prompt is left unchanged; one without a prompt
-  subgraph is refused by name. Not yet offered in the ST Upgrade panel or
-  deploy: the version choice there, and how deploy opts in, are agreed
-  with Beacon first.
+  subgraph is refused by name. The command line has it (December 31):
+  `v2_workflows.py upgrade` / `copy` / `inplace` (and
+  `bin\st-upgrade.cmd`) take `--version`, whose choices and default (the
+  baseline) come from the `versions` record; V3 runs this rule after the
+  V2 conversion or normalization and lists each prompt's options in the
+  preview. A read-only preview on Sovereign Test's `_custom` lists 47 to
+  upgrade, none refused. The ST Upgrade panel's version choice is next.
 
 ### Phase 1a pose slice (Harbor's side)
 

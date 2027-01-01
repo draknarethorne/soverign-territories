@@ -227,8 +227,10 @@ task links its source, which keeps the detail.
   **Slice step 6, the V2-to-V3 rule (2026-12-31, Harbor):** one rule for
   ST Upgrade and deploy convert, `upgradeToV3` / `upgrade_to_v3`, built and
   fixture-tested in both languages
-  ([as built](../design/st-comfyui-panels.md#panels)). Next: the version
-  choice in ST Upgrade and deploy's opt-in, once agreed with Beacon.
+  ([as built](../design/st-comfyui-panels.md#panels)). The command line's
+  `--version V3` (upgrade, copy, inplace; default the baseline, as agreed
+  in Q-095bbee8af3a-17) is built and tested. Next: the version choice in
+  the ST Upgrade panel.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,

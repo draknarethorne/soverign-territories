@@ -16,6 +16,8 @@ V2 workflow's prefix node is normalized instead. Both follow the shared rule (pr
 default layout or the node's preset, blank fields, the group left to the workspace. The preview lists what the node
 derives from each workflow's path (give --root, the install's workflows folder, when SRC is below it) and anything it
 cannot. _raw, _templates and _archive folders are never touched; everything else in the graph is unchanged.
+upgrade, copy and inplace take --version (default the baseline in workflows/workspaces.json versions): V3 then adds ST
+Prompt and ST Adaptations by the shared rule (v3_upgrade.py) and lists the options each prompt already holds.
 """
 
 import argparse
@@ -35,6 +37,7 @@ from prefix_naming import (DEFAULT_LAYOUT, DEFAULT_TEMPLATE, OLD_DEFAULT_TEMPLAT
                            converted_prefix, derive_workflow, engine_words as registry_words)
 from prefix_naming import PREFIX_WIDGETS as WIDGETS  # noqa: E402
 from prefix_naming import folder_key  # noqa: E402
+import v3_upgrade  # noqa: E402  (the shared V2-to-V3 rule)
 
 LOADER = "STLoadImage"
 PREFIX = "STFilenamePrefix"
@@ -557,6 +560,33 @@ def engines():
     return registry_words({key: {"label": conf["label"]} for key, conf in registry.items()})
 
 
+@functools.lru_cache(maxsize=1)
+def versions():
+    """The template versions record (workflows/workspaces.json versions): {"baseline", "active", ...}."""
+    return json.loads(ENGINES_CONFIG.read_text(encoding="utf-8"))["versions"]
+
+
+@functools.lru_cache(maxsize=1)
+def slot_catalogue():
+    """The published ST Adaptations catalogue (tools/prompts/build_slot_choices.py), for the V3 preview's slot report."""
+    import build_slot_choices  # tools/prompts, on the path through v3_upgrade
+
+    return build_slot_choices.build()[0]
+
+
+def to_version(workflow, version):
+    """(workflow, changed, preview lines) brought to the chosen template version: V3 adds ST Prompt and ST Adaptations
+    by the shared rule (v3_upgrade.upgrade_to_v3); the baseline V2 leaves it as it is. Raises Skip when it cannot."""
+    if version != v3_upgrade.V3:
+        return workflow, False, []
+    result = v3_upgrade.upgrade_to_v3(workflow, slot_catalogue())
+    if result["error"]:
+        raise Skip(f"not upgradable to V3: {result['error']}")
+    slots = ", ".join(f"{s['slot']} ({', '.join(s['lines'])})" for s in result["slots"]) or "none found"
+    return result["workflow"], result["changed"], ([f"V3: ST Prompt and ST Adaptations added; options {slots}"]
+                                                   if result["changed"] else [])
+
+
 def derived_lines(stamp, neighbours):
     """The conversion preview for one workflow: what the node derives from its path stamp at run time, and a "!" line
     for anything it cannot (a file at the workflows root, or no stage folder)."""
@@ -572,10 +602,11 @@ def derived_lines(stamp, neighbours):
     return lines
 
 
-def plan(source_root, match, layout=None, arranged=None, stamp_root=None):
+def plan(source_root, match, layout=None, arranged=None, stamp_root=None, version=None):
     """(rel, converted or None, action, reason or None, preview lines) per workflow below source_root: a standard
     workflow converted, a V2 one normalized by the shared rule (both with the group left to the workspace), with what
-    the node derives from its path relative to stamp_root (default source_root, the install's workflows folder)."""
+    the node derives from its path relative to stamp_root (default source_root, the install's workflows folder). With
+    version "V3" each is then upgraded to V3 (to_version); the default, the baseline, leaves that out."""
     stamp_root = stamp_root or source_root
     for path, rel in workflows(source_root, match):
         if TEMPLATE_FILE.match(path.name):
@@ -590,7 +621,8 @@ def plan(source_root, match, layout=None, arranged=None, stamp_root=None):
             if is_v2(workflow):
                 converted, action = copy.deepcopy(workflow), "normalize"
                 changed, replaced = normalize(converted)
-                if not changed and not renamed:
+                converted, upgraded, version_lines = to_version(converted, version)
+                if not changed and not renamed and not upgraded:
                     raise Skip("already current")
                 lines = [f"! custom template {replaced} replaced by the default layout"] if replaced else []
                 if renamed:
@@ -598,9 +630,10 @@ def plan(source_root, match, layout=None, arranged=None, stamp_root=None):
             else:
                 converted, _, lines = convert(workflow, stem=path.stem, layout=layout, arranged=arranged, group="")
                 action, lines = "convert", [f"! {w}" for w in lines]
+                converted, _, version_lines = to_version(converted, version)
             stamp = path.relative_to(stamp_root).as_posix()
             neighbours = [p.name for p in path.parent.iterdir() if p.is_file()]
-            yield rel, converted, action, None, derived_lines(stamp, neighbours) + lines
+            yield rel, converted, action, None, derived_lines(stamp, neighbours) + lines + version_lines
         except (Skip, ValueError) as error:
             yield rel, None, "skip", str(error), []
 
@@ -632,7 +665,7 @@ def run(args):
     root = pathlib.Path(args.root).resolve() if args.root else source
     if root != source and root not in source.parents:
         sys.exit("--root must be SRC or a folder above it (the install's workflows folder).")
-    for rel, converted, action, reason, lines in plan(source, args.match, layout, arrangements(), root):
+    for rel, converted, action, reason, lines in plan(source, args.match, layout, arrangements(), root, args.version):
         target, shown = dest / rel, rel.as_posix()
         if converted is None:
             counts["skip"] += 1
@@ -673,15 +706,16 @@ def hand_made_folders(root, chosen=None):
     return out
 
 
-def upgrade(root, comfy, backups, folders, match=None, apply=False, verbose=False, now=None):
+def upgrade(root, comfy, backups, folders, match=None, apply=False, verbose=False, now=None, version=None):
     """ST Upgrade's command-line twin: convert or normalize every workflow below the chosen folders of the install's
-    workflows folder (root) in place by the shared rule. With apply, each file is first backed up as ST Upgrade does,
-    into backups/<run>/ with its path mirrored from the ComfyUI folder (comfy). Returns {action: count} and the run."""
+    workflows folder (root) in place by the shared rule, and with version "V3" upgrade it to V3. With apply, each file
+    is first backed up as ST Upgrade does, into backups/<run>/ with its path mirrored from the ComfyUI folder (comfy).
+    Returns {action: count} and the run."""
     counts = {"convert": 0, "normalize": 0, "skip": 0}
     run_name = (now or datetime.datetime.now()).strftime("%Y%m%d-%H%M%S-%f")
     layout = placement(json.loads(LAYOUT_TEMPLATE.read_text(encoding="utf-8"))) if LAYOUT_TEMPLATE.is_file() else None
     for folder in folders:
-        for rel, converted, action, reason, lines in plan(root / folder, match, layout, arrangements(), root):
+        for rel, converted, action, reason, lines in plan(root / folder, match, layout, arrangements(), root, version):
             target = root / folder / rel
             shown = f"{folder}/{rel.as_posix()}"
             if converted is None:
@@ -711,7 +745,8 @@ def upgrade_workspace(args):
     backups = comfy_workflows.workspace_backup_root(cfg, args.workspace)
     folders = hand_made_folders(root, args.folder)
     print(f"{args.workspace}: {', '.join(folders) or '(no hand-made _ folders)'}")
-    counts, run_name = upgrade(root, comfy, backups, folders, args.match, args.apply, args.verbose)
+    counts, run_name = upgrade(root, comfy, backups, folders, args.match, args.apply, args.verbose,
+                               version=args.version)
     mode = (f"applied; backups in {backups / run_name}" if args.apply and counts["convert"] + counts["normalize"]
             else "applied" if args.apply else "preview; add --apply to write")
     print(f"{counts['convert']} to convert, {counts['normalize']} to normalize, {counts['skip']} skipped ({mode})")
@@ -729,6 +764,9 @@ def main(argv=None):
     up.add_argument("--match", help="relative-path glob inside each folder, for example '0_Edit/*'")
     up.add_argument("--apply", action="store_true", help="write, after backing each file up")
     up.add_argument("--verbose", action="store_true", help="list skipped files and reasons")
+    version_help = ("template version to bring each workflow to (default: the baseline, {b}); V3 adds ST Prompt and ST "
+                    "Adaptations").format(b=versions()["baseline"])
+    up.add_argument("--version", choices=versions()["active"], default=versions()["baseline"], help=version_help)
     for name in ("copy", "inplace"):
         p = sub.add_parser(name)
         p.add_argument("source")
@@ -741,6 +779,7 @@ def main(argv=None):
         p.add_argument("--match", help="relative-path glob, for example '0_Edit/*'")
         p.add_argument("--apply", action="store_true")
         p.add_argument("--verbose", action="store_true", help="list skipped files and reasons")
+        p.add_argument("--version", choices=versions()["active"], default=versions()["baseline"], help=version_help)
     sub.add_parser("templates").add_argument("--apply", action="store_true")
     args = parser.parse_args(argv)
     if args.command == "templates":
