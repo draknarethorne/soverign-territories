@@ -1428,3 +1428,40 @@ The saved file is kept as the ignored
 user: should a template's subgraph input order count as layout? If it
 should, `keep_layout`, ST Upgrade and make must carry it, and the change
 needs Beacon's parity.
+
+User, January 1, 2027, on testing:
+
+> Go ahead and use the cli and api's to queue up a bunch of workflows or navigate with playwrite in the gui to do them, check the images actually change poses and verify it end-to-end
+
+**Pose end-to-end renders (January 1, 2027, Harbor).** The user allowed
+these test renders. `batch_queue.py` has no pose choice, so the jobs were
+queued from the browser. Each loaded `_v3`
+`Female/0_Edit/pose/Pose.json` into an ST Queue tab with its path stamp,
+picked a pose in ST Adaptations and queued it. All used one input photo,
+of a woman seated in a car. The queued prompts carried the pick, the
+linked negative and `st_source`. Each pick saved to its own variant
+folder (`.../Female/0_Edit/pose/<pick>/qwen21/`); the off run saved with
+no variant folder.
+
+| Pick | Prompt | Result |
+| --- | --- | --- |
+| Off | `74212228` | Default relaxed three-quarter, studio |
+| `profile-left` | `f3f5d6b2` | Correct |
+| `back` | `e05a0f66` | Correct |
+| `standing-hip-hair-touch` | `24e04e13` | Correct |
+| `relaxed-front` | `53efe009` | Correct |
+| `three-quarter-left` | `e5844318` | Correct |
+| `crouched-forward-camera` | `27670bf8`, `307d57d1`, `8d28df0a` | Unchanged, still seated |
+
+The crouch swap itself is correct, reproduced offline from the queued
+prompt. Three seeds kept the seated photo. Its wording is with Beacon
+([message](../collab/2026-12-22-harbor-beacon-sync/messages/20270101T180000Z-agent-095bbee8af3a-pose-e2e-renders.md)).
+
+The run also found a stamp bug, fixed and installed. A duplicate tab that
+ComfyUI named `ST Queue (3)` counted as an unsaved workflow, so its jobs
+lost `st_source` and saved to `Models/victorya_vale/` with no group,
+stage or variant. `isScratchTab` (`web/stamp.js`, tested in
+`stamp.test.mjs`) now treats `<ST tab> (n)` as the same tab. Two renders
+queued from `ST Queue (8)` and `(9)` kept the stamp. Stray test outputs
+under `Models/victorya_vale/` in Sovereign Test's output folder are the
+user's to archive.

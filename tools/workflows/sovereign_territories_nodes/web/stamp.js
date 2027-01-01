@@ -20,6 +20,12 @@ export function stampGraph(graph, path) {
   return graph;
 }
 
+// Whether a tab is one of the ST scratch tabs (scratch: their names), including a duplicate that ComfyUI names
+// "ST Queue (2)" when a graph is loaded under a name already open.
+export function isScratchTab(filename, scratch) {
+  return typeof filename === "string" && scratch.has(filename.replace(/ \(\d+\)$/, ""));
+}
+
 // The workflow path of the tab a prompt is queued from: open is ComfyUI's workflow store entries ({filename, path,
 // isTemporary, activeState}), active the active one, id the queued workflow's id, scratch the ST tab names. A tab whose
 // graph has that id wins (the active one first); else the active tab. undefined: keep the stamp the graph already has
@@ -28,7 +34,7 @@ export function queueSource(open, active, id, scratch) {
   const same = (open ?? []).filter((w) => id && w.activeState?.id === id);
   const tab = same.includes(active) ? active : same.length === 1 ? same[0] : active;
   if (!tab) return null;
-  if (scratch.has(tab.filename)) return undefined;
+  if (isScratchTab(tab.filename, scratch)) return undefined;
   if (tab.isTemporary || !tab.path) return null;
   return tab.path.replace(/^workflows\//, "");
 }

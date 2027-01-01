@@ -250,7 +250,8 @@ without the hidden inputs.
 - ST Queue stamps each job with the source workflow's path.
   Its reused editor tab (`ST_TABS`) and ST Live keep the stamp a job was
   built with; the Run hook never overwrites it with the scratch tab's own
-  path.
+  path. A duplicate that ComfyUI opens as `ST Queue (2)` or `ST Live (3)`
+  counts as the same scratch tab (`isScratchTab` in `web/stamp.js`).
 - A prompt with no stamp (another tool or the API) falls back to
   `{category}/{character}/{name}_{Engine}_{id}` with a warning in the
   node's status output, not an error. A workflow whose path gives no

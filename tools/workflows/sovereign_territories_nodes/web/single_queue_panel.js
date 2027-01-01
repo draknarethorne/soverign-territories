@@ -12,6 +12,7 @@ import { busy, composeFrom, composeWith, confirmLarge, engineChoices, estimateTe
   showChosenImages, skippedText, slotChoices, ST_TABS, templateSelect } from "./queue_common.js";
 import { baseOf, choose, describeJobs, folderJobs, planJobs, plainCopy, SOURCES, sourceEngines, sourceOf,
   workflowsIn } from "./single_queue.js";
+import { isScratchTab } from "./stamp.js";
 import { button, element, ensureStyle, field, title } from "./st_ui.js";
 
 const TAB = "ST Queue";
@@ -30,7 +31,7 @@ const show = (text) => {
 function openWorkflow() {
   const wf = app.extensionManager.workflow?.activeWorkflow;
   if (!wf) return "No workflow is open.";
-  if (ST_TABS.has(wf.filename)) return `The "${wf.filename}" tab is where jobs are queued; open the workflow to queue.`;
+  if (isScratchTab(wf.filename, ST_TABS)) return `The "${wf.filename}" tab is where jobs are queued; open the workflow to queue.`;
   wf.changeTracker?.checkState?.();
   return { path: wf.isTemporary ? null : wf.path.replace(/^workflows\//, ""), modified: Boolean(wf.isModified),
     filename: wf.filename, workflow: wf };

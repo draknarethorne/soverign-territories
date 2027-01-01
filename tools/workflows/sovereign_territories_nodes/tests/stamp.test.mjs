@@ -1,7 +1,7 @@
 // Run: node tools/workflows/sovereign_territories_nodes/tests/stamp.test.mjs (also run by test_naming.py when Node is available).
 // The path stamp and cache key every queued prompt carries (SC13e).
 import assert from "node:assert/strict";
-import { KEY, modelFiles, queueSource, stampGraph, stampPayload } from "../web/stamp.js";
+import { isScratchTab, KEY, modelFiles, queueSource, stampGraph, stampPayload } from "../web/stamp.js";
 
 const ST_TABS = new Set(["ST Live", "ST Queue", "ST Batch"]);
 const tab = (filename, path, id, isTemporary = false) => ({ filename, path, isTemporary, activeState: { id } });
@@ -18,6 +18,12 @@ const copy = tab("Copy.json", "workflows/Copy.json", "a");
 assert.equal(queueSource([saved, copy], copy, "a", ST_TABS), "Copy.json");
 // An ST tab keeps its job's own stamp; an unsaved workflow has none.
 assert.equal(queueSource([scratch], scratch, "c", ST_TABS), undefined);
+// A duplicate ComfyUI opened as "ST Queue (3)" is still an ST tab (it lost the stamp before, January 1, 2027).
+const duplicate = tab("ST Queue (3)", "workflows/ST Queue (3).json", "e", true);
+assert.equal(queueSource([duplicate], duplicate, "e", ST_TABS), undefined);
+assert.equal(isScratchTab("ST Live (12)", ST_TABS), true);
+assert.equal(isScratchTab("ST Queue copy", ST_TABS), false);
+assert.equal(isScratchTab(undefined, ST_TABS), false);
 assert.equal(queueSource([unsaved], unsaved, "d", ST_TABS), null);
 assert.equal(queueSource([], null, "d", ST_TABS), null);
 

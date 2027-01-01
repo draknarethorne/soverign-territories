@@ -6,7 +6,7 @@ import { api } from "../../scripts/api.js";
 import { findLoader } from "./folder_queue.js";
 import { composedFrom, duration, estimateBatch, largeBatchWarning, runBatch } from "./batch_queue.js";
 import { composeWorkflow, templatePath, withEngineField } from "./compose.js";
-import { stampGraph } from "./stamp.js";
+import { isScratchTab, stampGraph } from "./stamp.js";
 import { templateJobs, templateNames } from "./templates.js";
 
 export async function json(url, options) {
@@ -329,7 +329,7 @@ export async function showFinishedJob() {
 
 async function followFinished() {
   const active = app.extensionManager.workflow?.activeWorkflow;
-  if (checking || !follow.enabled || busy.running || !ST_TABS.has(active?.filename)) return;
+  if (checking || !follow.enabled || busy.running || !isScratchTab(active?.filename, ST_TABS)) return;
   checking = true;
   try {
     const found = await lastFinished();
