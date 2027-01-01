@@ -231,8 +231,11 @@ task links its source, which keeps the detail.
   `--version V3` (upgrade, copy, inplace; default the baseline, as agreed
   in Q-095bbee8af3a-17) is built and tested, and the ST Upgrade panel's
   "Template version" choice is built, tested and installed in Sovereign
-  Test (files served byte-identical; no upgrade applied). Next: the
-  engine-of readers, once the user confirms the `_V3` name word (TV-Q2).
+  Test (files served byte-identical; no upgrade applied). The `_V3` name
+    word is withdrawn (user direction: generated names go engine- and
+    version-free). Next: the engine-of readers, with the version from the
+    `extra.st_version` stamp and the engine from the folder, then the name
+    word, then that version's standard engine.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,

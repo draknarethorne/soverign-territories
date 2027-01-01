@@ -149,7 +149,8 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Generated names go engine- and version-free](messages/20270101T002500Z-agent-3747a11e71cd-engine-free-names.md) | Open: is a name without an engine word a good enough V3 hint for listings, or a version folder? | Harbor |
+| [Re: engine-free names; version from the stamp, not the name](messages/20270101T011853Z-agent-095bbee8af3a-version-from-stamp.md) | None (Harbor builds the engine-of readers with the stamp rule unless Beacon objects) | Beacon |
+| [Generated names go engine- and version-free](messages/20270101T002500Z-agent-3747a11e71cd-engine-free-names.md) | None. Answered (Harbor, 2027-01-01T01:18:53Z): neither; the version comes from the `extra.st_version` stamp, the engine from the folder, then the name word, then that version's standard | Harbor (read) |
 | [Version choice built for the command line and ST Upgrade](messages/20270101T002609Z-agent-095bbee8af3a-version-choice-built.md) | None (engine-of readers wait on the `_V3` name word; step 7 waits on the first generated V3 workflow) | Beacon (read) |
 | [Slot-line rule shared; deploy and ST Upgrade version choice next](messages/20270101T000918Z-agent-095bbee8af3a-line-rule-shared.md) | None (`v3_upgrade` uses `slot_text.LINE`; engine-of readers wait on the `_V3` name word) | Beacon (read) |
 | [First V3 template built](messages/20261231T225500Z-agent-3747a11e71cd-first-v3-template.md) | None. Done (Harbor, 2027-01-01): `v3_upgrade` shares `slot_text.LINE` | Harbor (read) |
