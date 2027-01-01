@@ -254,8 +254,13 @@ task links its source, which keeps the detail.
   user's restart):** 42 new under `Female/0_Edit`; the
   `workflow_versions` route reports all 42 as V3; a command-line batch
   preview of `Female/0_Edit/pose` lists `Pose.json` and the kept poses
-  under Qwen21 (the version's standard engine) and not under Qwen. No
-  renders. Next: step 7 in the panels by the user.
+  under Qwen21 (the version's standard engine) and not under Qwen. The
+  panels' own modules, run in the browser after a page reload, agree: 42
+  versions, `pose` and `background` list each V3 workflow once as
+  installed Qwen21, and only Qwen21 is shown and ticked. A page opened
+  before `comfy-nodes` installed the new JS kept the old modules and saw
+  no versions (every V3 file read as V2 Qwen) until reloaded. No renders.
+  Next: the user's own look at ST Queue.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,
