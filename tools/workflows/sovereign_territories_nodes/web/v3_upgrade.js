@@ -6,7 +6,8 @@ import { linkPromptNodes, promptInstance, promptTexts } from "./prompt_link.js";
 import { VERSION_KEY } from "./workflow_stamps.js";
 
 export const V3 = "V3";
-const LINE = /^([A-Z][A-Za-z]*(?: [A-Za-z]+)*):[ \t]*(.*)$/gm;
+// tools/prompts/slot_text.py LINE, the same pattern without its group names; test_v3_upgrade.py keeps them equal.
+export const LINE = /^([A-Z][A-Za-z'-]*(?: (?:&|[A-Za-z'-]+))*):[ \t]*(.*)$/gm;
 const isDict = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 // [positive, negative] the prompt subgraph instance holds; the negative "" for an engine that takes only a positive

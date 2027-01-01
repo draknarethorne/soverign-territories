@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { renameOldNodes, upgradeActions, upgradeBase, upgradeTemplate, upgradeWorkflow } from "../web/compose.js";
 import { planUpgrade, upgradeFolders, upgradeRequest, upgradeSources } from "../web/upgrade.js";
+import { promptTexts } from "../web/prompt_link.js";
 
 const engines = { qwen: { label: "Qwen", models: ["qwen_image_edit", "qwen"] }, firered: { label: "FireRed", models: ["firered"] } };
 const FIRE = { label: "FireRed", template: "ST3_FireRed_Final", turbo: true };
@@ -188,4 +189,18 @@ assert.deepEqual(textPlan.rows.map((r) => [r.engine, r.action, r.path]), [["qwen
   ["firered", "conflict", textPlan.rows[1].path]]);
 assert.match(textPlan.rows[1].reason, /in place only/);
 assert.ok(textPlan.rows[0].workflow.nodes.some((n) => n.type === "STFilenamePrefix"));
+
+// The V3 choice runs the shared V2-to-V3 rule on each rebuilt workflow and names the options its prompt holds; the
+// baseline (no version) leaves the rebuild as it is.
+const v3Source = [{ path: "_originals/0_Edit/Pose.json", workflow: v1("qwen_image_edit", "x/y") }];
+v3Source[0].workflow.nodes[0].widgets_values[0] = v3Source[0].workflow.nodes[0].widgets_values_named.prompt = "Pose: kneeling.";
+const qwenTemplates = { "_templates/ST2_Qwen_Edit_V2.json": template(false) };
+const catalogue = { slots: { pose: { lines: [{ keyword: "Pose", legacy: [] }] } } };
+const [v3Row] = planUpgrade(v3Source, qwenTemplates, choices, { own: true, engines: [], version: "V3", catalogue }, [])
+  .plan[0].rows;
+assert.equal(v3Row.workflow.extra.st_version, "V3");
+assert.deepEqual(promptTexts(v3Row.workflow), ["Pose: kneeling.", "own neg"]);
+assert.match(v3Row.reason, /V3: ST Prompt and ST Adaptations added; options pose \(Pose\)$/);
+const [v2Row] = planUpgrade(v3Source, qwenTemplates, choices, { own: true, engines: [] }, []).plan[0].rows;
+assert.equal(promptTexts(v2Row.workflow), null);
 console.log("upgrade tests passed");

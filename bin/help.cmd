@@ -227,9 +227,10 @@ echo                      also copies each identity's workflow image set (worksp
 echo                      lists unloaded root files, unlisted and unassigned folders; -w WS --apply --prune moves them to the workspace backups
 echo    comfy-nodes.cmd [-w "WS"] [--apply]  install or update the filename-naming custom node ^(default: workspaces with "v2": true^); preview unless --apply; restart ComfyUI after
 echo                                    "v2" workspaces get V2 workflows at the root; "static" adds the standard-node _static mirror ^(never pulled^)  ^(workflows\README.md^)
-echo    st-upgrade.cmd -w "WS" [FOLDER ...] [--match GLOB] [--verbose] [--apply]   ST Upgrade from the command line: upgrade the workspace's hand-made
+echo    st-upgrade.cmd -w "WS" [FOLDER ...] [--match GLOB] [--version V2^|V3] [--verbose] [--apply]   ST Upgrade from the command line: upgrade the workspace's hand-made
 echo                                    _ folders ^(default all; for example _custom/Curated^) in place to the ST nodes by the shared rule; preview unless
 echo                                    --apply, which backs each file up into the install's .sovereign\workflow-backups first; never _raw, _templates, _archive
+echo                                    --version V3 also adds ST Prompt and ST Adaptations ^(default: the baseline version in workspaces.json^)
 echo    batch-queue.cmd -w "WS" --list ^| --images Models Angels --workflows Female/0_Edit/background [more folders] [--engines qwen21] [--cap N] [--runs N] [--apply [--yes]]
 echo                      queue every chosen workflow x image in the running workspace; preview unless --apply, which
 echo                      the open browser's ST Queue panel confirms and queues ^(as its Folders option^); --url for another port

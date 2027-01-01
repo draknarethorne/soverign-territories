@@ -388,11 +388,22 @@ once it closes (SC18).
   into ST Prompt unchanged through `link_prompt_nodes`, leave ST
   Adaptations at its defaults, stamp `extra.st_version: "V3"` (keeping
   the other `extra` keys) and report the slots whose lines the text holds,
-  from the published catalogue's keywords (legacy ones too). A graph that
+  from the published catalogue's keywords (legacy ones too), read with
+  `slot_text`'s line rule (Python imports it; the JS copy is tested
+  equal). A graph that
   already holds ST Prompt is left unchanged; one without a prompt
-  subgraph is refused by name. Not yet offered in the ST Upgrade panel or
-  deploy: the version choice there, and how deploy opts in, are agreed
-  with Beacon first.
+  subgraph is refused by name. The command line has it (December 31):
+  `v2_workflows.py upgrade` / `copy` / `inplace` (and
+  `bin\st-upgrade.cmd`) take `--version`, whose choices and default (the
+  baseline) come from the `versions` record; V3 runs this rule after the
+  V2 conversion or normalization and lists each prompt's options in the
+  preview. A read-only preview on Sovereign Test's `_custom` lists 47 to
+  upgrade, none refused. The ST Upgrade panel has the same choice
+  ("Template version", from the active versions, default the baseline):
+  V3 runs the rule on each rebuilt workflow with the published catalogue,
+  shows the options in the row's reason, and lists a graph it cannot
+  upgrade as a conflict. A V3 source stays V3 on any choice, as the
+  rebuild carries its ST Prompt and ST Adaptations.
 
 ### Phase 1a pose slice (Harbor's side)
 

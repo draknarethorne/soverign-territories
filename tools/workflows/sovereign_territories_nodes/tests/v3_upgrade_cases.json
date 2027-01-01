@@ -9,7 +9,8 @@
       "key": "stance",
       "keyword": "Stance",
       "legacy": [
-       "Body Angle"
+       "Body Angle",
+       "Standing A-pose"
       ]
      },
      {
@@ -30,6 +31,16 @@
      {
       "key": "lighting",
       "keyword": "Lighting",
+      "legacy": []
+     }
+    ]
+   },
+   "legs": {
+    "label": "Legs",
+    "lines": [
+     {
+      "key": "legs",
+      "keyword": "Legs & feet",
       "legacy": []
      }
     ]
@@ -2087,6 +2098,473 @@
     "changed": false,
     "slots": [],
     "error": "no prompt subgraph with a text prompt in it"
+   }
+  },
+  {
+   "name": "keywords with & - and ' are read, as slot_text reads them",
+   "workflow": {
+    "last_node_id": 20,
+    "last_link_id": 30,
+    "definitions": {
+     "subgraphs": [
+      {
+       "id": "sg",
+       "nodes": []
+      }
+     ]
+    },
+    "nodes": [
+     {
+      "id": 10,
+      "type": "sg",
+      "pos": [
+       1000,
+       100
+      ],
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "widget": {
+         "name": "prompt"
+        },
+        "link": null
+       },
+       {
+        "name": "prompt_1",
+        "type": "STRING",
+        "widget": {
+         "name": "prompt_1"
+        },
+        "link": null
+       },
+       {
+        "name": "seed",
+        "type": "INT",
+        "widget": {
+         "name": "seed"
+        },
+        "link": null
+       },
+       {
+        "name": "images.image_1",
+        "type": "IMAGE",
+        "link": 30
+       }
+      ],
+      "widgets_values": [
+       "Subject: the woman.\nStanding A-pose: arms out.\nLegs & feet: bare, planted.\nFace's light: soft.",
+       "",
+       3
+      ],
+      "outputs": [
+       {
+        "name": "IMAGE",
+        "links": []
+       }
+      ]
+     },
+     {
+      "id": 11,
+      "type": "SaveImage",
+      "widgets_values": [
+       "x"
+      ],
+      "inputs": [],
+      "outputs": []
+     },
+     {
+      "id": 12,
+      "type": "STLoadImage",
+      "widgets_values": [
+       "a.png"
+      ],
+      "inputs": [],
+      "outputs": [
+       {
+        "name": "IMAGE",
+        "links": [
+         30
+        ]
+       }
+      ]
+     },
+     {
+      "id": 13,
+      "type": "STFilenamePrefix",
+      "widgets_values": [
+       "Custom",
+       "t",
+       "Unknown",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "inputs": [
+       {
+        "name": "filename",
+        "type": "STRING",
+        "link": null
+       },
+       {
+        "name": "variant",
+        "type": "STRING",
+        "widget": {
+         "name": "variant"
+        },
+        "link": null
+       }
+      ],
+      "outputs": []
+     }
+    ],
+    "links": [
+     [
+      30,
+      12,
+      0,
+      10,
+      3,
+      "IMAGE"
+     ]
+    ]
+   },
+   "expected": {
+    "workflow": {
+     "last_node_id": 22,
+     "last_link_id": 34,
+     "definitions": {
+      "subgraphs": [
+       {
+        "id": "sg",
+        "nodes": []
+       }
+      ]
+     },
+     "nodes": [
+      {
+       "id": 10,
+       "type": "sg",
+       "pos": [
+        1000,
+        100
+       ],
+       "inputs": [
+        {
+         "name": "prompt",
+         "type": "STRING",
+         "widget": {
+          "name": "prompt"
+         },
+         "link": 32
+        },
+        {
+         "name": "prompt_1",
+         "type": "STRING",
+         "widget": {
+          "name": "prompt_1"
+         },
+         "link": 33
+        },
+        {
+         "name": "seed",
+         "type": "INT",
+         "widget": {
+          "name": "seed"
+         },
+         "link": null
+        },
+        {
+         "name": "images.image_1",
+         "type": "IMAGE",
+         "link": 30
+        }
+       ],
+       "widgets_values": [
+        "",
+        "",
+        3
+       ],
+       "outputs": [
+        {
+         "name": "IMAGE",
+         "links": []
+        }
+       ]
+      },
+      {
+       "id": 11,
+       "type": "SaveImage",
+       "widgets_values": [
+        "x"
+       ],
+       "inputs": [],
+       "outputs": []
+      },
+      {
+       "id": 12,
+       "type": "STLoadImage",
+       "widgets_values": [
+        "a.png"
+       ],
+       "inputs": [],
+       "outputs": [
+        {
+         "name": "IMAGE",
+         "links": [
+          30
+         ]
+        }
+       ]
+      },
+      {
+       "id": 13,
+       "type": "STFilenamePrefix",
+       "widgets_values": [
+        "Custom",
+        "t",
+        "Unknown",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       "inputs": [
+        {
+         "name": "filename",
+         "type": "STRING",
+         "link": null
+        },
+        {
+         "name": "variant",
+         "type": "STRING",
+         "widget": {
+          "name": "variant"
+         },
+         "link": 34
+        }
+       ],
+       "outputs": []
+      },
+      {
+       "id": 21,
+       "type": "STPrompt",
+       "pos": [
+        100,
+        100
+       ],
+       "size": [
+        400,
+        260
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "inputs": [
+        {
+         "name": "prompt",
+         "type": "STRING",
+         "widget": {
+          "name": "prompt"
+         },
+         "link": null
+        },
+        {
+         "name": "negative",
+         "type": "STRING",
+         "widget": {
+          "name": "negative"
+         },
+         "link": null
+        }
+       ],
+       "outputs": [
+        {
+         "name": "prompt",
+         "type": "STRING",
+         "links": [
+          31
+         ]
+        },
+        {
+         "name": "negative",
+         "type": "STRING",
+         "links": [
+          33
+         ]
+        }
+       ],
+       "properties": {
+        "Node name for S&R": "STPrompt"
+       },
+       "widgets_values": [
+        "Subject: the woman.\nStanding A-pose: arms out.\nLegs & feet: bare, planted.\nFace's light: soft.",
+        ""
+       ]
+      },
+      {
+       "id": 22,
+       "type": "STAdaptations",
+       "pos": [
+        550,
+        100
+       ],
+       "size": [
+        400,
+        200
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "inputs": [
+        {
+         "name": "prompt",
+         "type": "STRING",
+         "link": 31
+        },
+        {
+         "name": "adaptations",
+         "type": "BOOLEAN",
+         "widget": {
+          "name": "adaptations"
+         },
+         "link": null
+        },
+        {
+         "name": "pose",
+         "type": "COMBO",
+         "widget": {
+          "name": "pose"
+         },
+         "link": null
+        },
+        {
+         "name": "override",
+         "type": "STRING",
+         "widget": {
+          "name": "override"
+         },
+         "link": null
+        },
+        {
+         "name": "set",
+         "type": "STRING",
+         "widget": {
+          "name": "set"
+         },
+         "link": null
+        },
+        {
+         "name": "engine",
+         "type": "STRING",
+         "widget": {
+          "name": "engine"
+         },
+         "link": null
+        }
+       ],
+       "outputs": [
+        {
+         "name": "prompt",
+         "type": "STRING",
+         "links": [
+          32
+         ]
+        },
+        {
+         "name": "variant",
+         "type": "STRING",
+         "links": [
+          34
+         ]
+        },
+        {
+         "name": "summary",
+         "type": "STRING",
+         "links": []
+        }
+       ],
+       "properties": {
+        "Node name for S&R": "STAdaptations"
+       },
+       "widgets_values": [
+        false,
+        "Use current",
+        "",
+        "",
+        ""
+       ]
+      }
+     ],
+     "links": [
+      [
+       30,
+       12,
+       0,
+       10,
+       3,
+       "IMAGE"
+      ],
+      [
+       31,
+       21,
+       0,
+       22,
+       0,
+       "STRING"
+      ],
+      [
+       32,
+       22,
+       0,
+       10,
+       0,
+       "STRING"
+      ],
+      [
+       33,
+       21,
+       1,
+       10,
+       1,
+       "STRING"
+      ],
+      [
+       34,
+       22,
+       1,
+       13,
+       1,
+       "STRING"
+      ]
+     ],
+     "extra": {
+      "st_version": "V3"
+     }
+    },
+    "changed": true,
+    "slots": [
+     {
+      "slot": "pose",
+      "lines": [
+       "Standing A-pose"
+      ]
+     },
+     {
+      "slot": "legs",
+      "lines": [
+       "Legs & feet"
+      ]
+     }
+    ],
+    "error": ""
    }
   }
  ]

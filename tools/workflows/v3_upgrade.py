@@ -7,13 +7,16 @@ deploy convert.
 from __future__ import annotations
 
 import copy
-import re
+from pathlib import Path
+import sys
 
 from prompt_link import link_prompt_nodes, prompt_instance, prompt_texts
 from workflow_stamps import VERSION_KEY
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "prompts"))
+from slot_text import LINE  # noqa: E402  Beacon's slot-line rule, shared rather than copied
+
 V3 = "V3"
-LINE = re.compile(r"^([A-Z][A-Za-z]*(?: [A-Za-z]+)*):[ \t]*(.*)$", re.M)
 
 
 def instance_prompts(node: dict) -> list[str]:

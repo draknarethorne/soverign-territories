@@ -995,6 +995,33 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(convert.top(converted, "STFilenamePrefix")[0]["widgets_values"][:2], [DEFAULT_LAYOUT, DEFAULT_TEMPLATE])
         assert_wired(self, converted)
 
+    def test_version_v3_adds_the_prompt_nodes_after_the_v2_rule_and_skips_graphs_it_cannot_upgrade(self):
+        from prompt_link import prompt_texts
+        from v3_upgrade import instance_prompts, prompt_instance
+
+        v2 = json.loads((convert.LAYOUT_TEMPLATE.parent / "ST2_Qwen21_Edit_V2.json").read_text(encoding="utf-8"))
+        plain = self.static()
+        subgraphs = {sg["id"] for sg in plain.pop("definitions")["subgraphs"]}
+        plain["nodes"] = [node for node in plain["nodes"] if node["type"] not in subgraphs]
+        (ROOT / "tmp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "tmp") as scratch:
+            src, out = Path(scratch, "_custom"), Path(scratch, "out")
+            for rel, workflow in {"0_Edit/Bg.json": v2, "0_Edit/Plain.json": plain}.items():
+                (src / rel).parent.mkdir(parents=True, exist_ok=True)
+                (src / rel).write_text(json.dumps(workflow), encoding="utf-8")
+            text = io.StringIO()
+            with redirect_stdout(text):
+                convert.main(["copy", str(src), str(out), "--root", scratch, "--version", "V3", "--verbose", "--apply"])
+                convert.main(["copy", str(src), str(Path(scratch, "baseline")), "--root", scratch, "--verbose"])
+            upgraded = json.loads((out / "0_Edit/Bg.json").read_text(encoding="utf-8"))
+            self.assertFalse((out / "0_Edit/Plain.json").exists())
+        self.assertEqual(upgraded["extra"]["st_version"], "V3")
+        self.assertEqual(prompt_texts(upgraded), instance_prompts(prompt_instance(v2)))
+        assert_wired(self, upgraded)
+        self.assertIn("V3: ST Prompt and ST Adaptations added; options ", text.getvalue())
+        self.assertIn("skip     0_Edit/Plain.json  (not upgradable to V3: no prompt subgraph", text.getvalue())
+        self.assertIn("skip     0_Edit/Bg.json  (already current)", text.getvalue(), "the baseline leaves V2 as it is")
+
 
 class UpgradeWriteTests(unittest.TestCase):
     """ST Upgrade's server side: everything replaced or moved away is backed up first; protected folders are refused."""
