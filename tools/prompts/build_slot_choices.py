@@ -1,9 +1,11 @@
 """Build st-slot-choices.json, the slot catalogue the ST Adaptations node and the panels read.
 
 Phase 1a publishes Pose only: every motion file with a pose (after `extends`): the shared library data/art/motion
-grouped by folder, then theme and hero motion folders grouped by owner; and per set the poses its cards reference (a table
-card's {row.pose} counts every row of its scene recipe). Pose text written inline is counted, not published: it has to
-move into a motion folder first (tools/art/extract_literals.py --slot pose).
+grouped by folder, then the studio body views (data/art/studio/views/body, the Pose: line of edit, Alpha and studio
+cards), then theme and hero motion folders grouped by owner; and per set the poses its cards reference (`pose` and
+body `view`; a table card's {row.pose} counts every row of its scene recipe). Pose text written inline is counted, not
+published: it has to move into a motion folder first (tools/art/extract_literals.py --slot pose). Head views are
+not poses and are not published.
 
   python tools/prompts/build_slot_choices.py [--out PATH]
 """
@@ -16,11 +18,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "generators"))
 from slot_registry import Registry, SlotError  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "data/art/_settings/prompt-slots.json"
 MOTION = ROOT / "data/art/motion"
+STUDIO = ROOT / "data/art/studio"
+VIEWS = STUDIO / "views/body"
 SETS = ROOT / "data/art/_sets"
 BASE_SETS = ROOT / "data/art/_base_sets"
 RECIPES = ROOT / "data/art/_settings/scene-recipes.json"
@@ -49,9 +54,11 @@ def _rel(path: Path) -> str:
 
 def pose_group(path: Path) -> str:
     """The panel group of a motion file: its folder in the shared library (standing, walking, ...), else the owner
-    of its motion folder (themes/eastern/ninja, heroes/drakn-sisters/drakness)."""
+    of its motion folder (themes/eastern/ninja, heroes/drakn-sisters/drakness); a studio view: views/body."""
     if path.is_relative_to(MOTION):
         return path.parent.relative_to(MOTION).as_posix()
+    if path.is_relative_to(STUDIO):
+        return path.parent.relative_to(STUDIO).as_posix()
     rel = path.relative_to(ROOT / "data/art").as_posix()
     return rel.split("/motion/")[0]
 
@@ -73,23 +80,34 @@ def motion_files() -> list[Path]:
     return shared + owned
 
 
+def _pose_lines(path: Path, data: dict) -> dict[str, str]:
+    """A motion file's pose lines; a studio view is one Pose: line (its description)."""
+    if path.is_relative_to(VIEWS):
+        return {"pose": data["description"].strip()} if data.get("description") else {}
+    if not data.get("pose"):
+        return {}
+    return {key: data[field].strip() for key, field in POSE_FIELDS.items() if data.get(field)}
+
+
 def pose_choices() -> tuple[list[dict], dict[str, str]]:
-    """Pose entries (shared groups first, then owners; id order within a group) and {motion file path: choice id}."""
+    """Pose entries (shared motion groups, then studio views, then owners; id order within a group) and
+    {pose file path: choice id}."""
     entries, by_path, seen = [], {}, {}
-    for path in motion_files():
+    for path in motion_files() + sorted(VIEWS.glob("*.json")):
         data = _resolved(path)
-        if not data.get("pose"):
+        lines = _pose_lines(path, data)
+        if not lines:
             continue
         cid = path.stem
         if cid in seen:
             raise SlotError(f"pose choice id '{cid}' is not unique ({seen[cid]}, {_rel(path)})")
         seen[cid] = _rel(path)
         group = pose_group(path)
-        lines = {key: data[field].strip() for key, field in POSE_FIELDS.items() if data.get(field)}
         entries.append({"id": cid, "name": data.get("name", cid), "group": group, "source": _rel(path), "lines": lines})
         by_path[_rel(path)] = cid
     shared = {pose_group(p) for p in MOTION.rglob("*.json")}
-    entries.sort(key=lambda e: (e["group"] not in shared, e["group"], e["id"]))
+    views = pose_group(VIEWS / "x.json")
+    entries.sort(key=lambda e: (0 if e["group"] in shared else 1 if e["group"] == views else 2, e["group"], e["id"]))
     return entries, by_path
 
 
@@ -107,9 +125,13 @@ def _recipe_rows(section: str) -> list[dict]:
 
 
 def _pose_refs(card: dict) -> list[str]:
-    """The card's pose references; a table card's {row.<field>} stands for that field of every row of its recipe."""
+    """The card's pose references (`pose`, and a `view` that is a body view); a table card's {row.<field>} stands for
+    that field of every row of its recipe."""
     refs = []
-    for ref in (card.get("pose"), (card.get("components") or {}).get("pose")):
+    components = card.get("components") or {}
+    views = [v for v in (card.get("view"), components.get("view"))
+             if isinstance(v, str) and v.startswith(_rel(VIEWS) + "/")]
+    for ref in (card.get("pose"), components.get("pose"), *views):
         if not (isinstance(ref, str) and ref):
             continue
         section = (card.get("tableRecipe") or {}).get("section")
@@ -120,20 +142,34 @@ def _pose_refs(card: dict) -> list[str]:
     return refs
 
 
-def set_poses(by_path: dict[str, str]) -> tuple[dict[str, dict], dict[str, Counter]]:
-    """{set: {"pose": [ids]}} from the cards' pose references, and per set the inline and unknown counts."""
-    sets: dict[str, set] = defaultdict(set)
+def set_pose_uses(by_path: dict[str, str]) -> tuple[dict[str, Counter], dict[str, Counter]]:
+    """{set: Counter(choice id: cards using it)} and per set the inline and unknown counts. A set counts its effective
+    cards, as the generator builds them: its own cards (resolved through `extends`) and the base-set cards each hero
+    gets (base_sets.cards); a base set counts its own recipes."""
+    import base_sets  # tools/generators: the generator's own expansion, so the lists match the generated workflows
+
+    uses: dict[str, Counter] = defaultdict(Counter)
     other: dict[str, Counter] = defaultdict(Counter)
-    for path in sorted(SETS.rglob("*.json")) + sorted(BASE_SETS.rglob("*.json")):
+    cards = [(path, base_sets.read(ROOT, path)) for path in sorted(SETS.rglob("*.json"))
+             if not base_sets.is_set_file(path)]
+    cards += [(ROOT / rel, card) for rel, card in sorted(base_sets.cards(ROOT).items())]
+    cards += [(path, _read(path)) for path in sorted(BASE_SETS.rglob("*.json"))]
+    for path, card in cards:
         set_name = set_key(path)
-        for ref in _pose_refs(_read(path)):
+        for ref in _pose_refs(card):
             if ref in by_path:
-                sets[set_name].add(by_path[ref])
+                uses[set_name][by_path[ref]] += 1
             elif ref.startswith("data/art/"):
                 other[set_name]["unpublished"] += 1
             else:
                 other[set_name]["inline"] += 1
-    return {s: {"pose": sorted(ids)} for s, ids in sorted(sets.items())}, other
+    return uses, other
+
+
+def set_poses(by_path: dict[str, str]) -> tuple[dict[str, dict], dict[str, Counter]]:
+    """{set: {"pose": [ids]}} from the sets' effective cards (set_pose_uses), and per set the inline and unknown counts."""
+    uses, other = set_pose_uses(by_path)
+    return {s: {"pose": sorted(ids)} for s, ids in sorted(uses.items())}, other
 
 
 def build() -> tuple[dict, dict[str, Counter]]:

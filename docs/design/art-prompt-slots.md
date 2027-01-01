@@ -685,7 +685,7 @@ Rules the contract fixes:
 `groups.pose` lists the groups in display order as `{id, label}`; the
 label is data (the builder title-cases the folders and drops the `heroes/`
 or `themes/` kind), so the picker shows it as published. `choices` is the
-whole catalogue with the full entries, text published once; a set lists the ids its cards reference. Choice lines are keyed by
+whole catalogue with the full entries, text published once; a set lists the ids its effective cards reference (its own and its base sets'). Choice lines are keyed by
 line key, not keyword. Set keys are the first folder under `_sets`, or
 `_base_sets/<folder>` (provisional, to match the nodes' `set` stamp).
 
@@ -697,6 +697,17 @@ its owner only when it is a theme's (it uses the theme's props, e.g.
 (`heroes/<group>/<hero>/motion/`); those publish as groups named after
 the owner. Choice ids are file stems, unique across all motion folders
 (the builder fails otherwise). Pose text written inline is not published.
+
+**Body views are poses too (Beacon, January 1).** The `0_Edit` pose texts
+come from `data/art/studio/views/body/` (a `description`, used by cards
+as `components.view`), the second home the slot table names. The builder
+publishes each body view as a choice in the `views/body` group
+(`Views › Body`) with only a `pose` line; head views are not poses. Set
+lists count each set's effective cards, including those its base sets
+add (through the generator's `base_sets` expansion), so a set built on
+`human` lists the poses of its base-set cards. A view's `negatives` are
+the first negative-prompt line, which the swap does not change yet (see
+the [pose slice findings](../analysis/art-slots/2026-12-30-generator-comfyui-consistency.md#pose-slice-findings-beacon-january-1)).
 
 **Inline poses moved (Beacon, December 31).** Every inline pose now has a
 home; the rule is in [data/art/README.md](../../data/art/README.md)

@@ -85,6 +85,10 @@
         "label": "Walking"
       },
       {
+        "id": "views/body",
+        "label": "Views › Body"
+      },
+      {
         "id": "heroes/drakn-bound/corin-tidewalker",
         "label": "Drakn Bound › Corin Tidewalker"
       },
@@ -1373,6 +1377,312 @@
           "stance": "walking away from the camera, weight shifting with the stride, back and shoulders in view.",
           "head": "turned back over the shoulder toward the camera, mid-stride.",
           "pose": "one hand trailing lightly at her side, caught mid-step as she glances back."
+        }
+      },
+      {
+        "id": "back",
+        "name": "Body: rear view",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/back.json",
+        "lines": {
+          "pose": "View: rear view, the whole body turned fully away so the back faces the camera, the head facing straight away, the hair falling down the back; same A-pose arms and stance."
+        }
+      },
+      {
+        "id": "back-glance",
+        "name": "Body: rear view, glancing back",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/back-glance.json",
+        "lines": {
+          "pose": "View: seen from behind, the torso facing away from the camera, the head turned over the shoulder so the face is in three-quarter profile glancing back toward the camera; same A-pose arms and stance."
+        }
+      },
+      {
+        "id": "crouched-forward-camera",
+        "name": "Relaxed forward-facing crouch",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/crouched-forward-camera.json",
+        "lines": {
+          "pose": "Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera."
+        }
+      },
+      {
+        "id": "deluxe-relaxed-edge",
+        "name": "Relaxed recline at bed edge",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/deluxe-relaxed-edge.json",
+        "lines": {
+          "pose": "Recline comfortably on the bed, supported by one hand with the elbow gently bent. Let one leg hang over the side and rest the other foot on the bed with its knee bent. Rest the free hand on the thigh."
+        }
+      },
+      {
+        "id": "deluxe-relaxed-recline",
+        "name": "Deluxe: relaxed recline",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/deluxe-relaxed-recline.json",
+        "lines": {
+          "pose": "Show the person resting in a relaxed recline on top of the neatly made bed, upper back comfortably supported by pillows, legs resting naturally along the bed and arms placed neutrally at the sides. Keep the whole figure visible in a wide, full-length view."
+        }
+      },
+      {
+        "id": "deluxe-resting-propped",
+        "name": "Resting pose propped on an elbow",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/deluxe-resting-propped.json",
+        "lines": {
+          "pose": "Rest comfortably on the bed, supported on one elbow with that hand near the hair. Angle one leg toward the camera and rest the other foot on the bed with its knee bent. Rest the free hand on the thigh."
+        }
+      },
+      {
+        "id": "deluxe-seated-edge",
+        "name": "Seated pose at bed edge",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/deluxe-seated-edge.json",
+        "lines": {
+          "pose": "Sit near the edge of the bed with one leg hanging over the side and the other foot resting on the bed with its knee bent. Lean back comfortably on one hand and rest the other hand on the thigh."
+        }
+      },
+      {
+        "id": "deluxe-seated-upright",
+        "name": "Deluxe: seated upright",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/deluxe-seated-upright.json",
+        "lines": {
+          "pose": "Show the person seated upright near the edge of the bed, torso comfortably straight, shoulders relaxed, feet resting naturally on the floor and hands resting neutrally on the lap. Keep the whole figure visible in a wide, level full-length view."
+        }
+      },
+      {
+        "id": "deluxe-side-propped",
+        "name": "Side rest propped on an elbow",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/deluxe-side-propped.json",
+        "lines": {
+          "pose": "Rest on one side on the bed with the upper body turned toward the camera. Support the upper body on one elbow, with that hand near the hair and the other hand resting at the hip. Bend the legs comfortably, with one foot resting on the bed."
+        }
+      },
+      {
+        "id": "deluxe-side-resting",
+        "name": "Deluxe: side resting",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/deluxe-side-resting.json",
+        "lines": {
+          "pose": "Show the person resting comfortably on one side on top of the neatly made bed, head supported by a pillow, legs naturally relaxed and arms resting neutrally in front of the torso. Keep the whole figure visible in a wide, full-length view."
+        }
+      },
+      {
+        "id": "deluxe-supine-resting",
+        "name": "Deluxe: supine resting",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/deluxe-supine-resting.json",
+        "lines": {
+          "pose": "Show the person resting comfortably on their back on top of the neatly made bed, head supported by a pillow, legs resting naturally and arms placed neutrally alongside the body. Use a wide, moderately elevated full-length view that keeps the whole figure visible without distortion."
+        }
+      },
+      {
+        "id": "front",
+        "name": "Body: front (default)",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/front.json",
+        "lines": {
+          "pose": "View: front-facing, the whole body squarely facing the camera, head level, looking straight into the lens."
+        }
+      },
+      {
+        "id": "grounded-three-quarter",
+        "name": "Grounded three-quarter staggered stance",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/grounded-three-quarter.json",
+        "lines": {
+          "pose": "Show a relaxed three-quarter standing pose with both feet flat on the floor, spaced hip-width apart with a clear gap between them. Place the left foot half a foot-length forward and keep the forward knee softly bent. Both heels and all toes remain visibly planted on the studio floor, with the entire sole of each foot touching the floor from heel to toe. Keep the rear leg comfortably straight, arms relaxed and the face visible toward the camera."
+        }
+      },
+      {
+        "id": "over-shoulder-glance",
+        "name": "Over-shoulder glance",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/over-shoulder-glance.json",
+        "lines": {
+          "pose": "A sidelong glance over the shoulder, with a poised posture and cinematic eye direction."
+        }
+      },
+      {
+        "id": "profile-left",
+        "name": "Body: side profile, facing frame-left",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/profile-left.json",
+        "lines": {
+          "pose": "View: full side profile, the whole body turned 90 degrees to face frame-left, the head in clean profile looking ahead toward frame-left; same A-pose arms and stance."
+        }
+      },
+      {
+        "id": "profile-right",
+        "name": "Body: side profile, facing frame-right",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/profile-right.json",
+        "lines": {
+          "pose": "View: full side profile, the whole body turned 90 degrees to face frame-right, the head in clean profile looking ahead toward frame-right; same A-pose arms and stance."
+        }
+      },
+      {
+        "id": "relaxed-front",
+        "name": "Relaxed front-facing stance",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/relaxed-front.json",
+        "lines": {
+          "pose": "Stand facing the camera with weight resting on one leg and the face visible toward the camera."
+        }
+      },
+      {
+        "id": "relaxed-front-staggered",
+        "name": "Relaxed front-facing staggered stance",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/relaxed-front-staggered.json",
+        "lines": {
+          "pose": "{{BASE}} Place one foot forward."
+        }
+      },
+      {
+        "id": "relaxed-standing-studio",
+        "name": "Relaxed standing studio pose",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/relaxed-standing-studio.json",
+        "lines": {
+          "pose": "Standing naturally in a relaxed full-body studio pose, weight on one leg, head to feet."
+        }
+      },
+      {
+        "id": "relaxed-stride-hip",
+        "name": "Relaxed stride with hand on hip",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/relaxed-stride-hip.json",
+        "lines": {
+          "pose": "Show a relaxed stride with the body turned slightly away and the torso facing the camera. Rest weight on one leg and step the other forward with toes touching the floor and its heel slightly raised. Place one hand on the hip and let the other arm move naturally with the stride, fingers apart. Keep the face visible toward the camera."
+        }
+      },
+      {
+        "id": "relaxed-three-quarter",
+        "name": "Relaxed three-quarter fashion stance",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/relaxed-three-quarter.json",
+        "lines": {
+          "pose": "Show a relaxed three-quarter standing pose, body turned about 45 degrees toward the camera, weight on one leg, one hand resting naturally on the hip and the other arm relaxed. Keep the face visible toward the camera."
+        }
+      },
+      {
+        "id": "relaxed-three-quarter-raised-heel",
+        "name": "Relaxed three-quarter stance with raised heel",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/relaxed-three-quarter-raised-heel.json",
+        "lines": {
+          "pose": "{{BASE}} Angle the upper torso toward the camera. Rest the other foot on its toes with the heel slightly raised."
+        }
+      },
+      {
+        "id": "standing-a-pose",
+        "name": "Standing A-pose",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/standing-a-pose.json",
+        "lines": {
+          "pose": "Standing A-pose, upright with feet apart and arms relaxed slightly away from the sides, open hands, level head facing the camera squarely and relaxed square shoulders; replace the incoming pose."
+        }
+      },
+      {
+        "id": "standing-a-pose-empty-hands",
+        "name": "Standing A-pose with empty hands",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/standing-a-pose-empty-hands.json",
+        "lines": {
+          "pose": "+ Keep the hands empty."
+        }
+      },
+      {
+        "id": "standing-a-pose-legacy-female",
+        "name": "Standing A-pose for the existing female base",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/standing-a-pose-legacy-female.json",
+        "lines": {
+          "pose": "Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely)."
+        }
+      },
+      {
+        "id": "standing-a-pose-legacy-male",
+        "name": "Standing A-pose for the existing male base",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/standing-a-pose-legacy-male.json",
+        "lines": {
+          "pose": "Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely)."
+        }
+      },
+      {
+        "id": "standing-a-pose-relaxed",
+        "name": "Relaxed standing A-pose",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/standing-a-pose-relaxed.json",
+        "lines": {
+          "pose": "{{BASE}} Shift weight naturally, with one foot slightly forward and a softly relaxed knee if comfortable."
+        }
+      },
+      {
+        "id": "standing-hip-hair-touch",
+        "name": "Standing pose with hand on hip and hair",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/standing-hip-hair-touch.json",
+        "lines": {
+          "pose": "Stand at a slight angle toward the camera with one shoulder gently back and the weight on one leg. Step the other foot forward with its toes on the floor and its heel slightly raised. Rest one hand on the hip and touch the hair with the other. Keep the face visible toward the camera."
+        }
+      },
+      {
+        "id": "standing-hip-hand-gesture",
+        "name": "Standing hip-shift with raised hand",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/standing-hip-hand-gesture.json",
+        "lines": {
+          "pose": "Stand mostly toward the camera at a slight angle, with feet comfortably apart, weight on one leg, one hip shifted to the side and one heel slightly raised. Lean gently forward, keeping the elbows away from the body; place one hand on the lower thigh and raise the other near the face. Keep the face visible toward the camera."
+        }
+      },
+      {
+        "id": "standing-hip-reach",
+        "name": "Standing hip-shift and forward gesture",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/standing-hip-reach.json",
+        "lines": {
+          "pose": "Stand mostly toward the camera at a slight angle, shifting one hip to the side with the legs comfortably apart and visible. Raise one heel with the toes touching the floor; rest one hand on the hip and gesture toward the camera with the other. Keep the face visible toward the camera."
+        }
+      },
+      {
+        "id": "standing-stepping-hands-on-hips",
+        "name": "Stepping stance with hands on hips",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/standing-stepping-hands-on-hips.json",
+        "lines": {
+          "pose": "Stand at a slight angle toward the camera, with one shoulder gently back and the weight balanced on one leg. Step the other leg forward with its knee bent and foot lifted. Rest both hands on the hips and keep the face visible toward the camera."
+        }
+      },
+      {
+        "id": "three-quarter-left",
+        "name": "Body: three-quarter, toward frame-left",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/three-quarter-left.json",
+        "lines": {
+          "pose": "View: three-quarter view, the whole body turned about 45 degrees toward frame-left, the head turned the same way with the eyes still looking toward the camera; same A-pose arms and stance."
+        }
+      },
+      {
+        "id": "three-quarter-right",
+        "name": "Body: three-quarter, toward frame-right",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/three-quarter-right.json",
+        "lines": {
+          "pose": "View: three-quarter view, the whole body turned about 45 degrees toward frame-right, the head turned the same way with the eyes still looking toward the camera; same A-pose arms and stance."
+        }
+      },
+      {
+        "id": "three-quarter-studio",
+        "name": "Grounded three-quarter studio stance",
+        "group": "views/body",
+        "source": "data/art/studio/views/body/three-quarter-studio.json",
+        "lines": {
+          "pose": "Show a full-body grounded three-quarter standing pose: the whole body - feet, hips and shoulders - rotated about 45 degrees to one side, away from the camera, so the near side of the figure is seen in profile and the far shoulder and hip are partly hidden, with the head turned back toward the camera. Weight on the back leg, the front foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear."
         }
       },
       {
@@ -2833,14 +3143,22 @@
     },
     "_base_sets/female": {
       "pose": [
+        "back",
+        "back-glance",
         "bed-lying-back",
         "bed-sitting",
         "bow-draw-aim",
         "cafe-seated",
         "catwalk-confident",
         "commanding-cast",
+        "crouched-forward-camera",
+        "deluxe-relaxed-edge",
+        "deluxe-relaxed-recline",
+        "deluxe-seated-edge",
+        "deluxe-seated-upright",
         "flask-throw",
         "fluid-floor-reach",
+        "grounded-three-quarter",
         "hair-flip-toss",
         "hand-on-hip-power",
         "hand-to-collarbone",
@@ -2851,13 +3169,30 @@
         "pistol-aim",
         "poolside-lounge",
         "portrait-closeup",
+        "profile-left",
+        "profile-right",
+        "relaxed-standing-studio",
+        "relaxed-stride-hip",
         "relaxed-stroll",
+        "relaxed-three-quarter",
+        "relaxed-three-quarter-raised-heel",
         "seated-elegant",
         "side-profile-elegant",
         "staircase-pose",
+        "standing-a-pose",
+        "standing-a-pose-empty-hands",
+        "standing-a-pose-legacy-female",
+        "standing-a-pose-relaxed",
+        "standing-hip-hair-touch",
+        "standing-hip-hand-gesture",
+        "standing-hip-reach",
+        "standing-stepping-hands-on-hips",
         "strut-runway",
         "sultry-over-shoulder",
         "three-quarter-glamour",
+        "three-quarter-left",
+        "three-quarter-right",
+        "three-quarter-studio",
         "twirl-spin",
         "unpredictable-seductive",
         "walking-away-glance-back",
@@ -2865,28 +3200,90 @@
         "windswept-dreamy"
       ]
     },
+    "_base_sets/human": {
+      "pose": [
+        "crouched-forward-camera",
+        "deluxe-resting-propped",
+        "deluxe-side-propped",
+        "deluxe-side-resting",
+        "deluxe-supine-resting",
+        "grounded-three-quarter",
+        "relaxed-front",
+        "relaxed-three-quarter",
+        "standing-hip-hair-touch",
+        "standing-stepping-hands-on-hips"
+      ]
+    },
     "_base_sets/male": {
       "pose": [
+        "back",
+        "back-glance",
         "cafe-seated",
         "commanding-cast",
+        "crouched-forward-camera",
+        "deluxe-relaxed-edge",
+        "deluxe-relaxed-recline",
+        "deluxe-seated-edge",
+        "deluxe-seated-upright",
+        "grounded-three-quarter",
         "guard-stance",
         "hand-on-hip-power",
         "over-the-shoulder-glance",
+        "profile-left",
+        "profile-right",
+        "relaxed-standing-studio",
         "relaxed-stroll",
+        "relaxed-three-quarter",
         "side-profile-elegant",
         "staircase-pose",
+        "standing-a-pose",
         "strut-runway",
         "three-quarter-glamour",
+        "three-quarter-left",
+        "three-quarter-right",
+        "three-quarter-studio",
         "walking-away-glance-back"
       ]
     },
     "angel-primes": {
       "pose": [
+        "back",
+        "back-glance",
         "battle-leap",
+        "bed-lying-back",
+        "bed-sitting",
         "blowing-kiss-closeup",
         "blowing-kiss-full-body",
         "bond-hand-on-companion",
+        "bow-draw-aim",
+        "cafe-seated",
+        "catwalk-confident",
         "commanding-cast",
+        "crouched-forward-camera",
+        "deluxe-relaxed-edge",
+        "deluxe-relaxed-recline",
+        "deluxe-resting-propped",
+        "deluxe-seated-edge",
+        "deluxe-seated-upright",
+        "deluxe-side-propped",
+        "deluxe-side-resting",
+        "deluxe-supine-resting",
+        "domain-darkness",
+        "domain-earth",
+        "domain-fire",
+        "domain-grass",
+        "domain-ice",
+        "domain-light",
+        "domain-lightning",
+        "domain-neutral",
+        "domain-poison",
+        "domain-water",
+        "domain-wind",
+        "duty-blessing",
+        "duty-exile",
+        "duty-judgment",
+        "duty-reckoning",
+        "duty-vigil",
         "elegant-casting-crackling-arcs-lightning",
         "elegant-casting-curling-green-venom",
         "elegant-casting-dancing-flame-embers",
@@ -2898,15 +3295,47 @@
         "elegant-casting-soft-white-light",
         "elegant-casting-stone-shards-dust",
         "elegant-casting-swirling-frost-snowflakes",
+        "flask-throw",
+        "fluid-floor-reach",
+        "grounded-three-quarter",
+        "guard-stance",
+        "hair-flip-toss",
         "hand-on-hip-power",
         "hand-to-collarbone",
+        "high-energy-stride",
+        "kneeling-glamour",
         "lineup-square-stance",
+        "mirror-selfie",
         "over-the-shoulder-glance",
+        "pistol-aim",
         "playful-wink",
+        "poolside-lounge",
+        "portrait-closeup",
+        "profile-left",
+        "profile-right",
+        "quiet-cloister",
+        "quiet-garden",
+        "quiet-ruin",
+        "quiet-study",
+        "quiet-watch-fire",
+        "relaxed-front",
+        "relaxed-standing-studio",
+        "relaxed-stride-hip",
         "relaxed-stroll",
+        "relaxed-three-quarter",
+        "relaxed-three-quarter-raised-heel",
         "seated-elegant",
         "side-profile-elegant",
         "slow-sensual-walk",
+        "staircase-pose",
+        "standing-a-pose",
+        "standing-a-pose-empty-hands",
+        "standing-a-pose-legacy-female",
+        "standing-a-pose-relaxed",
+        "standing-hip-hair-touch",
+        "standing-hip-hand-gesture",
+        "standing-hip-reach",
+        "standing-stepping-hands-on-hips",
         "strut-runway",
         "sultry-over-shoulder",
         "tender-embrace-self",
@@ -2922,25 +3351,65 @@
         "the-dawn-stone-shards-dust",
         "the-dawn-swirling-frost-snowflakes",
         "three-quarter-glamour",
+        "three-quarter-left",
+        "three-quarter-right",
+        "three-quarter-studio",
+        "twirl-spin",
         "unpredictable-seductive",
+        "walking-away-glance-back",
+        "well-bucket-lift",
         "windswept-dreamy"
       ]
     },
     "drakn-bound": {
       "pose": [
+        "back",
+        "back-glance",
+        "cafe-seated",
+        "commanding-cast",
         "corin-tidewalker-glamour",
         "corin-tidewalker-signature-stance",
+        "crouched-forward-camera",
+        "deluxe-relaxed-edge",
+        "deluxe-relaxed-recline",
+        "deluxe-resting-propped",
+        "deluxe-seated-edge",
+        "deluxe-seated-upright",
+        "deluxe-side-propped",
+        "deluxe-side-resting",
+        "deluxe-supine-resting",
         "dorian-stormstrike-signature-stance",
         "draknare-thorne-signature-stance",
+        "grounded-three-quarter",
+        "guard-stance",
+        "hand-on-hip-power",
         "hauk-hammerfell-signature-stance",
         "ignis-emberstride-signature-stance",
         "lyran-frostfall-signature-stance",
         "malakor-venomcaller-signature-stance",
         "nizaras-featherstone-signature-stance",
+        "over-the-shoulder-glance",
+        "profile-left",
+        "profile-right",
+        "relaxed-front",
+        "relaxed-standing-studio",
+        "relaxed-stroll",
+        "relaxed-three-quarter",
+        "side-profile-elegant",
+        "staircase-pose",
+        "standing-a-pose",
+        "standing-hip-hair-touch",
+        "standing-stepping-hands-on-hips",
         "stands-angled-about-45-degrees-to",
         "stands-relaxed-but-coiled-weight-on",
         "stands-tall-in-a-wide-grounded",
+        "strut-runway",
+        "three-quarter-glamour",
+        "three-quarter-left",
+        "three-quarter-right",
+        "three-quarter-studio",
         "torvald-stonebreaker-signature-stance",
+        "walking-away-glance-back",
         "zephyr-galeheart-glamour",
         "zephyr-galeheart-signature-stance"
       ]
@@ -2948,15 +3417,49 @@
     "drakn-sisters": {
       "pose": [
         "at-ease-usual-place",
+        "back",
+        "back-glance",
+        "bed-lying-back",
+        "bed-sitting",
         "bow-draw-aim",
         "bread-basket-offer",
         "broom-sit",
+        "cafe-seated",
         "catwalk-confident",
         "cauldron-stir",
         "commanding-cast",
         "corona-raise",
+        "craft-alchemist",
+        "craft-bard",
+        "craft-cleric",
+        "craft-druid",
+        "craft-enchanter",
+        "craft-magician",
+        "craft-necromancer",
+        "craft-shaman",
+        "craft-summoner",
+        "craft-wizard",
         "crouch-ready",
+        "crouched-forward-camera",
         "cutlass-flourish",
+        "deluxe-relaxed-edge",
+        "deluxe-relaxed-recline",
+        "deluxe-resting-propped",
+        "deluxe-seated-edge",
+        "deluxe-seated-upright",
+        "deluxe-side-propped",
+        "deluxe-side-resting",
+        "deluxe-supine-resting",
+        "domain-darkness",
+        "domain-earth",
+        "domain-fire",
+        "domain-grass",
+        "domain-ice",
+        "domain-light",
+        "domain-lightning",
+        "domain-poison",
+        "domain-water",
+        "domain-wind",
         "draknara-battle",
         "draknara-bond",
         "draknara-elegant-casting",
@@ -3019,42 +3522,73 @@
         "draknoxa-signature-holo",
         "draknoxa-the-dawn",
         "draw-weapon",
+        "flask-throw",
+        "fluid-floor-reach",
         "gift-hold-out",
+        "grounded-three-quarter",
         "guard-stance",
+        "hair-flip-toss",
         "hand-on-hip-power",
         "hand-to-collarbone",
+        "high-energy-stride",
         "high-vantage-over-homeland",
         "iaido-draw",
+        "kneeling-glamour",
         "kunai-throw-pose",
         "leaf-toss",
         "lineup-square-stance",
+        "mirror-selfie",
         "offering-bowl",
         "old-road-walk",
         "over-the-shoulder-glance",
         "overhead-strike",
         "petal-cut",
         "petal-twirl",
+        "pistol-aim",
         "pitchfork-lean",
         "playful-wink",
+        "poolside-lounge",
+        "portrait-closeup",
         "potion-swirl-hold",
+        "profile-left",
+        "profile-right",
+        "relaxed-front",
+        "relaxed-standing-studio",
+        "relaxed-stride-hip",
         "relaxed-stroll",
+        "relaxed-three-quarter",
+        "relaxed-three-quarter-raised-heel",
         "rooftop-crouch",
         "seated-elegant",
         "settlement-edge",
         "ship-rail-lean",
         "side-profile-elegant",
         "slow-sensual-walk",
+        "staircase-pose",
+        "standing-a-pose",
+        "standing-a-pose-empty-hands",
+        "standing-a-pose-legacy-female",
+        "standing-a-pose-relaxed",
+        "standing-hip-hair-touch",
+        "standing-hip-hand-gesture",
+        "standing-hip-reach",
+        "standing-stepping-hands-on-hips",
         "stands-mid-cast-commanding-and-composed",
         "stands-tall-and-serene-with-her",
         "strut-runway",
+        "sultry-over-shoulder",
         "sword-lunge",
         "three-quarter-glamour",
+        "three-quarter-left",
+        "three-quarter-right",
+        "three-quarter-studio",
         "throw-release",
         "twirl-spin",
         "unpredictable-seductive",
         "walking-away-glance-back",
         "warrior-crouch-strike",
         "weather-closing-in",
+        "well-bucket-lift",
         "windswept-dreamy"
       ]
     },
@@ -3075,42 +3609,178 @@
     "sovereign-females": {
       "pose": [
         "arching-twist",
+        "back",
+        "back-glance",
+        "bed-lying-back",
         "bed-sitting",
+        "bow-draw-aim",
         "cafe-seated",
         "catwalk-confident",
+        "commanding-cast",
         "crouch-ready",
+        "crouched-forward-camera",
+        "deluxe-relaxed-edge",
+        "deluxe-relaxed-recline",
+        "deluxe-resting-propped",
+        "deluxe-seated-edge",
+        "deluxe-seated-upright",
+        "deluxe-side-propped",
+        "deluxe-side-resting",
+        "deluxe-supine-resting",
+        "flask-throw",
+        "fluid-floor-reach",
+        "grounded-three-quarter",
         "guard-stance",
         "hair-flip-toss",
         "hand-on-hip-power",
         "hand-to-collarbone",
         "high-energy-stride",
+        "kneeling-glamour",
         "lineup-square-stance",
+        "mirror-selfie",
         "over-the-shoulder-glance",
+        "pistol-aim",
         "playful-wink",
+        "poolside-lounge",
+        "portrait-closeup",
+        "profile-left",
+        "profile-right",
+        "relaxed-front",
+        "relaxed-standing-studio",
+        "relaxed-stride-hip",
         "relaxed-stroll",
+        "relaxed-three-quarter",
+        "relaxed-three-quarter-raised-heel",
         "seated-elegant",
         "side-profile-elegant",
         "slow-sensual-walk",
+        "staircase-pose",
+        "standing-a-pose",
+        "standing-a-pose-empty-hands",
+        "standing-a-pose-legacy-female",
+        "standing-a-pose-relaxed",
+        "standing-hip-hair-touch",
+        "standing-hip-hand-gesture",
+        "standing-hip-reach",
+        "standing-stepping-hands-on-hips",
         "stands-tall-in-a-wide-grounded",
         "strut-runway",
         "sultry-over-shoulder",
         "three-quarter-glamour",
+        "three-quarter-left",
+        "three-quarter-right",
+        "three-quarter-studio",
         "twirl-spin",
         "twirl-spin-preserve-outfit",
+        "unpredictable-seductive",
         "walking-away-glance-back",
+        "well-bucket-lift",
         "windswept-dreamy"
       ]
     },
     "sovereign-males": {
       "pose": [
+        "back",
+        "back-glance",
+        "cafe-seated",
+        "commanding-cast",
+        "crouched-forward-camera",
+        "deluxe-relaxed-edge",
+        "deluxe-relaxed-recline",
+        "deluxe-resting-propped",
+        "deluxe-seated-edge",
+        "deluxe-seated-upright",
+        "deluxe-side-propped",
+        "deluxe-side-resting",
+        "deluxe-supine-resting",
+        "grounded-three-quarter",
         "guard-stance",
         "hand-on-hip-power",
         "lineup-square-stance",
         "over-the-shoulder-glance",
+        "profile-left",
+        "profile-right",
+        "relaxed-front",
+        "relaxed-standing-studio",
+        "relaxed-stroll",
+        "relaxed-three-quarter",
         "seated-elegant",
         "side-profile-elegant",
+        "staircase-pose",
+        "standing-a-pose",
+        "standing-hip-hair-touch",
+        "standing-stepping-hands-on-hips",
         "strut-runway",
-        "three-quarter-glamour"
+        "three-quarter-glamour",
+        "three-quarter-left",
+        "three-quarter-right",
+        "three-quarter-studio",
+        "walking-away-glance-back"
+      ]
+    },
+    "sovereign-test": {
+      "pose": [
+        "back",
+        "back-glance",
+        "bed-lying-back",
+        "bed-sitting",
+        "bow-draw-aim",
+        "cafe-seated",
+        "catwalk-confident",
+        "commanding-cast",
+        "crouched-forward-camera",
+        "deluxe-relaxed-edge",
+        "deluxe-relaxed-recline",
+        "deluxe-resting-propped",
+        "deluxe-seated-edge",
+        "deluxe-seated-upright",
+        "deluxe-side-propped",
+        "deluxe-side-resting",
+        "deluxe-supine-resting",
+        "flask-throw",
+        "fluid-floor-reach",
+        "grounded-three-quarter",
+        "guard-stance",
+        "hair-flip-toss",
+        "hand-on-hip-power",
+        "hand-to-collarbone",
+        "high-energy-stride",
+        "kneeling-glamour",
+        "mirror-selfie",
+        "over-the-shoulder-glance",
+        "pistol-aim",
+        "poolside-lounge",
+        "portrait-closeup",
+        "profile-left",
+        "profile-right",
+        "relaxed-front",
+        "relaxed-standing-studio",
+        "relaxed-stride-hip",
+        "relaxed-stroll",
+        "relaxed-three-quarter",
+        "relaxed-three-quarter-raised-heel",
+        "seated-elegant",
+        "side-profile-elegant",
+        "staircase-pose",
+        "standing-a-pose",
+        "standing-a-pose-empty-hands",
+        "standing-a-pose-legacy-female",
+        "standing-a-pose-relaxed",
+        "standing-hip-hair-touch",
+        "standing-hip-hand-gesture",
+        "standing-hip-reach",
+        "standing-stepping-hands-on-hips",
+        "strut-runway",
+        "sultry-over-shoulder",
+        "three-quarter-glamour",
+        "three-quarter-left",
+        "three-quarter-right",
+        "three-quarter-studio",
+        "twirl-spin",
+        "unpredictable-seductive",
+        "walking-away-glance-back",
+        "well-bucket-lift",
+        "windswept-dreamy"
       ]
     }
   }

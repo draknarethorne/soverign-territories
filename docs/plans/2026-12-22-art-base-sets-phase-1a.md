@@ -124,6 +124,17 @@ Pose slice progress (Beacon):
   are meant (the `both` pair, the built-without-opt-in engines). Make
   output is unchanged. The version-aware step waits for Harbor's
   SC17f `versions` block.
+  **Pose duplicates retired in `_v3` (Beacon, January 1):** `make
+  --version V3` collapses workflows in one folder whose prompts differ
+  only by a published pose (the rest of the graph, the negative
+  included, equal) into one named by their common words, defaulting to
+  the pose the set's cards use most, and removes the copies. Female
+  `0_Edit`: 4 poses became `pose/Pose.json`; `grounded-three-quarter` and
+  `relaxed-three-quarter` stay (their pose negatives differ), as do
+  `Pose_Custom` and the 9 deluxe pose and outfit pairs. The catalogue
+  now also publishes the body views and counts base-set cards in set
+  lists (287 poses in 64 groups). Open: whether ST Adaptations swaps the
+  pose's negative line (asked Harbor); the user render.
 
 Notes on the proposal:
 

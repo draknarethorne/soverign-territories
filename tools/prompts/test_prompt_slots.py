@@ -133,6 +133,11 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(labels["scene/story"], "Scene › Story")
         self.assertEqual(labels["heroes/drakn-sisters/draknara"], "Drakn Sisters › Draknara")
         self.assertEqual(labels["themes/ancient/aztec"], "Ancient › Aztec")
+        self.assertEqual(labels["views/body"], "Views › Body")
+        front = next(e for e in poses if e["id"] == "relaxed-front")  # a studio body view is one Pose: line
+        self.assertEqual(list(front["lines"]), ["pose"])
+        self.assertIn("relaxed-front", catalogue["sets"]["sovereign-females"]["pose"])  # from its base set's cards
+        self.assertNotIn("chin-up", ids)  # head views are not poses
         twirl = next(e for e in poses if e["id"] == "twirl-spin-preserve-outfit")  # resolved through `extends`
         self.assertTrue(twirl["lines"]["pose"])
         (build_slot_choices.ROOT / "tmp").mkdir(exist_ok=True)

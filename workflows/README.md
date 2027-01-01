@@ -273,6 +273,12 @@ are kept by path, under
 `workflows/_v3/<set>/<Hero>/<source folders>/<engine folders>/<short>.json`:
 the V3 standard engine sits in the main folder and any other engine in its
 own. A second run changes nothing; an existing file keeps its input image.
+Workflows in one folder whose prompts differ only by a published pose (the
+rest of the graph, the negative prompt included, equal) collapse into one
+named by their common words, such as `pose/Pose.json`. It holds the pose
+the set's cards use most, ST Adaptations offers the others, and make
+removes the old copies. A `--match` run that picks only some of a group's
+members rebuilds them as copies; the next full run retires them again.
 Deploying them is a separate, later step
 ([template versions design](../docs/design/workflow-template-versions.md)).
 

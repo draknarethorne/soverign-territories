@@ -814,6 +814,36 @@ verbatim sources below.
    longer fits after a merge or scope change, and for any poorly named
    template, touched or not.
 
+## Pose slice findings (Beacon, January 1)
+
+Found while making the V3 generator emit one workflow per pose group:
+
+1. **Poses had two homes.** The `0_Edit` pose texts come from the body
+   views, `data/art/studio/views/body/*.json` (a `description`, used by
+   cards as `components.view`: 833 card references), but the catalogue
+   read only `data/art/motion`. The design already named both homes. The
+   builder now publishes the 34 body views as Pose choices in a
+   `views/body` group (`Views › Body`), with only a `pose` line; head
+   views are not poses. The catalogue went from 253 to 287 poses in 64
+   groups.
+2. **Set pose lists missed base-set cards.** A set that takes base sets
+   (`sovereign-females` has `"bases": ["human"]`) gets most of its cards
+   from the base-set expansion, so a list built from the set's own files
+   hid 4 of its 6 Edit poses. Set lists now count each set's effective
+   cards through the generator's own `base_sets` expansion:
+   `sovereign-females` went from 31 to 68 poses.
+3. **A pose also writes a negative line.** A view's `negatives` are the
+   first line of the negative prompt, but ST Adaptations swaps only the
+   positive prompt. Pose copies collapse only when their negatives are
+   equal: 4 of the 6 Female `0_Edit` poses became `pose/Pose.json`, while
+   `grounded-three-quarter` and `relaxed-three-quarter` stay separate.
+   Whether the node should also swap the pose's negative line is open
+   with Harbor.
+4. **The deluxe poses are signature pairs.** The 9 `0_Edit/deluxe`
+   workflows also differ in their `Wearing:`, edit and result lines, so
+   they are pose and outfit pairs, not pose copies. They stay separate and
+   are a candidate for the 1b Wearing swap.
+
 ## User source (verbatim, December 30)
 
 The consistency request and the answers behind the December 30
