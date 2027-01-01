@@ -26,8 +26,14 @@ export const post = (url, body) => json(url, { method: "POST", headers: { "Conte
 
 export const listWorkflows = () => json("/userdata?dir=workflows&recurse=true&split=false&full_info=false");
 export const readWorkflow = (path) => json(`/userdata/${encodeURIComponent(`workflows/${path}`)}`);
-// The workspace's engine choices written by deploy, or null (every engine offered and ticked, as before).
-export const engineChoices = () => json(`/userdata/${encodeURIComponent("st-engine-choices.json")}`).catch(() => null);
+// The workspace's engine choices written by deploy, with `versions` ({path: version} for every workflow whose stamp
+// names a version other than the baseline, read by the server), or null (every engine offered and ticked, as before).
+export const workflowVersions = () => json("/sovereign/workflow_versions").then((b) => b.versions ?? {}).catch(() => ({}));
+export const engineChoices = async () => {
+  const [choices, versions] = await Promise.all([
+    json(`/userdata/${encodeURIComponent("st-engine-choices.json")}`).catch(() => null), workflowVersions()]);
+  return choices && { ...choices, versions };
+};
 export const imageFolders = async () =>
   (await json("/object_info/STFolderQueue")).STFolderQueue.input.required.queue_folder[0];
 export const folderImages = async (folder, cap) =>

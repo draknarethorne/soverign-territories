@@ -3,7 +3,7 @@
 // takes batches sent by the command line (bin\batch-queue.cmd). Selection logic: single_queue.js and batch_queue.js.
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
-import { engineOf, imagesByFolder, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
+import { engineIn, imagesByFolder, jobCount, mergeImages, workflowFolders } from "./batch_queue.js";
 import { stampGraph } from "./stamp.js";
 import { applyVariant, asksForChoices, expandJobs } from "./adaptation_jobs.js";
 import { adaptationsControls } from "./adaptations_panel.js";
@@ -155,10 +155,10 @@ function render(root) {
   let catalogue = null;  // the published ST Adaptations choices, or null
   let open = null;  // the open workflow used, as openWorkflow() returned it
   const now = () => source.value;
-  const bases = () => (now() === "open" ? (open?.path ? [baseOf(open.path)] : []) : now() === "chosen" ? memory.chosen : []);
+  const bases = () => (now() === "open" ? (open?.path ? [baseOf(open.path, choices)] : []) : now() === "chosen" ? memory.chosen : []);
   const chosenEngines = () => [...engines.querySelectorAll("input:checked")].map((c) => c.value);
   // The open workflow's own engine, always offered and ticked for it (a never-saved workflow counts as Qwen).
-  const ownEngine = () => (now() === "open" && open ? engineOf(open.path ?? "") : null);
+  const ownEngine = () => (now() === "open" && open ? engineIn(open.path ?? "", choices) : null);
 
   const showEngines = () => {
     for (const c of engines.querySelectorAll("input")) memory.ticks.set(c.value, c.checked);
@@ -269,7 +269,7 @@ function render(root) {
     const keys = entries.map((e) => e.key);
     const engineByKey = new Map(entries.map((e) => [e.key, e.job.engine]));
     return { ...planned, entries, graphs, adapted, unchanged, keys, workflows: keys, imageFolders: imageFolders_,
-      images: all, runs: n, total: jobCount(keys, all, n), engineFor: (k) => engineByKey.get(k) ?? engineOf(k) };
+      images: all, runs: n, total: jobCount(keys, all, n), engineFor: (k) => engineByKey.get(k) ?? engineIn(k, choices) };
   }
   const adaptationsText = (p) => (!p.adapted ? "" : `\nAdaptations: ${p.keys.length} job(s) from ${p.jobs.length} `
     + `workflow job(s); ${p.jobs.length - p.unchanged.length} of ${p.jobs.length} have ST Adaptations.`
@@ -327,7 +327,7 @@ function render(root) {
     images.replaceChildren(...imageList.map((f) => element("option", { value: f, textContent: f })));
     reselect(images, memory.images);
     showChosenImages(images, imagesChosen);
-    const all = workflowFolders(paths);
+    const all = workflowFolders(paths, choices);
     const options = () => all.map((f) => element("option", { value: f, textContent: f }));
     browse.replaceChildren(...options());
     folders.replaceChildren(...options());

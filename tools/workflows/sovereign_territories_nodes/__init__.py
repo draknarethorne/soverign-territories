@@ -16,6 +16,7 @@ from . import naming
 from .naming import DEFAULT_LAYOUT, DEFAULT_TEMPLATE, LAYOUT_CHOICES, LAYOUTS, resolve_prefix, source_stamp, summary, trace_source
 from .upgrade import UpgradeError, new_run
 from .upgrade import apply as upgrade_workflows
+from .workflow_versions import versions as workflow_versions
 
 
 LOGGER = logging.getLogger(__name__)
@@ -325,6 +326,13 @@ def register_routes():
         return web.json_response(summarize([queued_job(i) for i in running], [queued_job(i) for i in waiting],
                                            list(finished.values()), round(now * 1000), round(midnight * 1000),
                                            recent, upcoming))
+
+    @PromptServer.instance.routes.get("/sovereign/workflow_versions")
+    async def versions(request):
+        import folder_paths
+
+        workflows = Path(folder_paths.get_user_directory()) / "default" / "workflows"
+        return web.json_response({"versions": workflow_versions(workflows)})
 
     @PromptServer.instance.routes.post("/sovereign/upgrade")
     async def upgrade(request):

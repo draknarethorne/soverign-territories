@@ -30,6 +30,23 @@ const choices = {
   default: { offer: ["qwen", "firered", "ideogram", "qwen21"], preselect: ["qwen"] },
   compose: { firered: { label: "FireRed" }, ideogram: { label: "Ideogram" } },
 };
+
+// A V3 short name (its stamp listed in choices.versions) is its own base in the main folder, though it runs Qwen21, and
+// its qwen/ copy belongs to it by the same short name; the open V3 workflow is queued as Qwen21, with no Qwen
+// composing from it.
+{
+  const v3 = "Female/0_Edit/background/Background.json";
+  const v3Qwen = "Female/0_Edit/background/qwen/Background.json";
+  const v3Choices = { ...choices, default: { offer: ["qwen", "qwen21"], preselect: [] }, versions: { [v3]: "V3", [v3Qwen]: "V3" } };
+  assert.equal(baseOf(v3, v3Choices), v3);
+  assert.equal(baseOf(v3Qwen, v3Choices), v3);
+  assert.deepEqual(workflowsIn([v3, v3Qwen], "Female/0_Edit/background", v3Choices),
+    [{ base: v3, name: "Background", engines: ["qwen", "qwen21"], installed: true }]);
+  assert.deepEqual(enginesFor([v3], [v3, v3Qwen], v3Choices), { shown: ["qwen", "qwen21"], ticked: ["qwen21"] });
+  assert.deepEqual(queueJobs([v3], ["qwen21"], [v3, v3Qwen], v3Choices, { path: v3, modified: true }),
+    [{ engine: "qwen21", path: v3, how: "open" }]);
+}
+
 const ideogram = `${D}/ideogram/Female_Ideogram_Alpha_1_Prime.json`;
 assert.deepEqual(workflowsIn(paths, D, choices)[0].engines, ["qwen", "firered", "ideogram"]);
 assert.deepEqual(enginesFor([qwen], paths, choices), { shown: ["qwen", "firered", "ideogram"], ticked: ["qwen"] });

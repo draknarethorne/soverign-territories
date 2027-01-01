@@ -3,20 +3,24 @@
 // workflow (the "base"): an engine's copy and the Qwen workflow it comes from are one choice, and the engine
 // checkboxes pick the copies. Engines are installed copies, or ones composed at queue time (slice 3), offered per
 // stage by the workspace's engine choices. Pure (no ComfyUI imports) so it can be tested with plain Node.
-import { ENGINE_FOLDERS, ORIGINAL, candidates, composedFrom, engineOf, enginesUnder, offered, choicesFor,
-  preselectedUnder, qwenUnder, selectWorkflows } from "./batch_queue.js";
+import { ENGINE_FOLDERS, ORIGINAL, candidates, composedFrom, engineIn, enginesUnder, inEngineFolder, offered,
+  choicesFor, preselectedUnder, qwenUnder, selectWorkflows, standardIn, versionIn } from "./batch_queue.js";
+import ENGINES from "./engines.js";
 import { templateJobs } from "./templates.js";
 
 const parent = (path) => path.split("/").slice(0, -1).join("/");
 
-// The workflow a path belongs to: itself for a Qwen (or hand-named) workflow, else its engine copy's source one folder
-// up: D/firered/Hero_FireRed_X.json -> D/Hero_Qwen_X.json, D/firered/My_Test_FireRed.json -> D/My_Test.json (which
-// need not exist).
-export function baseOf(path) {
-  if (engineOf(path) === ORIGINAL) return path;
+// The workflow a path belongs to: itself outside an engine folder (a Qwen, hand-named or V3 workflow), else its
+// engine copy's source one folder up: D/firered/Hero_FireRed_X.json -> D/Hero_Qwen_X.json,
+// D/firered/My_Test_FireRed.json -> D/My_Test.json (which need not exist); a V3 copy keeps its short name:
+// D/qwen/Background.json -> D/Background.json.
+export function baseOf(path, choices = null) {
+  if (!inEngineFolder(path, choices)) return path;
   const parts = path.split("/");
-  const stem = parts.pop().replace(/\.json$/, "");
+  const name = parts.pop();
   const folder = parts.pop();
+  if (versionIn(path, choices) !== ENGINES.baseline) return [...parts, name].join("/");
+  const stem = name.replace(/\.json$/, "");
   const suffix = `_${folder}`.toLowerCase();
   if (stem.toLowerCase().endsWith(suffix) && stem.length > suffix.length) {
     return [...parts, `${stem.slice(0, -suffix.length)}.json`].join("/");
@@ -29,10 +33,10 @@ export function baseOf(path) {
 export function workflowsIn(paths, folder, choices = null) {
   const bases = new Map();
   for (const path of candidates(paths, choices)) {
-    const base = baseOf(path);
+    const base = baseOf(path, choices);
     if (parent(base) !== folder) continue;
     if (!bases.has(base)) bases.set(base, new Set());
-    bases.get(base).add(engineOf(path));
+    bases.get(base).add(engineIn(path, choices));
   }
   return [...bases.keys()].sort().map((base) => ({ base, name: base.split("/").at(-1).replace(/\.json$/, ""),
     engines: [ORIGINAL, ...ENGINE_FOLDERS].filter((e) => bases.get(base).has(e)), installed: paths.includes(base) }));
@@ -42,21 +46,23 @@ export function workflowsIn(paths, folder, choices = null) {
 function offeredFor(bases, paths, choices) {
   const chosen = new Set(bases);
   const order = [ORIGINAL, ...ENGINE_FOLDERS];
-  return candidates(paths, choices).filter((p) => chosen.has(baseOf(p)) && offered(p, choices))
-    .map((path) => ({ engine: engineOf(path), path }))
-    .sort((a, b) => bases.indexOf(baseOf(a.path)) - bases.indexOf(baseOf(b.path))
+  const baseIn = (p) => baseOf(p, choices);
+  return candidates(paths, choices).filter((p) => chosen.has(baseIn(p)) && offered(p, choices))
+    .map((path) => ({ engine: engineIn(path, choices), path }))
+    .sort((a, b) => bases.indexOf(baseIn(a.path)) - bases.indexOf(baseIn(b.path))
       || order.indexOf(a.engine) - order.indexOf(b.engine));
 }
 
 // The engines to show for the chosen bases, and those ticked to start with: pre-selected for a chosen workflow's
-// stage, else Qwen where a chosen base has it; `own` (the open workflow's engine) is always shown and ticked.
+// stage, else each chosen workflow's standard engine (Qwen, or Qwen21 for V3) where it has one; `own` (the open
+// workflow's engine) is always shown and ticked.
 export function enginesFor(bases, paths, choices = null, own = null) {
   const jobs = offeredFor(bases, paths, choices);
   const order = [ORIGINAL, ...ENGINE_FOLDERS];
   const shown = new Set(jobs.map((j) => j.engine));
   const ticked = new Set(jobs.filter((j) => !choices || choicesFor(j.path, choices).preselect.includes(j.engine))
     .map((j) => j.engine));
-  if (!ticked.size && shown.has(ORIGINAL)) ticked.add(ORIGINAL);
+  if (!ticked.size) jobs.filter((j) => j.engine === standardIn(j.path, choices)).forEach((j) => ticked.add(j.engine));
   if (own) {
     shown.add(own);
     ticked.add(own);
@@ -74,10 +80,10 @@ export function queueJobs(bases, engines, paths, choices = null, open = null) {
     .map((j) => ({ ...j, how: composedFrom(j.path, paths, choices) ? "composed" : "installed" }));
   if (!open) return jobs;
   if (!open.path) return [{ engine: ORIGINAL, path: null, how: "open" }];
-  const own = engineOf(open.path);
+  const own = engineIn(open.path, choices);
   const out = jobs.filter((j) => j.path !== open.path);
   if (engines.includes(own)) out.unshift({ engine: own, path: open.path, how: "open" });
-  if (own !== ORIGINAL) return out;
+  if (own !== ORIGINAL || versionIn(open.path, choices) !== ENGINES.baseline) return out;
   return out.map((j) => {
     const composable = Boolean(choices?.compose?.[j.engine]);
     if (j.how === "composed" || (composable && open.modified && j.how === "installed")) return { ...j, how: "from-open" };
@@ -112,7 +118,7 @@ export function choose(chosen, inFolder, selected) {
 // The folders option's jobs, in queueJobs' shape: every offered workflow under the folders for the ticked engines.
 // The command-line batch (bin\batch-queue.cmd) sends the same workflow list, so it goes through here too.
 export const folderJobs = (workflows, paths, choices = null) => workflows
-  .map((path) => ({ engine: engineOf(path), path, how: composedFrom(path, paths, choices) ? "composed" : "installed" }));
+  .map((path) => ({ engine: engineIn(path, choices), path, how: composedFrom(path, paths, choices) ? "composed" : "installed" }));
 
 // The engines shown and pre-ticked for a source: the open and chosen workflows by their bases, folders by what is
 // under them.
@@ -130,7 +136,7 @@ export function planJobs(source, { bases = [], folders = [], engines, templates 
   if (source === "folders") {
     if (!folders.length) throw new Error("Choose at least one workflow folder.");
     jobs = folderJobs(selectWorkflows(paths, folders, engines, choices), paths, choices);
-    from = qwenUnder(paths, folders);
+    from = qwenUnder(paths, folders, choices);
   } else {
     if (source === "chosen" && !bases.length) throw new Error("Choose at least one workflow.");
     jobs = queueJobs(bases, engines, paths, choices, source === "open" ? open : null);

@@ -25,11 +25,16 @@ sys.path.insert(0, str(HERE.parent / "generators"))
 import comfy_workflows as cw  # noqa: E402
 from folders import CAP, MAX_CAP, folder_images, queue_folders  # noqa: E402
 from batch import MAX_RUNS  # noqa: E402
-from source_naming import ENGINE_FOLDERS as GENERATED_ENGINES, STANDARD  # noqa: E402
+from source_naming import ENGINE_FOLDERS as GENERATED_ENGINES, REGISTRY, STANDARD  # noqa: E402
+from workflow_versions import versions as saved_versions  # noqa: E402
 
 # Mirrors sovereign_territories_nodes/web/batch_queue.js; test_batch_queue.py checks both give the same answers.
 ORIGINAL = STANDARD
 ENGINE_FOLDERS = tuple(GENERATED_ENGINES.values())
+ENGINE_KEYS = tuple(REGISTRY["engines"])
+BASELINE = REGISTRY["baseline"]
+STANDARD_BY_VERSION = REGISTRY["standardByVersion"]
+STAGE_FOLDER = re.compile(r"^\d+[a-z]?_(.+)$")
 HIDDEN = re.compile(r"^(_templates|_archive|zz_|\.)", re.IGNORECASE)
 DEFAULT_URL = "http://127.0.0.1:8188"
 
@@ -38,17 +43,41 @@ def visible(path: str) -> bool:
     return path.endswith(".json") and not any(HIDDEN.match(part) for part in path.split("/"))
 
 
-def engine_of(path: str) -> str:
+def version_in(path: str, choices) -> str:
+    """A workflow's template version: its stamp as choices['versions'] lists it (by path), else the baseline."""
+    return ((choices or {}).get("versions") or {}).get(path, BASELINE)
+
+
+def _engine_folder(path: str, version: str):
     folders = path.split("/")[:-1]
     folder = folders[-1].lower() if folders else ""
-    return folder if folder in ENGINE_FOLDERS else ORIGINAL
+    if folder in ENGINE_FOLDERS:
+        return folder
+    return folder if version != BASELINE and folder in ENGINE_KEYS else None
 
 
-def workflow_folders(paths) -> list[str]:
+def engine_of(path: str, version: str = BASELINE) -> str:
+    """The engine folder, else the version's standard engine (Qwen for V2, Qwen21 for V3)."""
+    return _engine_folder(path, version) or STANDARD_BY_VERSION.get(version, ORIGINAL)
+
+
+def engine_in(path: str, choices) -> str:
+    return engine_of(path, version_in(path, choices))
+
+
+def standard_in(path: str, choices) -> str:
+    return STANDARD_BY_VERSION.get(version_in(path, choices), ORIGINAL)
+
+
+def in_engine_folder(path: str, choices) -> bool:
+    return _engine_folder(path, version_in(path, choices)) is not None
+
+
+def workflow_folders(paths, choices=None) -> list[str]:
     folders = set()
     for path in filter(visible, paths):
         parts = path.split("/")[:-1]
-        if parts and parts[-1].lower() in ENGINE_FOLDERS:
+        if in_engine_folder(path, choices):
             parts.pop()
         folders.update("/".join(parts[:i]) for i in range(1, len(parts) + 1))
     return sorted(folders)
@@ -72,7 +101,7 @@ def candidates(paths, choices=None) -> list[str]:
     have, out = set(real), list(real)
     for engine, rule in ((choices or {}).get("compose") or {}).items():
         for path in real:
-            copy = engine_path(path, engine, rule["label"]) if engine_of(path) == ORIGINAL else None
+            copy = engine_path(path, engine, rule["label"]) if engine_in(path, choices) == ORIGINAL else None
             if copy and copy not in have:
                 have.add(copy)
                 out.append(copy)
@@ -91,33 +120,40 @@ def _under(paths, folders, choices):
 def select_workflows(paths, folders, engines, choices=None) -> list[str]:
     """Workflows under any of the folders (overlapping folders list a workflow once) whose engine is chosen and offered for its stage;
     composed ones included."""
-    return sorted({p for p in _under(paths, folders, choices) if engine_of(p) in engines})
+    return sorted({p for p in _under(paths, folders, choices) if engine_in(p, choices) in engines})
 
 
 def engines_under(paths, folders, choices=None) -> list[str]:
-    found = {engine_of(p) for p in _under(paths, folders, choices)}
+    found = {engine_in(p, choices) for p in _under(paths, folders, choices)}
     return [e for e in (ORIGINAL, *ENGINE_FOLDERS) if e in found]
 
 
 def preselected_under(paths, folders, choices=None) -> list[str]:
     """The engines used when none are named: those pre-selected for the stage of at least one workflow under the folders;
-    when none of them has workflows there, the original Qwen (always pre-generated) if it has."""
+    when none of them has workflows there, each workflow's standard engine (Qwen, or Qwen21 for V3) where it has one."""
     under = _under(paths, folders, choices)
-    found = {engine_of(p) for p in under if choices is None or engine_of(p) in choices_for(p, choices)["preselect"]}
-    if not found and any(engine_of(p) == ORIGINAL for p in under):
-        found.add(ORIGINAL)
+    found = {engine_in(p, choices) for p in under
+             if choices is None or engine_in(p, choices) in choices_for(p, choices)["preselect"]}
+    if not found:
+        found = {engine_in(p, choices) for p in under if engine_in(p, choices) == standard_in(p, choices)}
     return [e for e in (ORIGINAL, *ENGINE_FOLDERS) if e in found]
 
 
 def stage_of(path: str, choices: dict) -> str:
-    """The workflow's stage from its file name, with the engine and stage words of the engine choices (as comfy_workflows.stage_of)."""
+    """The workflow's stage from its file name, with the engine and stage words of the engine choices (as comfy_workflows.stage_of);
+    a later version's short name (Background.json) takes its stage folder's word (0_Edit -> edit)."""
     m = re.match(rf"^[^_]+_(?:{'|'.join(choices['engineWords'])})_(.+?)(?:\.json)?$", path.split("/")[-1])
     if not m:
-        return "other"
+        return "other" if version_in(path, choices) == BASELINE else _folder_stage(path, choices)
     parts = m.group(1).split("_")
     if parts[0] == "X":
         return "head" if len(parts) > 1 and parts[1] == "Head" else "poses"
     return choices["stageWords"].get(parts[0], parts[0].lower())
+
+
+def _folder_stage(path: str, choices: dict) -> str:
+    word = next((m.group(1) for m in map(STAGE_FOLDER.match, path.split("/")[:-1]) if m), None)
+    return choices["stageWords"].get(word, word.lower()) if word else "other"
 
 
 def choices_for(path: str, choices: dict) -> dict:
@@ -125,7 +161,7 @@ def choices_for(path: str, choices: dict) -> dict:
 
 
 def offered(path: str, choices) -> bool:
-    return choices is None or engine_of(path) in choices_for(path, choices)["offer"]
+    return choices is None or engine_in(path, choices) in choices_for(path, choices)["offer"]
 
 
 def saved_workflows(root: pathlib.Path) -> list[str]:
@@ -136,7 +172,7 @@ def saved_workflows(root: pathlib.Path) -> list[str]:
 def make_plan(paths, input_root, image_folders, folders, engines, cap=CAP, runs=1, choices=None) -> dict:
     """The jobs to queue; ValueError when the choice selects nothing. Without engines, the pre-selected ones are used."""
     folders = [folders] if isinstance(folders, str) else list(dict.fromkeys(folders))
-    missing = [f for f in folders if f not in workflow_folders(paths)]
+    missing = [f for f in folders if f not in workflow_folders(paths, choices)]
     if missing:
         raise ValueError(f"No workflow folder {', '.join(map(repr, missing))}; see --list.")
     available = engines_under(paths, folders, choices)
@@ -272,13 +308,13 @@ def main(argv=None) -> int:
     if not root.is_dir():
         parser.error(f"no workflows folder {root}")
     paths = saved_workflows(root)
-    choices = cw.engine_choices_doc(cfg, args.workspace)
+    choices = {**cw.engine_choices_doc(cfg, args.workspace), "versions": saved_versions(root)}
     if args.list:
         print("Input image folders:")
         print("\n".join(f"  {f}" for f in queue_folders(inputs)[1:]))
         print("Workflow folders (engines offered; pre-selected marked *):")
         print("\n".join(f"  {f}  ({', '.join(e + ('*' if e in preselected_under(paths, f, choices) else '') for e in engines_under(paths, f, choices))})"
-                        for f in workflow_folders(paths)))
+                        for f in workflow_folders(paths, choices)))
         return 0
     if not args.images or not args.workflows:
         parser.error("--images and --workflows are required (or --list)")

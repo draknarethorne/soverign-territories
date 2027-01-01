@@ -72,6 +72,51 @@ class SelectionTests(unittest.TestCase):
             "ticked": [bq.preselected_under(PATHS, f, CHOICES) for f in folders],
             "stages": [bq.stage_of(n, CHOICES) for n in STAGE_NAMES]})
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js not installed")
+    def test_a_v3_short_name_runs_its_versions_engine_and_stage_folder_in_python_and_the_panel(self):
+        # V3 short names beside their V2 twins: the stamp (choices["versions"]) makes Background.json Qwen21 and its
+        # qwen/ copy Qwen; the stage comes from 0_Edit. Unstamped short names stay Qwen, stage "other".
+        v3 = "Female/0_Edit/background/Background.json"
+        copy = "Female/0_Edit/background/qwen/Background.json"
+        paths = [*PATHS, v3, copy, "_custom/0_Edit/Basic.json"]
+        choices = {**CHOICES, "versions": {v3: "V3", copy: "V3"}}
+        self.assertEqual([bq.engine_in(p, choices) for p in (v3, copy, "_custom/0_Edit/Basic.json")], ["qwen21", "qwen", "qwen"])
+        self.assertEqual([bq.stage_of(p, choices) for p in (v3, "_custom/0_Edit/Basic.json")], ["edit", "other"])
+        self.assertNotIn("Female/0_Edit/background/qwen", bq.workflow_folders(paths, choices))
+        self.assertIn(v3, bq.select_workflows(paths, "Female/0_Edit/background", ["qwen21"], choices))
+        self.assertIn(copy, bq.select_workflows(paths, "Female/0_Edit/background", ["qwen"], choices))
+        cases = [["Female/0_Edit/background", ["qwen21"]], ["Female/0_Edit", ["qwen"]], ["_custom", ["qwen"]]]
+        script = (f"import * as b from {json.dumps((HERE / 'sovereign_territories_nodes/web/batch_queue.js').as_uri())};"
+                  f"const p={json.dumps(paths)};const c={json.dumps(choices)};"
+                  f"console.log(JSON.stringify({{folders:b.workflowFolders(p,c),"
+                  f"offered:{json.dumps(cases)}.map(([f,e])=>b.selectWorkflows(p,f,e,c)),"
+                  f"engines:b.workflowFolders(p,c).map((f)=>b.enginesUnder(p,f,c)),"
+                  f"ticked:b.workflowFolders(p,c).map((f)=>b.preselectedUnder(p,f,c)),"
+                  f"stages:p.map((n)=>b.stageOf(n,c))}}))")
+        result = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True)
+        folders = bq.workflow_folders(paths, choices)
+        self.assertEqual(json.loads(result.stdout), {
+            "folders": folders,
+            "offered": [bq.select_workflows(paths, f, e, choices) for f, e in cases],
+            "engines": [bq.engines_under(paths, f, choices) for f in folders],
+            "ticked": [bq.preselected_under(paths, f, choices) for f in folders],
+            "stages": [bq.stage_of(n, choices) for n in paths]})
+
+    def test_the_server_lists_each_saved_workflows_version_by_path(self):
+        from workflow_versions import versions
+        with tempfile.TemporaryDirectory() as root:
+            base = pathlib.Path(root)
+            files = {"a/V3.json": {"extra": {"st_version": "V3"}}, "a/V2.json": {"extra": {"st_version": "V2"}},
+                     "b/Plain.json": {"nodes": [{"type": "STFilenamePrefix"}]},
+                     "b/Prompt.json": {"nodes": [{"type": "STPrompt"}]}}
+            for rel, wf in files.items():
+                (base / rel).parent.mkdir(parents=True, exist_ok=True)
+                (base / rel).write_text(json.dumps(wf, indent=1), encoding="utf-8")
+            self.assertEqual(versions(base), {"a/V3.json": "V3", "a/V2.json": "V2", "b/Prompt.json": "V3"})
+            (base / "a/V3.json").write_text(json.dumps({"extra": {"st_version": "V4"}}), encoding="utf-8")
+            (base / "b/Prompt.json").unlink()
+            self.assertEqual(versions(base), {"a/V3.json": "V4", "a/V2.json": "V2"}, "rescanned when changed; gone when removed")
+
     def test_the_stage_mirror_matches_the_generator(self):
         self.assertEqual([bq.stage_of(n, CHOICES) for n in STAGE_NAMES], [bq.cw.stage_of(n) for n in STAGE_NAMES])
 

@@ -11,19 +11,37 @@ const HIDDEN = /^(_templates|_archive|zz_|\.)/i;
 const parent = (path) => path.split("/").slice(0, -1);
 const visible = (path) => path.endsWith(".json") && !path.split("/").some((part) => HIDDEN.test(part));
 
-// The engine of a workflow path: its engine folder, or the standard engine for a workflow sitting in its stage folder.
-export function engineOf(path) {
+const ENGINE_KEYS = Object.keys(ENGINES.engines);
+const STAGE_FOLDER = /^\d+[a-z]?_(.+)$/;
+
+// A workflow's template version: its extra.st_version stamp as the server lists it (choices.versions, by path; see
+// workflowVersions in queue_common.js), else the baseline. Short V3 names carry no version or engine word.
+export const versionIn = (path, choices) => choices?.versions?.[path] ?? ENGINES.baseline;
+
+// The engine folder a workflow sits in, or null: a generated engine folder (firered), or, for a later version, any
+// engine's own folder (a V3 qwen/ copy beside the Qwen21 main file).
+function engineFolder(path, version) {
   const folder = parent(path).at(-1)?.toLowerCase();
-  return ENGINE_FOLDERS.includes(folder) ? folder : ORIGINAL;
+  if (ENGINE_FOLDERS.includes(folder)) return folder;
+  return version !== ENGINES.baseline && ENGINE_KEYS.includes(folder) ? folder : null;
 }
+
+// The engine of a workflow path: its engine folder, else its version's standard engine (Qwen for V2, Qwen21 for V3).
+export function engineOf(path, version = ENGINES.baseline) {
+  return engineFolder(path, version) ?? ENGINES.standardByVersion[version] ?? ORIGINAL;
+}
+export const engineIn = (path, choices) => engineOf(path, versionIn(path, choices));
+export const inEngineFolder = (path, choices) => engineFolder(path, versionIn(path, choices)) !== null;
+// The engine a workflow runs when no engine is named: its version's standard.
+export const standardIn = (path, choices) => ENGINES.standardByVersion[versionIn(path, choices)] ?? ORIGINAL;
 
 // Every folder that holds workflows, directly or below, as "Female", "Female/0_Edit", ... Engine folders are left
 // out: the engine checkboxes choose them.
-export function workflowFolders(paths) {
+export function workflowFolders(paths, choices = null) {
   const folders = new Set();
   for (const path of paths.filter(visible)) {
     const parts = parent(path);
-    if (ENGINE_FOLDERS.includes(parts.at(-1)?.toLowerCase())) parts.pop();
+    if (inEngineFolder(path, choices)) parts.pop();
     for (let i = 1; i <= parts.length; i += 1) folders.add(parts.slice(0, i).join("/"));
   }
   return [...folders].sort();
@@ -37,7 +55,7 @@ export function candidates(paths, choices = null) {
   const out = [...real];
   for (const [engine, rule] of Object.entries(choices?.compose ?? {})) {
     for (const path of real) {
-      if (engineOf(path) !== ORIGINAL) continue;
+      if (engineIn(path, choices) !== ORIGINAL) continue;
       const copy = enginePath(path, engine, rule.label);
       if (copy && !have.has(copy)) {
         have.add(copy);
@@ -66,41 +84,50 @@ const under = (paths, folders, choices) => {
 // engine choices, offered for the workflow's stage; once each, in path order. Composed ones included.
 // Folders may overlap ("Female/0_Edit" and "Female/0_Edit/background"); a workflow under both is listed once.
 export function selectWorkflows(paths, folders, engines, choices = null) {
-  return [...new Set(under(paths, folders, choices).filter((p) => engines.includes(engineOf(p))))].sort();
+  return [...new Set(under(paths, folders, choices).filter((p) => engines.includes(engineIn(p, choices))))].sort();
 }
 
 // The installed Qwen workflows under the folder(s), whatever their stage offers: what a template from the template list
-// is composed from.
-export function qwenUnder(paths, folders) {
+// is composed from. V3 workflows (Qwen21 by default) are not among them.
+export function qwenUnder(paths, folders, choices = null) {
   const prefixes = [folders].flat().map((f) => `${f}/`);
-  return paths.filter((p) => visible(p) && engineOf(p) === ORIGINAL && prefixes.some((x) => p.startsWith(x))).sort();
+  return paths.filter((p) => visible(p) && engineIn(p, choices) === ORIGINAL
+    && versionIn(p, choices) === ENGINES.baseline && prefixes.some((x) => p.startsWith(x))).sort();
 }
 
 // The engines present or composable (and offered) under the folder(s), the original Qwen first.
 export function enginesUnder(paths, folders, choices = null) {
-  const found = new Set(under(paths, folders, choices).map(engineOf));
+  const found = new Set(under(paths, folders, choices).map((p) => engineIn(p, choices)));
   return [ORIGINAL, ...ENGINE_FOLDERS].filter((e) => found.has(e));
 }
 
 // The engines ticked to start with: those pre-selected for the stage of at least one workflow under the folder(s);
-// when none of them has workflows there, the original Qwen (always pre-generated) if it has.
+// when none of them has workflows there, each workflow's standard engine (Qwen, always pre-generated, or Qwen21 for
+// V3) where it has one.
 export function preselectedUnder(paths, folders, choices = null) {
   const under_ = under(paths, folders, choices);
-  const found = new Set(under_.filter((p) => !choices || choicesFor(p, choices).preselect.includes(engineOf(p)))
-    .map(engineOf));
-  if (!found.size && under_.some((p) => engineOf(p) === ORIGINAL)) found.add(ORIGINAL);
+  const engine = (p) => engineIn(p, choices);
+  const found = new Set(under_.filter((p) => !choices || choicesFor(p, choices).preselect.includes(engine(p)))
+    .map(engine));
+  if (!found.size) under_.filter((p) => engine(p) === standardIn(p, choices)).forEach((p) => found.add(engine(p)));
   return [ORIGINAL, ...ENGINE_FOLDERS].filter((e) => found.has(e));
 }
 
 // The stage of a workflow from its file name, as comfy_workflows.stage_of: Hero_Qwen_Alpha_1_Prime -> alpha.
 // The engine and stage words come from the workspace's engine choices (st-engine-choices.json, written by deploy).
+// A later version's short name (Background.json) has no stage word: its stage folder names it (0_Edit -> edit).
 export function stageOf(path, choices) {
   const name = path.split("/").at(-1);
   const m = name.match(new RegExp(`^[^_]+_(?:${choices.engineWords.join("|")})_(.+?)(?:\\.json)?$`));
-  if (!m) return "other";
+  if (!m) return versionIn(path, choices) === ENGINES.baseline ? "other" : folderStage(path, choices);
   const parts = m[1].split("_");
   if (parts[0] === "X") return parts.length > 1 && parts[1] === "Head" ? "head" : "poses";
   return choices.stageWords[parts[0]] ?? parts[0].toLowerCase();
+}
+
+function folderStage(path, choices) {
+  const word = parent(path).map((f) => f.match(STAGE_FOLDER)?.[1]).find(Boolean);
+  return word ? choices.stageWords[word] ?? word.toLowerCase() : "other";
 }
 
 // {offer, preselect} for a workflow: its stage's entry, else the workspace default.
@@ -109,7 +136,7 @@ export function choicesFor(path, choices) {
 }
 
 // Without engine choices (a workspace not yet deployed with them) every engine is offered, as before.
-export const offered = (path, choices) => !choices || choicesFor(path, choices).offer.includes(engineOf(path));
+export const offered = (path, choices) => !choices || choicesFor(path, choices).offer.includes(engineIn(path, choices));
 
 // Unique images from the chosen input folders, in the order chosen.
 export function mergeImages(lists) {

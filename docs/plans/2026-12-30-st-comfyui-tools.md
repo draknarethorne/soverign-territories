@@ -233,13 +233,18 @@ task links its source, which keeps the detail.
   "Template version" choice is built, tested and installed in Sovereign
   Test (files served byte-identical; no upgrade applied). The `_V3` name
     word is withdrawn (user direction: generated names go engine- and
-    version-free). Next: the engine-of readers, with the version from the
-    `extra.st_version` stamp and the engine from the folder, then the name
-    word, then that version's standard engine. Gated on the user's AT30
-  review (Beacon writes no V3 workflow before it), because the readers
-  feed ST Batch's engine checkboxes and compose-from-Qwen lists, which
-  today treat any workflow outside an engine folder as the standard
-  engine.
+    version-free). **Readers built (2027-01-01, Harbor):** the engine-of
+  readers take the version from the `extra.st_version` stamp (served by
+  the new `/sovereign/workflow_versions` route, read by
+  `workflow_versions.py`, so a name carries no version), then the engine
+  from the folder, else that version's standard engine; there is no
+  name-word step, because MiniMax main-folder files would otherwise drop
+  out of the engine lists. A non-baseline workflow takes its stage from
+  the stage folder when its short name has none; V3 workflows never
+  compose from Qwen. Fixture-tested in both languages with a
+  Python-against-panel parity test; V2 behaviour unchanged (all existing
+  queue tests pass). Next: deploy of Beacon's `_v3` tree into the same
+  folders as the V2 twins (Q-3747a11e71cd-10).
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,

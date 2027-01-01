@@ -404,6 +404,19 @@ once it closes (SC18).
   shows the options in the row's reason, and lists a graph it cannot
   upgrade as a conflict. A V3 source stays V3 on any choice, as the
   rebuild carries its ST Prompt and ST Adaptations.
+- **Version-aware readers** (as built, January 1, 2027). A workflow's
+  version is its `extra.st_version` stamp (an unstamped graph holding an
+  ST Prompt counts as V3), never its name or folder. The node server
+  scans saved workflows (`workflow_versions.py`, cached by size and
+  modification time) and serves `{path: version}` at
+  `/sovereign/workflow_versions`; the panels merge it into the engine
+  choices as `versions`, and the command-line batch reads the same scan.
+  Engine: the engine folder, else the version's standard engine (V2
+  Qwen, V3 Qwen21). So a V3 short name such as `Background.json` in the
+  main folder runs Qwen21, its `qwen/` copy runs Qwen, and both are one
+  choice. A non-baseline workflow whose short name has no stage word
+  takes the stage from its stage folder (`0_Edit` is edit). Only
+  baseline Qwen workflows compose other engines.
 
 ### Phase 1a pose slice (Harbor's side)
 
