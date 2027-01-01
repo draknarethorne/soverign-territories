@@ -354,6 +354,18 @@ when the user rescoped Phase 1; no exit criterion depends on them.
   names together with V3's switch of default engine to Qwen21
   ([SC17f](2026-12-30-st-comfyui-tools.md#sc17-template-versions)); an
   engine-free main-folder name needs no rename when the default changes.
+  Later that day (user): "eventually the workflow we generate is free of
+  engine names and the engine names only appear in the output files"; the
+  ST tabs handle the engine and version. V3 is the first version to take
+  short names (TV-Q2 in the
+  [versions design](../design/workflow-template-versions.md#open-questions)).
+  Deeper audit built December 31: `prefix_audit.py` also writes
+  `<workspace>-<time>-at30.md`, every generated workflow by series with its
+  directory, today's name, the short name, the output file name and each
+  `-word`/`+word` rule. First findings (Sovereign Test, 3,419 workflows,
+  0 duplicates, 0 collisions): the scene label drops `Scene` and adds the
+  plural `Scenes`, and `1_Alpha/4_Outfits` names lose a bare `4` and
+  `Outfit`, which are worth a look before adoption.
   - Then decide whether the rule was mis-stated or misunderstood, and
     whether art directories and art `.json` file names need renaming.
   - Possibly add generator warnings when an output file name loses too

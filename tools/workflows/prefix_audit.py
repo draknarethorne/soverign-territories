@@ -132,22 +132,33 @@ def _folder_words(folders):
     return {w.casefold().rstrip("s") for folder in folders for w in re.split(r"[-_ ]+", folder) if w}
 
 
-def short_name(rel):
-    """AT30's short name of a generated workflow (prefix design, Guiding principle): no hero or engine, and no leading
-    word the folders above the workflow's own folder already show (1_Alpha/1_Prime: Alpha_1_Prime -> 1_Prime;
-    3_Layers/athletic: Layer_Sports -> Sports); the own folder's name and at least one word stay. None when the name is
-    not a generated Hero_Engine_words name."""
+def short_name_steps(rel):
+    """(short name, rules) for a generated workflow, or (None, []): AT30's short name (prefix design, Guiding principle)
+    drops the hero and engine words and every leading word the folders above the workflow's own folder already show
+    (1_Alpha/1_Prime: Alpha_1_Prime -> 1_Prime; 3_Layers/athletic: Layer_Sports -> Sports); the own folder's name and
+    at least one word stay. Each rule names the word it dropped and why, for the AT30 deeper audit."""
     name = parse_workflow_name(rel.stem, engines())
     if not name or not name.hero or not name.engine:
-        return None
+        return None, []
+    rules = [f"-{name.hero}: hero", f"-{name.engine}: engine"]
     parts = [p for p in rel.parts[:-1] if p.casefold() not in engines()]
     if parts and parts[0].casefold() == name.hero.casefold():
         parts = parts[1:]
-    above = _folder_words(parts[:-1]) - _folder_words(parts[-1:])
+    own = _folder_words(parts[-1:])
     words = list(name.words)
-    while len(words) > 1 and words[0].casefold().rstrip("s") in above:
+    while len(words) > 1:
+        word = words[0].casefold().rstrip("s")
+        shown = [p for p in parts[:-1] if word in _folder_words([p]) - own]
+        if not shown:
+            break
+        rules.append(f"-{words[0]}: folder above ({shown[0]})")
         words = words[1:]
-    return "_".join(words)
+    return "_".join(words), rules
+
+
+def short_name(rel):
+    """AT30's short name of a generated workflow (see short_name_steps), or None."""
+    return short_name_steps(rel)[0]
 
 
 def audit(workflows_root, workspace, before_module, after_module, photo=PHOTO):
@@ -210,7 +221,7 @@ def audit(workflows_root, workspace, before_module, after_module, photo=PHOTO):
                                       and f.casefold() not in {a.casefold() for a in folders(after)}]
             row["rename"], row["rename_reasons"] = proposed_name(rel, words_engines, collection_names)
         else:
-            row["short"] = short_name(rel)
+            row["short"], row["short_rules"] = short_name_steps(rel)
         rows.append(row)
     return {"workspace": workspace, "workflows_root": str(root), "photo": photo,
             "before_node": str(getattr(before_module, "__file__", "")), "rows": rows, "skipped": dict(skipped),
@@ -294,7 +305,13 @@ def at30_view(rows, root, workspace, after_module, photo):
             short_path, _ = resolve(after_module, [*fresh[:5], derived.stage, derived.label, "", "", derived.variant],
                                     photo=character_photo(photo, row["character_field"]), source=source,
                                     prompt=model_prompt(workflow), workspace=workspace)
+            file_short = (short_path or "").rsplit("/", 1)[-1]
+            # The node writes <character>_<Engine>_<stage word>_<label>_<image id>: only the stage word is the label's.
+            label_words = [w for w in file_short.split("_")[1:] if not w.isdigit() and w.casefold() not in engines()]
+            added = [w for w in label_words if w not in row["short"].split("_")]
             view.append({"rel": row["rel"], "short": row["short"], "after": row["after"], "short_after": short_path,
+                         "rules": [*row.get("short_rules", []),
+                                   *(f"+{w}: last stage word" for w in added)],
                          "shape": "/".join(p if STAGE_CODE.match(p) else "<x>" for p in stem_folder.split("/")
                                            if p and p.casefold() not in after_module.ENGINE_WORDS)})
     outputs = collections.defaultdict(list)
@@ -390,6 +407,36 @@ def at30_shapes(rows, per_shape=4):
     return [*lines, ""]
 
 
+def at30_rules(report):
+    """The AT30 deeper audit (art open topics AT30): every generated workflow, grouped by series (its first stage-coded
+    folder), with its full directory, today's file name, the short name, the output file name under it and each rule
+    that dropped (-) or added (+) a word, so a mis-stated rule or a poorly named art folder shows where it bites."""
+    rows = report["at30"]["rows"]
+    by_series = collections.defaultdict(list)
+    for row in rows:
+        folders = row["rel"].split("/")[:-1]
+        by_series[next((p for p in folders if STAGE_CODE.match(p)), "(no stage folder)")].append(row)
+    lines = [f"# AT30 deeper audit: {report['workspace']}", "",
+             "Read-only. Each generated workflow's full directory, its file name today, the AT30 short name and the "
+             "output file name the prefix node would write under it. Rules: `-word` dropped, `+word` added, with why. "
+             "Hero and engine words always drop (the path, the input and the model supply them); a leading word drops "
+             "when a folder above the workflow's own folder shows it; the label adds the last stage word when the "
+             "short name lacks it. The output file name also always carries the input's character, the model's "
+             "engine and the image id.", "",
+             "| Series | Workflows | Changed output paths |", "| --- | --- | --- |",
+             *[f"| `{series}` | {len(items)} | {sum(r['after'] != r['short_after'] for r in items)} |"
+               for series, items in sorted(by_series.items())], ""]
+    for series, items in sorted(by_series.items()):
+        lines.extend([f"## {series} ({len(items)})", "", "| Directory | File now | Short | Output file | Rules |",
+                      "| --- | --- | --- | --- | --- |"])
+        for row in sorted(items, key=lambda r: r["rel"]):
+            folder, _, file = row["rel"].rpartition("/")
+            lines.append(f"| `{folder}` | `{file[:-len('.json')]}` | `{row['short']}` | "
+                         f"`{(row['short_after'] or '').rsplit('/', 1)[-1]}` | {'; '.join(row['rules'])} |")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def compare(report, previous):
     """Workflows whose after path changed since a previous report (before regeneration and after)."""
     old = {r["rel"]: r["after"] for r in previous["rows"]}
@@ -446,8 +493,9 @@ def main(argv=None):
         text += f"\n## New since ({len(report['added_since'])})\n\n" + "".join(
             f"- `{c['rel']}`\n  - now: `{c['now']}`\n" for c in report["added_since"])
     (out / f"{stem}.md").write_text(text, encoding="utf-8")
+    (out / f"{stem}-at30.md").write_text(at30_rules(report) + "\n", encoding="utf-8")
     print(text.split("\n## ")[0].rstrip())
-    print(f"\nReport: {out / stem}.md (and .json)")
+    print(f"\nReport: {out / stem}.md (and .json, and the AT30 deeper audit {stem}-at30.md)")
 
 
 if __name__ == "__main__":

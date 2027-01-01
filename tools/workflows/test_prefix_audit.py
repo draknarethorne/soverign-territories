@@ -105,6 +105,15 @@ class PrefixAuditTest(unittest.TestCase):
             with self.subTest(rel=rel):
                 self.assertEqual(prefix_audit.short_name(pathlib.PurePosixPath(rel)), expected)
 
+    def test_short_name_rules_name_each_dropped_word_and_why(self):
+        rel = pathlib.PurePosixPath("Female/4_Wardrobe/showcase/photo/daily/Female_Qwen_Showcase_Photo_Bathroom_Selfie.json")
+        self.assertEqual(prefix_audit.short_name_steps(rel),
+                         ("Bathroom_Selfie", ["-Female: hero", "-Qwen: engine", "-Showcase: folder above (showcase)",
+                                              "-Photo: folder above (photo)"]))
+        text = prefix_audit.at30_rules(self.report)
+        self.assertIn("| `Drakness/1_Alpha` | `Drakness_Qwen_Alpha_Bare` | `Alpha_Bare` | "
+                      "`drakness_Qwen_Alpha_Bare_7500527121164427158` | -Drakness: hero; -Qwen: engine |", text)
+
     def test_blank_fields_compare_on_the_generated_workflows_own_hero(self):
         sarazin = self.rows["Sarazin/1_Alpha/Sarazin_Qwen_Alpha_Bare.json"]
         self.assertEqual(sarazin["character_field"], "Sarazin")
