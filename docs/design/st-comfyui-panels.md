@@ -398,7 +398,12 @@ once it closes (SC18).
   baseline) come from the `versions` record; V3 runs this rule after the
   V2 conversion or normalization and lists each prompt's options in the
   preview. A read-only preview on Sovereign Test's `_custom` lists 47 to
-  upgrade, none refused. The ST Upgrade panel's version choice is next.
+  upgrade, none refused. The ST Upgrade panel has the same choice
+  ("Template version", from the active versions, default the baseline):
+  V3 runs the rule on each rebuilt workflow with the published catalogue,
+  shows the options in the row's reason, and lists a graph it cannot
+  upgrade as a conflict. A V3 source stays V3 on any choice, as the
+  rebuild carries its ST Prompt and ST Adaptations.
 
 ### Phase 1a pose slice (Harbor's side)
 

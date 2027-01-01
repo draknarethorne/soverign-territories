@@ -3,6 +3,7 @@
 // files and posts the plan to /sovereign/upgrade (upgrade.py), which backs up everything it replaces or removes.
 import { graphEngine, isTextWorkflow, prefixNote, renameOldNodes, STANDARD, STANDARD_LABEL, upgradeActions, upgradeTemplate,
   upgradeWorkflow } from "./compose.js";
+import { upgradeToV3, V3 } from "./v3_upgrade.js";
 
 // Never upgraded: downloaded originals, deploy's templates and archives (upgrade.py refuses them too).
 const PROTECTED = ["_raw", "_templates", "_archive"];
@@ -30,11 +31,23 @@ export function upgradeSources(paths, folder, deep = true) {
 // The rule upgradeWorkflow takes for an engine: Qwen's is its name word alone, another engine's its published rule.
 const ruleFor = (engine, choices) => (engine === STANDARD ? { label: STANDARD_LABEL } : choices.compose?.[engine] ?? null);
 
+// A rebuilt workflow brought to the chosen version: V3 adds ST Prompt and ST Adaptations by the shared rule
+// (v3_upgrade.js, as v2_workflows.py --version V3 does); any other choice, the baseline, leaves it as rebuilt (a V3 source
+// stays V3: composeWorkflow carries its prompt nodes). Throws naming why it cannot.
+function toVersion(wf, version, catalogue) {
+  if (version !== V3) return { wf, note: "" };
+  const r = upgradeToV3(wf, catalogue ?? null);
+  if (r.error) throw new Error(`not upgradable to V3: ${r.error}`);
+  const options = r.slots.map((s) => `${s.slot} (${s.lines.join(", ")})`).join(", ") || "none found";
+  return { wf: r.workflow, note: r.changed ? `V3: ST Prompt and ST Adaptations added; options ${options}` : "" };
+}
+
 // The upgrade plan: one entry per source {path, from, rows: [{engine, path, action, reason, template, workflow?}],
 // error} for sources [{path, workflow}] (workflow null when unreadable), templates {path: graph} read so far,
 // opts {own (its own engine, rebuilt on the standard template), engines (more engines to make copies for), replace
-// (existing copies, backed up)}. A target taken by an earlier source of the same plan is a conflict too. needed()
-// lists template paths still to read; plan again once they are in `templates`.
+// (existing copies, backed up), version (the template version: "V3" adds the prompt nodes; default the baseline),
+// catalogue (the published ST Adaptations catalogue, for the V3 options note)}. A target taken by an earlier source of
+// the same plan is a conflict too. needed() lists template paths still to read; plan again once they are in `templates`.
 export function planUpgrade(sources, templates, choices, opts, paths) {
   const known = new Set(paths);
   const claimed = new Set();
@@ -62,9 +75,10 @@ export function planUpgrade(sources, templates, choices, opts, paths) {
           return { ...row, template };
         }
         try {
-          const wf = upgradeWorkflow(workflow, templates[template], path, row.engine, rule, choices.megapixels,
+          const built = upgradeWorkflow(workflow, templates[template], path, row.engine, rule, choices.megapixels,
             choices.engines);
-          return { ...row, template, workflow: wf, reason: [row.reason, prefixNote(workflow)].filter(Boolean).join("; ") };
+          const { wf, note } = toVersion(built, opts.version, opts.catalogue);
+          return { ...row, template, workflow: wf, reason: [row.reason, prefixNote(workflow), note].filter(Boolean).join("; ") };
         } catch (e) {
           return { ...row, template, action: "conflict", reason: String(e.message ?? e) };
         }

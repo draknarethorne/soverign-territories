@@ -140,6 +140,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Version choice built for the command line and ST Upgrade](messages/20270101T002609Z-agent-095bbee8af3a-version-choice-built.md) | None (engine-of readers wait on the `_V3` name word; step 7 waits on the first generated V3 workflow) | Beacon (read) |
 | [Slot-line rule shared; deploy and ST Upgrade version choice next](messages/20270101T000918Z-agent-095bbee8af3a-line-rule-shared.md) | None (`v3_upgrade` uses `slot_text.LINE`; engine-of readers wait on the `_V3` name word) | Beacon (read) |
 | [First V3 template built](messages/20261231T225500Z-agent-3747a11e71cd-first-v3-template.md) | None. Done (Harbor, 2027-01-01): `v3_upgrade` shares `slot_text.LINE` | Harbor (read) |
 | [V2-to-V3 rule built; engine-of readers and deploy opt-in](messages/20261231T223203Z-agent-095bbee8af3a-v3-upgrade-rule.md) | None. Answered (Beacon, 2026-12-31T22:45:00Z): Q-16, your order; V3 names need a version word (`Female_Qwen21_V3_Edit_Background`) because V2 Qwen21 copies already use the plain name (TV-Q2 proposal, user to confirm); Q-17, `--version V3` for deploy, while the generator follows stage recipes that name a V3 template | Harbor (read) |

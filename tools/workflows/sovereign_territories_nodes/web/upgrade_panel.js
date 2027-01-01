@@ -1,12 +1,15 @@
 // The ST Upgrade sidebar tab (NT10): rebuilds hand-made `_` workflows on the current V2 templates. A workflow is
 // replaced in place on its own engine's standard template (or moved into its engine's folder, the generated layout),
-// and copies are made for the other engines ticked. Everything replaced or removed is backed up first by the server
+// and copies are made for the other engines ticked. The template version choice (default the baseline) can bring them
+// to V3 by the shared rule (v3_upgrade.js). Everything replaced or removed is backed up first by the server
 // (<install>/.sovereign/workflow-backups/<run>/). Planning: upgrade.js; writing: upgrade.py.
 import { app } from "../../scripts/app.js";
 import { STANDARD } from "./compose.js";
-import { engineChoices, listWorkflows, post, readWorkflow } from "./queue_common.js";
+import ENGINES from "./engines.js";
+import { engineChoices, listWorkflows, post, readWorkflow, slotChoices } from "./queue_common.js";
 import { button, element, ensureStyle, field, table, title } from "./st_ui.js";
 import { planUpgrade, upgradeFolders, upgradeRequest, upgradeSources } from "./upgrade.js";
+import { V3 } from "./v3_upgrade.js";
 
 const TAB = "ST Upgrade";
 const ACTIONS = { "in place": "replace in place", move: "move to engine folder", create: "new copy", replace: "replace (backed up)",
@@ -20,13 +23,16 @@ function render(root) {
   const own = element("input", { type: "checkbox", checked: true });
   const engines = element("div", { style: "display:flex;flex-wrap:wrap;gap:8px" });
   const replace = element("input", { type: "checkbox", checked: false });
+  const version = element("select", { style: inputStyle }, (ENGINES.active ?? [ENGINES.baseline]).map((v) => element("option",
+    { value: v, textContent: v === ENGINES.baseline ? `${v} (current baseline)` : v })));
+  version.value = ENGINES.baseline;
   const preview = button("Preview");
   const apply = button("Upgrade", "primary");
   const status = element("div", { style: "white-space:pre-wrap;margin-top:6px" });
   const result = element("div", {});
   apply.disabled = true;
   root.replaceChildren(element("div", { style: "padding:8px;display:flex;flex-direction:column;gap:4px;font-size:13px" }, [
-    title("Upgrade hand-made workflows to the current V2 templates."),
+    title("Upgrade hand-made workflows to the current templates."),
     element("div", { style: "opacity:.8;font-size:12px", textContent: "Prompts, image, denoise and output naming are kept; "
       + "the engine is told from each workflow's model. _raw and _templates are never touched." }),
     field("Folder", folder),
@@ -36,18 +42,22 @@ function render(root) {
     field("Also make copies for", engines),
     element("label", { title: "Otherwise a copy already there is left alone and reported" }, [replace,
       " Replace copies already there (backed up first)"]),
+    element("div", { title: `${V3} adds ST Prompt (the prompt, moved unchanged) and ST Adaptations (set to use the prompt `
+      + "as written) in front of the engine's prompt; the preview lists the options each prompt already holds. A workflow "
+      + "already V3 stays V3." }, [field("Template version", version)]),
     element("div", { style: "display:flex;gap:6px;margin-top:6px" }, [preview, apply]),
     status, result]));
 
   let paths = [];
   let choices = null;
+  let catalogue;
   let planned = null;
   const templates = {};
 
-  const opts = () => ({ own: own.checked, replace: replace.checked,
+  const opts = () => ({ own: own.checked, replace: replace.checked, version: version.value, catalogue,
     engines: [...engines.querySelectorAll("input:checked")].map((c) => c.value) });
   const stale = () => { planned = null; apply.disabled = true; };
-  [folder, deep, own, replace].forEach((c) => { c.onchange = stale; });
+  [folder, deep, own, replace, version].forEach((c) => { c.onchange = stale; });
   engines.onchange = stale;
 
   async function makePlan() {
@@ -55,6 +65,7 @@ function render(root) {
     if (!folder.value) throw new Error("Pick a folder.");
     const list = upgradeSources(paths, folder.value, deep.checked);
     if (!list.length) throw new Error("No hand-made workflows in that folder.");
+    if (version.value === V3 && catalogue === undefined) catalogue = await slotChoices();
     status.textContent = `Reading ${list.length} workflow(s)...`;
     const sources = await Promise.all(list.map(async (path) => ({ path, workflow: await readWorkflow(path).catch(() => null) })));
     let { plan, needed } = planUpgrade(sources, templates, choices, opts(), paths);

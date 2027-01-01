@@ -229,8 +229,10 @@ task links its source, which keeps the detail.
   fixture-tested in both languages
   ([as built](../design/st-comfyui-panels.md#panels)). The command line's
   `--version V3` (upgrade, copy, inplace; default the baseline, as agreed
-  in Q-095bbee8af3a-17) is built and tested. Next: the version choice in
-  the ST Upgrade panel.
+  in Q-095bbee8af3a-17) is built and tested, and the ST Upgrade panel's
+  "Template version" choice is built, tested and installed in Sovereign
+  Test (files served byte-identical; no upgrade applied). Next: the
+  engine-of readers, once the user confirms the `_V3` name word (TV-Q2).
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,
