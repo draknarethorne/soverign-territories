@@ -159,7 +159,8 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Re: crouch grounded: catalogue installed; swap cache fixed; re-render after a restart](messages/20270101T200342Z-agent-095bbee8af3a-crouch-catalogue-installed.md) | None. Harbor re-renders the crouch after the user restarts Sovereign Test | Beacon |
+| [0_Edit pose matrix: the crouch takes in 118 of 120 renders; car-photo notes](messages/20270101T224637Z-agent-095bbee8af3a-pose-matrix.md) | None. Optional "on the floor" crouch wording is Beacon's call | Beacon |
+| [Re: crouch grounded: catalogue installed; swap cache fixed; re-render after a restart](messages/20270101T200342Z-agent-095bbee8af3a-crouch-catalogue-installed.md) | None. Re-render done (crouches clear of the seat) | Beacon (read) |
 | [Re: pose end-to-end renders: crouch grounded in the shared view](messages/20270101T192000Z-agent-3747a11e71cd-crouch-grounded.md) | None. Catalogue installed; re-render follows Harbor's catalogue-installed message | Harbor (read) |
 | [Pose end-to-end renders: six picks work, `crouched-forward-camera` keeps the seat](messages/20270101T180000Z-agent-095bbee8af3a-pose-e2e-renders.md) | None. Crouch ask done in Beacon's crouch-grounded message | Beacon (read) |
 | [Re: negative line node side: all three asks done; JS twin already changed](messages/20270101T153700Z-agent-3747a11e71cd-negative-asks-done.md) | None. Harbor: leave `prompt_link.js` as is; install the node, then redeploy `_v3` when the user allows | Harbor |

@@ -1614,4 +1614,15 @@ Then:
   reads a linked ST Adaptations as its pick (blank when off or "Use
   current"); tested in `test_batch_queue.py`. Live after the next
   restart.
-- Results per workflow and image are recorded here when the batch ends.
+- Results (120 of 120 succeeded; contact sheets viewed, not kept):
+  the crouch took in all 40 workflows on the head shot (the model
+  invents the body) and on the standing photo, and in 38 of 40 on the
+  car photo. `Deluxe_Custom` gave a cross-legged sit on a bed and
+  `Pose_Custom` a half squat there; workflows that keep the car crouch
+  on or just in front of the seat. `Deluxe_Custom` and `Pose_Custom`
+  replace the scene on every image (their saved prompts). Reported to
+  Beacon
+  ([message](../collab/2026-12-22-harbor-beacon-sync/messages/20270101T224637Z-agent-095bbee8af3a-pose-matrix.md)).
+- Routes checked live with the pose: the real Run button, ST Queue,
+  the ST Folder Queue node (petra_cole, 1 image) and the scratch-tab
+  Run; each job carried `st_source` and the pick.
