@@ -24,6 +24,14 @@ const CSS = `
 .st-thumb:hover{outline:1px solid var(--p-primary-color,#3b82f6)}
 .st-lightbox{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.85);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:8px;cursor:zoom-out;color:#ddd;font-size:13px}
+.st-toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.st-switch{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:30px;height:16px;border-radius:8px;
+  position:relative;cursor:pointer;background:var(--border-color,#555);transition:background .15s}
+.st-switch::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+  background:#fff;transition:left .15s}
+.st-switch:checked{background:var(--p-primary-color,#3b82f6)}
+.st-switch:checked::after{left:16px}
+.st-switch:focus-visible{outline:2px solid var(--p-primary-color,#3b82f6);outline-offset:2px}
 .st-lightbox img{max-width:92vw;max-height:86vh;object-fit:contain;box-shadow:0 4px 24px #000}
 `;
 
@@ -42,6 +50,13 @@ export const field = (label, input) => element("label", { style: "display:block;
   [element("div", { textContent: label, style: "opacity:.8;font-size:12px" }), input]);
 
 export const button = (text, kind = "") => element("button", { textContent: text, className: `st-btn ${kind}`.trim() });
+
+// An on/off setting drawn as a switch, like the BOOLEAN toggles on nodes; lists of choices keep plain checkboxes.
+// Still a checkbox input, so .checked and onchange work as before. Returns { row, input }.
+export function toggleSwitch(text, checked = false, props = {}) {
+  const input = element("input", { type: "checkbox", className: "st-switch", checked, role: "switch" });
+  return { input, row: element("label", { className: "st-toggle", ...props }, [input, text]) };
+}
 
 // The one-line heading at the top of every ST tab, so the tabs look alike.
 export const title = (text, props = {}) => element("div", { className: "st-title", textContent: text, ...props });

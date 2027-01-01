@@ -7,7 +7,7 @@ import { app } from "../../scripts/app.js";
 import { STANDARD } from "./compose.js";
 import ENGINES from "./engines.js";
 import { engineChoices, listWorkflows, post, readWorkflow, slotChoices } from "./queue_common.js";
-import { button, element, ensureStyle, field, table, title } from "./st_ui.js";
+import { button, element, ensureStyle, field, table, title, toggleSwitch } from "./st_ui.js";
 import { planUpgrade, upgradeFolders, upgradeRequest, upgradeSources } from "./upgrade.js";
 import { V3 } from "./v3_upgrade.js";
 
@@ -19,10 +19,13 @@ function render(root) {
   ensureStyle();
   const inputStyle = "width:100%;background:var(--comfy-input-bg);color:var(--input-text);border:1px solid var(--border-color)";
   const folder = element("select", { size: 10, style: inputStyle });
-  const deep = element("input", { type: "checkbox", checked: true });
-  const own = element("input", { type: "checkbox", checked: true });
+  const { input: deep, row: deepRow } = toggleSwitch("Include subfolders", true);
+  const { input: own, row: ownRow } = toggleSwitch("Its own engine (standard template)", true, { title: "Rebuild it on "
+    + "its own engine's standard template: Qwen in place; another engine moved into its engine folder (9_Heroes/firered/) "
+    + "as the generated layout keeps it." });
   const engines = element("div", { style: "display:flex;flex-wrap:wrap;gap:8px" });
-  const replace = element("input", { type: "checkbox", checked: false });
+  const { input: replace, row: replaceRow } = toggleSwitch("Replace copies already there (backed up first)", false,
+    { title: "Otherwise a copy already there is left alone and reported" });
   const version = element("select", { style: inputStyle }, (ENGINES.active ?? [ENGINES.baseline]).map((v) => element("option",
     { value: v, textContent: v === ENGINES.baseline ? `${v} (current baseline)` : v })));
   version.value = ENGINES.baseline;
@@ -36,12 +39,11 @@ function render(root) {
     element("div", { style: "opacity:.8;font-size:12px", textContent: "Prompts, image, denoise and output naming are kept; "
       + "the engine is told from each workflow's model. _raw and _templates are never touched." }),
     field("Folder", folder),
-    element("label", {}, [deep, " Include subfolders"]),
-    element("label", { title: "Rebuild it on its own engine's standard template: Qwen in place; another engine moved into "
-      + "its engine folder (9_Heroes/firered/) as the generated layout keeps it." }, [own, " Its own engine (standard template)"]),
-    field("Also make copies for", engines),
-    element("label", { title: "Otherwise a copy already there is left alone and reported" }, [replace,
-      " Replace copies already there (backed up first)"]),
+    deepRow,
+    ownRow,
+    element("div", { style: "margin:6px 0" }, [element("div", { textContent: "Also make copies for",
+      style: "opacity:.8;font-size:12px" }), engines]),
+    replaceRow,
     element("div", { title: `${V3} adds ST Prompt (the prompt, moved unchanged) and ST Adaptations (set to use the prompt `
       + "as written) in front of the engine's prompt; the preview lists the options each prompt already holds. A workflow "
       + "already V3 stays V3." }, [field("Template version", version)]),

@@ -67,8 +67,9 @@ class STAdaptations:
         return {
             "required": {
                 "prompt": ("STRING", {"forceInput": True}),
-                "adaptations": ("BOOLEAN", {"default": False, "label_on": "On", "label_off": "Use current prompt",
-                                            "tooltip": "Off: queue the prompt as written. On: apply the options below."}),
+                # No label_on/label_off: unlabelled, the frontend draws a switch, as the stock templates' toggles.
+                "adaptations": ("BOOLEAN", {"default": False, "tooltip": (
+                    "Off (Use current prompt): queue the prompt as written. On: apply the options below.")}),
                 # web/adaptations.js shows each choice's group and name; the saved value is the choice id.
                 "pose": (option_values(catalogue, "pose"), {"default": USE_CURRENT, "tooltip": (
                     "Use current: the prompt's own pose. A choice replaces its Stance, Head and Pose lines.")}),

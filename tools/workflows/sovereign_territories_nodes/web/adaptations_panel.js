@@ -3,14 +3,15 @@
 // place so the selections survive switching sidebar tabs. Choices come from the published st-slot-choices.json.
 import { SLOTS, choiceLabel } from "./adaptations.js";
 import { MODES, allChoices, modeLabels, optionLabel } from "./adaptation_jobs.js";
-import { element } from "./st_ui.js";
+import { element, toggleSwitch } from "./st_ui.js";
 
 export function adaptationsControls(state, inputStyle) {
-  const toggle = element("input", { type: "checkbox", checked: state.on });
+  const { input: toggle, row: toggleRow } = toggleSwitch("Adaptations", state.on,
+    { title: "Off (Use current prompt): queue each prompt as saved. On: change the options below." });
   const note = element("span", { style: "opacity:.8" });
   const options = element("div", { style: "display:flex;flex-direction:column;gap:4px;padding-left:12px" });
   const root = element("div", { style: "margin:6px 0" }, [
-    element("div", { style: "display:flex;gap:8px;align-items:center" }, [element("label", {}, [toggle, " Adaptations"]), note]),
+    element("div", { style: "display:flex;gap:8px;align-items:center" }, [toggleRow, note]),
     options]);
   let catalogue = null;
 

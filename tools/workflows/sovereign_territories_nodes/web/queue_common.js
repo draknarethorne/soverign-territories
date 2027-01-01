@@ -7,6 +7,7 @@ import { findLoader } from "./folder_queue.js";
 import { composedFrom, duration, estimateBatch, largeBatchWarning, runBatch } from "./batch_queue.js";
 import { composeWorkflow, templatePath, withEngineField } from "./compose.js";
 import { isScratchTab, stampGraph } from "./stamp.js";
+import { toggleSwitch } from "./st_ui.js";
 import { templateJobs, templateNames } from "./templates.js";
 
 export async function json(url, options) {
@@ -348,11 +349,11 @@ export function followRunningJobs() {
   api.addEventListener("status", () => { followFinished().catch(() => {}); });
 }
 
-// The follow checkbox, view choice and show buttons both ST queue tabs carry.
+// The follow switch, view choice and show buttons both ST queue tabs carry.
 export function followControls(element, button, report) {
-  const box = element("input", { type: "checkbox", checked: follow.enabled });
+  const { input: box, row } = toggleSwitch("Follow finished jobs", follow.enabled);
   box.onchange = () => { follow.enabled = box.checked; };
-  box.title = `Load each job into the "${LIVE}" tab as it finishes, with its images, while an ST tab is showing.`;
+  row.title = `Load each job into the "${LIVE}" tab as it finishes, with its images, while an ST tab is showing.`;
   const view = element("select", { title: `How "${LIVE}" and the ST Queue tab frame each job` }, [
     element("option", { value: "focus", textContent: "Images and prefix" }),
     element("option", { value: "fit", textContent: "Fit whole graph" }),
@@ -364,5 +365,5 @@ export function followControls(element, button, report) {
   const show = button("Show running job");
   show.onclick = async () => { report(await showRunningJob() ?? `Showing the running job in the "${LIVE}" tab.`); };
   return element("div", { style: "display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap" },
-    [element("label", {}, [box, " Follow finished jobs"]), view, last, show]);
+    [row, view, last, show]);
 }
