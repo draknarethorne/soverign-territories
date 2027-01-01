@@ -388,7 +388,9 @@ once it closes (SC18).
   into ST Prompt unchanged through `link_prompt_nodes`, leave ST
   Adaptations at its defaults, stamp `extra.st_version: "V3"` (keeping
   the other `extra` keys) and report the slots whose lines the text holds,
-  from the published catalogue's keywords (legacy ones too). A graph that
+  from the published catalogue's keywords (legacy ones too), read with
+  `slot_text`'s line rule (Python imports it; the JS copy is tested
+  equal). A graph that
   already holds ST Prompt is left unchanged; one without a prompt
   subgraph is refused by name. Not yet offered in the ST Upgrade panel or
   deploy: the version choice there, and how deploy opts in, are agreed

@@ -19,6 +19,13 @@ class V3UpgradeTests(unittest.TestCase):
                 self.assertEqual(v3_upgrade.upgrade_to_v3(case["workflow"], shared["catalogue"]), case["expected"])
                 self.assertEqual(case["workflow"], before, "the input is never changed")
 
+    def test_the_js_line_rule_is_the_shared_slot_text_rule(self):
+        import re
+
+        js = (CASES.parents[1] / "web" / "v3_upgrade.js").read_text(encoding="utf-8")
+        source = re.search(r"export const LINE = /(.+)/gm;", js).group(1)
+        self.assertEqual(source, re.sub(r"\?P<\w+>", "", v3_upgrade.LINE.pattern))
+
 
 class V3TemplateTests(unittest.TestCase):
     def test_v3_templates_are_current_upgrades_of_their_v2_twins(self):
