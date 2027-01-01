@@ -7,7 +7,7 @@ prompt:
 Edit the incoming image: Replace the footwear with the selected result and adopt the selected pose.
 Footwear: Sky Silver flat sandals with thin crossed straps over the foot and a tie at the ankle, a polished nickel toe ring
 
-Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
+Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
 Show the complete figure from head to feet, adjusting the feet as needed for the selected footwear.
 
 Critical details - these must be clearly visible:
@@ -32,7 +32,7 @@ Camera: Show the complete person from head to both feet with comfortable space a
 ----------------------------------------------------------------
 negative prompt:
 
-hidden face, unbalanced stance,
+hidden face, unbalanced stance, sitting, seated, chair,
 colored studio backdrop, busy background,
 cropped head, cropped hands, cropped feet, foreshortened legs,
 changed identity, changed outfit, changed hairstyle, extra people, extra

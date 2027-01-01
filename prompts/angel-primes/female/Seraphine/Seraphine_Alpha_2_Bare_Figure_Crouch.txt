@@ -18,7 +18,7 @@ Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and lum
 
 Body: shape the figure to this individual build, keeping her height and facial identity: tall, graceful, elegant build; long-limbed with a regal bearing; slim, softly defined waist; long, slender, graceful arms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, slender legs with a graceful line.
 
-Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
+Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
 Background: a plain neutral light-grey seamless studio backdrop
 Lighting: Even, soft, neutral frontal studio lighting with a flat, clean key light.
 Professional beauty photography, 85mm lens, razor-sharp focus, soft depth of field, photorealistic with lifelike skin texture and natural pores.
@@ -29,7 +29,7 @@ Keep the face, hairstyle, expression, makeup as in the incoming image. Show the 
 ----------------------------------------------------------------
 negative prompt:
 
-hidden face, unbalanced stance,
+hidden face, unbalanced stance, sitting, seated, chair,
 colored studio backdrop, busy background,
 cropped head, cropped hands, cropped feet, foreshortened legs,
 cropped body, censored, blurred, mosaic, extra people, extra limbs, extra digits, deformed hands, changed face, black hair, brown hair, red hair, grey hair, uniform flat one-tone hair, green eyes, brown eyes, grey eyes, hazel eyes, amber eyes, red eyes, violet eyes, flat chest, small bust, narrow bust, flattened breasts, drooping breasts, sagging bust, low-hanging breasts, wide-set breasts, wide cleavage gap, reduced bust size, breasts spread apart, separated breasts, gap between breasts, widely spaced bikini cups, tanned skin, bronze skin, sun-weathered skin, ruddy skin, text, watermark, logo.

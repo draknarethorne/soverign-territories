@@ -16,7 +16,7 @@ Camera: Show the complete person from head to both feet with comfortable space a
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera.
+Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
 
 Figure: athletic, well-proportioned build; defined, healthy chest and core; toned, balanced arms; trim waist; long, well-proportioned legs.
 
@@ -35,6 +35,6 @@ Expression: a confident, relaxed, natural smile - lips gently parted with at mos
 ----------------------------------------------------------------
 negative prompt:
 
-hidden face, unbalanced stance,
+hidden face, unbalanced stance, sitting, seated, chair,
 cropped head, cropped hands, cropped feet, foreshortened legs,
 extra people, studio equipment, props, extra limbs, extra fingers, extra digits, deformed hands, extra feet, extra clothing, side ties, extra straps, recolored eyes, glowing eyes, blue eyes, green eyes, brown eyes, hazel eyes, amber eyes, wide smile, broad grin, toothy smile, showing all teeth, laughing, cheeks pushed high, squinting smile, closed neutral mouth, flat expression, resting face, scowl, squinting, half-closed eyes, asymmetrical eyes, uneven eyes, crossed eyes, eyes looking away, boyish figure, stick-like, ruddy skin, sunburnt skin, overly tanned skin, backlight, rim light, illustration, painting, drawing, digital art, concept art, 3d render, cgi, cartoon, anime, stylized, airbrushed, plastic skin, doll-like, text, watermark, logo.
