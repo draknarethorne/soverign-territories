@@ -269,9 +269,15 @@ task links its source, which keeps the detail.
   Prompt → ST Adaptations → `prompt_1` in both `prompt_link` twins and
   collapsed the 6 Female `0_Edit` poses into `pose/Pose.json`. Nodes,
   `prompt_link.js` and the catalogue are installed in Sovereign Test
-  (2027-01-01). Next: after a ComfyUI restart loads the 4-output node,
-  `deploy --version V3 --mode rebuild` (retires the two pose copies),
-  then a browser check of the wiring. No renders.
+  (2027-01-01). `deploy --version V3 --mode rebuild` ran at 09:43: 40
+  files updated and the two pose copies removed after a backup. It was
+  meant as a preview, but deploy writes unless given `--dry-run`, so it
+  ran a few minutes before the restart. Nothing was queued in between.
+  After the restart the live node has 4 outputs and the `negative`
+  input. The deployed `Pose.json` links ST Prompt's negative through ST
+  Adaptations to the engine's `prompt_1`. `deploy --templates` then
+  added `ST2_Qwen21_Edit_V3.json` to Sovereign Test's `_templates`
+  beside the unchanged V2 twin. No renders.
   **Stand-ins retired (2026-12-31, Harbor with Beacon):** Beacon built the
   shared `scene_of` and `render(text, rule, scene)` and published labelled
   groups; Harbor added the JS twins (`web/scene_naming.js`,
