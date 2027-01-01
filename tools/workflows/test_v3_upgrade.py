@@ -87,6 +87,32 @@ class V3WorkflowTests(unittest.TestCase):
         self.assertEqual(list(self.v3.repo_workflows(root)),
                          ["sovereign-females/Female/0_Edit/pose/Pose_Relaxed_Front.json"])
 
+    def test_pose_copies_collapse_into_one_workflow_and_retire(self):
+        import argparse
+        import contextlib
+        import io
+        import shutil
+        import tempfile
+        from prompt_link import prompt_texts
+        root = Path(tempfile.mkdtemp(dir=self.cw.ROOT / "tmp"))
+        self.addCleanup(shutil.rmtree, root, True)
+        poses = self.v3.Poses()
+        every = argparse.Namespace(**{**vars(self.args), "match": "_Edit_Pose_"})
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.v3.make(self.cfg, self.args, set(), root, poses)  # a lone copy from an earlier --match run
+            first = self.v3.make(self.cfg, every, set(), root, poses)
+            second = self.v3.make(self.cfg, every, set(), root, poses)
+        folder = "sovereign-females/Female/0_Edit/pose/"
+        self.assertEqual(list(self.v3.repo_workflows(root)),
+                         [folder + n for n in ("Pose.json", "Pose_Custom.json", "Pose_Grounded_Three_Quarter.json",
+                                               "Pose_Relaxed_Three_Quarter.json")],
+                         "copies whose pose negatives differ, or with no published pose, stay separate")
+        self.assertEqual(first["retired"], 1, "the earlier copy is removed")
+        self.assertEqual((second["created"], second["updated"], second["retired"]), (0, 0, 0))
+        pose = self.cw.read_wf(root / folder / "Pose.json")
+        self.assertIsNotNone(poses.choice(poses.lines_of(prompt_texts(pose)[0])), "the default is a published pose")
+        self.assertTrue(self.cw.save_node(pose)["widgets_values"][0].endswith("/Female_Qwen21_Edit_Pose"))
+
 
 if __name__ == "__main__":
     unittest.main()

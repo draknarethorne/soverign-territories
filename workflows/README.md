@@ -273,12 +273,18 @@ are kept by path, under
 `workflows/_v3/<set>/<Hero>/<source folders>/<engine folders>/<short>.json`:
 the V3 standard engine sits in the main folder and any other engine in its
 own. A second run changes nothing; an existing file keeps its input image.
+Workflows in one folder whose prompts differ only by a published pose (the
+rest of the graph, the negative prompt included, equal) collapse into one
+named by their common words, such as `pose/Pose.json`. It holds the pose
+the set's cards use most, ST Adaptations offers the others, and make
+removes the old copies. A `--match` run that picks only some of a group's
+members rebuilds them as copies; the next full run retires them again.
 
 `deploy --version V3` (also `bin\deploy.cmd --version V3 --group G -w "WS"`)
 copies them into each home (or `-w`) workspace flagged `"v2"`, beside their
 V2 twins: the same workspace folder the V2 Qwen workflow uses, then the V3
-engine folders (`female/0_Edit/pose/Pose_Relaxed_Front.json` next to
-`Female_Qwen_Edit_Pose_Relaxed_Front.json`). There is no `V3` folder; the
+engine folders (`female/0_Edit/background/Background.json` next to
+`Female_Qwen_Edit_Background.json`). There is no `V3` folder; the
 ST panels tell the versions apart by the `extra.st_version` stamp. New files
 are added; an existing file that differs is reported and kept, so a copy
 tested by hand survives, unless `--mode rebuild` (keeps its input image,

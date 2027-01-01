@@ -15,10 +15,13 @@ engine in its own (source_naming.engine_dirs). V2 workflows and their repository
 """
 from __future__ import annotations
 
+import copy
+import json
 import pathlib
 import uuid
 
 import comfy_workflows as cw
+import prompt_link
 import source_naming
 import v2_workflows
 from prefix_audit import short_name
@@ -70,6 +73,108 @@ def set_of(item: dict) -> str:
     return build_slot_choices.set_key(pathlib.Path(item["source"]))
 
 
+class Poses:
+    """The published Pose choices and how often each set's cards use them (build_slot_choices), for the collapse."""
+
+    def __init__(self):
+        import build_slot_choices
+        from slot_registry import Registry
+
+        self.registry = Registry.from_file(build_slot_choices.REGISTRY)
+        self.choices, by_path = build_slot_choices.pose_choices()
+        self.uses, _ = build_slot_choices.set_pose_uses(by_path)
+        self.order = {c["id"]: n for n, c in enumerate(self.choices)}
+
+    def lines_of(self, text: str) -> dict[str, str]:
+        from slot_text import slots_in
+
+        found, _ = slots_in(text, self.registry)
+        return {f.line: f.value.strip() for f in found if f.slot == "pose"}
+
+    def masked(self, text: str) -> str:
+        """The prompt with its pose line values blanked: prompts equal here differ only by pose."""
+        from slot_text import slots_in
+
+        found, _ = slots_in(text, self.registry)
+        for f in sorted((f for f in found if f.slot == "pose"), key=lambda f: -f.start):
+            text = text[:f.start] + text[f.end:]
+        return text
+
+    def choice(self, lines: dict[str, str]) -> str | None:
+        """The published choice whose lines are exactly these, or None."""
+        return next((c["id"] for c in self.choices
+                     if {k: v.strip() for k, v in c["lines"].items()} == lines), None)
+
+
+def _common_words(stems: list[str]) -> str:
+    parts = [s.split("_") for s in stems]
+    common = []
+    for words in zip(*parts):
+        if len(set(words)) > 1:
+            break
+        common.append(words[0])
+    return "_".join(common)
+
+
+def _common_prefix(prefixes: list[str]) -> str:
+    """The copies' shared output folders and name words (.../pose/qwen21/Female_Qwen21_Edit_Pose)."""
+    dirs = [p.rsplit("/", 1)[0] if "/" in p else "" for p in prefixes]
+    shared = [d.split("/") for d in dirs]
+    common = []
+    for parts in zip(*shared):
+        if len(set(parts)) > 1:
+            break
+        common.append(parts[0])
+    name = _common_words([p.rsplit("/", 1)[-1] for p in prefixes])
+    return "/".join([*common, name])
+
+
+def collapse_poses(planned: list[tuple[dict, pathlib.Path, dict]], root: pathlib.Path, poses: Poses):
+    """Phase 1a pose slice: workflows in one folder whose prompts differ only by their pose lines, each a published
+    Pose choice, become one workflow named by their common words (pose/Pose_Relaxed_Front.json and its siblings become
+    pose/Pose.json). The rest of the graph, the negative included, must be equal: ST Adaptations swaps the positive
+    only, so copies whose pose negatives differ stay separate. Its prompt holds the pose the set's cards use most (ties:
+    catalogue order); ST Adaptations offers the rest. Returns the new plan, notes on what it collapsed or kept, and the copies' paths (retired)."""
+    groups: dict[tuple, list[int]] = {}
+    for n, (_, target, wf) in enumerate(planned):
+        texts = prompt_link.prompt_texts(wf)
+        if not texts:
+            continue
+        rest = copy.deepcopy(wf)
+        rest.pop("id", None)
+        prompt_link.prompt_nodes(rest)["text"]["widgets_values"][0] = poses.masked(texts[0])
+        cw.set_prefix(rest, "")  # the save node's fallback prefix names the copy; the prefix node's link wins
+        groups.setdefault((target.parent, json.dumps(rest, sort_keys=True)), []).append(n)
+    taken = {target for _, target, _ in planned}
+    drop, add, notes, retired = set(), [], [], []
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        names = [planned[n][1].stem for n in members]
+        ids = [poses.choice(poses.lines_of(prompt_link.prompt_texts(planned[n][2])[0])) for n in members]
+        if None in ids:
+            notes.append(f"kept {', '.join(names)}: a pose is not a published choice")
+            continue
+        common = _common_words(names)
+        target = planned[members[0]][1].parent / f"{common}.json"
+        if not common or target in taken:
+            notes.append(f"kept {', '.join(names)}: no free common name")
+            continue
+        item = planned[members[0]][0]
+        uses = poses.uses.get(set_of(item), {})
+        best = max(range(len(members)), key=lambda k: (uses.get(ids[k], 0), -poses.order[ids[k]]))
+        item, _, wf = planned[members[best]]
+        wf = copy.deepcopy(wf)
+        rel = target.relative_to(root).as_posix()
+        wf["id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, f"sovereign-v3/{rel}"))
+        cw.set_prefix(wf, _common_prefix([cw.save_node(planned[n][2])["widgets_values"][0] for n in members]))
+        drop.update(members)
+        add.append((item, target, wf))
+        retired.extend(planned[n][1] for n in members)
+        notes.append(f"collapsed {len(members)} into {rel} (default pose {ids[best]}; also {', '.join(sorted(i for i in ids if i != ids[best]))})")
+    return [p for n, p in enumerate(planned) if n not in drop] + add, notes, retired
+
+
 def build(cfg: dict, item: dict, args, bare_heroes: set, template: dict) -> dict:
     wf = cw.created_workflow(cfg, item, args, bare_heroes)
     wf, _ = cw.as_format(wf, True, item["hero"])
@@ -83,9 +188,10 @@ def build(cfg: dict, item: dict, args, bare_heroes: set, template: dict) -> dict
     return wf
 
 
-def make(cfg: dict, args, bare_heroes: set, root: pathlib.Path = V3_ROOT) -> dict:
-    """Create or refresh the V3 workflows within the make filters; an existing one keeps its input image. Returns the
-    tally. Two prompts reaching one path is an error (short names must stay unique per folder)."""
+def make(cfg: dict, args, bare_heroes: set, root: pathlib.Path = V3_ROOT, poses: Poses | None = None) -> dict:
+    """Create or refresh the V3 workflows within the make filters, collapsing pose copies (collapse_poses); an
+    existing one keeps its input image. Returns the tally. Two prompts reaching one path is an error (short names must
+    stay unique per folder)."""
     engine = v3_standard(cfg)
     template = cw.read_wf(template_path(cfg, engine))
     chosen = items(cfg)
@@ -97,20 +203,31 @@ def make(cfg: dict, args, bare_heroes: set, root: pathlib.Path = V3_ROOT) -> dic
         chosen = [i for i in chosen if cw.stage_ok(args, i["stage"], True)]
     if args.match:
         chosen = [i for i in chosen if cw.name_matches(args.match, i["stem"])]
-    seen, tally = {}, {"created": 0, "updated": 0, "unchanged": 0, "missing": 0}
+    seen, planned = {}, []
     for item in chosen:
         target = target_path(item, root)
         key = target.as_posix().casefold()
         if key in seen:
             raise ValueError(f"{item['name']} and {seen[key]} both map to {target.relative_to(root).as_posix()}")
         seen[key] = item["name"]
+        planned.append((item, target, build(cfg, item, args, bare_heroes, template)))
+    planned, notes, retired = collapse_poses(planned, root, poses or Poses())
+    for note in notes:
+        print(f"  {note}")
+    tally = {"created": 0, "updated": 0, "unchanged": 0, "missing": 0, "retired": 0}
+    for target in retired:
+        if target.exists():
+            if not args.dry_run:
+                target.unlink()
+            tally["retired"] += 1
+            print(f"  retired  {target.relative_to(root).as_posix()}")
+    for item, target, wf in sorted(planned, key=lambda p: p[1].as_posix()):
         shown = target.relative_to(root).as_posix()
         if not target.exists() and not args.create:
             tally["missing"] += 1
             if args.verbose:
                 print(f"  missing  {shown}")
             continue
-        wf = build(cfg, item, args, bare_heroes, template)
         if target.exists():
             current = cw.read_wf(target)
             if not args.input:
