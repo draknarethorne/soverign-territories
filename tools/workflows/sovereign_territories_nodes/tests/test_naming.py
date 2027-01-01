@@ -501,6 +501,20 @@ class NodeIntegrationTests(unittest.TestCase):
                                "4_Wardrobe/armor/themes/qwen21/Alchemist", "Qwen21_Armor_Alchemist", "")
         self.assertEqual(old[0], f"sovereign-females/Models/victorya_vale/4_Wardrobe/armor/themes/Alchemist/qwen21/{tail}")
 
+    def test_adaptations_cache_key_changes_when_its_choices_are_republished(self):
+        adaptations = self.module.STAdaptations
+        names = adaptations.IS_CHANGED.__func__.__globals__  # the loaded prompt_nodes module (not kept in sys.modules)
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(names, {"user_file": lambda name: Path(tmp) / name}):
+            key = adaptations.IS_CHANGED
+            catalogue = Path(tmp) / names["CATALOGUE_FILE"]
+            missing = key(pose="crouch")
+            catalogue.write_text('{"slots": {}}', encoding="utf-8")
+            first = key(pose="crouch")
+            self.assertNotEqual(first, missing)
+            self.assertEqual(key(pose="back"), first, "the same files keep the cached swap")
+            catalogue.write_text('{"slots": {"pose": {}}}', encoding="utf-8")
+            self.assertNotEqual(key(pose="crouch"), first, "a republished catalogue runs the swap again")
+
     def test_prefix_node_needs_no_fields_filled_in(self):
         node = self.module.STFilenamePrefix()
         types = node.INPUT_TYPES()

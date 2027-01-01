@@ -27,6 +27,19 @@ def published(name: str):
     return read_json(path) if path else None
 
 
+def published_key(*names: str) -> str:
+    """Size and modification time of each published file ('-' when missing): changes when deploy republishes it."""
+    parts = []
+    for name in names:
+        path = user_file(name)
+        try:
+            stat = path.stat()
+            parts.append(f"{name}:{stat.st_size}:{stat.st_mtime_ns}")
+        except (AttributeError, OSError):
+            parts.append(f"{name}:-")
+    return "|".join(parts)
+
+
 class STPrompt:
     """The complete prompt as written: the only place a V3 workflow's prompt is edited."""
 
@@ -93,6 +106,11 @@ class STAdaptations:
     def VALIDATE_INPUTS(cls, **_):
         # A choice another install has not published yet is reported by name at run time, not as a bare list error.
         return True
+
+    @classmethod
+    def IS_CHANGED(cls, **_):
+        # The swap reads the published choices at run time, so a republished catalogue must not reuse a cached swap.
+        return published_key(CATALOGUE_FILE, ENGINE_CHOICES_FILE)
 
     def adapt(self, prompt: str, adaptations: bool = False, pose: str = USE_CURRENT, override: str = "",
               set: str = "", engine: str = "", negative: str = "", queued=None, extra_pnginfo=None,  # noqa: A002

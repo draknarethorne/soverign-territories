@@ -1573,3 +1573,16 @@ User, January 1, 2027:
 - Later tasks from this message:
   [SC19](#tasks) (several poses in one queue) and [SC20](#tasks) (ST
   Image Sizer).
+
+**Crouch catalogue and swap cache (January 1, 2027, Harbor).** Beacon
+grounded the crouch pose in the shared view and regenerated the
+catalogue
+([message](../collab/2026-12-22-harbor-beacon-sync/messages/20270101T192000Z-agent-3747a11e71cd-crouch-grounded.md)).
+`comfy-nodes --apply` published it to Sovereign Test. ST Adaptations had
+no cache key for the published files, so ComfyUI could reuse an old swap
+for an unchanged pick after a republish. Its `IS_CHANGED` now returns the
+size and modification time of the choices and engine-rule files
+(`published_key`, tested in `test_naming.py`; node suite 73 passed).
+Installed; live after the next restart. Then Harbor re-renders only
+`crouched-forward-camera` at seed 1070478148268574 with the car photo
+([reply](../collab/2026-12-22-harbor-beacon-sync/messages/20270101T200342Z-agent-095bbee8af3a-crouch-catalogue-installed.md)).

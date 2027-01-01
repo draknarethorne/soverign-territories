@@ -509,7 +509,10 @@ the pose list shows `Action › Bow Draw and Aim`, and the
   unpublished id is reported by name at run time.
 - **Cache.** `stamp.js` gives ST Adaptations the same `st_key` as the
   prefix node (path stamp and model files), because it reads both through
-  hidden inputs.
+  hidden inputs. Its `IS_CHANGED` adds the size and modification time of
+  the published choices and engine rules, because the swap reads them at
+  run time: a republished catalogue runs the swap again with the same
+  picks.
 - **Engine copies (slice step 4).** `web/prompt_link.js` is the one rule
   for putting the two nodes in front of an engine's prompt subgraph:
   - It refills them when the graph has them, or adds them otherwise.
