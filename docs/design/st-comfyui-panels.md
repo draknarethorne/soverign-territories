@@ -61,13 +61,20 @@ fallback, to build only if ComfyUI's native limits are reached
 6. **Install-independent.** Tabs work from the install they run in (its
    workflows, inputs, outputs and `_templates`), so ST and push-only Viper
    installs share the same nodes and tabs.
+7. **Switches for on/off; checkboxes for picks.** Every on/off setting is a
+   switch, matching the toggles in the stock templates (Ideogram's magic
+   prompt, SenseNova's turbo and self-correction). A node's `BOOLEAN` input
+   has no `label_on`/`label_off`, so the frontend draws a switch rather than
+   two buttons; the tooltip says what Off and On mean. Panels use
+   `st_ui.toggleSwitch`. Lists where several items can be picked, such as the
+   engines, stay checkboxes.
 
 ## Components
 
 | Component | Files (`tools/workflows/sovereign_territories_nodes/`) | Role |
 | --- | --- | --- |
 | ST Queue tab | `web/single_queue_panel.js`, `web/single_queue.js`, `web/batch_queue.js`; CLI `tools/workflows/batch_queue.py`, route `batch.py` | One tab (SC11; ST Batch merged in December 31). **Workflows from**: the open workflow (unsaved edits included), workflows chosen across folders, or every workflow under chosen folders × input folders × engines (and templates), with a per-character cap, runs per image, a job count and a time estimate. Queues every job in one reused "ST Queue" editor tab. Choices survive switching sidebar tabs; the option is remembered by the browser. The CLI previews the same folder selection and, with `--apply`, posts the plan to the route for the open browser to claim (withdrawn after 60 s); `--yes` skips the panel's confirmation. |
-| Shared queueing | `web/queue_common.js`, `web/st_ui.js` | Loading, image setting, queueing, the shared busy lock, the large-batch confirmation, the view framing, and shared header, marker, progress and thumbnail widgets. |
+| Shared queueing | `web/queue_common.js`, `web/st_ui.js` | Loading, image setting, queueing, the shared busy lock, the large-batch confirmation, the view framing, and shared header, marker, progress, switch and thumbnail widgets. |
 | Composition | `web/compose.js`, `web/templates.js`, `web/engines.js` | Builds engine copies at queue time, injects `{engine}`/`{variant}` into hand-made prefixes, and lists `_templates` templates (`ST<n>_<Engine>_<Stage>[_V<k>]`; a non-V2 version becomes part of the engine name, for example `Qwen_V3`). |
 | ST Jobs tab | `web/jobs_panel.js`, `web/jobs_view.js`; route `jobs.py` | Next up, running, last finished with thumbnails, batches, and timings by engine and by stage and engine. Estimates use only matching stage and engine timings (3+ jobs), never borrowed. A light summary from ComfyUI's `/api/jobs` is used before the route is loaded. A sidebar badge counts the queued jobs. |
 | ST Live tab | follower in `web/queue_common.js`; route `/sovereign/running_workflow` (`__init__.py`) | Loads the newest finished job (with its outputs, compare and resolved prefix) into an "ST Live" editor tab. It follows only while an ST tab is open, so it never replaces a workflow being edited. ComfyUI sends progress events only to the queueing session, so "last finished" is the reliable view. |
@@ -471,8 +478,8 @@ the pose list shows `Action › Bow Draw and Aim`, and the
   `/sovereign/slot_choices` serves it to the picker. Without it, the node
   offers only `Use current`, and a chosen choice stops with "run
   comfy-nodes --apply".
-- **Widgets.** In order, the widgets are `adaptations` (BOOLEAN, off
-  "Use current prompt") and `pose`. Advanced: `override`, `set` and
+- **Widgets.** In order, the widgets are `adaptations` (BOOLEAN, drawn as
+  a switch, off "Use current prompt", per principle 7) and `pose`. Advanced: `override`, `set` and
   `engine` (blank means the engine of the model the workflow loads). The
   saved values are choice ids. The picker narrows its list by `set` but
   always keeps the saved value. `VALIDATE_INPUTS` accepts any value, so an

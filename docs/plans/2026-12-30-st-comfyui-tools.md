@@ -1472,3 +1472,40 @@ stage or variant. `isScratchTab` (`web/stamp.js`, tested in
 queued from `ST Queue (8)` and `(9)` kept the stamp. Stray test outputs
 under `Models/victorya_vale/` in Sovereign Test's output folder are the
 user's to archive.
+
+User, January 1, 2027, after the renders:
+
+> Why were there so many queues?  Is everything fixed or what needs to happen?
+
+Then:
+
+> You can also make fixes to simple things and just tell Beacon you did it ... but I did ask him to check your comments, but both of you can work on things end-to-end as necessary, but your focus is on the gui work - but you do share things as well.
+
+Then:
+
+> Keep on innovating as you go and check how the GUI looks and also make changes to improve things as well.  I like using the toggle switches that are present in Ideo and Nova for turning things on and off - so make sure to check other existing templates for how they did the GUI and how you did.
+
+**Switches for on/off (January 1, 2027, Harbor).** The stock Ideogram and
+SenseNova templates use `PrimitiveBoolean` nodes, and the Ideogram one is
+promoted to the subgraph's face (`magic_prompt_rewrite`). The frontend
+draws them as switches. ST Adaptations' `adaptations` input had
+`label_on`/`label_off`, which made the frontend draw two buttons instead,
+with "Use current prompt" cut off. Changes:
+
+- The node input has no on/off labels, so it draws a switch; the tooltip
+  keeps "Off (Use current prompt)". Name, type, default and saved
+  `widgets_values` are unchanged, so no workflow needs regenerating.
+- `st_ui.toggleSwitch` draws panel on/off settings as switches: ST Queue's
+  Adaptations and Follow finished jobs, and ST Upgrade's Include
+  subfolders, Its own engine and Replace copies. Engine lists stay
+  checkboxes.
+- ST Upgrade's "Also make copies for" heading was a label around every
+  engine box, so clicking it ticked Qwen; it is now plain text.
+
+The rule is [principle 7](../design/st-comfyui-panels.md#principles).
+Installed in Sovereign Test and checked in the browser (both tabs'
+switches draw and change state). The node switch was checked without a
+restart: the browser was served the running server's definitions without
+the two labels, and ST Live's ST Adaptations node drew a switch, in the
+same style as the Qwen node's `custom_size`, with the pose choice below
+it. The server itself still sends the labels until its next restart.
