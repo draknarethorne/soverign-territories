@@ -484,8 +484,14 @@ the pose list shows `Action › Bow Draw and Aim`, and the
   for putting the two nodes in front of an engine's prompt subgraph:
   - It refills them when the graph has them, or adds them otherwise.
   - It links the text to the swap node and the swap node to the
-    subgraph's `prompt`. The negative goes to `prompt_1` only when the
-    engine has one.
+    subgraph's `prompt`. When the engine has a negative (`prompt_1`), the
+    negative also goes through the swap node: ST Prompt's `negative` to
+    ST Adaptations' optional `negative` input (after its widgets), and
+    its fourth output, `negative`, to `prompt_1`. ST Adaptations swaps
+    the pose's negative line there (Q-3747a11e71cd-12; wiring by Beacon,
+    January 1, the node side by Harbor). For a positive-only engine both
+    stay unlinked. An older swap node gains the input and output when
+    it is refilled.
   - It links the swap node's `variant` to the prefix node's `variant`.
   - It empties the subgraph's linked prompt widgets.
 

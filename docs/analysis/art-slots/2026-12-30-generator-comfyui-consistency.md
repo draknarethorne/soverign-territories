@@ -833,12 +833,12 @@ Found while making the V3 generator emit one workflow per pose group:
    cards through the generator's own `base_sets` expansion:
    `sovereign-females` went from 31 to 68 poses.
 3. **A pose also writes a negative line.** A view's `negatives` are the
-   first line of the negative prompt, but ST Adaptations swaps only the
-   positive prompt. Pose copies collapse only when their negatives are
-   equal: 4 of the 6 Female `0_Edit` poses became `pose/Pose.json`, while
-   `grounded-three-quarter` and `relaxed-three-quarter` stay separate.
-   Whether the node should also swap the pose's negative line is open
-   with Harbor.
+   first line of the negative prompt, but ST Adaptations swapped only the
+   positive prompt, so at first only 4 of the 6 Female `0_Edit` poses
+   could collapse. Agreed with Harbor (Q-3747a11e71cd-12, option a): the
+   catalogue publishes each view's `negatives`, the negative goes through
+   ST Adaptations, which swaps that line with the pose, and all 6 poses
+   are now `pose/Pose.json`.
 4. **The deluxe poses are signature pairs.** The 9 `0_Edit/deluxe`
    workflows also differ in their `Wearing:`, edit and result lines, so
    they are pose and outfit pairs, not pose copies. They stay separate and

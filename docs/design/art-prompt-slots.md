@@ -706,7 +706,9 @@ publishes each body view as a choice in the `views/body` group
 lists count each set's effective cards, including those its base sets
 add (through the generator's `base_sets` expansion), so a set built on
 `human` lists the poses of its base-set cards. A view's `negatives` are
-the first negative-prompt line, which the swap does not change yet (see
+the first negative-prompt line. The catalogue publishes them per choice
+(`"negatives"`, the view's list as written), and ST Adaptations swaps that
+line with the pose (Q-3747a11e71cd-12, agreed with Harbor January 1; see
 the [pose slice findings](../analysis/art-slots/2026-12-30-generator-comfyui-consistency.md#pose-slice-findings-beacon-january-1)).
 
 **Inline poses moved (Beacon, December 31).** Every inline pose now has a

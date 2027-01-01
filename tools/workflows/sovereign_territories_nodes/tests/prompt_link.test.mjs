@@ -37,18 +37,20 @@ assert.deepEqual(promptTexts(wf), ["Pose: A.", "blurry"]);
 assert.deepEqual(swapValues(wf), swap);
 assert.deepEqual(linked(wf, promptNodes(wf).swap.id, "prompt"), ["STPrompt", 0]);
 assert.deepEqual(linked(wf, 10, "prompt"), ["STAdaptations", 0]);
-assert.deepEqual(linked(wf, 10, "prompt_1"), ["STPrompt", 1]);
+assert.deepEqual(linked(wf, promptNodes(wf).swap.id, "negative"), ["STPrompt", 1]);
+assert.deepEqual(linked(wf, 10, "prompt_1"), ["STAdaptations", 3], "the negative goes through the swap (pose negatives)");
 assert.deepEqual(linked(wf, 13, "variant"), ["STAdaptations", 1]);
 assert.deepEqual(wf.nodes[0].widgets_values, ["", "", 7], "the linked widgets are emptied; the others kept");
 assert.deepEqual(linked(wf, 10, "images.image_1"), ["STLoadImage", 0], "existing links stay");
 assert.equal(wf.last_node_id, 22);
-assert.equal(wf.last_link_id, 34);
+assert.equal(wf.last_link_id, 35);
 assert.equal(new Set(wf.links.map((l) => l[0])).size, wf.links.length, "link ids are unique");
 
 // Positive-only engine (FireRed, Ideogram): no negative link; the text node keeps its negative.
 const fr = engineGraph(false);
 linkPromptNodes(fr, fr.nodes[0], { prompt: "P", negative: "N" });
 assert.equal(fr.links.filter((l) => l[1] === promptNodes(fr).text.id).length, 1);
+assert.equal(fr.links.filter((l) => l[1] === promptNodes(fr).swap.id && l[2] === 3).length, 0, "no negative output link");
 assert.deepEqual(fr.nodes[0].widgets_values, ["", 7]);
 assert.deepEqual(swapValues(fr), SWAP_DEFAULTS);
 

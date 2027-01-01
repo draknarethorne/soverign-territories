@@ -136,6 +136,8 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(labels["views/body"], "Views › Body")
         front = next(e for e in poses if e["id"] == "relaxed-front")  # a studio body view is one Pose: line
         self.assertEqual(list(front["lines"]), ["pose"])
+        self.assertEqual(front["negatives"], ["hidden face", "unbalanced stance"])  # the view's list, as written
+        self.assertTrue(all("negatives" not in e for e in poses if e["group"] != front["group"]))
         self.assertIn("relaxed-front", catalogue["sets"]["sovereign-females"]["pose"])  # from its base set's cards
         self.assertNotIn("chin-up", ids)  # head views are not poses
         twirl = next(e for e in poses if e["id"] == "twirl-spin-preserve-outfit")  # resolved through `extends`

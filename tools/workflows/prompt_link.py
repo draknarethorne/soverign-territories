@@ -66,11 +66,24 @@ def _text_node(node_id: int, pos: list, prompt: str, negative: str) -> dict:
 def _swap_node(node_id: int, pos: list, values) -> dict:
     return {"id": node_id, "type": SWAP, "pos": pos, "size": [400, 200], "flags": {}, "order": 0, "mode": 0,
             "inputs": [{"name": "prompt", "type": "STRING", "link": None},
-                       *(_widget_input(w, t) for w, t in zip(SWAP_WIDGETS, _SWAP_TYPES))],
+                       *(_widget_input(w, t) for w, t in zip(SWAP_WIDGETS, _SWAP_TYPES)),
+                       {"name": "negative", "type": "STRING", "link": None}],
             "outputs": [{"name": "prompt", "type": "STRING", "links": []},
                         {"name": "variant", "type": "STRING", "links": []},
-                        {"name": "summary", "type": "STRING", "links": []}],
+                        {"name": "summary", "type": "STRING", "links": []},
+                        {"name": "negative", "type": "STRING", "links": []}],
             "properties": {"Node name for S&R": SWAP}, "widgets_values": list(values)}
+
+
+def _with_negative(swapper: dict) -> None:
+    """An ST Adaptations saved before the pose negatives (Q-3747a11e71cd-12) gains the optional negative input, after
+    its widgets, and the fourth output, negative."""
+    inputs = swapper.setdefault("inputs", [])
+    if not any(i.get("name") == "negative" for i in inputs):
+        inputs.append({"name": "negative", "type": "STRING", "link": None})
+    outputs = swapper.setdefault("outputs", [])
+    if len(outputs) < 4:
+        outputs.append({"name": "negative", "type": "STRING", "links": []})
 
 
 class _Ids:
@@ -111,8 +124,9 @@ def _widget_index(node: dict, name: str) -> int:
 def link_prompt_nodes(wf: dict, target: dict, prompt: str, negative: str = "", swap=SWAP_DEFAULTS) -> dict:
     """Puts ST Prompt and ST Adaptations in front of `target`, the engine's prompt subgraph instance: refilled when the
     graph already has them (a V3 template), added beside the target otherwise. The target's own prompt widgets are
-    emptied: linked, they are not used. The negative is linked only when the target takes one (prompt_1; FireRed and
-    Ideogram take only a positive prompt). ST Adaptations' variant goes to the prefix node's variant."""
+    emptied: linked, they are not used. The negative goes through ST Adaptations (which swaps the pose's negative line)
+    only when the target takes one (prompt_1; FireRed and Ideogram take only a positive prompt). ST Adaptations' variant
+    goes to the prefix node's variant."""
     wf.setdefault("nodes", [])
     wf.setdefault("links", [])
     ids = _Ids(wf)
@@ -129,13 +143,17 @@ def link_prompt_nodes(wf: dict, target: dict, prompt: str, negative: str = "", s
     values = [swap[i] if i < len(swap) else d for i, d in enumerate(SWAP_DEFAULTS)]
     if swapper:
         swapper["widgets_values"] = values
+        _with_negative(swapper)
     else:
         swapper = _swap_node(ids.node, [x - 450, y], values)
         ids.node += 1
         wf["nodes"].append(swapper)
     _connect(wf, ids, text, 0, swapper, "prompt")
     _connect(wf, ids, swapper, 0, target, "prompt")
-    takes_negative = _connect(wf, ids, text, 1, target, "prompt_1")
+    takes_negative = any(i.get("name") == "prompt_1" for i in target.get("inputs") or [])
+    if takes_negative:
+        _connect(wf, ids, text, 1, swapper, "negative")
+        _connect(wf, ids, swapper, 3, target, "prompt_1")
     for name, on in (("prompt", True), ("prompt_1", takes_negative)):
         at = _widget_index(target, name)
         if on and at >= 0 and isinstance(target.get("widgets_values"), list):

@@ -104,13 +104,14 @@ class V3WorkflowTests(unittest.TestCase):
             second = self.v3.make(self.cfg, every, set(), root, poses)
         folder = "sovereign-females/Female/0_Edit/pose/"
         self.assertEqual(list(self.v3.repo_workflows(root)),
-                         [folder + n for n in ("Pose.json", "Pose_Custom.json", "Pose_Grounded_Three_Quarter.json",
-                                               "Pose_Relaxed_Three_Quarter.json")],
-                         "copies whose pose negatives differ, or with no published pose, stay separate")
+                         [folder + n for n in ("Pose.json", "Pose_Custom.json")],
+                         "pose negatives swap with the pose; a copy with no published pose stays separate")
         self.assertEqual(first["retired"], 1, "the earlier copy is removed")
         self.assertEqual((second["created"], second["updated"], second["retired"]), (0, 0, 0))
         pose = self.cw.read_wf(root / folder / "Pose.json")
-        self.assertIsNotNone(poses.choice(poses.lines_of(prompt_texts(pose)[0])), "the default is a published pose")
+        default = poses.choice(poses.lines_of(prompt_texts(pose)[0]))
+        self.assertIsNotNone(default, "the default is a published pose")
+        self.assertEqual(prompt_texts(pose)[1].splitlines()[0], poses.negative[default], "with its own negative line")
         self.assertTrue(self.cw.save_node(pose)["widgets_values"][0].endswith("/Female_Qwen21_Edit_Pose"))
 
 

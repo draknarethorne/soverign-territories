@@ -148,7 +148,7 @@
    },
    "expected": {
     "last_node_id": 22,
-    "last_link_id": 34,
+    "last_link_id": 35,
     "definitions": {
      "subgraphs": [
       {
@@ -180,7 +180,7 @@
         "widget": {
          "name": "prompt_1"
         },
-        "link": 33
+        "link": 34
        },
        {
         "name": "seed",
@@ -260,7 +260,7 @@
         "widget": {
          "name": "variant"
         },
-        "link": 34
+        "link": 35
        }
       ],
       "outputs": []
@@ -380,6 +380,11 @@
          "name": "engine"
         },
         "link": null
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": 33
        }
       ],
       "outputs": [
@@ -394,13 +399,20 @@
         "name": "variant",
         "type": "STRING",
         "links": [
-         34
+         35
         ]
        },
        {
         "name": "summary",
         "type": "STRING",
         "links": []
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "links": [
+         34
+        ]
        }
       ],
       "properties": {
@@ -444,12 +456,20 @@
       33,
       21,
       1,
+      22,
+      6,
+      "STRING"
+     ],
+     [
+      34,
+      22,
+      3,
       10,
       1,
       "STRING"
      ],
      [
-      34,
+      35,
       22,
       1,
       13,
@@ -814,6 +834,11 @@
          "name": "engine"
         },
         "link": null
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": null
        }
       ],
       "outputs": [
@@ -833,6 +858,11 @@
        },
        {
         "name": "summary",
+        "type": "STRING",
+        "links": []
+       },
+       {
+        "name": "negative",
         "type": "STRING",
         "links": []
        }
@@ -1209,7 +1239,7 @@
    },
    "expected": {
     "last_node_id": 22,
-    "last_link_id": 38,
+    "last_link_id": 39,
     "definitions": {
      "subgraphs": [
       {
@@ -1241,7 +1271,7 @@
         "widget": {
          "name": "prompt_1"
         },
-        "link": 37
+        "link": 38
        },
        {
         "name": "seed",
@@ -1321,7 +1351,7 @@
         "widget": {
          "name": "variant"
         },
-        "link": 38
+        "link": 39
        }
       ],
       "outputs": []
@@ -1441,6 +1471,11 @@
          "name": "engine"
         },
         "link": null
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": 37
        }
       ],
       "outputs": [
@@ -1455,13 +1490,20 @@
         "name": "variant",
         "type": "STRING",
         "links": [
-         38
+         39
         ]
        },
        {
         "name": "summary",
         "type": "STRING",
         "links": []
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "links": [
+         38
+        ]
        }
       ],
       "properties": {
@@ -1505,12 +1547,20 @@
       37,
       21,
       1,
+      22,
+      6,
+      "STRING"
+     ],
+     [
+      38,
+      22,
+      3,
       10,
       1,
       "STRING"
      ],
      [
-      38,
+      39,
       22,
       1,
       13,
@@ -1672,7 +1722,7 @@
    },
    "expected": {
     "last_node_id": 22,
-    "last_link_id": 34,
+    "last_link_id": 35,
     "definitions": {
      "subgraphs": [
       {
@@ -1704,7 +1754,7 @@
         "widget": {
          "name": "prompt_1"
         },
-        "link": 33
+        "link": 34
        },
        {
         "name": "seed",
@@ -1789,7 +1839,7 @@
         "widget": {
          "name": "variant"
         },
-        "link": 34
+        "link": 35
        }
       ],
       "outputs": []
@@ -1909,6 +1959,11 @@
          "name": "engine"
         },
         "link": null
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": 33
        }
       ],
       "outputs": [
@@ -1923,13 +1978,20 @@
         "name": "variant",
         "type": "STRING",
         "links": [
-         34
+         35
         ]
        },
        {
         "name": "summary",
         "type": "STRING",
         "links": []
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "links": [
+         34
+        ]
        }
       ],
       "properties": {
@@ -1973,12 +2035,20 @@
       33,
       21,
       1,
+      22,
+      6,
+      "STRING"
+     ],
+     [
+      34,
+      22,
+      3,
       10,
       1,
       "STRING"
      ],
      [
-      34,
+      35,
       22,
       1,
       13,

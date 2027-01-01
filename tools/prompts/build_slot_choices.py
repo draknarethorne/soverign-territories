@@ -103,7 +103,10 @@ def pose_choices() -> tuple[list[dict], dict[str, str]]:
             raise SlotError(f"pose choice id '{cid}' is not unique ({seen[cid]}, {_rel(path)})")
         seen[cid] = _rel(path)
         group = pose_group(path)
-        entries.append({"id": cid, "name": data.get("name", cid), "group": group, "source": _rel(path), "lines": lines})
+        entry = {"id": cid, "name": data.get("name", cid), "group": group, "source": _rel(path), "lines": lines}
+        if path.is_relative_to(VIEWS) and data.get("negatives"):
+            entry["negatives"] = list(data["negatives"])  # the view's negative line, swapped by ST Adaptations
+        entries.append(entry)
         by_path[_rel(path)] = cid
     shared = {pose_group(p) for p in MOTION.rglob("*.json")}
     views = pose_group(VIEWS / "x.json")

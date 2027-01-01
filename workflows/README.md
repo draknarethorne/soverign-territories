@@ -274,7 +274,8 @@ are kept by path, under
 the V3 standard engine sits in the main folder and any other engine in its
 own. A second run changes nothing; an existing file keeps its input image.
 Workflows in one folder whose prompts differ only by a published pose (the
-rest of the graph, the negative prompt included, equal) collapse into one
+rest of the graph equal, except the pose's own first negative-prompt line,
+which ST Adaptations swaps with the pose) collapse into one
 named by their common words, such as `pose/Pose.json`. It holds the pose
 the set's cards use most, ST Adaptations offers the others, and make
 removes the old copies. A `--match` run that picks only some of a group's

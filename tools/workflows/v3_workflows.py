@@ -84,6 +84,8 @@ class Poses:
         self.choices, by_path = build_slot_choices.pose_choices()
         self.uses, _ = build_slot_choices.set_pose_uses(by_path)
         self.order = {c["id"]: n for n, c in enumerate(self.choices)}
+        # The negative-prompt line a pose writes, as the generator renders it (Q-3747a11e71cd-12).
+        self.negative = {c["id"]: ", ".join(c["negatives"]) + "," for c in self.choices if c.get("negatives")}
 
     def lines_of(self, text: str) -> dict[str, str]:
         from slot_text import slots_in
@@ -132,8 +134,8 @@ def _common_prefix(prefixes: list[str]) -> str:
 def collapse_poses(planned: list[tuple[dict, pathlib.Path, dict]], root: pathlib.Path, poses: Poses):
     """Phase 1a pose slice: workflows in one folder whose prompts differ only by their pose lines, each a published
     Pose choice, become one workflow named by their common words (pose/Pose_Relaxed_Front.json and its siblings become
-    pose/Pose.json). The rest of the graph, the negative included, must be equal: ST Adaptations swaps the positive
-    only, so copies whose pose negatives differ stay separate. Its prompt holds the pose the set's cards use most (ties:
+    pose/Pose.json). The rest of the graph must be equal; the negative may differ only in its first line when that is
+    the pose's own negative line, which ST Adaptations swaps with the pose (Q-3747a11e71cd-12). Its prompt holds the pose the set's cards use most (ties:
     catalogue order); ST Adaptations offers the rest. Returns the new plan, notes on what it collapsed or kept, and the copies' paths (retired)."""
     groups: dict[tuple, list[int]] = {}
     for n, (_, target, wf) in enumerate(planned):
@@ -142,8 +144,14 @@ def collapse_poses(planned: list[tuple[dict, pathlib.Path, dict]], root: pathlib
             continue
         rest = copy.deepcopy(wf)
         rest.pop("id", None)
-        prompt_link.prompt_nodes(rest)["text"]["widgets_values"][0] = poses.masked(texts[0])
+        values = prompt_link.prompt_nodes(rest)["text"]["widgets_values"]
+        values[0] = poses.masked(texts[0])
+        line = poses.negative.get(poses.choice(poses.lines_of(texts[0])))
+        first, _, below = texts[1].partition("\n")
+        if line and first.strip() == line:
+            values[1] = below
         cw.set_prefix(rest, "")  # the save node's fallback prefix names the copy; the prefix node's link wins
+        cw.set_input(rest, "")  # each prompt's own sample image; an existing file keeps its input anyway
         groups.setdefault((target.parent, json.dumps(rest, sort_keys=True)), []).append(n)
     taken = {target for _, target, _ in planned}
     drop, add, notes, retired = set(), [], [], []
@@ -169,6 +177,7 @@ def collapse_poses(planned: list[tuple[dict, pathlib.Path, dict]], root: pathlib
         wf["id"] = str(uuid.uuid5(uuid.NAMESPACE_URL, f"sovereign-v3/{rel}"))
         cw.set_prefix(wf, _common_prefix([cw.save_node(planned[n][2])["widgets_values"][0] for n in members]))
         drop.update(members)
+        taken.add(target)
         add.append((item, target, wf))
         retired.extend(planned[n][1] for n in members)
         notes.append(f"collapsed {len(members)} into {rel} (default pose {ids[best]}; also {', '.join(sorted(i for i in ids if i != ids[best]))})")

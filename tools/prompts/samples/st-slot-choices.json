@@ -1404,7 +1404,11 @@
         "source": "data/art/studio/views/body/crouched-forward-camera.json",
         "lines": {
           "pose": "Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera."
-        }
+        },
+        "negatives": [
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "deluxe-relaxed-edge",
@@ -1422,7 +1426,13 @@
         "source": "data/art/studio/views/body/deluxe-relaxed-recline.json",
         "lines": {
           "pose": "Show the person resting in a relaxed recline on top of the neatly made bed, upper back comfortably supported by pillows, legs resting naturally along the bed and arms placed neutrally at the sides. Keep the whole figure visible in a wide, full-length view."
-        }
+        },
+        "negatives": [
+          "upright seated pose",
+          "cropped feet",
+          "suggestive pose",
+          "dramatic foreshortening"
+        ]
       },
       {
         "id": "deluxe-resting-propped",
@@ -1449,7 +1459,13 @@
         "source": "data/art/studio/views/body/deluxe-seated-upright.json",
         "lines": {
           "pose": "Show the person seated upright near the edge of the bed, torso comfortably straight, shoulders relaxed, feet resting naturally on the floor and hands resting neutrally on the lap. Keep the whole figure visible in a wide, level full-length view."
-        }
+        },
+        "negatives": [
+          "standing pose",
+          "reclining pose",
+          "cropped feet",
+          "suggestive pose"
+        ]
       },
       {
         "id": "deluxe-side-propped",
@@ -1467,7 +1483,13 @@
         "source": "data/art/studio/views/body/deluxe-side-resting.json",
         "lines": {
           "pose": "Show the person resting comfortably on one side on top of the neatly made bed, head supported by a pillow, legs naturally relaxed and arms resting neutrally in front of the torso. Keep the whole figure visible in a wide, full-length view."
-        }
+        },
+        "negatives": [
+          "upright seated pose",
+          "cropped feet",
+          "suggestive pose",
+          "dramatic foreshortening"
+        ]
       },
       {
         "id": "deluxe-supine-resting",
@@ -1476,7 +1498,13 @@
         "source": "data/art/studio/views/body/deluxe-supine-resting.json",
         "lines": {
           "pose": "Show the person resting comfortably on their back on top of the neatly made bed, head supported by a pillow, legs resting naturally and arms placed neutrally alongside the body. Use a wide, moderately elevated full-length view that keeps the whole figure visible without distortion."
-        }
+        },
+        "negatives": [
+          "upright seated pose",
+          "cropped feet",
+          "suggestive pose",
+          "dramatic foreshortening"
+        ]
       },
       {
         "id": "front",
@@ -1494,7 +1522,17 @@
         "source": "data/art/studio/views/body/grounded-three-quarter.json",
         "lines": {
           "pose": "Show a relaxed three-quarter standing pose with both feet flat on the floor, spaced hip-width apart with a clear gap between them. Place the left foot half a foot-length forward and keep the forward knee softly bent. Both heels and all toes remain visibly planted on the studio floor, with the entire sole of each foot touching the floor from heel to toe. Keep the rear leg comfortably straight, arms relaxed and the face visible toward the camera."
-        }
+        },
+        "negatives": [
+          "tiptoe",
+          "raised heel",
+          "lifted foot",
+          "tucked foot",
+          "crossed legs",
+          "feet touching",
+          "unbalanced stance",
+          "hidden face"
+        ]
       },
       {
         "id": "over-shoulder-glance",
@@ -1530,7 +1568,11 @@
         "source": "data/art/studio/views/body/relaxed-front.json",
         "lines": {
           "pose": "Stand facing the camera with weight resting on one leg and the face visible toward the camera."
-        }
+        },
+        "negatives": [
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "relaxed-front-staggered",
@@ -1539,7 +1581,11 @@
         "source": "data/art/studio/views/body/relaxed-front-staggered.json",
         "lines": {
           "pose": "{{BASE}} Place one foot forward."
-        }
+        },
+        "negatives": [
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "relaxed-standing-studio",
@@ -1548,7 +1594,14 @@
         "source": "data/art/studio/views/body/relaxed-standing-studio.json",
         "lines": {
           "pose": "Standing naturally in a relaxed full-body studio pose, weight on one leg, head to feet."
-        }
+        },
+        "negatives": [
+          "seated pose",
+          "cropped feet",
+          "rigid A-pose",
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "relaxed-stride-hip",
@@ -1557,7 +1610,11 @@
         "source": "data/art/studio/views/body/relaxed-stride-hip.json",
         "lines": {
           "pose": "Show a relaxed stride with the body turned slightly away and the torso facing the camera. Rest weight on one leg and step the other forward with toes touching the floor and its heel slightly raised. Place one hand on the hip and let the other arm move naturally with the stride, fingers apart. Keep the face visible toward the camera."
-        }
+        },
+        "negatives": [
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "relaxed-three-quarter",
@@ -1566,7 +1623,12 @@
         "source": "data/art/studio/views/body/relaxed-three-quarter.json",
         "lines": {
           "pose": "Show a relaxed three-quarter standing pose, body turned about 45 degrees toward the camera, weight on one leg, one hand resting naturally on the hip and the other arm relaxed. Keep the face visible toward the camera."
-        }
+        },
+        "negatives": [
+          "straight-on rigid A-pose",
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "relaxed-three-quarter-raised-heel",
@@ -1575,7 +1637,12 @@
         "source": "data/art/studio/views/body/relaxed-three-quarter-raised-heel.json",
         "lines": {
           "pose": "{{BASE}} Angle the upper torso toward the camera. Rest the other foot on its toes with the heel slightly raised."
-        }
+        },
+        "negatives": [
+          "straight-on rigid A-pose",
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "standing-a-pose",
@@ -1584,7 +1651,11 @@
         "source": "data/art/studio/views/body/standing-a-pose.json",
         "lines": {
           "pose": "Standing A-pose, upright with feet apart and arms relaxed slightly away from the sides, open hands, level head facing the camera squarely and relaxed square shoulders; replace the incoming pose."
-        }
+        },
+        "negatives": [
+          "seated pose",
+          "cropped feet"
+        ]
       },
       {
         "id": "standing-a-pose-empty-hands",
@@ -1593,7 +1664,11 @@
         "source": "data/art/studio/views/body/standing-a-pose-empty-hands.json",
         "lines": {
           "pose": "+ Keep the hands empty."
-        }
+        },
+        "negatives": [
+          "seated pose",
+          "cropped feet"
+        ]
       },
       {
         "id": "standing-a-pose-legacy-female",
@@ -1620,7 +1695,11 @@
         "source": "data/art/studio/views/body/standing-a-pose-relaxed.json",
         "lines": {
           "pose": "{{BASE}} Shift weight naturally, with one foot slightly forward and a softly relaxed knee if comfortable."
-        }
+        },
+        "negatives": [
+          "seated pose",
+          "cropped feet"
+        ]
       },
       {
         "id": "standing-hip-hair-touch",
@@ -1629,7 +1708,11 @@
         "source": "data/art/studio/views/body/standing-hip-hair-touch.json",
         "lines": {
           "pose": "Stand at a slight angle toward the camera with one shoulder gently back and the weight on one leg. Step the other foot forward with its toes on the floor and its heel slightly raised. Rest one hand on the hip and touch the hair with the other. Keep the face visible toward the camera."
-        }
+        },
+        "negatives": [
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "standing-hip-hand-gesture",
@@ -1638,7 +1721,11 @@
         "source": "data/art/studio/views/body/standing-hip-hand-gesture.json",
         "lines": {
           "pose": "Stand mostly toward the camera at a slight angle, with feet comfortably apart, weight on one leg, one hip shifted to the side and one heel slightly raised. Lean gently forward, keeping the elbows away from the body; place one hand on the lower thigh and raise the other near the face. Keep the face visible toward the camera."
-        }
+        },
+        "negatives": [
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "standing-hip-reach",
@@ -1647,7 +1734,12 @@
         "source": "data/art/studio/views/body/standing-hip-reach.json",
         "lines": {
           "pose": "Stand mostly toward the camera at a slight angle, shifting one hip to the side with the legs comfortably apart and visible. Raise one heel with the toes touching the floor; rest one hand on the hip and gesture toward the camera with the other. Keep the face visible toward the camera."
-        }
+        },
+        "negatives": [
+          "straight-on rigid A-pose",
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "standing-stepping-hands-on-hips",
@@ -1656,7 +1748,11 @@
         "source": "data/art/studio/views/body/standing-stepping-hands-on-hips.json",
         "lines": {
           "pose": "Stand at a slight angle toward the camera, with one shoulder gently back and the weight balanced on one leg. Step the other leg forward with its knee bent and foot lifted. Rest both hands on the hips and keep the face visible toward the camera."
-        }
+        },
+        "negatives": [
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "three-quarter-left",
@@ -1683,7 +1779,11 @@
         "source": "data/art/studio/views/body/three-quarter-studio.json",
         "lines": {
           "pose": "Show a full-body grounded three-quarter standing pose: the whole body - feet, hips and shoulders - rotated about 45 degrees to one side, away from the camera, so the near side of the figure is seen in profile and the far shoulder and hip are partly hidden, with the head turned back toward the camera. Weight on the back leg, the front foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear."
-        }
+        },
+        "negatives": [
+          "hidden face",
+          "unbalanced stance"
+        ]
       },
       {
         "id": "corin-tidewalker-glamour",

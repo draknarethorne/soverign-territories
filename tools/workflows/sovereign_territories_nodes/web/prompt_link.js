@@ -58,11 +58,21 @@ function swapNode(id, pos, values) {
   const types = ["BOOLEAN", "COMBO", "STRING", "STRING", "STRING"];
   return {
     id, type: SWAP, pos, size: [400, 200], flags: {}, order: 0, mode: 0,
-    inputs: [{ name: "prompt", type: "STRING", link: null }, ...SWAP_WIDGETS.map((w, i) => widgetInput(w, types[i]))],
+    inputs: [{ name: "prompt", type: "STRING", link: null }, ...SWAP_WIDGETS.map((w, i) => widgetInput(w, types[i])),
+      { name: "negative", type: "STRING", link: null }],
     outputs: [{ name: "prompt", type: "STRING", links: [] }, { name: "variant", type: "STRING", links: [] },
-      { name: "summary", type: "STRING", links: [] }],
+      { name: "summary", type: "STRING", links: [] }, { name: "negative", type: "STRING", links: [] }],
     properties: { "Node name for S&R": SWAP }, widgets_values: [...values],
   };
+}
+
+// An ST Adaptations saved before the pose negatives (Q-3747a11e71cd-12) gains the optional negative input, after its
+// widgets, and the fourth output, negative.
+function withNegative(swapper) {
+  swapper.inputs ??= [];
+  if (!swapper.inputs.some((i) => i.name === "negative")) swapper.inputs.push({ name: "negative", type: "STRING", link: null });
+  swapper.outputs ??= [];
+  if (swapper.outputs.length < 4) swapper.outputs.push({ name: "negative", type: "STRING", links: [] });
 }
 
 // Links origin's output slot to the target's named input, replacing any link the input had.
@@ -88,8 +98,9 @@ function widgetIndex(node, name) {
 
 // Puts ST Prompt and ST Adaptations in front of `target`, the engine's prompt subgraph instance: refilled when the graph
 // already has them (a V3 template), added beside the target otherwise. The target's own prompt widgets are emptied:
-// linked, they are not used, and ST Prompt is the only place the prompt is edited. The negative is linked only when the
-// target takes one (prompt_1; FireRed and Ideogram take only a positive prompt). ST Adaptations' variant goes to the
+// linked, they are not used, and ST Prompt is the only place the prompt is edited. The negative goes through ST
+// Adaptations (which swaps the pose's negative line) only when the target takes one (prompt_1; FireRed and Ideogram take
+// only a positive prompt). ST Adaptations' variant goes to the
 // prefix node's variant, empty when nothing is swapped so the path stamp still applies.
 export function linkPromptNodes(wf, target, { prompt, negative = "", swap = SWAP_DEFAULTS }) {
   wf.nodes ??= [];
@@ -100,11 +111,17 @@ export function linkPromptNodes(wf, target, { prompt, negative = "", swap = SWAP
   if (text) text.widgets_values = [prompt, negative];
   else wf.nodes.push(text = textNode(ids.node++, [x - 900, y], prompt, negative));
   const values = SWAP_DEFAULTS.map((d, i) => (swap[i] !== undefined ? swap[i] : d));
-  if (swapper) swapper.widgets_values = values;
-  else wf.nodes.push(swapper = swapNode(ids.node++, [x - 450, y], values));
+  if (swapper) {
+    swapper.widgets_values = values;
+    withNegative(swapper);
+  } else wf.nodes.push(swapper = swapNode(ids.node++, [x - 450, y], values));
   connect(wf, ids, text, 0, swapper, "prompt");
   connect(wf, ids, swapper, 0, target, "prompt");
-  const takesNegative = connect(wf, ids, text, 1, target, "prompt_1");
+  const takesNegative = (target.inputs ?? []).some((i) => i.name === "prompt_1");
+  if (takesNegative) {
+    connect(wf, ids, text, 1, swapper, "negative");
+    connect(wf, ids, swapper, 3, target, "prompt_1");
+  }
   for (const [name, on] of [["prompt", true], ["prompt_1", takesNegative]]) {
     const at = widgetIndex(target, name);
     if (on && at >= 0 && Array.isArray(target.widgets_values)) target.widgets_values[at] = "";
