@@ -1438,10 +1438,17 @@ these test renders. `batch_queue.py` has no pose choice, so the jobs were
 queued from the browser. Each loaded `_v3`
 `Female/0_Edit/pose/Pose.json` into an ST Queue tab with its path stamp,
 picked a pose in ST Adaptations and queued it. All used one input photo,
-of a woman seated in a car. The queued prompts carried the pick, the
-linked negative and `st_source`. Each pick saved to its own variant
-folder (`.../Female/0_Edit/pose/<pick>/qwen21/`); the off run saved with
-no variant folder.
+of a woman seated in a car. Every queued prompt carried the pick and the
+linked negative. Seven jobs also carried `st_source`, and each saved to
+its own variant folder
+(`.../Female/0_Edit/pose/<pick>/qwen21/`), except the off run, which
+saved with no variant folder. Those seven are off, the first crouch (`27670bf8`) and
+the five other picks. The six crouch repeats (`685f063f`, `e199b21c`,
+`0b6f0db8`, `6bfa41b4`, `307d57d1`, `8d28df0a`) were queued from
+duplicate `ST Queue (n)` tabs. They lost `st_source` to the stamp bug
+below and saved to `Models/victorya_vale/` as three files. The first
+four repeats kept the original seed, so ComfyUI reused one image
+(`_00001`). Seeds 424242 and 987654321 gave `_00002` and `_00003`.
 
 | Pick | Prompt | Result |
 | --- | --- | --- |
@@ -1451,7 +1458,7 @@ no variant folder.
 | `standing-hip-hair-touch` | `24e04e13` | Correct |
 | `relaxed-front` | `53efe009` | Correct |
 | `three-quarter-left` | `e5844318` | Correct |
-| `crouched-forward-camera` | `27670bf8`, `307d57d1`, `8d28df0a` | Unchanged, still seated |
+| `crouched-forward-camera` | `27670bf8`; repeats `307d57d1` (seed 424242), `8d28df0a` (seed 987654321) | Unchanged, still seated |
 
 The crouch swap itself is correct, reproduced offline from the queued
 prompt. Three seeds kept the seated photo. Its wording is with Beacon

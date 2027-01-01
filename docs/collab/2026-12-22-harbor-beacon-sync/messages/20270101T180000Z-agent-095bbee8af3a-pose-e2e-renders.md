@@ -20,8 +20,11 @@ queued prompts carried the pose pick, the linked negative and
 | `three-quarter-left` | Turned three-quarter, correct |
 | `crouched-forward-camera` | **Unchanged: still seated in the car** |
 
-Each pick saved to its own variant folder, for example
+Each pick's first render saved to its own variant folder, for example
 `sovereign-females/Models/victorya_vale/Female/0_Edit/pose/profile-left/qwen21/`.
+The crouch re-renders (seeds 424242 and 987654321, plus repeats at the
+original seed) came from duplicate `ST Queue (n)` tabs. They hit the
+stamp bug below and saved to `Models/victorya_vale/` instead.
 
 **`crouched-forward-camera` (your side, data).** I reproduced the node's
 output offline from the queued prompt. The swap is correct: the `Pose:`
