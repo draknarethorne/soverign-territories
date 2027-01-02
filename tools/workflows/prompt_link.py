@@ -7,6 +7,7 @@ from __future__ import annotations
 
 TEXT = "STPrompt"
 SWAP = "STAdaptations"
+SHOW = "STResolvedPrompt"
 PREFIX = "STFilenamePrefix"
 # STAdaptations' widgets in order (prompt_nodes.py): adaptations, pose, then the advanced override, set and engine.
 SWAP_WIDGETS = ("adaptations", "pose", "override", "set", "engine")
@@ -75,6 +76,14 @@ def _swap_node(node_id: int, pos: list, values) -> dict:
             "properties": {"Node name for S&R": SWAP}, "widgets_values": list(values)}
 
 
+def _show_node(node_id: int, pos: list) -> dict:
+    """ST Resolved Prompt: shows the prompt ST Adaptations gives the engine; its one widget is the display."""
+    return {"id": node_id, "type": SHOW, "pos": pos, "size": [400, 300], "flags": {}, "order": 0, "mode": 0,
+            "inputs": [{"name": "prompt", "type": "STRING", "link": None},
+                       {"name": "negative", "type": "STRING", "link": None}, _widget_input("text", "STRING")],
+            "outputs": [], "properties": {"Node name for S&R": SHOW}, "widgets_values": [""]}
+
+
 def _with_negative(swapper: dict) -> None:
     """An ST Adaptations saved before the pose negatives (Q-3747a11e71cd-12) gains the optional negative input, after
     its widgets, and the fourth output, negative."""
@@ -126,7 +135,8 @@ def link_prompt_nodes(wf: dict, target: dict, prompt: str, negative: str = "", s
     graph already has them (a V3 template), added beside the target otherwise. The target's own prompt widgets are
     emptied: linked, they are not used. The negative goes through ST Adaptations (which swaps the pose's negative line)
     only when the target takes one (prompt_1; FireRed and Ideogram take only a positive prompt). ST Adaptations' variant
-    goes to the prefix node's variant."""
+    goes to the prefix node's variant. ST Resolved Prompt shows what ST Adaptations gives the engine (and its negative,
+    when the target takes one); an existing one is emptied."""
     wf.setdefault("nodes", [])
     wf.setdefault("links", [])
     ids = _Ids(wf)
@@ -164,6 +174,16 @@ def link_prompt_nodes(wf: dict, target: dict, prompt: str, negative: str = "", s
     prefix = _top(wf, PREFIX)
     if prefix:
         _connect(wf, ids, swapper, 1, prefix, "variant")
+    show = _top(wf, SHOW)
+    if show:
+        show["widgets_values"] = [""]
+    else:
+        show = _show_node(ids.node, [x - 450, y + 260])
+        ids.node += 1
+        wf["nodes"].append(show)
+    _connect(wf, ids, swapper, 0, show, "prompt")
+    if takes_negative:
+        _connect(wf, ids, swapper, 3, show, "negative")
     wf["last_node_id"] = max(wf.get("last_node_id") or 0, ids.node - 1)
     wf["last_link_id"] = ids.link - 1
-    return {"text": text, "swap": swapper}
+    return {"text": text, "swap": swapper, "show": show}

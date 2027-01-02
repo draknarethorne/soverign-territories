@@ -10,6 +10,7 @@ from nodes import LoadImage
 from .batch import EVENT, BatchBoard, batch_request
 from .adaptations import CATALOGUE_FILE
 from .prompt_nodes import STAdaptations, STPrompt, published
+from .resolved_prompt import STResolvedPrompt
 from .folders import ALL, CAP, MAX_CAP, folder_images, person_category, queue_folders
 from .jobs import finished_job, queued_job, running_workflow, summarize
 from . import naming
@@ -241,6 +242,7 @@ NODE_CLASS_MAPPINGS = {
     "STFolderQueue": STFolderQueue,
     "STPrompt": STPrompt,
     "STAdaptations": STAdaptations,
+    "STResolvedPrompt": STResolvedPrompt,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "STLoadImage": "ST Load Image",
@@ -248,6 +250,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "STFolderQueue": "ST Folder Queue",
     "STPrompt": "ST Prompt",
     "STAdaptations": "ST Adaptations",
+    "STResolvedPrompt": "ST Resolved Prompt",
 }
 
 

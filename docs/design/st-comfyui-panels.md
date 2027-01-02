@@ -286,6 +286,7 @@ queue directly from each workflow is also easy for me."
 | ST Filename Prefix | Its `variant` takes the swap node's `variant`. Empty when nothing is swapped, so the SC13 path-stamp variant still applies. With one swapped slot the variant is that choice (for example the pose name); several slots wait on Q-095bbee8af3a-1. |
 | ST Load Image | Unchanged. |
 | ST Folder Queue | Kept as the per-workflow quick run, with its folder, cap and runs saved in the workflow. In V3 its button uses the shared job builder and the workflow's own swap selections (one choice per slot). Queueing several choices of a slot stays in ST Queue. The V2 button is frozen and works until V2 retires. |
+| ST Resolved Prompt | A read-only display of the prompt the engine is given: ST Adaptations' `prompt`, with its `negative` below a `Negative:` header when the engine takes one. See [resolved prompt](#resolved-prompt). |
 
 Two nodes rather than one, because the swap node grows with every slot.
 The text node stays simple, and the swap node hides its optional slots
@@ -329,12 +330,34 @@ can move into a subgraph, as the downloaded templates' nodes did.
   server route which slots a prompt has; the choice lists are a published
   file like `st-engine-choices.json`.
 
+### Resolved prompt
+
+Added January 2, 2027 ([SC22](../plans/2026-12-30-st-comfyui-tools.md#tasks)).
+
+- **What it shows.** The final prompt after the swap and the engine's
+  rendering, as ST Resolved Filename shows the final filename. It sits on
+  the main canvas below ST Resolved Filename. Its text field is read-only;
+  it is a widget so the workflow saves it.
+- **Kept in the image.** The node is an output node that runs on every
+  queue (`IS_CHANGED` is NaN) and before the save node. It writes its
+  text into its own `widgets_values` in the workflow the save node
+  embeds (the `extra_pnginfo` every node shares), so a finished image
+  opened in ComfyUI shows the prompt that made it. Only a top-level node
+  is written, never one inside a subgraph.
+- **One rule adds it.** The shared V3 rule (`link_prompt_nodes` in
+  `prompt_link.py` and `prompt_link.js`) adds it or empties an existing
+  one, and links it from ST Adaptations. So the template, generated
+  workflows, ST Upgrade and queue-time engine copies all have it.
+- **Known limit.** ST Resolved Filename is ComfyUI's Preview as Text,
+  which does not save its text. A finished image therefore shows the
+  filename field empty until it moves to the same kind of node.
+
 ### Node sizes and layout
 
 - **Columns follow the data.** A V3 template reads left to right: input
   (Load Image, Folder Queue), prompt (ST Prompt, ST Adaptations, Get
   Image Size), engine and naming (the engine subgraph, ST Filename
-  Prefix), output (Save Image, Resolved Filename), compare. Notes sit to
+  Prefix), output (Save Image, Resolved Filename, Resolved Prompt), compare. Notes sit to
   the left. Nodes in a column share a width, with the same gap between
   nodes and columns.
 - **Sized to what shows.** Each node is as tall as what it shows, with

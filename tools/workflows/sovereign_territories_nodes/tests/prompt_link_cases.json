@@ -147,8 +147,8 @@
     ]
    },
    "expected": {
-    "last_node_id": 22,
-    "last_link_id": 35,
+    "last_node_id": 23,
+    "last_link_id": 37,
     "definitions": {
      "subgraphs": [
       {
@@ -392,7 +392,8 @@
         "name": "prompt",
         "type": "STRING",
         "links": [
-         32
+         32,
+         36
         ]
        },
        {
@@ -411,7 +412,8 @@
         "name": "negative",
         "type": "STRING",
         "links": [
-         34
+         34,
+         37
         ]
        }
       ],
@@ -423,6 +425,48 @@
        "kneeling",
        "",
        "_base_sets/female",
+       ""
+      ]
+     },
+     {
+      "id": 23,
+      "type": "STResolvedPrompt",
+      "pos": [
+       550,
+       360
+      ],
+      "size": [
+       400,
+       300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "link": 36
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": 37
+       },
+       {
+        "name": "text",
+        "type": "STRING",
+        "widget": {
+         "name": "text"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [],
+      "properties": {
+       "Node name for S&R": "STResolvedPrompt"
+      },
+      "widgets_values": [
        ""
       ]
      }
@@ -473,6 +517,22 @@
       22,
       1,
       13,
+      1,
+      "STRING"
+     ],
+     [
+      36,
+      22,
+      0,
+      23,
+      0,
+      "STRING"
+     ],
+     [
+      37,
+      22,
+      3,
+      23,
       1,
       "STRING"
      ]
@@ -612,8 +672,8 @@
     ]
    },
    "expected": {
-    "last_node_id": 22,
-    "last_link_id": 33,
+    "last_node_id": 23,
+    "last_link_id": 34,
     "definitions": {
      "subgraphs": [
       {
@@ -846,7 +906,8 @@
         "name": "prompt",
         "type": "STRING",
         "links": [
-         32
+         32,
+         34
         ]
        },
        {
@@ -875,6 +936,48 @@
        "Use current",
        "",
        "",
+       ""
+      ]
+     },
+     {
+      "id": 23,
+      "type": "STResolvedPrompt",
+      "pos": [
+       550,
+       360
+      ],
+      "size": [
+       400,
+       300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "link": 34
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": null
+       },
+       {
+        "name": "text",
+        "type": "STRING",
+        "widget": {
+         "name": "text"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [],
+      "properties": {
+       "Node name for S&R": "STResolvedPrompt"
+      },
+      "widgets_values": [
        ""
       ]
      }
@@ -910,6 +1013,14 @@
       1,
       13,
       1,
+      "STRING"
+     ],
+     [
+      34,
+      22,
+      0,
+      23,
+      0,
       "STRING"
      ]
     ]
@@ -1238,8 +1349,8 @@
     ]
    },
    "expected": {
-    "last_node_id": 22,
-    "last_link_id": 39,
+    "last_node_id": 23,
+    "last_link_id": 41,
     "definitions": {
      "subgraphs": [
       {
@@ -1483,7 +1594,8 @@
         "name": "prompt",
         "type": "STRING",
         "links": [
-         36
+         36,
+         40
         ]
        },
        {
@@ -1502,7 +1614,8 @@
         "name": "negative",
         "type": "STRING",
         "links": [
-         38
+         38,
+         41
         ]
        }
       ],
@@ -1514,6 +1627,48 @@
        "Use current",
        "",
        "",
+       ""
+      ]
+     },
+     {
+      "id": 23,
+      "type": "STResolvedPrompt",
+      "pos": [
+       550,
+       360
+      ],
+      "size": [
+       400,
+       300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "link": 40
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": 41
+       },
+       {
+        "name": "text",
+        "type": "STRING",
+        "widget": {
+         "name": "text"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [],
+      "properties": {
+       "Node name for S&R": "STResolvedPrompt"
+      },
+      "widgets_values": [
        ""
       ]
      }
@@ -1564,6 +1719,22 @@
       22,
       1,
       13,
+      1,
+      "STRING"
+     ],
+     [
+      40,
+      22,
+      0,
+      23,
+      0,
+      "STRING"
+     ],
+     [
+      41,
+      22,
+      3,
+      23,
       1,
       "STRING"
      ]
@@ -1721,8 +1892,8 @@
     ]
    },
    "expected": {
-    "last_node_id": 22,
-    "last_link_id": 35,
+    "last_node_id": 23,
+    "last_link_id": 37,
     "definitions": {
      "subgraphs": [
       {
@@ -1971,7 +2142,8 @@
         "name": "prompt",
         "type": "STRING",
         "links": [
-         32
+         32,
+         36
         ]
        },
        {
@@ -1990,7 +2162,8 @@
         "name": "negative",
         "type": "STRING",
         "links": [
-         34
+         34,
+         37
         ]
        }
       ],
@@ -2002,6 +2175,48 @@
        "Use current",
        "",
        "",
+       ""
+      ]
+     },
+     {
+      "id": 23,
+      "type": "STResolvedPrompt",
+      "pos": [
+       550,
+       360
+      ],
+      "size": [
+       400,
+       300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "link": 36
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": 37
+       },
+       {
+        "name": "text",
+        "type": "STRING",
+        "widget": {
+         "name": "text"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [],
+      "properties": {
+       "Node name for S&R": "STResolvedPrompt"
+      },
+      "widgets_values": [
        ""
       ]
      }
@@ -2052,6 +2267,814 @@
       22,
       1,
       13,
+      1,
+      "STRING"
+     ],
+     [
+      36,
+      22,
+      0,
+      23,
+      0,
+      "STRING"
+     ],
+     [
+      37,
+      22,
+      3,
+      23,
+      1,
+      "STRING"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "a template's Resolved Prompt is emptied and relinked, never doubled",
+   "graph": {
+    "last_node_id": 23,
+    "last_link_id": 41,
+    "definitions": {
+     "subgraphs": [
+      {
+       "id": "sg",
+       "nodes": []
+      }
+     ]
+    },
+    "nodes": [
+     {
+      "id": 10,
+      "type": "sg",
+      "pos": [
+       1000,
+       100
+      ],
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "widget": {
+         "name": "prompt"
+        },
+        "link": 36
+       },
+       {
+        "name": "prompt_1",
+        "type": "STRING",
+        "widget": {
+         "name": "prompt_1"
+        },
+        "link": 38
+       },
+       {
+        "name": "seed",
+        "type": "INT",
+        "widget": {
+         "name": "seed"
+        },
+        "link": null
+       },
+       {
+        "name": "images.image_1",
+        "type": "IMAGE",
+        "link": 30
+       }
+      ],
+      "widgets_values": [
+       "",
+       "",
+       7
+      ],
+      "outputs": [
+       {
+        "name": "IMAGE",
+        "links": []
+       }
+      ]
+     },
+     {
+      "id": 11,
+      "type": "SaveImage",
+      "widgets_values": [
+       "x"
+      ],
+      "inputs": [],
+      "outputs": []
+     },
+     {
+      "id": 12,
+      "type": "STLoadImage",
+      "widgets_values": [
+       "a.png"
+      ],
+      "inputs": [],
+      "outputs": [
+       {
+        "name": "IMAGE",
+        "links": [
+         30
+        ]
+       }
+      ]
+     },
+     {
+      "id": 13,
+      "type": "STFilenamePrefix",
+      "widgets_values": [
+       "Custom",
+       "t",
+       "Unknown",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "inputs": [
+       {
+        "name": "filename",
+        "type": "STRING",
+        "link": null
+       },
+       {
+        "name": "variant",
+        "type": "STRING",
+        "widget": {
+         "name": "variant"
+        },
+        "link": 39
+       }
+      ],
+      "outputs": []
+     },
+     {
+      "id": 21,
+      "type": "STPrompt",
+      "pos": [
+       100,
+       100
+      ],
+      "size": [
+       400,
+       260
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "widget": {
+         "name": "prompt"
+        },
+        "link": null
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "widget": {
+         "name": "negative"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "links": [
+         35
+        ]
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "links": [
+         37
+        ]
+       }
+      ],
+      "properties": {
+       "Node name for S&R": "STPrompt"
+      },
+      "widgets_values": [
+       "Pose: B.",
+       ""
+      ]
+     },
+     {
+      "id": 22,
+      "type": "STAdaptations",
+      "pos": [
+       550,
+       100
+      ],
+      "size": [
+       400,
+       200
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "link": 35
+       },
+       {
+        "name": "adaptations",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "adaptations"
+        },
+        "link": null
+       },
+       {
+        "name": "pose",
+        "type": "COMBO",
+        "widget": {
+         "name": "pose"
+        },
+        "link": null
+       },
+       {
+        "name": "override",
+        "type": "STRING",
+        "widget": {
+         "name": "override"
+        },
+        "link": null
+       },
+       {
+        "name": "set",
+        "type": "STRING",
+        "widget": {
+         "name": "set"
+        },
+        "link": null
+       },
+       {
+        "name": "engine",
+        "type": "STRING",
+        "widget": {
+         "name": "engine"
+        },
+        "link": null
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": 37
+       }
+      ],
+      "outputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "links": [
+         36,
+         40
+        ]
+       },
+       {
+        "name": "variant",
+        "type": "STRING",
+        "links": [
+         39
+        ]
+       },
+       {
+        "name": "summary",
+        "type": "STRING",
+        "links": []
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "links": [
+         38,
+         41
+        ]
+       }
+      ],
+      "properties": {
+       "Node name for S&R": "STAdaptations"
+      },
+      "widgets_values": [
+       false,
+       "Use current",
+       "",
+       "",
+       ""
+      ]
+     },
+     {
+      "id": 23,
+      "type": "STResolvedPrompt",
+      "pos": [
+       550,
+       360
+      ],
+      "size": [
+       400,
+       300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "link": 40
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": 41
+       },
+       {
+        "name": "text",
+        "type": "STRING",
+        "widget": {
+         "name": "text"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [],
+      "properties": {
+       "Node name for S&R": "STResolvedPrompt"
+      },
+      "widgets_values": [
+       "last run's prompt"
+      ]
+     }
+    ],
+    "links": [
+     [
+      30,
+      12,
+      0,
+      10,
+      3,
+      "IMAGE"
+     ],
+     [
+      35,
+      21,
+      0,
+      22,
+      0,
+      "STRING"
+     ],
+     [
+      36,
+      22,
+      0,
+      10,
+      0,
+      "STRING"
+     ],
+     [
+      37,
+      21,
+      1,
+      22,
+      6,
+      "STRING"
+     ],
+     [
+      38,
+      22,
+      3,
+      10,
+      1,
+      "STRING"
+     ],
+     [
+      39,
+      22,
+      1,
+      13,
+      1,
+      "STRING"
+     ],
+     [
+      40,
+      22,
+      0,
+      23,
+      0,
+      "STRING"
+     ],
+     [
+      41,
+      22,
+      3,
+      23,
+      1,
+      "STRING"
+     ]
+    ]
+   },
+   "target": 10,
+   "args": {
+    "prompt": "Pose: B.",
+    "negative": "grainy"
+   },
+   "expected": {
+    "last_node_id": 23,
+    "last_link_id": 48,
+    "definitions": {
+     "subgraphs": [
+      {
+       "id": "sg",
+       "nodes": []
+      }
+     ]
+    },
+    "nodes": [
+     {
+      "id": 10,
+      "type": "sg",
+      "pos": [
+       1000,
+       100
+      ],
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "widget": {
+         "name": "prompt"
+        },
+        "link": 43
+       },
+       {
+        "name": "prompt_1",
+        "type": "STRING",
+        "widget": {
+         "name": "prompt_1"
+        },
+        "link": 45
+       },
+       {
+        "name": "seed",
+        "type": "INT",
+        "widget": {
+         "name": "seed"
+        },
+        "link": null
+       },
+       {
+        "name": "images.image_1",
+        "type": "IMAGE",
+        "link": 30
+       }
+      ],
+      "widgets_values": [
+       "",
+       "",
+       7
+      ],
+      "outputs": [
+       {
+        "name": "IMAGE",
+        "links": []
+       }
+      ]
+     },
+     {
+      "id": 11,
+      "type": "SaveImage",
+      "widgets_values": [
+       "x"
+      ],
+      "inputs": [],
+      "outputs": []
+     },
+     {
+      "id": 12,
+      "type": "STLoadImage",
+      "widgets_values": [
+       "a.png"
+      ],
+      "inputs": [],
+      "outputs": [
+       {
+        "name": "IMAGE",
+        "links": [
+         30
+        ]
+       }
+      ]
+     },
+     {
+      "id": 13,
+      "type": "STFilenamePrefix",
+      "widgets_values": [
+       "Custom",
+       "t",
+       "Unknown",
+       "",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "inputs": [
+       {
+        "name": "filename",
+        "type": "STRING",
+        "link": null
+       },
+       {
+        "name": "variant",
+        "type": "STRING",
+        "widget": {
+         "name": "variant"
+        },
+        "link": 46
+       }
+      ],
+      "outputs": []
+     },
+     {
+      "id": 21,
+      "type": "STPrompt",
+      "pos": [
+       100,
+       100
+      ],
+      "size": [
+       400,
+       260
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "widget": {
+         "name": "prompt"
+        },
+        "link": null
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "widget": {
+         "name": "negative"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "links": [
+         42
+        ]
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "links": [
+         44
+        ]
+       }
+      ],
+      "properties": {
+       "Node name for S&R": "STPrompt"
+      },
+      "widgets_values": [
+       "Pose: B.",
+       "grainy"
+      ]
+     },
+     {
+      "id": 22,
+      "type": "STAdaptations",
+      "pos": [
+       550,
+       100
+      ],
+      "size": [
+       400,
+       200
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "link": 42
+       },
+       {
+        "name": "adaptations",
+        "type": "BOOLEAN",
+        "widget": {
+         "name": "adaptations"
+        },
+        "link": null
+       },
+       {
+        "name": "pose",
+        "type": "COMBO",
+        "widget": {
+         "name": "pose"
+        },
+        "link": null
+       },
+       {
+        "name": "override",
+        "type": "STRING",
+        "widget": {
+         "name": "override"
+        },
+        "link": null
+       },
+       {
+        "name": "set",
+        "type": "STRING",
+        "widget": {
+         "name": "set"
+        },
+        "link": null
+       },
+       {
+        "name": "engine",
+        "type": "STRING",
+        "widget": {
+         "name": "engine"
+        },
+        "link": null
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": 44
+       }
+      ],
+      "outputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "links": [
+         43,
+         47
+        ]
+       },
+       {
+        "name": "variant",
+        "type": "STRING",
+        "links": [
+         46
+        ]
+       },
+       {
+        "name": "summary",
+        "type": "STRING",
+        "links": []
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "links": [
+         45,
+         48
+        ]
+       }
+      ],
+      "properties": {
+       "Node name for S&R": "STAdaptations"
+      },
+      "widgets_values": [
+       false,
+       "Use current",
+       "",
+       "",
+       ""
+      ]
+     },
+     {
+      "id": 23,
+      "type": "STResolvedPrompt",
+      "pos": [
+       550,
+       360
+      ],
+      "size": [
+       400,
+       300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+       {
+        "name": "prompt",
+        "type": "STRING",
+        "link": 47
+       },
+       {
+        "name": "negative",
+        "type": "STRING",
+        "link": 48
+       },
+       {
+        "name": "text",
+        "type": "STRING",
+        "widget": {
+         "name": "text"
+        },
+        "link": null
+       }
+      ],
+      "outputs": [],
+      "properties": {
+       "Node name for S&R": "STResolvedPrompt"
+      },
+      "widgets_values": [
+       ""
+      ]
+     }
+    ],
+    "links": [
+     [
+      30,
+      12,
+      0,
+      10,
+      3,
+      "IMAGE"
+     ],
+     [
+      42,
+      21,
+      0,
+      22,
+      0,
+      "STRING"
+     ],
+     [
+      43,
+      22,
+      0,
+      10,
+      0,
+      "STRING"
+     ],
+     [
+      44,
+      21,
+      1,
+      22,
+      6,
+      "STRING"
+     ],
+     [
+      45,
+      22,
+      3,
+      10,
+      1,
+      "STRING"
+     ],
+     [
+      46,
+      22,
+      1,
+      13,
+      1,
+      "STRING"
+     ],
+     [
+      47,
+      22,
+      0,
+      23,
+      0,
+      "STRING"
+     ],
+     [
+      48,
+      22,
+      3,
+      23,
       1,
       "STRING"
      ]

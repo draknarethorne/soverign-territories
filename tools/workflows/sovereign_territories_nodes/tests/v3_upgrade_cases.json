@@ -183,8 +183,8 @@
    },
    "expected": {
     "workflow": {
-     "last_node_id": 22,
-     "last_link_id": 35,
+     "last_node_id": 23,
+     "last_link_id": 37,
      "definitions": {
       "subgraphs": [
        {
@@ -428,7 +428,8 @@
          "name": "prompt",
          "type": "STRING",
          "links": [
-          32
+          32,
+          36
          ]
         },
         {
@@ -447,7 +448,8 @@
          "name": "negative",
          "type": "STRING",
          "links": [
-          34
+          34,
+          37
          ]
         }
        ],
@@ -459,6 +461,48 @@
         "Use current",
         "",
         "",
+        ""
+       ]
+      },
+      {
+       "id": 23,
+       "type": "STResolvedPrompt",
+       "pos": [
+        550,
+        360
+       ],
+       "size": [
+        400,
+        300
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "inputs": [
+        {
+         "name": "prompt",
+         "type": "STRING",
+         "link": 36
+        },
+        {
+         "name": "negative",
+         "type": "STRING",
+         "link": 37
+        },
+        {
+         "name": "text",
+         "type": "STRING",
+         "widget": {
+          "name": "text"
+         },
+         "link": null
+        }
+       ],
+       "outputs": [],
+       "properties": {
+        "Node name for S&R": "STResolvedPrompt"
+       },
+       "widgets_values": [
         ""
        ]
       }
@@ -509,6 +553,22 @@
        22,
        1,
        13,
+       1,
+       "STRING"
+      ],
+      [
+       36,
+       22,
+       0,
+       23,
+       0,
+       "STRING"
+      ],
+      [
+       37,
+       22,
+       3,
+       23,
        1,
        "STRING"
       ]
@@ -657,8 +717,8 @@
    },
    "expected": {
     "workflow": {
-     "last_node_id": 22,
-     "last_link_id": 33,
+     "last_node_id": 23,
+     "last_link_id": 34,
      "definitions": {
       "subgraphs": [
        {
@@ -891,7 +951,8 @@
          "name": "prompt",
          "type": "STRING",
          "links": [
-          32
+          32,
+          34
          ]
         },
         {
@@ -920,6 +981,48 @@
         "Use current",
         "",
         "",
+        ""
+       ]
+      },
+      {
+       "id": 23,
+       "type": "STResolvedPrompt",
+       "pos": [
+        550,
+        360
+       ],
+       "size": [
+        400,
+        300
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "inputs": [
+        {
+         "name": "prompt",
+         "type": "STRING",
+         "link": 34
+        },
+        {
+         "name": "negative",
+         "type": "STRING",
+         "link": null
+        },
+        {
+         "name": "text",
+         "type": "STRING",
+         "widget": {
+          "name": "text"
+         },
+         "link": null
+        }
+       ],
+       "outputs": [],
+       "properties": {
+        "Node name for S&R": "STResolvedPrompt"
+       },
+       "widgets_values": [
         ""
        ]
       }
@@ -955,6 +1058,14 @@
        1,
        13,
        1,
+       "STRING"
+      ],
+      [
+       34,
+       22,
+       0,
+       23,
+       0,
        "STRING"
       ]
      ],
@@ -1119,8 +1230,8 @@
    },
    "expected": {
     "workflow": {
-     "last_node_id": 22,
-     "last_link_id": 35,
+     "last_node_id": 23,
+     "last_link_id": 37,
      "definitions": {
       "subgraphs": [
        {
@@ -1369,7 +1480,8 @@
          "name": "prompt",
          "type": "STRING",
          "links": [
-          32
+          32,
+          36
          ]
         },
         {
@@ -1388,7 +1500,8 @@
          "name": "negative",
          "type": "STRING",
          "links": [
-          34
+          34,
+          37
          ]
         }
        ],
@@ -1400,6 +1513,48 @@
         "Use current",
         "",
         "",
+        ""
+       ]
+      },
+      {
+       "id": 23,
+       "type": "STResolvedPrompt",
+       "pos": [
+        550,
+        360
+       ],
+       "size": [
+        400,
+        300
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "inputs": [
+        {
+         "name": "prompt",
+         "type": "STRING",
+         "link": 36
+        },
+        {
+         "name": "negative",
+         "type": "STRING",
+         "link": 37
+        },
+        {
+         "name": "text",
+         "type": "STRING",
+         "widget": {
+          "name": "text"
+         },
+         "link": null
+        }
+       ],
+       "outputs": [],
+       "properties": {
+        "Node name for S&R": "STResolvedPrompt"
+       },
+       "widgets_values": [
         ""
        ]
       }
@@ -1450,6 +1605,22 @@
        22,
        1,
        13,
+       1,
+       "STRING"
+      ],
+      [
+       36,
+       22,
+       0,
+       23,
+       0,
+       "STRING"
+      ],
+      [
+       37,
+       22,
+       3,
+       23,
        1,
        "STRING"
       ]
@@ -2285,8 +2456,8 @@
    },
    "expected": {
     "workflow": {
-     "last_node_id": 22,
-     "last_link_id": 35,
+     "last_node_id": 23,
+     "last_link_id": 37,
      "definitions": {
       "subgraphs": [
        {
@@ -2530,7 +2701,8 @@
          "name": "prompt",
          "type": "STRING",
          "links": [
-          32
+          32,
+          36
          ]
         },
         {
@@ -2549,7 +2721,8 @@
          "name": "negative",
          "type": "STRING",
          "links": [
-          34
+          34,
+          37
          ]
         }
        ],
@@ -2561,6 +2734,48 @@
         "Use current",
         "",
         "",
+        ""
+       ]
+      },
+      {
+       "id": 23,
+       "type": "STResolvedPrompt",
+       "pos": [
+        550,
+        360
+       ],
+       "size": [
+        400,
+        300
+       ],
+       "flags": {},
+       "order": 0,
+       "mode": 0,
+       "inputs": [
+        {
+         "name": "prompt",
+         "type": "STRING",
+         "link": 36
+        },
+        {
+         "name": "negative",
+         "type": "STRING",
+         "link": 37
+        },
+        {
+         "name": "text",
+         "type": "STRING",
+         "widget": {
+          "name": "text"
+         },
+         "link": null
+        }
+       ],
+       "outputs": [],
+       "properties": {
+        "Node name for S&R": "STResolvedPrompt"
+       },
+       "widgets_values": [
         ""
        ]
       }
@@ -2611,6 +2826,22 @@
        22,
        1,
        13,
+       1,
+       "STRING"
+      ],
+      [
+       36,
+       22,
+       0,
+       23,
+       0,
+       "STRING"
+      ],
+      [
+       37,
+       22,
+       3,
+       23,
        1,
        "STRING"
       ]
