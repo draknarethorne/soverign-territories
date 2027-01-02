@@ -33,6 +33,40 @@ const CSS = `
 .st-switch:checked::after{left:16px}
 .st-switch:focus-visible{outline:2px solid var(--p-primary-color,#3b82f6);outline-offset:2px}
 .st-lightbox img{max-width:92vw;max-height:86vh;object-fit:contain;box-shadow:0 4px 24px #000}
+.st-dialog-back{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;
+  justify-content:center}
+.st-dialog{display:flex;flex-direction:column;max-height:86vh;border-radius:8px;overflow:hidden;font-size:13px;
+  background:var(--comfy-menu-bg,#222);color:var(--fg-color,#ddd);border:1px solid var(--border-color,#555);
+  box-shadow:0 8px 32px rgba(0,0,0,.6)}
+.st-dialog-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-weight:600;
+  font-size:14px;border-bottom:1px solid var(--border-color,#444)}
+.st-dialog-x{background:none;border:none;color:inherit;font-size:18px;cursor:pointer;opacity:.7;padding:0 4px}
+.st-dialog-x:hover{opacity:1}
+.st-dialog-body{padding:10px 12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.st-dialog-foot{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--border-color,#444)}
+.st-input{background:var(--comfy-input-bg,#333);color:var(--input-text,#ddd);border:1px solid var(--border-color,#555);
+  border-radius:4px;padding:3px 6px;font-size:13px}
+.st-input:focus{outline:1px solid var(--p-primary-color,#3b82f6);outline-offset:0}
+.st-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border-color,#444)}
+.st-tab{background:none;border:none;border-bottom:2px solid transparent;color:inherit;padding:4px 10px;cursor:pointer;
+  opacity:.75;font-size:13px}
+.st-tab:hover{opacity:1}
+.st-tab.on{opacity:1;border-bottom-color:var(--p-primary-color,#3b82f6);font-weight:600}
+.st-seg{display:inline-flex;border:1px solid var(--border-color,#555);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.st-seg button{background:var(--comfy-input-bg,#333);color:var(--input-text,#ddd);border:none;padding:3px 10px;
+  cursor:pointer;font-size:12px;border-right:1px solid var(--border-color,#555)}
+.st-seg button:last-child{border-right:none}
+.st-seg button.on{background:var(--p-primary-color,#3b82f6);color:var(--p-primary-contrast-color,#fff)}
+.st-checklist{overflow-y:auto;overflow-x:hidden;border:1px solid var(--border-color,#444);border-radius:4px;
+  padding:4px 6px}
+.st-checklist-cols{column-width:200px;column-gap:16px}
+.st-checklist-group{font-weight:600;opacity:.8;margin:6px 0 2px;column-span:all;font-size:12px}
+.st-checklist-item{display:block;padding:1px 0;cursor:pointer;break-inside:avoid;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.st-summary{display:flex;align-items:center;gap:8px;padding:4px 6px;border:1px solid var(--border-color,#444);
+  border-radius:6px}
+.st-summary-text{flex:1;white-space:pre-wrap;opacity:.9;font-size:12px}
+.st-warn{color:#e0a030}
 `;
 
 export function ensureStyle() {

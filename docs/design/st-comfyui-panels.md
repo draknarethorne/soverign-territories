@@ -448,13 +448,14 @@ once it closes (SC18).
   takes the stage from its stage folder (`0_Edit` is edit). Only
   baseline Qwen workflows compose other engines.
 
-### Pop-up pickers and adaptation groups (proposal, January 1, 2027)
+### Pop-up pickers and adaptation groups (January 1, 2027)
 
-Harbor's proposal, not yet agreed
-([SC18 and SC21](../plans/2026-12-30-st-comfyui-tools.md#tasks)). The
-user's direction: organize the adaptations into groups, on one node or a
+Harbor's proposal ([SC18 and SC21](../plans/2026-12-30-st-comfyui-tools.md#tasks)).
+The user's direction: organize the adaptations into groups, on one node or a
 series of nodes, whichever suits the GUI and panels best; and ST Queue is
-getting complex, so pop-ups should replace inline selections.
+getting complex, so pop-ups should replace inline selections. The user
+agreed one node per group, optionally wrapped in a subgraph (below). The
+panel shape is an experiment the user will try; step 1 has started.
 
 **Why.** ST Queue stacks five Ctrl+click lists, two number boxes and the
 Adaptations block in one narrow column, about 970 px tall with only Pose
@@ -525,6 +526,15 @@ the final names and members:
 - **Today's node.** `STAdaptations` (Pose only) becomes the Figure
   group. The 40 V3 workflows are regenerated, with no legacy alias (the
   user's December 31 rule).
+- **Subgraph (the user's idea).** The group nodes can be wrapped in one
+  ComfyUI subgraph that shows as a single "ST Adaptations" node at the
+  top level, with the group drop-downs promoted to it. Each group node
+  keeps its own focus inside. A saved workflow then holds the group nodes
+  under `definitions.subgraphs`, not in its top-level `nodes`. So before
+  a template uses a subgraph, every reader that finds the prompt nodes
+  (`prompt_link.js` `promptNodes`, `applyVariant`, the stamps and the V3
+  check) must look inside subgraphs too. The queued prompt is already
+  flattened by ComfyUI, so the server side is unaffected.
 - **Considered and not chosen:** one node with collapsible group
   sections. It would have one switch for everything, grow long, and its
   widget order would change with every slot added.
@@ -538,6 +548,32 @@ the final names and members:
 3. The Preview pop-up.
 4. The group nodes, once Beacon's registry has the groups. Start with
    Figure (Pose, Expression, Gaze) and Scene (Background, Lighting).
+
+**Step 1 as built (January 2, 2027).** Installed in Sovereign Test and
+checked live; waiting for the user's review.
+
+- `web/st_dialog.js` `openDialog`: title, scrolling body, footer text,
+  Cancel and Done. Esc cancels. Ctrl+Enter, or Enter outside a text box,
+  is Done. Tab stays inside the pop-up, and keys never reach ComfyUI's
+  shortcuts.
+- `web/st_picker.js` `checkList`: a filter box (every word must match
+  the name, group or id), All and None for the items shown, a "Show only
+  chosen" switch and a count. Items sit in columns under group headings.
+  `filterItems` and `groupItems` are tested in `st_picker.test.mjs`.
+- ST Queue's Adaptations row: the switch, **Choose…**, and below it a
+  summary ("Pose: Kneeling, Running", "2 job(s) per workflow") and the
+  "Only workflows with ST Adaptations" switch. The pop-up has one tab per
+  group, from the catalogue's `slots[slot].group` (a label or
+  `{id, label}`); until Beacon publishes groups, each option is its own
+  tab. Each option has its setting as a segmented choice (Use workflow
+  setting, Use current, all, Choose), and Choose shows the list. The
+  footer gives the jobs per workflow, or warns when Choose has nothing
+  chosen. Done writes the copy back and switches Adaptations on; Cancel
+  discards it. `slotGroups` and `selectionSummary` are tested in
+  `adaptation_jobs.test.mjs`.
+- Checked live: Female/0_Edit with two poses chosen in the pop-up
+  previewed 80 jobs (the 40 V3 workflows × 2), leaving out the 45
+  workflows without ST Adaptations.
 
 ### Phase 1a pose slice (Harbor's side)
 

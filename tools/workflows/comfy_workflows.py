@@ -641,7 +641,7 @@ NODE_FILES = ("__init__.py", "naming.py", "folders.py", "batch.py", "jobs.py", "
               "web/stamp.js", "web/stamp_hook.js", "adaptations.py", "slot_negatives.py", "prompt_nodes.py", "web/adaptations.js",
               "web/adaptations_hook.js", "web/prompt_link.js", "web/scene_naming.js", "web/engine_render.js",
               "web/adaptation_jobs.js", "web/adaptations_panel.js", "web/workflow_stamps.js", "web/v3_upgrade.js",
-              "web/node_fit.js", "web/node_fit_hook.js", "workflow_versions.py")
+              "web/node_fit.js", "web/node_fit_hook.js", "workflow_versions.py", "web/st_dialog.js", "web/st_picker.js")
 # Node files no longer shipped; comfy-nodes removes installed copies (after a backup) so ComfyUI stops loading them.
 RETIRED_NODE_FILES = ("web/batch_queue_panel.js",)  # SC11: ST Batch merged into ST Queue
 ENGINES_MODULE = NODE_SOURCE / "web" / "engines.js"

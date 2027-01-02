@@ -450,7 +450,7 @@ class NodeIntegrationTests(unittest.TestCase):
                        "single_queue.test.mjs", "templates.test.mjs", "upgrade.test.mjs", "stamp.test.mjs",
                        "queue_routes.test.mjs", "adaptations.test.mjs", "prompt_link.test.mjs", "scene_render.test.mjs",
                        "adaptation_jobs.test.mjs", "workflow_stamps.test.mjs", "v3_upgrade.test.mjs",
-                       "node_fit.test.mjs"):
+                       "node_fit.test.mjs", "st_picker.test.mjs"):
             result = subprocess.run(["node", str(PACKAGE / "tests" / script)], capture_output=True, text=True, timeout=60)
             self.assertEqual(result.returncode, 0, f"{script}: {result.stderr}")
 

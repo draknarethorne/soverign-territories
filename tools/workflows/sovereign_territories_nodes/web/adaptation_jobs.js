@@ -26,6 +26,54 @@ const settingOf = (selection, slot) => {
 export const asksForChoices = (selection) => Boolean(selection?.on)
   && SLOTS.some((slot) => settingOf(selection, slot).mode !== "workflow");
 
+// The pop-up's tabs: [{id, label, slots}] in first-seen order. A slot's group is the catalogue's slots[slot].group
+// (a label, or {id, label}); a slot without one is a tab of its own under its option label.
+export function slotGroups(catalogue, slots = SLOTS) {
+  const tabs = [];
+  for (const slot of slots) {
+    const g = catalogue?.slots?.[slot]?.group;
+    const id = (typeof g === "object" ? g?.id : g) || slot;
+    const label = (typeof g === "object" ? g?.label : g) || (g ? id : optionLabel(catalogue, slot));
+    const tab = tabs.find((t) => t.id === id);
+    if (tab) tab.slots.push(slot);
+    else tabs.push({ id, label, slots: [slot] });
+  }
+  return tabs;
+}
+
+// What the selection asks, for the panel's summary and the pop-up's footer: {lines, perWorkflow, problems}. lines
+// name each changed option ("Pose: Kneeling, Running"); perWorkflow is the jobs each workflow with ST Adaptations
+// expands into, or null when an "all" option makes it depend on the workflow's set (upTo then bounds it);
+// problems lists options set to Choose with nothing chosen (they would queue nothing).
+export function selectionSummary(selection, catalogue, { shown = 3 } = {}) {
+  const lines = [];
+  const problems = [];
+  let perWorkflow = 1;
+  let upTo = 1;
+  for (const slot of SLOTS) {
+    const s = settingOf(selection, slot);
+    const label = optionLabel(catalogue, slot);
+    if (s.mode === "workflow") continue;
+    if (s.mode === "current") lines.push(`${label}: ${USE_CURRENT}`);
+    if (s.mode === "all") {
+      const n = allChoices(catalogue, slot).length;
+      lines.push(`${label}: all in each workflow's set (up to ${n})`);
+      perWorkflow = null;
+      upTo *= n;
+    }
+    if (s.mode === "pick") {
+      const picks = [...new Set(s.picks ?? [])];
+      if (!picks.length) problems.push(`${label}: Choose is set but nothing is chosen.`);
+      const names = picks.slice(0, shown).map((id) => catalogue?.choices?.[slot]?.find((c) => c.id === id)?.name ?? id);
+      lines.push(`${label}: ${names.join(", ")}${picks.length > shown ? ` and ${picks.length - shown} more` : ""}`
+        .replace(/: $/, ": (none chosen)"));
+      if (perWorkflow !== null) perWorkflow *= picks.length;
+      upTo *= picks.length;
+    }
+  }
+  return { lines, perWorkflow, upTo, problems };
+}
+
 // The values one option takes in a graph's jobs: [undefined] keeps the workflow's own; otherwise one job per value.
 export function slotValues(setting, catalogue, slot, set) {
   if (setting.mode === "current") return [USE_CURRENT];

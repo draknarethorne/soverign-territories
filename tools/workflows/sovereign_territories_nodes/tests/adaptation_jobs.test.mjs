@@ -1,6 +1,6 @@
 // Run: node tools/workflows/sovereign_territories_nodes/tests/adaptation_jobs.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
-import { applyVariant, asksForChoices, expandJobs, graphVariants } from "../web/adaptation_jobs.js";
+import { applyVariant, asksForChoices, expandJobs, graphVariants, selectionSummary, slotGroups } from "../web/adaptation_jobs.js";
 
 const catalogue = {
   slots: { pose: { label: "Pose", omittable: false } },
@@ -54,4 +54,25 @@ assert.deepEqual([only.entries.map((e) => e.key), only.unchanged],
 // A job that could not be built keeps one entry (queueing reports why) and is not counted as unchanged.
 const failed = expandJobs([{ path: "c.json" }], ["c.json"], [null], on("all"), catalogue);
 assert.deepEqual([failed.entries.map((e) => e.key), failed.unchanged], [["c.json"], []]);
+
+// The pop-up's tabs: a slot's published group (a label or {id, label}), else a tab of its own under its option label.
+assert.deepEqual(slotGroups(catalogue), [{ id: "pose", label: "Pose", slots: ["pose"] }]);
+assert.deepEqual(slotGroups({ slots: { pose: { group: "Figure" }, gaze: { group: { id: "figure", label: "Figure" } } } },
+  ["pose", "gaze"]), [{ id: "Figure", label: "Figure", slots: ["pose"] }, { id: "figure", label: "Figure", slots: ["gaze"] }]);
+assert.deepEqual(slotGroups({ slots: { pose: { group: { id: "figure", label: "Figure" } },
+  gaze: { group: { id: "figure", label: "Figure" } } } }, ["pose", "gaze"]), [{ id: "figure", label: "Figure", slots: ["pose", "gaze"] }]);
+
+// The summary: nothing changed; picks named (duplicates once, long lists shortened) and counted; all depends on the
+// set, bounded by the library; Choose with nothing chosen is a problem, since it would queue nothing.
+assert.deepEqual(selectionSummary(on("workflow"), catalogue), { lines: [], perWorkflow: 1, upTo: 1, problems: [] });
+assert.deepEqual(selectionSummary(on("pick", ["run", "kneel", "run"]), catalogue),
+  { lines: ["Pose: Running, Kneeling"], perWorkflow: 2, upTo: 2, problems: [] });
+assert.deepEqual(selectionSummary(on("pick", ["run", "kneel", "leap"]), catalogue, { shown: 1 }).lines,
+  ["Pose: Running and 2 more"]);
+assert.deepEqual(selectionSummary(on("all"), catalogue),
+  { lines: ["Pose: all in each workflow's set (up to 3)"], perWorkflow: null, upTo: 3, problems: [] });
+assert.deepEqual(selectionSummary(on("current"), catalogue).lines, ["Pose: Use current"]);
+const empty = selectionSummary(on("pick"), catalogue);
+assert.deepEqual([empty.lines, empty.perWorkflow, empty.problems],
+  [["Pose: (none chosen)"], 0, ["Pose: Choose is set but nothing is chosen."]]);
 console.log("adaptation_jobs ok");

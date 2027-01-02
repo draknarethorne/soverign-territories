@@ -123,7 +123,7 @@ function render(root) {
   const runs = element("input", { type: "number", min: 1, max: 64, value: memory.runs, style: inputStyle });
   const engines = element("div", { style: "display:flex;flex-wrap:wrap;gap:8px" });
   const templates = templateSelect(element, inputStyle);
-  const adaptations = adaptationsControls(memory.adaptations, inputStyle);
+  const adaptations = adaptationsControls(memory.adaptations);
   const summary = element("div", { style: "white-space:pre-wrap;margin-top:6px" });
   const preview = button("Preview");
   const queue = button("Queue", "primary");

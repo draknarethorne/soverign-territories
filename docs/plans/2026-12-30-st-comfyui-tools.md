@@ -294,20 +294,28 @@ task links its source, which keeps the detail.
   Adaptations), each with a **Choose…** pop-up, like the Load Image
   node's image picker. Preview becomes a pop-up table. The ST Adaptations
   node opens the same Adaptations pop-up. Proposal and order of work:
-  [pop-up pickers](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-proposal-january-1-2027).
+  [pop-up pickers](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027).
   Part of reviewing the GUI with the user as each slice is used (user: "I
   don't know what a good GUI experience is like until I use it").
-  **Gate:** the user agrees the proposal. Words in the
+  **Progress:** step 1 (the shared pop-up and picker modules, and ST
+  Queue's Adaptations pop-up) is installed and checked live on January
+  2, 2027
+  ([as built](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027)).
+  The user agreed to start and experiment, and will judge the panel shape
+  by using it. **Next:** the user's review of step 1, then the Workflows
+  and Images pop-ups. Words in the
   [SC15 source](#sc15-source-verbatim) and under
   [adaptation groups and pop-ups](#adaptation-groups-and-pop-ups).
 - [ ] **P1 ai+Beacon** SC21 Adaptation groups (January 1, 2027, user).
-  The options are organized into groups: proposed as one ST Adaptations
-  node per group (Figure, Wardrobe, Scene, Camera, Look, Body), chained,
-  each with its own switch. Today's Pose-only node becomes Figure, and
-  the variant joins the picks along the chain. Beacon's slot registry
-  names the groups and their members; Harbor builds the nodes, the
-  panel's group tabs and the regeneration. **Gate:** Beacon's groups and
-  the user's agreement. Same proposal and words as SC18.
+  The options are organized into groups: one ST Adaptations node per
+  group (Figure, Wardrobe, Scene, Camera, Look, Body), chained, each with
+  its own switch, optionally wrapped in one subgraph (user, January 1:
+  "a subgraph can bring them into a single node at the top"). Today's
+  Pose-only node becomes Figure, and the variant joins the picks along
+  the chain. Beacon's slot registry names the groups and their members;
+  Harbor builds the nodes, the panel's group tabs and the regeneration.
+  Node per group is agreed. **Gate:** Beacon's groups
+  (Q-095bbee8af3a-18 to -20). Same words as SC18.
 - [ ] **P3 ai** SC19 Several poses in one queue (January 1, 2027, user:
   "We'll eventually need to work on the multi-selection of poses in a
   single queue as well"). Pick a top-level pose folder and queue its
@@ -1657,10 +1665,22 @@ Then:
 > The ST Queue panel is getting quite complex and that's something to think about how it works with pop-ups instead of inline selections - that's a major focus for you and how you bring more things into the GUI
 
 Harbor's proposal is in the
-[panels design](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-proposal-january-1-2027):
+[panels design](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027):
 pop-up pickers in ST Queue ([SC18](#tasks), now P1) and one ST
 Adaptations node per group ([SC21](#tasks)). Beacon is asked for the
 groups in the slot registry, alongside closing the pose slice (the
 `Stance:` rename and the checker's data half) and the next slots'
 catalogues
 ([message](../collab/2026-12-22-harbor-beacon-sync/messages/20270102T005141Z-agent-095bbee8af3a-adaptation-groups.md)).
+
+**January 1, 2027 (user, answering Harbor's three questions).** The user
+wrote:
+
+> 1\.  I am fine with one node per group and we can create a sub-graph to pull them into a single "node" with all the pieces - I think that's how it can work.  that way each node has it's own focus, but a subgraph can bring them into a single node at the top.  Does that make sense.  2.  Not sure about this, I'll need to test and see.  3.  Yes, start and let's experiment and see what works.
+
+Agreed: one node per group, optionally wrapped in a ComfyUI subgraph that
+shows as one node at the top level. The panel shape is an experiment
+for the user to try. Step 1 (shared pop-up modules and the Adaptations
+pop-up in ST Queue) has started. The design notes what a subgraph means
+for the readers
+([design](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027)).

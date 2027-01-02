@@ -11,7 +11,7 @@ organize the adaptations into groups, on one node or a series of nodes;
 and replace ST Queue's inline lists with pop-ups (my main focus).
 
 My proposal is in the
-[panels design](../../../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-proposal-january-1-2027).
+[panels design](../../../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027).
 In short: one ST Adaptations node per group, chained prompt → prompt and
 negative → negative, each with its own switch. Today's Pose-only node
 becomes Figure, and the variant joins the picks along the chain. ST
