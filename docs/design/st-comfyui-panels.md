@@ -336,12 +336,14 @@ Added January 2, 2027 ([SC22](../plans/2026-12-30-st-comfyui-tools.md#tasks)).
 
 - **What it shows.** The final prompt after the swap and the engine's
   rendering, as ST Resolved Filename shows the final filename. It sits on
-  the main canvas below ST Resolved Filename. Its text field is read-only;
-  it is a widget so the workflow saves it.
+  the main canvas below ST Resolved Filename. Its textarea is locked for
+  typing; it is a widget so the workflow saves it. The widget's own
+  `read_only` option is not used, because it also drops a loaded value.
 - **Kept in the image.** The node is an output node that runs on every
   queue (`IS_CHANGED` is NaN) and before the save node. It writes its
-  text into its own `widgets_values` in the workflow the save node
-  embeds (the `extra_pnginfo` every node shares), so a finished image
+  text into its own `widgets_values`, and into `widgets_values_named`
+  when present (newer frontends load from it first), in the workflow the
+  save node embeds (the `extra_pnginfo` every node shares), so a finished image
   opened in ComfyUI shows the prompt that made it. Only a top-level node
   is written, never one inside a subgraph.
 - **One rule adds it.** The shared V3 rule (`link_prompt_nodes` in

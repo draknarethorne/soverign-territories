@@ -23,6 +23,11 @@ class ResolvedPromptTests(unittest.TestCase):
         self.assertEqual(info["workflow"]["nodes"][0]["widgets_values"], ["Pose: A.\n\nNegative:\nblurry"])
         self.assertEqual(info["workflow"]["nodes"][1]["widgets_values"], ["x"])
 
+    def test_the_named_values_newer_frontends_load_from_are_written_too(self):
+        info = {"workflow": {"nodes": [{"id": 7, "widgets_values": [""], "widgets_values_named": {"text": ""}}]}}
+        self.assertTrue(record(info, "7", "Pose: A."))
+        self.assertEqual(info["workflow"]["nodes"][0]["widgets_values_named"], {"text": "Pose: A."})
+
     def test_a_subgraph_id_or_missing_workflow_writes_nothing(self):
         info = {"workflow": {"nodes": [{"id": 7, "widgets_values": ["old"]}]}}
         self.assertFalse(record(info, "3:7", "new"))

@@ -438,10 +438,15 @@ task links its source, which keeps the detail.
   workflows, ST Upgrade and queue-time engine copies all have it.
   **Progress (Harbor, January 2):** node, JS, shared rule in both
   languages, fixtures, V3 template (below ST Resolved Filename) and the
-  40 regenerated V3 workflows; tests pass. **Next:** install
-  (`comfy-nodes --apply`, a ComfyUI restart by the user), deploy the
-  template and V3 workflows with tabs closed, and check one render and
-  its saved image live. **Open:** ST Resolved Filename is a stock Preview
+  40 regenerated V3 workflows; tests pass. Installed and deployed; a live
+  Pose render filled the field (2,696 characters, with the negative) and
+  the saved PNG's workflow holds the same text. **Fix (January 2):**
+  reopening that image showed the field empty, for two reasons. The
+  frontend saves `widgets_values_named` at queue time and loads from it
+  first, so `record()` now writes it too. The widget's `read_only` option
+  also dropped a loaded value, so only the textarea is locked now.
+  **Next:** a ComfyUI restart by the user, then reopen a new render's
+  image. **Open:** ST Resolved Filename is a stock Preview
   as Text, which does not save its text, so a finished image shows it
   empty; it can move to the same kind of node if the user wants. Words in
   the [SC22 and SC23 source](#sc22-and-sc23-source-verbatim).
@@ -455,6 +460,34 @@ task links its source, which keeps the detail.
   ComfyUI's queue (only those, never the rest of the queue). **Gate:**
   the user's go-ahead. Words in the
   [SC22 and SC23 source](#sc22-and-sc23-source-verbatim).
+- [ ] **P1 ai+you** SC24 One standard for every adaptation (January 2,
+  2027, user: "a consistent approach to how the queue panel and queue
+  folder work for each adaptation"). Today Pose is a choice widget on ST
+  Adaptations, but Lighting is written into the override field by the ST
+  Queue panel (`OVERRIDE_SLOTS` in `adaptation_jobs.js`), because the node
+  has no Lighting widget. So ST Folder Queue and a plain Run cannot pick a
+  Lighting. **Proposed standard:** every adaptation is a choice widget on
+  its group's node; its values are Use current, None (where the section
+  may be left out), a catalogue choice, or Custom with free text (the
+  user's own wording for that one adaptation). The panel pop-up and the
+  node pop-up read and write the same widget, so ST Queue, ST Folder Queue
+  and Run give the same result; the override field stays only for extra
+  free lines. First step: a real Lighting widget, which retires
+  `OVERRIDE_SLOTS`. **Gate:** the user's choice of the standard. Words in
+  the [SC24 and SC25 source](#sc24-and-sc25-source-verbatim).
+- [ ] **P3 ai+you** SC25 Simple parts and curated items for poses and
+  outfits (January 2, 2027, user: "a pose-builder type option to create
+  poses"). The 287 poses mix body stance, arms and hands, held props,
+  gaze and expression, motion, effects and framing; 184 of them are a
+  single sentence, and the 34 studio views are camera views rather than
+  poses. To design with Beacon, who owns the data: simple parts (for
+  example Stance, Arms and hands, Holding, Head and gaze, Expression,
+  Motion, Effect; Framing under Camera) that a builder combines, alongside
+  the curated complex items kept as they are. The same split applies to
+  outfits (top, bottom, full outfit, footwear, jewelry, accessories).
+  Longer term. **Gate:** the user's feedback note and a design agreed
+  with Beacon. Words in the
+  [SC24 and SC25 source](#sc24-and-sc25-source-verbatim).
 
 ## SC13 field-free prefix node
 
@@ -1759,3 +1792,16 @@ pop-up, not inline multi-select lists.
 **January 2, 2027 (user, while SC22 was being built).**
 
 > One additional thing - I need a way to cancel a queue that is in progress if I do queue up a large run and then change my mind prior to it queueing up all jobs - lower priority, but it's something to add at some point
+
+## SC24 and SC25 source (verbatim)
+
+**January 2, 2027 (user, after restarting for SC22).**
+
+> I restarted it - but a few things - why is the lighting coming through as an override and not as a selection like Poses was.
+> I think we need a consistent approach to how the queue panel and queue folder work for each adaptation and to make sure they are aligned and working same way - establish some standards if we choose different types.
+> Lastly - I am also thinking that a free-form option for each one where I could type in my own text for a custom adaptation would be useful.
+> I will be writing up some feedback as I think that the large number of poses in the pop-up could be arranged better and as it's a mix of poses, motions and such and I feel like having a pose-builder type option to create poses would also be useful in terms of choosing head, body, arm, motion, holding, etc... since our list of poses - is a hybrid of all sorts of things.
+> If you can look at them and think about how a Pose could be made up of multiple things and/or grouped better or just different options to address the complexity of what exactly IS a pose and what is a motion, what is holding, etc... I think that might make things more adaptive than it is now - that may be a longer term objective, but as we move ahead - I want to understand and continue to evolve things as I try them.
+> These are many different things, not a single thing to consider as the same will come through with outfits and wearing from top to bottom to footwear to jewelry etc... I want to make sure that while we have some art that bundles things into a single statement that maybe we need to refactor some of those or offer those as a "complex" type items vs the simple form of items.
+> It's fine to have curated/complex items as well as simple and ones we combine into a complex pose as an example.
+> Does this all make sense to think about?

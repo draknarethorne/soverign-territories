@@ -23,6 +23,9 @@ def record(extra_pnginfo, unique_id, text: str) -> bool:
     if node is None:
         return False
     node["widgets_values"] = [text]
+    # Newer frontends also save widgets_values_named and restore from it first.
+    if isinstance(node.get("widgets_values_named"), dict):
+        node["widgets_values_named"]["text"] = text
     return True
 
 
