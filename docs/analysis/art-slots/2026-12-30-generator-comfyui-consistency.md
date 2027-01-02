@@ -858,6 +858,35 @@ Found while making the V3 generator emit one workflow per pose group:
    keep the scene crouch on or just in front of the seat. "On the floor"
    wording is held until that matters.
 
+## Wearing slice findings (Beacon, January 2)
+
+Read from the V3 make of Sovereign Females `1_Alpha` (776 copies become
+65 workflows; the design's
+[Wearing slot](../../design/art-prompt-slots.md#wearing-slot-phase-1b-pilot-january-1)
+records the rules).
+
+1. **Prime, Variant and Bare base cards do not follow the skeleton.**
+   `1_Alpha/1_Prime/1_Prime*`, `1_Prime/variant/*`, `2_Bare/base/*` and
+   `2_Bare/neutral/*` put the pose on an unlabelled line (no `Pose:`),
+   so no pose choice is found. The Prime ones also embed a feet sentence
+   in `Wearing:` that changes with the pose ("bare feet planted flat on
+   the floor, slightly apart ..." for three-quarter, "bare feet with
+   natural relaxed toes" for the crouch), and `neutral` uses the label
+   `Wearing nothing but:`. Their pose copies stay separate (17
+   workflows). Fix in the data (a `Pose:` label in those templates, the
+   feet sentence moved to `Footwear:`, the label normalised); it changes
+   renders, so the user decides.
+2. **Outliers name themselves by the line that differs.** The runway
+   figure is a `Body:` override on 5 outfits (`Gowns_Body`: Grecian
+   Goddess and Long Evening gowns; `Bikini_Body`: multicolour triangle,
+   sarong and studio bikinis); the `source` Apose and Three-Quarter
+   references differ from the Grounded ones in `Hair:` (`Source_Hair`).
+3. **The `clear-props-for-outfit` cards are reference variants**
+   (halter, gown, silk, source). Their Wearing is not a catalogue piece,
+   so they collapse over pose only, in their own folders.
+4. **`source/three-quarter/Three_Quarter.json` stays alone**: its base
+   card's pose text is not a published pose.
+
 ## User source (verbatim, December 30)
 
 The consistency request and the answers behind the December 30

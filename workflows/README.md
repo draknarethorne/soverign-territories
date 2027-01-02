@@ -261,9 +261,11 @@ from a master; their selected input image is preserved.
 `make --version V3` (also `bin\make.cmd --version V3 --match TEXT`) builds
 the candidate version's workflows beside the V2 ones, for every prompt the
 V3 standard engine builds (the `versions` record: Qwen21, today the Female
-`0_Edit` series). Each is its prompt's master workflow converted to V2 as
+`0_Edit` and `1_Alpha` series). Each is its prompt's master workflow converted to V2 as
 deploy converts it, upgraded to V3 by the shared ST Upgrade rule, laid out
-as its `_V3` template and stamped with its art set (`extra.st_set`), so the
+as its `_V3` template and stamped with its art set (`extra.st_set`) and its
+hero's colour-token values (`extra.st_tokens`, which ST Adaptations uses to
+fill a swapped outfit), so the
 generator, deploy and ST Upgrade give the same graph. Names are the AT30
 short names, free of hero, engine and version words
 (`Female_Qwen21_Edit_Pose_Relaxed_Front` becomes `Pose_Relaxed_Front`); the
@@ -278,7 +280,14 @@ rest of the graph equal, except the pose's own first negative-prompt line,
 which ST Adaptations swaps with the pose) collapse into one
 named by their common words, such as `pose/Pose.json`. It holds the pose
 the set's cards use most, ST Adaptations offers the others, and make
-removes the old copies. A `--match` run that picks only some of a group's
+removes the old copies. Outfits collapse the same way across their type
+folder: the poses and outfits of `1_Alpha/4_Outfits/dresses/*/` become
+`dresses/Dresses.json`, holding the type's first outfit in catalogue
+order. A type outlier is named by the labelled line that differs
+(`gowns/Gowns_Body.json`), and re-posed copies beside a base that keeps
+its pose get `_Pose` (`3_Footwear/heels/Heels_Pose.json`); the rules are
+in the [slot design](../docs/design/art-prompt-slots.md#wearing-slot-phase-1b-pilot-january-1).
+A `--match` run that picks only some of a group's
 members rebuilds them as copies; the next full run retires them again.
 
 `deploy --version V3` (also `bin\deploy.cmd --version V3 --group G -w "WS"`)

@@ -901,6 +901,34 @@ footwear and sheen), except for a few outlier pieces listed below.
    are in the catalogue now (built by `tools/prompts/build_slot_choices.py`);
    they stay inert in the node until Harbor adds their widgets.
 
+**Implemented (January 2, Beacon; `tools/workflows/v3_workflows.py`).**
+The user approved Qwen21 for the V3 outfit workflows ("If the question
+is for Qwen21 as the engine, then yes"), so `qwen21` covers the `edit`
+and `alpha` phases. `make --version V3` now:
+
+- groups by the outfit-type folder, the picked slots and the rest of the
+  workflow, with the picked lines blanked and every choice negative term
+  removed from the negative prompt (for the grouping key only);
+- picks the default by type catalogue order for Wearing, then the pose
+  the set uses most, then the footwear the Wearing names;
+- names a group in one folder by its members' common words, a type group
+  `<Type>.json`, a type outlier `<Type>_<Label>.json` by the first labelled
+  line that differs from the type's main group (`Gowns_Body`,
+  `Bikini_Body`: the runway figure; `Source_Hair`), and re-posed copies
+  beside a pose-keeping base `<Name>_Pose.json` (`3_Footwear/heels/Heels_Pose.json`);
+- stamps `extra.st_tokens` with the hero's values for the colour tokens
+  the wardrobe text embeds (`ACCENT_SOFT`, `GEM`, `MAGIC`, `METAL`,
+  `PRIMARY`, `SKIN`), as `gen_prompt` resolves them.
+
+The `clear-props-for-outfit` cards are the reference variants (halter,
+gown, silk and `source`); their Wearing is not a catalogue piece, so each
+collapses over pose only in its own folder. Caveat for the node: the
+generator drops a negative term from a later line once an earlier line
+holds it, so the default's Pose line can hold a term (A-pose's "cropped
+feet") that other poses leave to the generic line; after a swap the node
+should keep a term the old choice removed from the generic line when the
+new choice does not carry it.
+
 Harbor owns the node and panel side (the defaults rule, the colour-token
 fill, negative matching and the outfit picker); the contract is agreed
 in the [collab thread](../collab/2026-12-22-harbor-beacon-sync/README.md).
