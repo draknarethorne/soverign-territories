@@ -615,10 +615,28 @@ Agreed as the first cut, to try and adapt:
   gives the lines. Checked live in Sovereign Test: three poses chosen
   gave three lines and "3 job(s) per workflow"; removing one gave two
   lines and "2 job(s) per workflow".
+- **Second option: Lighting (built January 2).** To try the tiles with
+  more than one option, the slot registry
+  (`data/art/_settings/prompt-slots.json`) gains Lighting, in the Scene
+  group (provisional until Beacon's registry groups, Q-095bbee8af3a-18),
+  and `build_slot_choices.py` publishes the 12 studio lighting files
+  (`data/art/studio/lighting`) as its choices. Each choice's line is the
+  file's description, which is what the generator writes. ST Queue
+  offers every swappable slot the catalogue publishes (`panelSlots`), so
+  Lighting has its own tile, **Choose…** pop-up and line items. Until
+  the Scene group node has a Lighting widget, a job applies the Lighting
+  choice through ST Adaptations' `override` field
+  (`Lighting: <text>`, `overrideWith`), which the running node already
+  swaps. This needs no restart and no new workflows. A Lighting choice
+  does not name a variant yet (overrides give none, and several swapped
+  options wait on Q-095bbee8af3a-20), so the output path follows the pose
+  alone. Checked live: two poses and two lightings gave "4 job(s) per
+  workflow" and 160 workflow jobs for the 40 V3 0_Edit workflows.
+  Nothing was queued.
 - **Next.** Step 2 gives Workflows, Images, Engines and Templates each a
   pop-up and line items, in the same shape. Step 4's first group node
-  (with a second option, such as Background) tests the tiles and the
-  node-side pop-up with more than one option.
+  (Scene, taking Lighting from the override into a widget of its own)
+  tests the node-side pop-up with more than one option.
 
 ### Phase 1a pose slice (Harbor's side)
 

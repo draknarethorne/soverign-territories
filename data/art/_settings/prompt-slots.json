@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notes": "Prompt slot registry (docs/design/art-prompt-slots.md, 'Shared slot module contract'). Phase 1a holds Pose only; other slots join in later phases. A slot's lines are found by keyword (active or legacy); 'primary' is the line other parts fold into when their own line is absent.",
+  "notes": "Prompt slot registry (docs/design/art-prompt-slots.md, 'Shared slot module contract'). Phase 1a holds Pose, and Lighting as the second option for trying the ST Queue group tiles (January 1, 2027); other slots join in later phases. A slot's lines are found by keyword (active or legacy); 'primary' is the line other parts fold into when their own line is absent. 'group' is provisional until Beacon's registry groups (Q-095bbee8af3a-18).",
   "slots": {
     "pose": {
       "label": "Pose",
@@ -12,6 +12,16 @@
         {"key": "stance", "keyword": "Stance", "legacy": []},
         {"key": "head", "keyword": "Head", "legacy": []},
         {"key": "pose", "keyword": "Pose", "legacy": []}
+      ]
+    },
+    "lighting": {
+      "label": "Lighting",
+      "group": "Scene",
+      "swappable": true,
+      "omittable": true,
+      "primary": "lighting",
+      "lines": [
+        {"key": "lighting", "keyword": "Lighting", "legacy": []}
       ]
     }
   }

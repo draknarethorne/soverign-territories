@@ -142,6 +142,11 @@ class CatalogueTests(unittest.TestCase):
         self.assertNotIn("chin-up", ids)  # head views are not poses
         twirl = next(e for e in poses if e["id"] == "twirl-spin-preserve-outfit")  # resolved through `extends`
         self.assertTrue(twirl["lines"]["pose"])
+        lighting = catalogue["choices"]["lighting"]  # the second option: studio lighting, its description as the line
+        rim = next(e for e in lighting if e["id"] == "subtle-rim")
+        self.assertEqual(rim["lines"], {"lighting": "Subtle rim lighting outlines the subject's silhouette."})
+        self.assertEqual(catalogue["groups"]["lighting"], [{"id": "studio", "label": "Studio"}])
+        self.assertEqual(catalogue["slots"]["lighting"]["group"], "Scene")
         (build_slot_choices.ROOT / "tmp").mkdir(exist_ok=True)
         tmp = Path(tempfile.mkdtemp(dir=build_slot_choices.ROOT / "tmp"))
         self.addCleanup(shutil.rmtree, tmp, True)

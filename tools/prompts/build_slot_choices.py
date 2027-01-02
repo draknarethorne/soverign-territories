@@ -1,6 +1,7 @@
 """Build st-slot-choices.json, the slot catalogue the ST Adaptations node and the panels read.
 
-Phase 1a publishes Pose only: every motion file with a pose (after `extends`): the shared library data/art/motion
+Phase 1a publishes Pose, and Lighting (every studio lighting file, data/art/studio/lighting) as the second option
+for trying the ST Queue group tiles. Pose: every motion file with a pose (after `extends`): the shared library data/art/motion
 grouped by folder, then the studio body views (data/art/studio/views/body, the Pose: line of edit, Alpha and studio
 cards), then theme and hero motion folders grouped by owner; and per set the poses its cards reference (`pose` and
 body `view`; a table card's {row.pose} counts every row of its scene recipe). Pose text written inline is counted, not
@@ -26,6 +27,7 @@ REGISTRY = ROOT / "data/art/_settings/prompt-slots.json"
 MOTION = ROOT / "data/art/motion"
 STUDIO = ROOT / "data/art/studio"
 VIEWS = STUDIO / "views/body"
+LIGHTING = STUDIO / "lighting"
 SETS = ROOT / "data/art/_sets"
 BASE_SETS = ROOT / "data/art/_base_sets"
 RECIPES = ROOT / "data/art/_settings/scene-recipes.json"
@@ -175,13 +177,30 @@ def set_poses(by_path: dict[str, str]) -> tuple[dict[str, dict], dict[str, Count
     return {s: {"pose": sorted(ids)} for s, ids in sorted(uses.items())}, other
 
 
+def lighting_choices() -> list[dict]:
+    """Lighting entries: every studio lighting file, its description as the Lighting: line (as the generator writes
+    it), in id order, all in one group (studio, the folder's owner)."""
+    entries = []
+    for path in sorted(LIGHTING.glob("*.json")):
+        data = _read(path)
+        if not data.get("description"):
+            continue
+        entries.append({"id": path.stem, "name": data.get("name", path.stem), "group": "studio",
+                        "source": _rel(path), "lines": {"lighting": data["description"].strip()}})
+    return entries
+
+
 def build() -> tuple[dict, dict[str, Counter]]:
     registry = Registry.from_file(REGISTRY)
     entries, by_path = pose_choices()
     sets, other = set_poses(by_path)
-    groups = [{"id": g, "label": group_label(g)} for g in dict.fromkeys(e["group"] for e in entries)]
-    catalogue = {"version": 1, "slots": registry.published(), "groups": {"pose": groups},
-                 "choices": {"pose": entries}, "sets": sets}
+    choices = {"pose": entries}
+    if "lighting" in registry.slots:
+        choices["lighting"] = lighting_choices()
+    groups = {slot: [{"id": g, "label": group_label(g)} for g in dict.fromkeys(e["group"] for e in items)]
+              for slot, items in choices.items()}
+    catalogue = {"version": 1, "slots": registry.published(), "groups": groups,
+                 "choices": choices, "sets": sets}
     return catalogue, other
 
 
@@ -193,8 +212,9 @@ def main(argv=None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(catalogue, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     poses = catalogue["choices"]["pose"]
+    lighting = catalogue["choices"].get("lighting", [])
     print(f"{_rel(args.out) if args.out.is_relative_to(ROOT) else args.out}: {len(poses)} poses in "
-          f"{len(catalogue['groups']['pose'])} groups, {len(catalogue['sets'])} sets")
+          f"{len(catalogue['groups']['pose'])} groups, {len(lighting)} lighting choices, {len(catalogue['sets'])} sets")
     for set_name, counts in sorted(other.items()):
         print(f"  {set_name}: " + ", ".join(f"{n} {kind} pose card(s)" for kind, n in sorted(counts.items())))
     return 0

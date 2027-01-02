@@ -59,12 +59,12 @@ const entriesOf = (jobs) => jobs.map((job) => ({ key: job.path ?? "(unsaved open
 
 // Queues the entries ({key, job, values}) one by one in the reused "ST Queue" tab; returns runBatch's result. A job
 // built while planning (graphs, for Adaptations choices) is copied per entry with its choices set; others are built here.
-function execute(entries, images, runs, build, graphs = new Map()) {
+function execute(entries, images, runs, build, graphs = new Map(), catalogue = null) {
   const byKey = new Map(entries.map((e) => [e.key, e]));
   return queueInTab(TAB, entries.map((e) => e.key), images, runs, async (key) => {
     const { job, values } = byKey.get(key);
     const graph = graphs.get(job);
-    return graph ? applyVariant(plainCopy(graph), values) : await build(job);
+    return graph ? applyVariant(plainCopy(graph), values, catalogue) : await build(job);
   }, (done, total, key) => show(`Queued ${done} of ${total}\n${key}`));
 }
 
@@ -307,7 +307,7 @@ function render(root) {
     if (!await confirmLarge(p, p.total)) return;
     try {
       show(outcome(await execute(p.entries, p.images, p.runs, (job) => buildJob(job, paths, choices, graph, openPath),
-        p.graphs), p.total));
+        p.graphs, catalogue), p.total));
     } catch (e) {
       show(`Stopped: ${e.message ?? e}`);
     }

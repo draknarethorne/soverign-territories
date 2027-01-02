@@ -3,7 +3,7 @@
 // own. The pop-up has the option's setting (adaptation_jobs.js MODES) and, for Choose, a filterable list. state is the
 // panel memory's {on, only, options}, changed in place (on Done) so the selections survive switching sidebar tabs.
 import { groupLabel } from "./adaptations.js";
-import { MODES, modeLabels, optionLabel, selectionSummary, slotGroups, slotItems } from "./adaptation_jobs.js";
+import { MODES, modeLabels, optionLabel, optionPlural, selectionSummary, slotGroups, slotItems } from "./adaptation_jobs.js";
 import { openDialog } from "./st_dialog.js";
 import { checkList } from "./st_picker.js";
 import { button, element, toggleSwitch } from "./st_ui.js";
@@ -27,7 +27,7 @@ function optionSection(catalogue, slot, setting, changed) {
   const picked = new Set(setting.picks);
   const items = (catalogue?.choices?.[slot] ?? []).map((c) => ({ id: c.id, label: c.name ?? c.id,
     group: groupLabel(catalogue, slot, c.group) }));
-  const list = checkList({ items, picked, placeholder: `Filter ${optionLabel(catalogue, slot).toLowerCase()}s`,
+  const list = checkList({ items, picked, placeholder: `Filter ${optionPlural(catalogue, slot)}`,
     onChange: () => { setting.picks = [...picked]; changed(); } });
   const draw = () => {
     for (const b of seg.children) b.classList.toggle("on", b.dataset.mode === setting.mode);

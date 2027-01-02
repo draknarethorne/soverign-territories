@@ -316,7 +316,13 @@ task links its source, which keeps the detail.
   the chain. Beacon's slot registry names the groups and their members;
   Harbor builds the nodes, the panel's group tiles (a row and pop-up per
   option) and the regeneration. Node per group is agreed; on the node,
-  each option opens its own pop-up (January 2). **Gate:** Beacon's groups
+  each option opens its own pop-up (January 2). **Progress:** Lighting
+  is the second option (January 2): it is in the registry (Scene group,
+  provisional) and the catalogue (12 studio lighting choices), and it has
+  its own tile, pop-up and line items in ST Queue. Until the Scene node
+  exists, jobs apply it through ST Adaptations' override field
+  ([as built](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027)).
+  **Gate:** Beacon's groups
   (Q-095bbee8af3a-18 and -20). Same words as SC18.
 - [ ] **P3 ai** SC19 Several poses in one queue (January 1, 2027, user:
   "We'll eventually need to work on the multi-selection of poses in a

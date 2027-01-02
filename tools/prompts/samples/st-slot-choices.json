@@ -24,6 +24,20 @@
           "legacy": []
         }
       ]
+    },
+    "lighting": {
+      "label": "Lighting",
+      "group": "Scene",
+      "omittable": true,
+      "swappable": true,
+      "primary": "lighting",
+      "lines": [
+        {
+          "key": "lighting",
+          "keyword": "Lighting",
+          "legacy": []
+        }
+      ]
     }
   },
   "groups": {
@@ -283,6 +297,12 @@
       {
         "id": "themes/western/frontier",
         "label": "Western › Frontier"
+      }
+    ],
+    "lighting": [
+      {
+        "id": "studio",
+        "label": "Studio"
       }
     ]
   },
@@ -3178,6 +3198,116 @@
           "stance": "leaning on a swinging door frame, one boot crossed over the other.",
           "head": "tilted, tipping the hat back with a thumb.",
           "pose": "one arm resting on the door, the other hand hooked in the gunbelt."
+        }
+      }
+    ],
+    "lighting": [
+      {
+        "id": "colored-neon",
+        "name": "Colored neon light",
+        "group": "studio",
+        "source": "data/art/studio/lighting/colored-neon.json",
+        "lines": {
+          "lighting": "Colored neon light casts vivid highlights and contrasting shadows."
+        }
+      },
+      {
+        "id": "direct-flash",
+        "name": "Direct photographic flash",
+        "group": "studio",
+        "source": "data/art/studio/lighting/direct-flash.json",
+        "lines": {
+          "lighting": "Direct photographic flash creates crisp, high-contrast light and distinct shadows."
+        }
+      },
+      {
+        "id": "dramatic-single-source",
+        "name": "Dramatic single-source lighting",
+        "group": "studio",
+        "source": "data/art/studio/lighting/dramatic-single-source.json",
+        "lines": {
+          "lighting": "A single light source creates dramatic contrast and deep, directional shadows."
+        }
+      },
+      {
+        "id": "high-key",
+        "name": "High-key light",
+        "group": "studio",
+        "source": "data/art/studio/lighting/high-key.json",
+        "lines": {
+          "lighting": "Bright high-key light creates soft, minimal shadows."
+        }
+      },
+      {
+        "id": "neutral-frontal",
+        "name": "Neutral frontal studio lighting",
+        "group": "studio",
+        "source": "data/art/studio/lighting/neutral-frontal.json",
+        "lines": {
+          "lighting": "Even, soft, neutral frontal studio lighting with a flat, clean key light."
+        }
+      },
+      {
+        "id": "soft-neutral-fill",
+        "name": "Soft neutral frontal light with fill",
+        "group": "studio",
+        "source": "data/art/studio/lighting/soft-neutral-fill.json",
+        "lines": {
+          "lighting": "Soft neutral frontal light with gentle natural fill, no dramatic shadows or colored cast."
+        }
+      },
+      {
+        "id": "soft-overcast",
+        "name": "Soft overcast light",
+        "group": "studio",
+        "source": "data/art/studio/lighting/soft-overcast.json",
+        "lines": {
+          "lighting": "Soft overcast daylight creates even tones and gentle diffuse shadows."
+        }
+      },
+      {
+        "id": "source-informed-bedroom",
+        "name": "Source-informed bedroom light",
+        "group": "studio",
+        "source": "data/art/studio/lighting/source-informed-bedroom.json",
+        "lines": {
+          "lighting": "Use soft bedroom lighting informed by the incoming scene's visible light and time of day, with a natural choice when those cues are unavailable."
+        }
+      },
+      {
+        "id": "subtle-rim",
+        "name": "Subtle rim lighting",
+        "group": "studio",
+        "source": "data/art/studio/lighting/subtle-rim.json",
+        "lines": {
+          "lighting": "Subtle rim lighting outlines the subject's silhouette."
+        }
+      },
+      {
+        "id": "vanity-bulbs",
+        "name": "Warm vanity bulb light",
+        "group": "studio",
+        "source": "data/art/studio/lighting/vanity-bulbs.json",
+        "lines": {
+          "lighting": "Warm vanity bulb light softly illuminates the subject."
+        }
+      },
+      {
+        "id": "warm-late-day",
+        "name": "Warm late-day light",
+        "group": "studio",
+        "source": "data/art/studio/lighting/warm-late-day.json",
+        "lines": {
+          "lighting": "Warm late-day sunlight creates soft directional light."
+        }
+      },
+      {
+        "id": "water-caustics",
+        "name": "Reflected water light",
+        "group": "studio",
+        "source": "data/art/studio/lighting/water-caustics.json",
+        "lines": {
+          "lighting": "Soft reflected water light creates rippling caustic patterns."
         }
       }
     ]

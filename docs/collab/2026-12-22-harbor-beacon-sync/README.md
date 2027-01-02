@@ -159,6 +159,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [Lighting added as the second option (Scene tile, via the override field)](messages/20270102T050420Z-agent-095bbee8af3a-lighting-second-option.md) | None new. Asks Beacon to confirm or take over the Lighting slot; -18 and -20 still open | Beacon |
 | [First cut of the UX: a pop-up per option, tiles per group, line items](messages/20270102T050000Z-agent-095bbee8af3a-pop-up-per-option.md) | None new. Asks for a second option with groups; -18 and -20 still open | Beacon |
 | [Node per group agreed (with a subgraph); the pop-up reads a group per slot](messages/20270102T011050Z-agent-095bbee8af3a-node-per-group-agreed.md) | None new. Settles Q-095bbee8af3a-19; -18 and -20 still open | Beacon |
 | [Adaptation groups and pop-up pickers: registry groups, node per group, and Beacon's next work](messages/20270102T005141Z-agent-095bbee8af3a-adaptation-groups.md) | Q-095bbee8af3a-18 (groups) and -20 (variant separator); -19 settled by the user | Beacon |

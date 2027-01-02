@@ -1,6 +1,7 @@
 // Run: node tools/workflows/sovereign_territories_nodes/tests/adaptation_jobs.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
-import { applyVariant, asksForChoices, expandJobs, graphVariants, selectionSummary, slotGroups, slotItems } from "../web/adaptation_jobs.js";
+import { allLabel, applyVariant, asksForChoices, expandJobs, graphVariants, overrideWith, panelSlots, selectionSummary, slotGroups,
+  slotItems } from "../web/adaptation_jobs.js";
 
 const catalogue = {
   slots: { pose: { label: "Pose", omittable: false } },
@@ -84,4 +85,30 @@ assert.deepEqual(slotItems({ mode: "all" }, catalogue, "pose"), [{ id: null, lab
 assert.deepEqual(slotItems({ mode: "current" }, catalogue, "pose"), [{ id: null, label: "Use current" }]);
 assert.deepEqual(slotItems({ mode: "workflow" }, catalogue, "pose"), []);
 assert.deepEqual(slotItems(undefined, catalogue, "pose"), []);
+
+// A second option in its own group (Lighting in Scene), with no ST Adaptations widget: the panel offers it from the
+// catalogue, the jobs are the cross product, and the job writes it into the override field.
+const two = {
+  ...catalogue,
+  slots: { ...catalogue.slots, lighting: { label: "Lighting", group: "Scene", omittable: true, primary: "lighting",
+    lines: [{ key: "lighting", keyword: "Lighting", legacy: [] }] } },
+  groups: { ...catalogue.groups, lighting: [{ id: "studio", label: "Studio" }] },
+  choices: { ...catalogue.choices, lighting: [{ id: "rim", name: "Rim", group: "studio", lines: { lighting: "Rim light." } },
+    { id: "flash", name: "Flash", group: "studio", lines: { lighting: "Direct flash." } }] },
+};
+assert.deepEqual(panelSlots(two), ["pose", "lighting"]);
+assert.deepEqual(panelSlots(null), ["pose"]);
+assert.deepEqual(slotGroups(two), [{ id: "pose", label: "Pose", slots: ["pose"] }, { id: "Scene", label: "Scene", slots: ["lighting"] }]);
+assert.equal(allLabel(two, "lighting"), "(all lighting)");
+const both = { on: true, options: { pose: { mode: "pick", picks: ["run", "kneel"] }, lighting: { mode: "pick", picks: ["rim"] } } };
+assert.equal(asksForChoices({ on: true, options: { lighting: { mode: "pick", picks: ["rim"] } } }), true);
+assert.deepEqual(graphVariants(v3(), both, two).variants.map((v) => v.label),
+  ["Pose: Action › Running, Lighting: Studio › Rim", "Pose: Action › Kneeling, Lighting: Studio › Rim"]);
+assert.deepEqual(selectionSummary(both, two).lines, ["Pose: Running, Kneeling", "Lighting: Rim"]);
+assert.equal(selectionSummary({ on: true, options: { lighting: { mode: "all" } } }, two).upTo, 2);
+const lit = applyVariant({ nodes: [{ id: 7, type: "STAdaptations", widgets_values: [false, "Use current", "Head: up\nLighting: old", "heroes", ""] }] },
+  { pose: "run", lighting: "flash" }, two);
+assert.deepEqual(lit.nodes[0].widgets_values, [true, "run", "Head: up\nLighting: Direct flash.", "heroes", ""]);
+assert.equal(overrideWith("Lighting: old\n\nHead: up", two, "lighting", "Use current"), "Head: up");
+assert.equal(overrideWith("", two, "lighting", "rim"), "Lighting: Rim light.");
 console.log("adaptation_jobs ok");

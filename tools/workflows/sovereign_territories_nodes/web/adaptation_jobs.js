@@ -10,12 +10,22 @@ export const MODES = ["workflow", "current", "all", "pick"];
 export const WORKFLOW = "Use workflow setting";
 
 export const optionLabel = (catalogue, slot) => catalogue?.slots?.[slot]?.label ?? slot;
-export const allLabel = (catalogue, slot) => `(all ${optionLabel(catalogue, slot).toLowerCase()}s)`;
+// "poses", but "lighting": an option named by a mass noun in -ing takes no s.
+export const optionPlural = (catalogue, slot) => {
+  const word = optionLabel(catalogue, slot).toLowerCase();
+  return word.endsWith("ing") ? word : `${word}s`;
+};
+export const allLabel = (catalogue, slot) => `(all ${optionPlural(catalogue, slot)})`;
 export const modeLabels = (catalogue, slot) => ({ workflow: WORKFLOW, current: USE_CURRENT,
   all: allLabel(catalogue, slot), pick: "Choose ..." });
 
 // Every choice an option can be given in the panel, across sets, in library order.
 export const allChoices = (catalogue, slot) => (catalogue?.choices?.[slot] ?? []).map((c) => c.id);
+
+// The options the panel offers: every swappable slot the catalogue publishes, in its order (the node's own SLOTS
+// when there is no catalogue). A slot without an ST Adaptations widget is applied through its override field.
+export const panelSlots = (catalogue) => (catalogue?.slots
+  ? Object.keys(catalogue.slots).filter((slot) => catalogue.slots[slot]?.swappable !== false) : SLOTS);
 
 const settingOf = (selection, slot) => {
   const s = selection?.options?.[slot];
@@ -24,11 +34,11 @@ const settingOf = (selection, slot) => {
 
 // True when Adaptations is on and at least one option asks for something other than the workflow's own choice.
 export const asksForChoices = (selection) => Boolean(selection?.on)
-  && SLOTS.some((slot) => settingOf(selection, slot).mode !== "workflow");
+  && Object.keys(selection?.options ?? {}).some((slot) => settingOf(selection, slot).mode !== "workflow");
 
 // The pop-up's tabs: [{id, label, slots}] in first-seen order. A slot's group is the catalogue's slots[slot].group
 // (a label, or {id, label}); a slot without one is a tab of its own under its option label.
-export function slotGroups(catalogue, slots = SLOTS) {
+export function slotGroups(catalogue, slots = panelSlots(catalogue)) {
   const tabs = [];
   for (const slot of slots) {
     const g = catalogue?.slots?.[slot]?.group;
@@ -50,7 +60,7 @@ export function selectionSummary(selection, catalogue, { shown = 3 } = {}) {
   const problems = [];
   let perWorkflow = 1;
   let upTo = 1;
-  for (const slot of SLOTS) {
+  for (const slot of panelSlots(catalogue)) {
     const s = settingOf(selection, slot);
     const label = optionLabel(catalogue, slot);
     if (s.mode === "workflow") continue;
@@ -100,7 +110,7 @@ export function graphVariants(graph, selection, catalogue) {
   if (!promptNodes(graph).swap) return { variants: [{ values: null, label: "" }], unchanged: true };
   const set = workflowSet(graph);
   let variants = [{}];
-  for (const slot of SLOTS) {
+  for (const slot of panelSlots(catalogue)) {
     const values = slotValues(settingOf(selection, slot), catalogue, slot, set);
     variants = variants.flatMap((v) => values.map((value) => (value === undefined ? v : { ...v, [slot]: value })));
   }
@@ -114,13 +124,30 @@ export function graphVariants(graph, selection, catalogue) {
   };
 }
 
-// Sets the job's ST Adaptations widgets (switched on, each option's value); returns the graph.
-export function applyVariant(graph, values) {
+// The override text with one slot's lines replaced: its registered keyword lines dropped, then, for a choice, each
+// of the choice's lines written as "Keyword: text" (Use current leaves the prompt's own lines).
+export function overrideWith(override, catalogue, slot, value) {
+  const lines = catalogue?.slots?.[slot]?.lines ?? [];
+  const keywords = new Set(lines.flatMap((ln) => [ln.keyword, ...(ln.legacy ?? [])]));
+  const kept = String(override ?? "").split(/\r?\n/)
+    .filter((raw) => raw.trim() && !keywords.has(raw.trim().split(":")[0].trim()));
+  const choice = value === USE_CURRENT ? null : catalogue?.choices?.[slot]?.find((c) => c.id === value);
+  const added = choice ? lines.filter((ln) => choice.lines?.[ln.key]).map((ln) => `${ln.keyword}: ${choice.lines[ln.key]}`) : [];
+  return [...kept, ...added].join("\n");
+}
+
+// Sets the job's ST Adaptations widgets (switched on, each option's value); returns the graph. An option without a
+// widget of its own (Lighting, until its group node) is written into the override field from the catalogue.
+export function applyVariant(graph, values, catalogue = null) {
   if (!values) return graph;
   const node = promptNodes(graph).swap;
   if (!node) return graph;
   const current = swapValues(graph);
-  for (const [slot, value] of Object.entries(values)) current[SWAP_WIDGETS.indexOf(slot)] = value;
+  const at = SWAP_WIDGETS.indexOf("override");
+  for (const [slot, value] of Object.entries(values)) {
+    if (SWAP_WIDGETS.includes(slot)) current[SWAP_WIDGETS.indexOf(slot)] = value;
+    else current[at] = overrideWith(current[at], catalogue, slot, value);
+  }
   current[SWAP_WIDGETS.indexOf("adaptations")] = true;
   node.widgets_values = current;
   return graph;
