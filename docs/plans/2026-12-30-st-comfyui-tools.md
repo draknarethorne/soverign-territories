@@ -287,16 +287,27 @@ task links its source, which keeps the detail.
   through a Python twin; Harbor built it as `tools/workflows/prompt_link.py`,
   with one fixture of input and expected graphs both languages must
   produce (`test_prompt_link.py`, run by `bin\validate.cmd`).
-- [ ] **P3 ai** SC18 Adaptations picker pop-ups (December 31, user:
-  "That's not an immediate need", to add to the plan). Options with
-  several choices open in a larger pop-up, like the Load Image node's
-  image picker, in the ST Adaptations node and in ST Queue; on close, the
-  node or panel lists what is chosen for each, so the choices are
-  visible without Preview. Part of reviewing the GUI with the user as
-  each slice is used (user: "I don't know what a good GUI experience is
-  like until I use it"). **Gate:** SC15's pose picker in use, and enough
-  options that the inline lists get hard to read. Words in the
-  [SC15 source](#sc15-source-verbatim).
+- [ ] **P1 ai** SC18 Pop-up pickers in ST Queue and the nodes
+  (December 31, user: "That's not an immediate need"; raised to P1 on
+  January 1, 2027, user: "that's a major focus for you"). ST Queue becomes
+  a short column of summary rows (Images, Workflows, Engines,
+  Adaptations), each with a **Choose…** pop-up, like the Load Image
+  node's image picker. Preview becomes a pop-up table. The ST Adaptations
+  node opens the same Adaptations pop-up. Proposal and order of work:
+  [pop-up pickers](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-proposal-january-1-2027).
+  Part of reviewing the GUI with the user as each slice is used (user: "I
+  don't know what a good GUI experience is like until I use it").
+  **Gate:** the user agrees the proposal. Words in the
+  [SC15 source](#sc15-source-verbatim) and under
+  [adaptation groups and pop-ups](#adaptation-groups-and-pop-ups).
+- [ ] **P1 ai+Beacon** SC21 Adaptation groups (January 1, 2027, user).
+  The options are organized into groups: proposed as one ST Adaptations
+  node per group (Figure, Wardrobe, Scene, Camera, Look, Body), chained,
+  each with its own switch. Today's Pose-only node becomes Figure, and
+  the variant joins the picks along the chain. Beacon's slot registry
+  names the groups and their members; Harbor builds the nodes, the
+  panel's group tabs and the regeneration. **Gate:** Beacon's groups and
+  the user's agreement. Same proposal and words as SC18.
 - [ ] **P3 ai** SC19 Several poses in one queue (January 1, 2027, user:
   "We'll eventually need to work on the multi-selection of poses in a
   single queue as well"). Pick a top-level pose folder and queue its
@@ -1626,3 +1637,30 @@ Then:
 - Routes checked live with the pose: the real Run button, ST Queue,
   the ST Folder Queue node (petra_cole, 1 image) and the scratch-tab
   Run; each job carried `st_source` and the pick.
+
+### Adaptation groups and pop-ups
+
+**January 1, 2027 (user, after the pose matrix).** The user asked:
+
+> So, what is next to do?
+
+Then:
+
+> If we've proved poses - what is next?  Beacon needs more work!
+
+Then:
+
+> We'll want to start getting the new adaptations organized into groups on the new node or maybe a series of nodes focused on the adaptations - whatever will make the most sense in the GUI and ST panels.
+
+Then:
+
+> The ST Queue panel is getting quite complex and that's something to think about how it works with pop-ups instead of inline selections - that's a major focus for you and how you bring more things into the GUI
+
+Harbor's proposal is in the
+[panels design](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-proposal-january-1-2027):
+pop-up pickers in ST Queue ([SC18](#tasks), now P1) and one ST
+Adaptations node per group ([SC21](#tasks)). Beacon is asked for the
+groups in the slot registry, alongside closing the pose slice (the
+`Stance:` rename and the checker's data half) and the next slots'
+catalogues
+([message](../collab/2026-12-22-harbor-beacon-sync/messages/20270102T005141Z-agent-095bbee8af3a-adaptation-groups.md)).

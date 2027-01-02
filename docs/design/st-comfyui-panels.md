@@ -448,6 +448,97 @@ once it closes (SC18).
   takes the stage from its stage folder (`0_Edit` is edit). Only
   baseline Qwen workflows compose other engines.
 
+### Pop-up pickers and adaptation groups (proposal, January 1, 2027)
+
+Harbor's proposal, not yet agreed
+([SC18 and SC21](../plans/2026-12-30-st-comfyui-tools.md#tasks)). The
+user's direction: organize the adaptations into groups, on one node or a
+series of nodes, whichever suits the GUI and panels best; and ST Queue is
+getting complex, so pop-ups should replace inline selections.
+
+**Why.** ST Queue stacks five Ctrl+click lists, two number boxes and the
+Adaptations block in one narrow column, about 970 px tall with only Pose
+(checked January 1). The slot table has about 15 options that can be
+swapped now or later, so inline lists will not fit.
+
+**Panel shape: one summary row per choice, pop-ups to choose.**
+
+- ST Queue becomes a short column: **Images**, **Workflows**, **Engines**
+  and **Adaptations**. Each row is a one-line summary with a **Choose…**
+  button ("Images: 3 folders, at most 1 each (3 images)"). Below them are
+  runs per image, a live job count and estimate, then Preview and Queue.
+- **Choose…** opens a pop-up with room to work, like the Load Image
+  node's image picker. It has a folder tree on the left, a checkbox list or
+  thumbnail grid on the right, a filter box, All and None, then Done or
+  Cancel. On Done, the row lists what is chosen.
+  - **Images:** the folder tree with thumbnails. You can pick single
+    images as well as whole folders, which is SC1's picked images.
+  - **Workflows:** the folder tree with checkboxes, a V2 or V3 badge and
+    an Adaptations badge. It replaces today's browse list, multi-select
+    list and Chosen count.
+  - **Engines:** the engine and template checkboxes.
+  - **Adaptations:** one tab per group. Each option is a searchable list
+    of choices under the catalogue's labels (`label › name`). Picking
+    several choices shows the job count they multiply to.
+  - **Preview:** a table of the jobs (workflow, image, engine, choices)
+    instead of today's text list.
+- Shared modules: `web/st_dialog.js` (open, close, focus, Esc and Enter)
+  and `web/st_picker.js` (tree, list or grid, checkboxes and filter).
+  The panel and the nodes both use them. Colours come from ComfyUI's
+  theme variables. Switches stay for on/off settings and checkboxes for
+  picks (principle 7). Panel state survives sidebar switches, as it does
+  today.
+
+**Adaptation groups: one node per group (recommended).** The adaptations
+become a short chain of ST Adaptations nodes, one per group. Each passes
+`prompt` to the next, and `negative` too. Harbor's draft groups, taken from the
+[slot table](art-prompt-slots.md#slots); Beacon's slot registry decides
+the final names and members:
+
+| Group | Options |
+| --- | --- |
+| Figure | Pose, Expression, Gaze, Gesture |
+| Wardrobe | Wearing, Footwear, Headwear, Jewelry, Arms, Back, Holding |
+| Scene | Background, Setting, Lighting |
+| Camera | Camera, Framing, Photography |
+| Look | Hair, Hair colour, Makeup, Skin, Eye effect, Effects |
+| Body (test subjects only) | Build, Bust or chest, Legs |
+
+- **Why a node per group.** Each group has its own switch and can use
+  ComfyUI's bypass. A workflow holds only the groups that make sense for
+  it; a cleanup workflow may hold only Figure. The nodes stay short. A
+  new option adds a widget to one group's node, so saved
+  `widgets_values` keep their order.
+- **Order does not matter.** Each slot owns its own label line, so the
+  order of the chain does not change the result. Each node swaps only its
+  own choices' negative lines.
+- **Variant.** Each node takes an optional `variant` and adds its picks
+  in chain order; the last node feeds the prefix node. This settles
+  Q-095bbee8af3a-1; the separator is still to be agreed.
+- **On the node.** The drop-downs stay for a quick single pick, and they
+  stay the saved values. A short summary line shows the picks, and a
+  **Choose…** button opens the same Adaptations pop-up on that group's
+  tab.
+- **In ST Queue.** One Adaptations row. Its pop-up has a tab for each
+  group found in the chosen workflows, with counts ("Scene: 7 of 12
+  workflows").
+- **Today's node.** `STAdaptations` (Pose only) becomes the Figure
+  group. The 40 V3 workflows are regenerated, with no legacy alias (the
+  user's December 31 rule).
+- **Considered and not chosen:** one node with collapsible group
+  sections. It would have one switch for everything, grow long, and its
+  widget order would change with every slot added.
+
+**Order of work.** Each step ends with the user's GUI review.
+
+1. The shared dialog and picker modules, and the Adaptations pop-up in
+   ST Queue. It works today with Pose.
+2. The Workflows and Images pop-ups. Images brings SC1's single-image
+   picks.
+3. The Preview pop-up.
+4. The group nodes, once Beacon's registry has the groups. Start with
+   Figure (Pose, Expression, Gaze) and Scene (Background, Lighting).
+
 ### Phase 1a pose slice (Harbor's side)
 
 The first V3 template is `ST2_Qwen21_Edit_V3` (Qwen21 is V3's default
