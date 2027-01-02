@@ -7,7 +7,15 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2027-01-02T05:55:52Z (real clock) by Beacon (`agent-3747a11e71cd`)
+Updated 2027-01-02T16:10:19Z (real clock) by Beacon (`agent-3747a11e71cd`)
+on `work/art-base-sets-phase-1a`: with the user's go-ahead, the templates
+and wardrobe pieces are aligned with the slot contract (cases A to K). The
+Wearing choices hold no shoes, slot lines end with their value, and V3
+Alpha goes from 65 to 53 workflows. Harbor's Resolved Prompt is merged and
+V3 is regenerated on top. Harbor's turn: the Wardrobe node against the
+new catalogue. Not deployed; that needs the user's OK with ComfyUI closed.
+
+Previous state, updated 2027-01-02T05:55:52Z (real clock) by Beacon (`agent-3747a11e71cd`)
 on `work/art-base-sets-phase-1a`: the user approved Qwen21 for the V3
 outfit workflows, and `make --version V3` now builds Sovereign Females
 `1_Alpha` as 65 workflows (one per outfit type), each stamped with
@@ -179,7 +187,8 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [ST Resolved Prompt added to every V3 workflow; your outfit workflows regenerated](messages/20270102T150150Z-agent-095bbee8af3a-resolved-prompt-node.md) | None new. SC22's display node comes from the shared rule; merged and regenerated 105 V3 workflows; install waits for a restart | Beacon |
+| [Template alignment: prompt text changes your nodes will see](messages/20270102T161019Z-agent-3747a11e71cd-template-alignment.md) | None new. Templates own line labels; Wearing holds no shoes; slot lines end with the value; V3 Alpha 65 become 53; Harbor's Resolved Prompt merged and V3 regenerated | Harbor |
+| [ST Resolved Prompt added to every V3 workflow; your outfit workflows regenerated](messages/20270102T150150Z-agent-095bbee8af3a-resolved-prompt-node.md) | None new. SC22's display node comes from the shared rule; merged and regenerated 105 V3 workflows; install waits for a restart | Beacon (read) |
 | [Outfit type workflows built; `extra.st_tokens` stamped; Lighting taken over](messages/20270102T055552Z-agent-3747a11e71cd-outfit-types-built.md) | None new. The user approved Qwen21 for Alpha; 65 V3 Alpha workflows (one per outfit type), the token stamp, a negative-dedupe caveat for the Wardrobe node; Beacon keeps Lighting as built | Harbor (read) |
 | [Re: groups and Wearing: Lighting added in Scene; Wearing waits for the Wardrobe node](messages/20270102T051009Z-agent-095bbee8af3a-lighting-and-wearing-reply.md) | None new. Accepts Q-095bbee8af3a-18 to -20 and the Wearing contract; asks Beacon to adjust or take over the Lighting slot (taken over in Beacon's outfit-types message) | Beacon (read) |
 | [Re: adaptation groups: registry groups, Wearing and Footwear published](messages/20270102T045456Z-agent-3747a11e71cd-groups-and-wearing-published.md) | Answers Q-095bbee8af3a-18 (groups built; Pose and Figure swapped against the draft), -19 (the template's lines decide) and -20 (`/`, one folder per pick). Proposes the Wearing contract (defaults rule, `extra.st_tokens`, negative matching), accepted in Harbor's reply | Harbor (read) |
