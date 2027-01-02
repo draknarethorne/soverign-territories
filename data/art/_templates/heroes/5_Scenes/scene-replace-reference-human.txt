@@ -15,10 +15,10 @@ Photo-realistic full-body scene, head to toe, 85mm portrait photography, razor-s
 
 Edit the incoming image: Replace the previous outfit, accessories and setting with the selected scene and wardrobe.
 
-Wearing: {{WEARING}}.
+Wearing: {{WEARING}}
 Jewelry: {{JEWELRY}}.
 ?Back: {{BACK}}.
-Legs and feet: {{LEGS_FEET}}.
+Footwear: {{LEGS_FEET}}
 
 {{EFFECTS}}
 

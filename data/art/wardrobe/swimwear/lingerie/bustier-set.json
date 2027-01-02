@@ -2,7 +2,7 @@
   "id": "wardrobe/swimwear/lingerie/bustier-set",
   "kind": "wearing",
   "name": "Bustier Set",
-  "description": "only a {{PRIMARY}} strapless boned satin bustier with a sweetheart neckline that lifts the bust and brings it together, a {{METAL}} centre-front busk and matching high-cut briefs; shoulders and midriff bare; {{FOOTWEAR}}",
+  "description": "only a {{PRIMARY}} strapless boned satin bustier with a sweetheart neckline that lifts the bust and brings it together, a {{METAL}} centre-front busk and matching high-cut briefs; shoulders and midriff bare",
   "compatibleStages": [
     "pose"
   ],

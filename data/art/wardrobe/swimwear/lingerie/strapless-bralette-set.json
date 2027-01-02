@@ -2,7 +2,7 @@
   "id": "wardrobe/swimwear/lingerie/strapless-bralette-set",
   "kind": "wearing",
   "name": "Strapless Bralette Set",
-  "description": "only a {{PRIMARY}} strapless seamless bralette with a soft sweetheart top edge and matching low-rise briefs; shoulders, midriff and arms bare; {{FOOTWEAR}}",
+  "description": "only a {{PRIMARY}} strapless seamless bralette with a soft sweetheart top edge and matching low-rise briefs; shoulders, midriff and arms bare",
   "compatibleStages": [
     "pose"
   ],

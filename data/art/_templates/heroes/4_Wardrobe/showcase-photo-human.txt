@@ -20,12 +20,12 @@ Location: {{BACKGROUND}}.
 
 Shot: {{FRAMING}}.
 
-Wearing {{WEARING}}.
+Wearing: {{WEARING}}
 ?Headwear: {{HEADWEAR}}.
 ?Jewelry: {{JEWELRY}}.
-?Legs & feet: {{LEGS_FEET}}.
+?Footwear: {{LEGS_FEET}}
 
-{{POSE}}
+Pose: {{POSE}}
 
 ?Holding {{HOLDING}}.
 

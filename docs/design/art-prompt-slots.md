@@ -177,6 +177,25 @@ A male template uses `?Chest: {{CHEST}}` in place of the bust line.
 With the slot registry below, the template holds only `?{{TOKEN}}` on
 each line; the labels shown here are what the generator renders.
 
+Until then (template alignment, January 2): a template owns every line
+label and a piece holds only its value, so a swap replaces one labelled
+line. The Alpha pose, Bare, Wardrobe and Scene templates now label their
+pose line `Pose:` (the Alpha ones fill it from `{{VIEW}}`), write
+`Wearing:` with a colon, and use `Footwear:` in place of the legacy
+`Legs & feet:`; the view pieces no longer start with `View:` or
+`Standing A-pose:`. The 2_Studies head and pose-view templates render
+the view as `View: {{VIEW}}`: a view direction, kept apart from the
+pose. Two further rules keep the generator's output equal to what a swap
+writes:
+
+- A slot line ends with its value: no template punctuation after the
+  token (`Wearing: {{WEARING}}`, not `Wearing: {{WEARING}}.`), because a
+  swap replaces the value up to the end of the line.
+- A fixed template instruction never uses a slot keyword (`Stance:`,
+  `Head:`, `Pose:`, `Wearing:`, `Footwear:`, `Lighting:`), because a
+  swap would replace or fold it. The Bare templates' fixed
+  `Head: keep the face visible ...` is now an unlabelled sentence.
+
 ## Labels are a rendering choice
 
 The slot (its token and choice list) is the contract. The label in front
@@ -194,7 +213,8 @@ templates use labelled lines.
 
 - A published choice list holds each piece's rendered text, its default
   coupling and the palette values it needs. Wardrobe tokens nested in a
-  choice (`{{FOOTWEAR}}` inside wearing) are expanded one level from the
+  choice (`{{SHEEN}}` inside wearing; shoes moved to their own
+  `Footwear:` line in January) are expanded one level from the
   outfit's own card; colour tokens (`{{PRIMARY}}`) stay in the shared
   list and each workflow carries its hero's values (December 30 decision
   3; see "Wearing slot" below).
@@ -862,9 +882,9 @@ footwear and sheen), except for a few outlier pieces listed below.
    folder where two folders share a name
    (`athletic-leggings-and-crop-top`, `sets-leggings-and-crop-top`, as
    the base set already names them). Its `Wearing:` line is the piece as
-   the generator resolves it, with the nested `{{FOOTWEAR}}` and
-   `{{SHEEN}}` expanded from the pieces the outfit cards most often pair
-   it with, so the text matches today's prompts. Colour tokens stay (see
+   the generator resolves it, with the nested `{{SHEEN}}` expanded from
+   the piece the outfit cards most often pair it with, so the text
+   matches today's prompts. Colour tokens stay (see
    5). Choices carry their negatives.
 4. **Footwear is its own slot, defaulting from Wearing** (decision 8).
    A Wearing choice names its footwear (`defaults.footwear`: the
@@ -874,12 +894,12 @@ footwear and sheen), except for a few outlier pieces listed below.
    `defaultFrom: wearing`. Rule for the node: a slot left on `Use
    current` follows the default of a swapped slot it defaults from, so a
    new outfit brings its own shoes; an explicit Footwear pick wins.
-   Expression and Gaze defaulting from Pose reuse the same rule. Open
-   data question for the user: 24 swimwear pieces (athletic, backless,
-   bikini, lingerie, one-piece and the skin-tone base layer) end with
-   `{{FOOTWEAR}}`, so their `Wearing:` line repeats the `Footwear:` line
-   and a Footwear swap would leave the old shoes in the Wearing text.
-   Dropping that tail from those pieces fixes it but changes renders.
+   Expression and Gaze defaulting from Pose reuse the same rule. Shoes
+   live only on the `Footwear:` line: the 24 swimwear pieces (athletic,
+   backless, bikini, lingerie, one-piece and the skin-tone base layer)
+   no longer end with `{{FOOTWEAR}}`, and the Alpha pose, Bare Neutral
+   and Layers templates carry their own `?Footwear: {{FOOTWEAR}}.` line,
+   so a Footwear swap never leaves old shoes in the Wearing text.
 5. **Colour tokens are filled per workflow** (decision 3). Choice text
    keeps `{{PRIMARY}}`, `{{ACCENT_SOFT}}`, `{{METAL}}` and `{{MAGIC}}`,
    because the catalogue is shared by every hero. The generator stamps

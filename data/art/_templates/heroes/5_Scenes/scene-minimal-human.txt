@@ -16,10 +16,10 @@ Environment: {{BACKGROUND}}.
 
 ?{{BODY_CONTOUR}}
 
-Wearing {{WEARING}}.
+Wearing: {{WEARING}}
 ?Headwear: {{HEADWEAR}}.
 
-{{POSE}}
+Pose: {{POSE}}
 
 {{EFFECTS}}
 

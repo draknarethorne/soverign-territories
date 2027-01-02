@@ -4,7 +4,7 @@ Incoming image: the front-facing A-pose of {{HERO}}. Turn the same subject to th
 ----------------------------------------------------------------
 prompt:
 
-Pose: Standing A-pose, upright with feet apart, arms relaxed slightly away from the sides and open hands. {{VIEW}}
+Pose: Standing A-pose, upright with feet apart, arms relaxed slightly away from the sides and open hands. View: {{VIEW}}
 
 Background: {{BACKGROUND}}.
 

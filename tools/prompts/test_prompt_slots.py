@@ -120,7 +120,7 @@ class CatalogueTests(unittest.TestCase):
 
     def test_built_catalogue_is_consistent(self):
         catalogue, other = build_slot_choices.build()
-        other.pop("(library)", None)  # wardrobe notes (a wearing piece no outfit card uses keeps its {{FOOTWEAR}})
+        other.pop("(library)", None)  # wardrobe notes (a wearing piece no outfit card uses keeps its {{SHEEN}})
         self.assertEqual({s: dict(c) for s, c in other.items() if c}, {})  # every pose has one home; none written inline
         poses = catalogue["choices"]["pose"]
         ids = [e["id"] for e in poses]
@@ -163,7 +163,8 @@ class CatalogueTests(unittest.TestCase):
         bikini = wearing["halter-bikini"]["lines"]["wearing"]
         # nested pieces expanded from the outfit cards that wear it; colour tokens stay for the hero's values
         self.assertIn("in a lustrous satin-metallic finish", bikini)
-        self.assertTrue(bikini.endswith("bare feet with natural relaxed toes"))
+        self.assertNotIn("bare feet", bikini)  # the feet are the Footwear slot's, never nested in Wearing
+        self.assertTrue(all("{{FOOTWEAR}}" not in e["lines"]["wearing"] for e in wearing.values()))
         self.assertIn("{{PRIMARY}}", bikini)
         self.assertEqual(wearing["halter-bikini"]["defaults"], {"footwear": "barefoot-flexible"})
         self.assertLessEqual({e["defaults"]["footwear"] for e in wearing.values() if "defaults" in e}, footwear)

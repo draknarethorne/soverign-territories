@@ -971,7 +971,7 @@ class ArtPromptIntegrationTests(unittest.TestCase):
                          mock.patch("builtins.print"):
                         gp.generate(path)
                     positive = write.call_args.args[1].split("negative prompt:", 1)[0]
-                    self.assertIn("Standing A-pose: upright, feet apart", positive)
+                    self.assertIn("Pose: Standing A-pose, upright, feet apart", positive)
                     self.assertIn("Show the complete person from head to both feet", positive)
 
     def test_alpha_edit_views_drive_pose_without_changing_no_view_baselines(self):

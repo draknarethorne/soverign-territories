@@ -113,7 +113,7 @@ class Choices:
 
     def token_names(self) -> list[str]:
         """The hero tokens the wardrobe choices embed ({{PRIMARY}}, {{METAL}}, ...), without the nested slot
-        tokens ({{FOOTWEAR}}, {{SHEEN}}), which are pieces rather than hero values."""
+        tokens ({{SHEEN}}), which are pieces rather than hero values."""
         import re
 
         import build_slot_choices

@@ -2,7 +2,7 @@
   "id": "wardrobe/swimwear/athletic/sports-set",
   "kind": "wearing",
   "name": "Sports Bra and Bike Shorts",
-  "description": "only a {{PRIMARY}} athletic set in {{SHEEN}} with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a fitted compression sports bra with a low scoop neckline and thin racerback straps that lifts and centres the bust into a tight cleavage, and matching low-rise bike shorts; midriff bare; {{FOOTWEAR}}",
+  "description": "only a {{PRIMARY}} athletic set in {{SHEEN}} with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a fitted compression sports bra with a low scoop neckline and thin racerback straps that lifts and centres the bust into a tight cleavage, and matching low-rise bike shorts; midriff bare",
   "compatibleStages": [
     "pose"
   ],

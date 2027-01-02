@@ -2,7 +2,7 @@
   "id": "wardrobe/swimwear/lingerie/bralette-set",
   "kind": "wearing",
   "name": "Plunge Bralette Set",
-  "description": "only a {{PRIMARY}} soft wireless bralette set in {{SHEEN}} with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a bralette with a deep plunging V neckline and thin straps that draws the bust together at the centre, and matching low-rise briefs with thin elastic sides; midriff and abdomen bare; {{FOOTWEAR}}",
+  "description": "only a {{PRIMARY}} soft wireless bralette set in {{SHEEN}} with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a bralette with a deep plunging V neckline and thin straps that draws the bust together at the centre, and matching low-rise briefs with thin elastic sides; midriff and abdomen bare",
   "compatibleStages": [
     "pose"
   ],

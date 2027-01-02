@@ -569,8 +569,8 @@ Female retains six Edit showcases, Prime Custom and non-Prime heels;
 both heroes keep stages 4-6 locally.
 Angelica and Angelo (`angelica`, `angelo`) are the older pair: their wardrobe, layers and scenes stay hand-picked, but
 they have the same Phase 1 and Phase 2 as every other angel: the Alpha chain (1_Prime, 2_Bare, and for Angelica 4_Outfits/celestial and 3_Footwear with Barefoot and Heels), the head, view and body studies and the hair
-studies. Their pastel look is `art.defaultUnderlayer` in the identity, so the Prime A-pose wears it, and the pastel bikini ends in the shared `{{FOOTWEAR}}` slot like every other swimwear piece (barefoot in the A-pose, heels only in the Heels step;
-it used to carry its heels inside the text). The old single `X_Pose` card was retired; the pastel look stays as a layer test (`3_Layers/bikini/angelica-layer-angelic-pastel-bikini`).
+studies. Their pastel look is `art.defaultUnderlayer` in the identity, so the Prime A-pose wears it, and the A-pose template's `Footwear:` line gives the feet, as for every other swimwear piece (barefoot in the A-pose, heels only in the Heels step;
+it used to carry its heels inside the text, then a nested `{{FOOTWEAR}}` tail). The old single `X_Pose` card was retired; the pastel look stays as a layer test (`3_Layers/bikini/angelica-layer-angelic-pastel-bikini`).
 
 **Cross-set parity (November 2026 audit).** The sets were audited per phase and the gaps filled add-only from existing cards and library pieces, recoloured by each
 hero's identity (no curated wardrobe was copied wholesale). Every female hero has the core 12 hairstyles. The Sisters have Drakness's motion studies and her athletic,
@@ -1019,7 +1019,7 @@ sex where it differs), so existing cards need no change.
 | `framing` | How tight a head shot is | `studio/framing/*` | `bust-up` |
 | `expression` | Facial read | `motion/expressions/*` | per stage and sex (above) |
 | `underlayer` | What the A-pose wears | `wardrobe/swimwear/*`, hero `wearing/` pieces | triangle bikini / swim brief |
-| `footwear` | Shoes inside the swimwear piece (`{{FOOTWEAR}}`) | `wardrobe/footwear/*` | each sister's signature heels; `data/art/_settings/studio.json` `aPoseFootwear` is `barefoot` (default) and switches every female A-pose and underlayer test at once; `signature` brings back her heels, and a card's own `components.footwear` always wins |
+| `footwear` | The A-pose shoes: the `Footwear:` line of the Alpha pose, Bare Neutral and Layers templates (`{{FOOTWEAR}}`) | `wardrobe/footwear/*` | each sister's signature heels; `data/art/_settings/studio.json` `aPoseFootwear` is `barefoot` (default) and switches every female A-pose and underlayer test at once; `signature` brings back her heels, and a card's own `components.footwear` always wins |
 | `eye_effect` | Scene eye glow | `wardrobe/effects/eyes/*` | `partial-glow` |
 
 Pieces may carry an optional `tags` list (e.g. `studio`, `profile`, `swimwear`) purely for finding and ideation;

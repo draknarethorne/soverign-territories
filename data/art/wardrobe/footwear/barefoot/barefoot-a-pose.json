@@ -6,5 +6,5 @@
   "negatives": ["shoes", "heels", "high heels", "sandals", "boots", "footwear", "socks", "stockings"],
   "compatibleStages": ["alpha", "pose"],
   "tags": ["footwear", "barefoot", "a-pose", "female"],
-  "notes": "Fills {{FOOTWEAR}} inside the swimwear pieces. Used by the x-pose-barefoot cards, or for every A-pose when _settings/studio.json aPoseFootwear is 'barefoot'."
+  "notes": "Fills the Footwear: line ({{FOOTWEAR}}) of the Alpha pose templates. Used by the x-pose-barefoot cards, or for every A-pose when _settings/studio.json aPoseFootwear is 'barefoot'."
 }

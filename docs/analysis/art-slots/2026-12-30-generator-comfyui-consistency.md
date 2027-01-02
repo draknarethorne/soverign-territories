@@ -875,7 +875,9 @@ records the rules).
    `Wearing nothing but:`. Their pose copies stay separate (17
    workflows). Fix in the data (a `Pose:` label in those templates, the
    feet sentence moved to `Footwear:`, the label normalised); it changes
-   renders, so the user decides.
+   renders, so the user decides. **Fixed January 2** (user: "address the
+   issues and refactor things to get them aligned"); see
+   [Template alignment results](#template-alignment-results-beacon-january-2).
 2. **Outliers name themselves by the line that differs.** The runway
    figure is a `Body:` override on 5 outfits (`Gowns_Body`: Grecian
    Goddess and Long Evening gowns; `Bikini_Body`: multicolour triangle,
@@ -886,6 +888,51 @@ records the rules).
    so they collapse over pose only, in their own folders.
 4. **`source/three-quarter/Three_Quarter.json` stays alone**: its base
    card's pose text is not a published pose.
+
+## Template alignment results (Beacon, January 2)
+
+The user asked to find the cases where templates and data deviate from
+the slot contract and refactor them ("Part of this work is finding out
+those different types of cases and dealing with them"). The survey ran
+the registry over every hero template and the BS1e checker
+(`tools/prompts/check_slots.py`) over every prompt. The rules are in the
+[slot design](../../design/art-prompt-slots.md#template-skeleton).
+
+| Case | Deviation | Fix |
+| --- | --- | --- |
+| A | Pose on a bare `{{VIEW}}`/`{{POSE}}` line (Alpha Prime, Variant, Bare; Wardrobe, Scenes) | `Pose: {{VIEW}}` / `Pose: {{POSE}}`; 2_Studies head and pose-view use `View: {{VIEW}}` |
+| B | `Wearing {{WEARING}}` without a colon | `Wearing: {{WEARING}}` |
+| C | Legacy `Legs & feet:` / `Legs and feet:` | `Footwear:` |
+| D | Four background labels (`Environment:`, `Studio backdrop:`, `Location:`, `Background:`) | Deferred to the Environment slice (no Background slot yet) |
+| E | `Wearing nothing but:` | `Wearing: nothing but {{BASE_LAYER}}` |
+| F | Feet nested in Wearing: 25 swimwear pieces and Angelica's bikini ended `; {{FOOTWEAR}}`, so the Prime's feet hid in `Wearing:` and outfit cards stated them twice | Tail removed; Alpha templates gained `?Footwear: {{FOOTWEAR}}`; the generator nests only `{{SHEEN}}` |
+| G | `{{VIEW_NEG}}` missing from `pose-female` | `?{{VIEW_NEG}},` added |
+| H | View pieces embedded their label (13 `View:`, 2 `Standing A-pose:`) | Pieces hold values only |
+| I | Five outfit pieces hard-coded shoes at the end of the description (`leggings-and-crop-top` "matching flat trainers"; `boy-short-bikini`, `sarong-and-bikini`, `silk-slip-set` flat sandals; `multicolor-triangle-bikini` heels) while their cards chose other footwear | Tail removed; the cards' footwear pieces apply |
+| J | A fixed `Head:` instruction in the Bare templates used a Pose-slot keyword, so no pose choice matched | Unlabelled sentence |
+| K | Templates put a period after the slot token (`Footwear: {{FOOTWEAR}}.`), which a swap drops, so values stopped matching their choices | Slot lines end with the value |
+
+Results:
+
+- The checker's legacy-label lines fell from 10,952 to 13 (hand-made
+  `_reference` and Drakness curated files, left alone); lines without a
+  primary slot fell from 76,795 to 56,629. The rest are intentional:
+  Armor and Clothing keep the incoming pose, Head and View studies are
+  view-only, 3_Footwear preserves the outfit, Bare Figure's result line
+  is fixed text, dragons use their own templates.
+- Sovereign Females V3 Alpha: 65 workflows become 53. Prime, Variant,
+  Bare Base and Bare Neutral are one workflow each (Footwear follows the
+  pose as a swappable pick: `barefoot-a-pose` for the A-pose,
+  `barefoot-flexible` for the crouch). The 3_Footwear prompts did not
+  change.
+- Kept as data, not deviations: themed male outfits and clothing sets
+  whose boots or sandals are part of the garment ("tucked into boots"),
+  trunks and athletic pieces ending "bare feet", and the bare skin-study
+  edits that name the feet as skin to keep.
+
+Still open: D (Environment slice), the `clear-props-for-outfit`
+reference variants (user decision), `source/three-quarter`, and the
+runway-figure `Body:` and Source `Hair:` outliers.
 
 ## User source (verbatim, December 30)
 

@@ -288,7 +288,7 @@ SLOT_DEFAULTS = {
             "male": "data/art/wardrobe/swimwear/trunks/swim-brief.json",
         },
     },
-    # Swimwear pieces end with {{FOOTWEAR}}; males wear none.
+    # The Footwear: line of the Alpha pose templates (it was once nested inside the swimwear pieces); males wear none.
     "footwear": {
         "pose": {"female": "data/art/wardrobe/footwear/heels/matching-open-toed-heels.json"},
     },
@@ -903,8 +903,8 @@ def generate(card_path, tokens_only=False, dry_run=False):
         hero_defaults = {"underlayer": "defaultUnderlayer", "footwear": "defaultFootwear", "sheen": "defaultSheen", "realm": "defaultRealm",
                          "base_layer": "defaultBaseLayer", "bare_base": "defaultBareBase"}
         for slot in SLOT_DEFAULTS:
-            # Footwear and sheen tokens live inside the underlayer pieces (and the neutral base layer), so any template with one needs them.
-            uses_slot = "{{" + slot.upper() + "}}" in template or (slot in ("footwear", "sheen") and ("{{UNDERLAYER}}" in template or "{{BASE_LAYER}}" in template))
+            # Sheen tokens live inside the underlayer pieces (and the neutral base layer), so any template with one needs it.
+            uses_slot = "{{" + slot.upper() + "}}" in template or (slot == "sheen" and ("{{UNDERLAYER}}" in template or "{{BASE_LAYER}}" in template))
             if uses_slot:
                 if (slot in ("view", "background", "lighting", "camera", "photo_style")
                         and "{{ALPHA_POSE_NEG}}" in template and slot not in card.get("components", {})):

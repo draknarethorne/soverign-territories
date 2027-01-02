@@ -167,18 +167,21 @@ be next", one workflow per outfit type).** Design in the
   copies become 65 workflows, all 13 outfit-type folders as `<Type>.json`, two
   Body-override outliers as `<Type>_Body.json`; Footwear and Bare
   re-posed copies as `<Name>_Pose.json` beside the pose-keeping base.
-- [ ] Data finding (user, with Harbor): the Prime, Variant and Bare
-  base and neutral cards carry their pose on an unlabelled line (no
-  `Pose:`), and the Prime `Wearing:` has a feet sentence that changes
-  with the pose, so their 17 pose copies cannot collapse. See the
-  [consistency analysis](../analysis/art-slots/2026-12-30-generator-comfyui-consistency.md#wearing-slice-findings).
+- [x] Data finding (user, with Harbor): the Prime, Variant and Bare
+  base and neutral cards carried their pose on an unlabelled line (no
+  `Pose:`), and the Prime `Wearing:` had a feet sentence that changed
+  with the pose, so their 17 pose copies could not collapse. Fixed
+  January 2 with the template alignment (cases A to K): 65 workflows
+  become 53, each of the four is one workflow. See the
+  [consistency analysis](../analysis/art-slots/2026-12-30-generator-comfyui-consistency.md#template-alignment-results-beacon-january-2).
 - [ ] Harbor: the defaults rule, colour-token fill, negative matching and
   the outfit picker; then a deploy and renders (user's OK).
 - [ ] User decision: unify the 16 `clear-props-for-outfit` outfits with
   the other outfits' edit task.
-- [ ] User decision: drop the `{{FOOTWEAR}}` tail from the 24 swimwear
-  pieces so a Footwear swap does not leave the old shoes in `Wearing:`
-  (changes renders).
+- [x] Drop the `{{FOOTWEAR}}` tail from the 24 swimwear pieces so a
+  Footwear swap does not leave the old shoes in `Wearing:` (user,
+  January 2: "address the issues and refactor things to get them
+  aligned"); also five outfit pieces' hard-coded shoes (case I).
 
 Notes on the proposal:
 

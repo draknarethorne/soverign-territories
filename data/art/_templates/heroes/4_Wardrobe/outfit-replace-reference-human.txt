@@ -13,10 +13,10 @@ Photo-realistic full-body studio shot, head to toe, 85mm portrait photography, r
 
 Edit the incoming image: Replace the previous outfit, accessories and background with the selected wardrobe and studio setting.
 
-Wearing: {{WEARING}}.
+Wearing: {{WEARING}}
 Arms: {{ARMS}}.
 Jewelry: {{JEWELRY}}.
-Legs and feet: {{LEGS_FEET}}.
+Footwear: {{LEGS_FEET}}
 
 Overall: {{AESTHETIC}}.
 

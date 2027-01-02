@@ -16,12 +16,12 @@ Background: {{BACKGROUND}}.
 
 ?{{BODY_CONTOUR}}
 
-Wearing {{WEARING}}.
+Wearing: {{WEARING}}
 ?Headwear: {{HEADWEAR}}.
 Arms: {{ARMS}}.
 Jewelry: {{JEWELRY}}.
 ?Back: {{BACK}}.
-Legs & feet: {{LEGS_FEET}}.
+Footwear: {{LEGS_FEET}}
 
 ?Holding {{HOLDING}}.
 Overall: {{AESTHETIC}}.

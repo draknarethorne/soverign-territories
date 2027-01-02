@@ -16,13 +16,14 @@ Background: {{BACKGROUND}}.
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 ?Likeness: {{LIKENESS}}
 
-{{VIEW}}
+Pose: {{VIEW}}
 
 Figure: {{FIGURE}}.
 
 Skin: {{SKIN}}.
 
-Wearing: {{UNDERLAYER}}.
+Wearing: {{UNDERLAYER}}
+?Footwear: {{FOOTWEAR}}
 
 Hair: {{ALPHA_HAIR}}.
 

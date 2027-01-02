@@ -4,7 +4,7 @@ Incoming image: an A-pose or hair variant of {{HERO}}. Turn the same subject to 
 ----------------------------------------------------------------
 prompt:
 
-{{VIEW}}
+View: {{VIEW}}
 
 Background: {{BACKGROUND}}.
 

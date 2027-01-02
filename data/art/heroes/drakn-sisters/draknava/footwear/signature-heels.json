@@ -12,5 +12,5 @@
     "signature",
     "female"
   ],
-  "notes": "Her own A-pose heel (art.defaultFootwear), tied to her element and class. Fills {{FOOTWEAR}} inside the swimwear pieces."
+  "notes": "Her own A-pose heel (art.defaultFootwear), tied to her element and class. Fills the Alpha pose templates' Footwear: line ({{FOOTWEAR}})."
 }

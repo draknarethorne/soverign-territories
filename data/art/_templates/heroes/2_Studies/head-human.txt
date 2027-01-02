@@ -10,7 +10,7 @@ Background: {{BACKGROUND}}.
 
 {{FRAMING}}.
 
-{{VIEW}}
+View: {{VIEW}}
 
 {{KEEP_LINE}} Keep the wardrobe exactly as in the incoming image.
 

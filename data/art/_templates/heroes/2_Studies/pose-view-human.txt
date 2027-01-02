@@ -14,7 +14,7 @@ Background: {{BACKGROUND}}.
 
 Standing A-pose, the same stance as the incoming image: upright, feet set apart, arms relaxed slightly away from the sides, open hands.
 
-{{VIEW}}
+View: {{VIEW}}
 
 Keep the exact outfit from the incoming image.
 

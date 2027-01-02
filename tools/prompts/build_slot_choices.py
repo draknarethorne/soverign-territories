@@ -178,10 +178,10 @@ def set_poses(by_path: dict[str, str]) -> tuple[dict[str, dict], dict[str, Count
 
 # Wardrobe slots (1b wearing pilot): Wearing is every `wearing` piece in the library, Footwear every `legs_feet` piece
 # (the template's Footwear: line); both grouped by their wardrobe folder. A card's `footwear` component fills the
-# {{FOOTWEAR}} some wearing pieces end with, so it counts as a footwear use as well.
+# Alpha pose templates' Footwear: line ({{FOOTWEAR}}), so it counts as a footwear use as well.
 WARDROBE_SLOTS = {"wearing": ("wearing",), "footwear": ("legs_feet", "footwear")}
 WARDROBE_KINDS = {"wearing": "wearing", "footwear": "legs_feet"}
-NESTED = ("footwear", "sheen")  # tokens inside wearing pieces, expanded from the outfit cards that use the piece
+NESTED = ("sheen",)  # tokens inside wearing pieces, expanded from the outfit cards that use the piece
 
 
 def _generator():

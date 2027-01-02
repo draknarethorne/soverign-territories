@@ -1607,7 +1607,7 @@
         "group": "views/body",
         "source": "data/art/studio/views/body/back.json",
         "lines": {
-          "pose": "View: rear view, the whole body turned fully away so the back faces the camera, the head facing straight away, the hair falling down the back; same A-pose arms and stance."
+          "pose": "rear view, the whole body turned fully away so the back faces the camera, the head facing straight away, the hair falling down the back; same A-pose arms and stance."
         }
       },
       {
@@ -1616,7 +1616,7 @@
         "group": "views/body",
         "source": "data/art/studio/views/body/back-glance.json",
         "lines": {
-          "pose": "View: seen from behind, the torso facing away from the camera, the head turned over the shoulder so the face is in three-quarter profile glancing back toward the camera; same A-pose arms and stance."
+          "pose": "seen from behind, the torso facing away from the camera, the head turned over the shoulder so the face is in three-quarter profile glancing back toward the camera; same A-pose arms and stance."
         }
       },
       {
@@ -1737,7 +1737,7 @@
         "group": "views/body",
         "source": "data/art/studio/views/body/front.json",
         "lines": {
-          "pose": "View: front-facing, the whole body squarely facing the camera, head level, looking straight into the lens."
+          "pose": "front-facing, the whole body squarely facing the camera, head level, looking straight into the lens."
         }
       },
       {
@@ -1774,7 +1774,7 @@
         "group": "views/body",
         "source": "data/art/studio/views/body/profile-left.json",
         "lines": {
-          "pose": "View: full side profile, the whole body turned 90 degrees to face frame-left, the head in clean profile looking ahead toward frame-left; same A-pose arms and stance."
+          "pose": "full side profile, the whole body turned 90 degrees to face frame-left, the head in clean profile looking ahead toward frame-left; same A-pose arms and stance."
         }
       },
       {
@@ -1783,7 +1783,7 @@
         "group": "views/body",
         "source": "data/art/studio/views/body/profile-right.json",
         "lines": {
-          "pose": "View: full side profile, the whole body turned 90 degrees to face frame-right, the head in clean profile looking ahead toward frame-right; same A-pose arms and stance."
+          "pose": "full side profile, the whole body turned 90 degrees to face frame-right, the head in clean profile looking ahead toward frame-right; same A-pose arms and stance."
         }
       },
       {
@@ -1901,7 +1901,7 @@
         "group": "views/body",
         "source": "data/art/studio/views/body/standing-a-pose-legacy-female.json",
         "lines": {
-          "pose": "Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely)."
+          "pose": "Standing A-pose, upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely)."
         }
       },
       {
@@ -1910,7 +1910,7 @@
         "group": "views/body",
         "source": "data/art/studio/views/body/standing-a-pose-legacy-male.json",
         "lines": {
-          "pose": "Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely)."
+          "pose": "Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely)."
         }
       },
       {
@@ -1985,7 +1985,7 @@
         "group": "views/body",
         "source": "data/art/studio/views/body/three-quarter-left.json",
         "lines": {
-          "pose": "View: three-quarter view, the whole body turned about 45 degrees toward frame-left, the head turned the same way with the eyes still looking toward the camera; same A-pose arms and stance."
+          "pose": "three-quarter view, the whole body turned about 45 degrees toward frame-left, the head turned the same way with the eyes still looking toward the camera; same A-pose arms and stance."
         }
       },
       {
@@ -1994,7 +1994,7 @@
         "group": "views/body",
         "source": "data/art/studio/views/body/three-quarter-right.json",
         "lines": {
-          "pose": "View: three-quarter view, the whole body turned about 45 degrees toward frame-right, the head turned the same way with the eyes still looking toward the camera; same A-pose arms and stance."
+          "pose": "three-quarter view, the whole body turned about 45 degrees toward frame-right, the head turned the same way with the eyes still looking toward the camera; same A-pose arms and stance."
         }
       },
       {
@@ -6376,7 +6376,7 @@
         "group": "swimwear/athletic",
         "source": "data/art/wardrobe/swimwear/athletic/boy-short-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} sporty bikini with a fitted plunging crop top and matching boy-short bottoms with a {{METAL}} waistband; midriff bare; matching {{PRIMARY}} flat sandals"
+          "wearing": "only a {{PRIMARY}} sporty bikini with a fitted plunging crop top and matching boy-short bottoms with a {{METAL}} waistband; midriff bare"
         },
         "defaults": {
           "footwear": "canvas-sneakers"
@@ -6433,7 +6433,7 @@
         "group": "swimwear/athletic",
         "source": "data/art/wardrobe/swimwear/athletic/high-cut-leotard.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} sleeveless high-cut leotard with a deep scooped neckline to the sternum and {{METAL}} trim, cut high at the hips; arms and legs bare; clean {{PRIMARY}} canvas sneakers with white rubber toe caps and soles and flat white laces"
+          "wearing": "only a {{PRIMARY}} sleeveless high-cut leotard with a deep scooped neckline to the sternum and {{METAL}} trim, cut high at the hips; arms and legs bare"
         },
         "defaults": {
           "footwear": "canvas-sneakers"
@@ -6454,7 +6454,7 @@
         "group": "swimwear/athletic",
         "source": "data/art/wardrobe/swimwear/athletic/leggings-and-crop-top.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} fitted plunging crop top and matching high-waist full-length leggings with {{METAL}} piping; midriff bare; matching flat trainers"
+          "wearing": "only a {{PRIMARY}} fitted plunging crop top and matching high-waist full-length leggings with {{METAL}} piping; midriff bare"
         },
         "defaults": {
           "footwear": "canvas-sneakers"
@@ -6475,7 +6475,7 @@
         "group": "swimwear/athletic",
         "source": "data/art/wardrobe/swimwear/athletic/sports-set.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} athletic set in a lustrous satin-metallic finish with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a fitted compression sports bra with a low scoop neckline and thin racerback straps that lifts and centres the bust into a tight cleavage, and matching low-rise bike shorts; midriff bare; clean {{PRIMARY}} canvas sneakers with white rubber toe caps and soles and flat white laces"
+          "wearing": "only a {{PRIMARY}} athletic set in a lustrous satin-metallic finish with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a fitted compression sports bra with a low scoop neckline and thin racerback straps that lifts and centres the bust into a tight cleavage, and matching low-rise bike shorts; midriff bare"
         },
         "defaults": {
           "footwear": "canvas-sneakers"
@@ -6487,7 +6487,7 @@
         "group": "swimwear/athletic",
         "source": "data/art/wardrobe/swimwear/athletic/sporty-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} sporty crop-style bikini top with a racerback cut and {{ACCENT_SOFT}} trim, and matching low-rise boy-short bottoms; midriff bare; clean {{PRIMARY}} canvas sneakers with white rubber toe caps and soles and flat white laces"
+          "wearing": "only a {{PRIMARY}} sporty crop-style bikini top with a racerback cut and {{ACCENT_SOFT}} trim, and matching low-rise boy-short bottoms; midriff bare"
         },
         "defaults": {
           "footwear": "canvas-sneakers"
@@ -6499,7 +6499,7 @@
         "group": "swimwear/backless",
         "source": "data/art/wardrobe/swimwear/backless/backless-halter-one-piece.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} satin-metallic halter one-piece with a deep plunging front held by a single narrow tie behind the neck, cut high at the hips; the entire back from the nape to the low waist is one clear expanse of bare skin and spine, the only fabric near it a thin tie at the neck; arms and legs bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} satin-metallic halter one-piece with a deep plunging front held by a single narrow tie behind the neck, cut high at the hips; the entire back from the nape to the low waist is one clear expanse of bare skin and spine, the only fabric near it a thin tie at the neck; arms and legs bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6511,7 +6511,7 @@
         "group": "swimwear/backless",
         "source": "data/art/wardrobe/swimwear/backless/chain-harness-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} satin plunge bikini whose top is held by fine {{METAL}} chains in place of straps: a slim chain halter around the neck and two delicate chains falling to the sides of the waist, the back from nape to waist a clear expanse of bare skin; a matching high-cut bottom with thin {{METAL}} chain side-links; midriff bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} satin plunge bikini whose top is held by fine {{METAL}} chains in place of straps: a slim chain halter around the neck and two delicate chains falling to the sides of the waist, the back from nape to waist a clear expanse of bare skin; a matching high-cut bottom with thin {{METAL}} chain side-links; midriff bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6523,7 +6523,7 @@
         "group": "swimwear/backless",
         "source": "data/art/wardrobe/swimwear/backless/strapless-plunge-bodysuit.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} strapless plunging one-piece bodysuit in a lustrous satin finish with a sculpted, boned front that holds the bust lifted and together on its own, cut very high at the hips; shoulders and arms bare, the back open from the top of the spine to the low waist as one clear expanse of bare skin; legs bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} strapless plunging one-piece bodysuit in a lustrous satin finish with a sculpted, boned front that holds the bust lifted and together on its own, cut very high at the hips; shoulders and arms bare, the back open from the top of the spine to the low waist as one clear expanse of bare skin; legs bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6669,7 +6669,7 @@
         "group": "swimwear/base",
         "source": "data/art/wardrobe/swimwear/base/skin-tone-base-layer.json",
         "lines": {
-          "wearing": "a seamless, skin-tone-matched base layer that follows the body exactly, one smooth continuous surface in the wearer's own skin tone; {{FOOTWEAR}}"
+          "wearing": "a seamless, skin-tone-matched base layer that follows the body exactly, one smooth continuous surface in the wearer's own skin tone"
         }
       },
       {
@@ -6678,7 +6678,7 @@
         "group": "swimwear/bikini",
         "source": "data/art/wardrobe/swimwear/bikini/armor-bikini.json",
         "lines": {
-          "wearing": "only a fantasy armor bikini of {{METAL}} with thin {{PRIMARY}} leather straps: a sculpted metal bra of two curved cups set close together at the centre front, lifting the bust into a deep, tight cleavage, joined by thin leather straps; and a low-slung belt of two small metal plates, one at the front and one at the back, on thin leather straps at the hips; midriff and abdomen bare; bare feet with natural relaxed toes"
+          "wearing": "only a fantasy armor bikini of {{METAL}} with thin {{PRIMARY}} leather straps: a sculpted metal bra of two curved cups set close together at the centre front, lifting the bust into a deep, tight cleavage, joined by thin leather straps; and a low-slung belt of two small metal plates, one at the front and one at the back, on thin leather straps at the hips; midriff and abdomen bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6690,7 +6690,7 @@
         "group": "swimwear/bikini",
         "source": "data/art/wardrobe/swimwear/bikini/bandeau-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} strapless bandeau bikini top with a small {{ACCENT_SOFT}} centre knot and matching high-cut bottom; shoulders, midriff and hips bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} strapless bandeau bikini top with a small {{ACCENT_SOFT}} centre knot and matching high-cut bottom; shoulders, midriff and hips bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6702,7 +6702,7 @@
         "group": "swimwear/bikini",
         "source": "data/art/wardrobe/swimwear/bikini/halter-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} halter bikini in a lustrous satin-metallic finish with a subtle {{METAL}} sheen: a plunging triangle top that ties behind the neck and at the back, and a matching high-cut bottom with thin side ties; midriff bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} halter bikini in a lustrous satin-metallic finish with a subtle {{METAL}} sheen: a plunging triangle top that ties behind the neck and at the back, and a matching high-cut bottom with thin side ties; midriff bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6714,7 +6714,7 @@
         "group": "swimwear/bikini",
         "source": "data/art/wardrobe/swimwear/bikini/high-neck-halter-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} high-neck halter bikini top that rises to a collar at the throat with a deep keyhole opening plunging to the sternum, shoulders and arms bare, and a matching high-waist bottom; midriff partly bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} high-neck halter bikini top that rises to a collar at the throat with a deep keyhole opening plunging to the sternum, shoulders and arms bare, and a matching high-waist bottom; midriff partly bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6726,7 +6726,7 @@
         "group": "swimwear/bikini",
         "source": "data/art/wardrobe/swimwear/bikini/high-waist-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} retro high-waisted bikini - a plunging halter-neck top and a high-waisted bottom with {{ACCENT_SOFT}} piping along the waistband, smooth and fitted; midriff partly bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} retro high-waisted bikini - a plunging halter-neck top and a high-waisted bottom with {{ACCENT_SOFT}} piping along the waistband, smooth and fitted; midriff partly bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6738,7 +6738,7 @@
         "group": "swimwear/bikini",
         "source": "data/art/wardrobe/swimwear/bikini/metallic-triangle-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} string bikini, top and bottom both in a lustrous satin-metallic finish with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a top of two small triangles, just large enough to cover, joined at the centre front by a thin string that draws them close together, with thin flat string straps behind the neck and across the back; and a matching bottom of a small triangle at the front and a narrow triangle at the back, joined at the hips by thin, smooth, continuous strings that lie flat against the skin, their fastening hidden behind her at the back - thin strings only; midriff, abdomen, and hips bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} string bikini, top and bottom both in a lustrous satin-metallic finish with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a top of two small triangles, just large enough to cover, joined at the centre front by a thin string that draws them close together, with thin flat string straps behind the neck and across the back; and a matching bottom of a small triangle at the front and a narrow triangle at the back, joined at the hips by thin, smooth, continuous strings that lie flat against the skin, their fastening hidden behind her at the back - thin strings only; midriff, abdomen, and hips bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6750,7 +6750,7 @@
         "group": "swimwear/bikini",
         "source": "data/art/wardrobe/swimwear/bikini/multicolor-triangle-bikini.json",
         "lines": {
-          "wearing": "only a decorative multi-coloured triangle bikini: the top and high-cut bottom in {{PRIMARY}} with bold contrasting {{ACCENT_SOFT}} edging and a simple repeating geometric pattern of small colour-blocked panels, a small metallic ring at the centre of the top and at each hip; midriff, abdomen, and hips bare; matching open-toed high heels in {{ACCENT_SOFT}}"
+          "wearing": "only a decorative multi-coloured triangle bikini: the top and high-cut bottom in {{PRIMARY}} with bold contrasting {{ACCENT_SOFT}} edging and a simple repeating geometric pattern of small colour-blocked panels, a small metallic ring at the centre of the top and at each hip; midriff, abdomen, and hips bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6762,7 +6762,7 @@
         "group": "swimwear/bikini",
         "source": "data/art/wardrobe/swimwear/bikini/push-up-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} push-up bikini in a lustrous satin-metallic finish with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a top with molded, lined cups set close together at the centre front that lift the bust and press it together into a deep, tight cleavage, held by slim shoulder straps; and a matching seamless high-cut bottom with a smooth solid waistband; midriff and abdomen bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} push-up bikini in a lustrous satin-metallic finish with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a top with molded, lined cups set close together at the centre front that lift the bust and press it together into a deep, tight cleavage, held by slim shoulder straps; and a matching seamless high-cut bottom with a smooth solid waistband; midriff and abdomen bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6774,7 +6774,7 @@
         "group": "swimwear/bikini",
         "source": "data/art/wardrobe/swimwear/bikini/sarong-and-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} bandeau bikini with a sheer {{ACCENT_SOFT}} sarong tied low at the hip and slit to the thigh; midriff bare; matching {{PRIMARY}} flat sandals"
+          "wearing": "only a {{PRIMARY}} bandeau bikini with a sheer {{ACCENT_SOFT}} sarong tied low at the hip and slit to the thigh; midriff bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6834,7 +6834,7 @@
         "group": "swimwear/bikini",
         "source": "data/art/wardrobe/swimwear/bikini/triangle-bikini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} string bikini: a top of two small triangles, just large enough to cover, joined at the centre front by a thin string that draws them close together so the bust is lifted and pressed into a deep, tight cleavage, held by thin flat string straps behind the neck and across the back; and a matching bottom of a small triangle at the front and a narrow triangle at the back, joined at the hips by thin, smooth, continuous strings that lie flat against the skin, their fastening hidden behind her at the back - thin strings only; midriff, abdomen, and hips bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} string bikini: a top of two small triangles, just large enough to cover, joined at the centre front by a thin string that draws them close together so the bust is lifted and pressed into a deep, tight cleavage, held by thin flat string straps behind the neck and across the back; and a matching bottom of a small triangle at the front and a narrow triangle at the back, joined at the hips by thin, smooth, continuous strings that lie flat against the skin, their fastening hidden behind her at the back - thin strings only; midriff, abdomen, and hips bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6846,7 +6846,7 @@
         "group": "swimwear/lingerie",
         "source": "data/art/wardrobe/swimwear/lingerie/balconette-set.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} lingerie-style set in a lustrous satin-metallic finish with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a balconette bra with underwired half-cups that lift the bust and bring it together into a deep, tight cleavage, thin shoulder straps and a narrow band under the bust; and matching low-rise briefs with thin side bands; midriff and abdomen bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} lingerie-style set in a lustrous satin-metallic finish with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a balconette bra with underwired half-cups that lift the bust and bring it together into a deep, tight cleavage, thin shoulder straps and a narrow band under the bust; and matching low-rise briefs with thin side bands; midriff and abdomen bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6858,7 +6858,7 @@
         "group": "swimwear/lingerie",
         "source": "data/art/wardrobe/swimwear/lingerie/bralette-set.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} soft wireless bralette set in a lustrous satin-metallic finish with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a bralette with a deep plunging V neckline and thin straps that draws the bust together at the centre, and matching low-rise briefs with thin elastic sides; midriff and abdomen bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} soft wireless bralette set in a lustrous satin-metallic finish with a subtle {{METAL}} sheen and a hairline {{METAL}} edge trim: a bralette with a deep plunging V neckline and thin straps that draws the bust together at the centre, and matching low-rise briefs with thin elastic sides; midriff and abdomen bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6870,7 +6870,7 @@
         "group": "swimwear/lingerie",
         "source": "data/art/wardrobe/swimwear/lingerie/bustier-set.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} strapless boned satin bustier with a sweetheart neckline that lifts the bust and brings it together, a {{METAL}} centre-front busk and matching high-cut briefs; shoulders and midriff bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} strapless boned satin bustier with a sweetheart neckline that lifts the bust and brings it together, a {{METAL}} centre-front busk and matching high-cut briefs; shoulders and midriff bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6882,7 +6882,7 @@
         "group": "swimwear/lingerie",
         "source": "data/art/wardrobe/swimwear/lingerie/corset-set.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} satin underbust corset with {{METAL}} boning and lacing that cinches the waist, over a matching balconette bra and high-cut briefs; shoulders and arms bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} satin underbust corset with {{METAL}} boning and lacing that cinches the waist, over a matching balconette bra and high-cut briefs; shoulders and arms bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6894,7 +6894,7 @@
         "group": "swimwear/lingerie",
         "source": "data/art/wardrobe/swimwear/lingerie/lace-bodysuit.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} one-piece lace bodysuit in fine floral lace with scalloped edges and a hairline {{METAL}} thread edging over a matching skin-toned lining: a deep low-cut plunging neckline on thin straps that lifts the bust and brings it together into a deep, tight cleavage, the sides cut very high over the hips in sharp high-cut leg lines; arms and legs bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} one-piece lace bodysuit in fine floral lace with scalloped edges and a hairline {{METAL}} thread edging over a matching skin-toned lining: a deep low-cut plunging neckline on thin straps that lifts the bust and brings it together into a deep, tight cleavage, the sides cut very high over the hips in sharp high-cut leg lines; arms and legs bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6906,7 +6906,7 @@
         "group": "swimwear/lingerie",
         "source": "data/art/wardrobe/swimwear/lingerie/lace-bralette-set.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} lace lingerie set in fine floral lace with scalloped edges and a hairline {{METAL}} thread edging: a plunging balconette bra with thin straps that lifts the bust and brings it together into a deep, tight cleavage, and matching low-rise lace briefs with thin scalloped side bands; midriff and abdomen bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} lace lingerie set in fine floral lace with scalloped edges and a hairline {{METAL}} thread edging: a plunging balconette bra with thin straps that lifts the bust and brings it together into a deep, tight cleavage, and matching low-rise lace briefs with thin scalloped side bands; midriff and abdomen bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6918,7 +6918,7 @@
         "group": "swimwear/lingerie",
         "source": "data/art/wardrobe/swimwear/lingerie/silk-slip-set.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} silk slip set: a short camisole with a deep lace-trimmed V neckline and matching tap shorts with {{METAL}} piping; arms and legs bare; matching {{PRIMARY}} flat sandals"
+          "wearing": "only a {{PRIMARY}} silk slip set: a short camisole with a deep lace-trimmed V neckline and matching tap shorts with {{METAL}} piping; arms and legs bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6930,7 +6930,7 @@
         "group": "swimwear/lingerie",
         "source": "data/art/wardrobe/swimwear/lingerie/strapless-bralette-set.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} strapless seamless bralette with a soft sweetheart top edge and matching low-rise briefs; shoulders, midriff and arms bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} strapless seamless bralette with a soft sweetheart top edge and matching low-rise briefs; shoulders, midriff and arms bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6942,7 +6942,7 @@
         "group": "swimwear/one-piece",
         "source": "data/art/wardrobe/swimwear/one-piece/cutout-monokini.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} fitted monokini one-piece with a deep plunge and large side cut-outs at the waist that leave the midriff and sides bare, high-cut at the hips; arms and legs bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} fitted monokini one-piece with a deep plunge and large side cut-outs at the waist that leave the midriff and sides bare, high-cut at the hips; arms and legs bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"
@@ -6954,7 +6954,7 @@
         "group": "swimwear/one-piece",
         "source": "data/art/wardrobe/swimwear/one-piece/one-piece-swimsuit.json",
         "lines": {
-          "wearing": "only a {{PRIMARY}} fitted one-piece swimsuit with a deep plunging neckline and {{ACCENT_SOFT}} edging, high-cut at the hips, the back low; arms and legs bare; bare feet with natural relaxed toes"
+          "wearing": "only a {{PRIMARY}} fitted one-piece swimsuit with a deep plunging neckline and {{ACCENT_SOFT}} edging, high-cut at the hips, the back low; arms and legs bare"
         },
         "defaults": {
           "footwear": "barefoot-flexible"

@@ -2,7 +2,7 @@
   "id": "wardrobe/swimwear/athletic/sporty-bikini",
   "kind": "wearing",
   "name": "Sporty Crop-Top Bikini",
-  "description": "only a {{PRIMARY}} sporty crop-style bikini top with a racerback cut and {{ACCENT_SOFT}} trim, and matching low-rise boy-short bottoms; midriff bare; {{FOOTWEAR}}",
+  "description": "only a {{PRIMARY}} sporty crop-style bikini top with a racerback cut and {{ACCENT_SOFT}} trim, and matching low-rise boy-short bottoms; midriff bare",
   "compatibleStages": ["pose"],
   "tags": ["swimwear", "bikini", "sporty", "female"]
 }

@@ -2,7 +2,7 @@
   "id": "wardrobe/swimwear/lingerie/corset-set",
   "kind": "wearing",
   "name": "Corset Set",
-  "description": "only a {{PRIMARY}} satin underbust corset with {{METAL}} boning and lacing that cinches the waist, over a matching balconette bra and high-cut briefs; shoulders and arms bare; {{FOOTWEAR}}",
+  "description": "only a {{PRIMARY}} satin underbust corset with {{METAL}} boning and lacing that cinches the waist, over a matching balconette bra and high-cut briefs; shoulders and arms bare",
   "compatibleStages": [
     "pose"
   ],

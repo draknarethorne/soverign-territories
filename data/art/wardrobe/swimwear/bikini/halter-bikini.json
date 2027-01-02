@@ -2,7 +2,7 @@
   "id": "wardrobe/swimwear/bikini/halter-bikini",
   "kind": "wearing",
   "name": "Halter Bikini",
-  "description": "only a {{PRIMARY}} halter bikini in {{SHEEN}} with a subtle {{METAL}} sheen: a plunging triangle top that ties behind the neck and at the back, and a matching high-cut bottom with thin side ties; midriff bare; {{FOOTWEAR}}",
+  "description": "only a {{PRIMARY}} halter bikini in {{SHEEN}} with a subtle {{METAL}} sheen: a plunging triangle top that ties behind the neck and at the back, and a matching high-cut bottom with thin side ties; midriff bare",
   "compatibleStages": [
     "pose"
   ],
