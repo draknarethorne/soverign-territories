@@ -494,22 +494,24 @@ swapped now or later, so inline lists will not fit.
 
 **Adaptation groups: one node per group (recommended).** The adaptations
 become a short chain of ST Adaptations nodes, one per group. Each passes
-`prompt` to the next, and `negative` too. Harbor's draft groups, taken from the
-[slot table](art-prompt-slots.md#slots); Beacon's slot registry decides
-the final names and members:
+`prompt` to the next, and `negative` too. The groups are the `groups` of
+Beacon's slot registry (`data/art/_settings/prompt-slots.json`, answering
+Q-095bbee8af3a-18 on January 2). Against Harbor's draft, Figure became
+**Pose**, and Body became **Figure**: `Figure:` is body, hair and other
+appearance, never a pose (user).
 
 | Group | Options |
 | --- | --- |
-| Figure | Pose, Expression, Gaze, Gesture |
+| Pose | Pose, Expression, Gaze, Gesture |
 | Wardrobe | Wearing, Footwear, Headwear, Jewelry, Arms, Back, Holding |
 | Scene | Background, Setting, Lighting |
 | Camera | Camera, Framing, Photography |
 | Look | Hair, Hair colour, Makeup, Skin, Eye effect, Effects |
-| Body (test subjects only) | Build, Bust or chest, Legs |
+| Figure (test subjects only) | Build, Bust or chest, Legs |
 
 - **Why a node per group.** Each group has its own switch and can use
   ComfyUI's bypass. A workflow holds only the groups that make sense for
-  it; a cleanup workflow may hold only Figure. The nodes stay short. A
+  it; a cleanup workflow may hold only Pose. The nodes stay short. A
   new option adds a widget to one group's node, so saved
   `widgets_values` keep their order.
 - **Order does not matter.** Each slot owns its own label line, so the
@@ -517,13 +519,15 @@ the final names and members:
   own choices' negative lines.
 - **Variant.** Each node takes an optional `variant` and adds its picks
   in chain order; the last node feeds the prefix node. This settles
-  Q-095bbee8af3a-1; the separator is still to be agreed.
+  Q-095bbee8af3a-1. The separator is `/`, one folder per pick, and the
+  variant names the effective pick, including a default followed from
+  another slot (Beacon, Q-095bbee8af3a-20).
 - **On the node.** The drop-downs stay for a quick single pick, and they
   stay the saved values. Each option opens its own pop-up (first cut,
   below).
 - **In ST Queue.** A tile per group, a row per option with its own
   pop-up, and each chosen thing on its own line (first cut, below).
-- **Today's node.** `STAdaptations` (Pose only) becomes the Figure
+- **Today's node.** `STAdaptations` (Pose only) becomes the Pose
   group. The 40 V3 workflows are regenerated, with no legacy alias (the
   user's December 31 rule).
 - **Subgraph (the user's idea).** The group nodes can be wrapped in one
@@ -547,7 +551,10 @@ the final names and members:
    picks.
 3. The Preview pop-up.
 4. The group nodes, once Beacon's registry has the groups. Start with
-   Figure (Pose, Expression, Gaze) and Scene (Background, Lighting).
+   Pose (Pose, Expression, Gaze) and Scene (Background, Lighting).
+   Beacon's registry also has Wardrobe (Wearing and Footwear), the
+   user's next slice; a generated workflow gets a group node only when
+   its prompt holds a line of that group (Q-095bbee8af3a-19).
 
 **Step 1 as built (January 2, 2027).** Installed in Sovereign Test and
 checked live; waiting for the user's review.
@@ -596,13 +603,13 @@ Agreed as the first cut, to try and adapt:
   image, folder or workflow is on its own line, with **×** to remove it.
   Use current and all are one line. The workflow's own setting shows no
   lines. The list scrolls past about eight lines.
-- **ST Queue.** A tile per group with the group's name (Figure, Scene…).
+- **ST Queue.** A tile per group with the group's name (Pose, Scene…).
   In it, each option is a row: its name, its setting ("Use workflow
   setting", "Chosen (3)") and **Choose…**, then its line items. The
   tile title is left out while a group holds only one option of the same
   name (today's Pose). The jobs-per-workflow line sits under the tiles.
 - **Nodes: a node per group, a pop-up per option.** Each group node
-  (Figure, Scene…) holds only its own options, so no node grows to hold
+  (Pose, Scene…) holds only its own options, so no node grows to hold
   every slot. Each option's drop-down stays the saved single value, and
   the same per-option pop-up opens from it for browsing (single pick on
   the node, several in ST Queue). A subgraph can still wrap the group
@@ -617,20 +624,21 @@ Agreed as the first cut, to try and adapt:
   lines and "2 job(s) per workflow".
 - **Second option: Lighting (built January 2).** To try the tiles with
   more than one option, the slot registry
-  (`data/art/_settings/prompt-slots.json`) gains Lighting, in the Scene
-  group (provisional until Beacon's registry groups, Q-095bbee8af3a-18),
-  and `build_slot_choices.py` publishes the 12 studio lighting files
+  (`data/art/_settings/prompt-slots.json`) gains Lighting, in Beacon's
+  Scene group, and `build_slot_choices.py` publishes the 12 studio lighting files
   (`data/art/studio/lighting`) as its choices. Each choice's line is the
   file's description, which is what the generator writes. ST Queue
-  offers every swappable slot the catalogue publishes (`panelSlots`), so
-  Lighting has its own tile, **Choose…** pop-up and line items. Until
+  offers the swappable slots a job can apply (`panelSlots`: the node's
+  widgets, plus `OVERRIDE_SLOTS`), so Lighting has its own tile, **Choose…** pop-up and line items. Until
   the Scene group node has a Lighting widget, a job applies the Lighting
   choice through ST Adaptations' `override` field
   (`Lighting: <text>`, `overrideWith`), which the running node already
   swaps. This needs no restart and no new workflows. A Lighting choice
-  does not name a variant yet (overrides give none, and several swapped
-  options wait on Q-095bbee8af3a-20), so the output path follows the pose
-  alone. Checked live: two poses and two lightings gave "4 job(s) per
+  does not name a variant yet (overrides give none), so the output path
+  follows the pose alone; the Scene node adds its `/` folder. Wearing
+  and Footwear, also in the catalogue now, stay out of ST Queue until the
+  Wardrobe node: their text holds colour tokens and Footwear follows the
+  Wearing default, which the override route cannot do. Checked live: two poses and two lightings gave "4 job(s) per
   workflow" and 160 workflow jobs for the 40 V3 0_Edit workflows.
   Nothing was queued.
 - **Next.** Step 2 gives Workflows, Images, Engines and Templates each a

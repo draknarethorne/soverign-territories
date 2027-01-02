@@ -133,9 +133,47 @@ Pose slice progress (Beacon):
   poses are now `pose/Pose.json` (default `relaxed-three-quarter`);
   `Pose_Custom` and the 9 deluxe pose and outfit pairs stay. The
   catalogue also publishes the body views with their `negatives` and
-  counts base-set cards in set lists (287 poses in 64 groups). Waiting
-  on Harbor's node side (the `negative` input and output) before a
-  deploy; then the user render.
+  counts base-set cards in set lists (287 poses in 64 groups). Harbor's
+  node side is installed; Harbor deployed the rebuild and rendered it
+  (January 1): every pose pick works, and the crouch took in 118 of 120
+  renders across the 40 `_v3` workflows and 3 photos.
+
+**Pose list revisit (user, January 2, for the next session; not yet
+active).** The user, verbatim: "I do want to revisit the poses at some
+point, I just realized that each sister and a bunch of poses show up that
+are for scenes and such - and while I'm testing them, I feel like the huge
+list of poses even for 0_Edit is not really what I was expeted.  So, when
+I am back tomorrow and after you finish this one - we can sort out what it
+will really look like in the long run." Evidence to bring: the node lists
+every Pose choice in the library (287, including scene, theme and hero
+motion folders); the node's values hold the whole library and a set only
+narrows what the picker shows. Options to discuss: a per-stage pose list (studio poses
+for `0_Edit`), narrowing the dropdown by the workflow's set, or curated
+pose sets in `data/art`.
+
+**Wearing slice in 1b (user, January 1: "outfits and wearing is fine to
+be next", one workflow per outfit type).** Design in the
+[slot design](../design/art-prompt-slots.md#wearing-slot-phase-1b-pilot-january-1).
+
+- [x] Registry groups (Harbor's Q-095bbee8af3a-18) and the `wearing` and
+  `footwear` slots; the catalogue publishes every wardrobe `wearing` and
+  `legs_feet` piece, with `defaults.footwear` and set lists (January 2).
+- [ ] `make --version V3` builds Female `1_Alpha/4_Outfits` as one
+  workflow per type (collapse over pose and outfit), stamped with the
+  hero's colour-token values. Blocked (January 2): the V3 standard engine
+  `qwen21` covers only the `edit` phase for Female (`workspaces.json`),
+  so a dry run builds no outfit workflow. Widening its phases to `alpha`
+  also adds Qwen21 alpha workflows to V2 and Sovereign Test; the user
+  decides (or a per-phase V3 standard in the engine registry, with
+  Harbor). The collapse then needs type-folder grouping, colour-expanded
+  text matched back to choices, and Wearing/Footwear negative lines.
+- [ ] Harbor: the defaults rule, colour-token fill, negative matching and
+  the outfit picker; then a deploy and renders (user's OK).
+- [ ] User decision: unify the 16 `clear-props-for-outfit` outfits with
+  the other outfits' edit task.
+- [ ] User decision: drop the `{{FOOTWEAR}}` tail from the 24 swimwear
+  pieces so a Footwear swap does not leave the old shoes in `Wearing:`
+  (changes renders).
 
 Notes on the proposal:
 

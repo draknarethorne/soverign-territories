@@ -120,13 +120,14 @@ class CatalogueTests(unittest.TestCase):
 
     def test_built_catalogue_is_consistent(self):
         catalogue, other = build_slot_choices.build()
+        other.pop("(library)", None)  # wardrobe notes (a wearing piece no outfit card uses keeps its {{FOOTWEAR}})
         self.assertEqual({s: dict(c) for s, c in other.items() if c}, {})  # every pose has one home; none written inline
         poses = catalogue["choices"]["pose"]
         ids = [e["id"] for e in poses]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(all("pose" in e["lines"] for e in poses))
         for picks in catalogue["sets"].values():
-            self.assertLessEqual(set(picks["pose"]), set(ids))
+            self.assertLessEqual(set(picks.get("pose", [])), set(ids))
         groups = catalogue["groups"]["pose"]
         self.assertEqual([g["id"] for g in groups], list(dict.fromkeys(e["group"] for e in poses)))
         labels = {g["id"]: g["label"] for g in groups}
@@ -146,7 +147,7 @@ class CatalogueTests(unittest.TestCase):
         rim = next(e for e in lighting if e["id"] == "subtle-rim")
         self.assertEqual(rim["lines"], {"lighting": "Subtle rim lighting outlines the subject's silhouette."})
         self.assertEqual(catalogue["groups"]["lighting"], [{"id": "studio", "label": "Studio"}])
-        self.assertEqual(catalogue["slots"]["lighting"]["group"], "Scene")
+        self.assertEqual(catalogue["slots"]["lighting"]["group"], {"id": "scene", "label": "Scene"})
         (build_slot_choices.ROOT / "tmp").mkdir(exist_ok=True)
         tmp = Path(tempfile.mkdtemp(dir=build_slot_choices.ROOT / "tmp"))
         self.addCleanup(shutil.rmtree, tmp, True)
@@ -154,6 +155,48 @@ class CatalogueTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build_slot_choices.main(["--out", str(out)]), 0)
         self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["choices"]["pose"], poses)
+        self._check_wardrobe(catalogue)
+
+    def _check_wardrobe(self, catalogue):
+        wearing = {e["id"]: e for e in catalogue["choices"]["wearing"]}
+        footwear = {e["id"] for e in catalogue["choices"]["footwear"]}
+        bikini = wearing["halter-bikini"]["lines"]["wearing"]
+        # nested pieces expanded from the outfit cards that wear it; colour tokens stay for the hero's values
+        self.assertIn("in a lustrous satin-metallic finish", bikini)
+        self.assertTrue(bikini.endswith("bare feet with natural relaxed toes"))
+        self.assertIn("{{PRIMARY}}", bikini)
+        self.assertEqual(wearing["halter-bikini"]["defaults"], {"footwear": "barefoot-flexible"})
+        self.assertLessEqual({e["defaults"]["footwear"] for e in wearing.values() if "defaults" in e}, footwear)
+        self.assertIn("athletic-leggings-and-crop-top", wearing)  # a name two folders share takes its folder
+        self.assertIn("sets-leggings-and-crop-top", wearing)
+        self.assertEqual(wearing["halter-bikini"]["group"], "swimwear/bikini")
+        for picks in catalogue["sets"].values():
+            self.assertLessEqual(set(picks.get("wearing", [])), set(wearing))
+            self.assertLessEqual(set(picks.get("footwear", [])), footwear)
+        self.assertIn("halter-bikini", catalogue["sets"]["sovereign-females"]["wearing"])
+        slots = catalogue["slots"]
+        self.assertEqual(slots["wearing"]["group"], {"id": "wardrobe", "label": "Wardrobe"})
+        self.assertEqual(slots["footwear"]["defaultFrom"], "wearing")
+
+
+class RegistryTests(unittest.TestCase):
+    def test_groups_publish_with_labels_and_default_from_is_checked(self):
+        data = {"groups": [{"id": "wardrobe", "label": "Wardrobe"}], "slots": {
+            "wearing": {"group": "wardrobe", "lines": [{"key": "wearing", "keyword": "Wearing"}]},
+            "footwear": {"group": "wardrobe", "defaultFrom": "wearing",
+                         "lines": [{"key": "footwear", "keyword": "Footwear"}]}}}
+        published = Registry(data).published()
+        self.assertEqual(published["footwear"]["group"], {"id": "wardrobe", "label": "Wardrobe"})
+        self.assertEqual(published["footwear"]["defaultFrom"], "wearing")
+        self.assertNotIn("defaultFrom", published["wearing"])
+        self.assertEqual(Registry({"slots": published}).slots["footwear"].group, "wardrobe")  # a catalogue reads back
+        bad_group = json.loads(json.dumps(data))
+        bad_group["slots"]["wearing"]["group"] = "scene"
+        bad_default = json.loads(json.dumps(data))
+        bad_default["slots"]["footwear"]["defaultFrom"] = "hat"
+        for bad in (bad_group, bad_default):
+            with self.assertRaises(SlotError):
+                Registry(bad)
 
 
 class PoseHomeTests(unittest.TestCase):

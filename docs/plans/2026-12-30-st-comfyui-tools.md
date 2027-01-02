@@ -309,21 +309,26 @@ task links its source, which keeps the detail.
   [adaptation groups and pop-ups](#adaptation-groups-and-pop-ups).
 - [ ] **P1 ai+Beacon** SC21 Adaptation groups (January 1, 2027, user).
   The options are organized into groups: one ST Adaptations node per
-  group (Figure, Wardrobe, Scene, Camera, Look, Body), chained, each with
+  group (Pose, Wardrobe, Scene, Camera, Look, Figure: Beacon's registry
+  `groups`, January 2), chained, each with
   its own switch, optionally wrapped in one subgraph (user, January 1:
   "a subgraph can bring them into a single node at the top"). Today's
-  Pose-only node becomes Figure, and the variant joins the picks along
-  the chain. Beacon's slot registry names the groups and their members;
+  Pose-only node becomes the Pose group, and the variant joins the picks
+  along the chain, `/` between them (Q-095bbee8af3a-20). Beacon's slot
+  registry names the groups and their members;
   Harbor builds the nodes, the panel's group tiles (a row and pop-up per
   option) and the regeneration. Node per group is agreed; on the node,
   each option opens its own pop-up (January 2). **Progress:** Lighting
-  is the second option (January 2): it is in the registry (Scene group,
-  provisional) and the catalogue (12 studio lighting choices), and it has
+  is the second option (January 2): it is in the registry (Scene group)
+  and the catalogue (12 studio lighting choices), and it has
   its own tile, pop-up and line items in ST Queue. Until the Scene node
   exists, jobs apply it through ST Adaptations' override field
   ([as built](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027)).
-  **Gate:** Beacon's groups
-  (Q-095bbee8af3a-18 and -20). Same words as SC18.
+  Beacon's groups, Wearing and Footwear catalogue, and answers to
+  Q-095bbee8af3a-18 to -20 arrived the same day. **Next:** the group
+  nodes (Pose, then Wardrobe for the user's Wearing slice, then Scene),
+  with Beacon's Wearing contract (footwear defaults, `extra.st_tokens`,
+  negatives found by text). Same words as SC18.
 - [ ] **P3 ai** SC19 Several poses in one queue (January 1, 2027, user:
   "We'll eventually need to work on the multi-selection of poses in a
   single queue as well"). Pick a top-level pose folder and queue its

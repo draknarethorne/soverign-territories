@@ -87,18 +87,21 @@ assert.deepEqual(slotItems({ mode: "workflow" }, catalogue, "pose"), []);
 assert.deepEqual(slotItems(undefined, catalogue, "pose"), []);
 
 // A second option in its own group (Lighting in Scene), with no ST Adaptations widget: the panel offers it from the
-// catalogue, the jobs are the cross product, and the job writes it into the override field.
+// catalogue, the jobs are the cross product, and the job writes it into the override field. Wearing waits for the
+// Wardrobe node (colour tokens and footwear defaults), so the panel leaves it out.
 const two = {
   ...catalogue,
-  slots: { ...catalogue.slots, lighting: { label: "Lighting", group: "Scene", omittable: true, primary: "lighting",
-    lines: [{ key: "lighting", keyword: "Lighting", legacy: [] }] } },
+  slots: { ...catalogue.slots, lighting: { label: "Lighting", group: { id: "scene", label: "Scene" }, omittable: true,
+    primary: "lighting", lines: [{ key: "lighting", keyword: "Lighting", legacy: [] }] },
+  wearing: { label: "Wearing", group: { id: "wardrobe", label: "Wardrobe" }, swappable: true,
+    lines: [{ key: "wearing", keyword: "Wearing", legacy: [] }] } },
   groups: { ...catalogue.groups, lighting: [{ id: "studio", label: "Studio" }] },
   choices: { ...catalogue.choices, lighting: [{ id: "rim", name: "Rim", group: "studio", lines: { lighting: "Rim light." } },
     { id: "flash", name: "Flash", group: "studio", lines: { lighting: "Direct flash." } }] },
 };
 assert.deepEqual(panelSlots(two), ["pose", "lighting"]);
 assert.deepEqual(panelSlots(null), ["pose"]);
-assert.deepEqual(slotGroups(two), [{ id: "pose", label: "Pose", slots: ["pose"] }, { id: "Scene", label: "Scene", slots: ["lighting"] }]);
+assert.deepEqual(slotGroups(two), [{ id: "pose", label: "Pose", slots: ["pose"] }, { id: "scene", label: "Scene", slots: ["lighting"] }]);
 assert.equal(allLabel(two, "lighting"), "(all lighting)");
 const both = { on: true, options: { pose: { mode: "pick", picks: ["run", "kneel"] }, lighting: { mode: "pick", picks: ["rim"] } } };
 assert.equal(asksForChoices({ on: true, options: { lighting: { mode: "pick", picks: ["rim"] } } }), true);

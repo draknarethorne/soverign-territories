@@ -22,10 +22,16 @@ export const modeLabels = (catalogue, slot) => ({ workflow: WORKFLOW, current: U
 // Every choice an option can be given in the panel, across sets, in library order.
 export const allChoices = (catalogue, slot) => (catalogue?.choices?.[slot] ?? []).map((c) => c.id);
 
-// The options the panel offers: every swappable slot the catalogue publishes, in its order (the node's own SLOTS
-// when there is no catalogue). A slot without an ST Adaptations widget is applied through its override field.
+// Options a job applies through ST Adaptations' override field until their group node has a widget: plain text
+// only. Wearing and Footwear wait for the Wardrobe node (colour tokens and footwear defaults need the node).
+export const OVERRIDE_SLOTS = ["lighting"];
+
+// The options the panel offers: the swappable slots the catalogue publishes that a job can apply (the node's own
+// SLOTS, and OVERRIDE_SLOTS through the override field), in the catalogue's order; SLOTS when there is no catalogue.
 export const panelSlots = (catalogue) => (catalogue?.slots
-  ? Object.keys(catalogue.slots).filter((slot) => catalogue.slots[slot]?.swappable !== false) : SLOTS);
+  ? Object.keys(catalogue.slots).filter((slot) => catalogue.slots[slot]?.swappable !== false
+    && (SLOTS.includes(slot) || OVERRIDE_SLOTS.includes(slot)))
+  : SLOTS);
 
 const settingOf = (selection, slot) => {
   const s = selection?.options?.[slot];

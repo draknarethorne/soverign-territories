@@ -1,10 +1,18 @@
 {
   "version": 1,
-  "notes": "Prompt slot registry (docs/design/art-prompt-slots.md, 'Shared slot module contract'). Phase 1a holds Pose, and Lighting as the second option for trying the ST Queue group tiles (January 1, 2027); other slots join in later phases. A slot's lines are found by keyword (active or legacy); 'primary' is the line other parts fold into when their own line is absent. 'group' is provisional until Beacon's registry groups (Q-095bbee8af3a-18).",
+  "notes": "Prompt slot registry (docs/design/art-prompt-slots.md, 'Shared slot module contract' and 'Wearing slot'). Phase 1a holds Pose, and Lighting as the second option for trying the ST Queue group tiles (applied through the override field until the Scene node exists); Wearing and Footwear join for the 1b wearing pilot. A slot's lines are found by keyword (active or legacy); 'primary' is the line other parts fold into when their own line is absent. 'groups' orders the panel tabs (one ST Adaptations node per group); a slot names its group by id. 'defaultFrom': a slot left on Use current follows the default the swapped slot's choice names (choices' 'defaults').",
+  "groups": [
+    {"id": "pose", "label": "Pose"},
+    {"id": "wardrobe", "label": "Wardrobe"},
+    {"id": "scene", "label": "Scene"},
+    {"id": "camera", "label": "Camera"},
+    {"id": "look", "label": "Look"},
+    {"id": "figure", "label": "Figure"}
+  ],
   "slots": {
     "pose": {
       "label": "Pose",
-      "group": "Pose",
+      "group": "pose",
       "swappable": true,
       "omittable": false,
       "primary": "pose",
@@ -16,12 +24,33 @@
     },
     "lighting": {
       "label": "Lighting",
-      "group": "Scene",
+      "group": "scene",
       "swappable": true,
       "omittable": true,
       "primary": "lighting",
       "lines": [
         {"key": "lighting", "keyword": "Lighting", "legacy": []}
+      ]
+    },
+    "wearing": {
+      "label": "Wearing",
+      "group": "wardrobe",
+      "swappable": true,
+      "omittable": false,
+      "primary": "wearing",
+      "lines": [
+        {"key": "wearing", "keyword": "Wearing", "legacy": ["Clothing"]}
+      ]
+    },
+    "footwear": {
+      "label": "Footwear",
+      "group": "wardrobe",
+      "swappable": true,
+      "omittable": true,
+      "primary": "footwear",
+      "defaultFrom": "wearing",
+      "lines": [
+        {"key": "footwear", "keyword": "Footwear", "legacy": ["Legs and feet", "Legs & feet"]}
       ]
     }
   }
