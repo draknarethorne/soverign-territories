@@ -1,9 +1,9 @@
 // ST Queue's Adaptations row (docs/design/st-comfyui-panels.md "Pop-up pickers and adaptation groups"): the switch,
-// a summary of what is chosen and Choose…, which opens a pop-up with a tab per group. Each option there has its
-// setting (adaptation_jobs.js MODES) and, for Choose, a filterable list of the catalogue's choices. state is the
+// a tile per group and, in it, a row per option with its own Choose… pop-up and each chosen thing on a line of its
+// own. The pop-up has the option's setting (adaptation_jobs.js MODES) and, for Choose, a filterable list. state is the
 // panel memory's {on, only, options}, changed in place (on Done) so the selections survive switching sidebar tabs.
-import { SLOTS, groupLabel } from "./adaptations.js";
-import { MODES, allChoices, modeLabels, optionLabel, selectionSummary, slotGroups } from "./adaptation_jobs.js";
+import { groupLabel } from "./adaptations.js";
+import { MODES, modeLabels, optionLabel, selectionSummary, slotGroups, slotItems } from "./adaptation_jobs.js";
 import { openDialog } from "./st_dialog.js";
 import { checkList } from "./st_picker.js";
 import { button, element, toggleSwitch } from "./st_ui.js";
@@ -46,85 +46,99 @@ function optionSection(catalogue, slot, setting, changed) {
     list.root]);
 }
 
-// Opens the pop-up on a copy of the options; Done writes them back (and switches Adaptations on when an option
-// changes something). tab: the group to open on.
-export function chooseAdaptations(state, catalogue, { tab = null, onDone = () => {} } = {}) {
-  const draft = copyOptions(state.options);
-  for (const slot of SLOTS) draft[slot] ??= { mode: "workflow", picks: [] };
-  const groups = slotGroups(catalogue);
-  let current = groups.find((g) => g.id === tab) ?? groups[0];
-  const tabs = element("div", { className: "st-tabs", role: "tablist" });
-  const page = element("div", { style: "display:flex;flex-direction:column;gap:12px" });
+// One option's pop-up (one pop-up per slot: you choose one thing at a time). It edits a copy of the option's setting;
+// Done writes it back and switches Adaptations on when the option now changes something.
+export function chooseSlot(state, catalogue, slot, { onDone = () => {} } = {}) {
+  const setting = copyOptions({ [slot]: state.options?.[slot] ?? { mode: "workflow", picks: [] } })[slot];
   const foot = element("span");
   const changed = () => {
-    const { text, warn } = countText({ options: draft }, catalogue);
+    const { text, warn } = countText({ options: { ...state.options, [slot]: setting } }, catalogue);
     foot.textContent = text;
     foot.className = warn ? "st-warn" : "";
-    for (const b of tabs.children) {
-      const g = groups.find((x) => x.id === b.dataset.group);
-      const n = g.slots.filter((slot) => draft[slot].mode !== "workflow").length;
-      b.textContent = n ? `${g.label} (${n})` : g.label;
-    }
   };
-  const showTab = () => {
-    for (const b of tabs.children) b.classList.toggle("on", b.dataset.group === current.id);
-    page.replaceChildren(...current.slots.map((slot) => optionSection(catalogue, slot, draft[slot], changed)));
-  };
-  tabs.append(...groups.map((g) => {
-    const b = element("button", { className: "st-tab", role: "tab" });
-    b.dataset.group = g.id;
-    b.onclick = () => { current = g; showTab(); };
-    return b;
-  }));
-  showTab();
+  const body = optionSection(catalogue, slot, setting, changed);
   changed();
   openDialog({
-    title: "Adaptations",
+    title: optionLabel(catalogue, slot),
     width: 760,
-    body: element("div", { style: "display:flex;flex-direction:column;gap:10px" }, [tabs, page]),
+    body,
     footer: foot,
     onDone: () => {
-      state.options = draft;
-      if (SLOTS.some((slot) => draft[slot].mode !== "workflow")) state.on = true;
+      state.options = { ...(state.options ?? {}), [slot]: setting };
+      if (setting.mode !== "workflow") state.on = true;
       onDone();
     },
   });
 }
 
+// One line item under an option: its label and, for a pick, a remove button.
+function itemLine(label, onRemove) {
+  const line = element("div", { className: "st-item-line" }, [element("span", { textContent: label, title: label })]);
+  if (onRemove) {
+    const x = element("button", { className: "st-item-remove", textContent: "×", title: `Remove ${label}` });
+    x.onclick = onRemove;
+    line.append(x);
+  }
+  return line;
+}
+
 export function adaptationsControls(state) {
   const { input: toggle, row: toggleRow } = toggleSwitch("Adaptations", state.on,
-    { title: "Off (Use current prompt): queue each prompt as saved. On: change the options chosen with Choose…" });
+    { title: "Off (Use current prompt): queue each prompt as saved. On: change the options chosen below." });
   state.only ??= true;
+  state.options ??= {};
   const { input: onlyToggle, row: onlyRow } = toggleSwitch("Only workflows with ST Adaptations", state.only,
     { title: "On: leave out workflows that cannot take the chosen options (no ST Adaptations node). "
       + "Off: queue them as saved too." });
   onlyToggle.onchange = () => { state.only = onlyToggle.checked; };
-  const choose = button("Choose…");
-  choose.title = "Choose each option's setting and choices in a pop-up";
+  const tiles = element("div", { style: "display:flex;flex-direction:column;gap:6px" });
   const text = element("div", { className: "st-summary-text" });
-  const details = element("div", { style: "display:flex;flex-direction:column;gap:4px;padding-left:12px" }, [text, onlyRow]);
+  const details = element("div", { style: "display:flex;flex-direction:column;gap:6px;padding-left:12px" },
+    [tiles, text, onlyRow]);
   const root = element("div", { style: "margin:6px 0;display:flex;flex-direction:column;gap:4px" }, [
-    element("div", { className: "st-summary" }, [toggleRow, element("span", { style: "flex:1" }), choose]), details]);
+    element("div", { className: "st-summary" }, [toggleRow]), details]);
   let catalogue = null;
+
+  // One option's row in its group tile: label, current setting, Choose… and the line items under it.
+  const slotRow = (slot) => {
+    const setting = state.options[slot] ?? { mode: "workflow", picks: [] };
+    const choose = button("Choose…");
+    choose.title = `Choose the ${optionLabel(catalogue, slot).toLowerCase()} setting and choices in a pop-up`;
+    choose.onclick = () => chooseSlot(state, catalogue, slot, { onDone: draw });
+    const mode = setting.mode === "pick" ? `Chosen (${new Set(setting.picks ?? []).size})`
+      : modeLabels(catalogue, slot)[setting.mode] ?? modeLabels(catalogue, slot).workflow;
+    const items = slotItems(setting, catalogue, slot).map(({ id, label }) => itemLine(label, id === null ? null : () => {
+      setting.picks = (setting.picks ?? []).filter((p) => p !== id);
+      state.options[slot] = setting;
+      draw();
+    }));
+    return element("div", { className: "st-slot" }, [
+      element("div", { className: "st-slot-head" }, [
+        element("span", { className: "st-slot-label", textContent: optionLabel(catalogue, slot) }),
+        element("span", { className: "st-slot-mode", textContent: mode }), choose]),
+      ...(items.length ? [element("div", { className: "st-item-lines" }, items)] : [])]);
+  };
 
   const draw = () => {
     toggle.checked = state.on;
-    choose.disabled = !catalogue;
     details.style.display = state.on || !catalogue ? "" : "none";
     onlyRow.style.display = state.on && catalogue ? "" : "none";
     if (!catalogue) {
+      tiles.replaceChildren();
       text.textContent = "This install has no published choices yet (comfy-nodes --apply writes them).";
       text.className = "st-summary-text";
       return;
     }
+    tiles.replaceChildren(...slotGroups(catalogue).map((g) => element("div", { className: "st-group-tile" }, [
+      ...(g.slots.length === 1 && g.label === optionLabel(catalogue, g.slots[0]) ? []
+        : [element("div", { className: "st-group-title", textContent: g.label })]), ...g.slots.map(slotRow)])));
     const { lines, perWorkflow, upTo, problems } = selectionSummary(state, catalogue);
     text.className = `st-summary-text${problems.length ? " st-warn" : ""}`;
-    text.textContent = !lines.length ? "On, but every option uses each workflow's own setting. Choose… to change one."
-      : `${lines.join("\n")}\n${problems.length ? problems.join("\n")
-        : perWorkflow === null ? `Up to ${upTo} job(s) per workflow, by its set.` : `${perWorkflow} job(s) per workflow.`}`;
+    text.textContent = problems.length ? problems.join("\n")
+      : !lines.length ? "Every option uses each workflow's own setting. Choose… to change one."
+        : perWorkflow === null ? `Up to ${upTo} job(s) per workflow, by its set.` : `${perWorkflow} job(s) per workflow.`;
   };
   toggle.onchange = () => { state.on = toggle.checked; draw(); };
-  choose.onclick = () => chooseAdaptations(state, catalogue, { onDone: draw });
   draw();
   return { root, load: (published) => { catalogue = published; draw(); } };
 }

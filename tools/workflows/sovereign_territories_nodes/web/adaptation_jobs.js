@@ -74,6 +74,16 @@ export function selectionSummary(selection, catalogue, { shown = 3 } = {}) {
   return { lines, perWorkflow, upTo, problems };
 }
 
+// The panel's line items under one option, one per chosen thing: [{id, label}]. id is the choice's id for picks (so
+// the line can remove it), null for the single line of Use current or all; the workflow's own setting lists nothing.
+export function slotItems(setting, catalogue, slot) {
+  const mode = MODES.includes(setting?.mode) ? setting.mode : "workflow";
+  if (mode === "current") return [{ id: null, label: USE_CURRENT }];
+  if (mode === "all") return [{ id: null, label: `${allLabel(catalogue, slot)} in each workflow's set` }];
+  if (mode === "pick") return [...new Set(setting.picks ?? [])].map((id) => ({ id, label: choiceLabel(catalogue, slot, id) }));
+  return [];
+}
+
 // The values one option takes in a graph's jobs: [undefined] keeps the workflow's own; otherwise one job per value.
 export function slotValues(setting, catalogue, slot, set) {
   if (setting.mode === "current") return [USE_CURRENT];

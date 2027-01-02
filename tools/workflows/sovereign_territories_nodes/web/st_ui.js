@@ -67,6 +67,17 @@ const CSS = `
   border-radius:6px}
 .st-summary-text{flex:1;white-space:pre-wrap;opacity:.9;font-size:12px}
 .st-warn{color:#e0a030}
+.st-group-tile{border:1px solid var(--border-color,#444);border-radius:6px;padding:6px 8px;display:flex;flex-direction:column;gap:6px}
+.st-group-title{font-weight:600;font-size:12px;opacity:.8;text-transform:uppercase;letter-spacing:.04em}
+.st-slot{display:flex;flex-direction:column;gap:3px}
+.st-slot-head{display:flex;align-items:center;gap:8px}
+.st-slot-label{font-weight:600;min-width:60px}
+.st-slot-mode{flex:1;opacity:.85;font-size:12px}
+.st-item-lines{display:flex;flex-direction:column;gap:2px;padding-left:12px;max-height:180px;overflow-y:auto}
+.st-item-line{display:flex;align-items:center;gap:6px;font-size:12px}
+.st-item-line>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-item-remove{background:none;border:none;color:inherit;opacity:.6;cursor:pointer;padding:0 4px;font-size:14px}
+.st-item-remove:hover{opacity:1;color:#e06060}
 `;
 
 export function ensureStyle() {

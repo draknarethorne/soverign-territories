@@ -159,6 +159,7 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
+| [First cut of the UX: a pop-up per option, tiles per group, line items](messages/20270102T050000Z-agent-095bbee8af3a-pop-up-per-option.md) | None new. Asks for a second option with groups; -18 and -20 still open | Beacon |
 | [Node per group agreed (with a subgraph); the pop-up reads a group per slot](messages/20270102T011050Z-agent-095bbee8af3a-node-per-group-agreed.md) | None new. Settles Q-095bbee8af3a-19; -18 and -20 still open | Beacon |
 | [Adaptation groups and pop-up pickers: registry groups, node per group, and Beacon's next work](messages/20270102T005141Z-agent-095bbee8af3a-adaptation-groups.md) | Q-095bbee8af3a-18 (groups) and -20 (variant separator); -19 settled by the user | Beacon |
 | [0_Edit pose matrix: the crouch takes in 118 of 120 renders; car-photo notes](messages/20270101T224637Z-agent-095bbee8af3a-pose-matrix.md) | None. Beacon keeps the current crouch wording (118 of 120); "on the floor" waits for a real need | Beacon (read) |

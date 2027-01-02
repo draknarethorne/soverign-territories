@@ -454,8 +454,9 @@ Harbor's proposal ([SC18 and SC21](../plans/2026-12-30-st-comfyui-tools.md#tasks
 The user's direction: organize the adaptations into groups, on one node or a
 series of nodes, whichever suits the GUI and panels best; and ST Queue is
 getting complex, so pop-ups should replace inline selections. The user
-agreed one node per group, optionally wrapped in a subgraph (below). The
-panel shape is an experiment the user will try; step 1 has started.
+agreed one node per group, optionally wrapped in a subgraph (below), and
+on January 2 a first cut of one pop-up per option with line items
+(below). The panel shape is an experiment the user will try and adapt.
 
 **Why.** ST Queue stacks five Ctrl+click lists, two number boxes and the
 Adaptations block in one narrow column, about 970 px tall with only Pose
@@ -478,9 +479,10 @@ swapped now or later, so inline lists will not fit.
     an Adaptations badge. It replaces today's browse list, multi-select
     list and Chosen count.
   - **Engines:** the engine and template checkboxes.
-  - **Adaptations:** one tab per group. Each option is a searchable list
-    of choices under the catalogue's labels (`label › name`). Picking
-    several choices shows the job count they multiply to.
+  - **Adaptations:** a tile per group, and in it a row per option with
+    its own pop-up (first cut, below). Each pop-up is a searchable list
+    of that option's choices under the catalogue's labels
+    (`label › name`), with the job count the picks multiply to.
   - **Preview:** a table of the jobs (workflow, image, engine, choices)
     instead of today's text list.
 - Shared modules: `web/st_dialog.js` (open, close, focus, Esc and Enter)
@@ -517,12 +519,10 @@ the final names and members:
   in chain order; the last node feeds the prefix node. This settles
   Q-095bbee8af3a-1; the separator is still to be agreed.
 - **On the node.** The drop-downs stay for a quick single pick, and they
-  stay the saved values. A short summary line shows the picks, and a
-  **Choose…** button opens the same Adaptations pop-up on that group's
-  tab.
-- **In ST Queue.** One Adaptations row. Its pop-up has a tab for each
-  group found in the chosen workflows, with counts ("Scene: 7 of 12
-  workflows").
+  stay the saved values. Each option opens its own pop-up (first cut,
+  below).
+- **In ST Queue.** A tile per group, a row per option with its own
+  pop-up, and each chosen thing on its own line (first cut, below).
 - **Today's node.** `STAdaptations` (Pose only) becomes the Figure
   group. The 40 V3 workflows are regenerated, with no legacy alias (the
   user's December 31 rule).
@@ -574,6 +574,51 @@ checked live; waiting for the user's review.
 - Checked live: Female/0_Edit with two poses chosen in the pop-up
   previewed 80 jobs (the 40 V3 workflows × 2), leaving out the 45
   workflows without ST Adaptations.
+
+**First cut of the UX (January 2, 2027).** After trying step 1, the user
+asked for one pop-up per selection rather than one for all adaptations,
+and for what is chosen to show as line items under the selection
+([plan record](../plans/2026-12-30-st-comfyui-tools.md#adaptation-groups-and-pop-ups)).
+Agreed as the first cut, to try and adapt:
+
+- **Same pop-up in nodes and panels (working rule, user, January 2).**
+  Any complex selection, whether in a node or a panel, uses the shared
+  pop-up (`st_dialog.js` and `st_picker.js`) rather than an inline
+  multi-select list, so the same choice looks and works the same
+  everywhere. Simple on/off settings stay switches, and short single
+  choices stay drop-downs. The user keeps trying alternatives, so this
+  can change.
+- **One pop-up per thing you choose.** Each pop-up picks one thing:
+  Pose, Background, Lighting and so on; and, in ST Queue, Images,
+  Workflows, Engines and Templates. No pop-up mixes several options, so
+  it has no tabs.
+- **Line items under each selection.** Below its row, every chosen pose,
+  image, folder or workflow is on its own line, with **×** to remove it.
+  Use current and all are one line. The workflow's own setting shows no
+  lines. The list scrolls past about eight lines.
+- **ST Queue.** A tile per group with the group's name (Figure, Scene…).
+  In it, each option is a row: its name, its setting ("Use workflow
+  setting", "Chosen (3)") and **Choose…**, then its line items. The
+  tile title is left out while a group holds only one option of the same
+  name (today's Pose). The jobs-per-workflow line sits under the tiles.
+- **Nodes: a node per group, a pop-up per option.** Each group node
+  (Figure, Scene…) holds only its own options, so no node grows to hold
+  every slot. Each option's drop-down stays the saved single value, and
+  the same per-option pop-up opens from it for browsing (single pick on
+  the node, several in ST Queue). A subgraph can still wrap the group
+  nodes into one node at the top. How the pop-up opens from the node (a
+  small button under the group, or clicking the value) is for the first
+  group node to try.
+- **Step 1 revised (built January 2).** `chooseSlot` opens one option's
+  pop-up. `adaptationsControls` draws the group tiles, the option rows and
+  the line items; `slotItems` (tested in `adaptation_jobs.test.mjs`)
+  gives the lines. Checked live in Sovereign Test: three poses chosen
+  gave three lines and "3 job(s) per workflow"; removing one gave two
+  lines and "2 job(s) per workflow".
+- **Next.** Step 2 gives Workflows, Images, Engines and Templates each a
+  pop-up and line items, in the same shape. Step 4's first group node
+  (with a second option, such as Background) tests the tiles and the
+  node-side pop-up with more than one option.
 
 ### Phase 1a pose slice (Harbor's side)
 

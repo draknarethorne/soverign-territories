@@ -299,11 +299,12 @@ task links its source, which keeps the detail.
   don't know what a good GUI experience is like until I use it").
   **Progress:** step 1 (the shared pop-up and picker modules, and ST
   Queue's Adaptations pop-up) is installed and checked live on January
-  2, 2027
-  ([as built](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027)).
+  2, 2027, then revised the same day to the user's first cut: one pop-up
+  per option and each chosen item on its own line
+  ([first cut](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027)).
   The user agreed to start and experiment, and will judge the panel shape
-  by using it. **Next:** the user's review of step 1, then the Workflows
-  and Images pop-ups. Words in the
+  by using it. **Next:** Workflows, Images, Engines and Templates each get
+  their own pop-up and line items (step 2). Words in the
   [SC15 source](#sc15-source-verbatim) and under
   [adaptation groups and pop-ups](#adaptation-groups-and-pop-ups).
 - [ ] **P1 ai+Beacon** SC21 Adaptation groups (January 1, 2027, user).
@@ -313,9 +314,10 @@ task links its source, which keeps the detail.
   "a subgraph can bring them into a single node at the top"). Today's
   Pose-only node becomes Figure, and the variant joins the picks along
   the chain. Beacon's slot registry names the groups and their members;
-  Harbor builds the nodes, the panel's group tabs and the regeneration.
-  Node per group is agreed. **Gate:** Beacon's groups
-  (Q-095bbee8af3a-18 to -20). Same words as SC18.
+  Harbor builds the nodes, the panel's group tiles (a row and pop-up per
+  option) and the regeneration. Node per group is agreed; on the node,
+  each option opens its own pop-up (January 2). **Gate:** Beacon's groups
+  (Q-095bbee8af3a-18 and -20). Same words as SC18.
 - [ ] **P3 ai** SC19 Several poses in one queue (January 1, 2027, user:
   "We'll eventually need to work on the multi-selection of poses in a
   single queue as well"). Pick a top-level pose folder and queue its
@@ -1684,3 +1686,27 @@ for the user to try. Step 1 (shared pop-up modules and the Adaptations
 pop-up in ST Queue) has started. The design notes what a subgraph means
 for the readers
 ([design](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027)).
+
+**January 2, 2027 (user, after trying step 1).** The user wrote:
+
+> So - when I was thinking of pop-ups, I would think there would be one pop-up per grouping, or per selection - like poses is it's own pop-up, background, lighting, etc... so that in the pop-up you're selecting a specific thing.  Not all adaptations in a single one.
+> So, that would also apply to things like the input images, workflows, tempaltes, etc... all of them would eventually get a pop-up for the choice for that one thing.  I like how it works, but it also needs to show them more in a line-item below the selection.  So each pose on it's own line as chosen.  Each image or folder chosen,  Each workflow.
+> I hope that makes sense, but the work we did was pretty awesome.  So when it comes to the workflow itself, would you recommend one node with pop-ups for all or nodes for each or a combination of both where each node is a group of items and we can have a pop-up for each specific slot.  That way it's not a huge node with all slots but each group of slots is it's own node.
+> And in the panel each group has a tile for the group and each slots is a "choose" button with a pop-up for each item.  Is that a decent UX or what is the best UX.  I love the fact we did prove several things here.  So now it's time to figure out what we think the first cut at the UX will be and we'll -as always- try it and adapt.  But great work to you and beacon.
+> So adding in the next group or slot will help also figure things out.
+
+Harbor recommended the combination: a node per group, a pop-up per
+option, and in ST Queue a tile per group with a row, **Choose…** and line
+items per option. That is the first cut, to try and adapt
+([first cut](../design/st-comfyui-panels.md#pop-up-pickers-and-adaptation-groups-january-1-2027)).
+The Adaptations part was rebuilt and checked live the same day. The user
+also noted a large queue of 0_Edit pose renders was running, so Harbor
+queued nothing and did not restart Sovereign Test.
+
+**January 2, 2027 (user, same evening).** The user wrote:
+
+> I was also thinking the pop-up would apply to the nodes as well as panels to keep selections consistent as we come up with the approach.  So for all complex selections a pop-up is probably more appealing than the multi-list selection - but I also need to continue to try things and see which UX is best - if you follow.
+
+Recorded as a working rule in the design, still open to change as the
+user tries it: complex selections in nodes and panels use the same shared
+pop-up, not inline multi-select lists.

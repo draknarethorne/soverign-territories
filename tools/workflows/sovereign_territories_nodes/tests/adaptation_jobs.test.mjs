@@ -1,6 +1,6 @@
 // Run: node tools/workflows/sovereign_territories_nodes/tests/adaptation_jobs.test.mjs (also run by test_naming.py when Node is available)
 import assert from "node:assert/strict";
-import { applyVariant, asksForChoices, expandJobs, graphVariants, selectionSummary, slotGroups } from "../web/adaptation_jobs.js";
+import { applyVariant, asksForChoices, expandJobs, graphVariants, selectionSummary, slotGroups, slotItems } from "../web/adaptation_jobs.js";
 
 const catalogue = {
   slots: { pose: { label: "Pose", omittable: false } },
@@ -75,4 +75,13 @@ assert.deepEqual(selectionSummary(on("current"), catalogue).lines, ["Pose: Use c
 const empty = selectionSummary(on("pick"), catalogue);
 assert.deepEqual([empty.lines, empty.perWorkflow, empty.problems],
   [["Pose: (none chosen)"], 0, ["Pose: Choose is set but nothing is chosen."]]);
+
+// The panel's line items: one per pick (duplicates once, labelled with the group), one line for Use current or all,
+// none for the workflow's own setting.
+assert.deepEqual(slotItems({ mode: "pick", picks: ["run", "kneel", "run"] }, catalogue, "pose"),
+  [{ id: "run", label: "Action › Running" }, { id: "kneel", label: "Action › Kneeling" }]);
+assert.deepEqual(slotItems({ mode: "all" }, catalogue, "pose"), [{ id: null, label: "(all poses) in each workflow's set" }]);
+assert.deepEqual(slotItems({ mode: "current" }, catalogue, "pose"), [{ id: null, label: "Use current" }]);
+assert.deepEqual(slotItems({ mode: "workflow" }, catalogue, "pose"), []);
+assert.deepEqual(slotItems(undefined, catalogue, "pose"), []);
 console.log("adaptation_jobs ok");
