@@ -851,7 +851,12 @@ Found while making the V3 generator emit one workflow per pose group:
    "Crouch low on the ground with the weight on the balls of the feet,
    clear of any seat" and the negatives `sitting, seated, chair`. This
    keeps one home for the pose, so the fix reaches every set
-   (4,441 prompts and workflows regenerated) and the catalogue.
+   (4,441 prompts and workflows regenerated) and the catalogue. Harbor's
+   re-render now crouches clear of the seat. Across all 40 V3
+   `Female/0_Edit` workflows × 3 photos (head shot, standing, seated)
+   the crouch took in 118 of 120. On the seated photo, workflows that
+   keep the scene crouch on or just in front of the seat. "On the floor"
+   wording is held until that matters.
 
 ## User source (verbatim, December 30)
 
