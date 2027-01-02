@@ -160,7 +160,13 @@ be next", one workflow per outfit type).** Design in the
   `legs_feet` piece, with `defaults.footwear` and set lists (January 2).
 - [ ] `make --version V3` builds Female `1_Alpha/4_Outfits` as one
   workflow per type (collapse over pose and outfit), stamped with the
-  hero's colour-token values.
+  hero's colour-token values. Blocked (January 2): the V3 standard engine
+  `qwen21` covers only the `edit` phase for Female (`workspaces.json`),
+  so a dry run builds no outfit workflow. Widening its phases to `alpha`
+  also adds Qwen21 alpha workflows to V2 and Sovereign Test; the user
+  decides (or a per-phase V3 standard in the engine registry, with
+  Harbor). The collapse then needs type-folder grouping, colour-expanded
+  text matched back to choices, and Wearing/Footwear negative lines.
 - [ ] Harbor: the defaults rule, colour-token fill, negative matching and
   the outfit picker; then a deploy and renders (user's OK).
 - [ ] User decision: unify the 16 `clear-props-for-outfit` outfits with
