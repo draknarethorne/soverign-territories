@@ -17,11 +17,11 @@ Skin: pale, cool-toned complexion, evenly toned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders as sculpted pectorals and abdominals so the strong, defined shape of his torso reads through it, with his bare chest showing through any opening, the waist is defined and the fit follows his athletic build.
 
-Wearing a cuirass of boiled hide trimmed with thick fur at the shoulders and hem, a silver clasp at the chest.
+Wearing: a cuirass of boiled hide trimmed with thick fur at the shoulders and hem, a silver clasp at the chest
 Arms: bare arms.
 Jewelry: a simple silver chain with a small pendant.
 Back: the back of the armor fully visible.
-Legs & feet: bare feet.
+Footwear: bare feet
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of barbarian hide armor.

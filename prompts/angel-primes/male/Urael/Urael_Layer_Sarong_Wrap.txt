@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: heavily muscled, broad warrior build; massive, heavily muscled chest; thick, heavily muscled arms; solid, tapering waist; thick, powerful legs.
 
 Skin: deep bronzed warm complexion, evenly toned.
 
-Wearing: only a lightweight woven sarong in Crimson with iron geometric pattern, wrapped and knotted at the hip; chest, abdomen, and one leg bare; bare feet.
+Wearing: only a lightweight woven sarong in Crimson with iron geometric pattern, wrapped and knotted at the hip; chest, abdomen, and one leg bare; bare feet
 
 Hair: dark auburn-black hair with ember-red lights; a polished ponytail with a strand wrapped neatly around the base; light breeze (override the source hairstyle).
 

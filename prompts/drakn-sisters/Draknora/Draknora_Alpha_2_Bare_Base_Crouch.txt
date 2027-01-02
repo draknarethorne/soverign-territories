@@ -8,11 +8,11 @@ Likeness: Maintain strict fidelity to the reference person's facial features and
 
 Remove the source outfit and build the full figure from the reference image in the bare-skin result described below.
 
-Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading.
+Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading
 
 Face: copied exactly from the reference image: the same bone structure, eye shape and spacing, brows, nose, lips and jawline.
 From the reference: her face and her skin tone. Everything else is built as described here.
-Head: keep the face visible in the selected pose, as the same person.
+Keep the face visible in the selected pose, as the same person.
 
 Critical details - these must be clearly visible:
 Hair: vivid copper-red hair, warm and glossy, a smooth ombré gradient, the base colour at the roots melting gradually into warm burnished gold through the lower lengths and ends.
@@ -22,7 +22,7 @@ Skin: warm sun-bronzed olive tan complexion, evenly tanned.
 
 Framing: the whole body from the top of the head to the feet in the picture; where the reference shows only her head and upper body, continue the figure downward to the feet.
 
-Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
+Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
 
 Figure: lithe, statuesque build with a balanced, dignified bearing; smooth flat stomach with soft natural curves into the hips; narrow waist; slender, smooth arms with soft natural curves; unblemished hands; shapely feminine hips, gently curved, with a natural hourglass silhouette; pelvic area has proper shadowing and shading, detailed anatomy; very long, gracefully proportioned legs with smooth contours.
 Hair: hair fully let down and loose, parted in the exact centre, the front sections swept slightly back and away from the face so the eyes, brows and temples are fully clear, the rest falling forward over the front of both shoulders to rest on the shoulders and upper arms beside the breasts, full length and ends visible, keeping the subject's own natural texture; chest and décolletage open; a very slight lift from a light breeze below (fully replace the source photo's hairstyle).

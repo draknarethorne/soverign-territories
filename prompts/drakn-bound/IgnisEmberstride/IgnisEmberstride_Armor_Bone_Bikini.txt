@@ -17,11 +17,11 @@ Skin: warm sun-bronzed complexion, evenly tanned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders as sculpted pectorals and abdominals so the strong, defined shape of his torso reads through it, with his bare chest showing through any opening, the waist is defined and the fit follows his athletic build.
 
-Wearing a bikini-cut set of bone: rib-bone cups joined by a vertebrae strap, a hip girdle of small bone plates and a skirt of hanging bone shards, bronze leather lacing.
+Wearing: a bikini-cut set of bone: rib-bone cups joined by a vertebrae strap, a hip girdle of small bone plates and a skirt of hanging bone shards, bronze leather lacing
 Arms: bare arms.
 Jewelry: a simple bronze chain with a small pendant.
 Back: the back of the armor fully visible.
-Legs & feet: bare feet.
+Footwear: bare feet
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of necromancer vestments.

@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: massive, raw-boned barbarian powerhouse; thick, heavy frame with colossal functional mass; wide, dense ribcage and a heavy chest; massive neck and heavy trapezius merging into dense shoulders; thick, heavy forearms; thick powerlifter abdominal wall with massive oblique slabs; broad, heavy-boned hips; huge, tree-trunk thighs and dense calves; faint battle scars across the chest and left shoulder.
 
 Skin: deep sun-weathered tan complexion, evenly toned.
 
-Wearing: only Deep Rust Brown boxer-brief swim trunks with a wide waistband and grey side panels, mid-thigh cut; chest, abdomen, and calves bare; bare feet.
+Wearing: only Deep Rust Brown boxer-brief swim trunks with a wide waistband and grey side panels, mid-thigh cut; chest, abdomen, and calves bare; bare feet
 
 Hair: dark brown hair, short and rugged; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

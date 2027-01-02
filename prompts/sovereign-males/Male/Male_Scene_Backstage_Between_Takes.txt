@@ -19,14 +19,14 @@ Skin: natural skin tone exactly as in the reference image, evenly toned.
 
 Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, his bare chest, pectorals and abdominals showing through any opening, as a well-tailored fitted garment on his body would.
 
-Wearing Soft Pearl White-toned half-plate: a polished breastplate and backplate, pauldrons and a waist guard over a quilted gold arming doublet, the arms and legs in leather with plate vambraces.
+Wearing: Soft Pearl White-toned half-plate: a polished breastplate and backplate, pauldrons and a waist guard over a quilted gold arming doublet, the arms and legs in leather with plate vambraces
 
 Jewelry: a simple gold chain with a small pendant.
 Arms: bare arms.
 Back: the back of the armor fully visible.
-Legs & feet: bare feet.
+Footwear: bare feet
 
-A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. alluring, confident; lips slightly parted; expressive, sultry brows. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
+Pose: A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. alluring, confident; lips slightly parted; expressive, sultry brows. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
 
 Holding a few loose script pages.
 

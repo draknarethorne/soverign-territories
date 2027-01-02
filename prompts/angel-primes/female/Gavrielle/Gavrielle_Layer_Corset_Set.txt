@@ -20,11 +20,12 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, height and overall proportions; the Critical details above override the reference.
 
-Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, willowy, long-limbed build with a dancer's poise; narrow, long waist with a flat, gently toned midriff; long, slender arms with elegant hands; narrow, gently curved feminine hips; pelvic area has proper shadowing and shading, detailed anatomy.
 
-Wearing: only a Sky Silver satin underbust corset with polished nickel boning and lacing that cinches the waist, over a matching balconette bra and high-cut briefs; shoulders and arms bare; bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes.
+Wearing: only a Sky Silver satin underbust corset with polished nickel boning and lacing that cinches the waist, over a matching balconette bra and high-cut briefs; shoulders and arms bare
+Footwear: bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes
 
 Hair: drifting backward on both sides with a slight swirl, as if caught mid-breeze; breeze blowing towards her (fully replace the source photo's hairstyle).
 

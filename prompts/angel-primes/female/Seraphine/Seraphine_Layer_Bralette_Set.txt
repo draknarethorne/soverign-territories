@@ -20,11 +20,12 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, height and overall proportions; the Critical details above override the reference.
 
-Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, graceful, elegant build; long-limbed with a regal bearing; slim, softly defined waist; long, slender, graceful arms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy.
 
-Wearing: only a Radiant Pearl White soft wireless bralette set in a lustrous satin-metallic finish with a subtle rose gold sheen and a hairline rose gold edge trim: a bralette with a deep plunging V neckline and thin straps that draws the bust together at the centre, and matching low-rise briefs with thin elastic sides; midriff and abdomen bare; bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes.
+Wearing: only a Radiant Pearl White soft wireless bralette set in a lustrous satin-metallic finish with a subtle rose gold sheen and a hairline rose gold edge trim: a bralette with a deep plunging V neckline and thin straps that draws the bust together at the centre, and matching low-rise briefs with thin elastic sides; midriff and abdomen bare
+Footwear: bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes
 
 Hair: set in deep, glossy old-Hollywood waves, swept to one side; still air (fully replace the source photo's hairstyle).
 

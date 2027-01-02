@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: chiseled athletic striker build; functional swordsman frame with explosive power; pronounced athletic V-taper with defined pectorals; sculpted deltoids; powerful biceps and conditioned forearms; tight, flat core with visible upper abdominal tone and serratus definition; narrow, mobile hips; toned, spring-loaded thighs; faint forge-burn scars on the forearms.
 
 Skin: warm sun-bronzed complexion, evenly tanned.
 
-Wearing: only a Ember Red matte full-length second-skin bodysuit with an open V neck to mid-chest, long sleeves and full-length legs, cut smooth and close to the body with clean seamless lines; hands and feet bare.
+Wearing: only a Ember Red matte full-length second-skin bodysuit with an open V neck to mid-chest, long sleeves and full-length legs, cut smooth and close to the body with clean seamless lines; hands and feet bare
 
 Hair: dark auburn hair, short and windswept; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

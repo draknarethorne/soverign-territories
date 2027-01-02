@@ -17,11 +17,11 @@ Skin: deep olive-toned complexion, evenly toned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders as sculpted pectorals and abdominals so the strong, defined shape of his torso reads through it, with his bare chest showing through any opening, the waist is defined and the fit follows his athletic build.
 
-Wearing fitted Toxic Orchid Magenta-toned banded leather armor across the chest and shoulders, brass stitching and buckles, arms left bare for freedom of movement, a reinforced belt and leg wraps.
+Wearing: fitted Toxic Orchid Magenta-toned banded leather armor across the chest and shoulders, brass stitching and buckles, arms left bare for freedom of movement, a reinforced belt and leg wraps
 Arms: bare arms.
 Jewelry: a simple brass chain with a small pendant.
 Back: the back of the armor fully visible.
-Legs & feet: bare feet.
+Footwear: bare feet
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of the banded leather armor (striker default).

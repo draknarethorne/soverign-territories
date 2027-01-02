@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: athletic, wiry-muscular, sharp and angular build; lean, hard, sharply defined chest; wiry, hard, defined arms; tight, narrow waist; long, lean, hard legs.
 
 Skin: warm medium olive complexion, evenly toned.
 
-Wearing: only Storm Indigo padded cycling shorts with silver chamois and high-waisted bands; chest bare; bare feet.
+Wearing: only Storm Indigo padded cycling shorts with silver chamois and high-waisted bands; chest bare; bare feet
 
 Hair: blue-black hair with a subtle electric-indigo sheen; parted just above the right ear and pulled over the top, blowing left, right ear exposed; minimal breeze flowing to left (override the source hairstyle).
 

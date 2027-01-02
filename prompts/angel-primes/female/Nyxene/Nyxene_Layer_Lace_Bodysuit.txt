@@ -20,11 +20,12 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, height and overall proportions; the Critical details above override the reference.
 
-Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, statuesque, commanding build with long lines; long, narrow waist with a flat midriff and crisp, defined abs; long, elegant arms with lean, defined lines; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy.
 
-Wearing: only a Midnight Violet one-piece lace bodysuit in fine floral lace with scalloped edges and a hairline blackened silver thread edging over a matching skin-toned lining: a deep low-cut plunging neckline on thin straps that lifts the bust and brings it together into a deep, tight cleavage, the sides cut very high over the hips in sharp high-cut leg lines; arms and legs bare; bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes.
+Wearing: only a Midnight Violet one-piece lace bodysuit in fine floral lace with scalloped edges and a hairline blackened silver thread edging over a matching skin-toned lining: a deep low-cut plunging neckline on thin straps that lifts the bust and brings it together into a deep, tight cleavage, the sides cut very high over the hips in sharp high-cut leg lines; arms and legs bare
+Footwear: bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes
 
 Hair: soft, cascading curls with a polished, glamorous finish; light breeze (fully replace the source photo's hairstyle).
 

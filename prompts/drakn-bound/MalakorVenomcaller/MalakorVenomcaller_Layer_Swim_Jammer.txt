@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: dense yet agile orcish assassin build; heavy bone structure stripped down to corded muscle; broad chest with a heavy ribcage; thick, muscular shoulders; long, heavy arms with knotty forearm cords; tight, conditioned midsection; heavy, low-slung hips; powerful, bowed legs with thick calves; subtle ritual scarification lines along the jaw and forearms.
 
 Skin: deep olive-toned complexion, evenly toned.
 
-Wearing: only Toxic Orchid Magenta swim jammers extending to mid-thigh with brass contrast piping, a high cut and snug waistband; chest, abdomen, and calves bare; bare feet.
+Wearing: only Toxic Orchid Magenta swim jammers extending to mid-thigh with brass contrast piping, a high cut and snug waistband; chest, abdomen, and calves bare; bare feet
 
 Hair: black hair, short and slicked back; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

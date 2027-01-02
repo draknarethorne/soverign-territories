@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: massive, powerful tank physique; dense heavy-armor frame with broad structural mass; deep barrel chest; heavily developed trapezius and deltoids; thick forearms and broad hands; thick, powerful abdominal wall; solid, wide waistline and a sturdy pelvis; heavy, pillar-like thighs and dense calves.
 
 Skin: warm, sun-kissed complexion, evenly toned.
 
-Wearing: only Radiant Rose Gold swim jammers extending to mid-thigh with white contrast piping, a high cut and snug waistband; chest, abdomen, and calves bare; bare feet.
+Wearing: only Radiant Rose Gold swim jammers extending to mid-thigh with white contrast piping, a high cut and snug waistband; chest, abdomen, and calves bare; bare feet
 
 Hair: golden-blonde hair, short and neatly combed; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

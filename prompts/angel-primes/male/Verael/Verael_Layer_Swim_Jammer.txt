@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: big, broad, powerfully built; bear-strong and solid; broad, thick, powerful chest; thick, heavily muscled arms; solid, thick waist; thick, strong legs.
 
 Skin: warm tan complexion, evenly toned.
 
-Wearing: only Forest Green swim jammers extending to mid-thigh with brown contrast piping, a high cut and snug waistband; chest, abdomen, and calves bare; bare feet.
+Wearing: only Forest Green swim jammers extending to mid-thigh with brown contrast piping, a high cut and snug waistband; chest, abdomen, and calves bare; bare feet
 
 Hair: chestnut-brown hair with a faint green-bronze sheen; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

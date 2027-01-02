@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, radiant, heroic build; broad-shouldered and noble; broad, defined, naturally muscular chest, open and strong; strong, well-defined arms; trim, athletic waist; long, strong, well-proportioned legs.
 
 Skin: fair warm complexion with a golden undertone, evenly toned.
 
-Wearing: only a rough-stitched leather loincloth in brown hide, wrapped and cord-tied at the waist; chest, sides, and legs largely bare; bare feet.
+Wearing: only a rough-stitched leather loincloth in brown hide, wrapped and cord-tied at the waist; chest, sides, and legs largely bare; bare feet
 
 Hair: warm golden-blonde hair with sunlit highlights; a big, bouncy, glossy supermodel blowout, full volume from the roots; light breeze (override the source hairstyle).
 

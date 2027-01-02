@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, aerodynamic high-elven swordsman; lithe, graceful athletic frame with long reach; smooth, lean pectoral contours; broad, flexible shoulders; long, slender arms; clean, flat athletic stomach with a natural narrow waist taper; slender hips; long, elegant duelist legs.
 
 Skin: fair, cool-toned complexion, evenly toned.
 
-Wearing: only a Windswept Jade matte full-length second-skin bodysuit with an open V neck to mid-chest, long sleeves and full-length legs, cut smooth and close to the body with clean seamless lines; hands and feet bare.
+Wearing: only a Windswept Jade matte full-length second-skin bodysuit with an open V neck to mid-chest, long sleeves and full-length legs, cut smooth and close to the body with clean seamless lines; hands and feet bare
 
 Hair: silvery-blonde hair, short and windswept; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

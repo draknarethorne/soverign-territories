@@ -20,14 +20,14 @@ Skin: natural skin tone exactly as in the reference image, evenly toned and tann
 
 Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre, any neckline or opening framing the cleavage with bare skin; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
 
-Wearing Soft Pearl White-toned half-plate: a polished breastplate and backplate, pauldrons and a waist guard over a quilted gold arming doublet, the arms and legs in leather with plate vambraces.
+Wearing: Soft Pearl White-toned half-plate: a polished breastplate and backplate, pauldrons and a waist guard over a quilted gold arming doublet, the arms and legs in leather with plate vambraces
 
 Jewelry: a simple gold necklace and small matching earrings.
 Arms: bare arms.
 Back: the back of the armor fully visible.
-Legs & feet: bare feet.
+Footwear: bare feet
 
-An action shot of a ready defensive stance. Light breeze. knees bent, weight low and centred, one foot forward. level, watching the camera. steady, watchful eyes to camera. wary and composed. the weapon held across the body in a guard, the free hand forward and open.
+Pose: An action shot of a ready defensive stance. Light breeze. knees bent, weight low and centred, one foot forward. level, watching the camera. steady, watchful eyes to camera. wary and composed. the weapon held across the body in a guard, the free hand forward and open.
 
 Green-screen take: holding a strong action pose against the green cyclorama, evenly lit for compositing; every effect will be added in post, so none is shown. No magic effects; the costume is real wardrobe. The wings are a practical costume rig, the harness straps faintly visible at the shoulders.
 

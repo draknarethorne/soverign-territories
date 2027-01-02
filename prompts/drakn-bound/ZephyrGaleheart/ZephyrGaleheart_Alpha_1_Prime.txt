@@ -16,13 +16,13 @@ Camera: Show the complete person from head to both feet with comfortable space a
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, aerodynamic high-elven swordsman; lithe, graceful athletic frame with long reach; smooth, lean pectoral contours; broad, flexible shoulders; long, slender arms; clean, flat athletic stomach with a natural narrow waist taper; slender hips; long, elegant duelist legs.
 
 Skin: fair, cool-toned complexion, evenly toned.
 
-Wearing: only a Windswept Jade fitted swim brief, low-rise and body-skimming fit; chest, abdomen, and legs bare; bare feet.
+Wearing: only a Windswept Jade fitted swim brief, low-rise and body-skimming fit; chest, abdomen, and legs bare; bare feet
 
 Hair: silvery-blonde hair, short and windswept; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

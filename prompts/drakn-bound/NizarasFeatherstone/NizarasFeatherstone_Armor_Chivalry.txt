@@ -17,11 +17,11 @@ Skin: light olive complexion, evenly toned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders as sculpted pectorals and abdominals so the strong, defined shape of his torso reads through it, with his bare chest showing through any opening, the waist is defined and the fit follows his athletic build.
 
-Wearing knightly armor - a polished brown breastplate with Forest Green heraldic enamel, filigreed pauldrons and couters, a plated skirt of fauld lames, greaves and a short tabard.
+Wearing: knightly armor - a polished brown breastplate with Forest Green heraldic enamel, filigreed pauldrons and couters, a plated skirt of fauld lames, greaves and a short tabard
 Arms: bare arms.
 Jewelry: a set of a chain of office with a brown order medallion, a signet ring with a brown seal, hanging favour ribbons and a clasp-brooch.
 Back: the back of the armor fully visible.
-Legs & feet: knee-high Forest Green leather riding boots with brown plate knee cops and spurs.
+Footwear: knee-high Forest Green leather riding boots with brown plate knee cops and spurs
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of tournament plate armor.

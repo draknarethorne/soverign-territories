@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: stocky, thick-set, immovably strong build; deep, thick, powerful chest; thick, strong arms; solid, thick waist; short, thick, powerful legs.
 
 Skin: deep warm brown complexion with a golden undertone, evenly toned.
 
-Wearing: only a lightweight woven sarong in Deep Sienna with grey geometric pattern, wrapped and knotted at the hip; chest, abdomen, and one leg bare; bare feet.
+Wearing: only a lightweight woven sarong in Deep Sienna with grey geometric pattern, wrapped and knotted at the hip; chest, abdomen, and one leg bare; bare feet
 
 Hair: dark brown hair with faint copper lights; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

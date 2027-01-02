@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: athletic, broad-shouldered, well-proportioned build; defined, naturally muscular chest and core, toned and healthy; trim, athletic waist; long, strong, well-proportioned legs.
 
 Skin: natural skin tone exactly as in the reference image, evenly toned.
 
-Wearing: only a Soft Pearl White fitted sleeveless tank top and matching short training shorts with gold piping; arms, lower legs and feet bare.
+Wearing: only a Soft Pearl White fitted sleeveless tank top and matching short training shorts with gold piping; arms, lower legs and feet bare
 
 Hair: the exact hair colour of the reference image, unchanged, with natural shine; left natural, loose and relaxed; still air (override the source hairstyle).
 

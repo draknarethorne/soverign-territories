@@ -18,11 +18,11 @@ Skin: fair cool-neutral complexion with a faint pearl undertone, evenly toned an
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust as two separate sculpted rounded cups, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre, its top edge cut in a low V that leaves the upper curves of the bust and the cleavage bare; the waist is cinched and defined and the hips follow their natural curve.
 
-Wearing stealth armor - a fitted black leather cuirass with Pearl Aqua lacing, a hooded half-cape, platinum forearm plates, a harness of kunai pouches and wrapped thighs.
+Wearing: stealth armor - a fitted black leather cuirass with Pearl Aqua lacing, a hooded half-cape, platinum forearm plates, a harness of kunai pouches and wrapped thighs
 Arms: bare arms.
 Jewelry: a minimal set of a thin platinum chain choker with a tiny shuriken charm, shuriken-stud earrings and a wrapped cord bracelet with a aquamarine bead.
 Back: the back of the armor fully visible.
-Legs & feet: knee-high soft black split-toe boots with Pearl Aqua straps and platinum buckles, silent soles.
+Footwear: knee-high soft black split-toe boots with Pearl Aqua straps and platinum buckles, silent soles
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of shadowclan light armor.

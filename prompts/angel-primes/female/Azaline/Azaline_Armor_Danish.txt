@@ -18,11 +18,11 @@ Skin: warm neutral-cool complexion with a faint blue-pink undertone, evenly tone
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust as two separate sculpted rounded cups, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre, its top edge cut in a low V that leaves the upper curves of the bust and the cleavage bare; the waist is cinched and defined and the hips follow their natural curve.
 
-Wearing a cuirass of translucent ice crystal in Glacial Cyan and white, jagged crystal pauldrons, a layered crystal skirt and brushed chrome filigree catching pale ice blue light.
+Wearing: a cuirass of translucent ice crystal in Glacial Cyan and white, jagged crystal pauldrons, a layered crystal skirt and brushed chrome filigree catching pale ice blue light
 Arms: bare arms.
 Jewelry: a broad brushed chrome filigree collar necklace set with warm Baltic amber cabochons, matching drop earrings and a brushed chrome brooch at the throat.
 Back: the back of the armor fully visible.
-Legs & feet: knee-high white leather boots lined and cuffed with white fur, hidden beneath the hem of the gown.
+Footwear: knee-high white leather boots lined and cuffed with white fur, hidden beneath the hem of the gown
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of Danish frost crystal armor.

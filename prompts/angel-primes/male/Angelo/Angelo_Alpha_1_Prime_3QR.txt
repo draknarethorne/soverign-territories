@@ -16,13 +16,13 @@ Camera: Show the complete person from head to both feet with comfortable space a
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Show a relaxed three-quarter standing pose, body turned about 45 degrees toward the camera, weight on one leg, one hand resting naturally on the hip and the other arm relaxed. Keep the face visible toward the camera.
+Pose: Show a relaxed three-quarter standing pose, body turned about 45 degrees toward the camera, weight on one leg, one hand resting naturally on the hip and the other arm relaxed. Keep the face visible toward the camera.
 
 Figure: athletic, well-proportioned build; defined, healthy chest and core; toned, balanced arms; trim waist; long, well-proportioned legs.
 
 Skin: fair warm-neutral complexion, evenly toned.
 
-Wearing: only fitted mid-thigh swim trunks in Soft Pearl White with softly pearlescent pastel colour-blocked side panels in soft rose, sky blue, mint and lilac, gold waistband and a small gold feather emblem on the left hip; chest, abdomen, and lower legs bare; bare feet.
+Wearing: only fitted mid-thigh swim trunks in Soft Pearl White with softly pearlescent pastel colour-blocked side panels in soft rose, sky blue, mint and lilac, gold waistband and a small gold feather emblem on the left hip; chest, abdomen, and lower legs bare; bare feet
 
 Hair: light ash-brown hair with soft champagne lights; left natural, loose and relaxed; still air (override the source hairstyle).
 

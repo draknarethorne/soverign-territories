@@ -18,12 +18,12 @@ Skin: fair warm-neutral complexion with a soft undertone, evenly toned and lumin
 
 Fit the outfit closely to the body in the incoming image, following her contour at the bust, waist, hips and legs unless this prompt says otherwise: the garment supports and lifts the bust like a well-made structured bodice or a push-up, shaping it into a full, firm, rounded form with a crisp, clearly defined cleavage at the centre, any neckline or opening framing the cleavage with bare skin; the waist is defined and the hips follow their natural curve, as a real fitted garment on her body would.
 
-Wearing gleaming gold plate armor engraved with gold sunburst filigree, a white surcoat with a Soft Pearl White holy emblem over the breastplate, flared pauldrons and a short flowing tasset skirt, every plate and trim engraved with a single white feather within a plain ring in gold; clean, with a quiet shine.
+Wearing: gleaming gold plate armor engraved with gold sunburst filigree, a white surcoat with a Soft Pearl White holy emblem over the breastplate, flared pauldrons and a short flowing tasset skirt, every plate and trim engraved with a single white feather within a plain ring in gold; clean, with a quiet shine
 Jewelry: a simple gold necklace and small matching earrings, the pendant and the earrings echoing a single white feather within a plain ring, each set with a small gold gem.
 Back: a pair of large pearl-white feathered wings, softly layered, each feather edged in warm champagne gold at the tip.
-Legs & feet: bare feet with a delicate gold anklet set with gold stones and a thin toe ring.
+Footwear: bare feet with a delicate gold anklet set with gold stones and a thin toe ring
 
-A candid high-fashion editorial shot, dynamic natural movement, expressive glamour pose, mid-cast. Light breeze. standing tall, weight shifted onto one leg, chin lifted, commanding and composed as she channels a spell. level, chin lifted. focused forward, intense. composed, commanding, lips softly together. one arm raised and channeling energy, the other hand cupped at her side.
+Pose: A candid high-fashion editorial shot, dynamic natural movement, expressive glamour pose, mid-cast. Light breeze. standing tall, weight shifted onto one leg, chin lifted, commanding and composed as she channels a spell. level, chin lifted. focused forward, intense. composed, commanding, lips softly together. one arm raised and channeling energy, the other hand cupped at her side.
 
 Holding a long ash-wood spear with a leaf-shaped steel head and a gold tassel below the blade, planted at the side in one hand, its metal worked with a single white feather within a plain ring in gold, soft white light, drifting pale feathers and motes gathering along it when it is raised; clean, with a quiet shine.
 

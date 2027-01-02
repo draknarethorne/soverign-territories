@@ -18,11 +18,11 @@ Skin: natural skin tone exactly as in the reference image, evenly toned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust as two separate sculpted rounded cups, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre, its top edge cut in a low V that leaves the upper curves of the bust and the cleavage bare; the waist is cinched and defined and the hips follow their natural curve.
 
-Wearing Norse shieldmaiden armor - a riveted mail shirt over a Soft Pearl White padded tunic, a leather corset belt with gold knotwork studs, fur-trimmed leather pauldrons and wrapped leather arm guards.
+Wearing: Norse shieldmaiden armor - a riveted mail shirt over a Soft Pearl White padded tunic, a leather corset belt with gold knotwork studs, fur-trimmed leather pauldrons and wrapped leather arm guards
 Arms: bare arms.
 Jewelry: Norse silver jewelry - a heavy twisted torc at the neck, a pair of oval tortoise brooches at the chest, a silver arm ring and a pendant of gold rune stones on a leather cord.
 Back: the back of the armor fully visible.
-Legs & feet: calf-high Soft Pearl White leather boots lined and cuffed with thick fur and bound with gold leather cross-lacing.
+Footwear: calf-high Soft Pearl White leather boots lined and cuffed with thick fur and bound with gold leather cross-lacing
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of shieldmaiden mail set.

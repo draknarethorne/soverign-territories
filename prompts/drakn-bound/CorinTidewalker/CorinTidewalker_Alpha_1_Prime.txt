@@ -16,13 +16,13 @@ Camera: Show the complete person from head to both feet with comfortable space a
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: lean, powerful swimmer build; broad back and a wiry endurance frame; wide latissimus taper over a strong chest; mobile, rounded deltoids; strong, rope-weathered forearms with prominent grip strength; lean, flat midriff with visible functional core definition and serratus; grounded athletic hips; dense, balanced legs built for steady footing.
 
 Skin: sun-weathered tan complexion, evenly toned.
 
-Wearing: only a Deep Oceanic Blue fitted swim brief, low-rise and body-skimming fit; chest, abdomen, and legs bare; bare feet.
+Wearing: only a Deep Oceanic Blue fitted swim brief, low-rise and body-skimming fit; chest, abdomen, and legs bare; bare feet
 
 Hair: sun-streaked brown hair, short and wind-tousled; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

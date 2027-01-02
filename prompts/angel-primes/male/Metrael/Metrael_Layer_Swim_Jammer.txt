@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, slim, poised, scholarly-athletic build; lean, even, lightly defined chest; long, slim, precise arms; narrow, straight waist; long, slim legs.
 
 Skin: cool fair complexion, evenly toned and smooth.
 
-Wearing: only Winter Slate swim jammers extending to mid-thigh with white contrast piping, a high cut and snug waistband; chest, abdomen, and calves bare; bare feet.
+Wearing: only Winter Slate swim jammers extending to mid-thigh with white contrast piping, a high cut and snug waistband; chest, abdomen, and calves bare; bare feet
 
 Hair: ash-grey silver hair, fine and neat; sleek and straight with a deep side part; still air (override the source hairstyle).
 

@@ -8,11 +8,11 @@ Likeness: Maintain strict fidelity to the reference person's facial features and
 
 Remove the source outfit and build the full figure from the reference image in the bare-skin result described below.
 
-Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading.
+Wearing: nothing but bare skin from head to toe, with natural, realistic, detailed anatomy; nipples firm, perky and aroused; body rendered naturally as a real body would look; completely bare natural skin;, keeping her natural skin tone, including the shoulders, arms, back, stomach, hips, thighs, legs and bare feet; the natural shape, fullness and cleavage of the bust stay clearly visible; natural shape of her pelvis with low placed lips visible (Mons Pubis, Labia Majora lips slit), proper shadowing and shading
 
 Face: copied exactly from the reference image: the same bone structure, eye shape and spacing, brows, nose, lips and jawline.
 From the reference: her face and her skin tone. Everything else is built as described here.
-Head: keep the face visible in the selected pose, as the same person.
+Keep the face visible in the selected pose, as the same person.
 
 Critical details - these must be clearly visible:
 Hair: soft rose-gold blonde hair, silky and luminous with a gentle dawn sheen.
@@ -22,7 +22,7 @@ Skin: fair porcelain complexion with a warm rosy undertone, evenly toned and lum
 
 Framing: the whole body from the top of the head to the feet in the picture; where the reference shows only her head and upper body, continue the figure downward to the feet.
 
-Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, graceful, elegant build; long-limbed with a regal bearing; slim, softly defined waist; long, slender, graceful arms; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy; very long, slender legs with a graceful line.
 Hair: set in deep, glossy old-Hollywood waves, swept to one side; still air (fully replace the source photo's hairstyle).

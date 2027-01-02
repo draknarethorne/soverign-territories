@@ -16,13 +16,13 @@ Camera: Show the complete person from head to both feet with comfortable space a
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
+Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
 
 Figure: athletic, well-proportioned build; defined, healthy chest and core; toned, balanced arms; trim waist; long, well-proportioned legs; subtle ritual scarification lines along the jaw and forearms.
 
 Skin: deep olive-toned complexion, evenly toned.
 
-Wearing: only a Toxic Orchid Magenta fitted swim brief, low-rise and body-skimming fit; chest, abdomen, and legs bare; bare feet.
+Wearing: only a Toxic Orchid Magenta fitted swim brief, low-rise and body-skimming fit; chest, abdomen, and legs bare; bare feet
 
 Hair: black hair, short and slicked back; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

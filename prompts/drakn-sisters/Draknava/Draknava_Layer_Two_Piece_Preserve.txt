@@ -11,6 +11,7 @@ Background and lighting: Preserve the incoming setting and lighting.
 Edit the incoming image: Replace the incoming outfit with the selected garment.
 
 Wearing: A Windswept Jade two-piece swimsuit with silver accents; replace the incoming outfit without retaining its garments.
+Footwear: bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes
 
 Result: Preserve the person's recognizable face, body proportions, hair, eye and skin colors, expression and makeup. Keep the same pose and framing; do not retain remnants of the previous outfit.
 

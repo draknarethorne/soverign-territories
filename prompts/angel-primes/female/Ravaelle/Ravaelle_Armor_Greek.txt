@@ -18,11 +18,11 @@ Skin: fair cool-neutral complexion with a faint pearl undertone, evenly toned an
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust as two separate sculpted rounded cups, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre, its top edge cut in a low V that leaves the upper curves of the bust and the cleavage bare; the waist is cinched and defined and the hips follow their natural curve.
 
-Wearing a molded bronze muscle cuirass over a Pearl Aqua linen tunic with leather pteruges at the waist and shoulders, bronze greaves and a crested silver plume.
+Wearing: a molded bronze muscle cuirass over a Pearl Aqua linen tunic with leather pteruges at the waist and shoulders, bronze greaves and a crested silver plume
 Arms: bare arms.
 Jewelry: gold jewelry of laurel-leaf motifs - a collar necklace, matching earrings and a coiled gold armlet on the upper arm, with small aquamarine stones.
 Back: the back of the armor fully visible.
-Legs & feet: gold lace-up Greek sandals wrapping the ankle and calves in thin straps, the toes bare.
+Footwear: gold lace-up Greek sandals wrapping the ankle and calves in thin straps, the toes bare
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of Greek hoplite bronze armor.

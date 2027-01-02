@@ -18,11 +18,11 @@ Skin: warm golden tan complexion, evenly tanned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust as two separate sculpted rounded cups, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre, its top edge cut in a low V that leaves the upper curves of the bust and the cleavage bare; the waist is cinched and defined and the hips follow their natural curve.
 
-Wearing fitted storm-grey vestments threaded with gold lightning embroidery, armored bracers, a high collar and a cape edged in gold wire.
+Wearing: fitted storm-grey vestments threaded with gold lightning embroidery, armored bracers, a high collar and a cape edged in gold wire
 Arms: bare arms.
 Jewelry: a simple bright gold necklace and small matching earrings.
 Back: the back of the armor fully visible.
-Legs & feet: bare feet.
+Footwear: bare feet
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of the tempest summoner vestments.

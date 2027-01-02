@@ -8,11 +8,12 @@ Likeness: Maintain strict fidelity to the reference person's facial features and
 
 Remove the source outfit and build the full figure from the reference image in the seamless skin-tone base layer described below.
 
-Wearing nothing but: a seamless, skin-tone-matched base layer that follows the body exactly, one smooth continuous surface in the wearer's own skin tone; bare feet with natural relaxed toes.
+Wearing: nothing but a seamless, skin-tone-matched base layer that follows the body exactly, one smooth continuous surface in the wearer's own skin tone
+Footwear: bare feet with natural relaxed toes
 
 Face: copied exactly from the reference image: the same bone structure, eye shape and spacing, brows, nose, lips and jawline.
 From the reference: her face and her skin tone. Everything else is built as described here.
-Head: keep the face visible in the selected pose, as the same person.
+Keep the face visible in the selected pose, as the same person.
 
 Critical details - these must be clearly visible:
 Hair: jet-black hair with a cold blue-steel highlight sheen.
@@ -23,7 +24,7 @@ Legs: very long, slender legs with slim, tapering thighs.
 
 Framing: the whole body from the top of the head to the feet in the picture; where the reference shows only her head and upper body, continue the figure downward to the feet.
 
-Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
+Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
 
 Figure: lithe, slender, long-limbed build; slim waist; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy.
 Hair: sleek with a precise middle part, tucked smoothly behind both ears; still air (fully replace the source photo's hairstyle).

@@ -23,11 +23,12 @@ Camera: Show the complete person from head to both feet with comfortable space a
 Maintain strict fidelity to the reference image's facial features, facial bone structure, height and overall proportions; the Critical details above override the reference.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
+Pose: Show a relaxed crouch with the torso facing the camera, turned slightly to one side and leaning forward, with one shoulder lowered. Keep the knees comfortably apart and one heel raised; rest one hand on the knee and the other on the hip. Keep the face visible toward the camera. Crouch low on the ground with the weight on the balls of the feet, clear of any seat.
 
 Figure: lithe, slender, long-limbed build; slim waist; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy.
 
-Wearing: only a Electric Gold string bikini, top and bottom both in a high-gloss, mirror-polished liquid-metal finish with crisp bright specular highlights, glossy reflections and deep saturated colour with a subtle bright gold sheen and a hairline bright gold edge trim: a top of two small triangles, just large enough to cover, joined at the centre front by a thin string that draws them close together, with thin flat string straps behind the neck and across the back; and a matching bottom of a small triangle at the front and a narrow triangle at the back, joined at the hips by thin, smooth, continuous strings that lie flat against the skin, their fastening hidden behind her at the back - thin strings only; midriff, abdomen, and hips bare; bare feet with natural relaxed toes.
+Wearing: only a Electric Gold string bikini, top and bottom both in a high-gloss, mirror-polished liquid-metal finish with crisp bright specular highlights, glossy reflections and deep saturated colour with a subtle bright gold sheen and a hairline bright gold edge trim: a top of two small triangles, just large enough to cover, joined at the centre front by a thin string that draws them close together, with thin flat string straps behind the neck and across the back; and a matching bottom of a small triangle at the front and a narrow triangle at the back, joined at the hips by thin, smooth, continuous strings that lie flat against the skin, their fastening hidden behind her at the back - thin strings only; midriff, abdomen, and hips bare
+Footwear: bare feet with natural relaxed toes
 
 Hair: hair fully let down and loose, parted in the exact centre, the front sections swept slightly back and away from the face so the eyes, brows and temples are fully clear, the rest falling forward over the front of both shoulders to rest on the shoulders and upper arms beside the breasts, full length and ends visible, keeping the subject's own natural texture; chest and décolletage open; a very slight lift from a light breeze below (fully replace the source photo's hairstyle).
 
@@ -42,5 +43,6 @@ Expression: a relaxed, warm, softly alluring smile - lips gently parted with at 
 ----------------------------------------------------------------
 negative prompt:
 
+hidden face, unbalanced stance, sitting, seated, chair,
 cropped head, cropped hands, cropped feet, foreshortened legs,
 extra people, studio equipment, props, extra limbs, extra fingers, extra digits, deformed hands, extra feet, asymmetrical eyes, uneven eyes, crossed eyes, text, watermark, logo.

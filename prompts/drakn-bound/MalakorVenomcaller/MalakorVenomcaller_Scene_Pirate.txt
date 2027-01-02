@@ -19,12 +19,12 @@ Skin: deep olive-toned complexion, evenly toned.
 
 Fit the outfit closely to the body in the incoming image, following his contour at the shoulders, chest, waist and legs unless this prompt says otherwise: the garment shows his broad shoulders, defined chest and trim waist through the cut of the fabric, his bare chest, pectorals and abdominals showing through any opening, as a well-tailored fitted garment on his body would.
 
-Wearing a worn Toxic Orchid Magenta linen shirt open to mid-chest, a brass leather waistcoat with brass buckles, dark breeches, and a woven sash tied at the hip.
+Wearing: a worn Toxic Orchid Magenta linen shirt open to mid-chest, a brass leather waistcoat with brass buckles, dark breeches, and a woven sash tied at the hip
 
 Jewelry: a simple brass chain with a small pendant.
-Legs & feet: tall cuffed Toxic Orchid Magenta leather sea boots folded over at the knee with brass buckles, worn thigh-high and salt-stained.
+Footwear: tall cuffed Toxic Orchid Magenta leather sea boots folded over at the knee with brass buckles, worn thigh-high and salt-stained
 
-A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. a composed, quietly commanding look, eyes steady on the camera. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
+Pose: A candid high-fashion editorial shot, dynamic natural movement, confident glamour posing. Light breeze. 3/4 back to the camera, weight shifted onto one leg, spine gently curved, showing the line of the back. turned over the shoulder toward the camera, chin slightly down. eyes to camera. a composed, quietly commanding look, eyes steady on the camera. one hand at the hip, the other relaxed; glancing back over the shoulder, mid-motion.
 
 Holding a wide-bladed cutlass with a brass shell guard and a Toxic Orchid Magenta-wrapped grip, sea-spray glinting on the steel, held in one hand.
 

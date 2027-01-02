@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: lean, gentle, swimmer's build; long and fluid; smooth, lean, lightly defined chest; long, lean, sinewy arms; narrow, lean waist; long, lean legs.
 
 Skin: light olive-tan complexion, evenly toned.
 
-Wearing: only Tidal Blue cotton joggers with silver side stripes, a drawstring waist and tapered ankles; chest bare; bare feet.
+Wearing: only Tidal Blue cotton joggers with silver side stripes, a drawstring waist and tapered ankles; chest bare; bare feet
 
 Hair: sandy dark-blond hair with cool sea-salt highlights; left natural, loose and relaxed; still air (override the source hairstyle).
 

@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: lithe, sinewy wood-elven scout build; ultra-lean, flexible and long-limbed; lean chest over a light, agile ribcage; slender, defined shoulders; corded, fibrous forearms with pronounced tendons; compact, flat midriff with distinct oblique fluting; narrow waist and narrow, flexible hips; long, lean runner legs with high, springy calves.
 
 Skin: light olive complexion, evenly toned.
 
-Wearing: only lightweight white linen drawstring trousers with brown trim at the waistband, a relaxed fit; chest bare; bare feet.
+Wearing: only lightweight white linen drawstring trousers with brown trim at the waistband, a relaxed fit; chest bare; bare feet
 
 Hair: dark umber hair with a faint mossy-green sheen, short and tousled; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

@@ -18,11 +18,11 @@ Skin: cool fair porcelain complexion, evenly toned, smooth and blemish-free.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust as two separate sculpted rounded cups, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre, its top edge cut in a low V that leaves the upper curves of the bust and the cleavage bare; the waist is cinched and defined and the hips follow their natural curve.
 
-Wearing light corsair armor - a fitted Glacial Cyan leather corset-cuirass with brushed chrome buckles and rivets, a cropped brass-buttoned coat, fingerless gloves and a crossing bandolier of pistols and charms.
+Wearing: light corsair armor - a fitted Glacial Cyan leather corset-cuirass with brushed chrome buckles and rivets, a cropped brass-buttoned coat, fingerless gloves and a crossing bandolier of pistols and charms
 Arms: bare arms.
 Jewelry: a plunder jewelry set of gold doubloon pendants on chains, a diamond pirate-queen ring, hoop earrings and a rope-and-coin bracelet in brushed chrome.
 Back: the back of the armor fully visible.
-Legs & feet: tall cuffed Glacial Cyan leather sea boots folded over at the knee with brushed chrome buckles, worn thigh-high and salt-stained.
+Footwear: tall cuffed Glacial Cyan leather sea boots folded over at the knee with brushed chrome buckles, worn thigh-high and salt-stained
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of corsair leather armor.

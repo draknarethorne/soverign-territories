@@ -20,11 +20,12 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, height and overall proportions; the Critical details above override the reference.
 
-Standing A-pose: upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet apart, arms relaxed slightly away from the sides, open hands; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, slim, poised, elegant build with precise posture; slim, straight waist with a flat midriff and faint ab lines; slim, precise arms with long fingers and light tone; slim, gently curved hips; pelvic area has proper shadowing and shading, detailed anatomy.
 
-Wearing: only a Glacial Cyan sleeveless high-cut leotard with a deep scooped neckline to the sternum and brushed chrome trim, cut high at the hips; arms and legs bare; bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes.
+Wearing: only a Glacial Cyan sleeveless high-cut leotard with a deep scooped neckline to the sternum and brushed chrome trim, cut high at the hips; arms and legs bare
+Footwear: bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes
 
 Hair: sleek with a precise middle part, tucked smoothly behind both ears; still air (fully replace the source photo's hairstyle).
 

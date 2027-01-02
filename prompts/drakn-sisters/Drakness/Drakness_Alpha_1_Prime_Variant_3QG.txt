@@ -23,11 +23,12 @@ Camera: Show the complete person from head to both feet with comfortable space a
 Maintain strict fidelity to the reference image's facial features, facial bone structure, height and overall proportions; the Critical details above override the reference.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Show a full-body grounded three-quarter standing pose: the whole body - feet, hips and shoulders - rotated about 45 degrees to one side, away from the camera, so the near side of the figure is seen in profile and the far shoulder and hip are partly hidden, with the head turned back toward the camera. Weight on the back leg, the front foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
+Pose: Show a full-body grounded three-quarter standing pose: the whole body - feet, hips and shoulders - rotated about 45 degrees to one side, away from the camera, so the near side of the figure is seen in profile and the far shoulder and hip are partly hidden, with the head turned back toward the camera. Weight on the back leg, the front foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
 
 Figure: lithe, slender, long-limbed build; slim waist; shapely feminine hips, gently curved; pelvic area has proper shadowing and shading, detailed anatomy.
 
-Wearing: only a Midnight Violet string bikini, top and bottom both in a high-gloss, mirror-polished liquid-metal finish with crisp bright specular highlights, glossy reflections and deep saturated colour with a subtle polished silver sheen and a hairline polished silver edge trim: a top of two small triangles, just large enough to cover, joined at the centre front by a thin string that draws them close together, with thin flat string straps behind the neck and across the back; and a matching bottom of a small triangle at the front and a narrow triangle at the back, joined at the hips by thin, smooth, continuous strings that lie flat against the skin, their fastening hidden behind her at the back - thin strings only; midriff, abdomen, and hips bare; bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes.
+Wearing: only a Midnight Violet string bikini, top and bottom both in a high-gloss, mirror-polished liquid-metal finish with crisp bright specular highlights, glossy reflections and deep saturated colour with a subtle polished silver sheen and a hairline polished silver edge trim: a top of two small triangles, just large enough to cover, joined at the centre front by a thin string that draws them close together, with thin flat string straps behind the neck and across the back; and a matching bottom of a small triangle at the front and a narrow triangle at the back, joined at the hips by thin, smooth, continuous strings that lie flat against the skin, their fastening hidden behind her at the back - thin strings only; midriff, abdomen, and hips bare
+Footwear: bare feet planted flat on the floor, slightly apart with the toes pointing the same way as the hips, natural relaxed toes
 
 Hair: hair fully let down and loose, parted in the exact centre, the front sections swept slightly back and away from the face so the eyes, brows and temples are fully clear, the rest falling forward over the front of both shoulders to rest on the shoulders and upper arms beside the breasts, full length and ends visible, keeping the subject's own natural texture; chest and décolletage open; a very slight lift from a light breeze below (fully replace the source photo's hairstyle).
 
@@ -42,5 +43,6 @@ Expression: a relaxed, warm, softly alluring smile - lips gently parted with at 
 ----------------------------------------------------------------
 negative prompt:
 
+hidden face, unbalanced stance,
 cropped head, cropped hands, cropped feet, foreshortened legs,
 extra people, studio equipment, props, extra limbs, extra fingers, extra digits, deformed hands, extra feet, asymmetrical eyes, uneven eyes, crossed eyes, text, watermark, logo.

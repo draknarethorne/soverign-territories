@@ -18,11 +18,11 @@ Skin: warm neutral-cool complexion with a faint blue-pink undertone, evenly tone
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the breastplate or bodice is moulded over the bust as two separate sculpted rounded cups, lifting and supporting it into a full, firm, rounded form with a crisp, clearly defined cleavage line at the centre, its top edge cut in a low V that leaves the upper curves of the bust and the cleavage bare; the waist is cinched and defined and the hips follow their natural curve.
 
-Wearing palace-guard armor - overlapping gilded brushed chrome scales over a Glacial Cyan silk bodice, a pointed brushed chrome gorget, curved pauldrons, a sheer split skirt and wrapped bracers.
+Wearing: palace-guard armor - overlapping gilded brushed chrome scales over a Glacial Cyan silk bodice, a pointed brushed chrome gorget, curved pauldrons, a sheer split skirt and wrapped bracers
 Arms: bare arms.
 Jewelry: an ornate set of layered brushed chrome coin necklaces, a diamond nose-stud chain, wide filigree armlets, anklets and a jewelled belt.
 Back: the back of the armor fully visible.
-Legs & feet: pointed curled-toe Glacial Cyan silk slippers embroidered with brushed chrome thread and a delicate anklet.
+Footwear: pointed curled-toe Glacial Cyan silk slippers embroidered with brushed chrome thread and a delicate anklet
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of sultan's guard armor.

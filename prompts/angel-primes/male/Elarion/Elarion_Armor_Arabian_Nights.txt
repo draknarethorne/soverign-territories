@@ -17,11 +17,11 @@ Skin: fair cool-toned complexion with a faint wind-flushed cheek, evenly toned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders as sculpted pectorals and abdominals so the strong, defined shape of his torso reads through it, with his bare chest showing through any opening, the waist is defined and the fit follows his athletic build.
 
-Wearing palace-guard armor - overlapping gilded steel scales over a Storm Sky Blue silk bodice, a pointed steel gorget, curved pauldrons, a sheer split skirt and wrapped bracers.
+Wearing: palace-guard armor - overlapping gilded steel scales over a Storm Sky Blue silk bodice, a pointed steel gorget, curved pauldrons, a sheer split skirt and wrapped bracers
 Arms: bare arms.
 Jewelry: an ornate set of layered steel coin necklaces, a blue topaz nose-stud chain, wide filigree armlets, anklets and a jewelled belt.
 Back: the back of the armor fully visible.
-Legs & feet: pointed curled-toe Storm Sky Blue silk slippers embroidered with steel thread and a delicate anklet.
+Footwear: pointed curled-toe Storm Sky Blue silk slippers embroidered with steel thread and a delicate anklet
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of sultan's guard armor.

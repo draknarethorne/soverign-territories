@@ -16,13 +16,13 @@ Camera: Show the complete person from head to both feet with comfortable space a
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 Likeness: Maintain strict fidelity to the reference person's facial features and bone structure.
 
-Show a full-body grounded three-quarter standing pose: the whole body - feet, hips and shoulders - rotated about 45 degrees to one side, away from the camera, so the near side of the figure is seen in profile and the far shoulder and hip are partly hidden, with the head turned back toward the camera. Weight on the back leg, the front foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
+Pose: Show a full-body grounded three-quarter standing pose: the whole body - feet, hips and shoulders - rotated about 45 degrees to one side, away from the camera, so the near side of the figure is seen in profile and the far shoulder and hip are partly hidden, with the head turned back toward the camera. Weight on the back leg, the front foot slightly forward and the forward knee softly bent. Keep the face visible, arms relaxed and feet balanced for the selected footwear.
 
 Figure: athletic, well-proportioned build; defined, healthy chest and core; toned, balanced arms; trim waist; long, well-proportioned legs.
 
 Skin: warm tan complexion, evenly toned.
 
-Wearing: only a Forest Green fitted swim brief, low-rise and body-skimming fit; chest, abdomen, and legs bare; bare feet.
+Wearing: only a Forest Green fitted swim brief, low-rise and body-skimming fit; chest, abdomen, and legs bare; bare feet
 
 Hair: chestnut-brown hair with a faint green-bronze sheen; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

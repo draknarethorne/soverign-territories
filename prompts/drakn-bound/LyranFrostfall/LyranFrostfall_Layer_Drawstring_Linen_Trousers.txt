@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, statuesque high-elven knight; aristocratic, symmetrical athletic frame; firm, sculpted athletic chest with smooth contours; square, elevated shoulders; long, powerful arms with clean, elegant muscle and fine wrists; unblemished flat core with a clean vertical line; narrow, elegant hips; exceptionally long, straight legs.
 
 Skin: fair, cool-toned complexion, evenly toned.
 
-Wearing: only lightweight white linen drawstring trousers with white trim at the waistband, a relaxed fit; chest bare; bare feet.
+Wearing: only lightweight white linen drawstring trousers with white trim at the waistband, a relaxed fit; chest bare; bare feet
 
 Hair: platinum-blonde hair, short and neatly combed; short textured crop, cropped close at the sides and back, slightly longer and tousled on top; a very slight lift from a light breeze below (override the source hairstyle).
 

@@ -13,13 +13,13 @@ Background: a plain neutral light-grey seamless studio backdrop with even, soft,
 
 Maintain strict fidelity to the reference image's facial features, facial bone structure, overall physical body shape, and proportions.
 
-Standing A-pose: upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
+Pose: Standing A-pose, upright, feet set apart, arms relaxed slightly away from the sides, open hands, natural subtle variation in limb angle and weight; head level and facing the camera squarely, shoulders square and relaxed (replace the source photo's pose, head tilt and body angle entirely).
 
 Figure: tall, commanding, perfectly proportioned build; striking beauty and menace; broad, defined, sculpted chest; long, strong, sculpted arms; trim, tapering waist; long, strong, elegant legs.
 
 Skin: pale cool alabaster complexion, evenly toned.
 
-Wearing: only Obsidian Black padded cycling shorts with crimson chamois and high-waisted bands; chest bare; bare feet.
+Wearing: only Obsidian Black padded cycling shorts with crimson chamois and high-waisted bands; chest bare; bare feet
 
 Hair: jet-black hair with a cold gloss; half gathered back at the crown, the rest left down in soft waves; minimal breeze (override the source hairstyle).
 

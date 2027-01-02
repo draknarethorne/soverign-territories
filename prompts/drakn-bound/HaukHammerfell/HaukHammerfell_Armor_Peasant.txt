@@ -17,11 +17,11 @@ Skin: warm, sun-kissed complexion, evenly toned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders as sculpted pectorals and abdominals so the strong, defined shape of his torso reads through it, with his bare chest showing through any opening, the waist is defined and the fit follows his athletic build.
 
-Wearing village militia gear - a quilted Radiant Rose Gold gambeson cropped at the ribs with a laced front, a leather bracer, a simple white pot helm slung at the belt and a rope sash.
+Wearing: village militia gear - a quilted Radiant Rose Gold gambeson cropped at the ribs with a laced front, a leather bracer, a simple white pot helm slung at the belt and a rope sash
 Arms: bare arms.
 Jewelry: a simple jewelry set of a leather cord necklace with a polished white stone, a braided straw bracelet, a small white ring and a wildflower tucked behind one ear.
 Back: the back of the armor fully visible.
-Legs & feet: short scuffed Radiant Rose Gold leather boots with frayed laces, dust on the toes.
+Footwear: short scuffed Radiant Rose Gold leather boots with frayed laces, dust on the toes
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of militia gambeson armor.

@@ -17,11 +17,11 @@ Skin: fair, cool-toned complexion, evenly toned.
 
 Shape the armor to the body in the incoming image, as if made to measure and unless this prompt says otherwise: the cuirass is moulded over his chest and shoulders as sculpted pectorals and abdominals so the strong, defined shape of his torso reads through it, with his bare chest showing through any opening, the waist is defined and the fit follows his athletic build.
 
-Wearing steppe armor - overlapping white lamellar plates laced with Glacial Cyan leather over a short fur-lined tunic, fur-trimmed shoulder guards, a studded belt and bracers.
+Wearing: steppe armor - overlapping white lamellar plates laced with Glacial Cyan leather over a short fur-lined tunic, fur-trimmed shoulder guards, a studded belt and bracers
 Arms: bare arms.
 Jewelry: a set of heavy white coin chains across the chest, a carved horse pendant, large hoop earrings and wide hammered armlets with a white stone.
 Back: the back of the armor fully visible.
-Legs & feet: knee-high Glacial Cyan leather riding boots with felt lining, curled toes and white spur plates.
+Footwear: knee-high Glacial Cyan leather riding boots with felt lining, curled toes and white spur plates
 
 Holding empty hands relaxed at the sides.
 Overall: a clean studio presentation of horde lamellar armor.
