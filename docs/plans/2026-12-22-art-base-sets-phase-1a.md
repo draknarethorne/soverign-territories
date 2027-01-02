@@ -138,6 +138,19 @@ Pose slice progress (Beacon):
   (January 1): every pose pick works, and the crouch took in 118 of 120
   renders across the 40 `_v3` workflows and 3 photos.
 
+**Pose list revisit (user, January 2, for the next session; not yet
+active).** The user, verbatim: "I do want to revisit the poses at some
+point, I just realized that each sister and a bunch of poses show up that
+are for scenes and such - and while I'm testing them, I feel like the huge
+list of poses even for 0_Edit is not really what I was expeted.  So, when
+I am back tomorrow and after you finish this one - we can sort out what it
+will really look like in the long run." Evidence to bring: the node lists
+every Pose choice in the library (287, including scene, theme and hero
+motion folders); the node's values hold the whole library and a set only
+narrows what the picker shows. Options to discuss: a per-stage pose list (studio poses
+for `0_Edit`), narrowing the dropdown by the workflow's set, or curated
+pose sets in `data/art`.
+
 **Wearing slice in 1b (user, January 1: "outfits and wearing is fine to
 be next", one workflow per outfit type).** Design in the
 [slot design](../design/art-prompt-slots.md#wearing-slot-phase-1b-pilot-january-1).
