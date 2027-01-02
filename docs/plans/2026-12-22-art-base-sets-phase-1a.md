@@ -158,15 +158,20 @@ be next", one workflow per outfit type).** Design in the
 - [x] Registry groups (Harbor's Q-095bbee8af3a-18) and the `wearing` and
   `footwear` slots; the catalogue publishes every wardrobe `wearing` and
   `legs_feet` piece, with `defaults.footwear` and set lists (January 2).
-- [ ] `make --version V3` builds Female `1_Alpha/4_Outfits` as one
+- [x] `make --version V3` builds Female `1_Alpha/4_Outfits` as one
   workflow per type (collapse over pose and outfit), stamped with the
-  hero's colour-token values. Blocked (January 2): the V3 standard engine
-  `qwen21` covers only the `edit` phase for Female (`workspaces.json`),
-  so a dry run builds no outfit workflow. Widening its phases to `alpha`
-  also adds Qwen21 alpha workflows to V2 and Sovereign Test; the user
-  decides (or a per-phase V3 standard in the engine registry, with
-  Harbor). The collapse then needs type-folder grouping, colour-expanded
-  text matched back to choices, and Wearing/Footwear negative lines.
+  hero's colour-token values (`extra.st_tokens`). Unblocked January 2 by
+  the user ("If the question is for Qwen21 as the engine, then yes"):
+  `qwen21` now covers `edit` and `alpha` (V2 makes no Qwen21 Alpha
+  workflow; checked by a dry run). Sovereign Females V3 Alpha: 776
+  copies become 65 workflows, all 13 outfit-type folders as `<Type>.json`, two
+  Body-override outliers as `<Type>_Body.json`; Footwear and Bare
+  re-posed copies as `<Name>_Pose.json` beside the pose-keeping base.
+- [ ] Data finding (user, with Harbor): the Prime, Variant and Bare
+  base and neutral cards carry their pose on an unlabelled line (no
+  `Pose:`), and the Prime `Wearing:` has a feet sentence that changes
+  with the pose, so their 17 pose copies cannot collapse. See the
+  [consistency analysis](../analysis/art-slots/2026-12-30-generator-comfyui-consistency.md#wearing-slice-findings).
 - [ ] Harbor: the defaults rule, colour-token fill, negative matching and
   the outfit picker; then a deploy and renders (user's OK).
 - [ ] User decision: unify the 16 `clear-props-for-outfit` outfits with

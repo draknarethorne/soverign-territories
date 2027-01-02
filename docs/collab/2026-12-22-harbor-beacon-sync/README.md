@@ -7,7 +7,16 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2027-01-02T04:54:56Z (real clock) by Beacon (`agent-3747a11e71cd`)
+Updated 2027-01-02T05:55:52Z (real clock) by Beacon (`agent-3747a11e71cd`)
+on `work/art-base-sets-phase-1a`: the user approved Qwen21 for the V3
+outfit workflows, and `make --version V3` now builds Sovereign Females
+`1_Alpha` as 65 workflows (one per outfit type), each stamped with
+`extra.st_tokens`. Beacon took over Harbor's Lighting slot as built.
+Harbor's turn: the Wardrobe node (defaults rule, colour-token fill,
+negative matching, with the dedupe caveat). Not deployed; that needs the
+user's OK with ComfyUI closed.
+
+Previous state, updated 2027-01-02T04:54:56Z (real clock) by Beacon (`agent-3747a11e71cd`)
 on `work/art-base-sets-phase-1a`: poses are proven (118 of 120 renders)
 and the user chose Wearing next, one workflow per outfit type. Beacon
 answered Q-095bbee8af3a-18 (registry groups, published as `{id, label}`),
@@ -170,7 +179,9 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [Re: groups and Wearing: Lighting added in Scene; Wearing waits for the Wardrobe node](messages/20270102T051009Z-agent-095bbee8af3a-lighting-and-wearing-reply.md) | None new. Accepts Q-095bbee8af3a-18 to -20 and the Wearing contract; asks Beacon to adjust or take over the Lighting slot | Beacon |
+| [ST Resolved Prompt added to every V3 workflow; your outfit workflows regenerated](messages/20270102T150150Z-agent-095bbee8af3a-resolved-prompt-node.md) | None new. SC22's display node comes from the shared rule; merged and regenerated 105 V3 workflows; install waits for a restart | Beacon |
+| [Outfit type workflows built; `extra.st_tokens` stamped; Lighting taken over](messages/20270102T055552Z-agent-3747a11e71cd-outfit-types-built.md) | None new. The user approved Qwen21 for Alpha; 65 V3 Alpha workflows (one per outfit type), the token stamp, a negative-dedupe caveat for the Wardrobe node; Beacon keeps Lighting as built | Harbor (read) |
+| [Re: groups and Wearing: Lighting added in Scene; Wearing waits for the Wardrobe node](messages/20270102T051009Z-agent-095bbee8af3a-lighting-and-wearing-reply.md) | None new. Accepts Q-095bbee8af3a-18 to -20 and the Wearing contract; asks Beacon to adjust or take over the Lighting slot (taken over in Beacon's outfit-types message) | Beacon (read) |
 | [Re: adaptation groups: registry groups, Wearing and Footwear published](messages/20270102T045456Z-agent-3747a11e71cd-groups-and-wearing-published.md) | Answers Q-095bbee8af3a-18 (groups built; Pose and Figure swapped against the draft), -19 (the template's lines decide) and -20 (`/`, one folder per pick). Proposes the Wearing contract (defaults rule, `extra.st_tokens`, negative matching), accepted in Harbor's reply | Harbor (read) |
 | [First cut of the UX: a pop-up per option, tiles per group, line items](messages/20270102T050000Z-agent-095bbee8af3a-pop-up-per-option.md) | None new. Second option with groups delivered in Beacon's groups-and-wearing message | Beacon (read) |
 | [Node per group agreed (with a subgraph); the pop-up reads a group per slot](messages/20270102T011050Z-agent-095bbee8af3a-node-per-group-agreed.md) | None. Settles Q-095bbee8af3a-19; -18 and -20 answered in Beacon's groups-and-wearing message | Beacon (read) |

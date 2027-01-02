@@ -114,6 +114,41 @@ class V3WorkflowTests(unittest.TestCase):
         self.assertEqual(prompt_texts(pose)[1].splitlines()[0], poses.negative[default], "with its own negative line")
         self.assertTrue(self.cw.save_node(pose)["widgets_values"][0].endswith("/Female_Qwen21_Edit_Pose"))
 
+    def test_outfits_of_one_type_collapse_into_the_type_workflow_with_the_hero_tokens(self):
+        import argparse
+        import contextlib
+        import io
+        import shutil
+        import tempfile
+        from prompt_link import prompt_texts
+        root = Path(tempfile.mkdtemp(dir=self.cw.ROOT / "tmp"))
+        self.addCleanup(shutil.rmtree, root, True)
+        choices = self.v3.Choices()
+        backless = argparse.Namespace(**{**vars(self.args), "group": "sovereign-females",
+                                         "match": "_4_Outfit_(Strapless_Plunge_Bodysuit|Backless_Halter_One_Piece)"
+                                                  "(_3QG|_3QR|_Crouch)?$"})
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.v3.make(self.cfg, backless, set(), root, choices)
+        folder = "sovereign-females/Female/1_Alpha/4_Outfits/backless/"
+        self.assertIn(folder + "Backless.json", list(self.v3.repo_workflows(root)))
+        self.assertFalse([p for p in self.v3.repo_workflows(root) if p.startswith(folder) and p.count("/") > 5],
+                         "no per-outfit copy is left in the type's outfit folders")
+        wf = self.cw.read_wf(root / folder / "Backless.json")
+        tokens = wf["extra"][self.v3.TOKENS_KEY]
+        self.assertEqual(sorted(tokens), sorted(n for n in choices.token_names() if tokens.get(n)))
+        self.assertIn("PRIMARY", tokens)
+        picked = choices.picks(prompt_texts(wf)[0], tokens)
+        order = [c["id"] for c in choices.wardrobe["wearing"]]
+        template = self.cw.read_wf(self.v3.template_path(self.cfg, "qwen21"))
+        types = {choices.picks(prompt_texts(self.v3.build(self.cfg, i, backless, set(), template))[0], tokens)
+                 .get("wearing") for i in self.v3.items(self.cfg)
+                 if self.v3.target_path(i, root).as_posix().startswith((root / folder).as_posix())}
+        types.discard(None)
+        self.assertGreater(len(types), 1)
+        self.assertEqual(picked["wearing"], min(types, key=order.index), "the type's first outfit in catalogue order")
+        self.assertEqual(sorted(picked), ["footwear", "pose", "wearing"])
+        self.assertTrue(self.cw.save_node(wf)["widgets_values"][0].endswith("_Backless"))
+
 
 if __name__ == "__main__":
     unittest.main()
