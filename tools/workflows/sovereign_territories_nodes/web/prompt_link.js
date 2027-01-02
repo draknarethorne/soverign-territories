@@ -5,6 +5,7 @@
 
 export const TEXT = "STPrompt";
 export const SWAP = "STAdaptations";
+export const SHOW = "STResolvedPrompt";
 const PREFIX = "STFilenamePrefix";
 // STAdaptations' widgets in order (prompt_nodes.py): adaptations, pose, then the advanced override, set and engine.
 export const SWAP_WIDGETS = ["adaptations", "pose", "override", "set", "engine"];
@@ -66,6 +67,16 @@ function swapNode(id, pos, values) {
   };
 }
 
+// ST Resolved Prompt: shows the prompt ST Adaptations gives the engine; its one widget is the display (empty until run).
+function showNode(id, pos) {
+  return {
+    id, type: SHOW, pos, size: [400, 300], flags: {}, order: 0, mode: 0,
+    inputs: [{ name: "prompt", type: "STRING", link: null }, { name: "negative", type: "STRING", link: null },
+      widgetInput("text", "STRING")],
+    outputs: [], properties: { "Node name for S&R": SHOW }, widgets_values: [""],
+  };
+}
+
 // An ST Adaptations saved before the pose negatives (Q-3747a11e71cd-12) gains the optional negative input, after its
 // widgets, and the fourth output, negative.
 function withNegative(swapper) {
@@ -101,12 +112,14 @@ function widgetIndex(node, name) {
 // linked, they are not used, and ST Prompt is the only place the prompt is edited. The negative goes through ST
 // Adaptations (which swaps the pose's negative line) only when the target takes one (prompt_1; FireRed and Ideogram take
 // only a positive prompt). ST Adaptations' variant goes to the
-// prefix node's variant, empty when nothing is swapped so the path stamp still applies.
+// prefix node's variant, empty when nothing is swapped so the path stamp still applies. ST Resolved Prompt shows what
+// ST Adaptations gives the engine (and its negative, when the target takes one); an existing one is emptied.
 export function linkPromptNodes(wf, target, { prompt, negative = "", swap = SWAP_DEFAULTS }) {
   wf.nodes ??= [];
   wf.links ??= [];
   const ids = nextIds(wf);
   let { text, swap: swapper } = promptNodes(wf);
+  let show = topOf(wf, SHOW);
   const [x, y] = target.pos ?? [0, 0];
   if (text) text.widgets_values = [prompt, negative];
   else wf.nodes.push(text = textNode(ids.node++, [x - 900, y], prompt, negative));
@@ -129,7 +142,11 @@ export function linkPromptNodes(wf, target, { prompt, negative = "", swap = SWAP
   }
   const prefix = topOf(wf, PREFIX);
   if (prefix) connect(wf, ids, swapper, 1, prefix, "variant");
+  if (show) show.widgets_values = [""];
+  else wf.nodes.push(show = showNode(ids.node++, [x - 450, y + 260]));
+  connect(wf, ids, swapper, 0, show, "prompt");
+  if (takesNegative) connect(wf, ids, swapper, 3, show, "negative");
   wf.last_node_id = Math.max(wf.last_node_id ?? 0, ids.node - 1);
   wf.last_link_id = ids.link - 1;
-  return { text, swap: swapper };
+  return { text, swap: swapper, show };
 }

@@ -427,6 +427,34 @@ task links its source, which keeps the detail.
   candidate under test, as set out in the
   [template versions design](../design/workflow-template-versions.md).
   Section [below](#sc17-template-versions).
+- [ ] **P1 ai** SC22 ST Resolved Prompt (January 2, 2027, user: "Much
+  like we show the resolved filename, we need to show the resolved
+  prompt"). A read-only display node on the main canvas shows the prompt
+  the engine is given (ST Adaptations' output, with its negative below
+  when the engine takes one), and the finished image's workflow keeps it,
+  so opening a completed image shows it too
+  ([design](../design/st-comfyui-panels.md#resolved-prompt)). Added by the
+  shared V3 rule (`link_prompt_nodes`), so the template, generated
+  workflows, ST Upgrade and queue-time engine copies all have it.
+  **Progress (Harbor, January 2):** node, JS, shared rule in both
+  languages, fixtures, V3 template (below ST Resolved Filename) and the
+  40 regenerated V3 workflows; tests pass. **Next:** install
+  (`comfy-nodes --apply`, a ComfyUI restart by the user), deploy the
+  template and V3 workflows with tabs closed, and check one render and
+  its saved image live. **Open:** ST Resolved Filename is a stock Preview
+  as Text, which does not save its text, so a finished image shows it
+  empty; it can move to the same kind of node if the user wants. Words in
+  the [SC22 and SC23 source](#sc22-and-sc23-source-verbatim).
+- [ ] **P3 ai** SC23 Cancel a queue run while it is still adding jobs
+  (January 2, 2027, user: "lower priority, but it's something to add at
+  some point"). Today ST Queue's **Cancel** stops adding jobs between
+  submissions, and the ST Folder Queue node's button shares it
+  (`busy.cancel` in `queue_common.js`), but it shows only in the ST Queue
+  tab. To decide: a stop on the node and a notice while a run queues,
+  and whether cancelling also removes the jobs this run already added to
+  ComfyUI's queue (only those, never the rest of the queue). **Gate:**
+  the user's go-ahead. Words in the
+  [SC22 and SC23 source](#sc22-and-sc23-source-verbatim).
 
 ## SC13 field-free prefix node
 
@@ -1721,3 +1749,13 @@ queued nothing and did not restart Sovereign Test.
 Recorded as a working rule in the design, still open to change as the
 user tries it: complex selections in nodes and panels use the same shared
 pop-up, not inline multi-select lists.
+
+## SC22 and SC23 source (verbatim)
+
+**January 2, 2027 (user, after the Lighting and Wearing merge).**
+
+> One thing that I would like to see on the main area is the final prompt that's used.  Right now it's hidden and not shown in a text field even if I pull up a completed workflow.  Much like we show the resolved filename, we need to show the resolved prompt.
+
+**January 2, 2027 (user, while SC22 was being built).**
+
+> One additional thing - I need a way to cancel a queue that is in progress if I do queue up a large run and then change my mind prior to it queueing up all jobs - lower priority, but it's something to add at some point
