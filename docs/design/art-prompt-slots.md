@@ -193,15 +193,18 @@ templates use labelled lines.
 ## Client choices
 
 - A published choice list holds each piece's rendered text, its default
-  coupling and the palette values it needs. Palette tokens are resolved
-  for the hero, fallbacks included, and nested tokens (`{{FOOTWEAR}}`
-  inside wearing, `{{PRIMARY}}` inside footwear) are expanded one level.
+  coupling and the palette values it needs. Wardrobe tokens nested in a
+  choice (`{{FOOTWEAR}}` inside wearing) are expanded one level from the
+  outfit's own card; colour tokens (`{{PRIMARY}}`) stay in the shared
+  list and each workflow carries its hero's values (December 30 decision
+  3; see "Wearing slot" below).
 - Expressions and motions are global lists from the catalog. Wardrobe
   lists are curated per set or base set (for example dresses and gowns for
   the female base set, with swimwear added by a set). How a set names its
   subset is open.
-- The pilot is Female `1_Alpha/4_Outfits`: one workflow with Wearing and
-  Footwear dropdowns, in place of one workflow per outfit (PV8).
+- The pilot is Female `1_Alpha/4_Outfits`: one workflow per outfit type
+  with Wearing and Footwear dropdowns, in place of one workflow per
+  outfit and pose (PV8; user, January 1).
 
 ## Slot registry: labels live in configuration (user, December 31)
 
@@ -814,6 +817,93 @@ rewrites (FireRed moves Signature's `Environment:` line into a
 any such rewrite, or compose must keep labels intact), and how compose and
 upgrade find the prompt once it lives in ST Prompt instead of the engine
 subgraph.
+
+## Wearing slot (Phase 1b pilot, January 1)
+
+The user's direction (January 1, verbatim): "Ok so we can work on the
+outfits/wearing next ... and Harbor is helping to finalize and fine tune
+the UX side of things - but from a wardrobe I woudn't want a single
+workflow, but in types of outfits.  Because even in the poses selection
+there are so many and outfits will be more - but I do like how Harbor did
+some of his work and allows so many poses to be chosen.  So we'll work on
+this as we go, but outfits and wearing is fine to be next."
+
+Evidence (Beacon, read January 1 from the 707 cards in
+`_base_sets/female/1_Alpha/4_Outfits`): each outfit folder holds one card
+per pose (the base card, `-3qg`, `-3qr`, `-crouch`), and within a type
+folder the cards differ only in `view` and the outfit (`wearing`, its
+footwear and sheen), except for a few outlier pieces listed below.
+
+1. **One workflow per outfit type.** The type is the folder under
+   `4_Outfits` (athletic, backless, bikini, costumes, dresses, gowns,
+   lingerie, one-piece, robes, sets, tops). Each type workflow has an
+   outfit dropdown and a pose dropdown; ST Queue batches many outfits and
+   poses at once, as it does poses. `celestial` (one outfit in six
+   poses) collapses its poses only, and `source` (reference variants)
+   stays as it is.
+2. **The collapse groups by the rest of the prompt**, as the pose
+   collapse does: cards whose prompts differ only in the published pose
+   and outfit lines (and their negative lines) become one workflow,
+   defaulting to the type's first outfit in catalogue order. An outfit
+   whose card differs elsewhere forms its own workflow in the type, named
+   by the piece that differs: `runway-lean` figure (8 outfits, a
+   deliberate pairing), the `clear-props-for-outfit` edit task (16
+   outfits, which lack the "replace the incoming outfit" sentence; this
+   looks like drift, and unifying it is a user decision because it
+   changes renders) and the blowing-kiss expression (1 outfit).
+3. **An outfit choice is a wardrobe piece, as a pose choice is a motion
+   file.** The outfit folders name the same wardrobe piece twice in 7
+   places (`triangle-bikini` and `multicolor-triangle-bikini`, for
+   example) and
+   the `source` folders point at keep-outfit policies, so the folder is
+   not a stable identity. The Wearing catalogue lists every `kind:
+   wearing` piece under `data/art/wardrobe` (299, grouped by folder, such
+   as `swimwear/bikini`); its id is the file name, qualified by its
+   folder where two folders share a name
+   (`athletic-leggings-and-crop-top`, `sets-leggings-and-crop-top`, as
+   the base set already names them). Its `Wearing:` line is the piece as
+   the generator resolves it, with the nested `{{FOOTWEAR}}` and
+   `{{SHEEN}}` expanded from the pieces the outfit cards most often pair
+   it with, so the text matches today's prompts. Colour tokens stay (see
+   5). Choices carry their negatives.
+4. **Footwear is its own slot, defaulting from Wearing** (decision 8).
+   A Wearing choice names its footwear (`defaults.footwear`: the
+   `legs_feet` piece its outfit cards use most; 265 of 299 have one), and
+   the Footwear catalogue lists every `legs_feet` piece (58), grouped by
+   `wardrobe/footwear` folder. The registry marks the slot
+   `defaultFrom: wearing`. Rule for the node: a slot left on `Use
+   current` follows the default of a swapped slot it defaults from, so a
+   new outfit brings its own shoes; an explicit Footwear pick wins.
+   Expression and Gaze defaulting from Pose reuse the same rule. Open
+   data question for the user: 24 swimwear pieces (athletic, backless,
+   bikini, lingerie, one-piece and the skin-tone base layer) end with
+   `{{FOOTWEAR}}`, so their `Wearing:` line repeats the `Footwear:` line
+   and a Footwear swap would leave the old shoes in the Wearing text.
+   Dropping that tail from those pieces fixes it but changes renders.
+5. **Colour tokens are filled per workflow** (decision 3). Choice text
+   keeps `{{PRIMARY}}`, `{{ACCENT_SOFT}}`, `{{METAL}}` and `{{MAGIC}}`,
+   because the catalogue is shared by every hero. The generator stamps
+   each V3 workflow with its hero's values for those tokens, and ST
+   Adaptations fills them after a swap. A token without a value is an
+   error, never left in the prompt.
+6. **Negatives:** the Wearing and Footwear negative lines are not the
+   first line of the negative prompt, so the node finds a slot's line by
+   matching the current choice's negative text, not by position.
+7. **Set lists:** a set offers the wardrobe pieces its effective cards
+   use (`wearing` for Wearing; `legs_feet` and `footwear` for Footwear),
+   as for poses. Directory pointers such as `data/art/wardrobe/dresses`
+   come later.
+8. **Groups:** the registry lists the panel groups in tab order (Pose,
+   Wardrobe, Scene, Camera, Look, Figure) and each slot names its group
+   by id; the catalogue publishes a slot's group as `{id, label}`. One ST
+   Adaptations node serves one group, and a stage's template decides
+   which groups it shows by the slot lines it holds. Wearing and Footwear
+   are in the catalogue now (built by `tools/prompts/build_slot_choices.py`);
+   they stay inert in the node until Harbor adds their widgets.
+
+Harbor owns the node and panel side (the defaults rule, the colour-token
+fill, negative matching and the outfit picker); the contract is agreed
+in the [collab thread](../collab/2026-12-22-harbor-beacon-sync/README.md).
 
 ## Open questions
 

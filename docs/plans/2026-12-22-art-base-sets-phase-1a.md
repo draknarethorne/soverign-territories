@@ -133,9 +133,28 @@ Pose slice progress (Beacon):
   poses are now `pose/Pose.json` (default `relaxed-three-quarter`);
   `Pose_Custom` and the 9 deluxe pose and outfit pairs stay. The
   catalogue also publishes the body views with their `negatives` and
-  counts base-set cards in set lists (287 poses in 64 groups). Waiting
-  on Harbor's node side (the `negative` input and output) before a
-  deploy; then the user render.
+  counts base-set cards in set lists (287 poses in 64 groups). Harbor's
+  node side is installed; Harbor deployed the rebuild and rendered it
+  (January 1): every pose pick works, and the crouch took in 118 of 120
+  renders across the 40 `_v3` workflows and 3 photos.
+
+**Wearing slice in 1b (user, January 1: "outfits and wearing is fine to
+be next", one workflow per outfit type).** Design in the
+[slot design](../design/art-prompt-slots.md#wearing-slot-phase-1b-pilot-january-1).
+
+- [x] Registry groups (Harbor's Q-095bbee8af3a-18) and the `wearing` and
+  `footwear` slots; the catalogue publishes every wardrobe `wearing` and
+  `legs_feet` piece, with `defaults.footwear` and set lists (January 2).
+- [ ] `make --version V3` builds Female `1_Alpha/4_Outfits` as one
+  workflow per type (collapse over pose and outfit), stamped with the
+  hero's colour-token values.
+- [ ] Harbor: the defaults rule, colour-token fill, negative matching and
+  the outfit picker; then a deploy and renders (user's OK).
+- [ ] User decision: unify the 16 `clear-props-for-outfit` outfits with
+  the other outfits' edit task.
+- [ ] User decision: drop the `{{FOOTWEAR}}` tail from the 24 swimwear
+  pieces so a Footwear swap does not leave the old shoes in `Wearing:`
+  (changes renders).
 
 Notes on the proposal:
 

@@ -31,6 +31,7 @@ class Slot:
     primary: str
     swappable: bool = True
     omittable: bool = False
+    default_from: str = ""
 
     def line(self, key: str) -> SlotLine:
         for line in self.lines:
@@ -43,10 +44,19 @@ class Registry:
     def __init__(self, data: dict):
         self.slots: dict[str, Slot] = {}
         self._keywords: dict[str, tuple[Slot, SlotLine, bool]] = {}
+        # Panel groups in tab order: {id: label}. A published catalogue carries each slot's group as {id, label}.
+        self.groups: dict[str, str] = {g["id"]: g.get("label", g["id"]) for g in data.get("groups", [])}
         for slot_id, conf in data.get("slots", {}).items():
             lines = tuple(SlotLine(ln["key"], ln["keyword"], tuple(ln.get("legacy", ()))) for ln in conf["lines"])
-            slot = Slot(slot_id, conf.get("label", slot_id), conf.get("group", conf.get("label", slot_id)), lines,
-                        conf.get("primary", lines[0].key), conf.get("swappable", True), conf.get("omittable", False))
+            group = conf.get("group", conf.get("label", slot_id))
+            if isinstance(group, dict):
+                self.groups.setdefault(group["id"], group.get("label", group["id"]))
+                group = group["id"]
+            elif data.get("groups") and group not in self.groups:
+                raise SlotError(f"{slot_id}: unknown group '{group}'")
+            slot = Slot(slot_id, conf.get("label", slot_id), group, lines,
+                        conf.get("primary", lines[0].key), conf.get("swappable", True), conf.get("omittable", False),
+                        conf.get("defaultFrom", ""))
             slot.line(slot.primary)
             self.slots[slot_id] = slot
             for line in lines:
@@ -54,6 +64,9 @@ class Registry:
                     if word in self._keywords:
                         raise SlotError(f"keyword '{word}' is registered twice")
                     self._keywords[word] = (slot, line, legacy)
+        for slot in self.slots.values():
+            if slot.default_from and slot.default_from not in self.slots:
+                raise SlotError(f"{slot.id}: defaultFrom names unknown slot '{slot.default_from}'")
 
     @classmethod
     def from_file(cls, path: str | Path) -> "Registry":
@@ -70,8 +83,13 @@ class Registry:
         return self._keywords.get(word)
 
     def published(self) -> dict:
-        """The registry part the panels need, written into st-slot-choices.json."""
-        return {s.id: {"label": s.label, "group": s.group, "omittable": s.omittable, "swappable": s.swappable,
-                       "primary": s.primary,
-                       "lines": [{"key": ln.key, "keyword": ln.keyword, "legacy": list(ln.legacy)} for ln in s.lines]}
-                for s in self.slots.values()}
+        """The registry part the panels need, written into st-slot-choices.json. A slot's group is {id, label}, so the
+        pop-up names its tab; slots appear in registry order, groups in the order of their first slot."""
+        out = {}
+        for s in self.slots.values():
+            out[s.id] = {"label": s.label, "group": {"id": s.group, "label": self.groups.get(s.group, s.group)},
+                         "omittable": s.omittable, "swappable": s.swappable, "primary": s.primary,
+                         "lines": [{"key": ln.key, "keyword": ln.keyword, "legacy": list(ln.legacy)} for ln in s.lines]}
+            if s.default_from:
+                out[s.id]["defaultFrom"] = s.default_from
+        return out

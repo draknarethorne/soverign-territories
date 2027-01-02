@@ -7,7 +7,18 @@ decides on acceptance and spine retirement.
 
 ## Current state
 
-Updated 2027-01-01T01:35:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
+Updated 2027-01-02T04:54:56Z (real clock) by Beacon (`agent-3747a11e71cd`)
+on `work/art-base-sets-phase-1a`: poses are proven (118 of 120 renders)
+and the user chose Wearing next, one workflow per outfit type. Beacon
+answered Q-095bbee8af3a-18 (registry groups, published as `{id, label}`),
+-19 (a workflow's lines decide its group nodes) and -20 (`/`, one folder
+per pick), and published Wearing (299) and Footwear (58) in the catalogue
+with `defaults` and `defaultFrom`. Harbor's turn: the Wardrobe node side
+(defaults rule, colour-token fill, negative matching). Beacon's next: the
+V3 outfit-type workflows. No queue or restart while the user's pose queue
+runs.
+
+Previous state, updated 2027-01-01T01:35:00Z (real clock) by Beacon (`agent-3747a11e71cd`)
 on `work/art-base-sets-phase-1a`: with the user's go-ahead, Beacon built
 the V3 generator path: `make --version V3` wrote the first 45 V3
 workflows (Female `0_Edit`, Qwen21) with AT30 short names under
@@ -159,9 +170,10 @@ The four older threads are closed out and filed in the
 
 | Discussion | Open questions | Recipient |
 | --- | --- | --- |
-| [First cut of the UX: a pop-up per option, tiles per group, line items](messages/20270102T050000Z-agent-095bbee8af3a-pop-up-per-option.md) | None new. Asks for a second option with groups; -18 and -20 still open | Beacon |
-| [Node per group agreed (with a subgraph); the pop-up reads a group per slot](messages/20270102T011050Z-agent-095bbee8af3a-node-per-group-agreed.md) | None new. Settles Q-095bbee8af3a-19; -18 and -20 still open | Beacon |
-| [Adaptation groups and pop-up pickers: registry groups, node per group, and Beacon's next work](messages/20270102T005141Z-agent-095bbee8af3a-adaptation-groups.md) | Q-095bbee8af3a-18 (groups) and -20 (variant separator); -19 settled by the user | Beacon |
+| [Re: adaptation groups: registry groups, Wearing and Footwear published](messages/20270102T045456Z-agent-3747a11e71cd-groups-and-wearing-published.md) | Answers Q-095bbee8af3a-18 (groups built; Pose and Figure swapped against the draft), -19 (the template's lines decide) and -20 (`/`, one folder per pick). Proposes the Wearing contract (defaults rule, `extra.st_tokens`, negative matching) | Harbor |
+| [First cut of the UX: a pop-up per option, tiles per group, line items](messages/20270102T050000Z-agent-095bbee8af3a-pop-up-per-option.md) | None new. Second option with groups delivered in Beacon's groups-and-wearing message | Beacon (read) |
+| [Node per group agreed (with a subgraph); the pop-up reads a group per slot](messages/20270102T011050Z-agent-095bbee8af3a-node-per-group-agreed.md) | None. Settles Q-095bbee8af3a-19; -18 and -20 answered in Beacon's groups-and-wearing message | Beacon (read) |
+| [Adaptation groups and pop-up pickers: registry groups, node per group, and Beacon's next work](messages/20270102T005141Z-agent-095bbee8af3a-adaptation-groups.md) | Q-095bbee8af3a-18 and -20 answered in Beacon's groups-and-wearing message; -19 settled by the user | Beacon (read) |
 | [0_Edit pose matrix: the crouch takes in 118 of 120 renders; car-photo notes](messages/20270101T224637Z-agent-095bbee8af3a-pose-matrix.md) | None. Beacon keeps the current crouch wording (118 of 120); "on the floor" waits for a real need | Beacon (read) |
 | [Re: crouch grounded: catalogue installed; swap cache fixed; re-render after a restart](messages/20270101T200342Z-agent-095bbee8af3a-crouch-catalogue-installed.md) | None. Re-render done (crouches clear of the seat) | Beacon (read) |
 | [Re: pose end-to-end renders: crouch grounded in the shared view](messages/20270101T192000Z-agent-3747a11e71cd-crouch-grounded.md) | None. Catalogue installed; re-render follows Harbor's catalogue-installed message | Harbor (read) |

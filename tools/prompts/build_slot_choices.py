@@ -1,11 +1,14 @@
 """Build st-slot-choices.json, the slot catalogue the ST Adaptations node and the panels read.
 
-Phase 1a publishes Pose only: every motion file with a pose (after `extends`): the shared library data/art/motion
+Pose: every motion file with a pose (after `extends`): the shared library data/art/motion
 grouped by folder, then the studio body views (data/art/studio/views/body, the Pose: line of edit, Alpha and studio
 cards), then theme and hero motion folders grouped by owner; and per set the poses its cards reference (`pose` and
 body `view`; a table card's {row.pose} counts every row of its scene recipe). Pose text written inline is counted, not
 published: it has to move into a motion folder first (tools/art/extract_literals.py --slot pose). Head views are
 not poses and are not published.
+
+Wearing and Footwear (1b wearing pilot): every `wearing` and `legs_feet` piece under data/art/wardrobe, grouped by
+folder; per set the pieces its effective cards use (docs/design/art-prompt-slots.md, "Wearing slot").
 
   python tools/prompts/build_slot_choices.py [--out PATH]
 """
@@ -149,15 +152,9 @@ def set_pose_uses(by_path: dict[str, str]) -> tuple[dict[str, Counter], dict[str
     """{set: Counter(choice id: cards using it)} and per set the inline and unknown counts. A set counts its effective
     cards, as the generator builds them: its own cards (resolved through `extends`) and the base-set cards each hero
     gets (base_sets.cards); a base set counts its own recipes."""
-    import base_sets  # tools/generators: the generator's own expansion, so the lists match the generated workflows
-
     uses: dict[str, Counter] = defaultdict(Counter)
     other: dict[str, Counter] = defaultdict(Counter)
-    cards = [(path, base_sets.read(ROOT, path)) for path in sorted(SETS.rglob("*.json"))
-             if not base_sets.is_set_file(path)]
-    cards += [(ROOT / rel, card) for rel, card in sorted(base_sets.cards(ROOT).items())]
-    cards += [(path, _read(path)) for path in sorted(BASE_SETS.rglob("*.json"))]
-    for path, card in cards:
+    for path, card in _effective_cards():
         set_name = set_key(path)
         for ref in _pose_refs(card):
             if ref in by_path:
@@ -175,13 +172,130 @@ def set_poses(by_path: dict[str, str]) -> tuple[dict[str, dict], dict[str, Count
     return {s: {"pose": sorted(ids)} for s, ids in sorted(uses.items())}, other
 
 
+# Wardrobe slots (1b wearing pilot): Wearing is every `wearing` piece in the library, Footwear every `legs_feet` piece
+# (the template's Footwear: line); both grouped by their wardrobe folder. A card's `footwear` component fills the
+# {{FOOTWEAR}} some wearing pieces end with, so it counts as a footwear use as well.
+WARDROBE_SLOTS = {"wearing": ("wearing",), "footwear": ("legs_feet", "footwear")}
+WARDROBE_KINDS = {"wearing": "wearing", "footwear": "legs_feet"}
+NESTED = ("footwear", "sheen")  # tokens inside wearing pieces, expanded from the outfit cards that use the piece
+
+
+def _generator():
+    import gen_prompt  # tools/generators: the generator's own piece resolution, so the text matches its prompts
+
+    return gen_prompt
+
+
+def _piece_tokens(slot: str, ref: str) -> dict[str, str]:
+    """{SLOT: text, SLOT_NEG: negatives} of one piece as the generator resolves it for components.<slot>."""
+    return _generator().resolve_components_tokens({"components": {slot: ref}})
+
+
+def _effective_cards() -> list[tuple[Path, dict]]:
+    """Every card the generator builds, with the set it belongs to: set cards (through `extends`), the base-set cards
+    each hero gets (base_sets.cards), then the base sets' own recipes."""
+    import base_sets  # tools/generators: the generator's own expansion, so the lists match the generated workflows
+
+    cards = [(path, base_sets.read(ROOT, path)) for path in sorted(SETS.rglob("*.json"))
+             if not base_sets.is_set_file(path)]
+    cards += [(ROOT / rel, card) for rel, card in sorted(base_sets.cards(ROOT).items())]
+    cards += [(path, _read(path)) for path in sorted(BASE_SETS.rglob("*.json"))]
+    return cards
+
+
+def _defaults_by_wearing(cards: list[tuple[Path, dict]]) -> dict[str, dict[str, Counter]]:
+    """{wearing piece: {footwear|sheen|legs_feet: Counter(piece)}} over the cards that wear it."""
+    out: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
+    for _, card in cards:
+        components = card.get("components") or {}
+        wearing = components.get("wearing")
+        if not isinstance(wearing, str):
+            continue
+        for slot in (*NESTED, "legs_feet"):
+            if isinstance(components.get(slot), str):
+                out[wearing][slot][components[slot]] += 1
+    return out
+
+
+def _most_common(counts: Counter | None) -> str:
+    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if counts else ""
+
+
+def wardrobe_choices(cards: list[tuple[Path, dict]]) -> tuple[dict[str, list[dict]], dict[str, dict[str, str]], Counter]:
+    """({slot: entries}, {slot: {piece path: choice id}}, counts of unexpanded nested tokens). A wearing entry names the
+    footwear its outfits use most as defaults.footwear (Footwear left on Use current follows it); colour tokens
+    ({{PRIMARY}}, {{METAL}}, ...) stay, filled per hero when the workflow is adapted."""
+    import re
+
+    wardrobe = ROOT / "data/art/wardrobe"
+    entries: dict[str, list[dict]] = {}
+    by_path: dict[str, dict[str, str]] = {}
+    for slot, kind in WARDROBE_KINDS.items():
+        entries[slot], by_path[slot], seen = [], {}, {}
+        pieces = [(p, _resolved(p)) for p in sorted(wardrobe.rglob("*.json"))]
+        pieces = [(p, d) for p, d in pieces if d.get("kind") == kind]
+        stems = Counter(p.stem for p, _ in pieces)
+        for path, data in pieces:
+            # A name two folders share is qualified by its folder, as the base set names its outfit folders
+            # (swimwear/athletic and clothing/sets leggings-and-crop-top -> athletic-..., sets-...).
+            cid = path.stem if stems[path.stem] == 1 else f"{path.parent.name}-{path.stem}"
+            if cid in seen:
+                raise SlotError(f"{slot} choice id '{cid}' is not unique ({seen[cid]}, {_rel(path)})")
+            seen[cid] = _rel(path)
+            toks = _piece_tokens(slot, _rel(path))
+            entry = {"id": cid, "name": data.get("name", cid), "group": path.parent.relative_to(wardrobe).as_posix(),
+                     "source": _rel(path), "lines": {slot: toks[slot.upper()].strip()}}
+            if toks.get(slot.upper() + "_NEG"):
+                entry["negatives"] = [t.strip() for t in toks[slot.upper() + "_NEG"].split(",") if t.strip()]
+            entries[slot].append(entry)
+            by_path[slot][_rel(path)] = cid
+    defaults = _defaults_by_wearing(cards)
+    unexpanded: Counter = Counter()
+    for entry in entries["wearing"]:
+        uses = defaults.get(entry["source"], {})
+        text = entry["lines"]["wearing"]
+        for token in NESTED:
+            piece = _most_common(uses.get(token))
+            if "{{" + token.upper() + "}}" in text and piece:
+                text = text.replace("{{" + token.upper() + "}}", _piece_tokens(token, piece)[token.upper()].strip())
+        unexpanded.update(t for t in re.findall(r"{{(\w+)}}", text) if t.lower() in NESTED)
+        entry["lines"]["wearing"] = text
+        footwear = by_path["footwear"].get(_most_common(uses.get("legs_feet")))
+        if footwear:
+            entry["defaults"] = {"footwear": footwear}
+    return entries, by_path, unexpanded
+
+
+def set_wardrobe(cards: list[tuple[Path, dict]], by_path: dict[str, dict[str, str]]) -> dict[str, dict[str, list]]:
+    """{set: {"wearing": [ids], "footwear": [ids]}}: the wardrobe pieces each set's effective cards use."""
+    uses: dict[str, dict[str, set]] = defaultdict(lambda: defaultdict(set))
+    for path, card in cards:
+        components = card.get("components") or {}
+        for slot, fields in WARDROBE_SLOTS.items():
+            for field in fields:
+                cid = by_path[slot].get(components.get(field)) if isinstance(components.get(field), str) else None
+                if cid:
+                    uses[set_key(path)][slot].add(cid)
+    return {s: {slot: sorted(ids) for slot, ids in sorted(slots.items())} for s, slots in uses.items()}
+
+
+def _groups(entries: list[dict], label=group_label) -> list[dict]:
+    return [{"id": g, "label": label(g)} for g in dict.fromkeys(e["group"] for e in entries)]
+
+
 def build() -> tuple[dict, dict[str, Counter]]:
     registry = Registry.from_file(REGISTRY)
     entries, by_path = pose_choices()
     sets, other = set_poses(by_path)
-    groups = [{"id": g, "label": group_label(g)} for g in dict.fromkeys(e["group"] for e in entries)]
-    catalogue = {"version": 1, "slots": registry.published(), "groups": {"pose": groups},
-                 "choices": {"pose": entries}, "sets": sets}
+    cards = _effective_cards()
+    wardrobe, wardrobe_paths, unexpanded = wardrobe_choices(cards)
+    for set_name, slots in set_wardrobe(cards, wardrobe_paths).items():
+        sets.setdefault(set_name, {}).update(slots)
+    if unexpanded:
+        other["(library)"].update({f"wearing choices with {{{{{t}}}}} unexpanded": n for t, n in unexpanded.items()})
+    catalogue = {"version": 1, "slots": registry.published(),
+                 "groups": {"pose": _groups(entries), **{s: _groups(e) for s, e in wardrobe.items()}},
+                 "choices": {"pose": entries, **wardrobe}, "sets": dict(sorted(sets.items()))}
     return catalogue, other
 
 
@@ -192,11 +306,12 @@ def main(argv=None) -> int:
     catalogue, other = build()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(catalogue, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    poses = catalogue["choices"]["pose"]
-    print(f"{_rel(args.out) if args.out.is_relative_to(ROOT) else args.out}: {len(poses)} poses in "
-          f"{len(catalogue['groups']['pose'])} groups, {len(catalogue['sets'])} sets")
-    for set_name, counts in sorted(other.items()):
-        print(f"  {set_name}: " + ", ".join(f"{n} {kind} pose card(s)" for kind, n in sorted(counts.items())))
+    counts = ", ".join(f"{len(entries)} {slot} choices in {len(catalogue['groups'][slot])} groups"
+                       for slot, entries in catalogue["choices"].items())
+    print(f"{_rel(args.out) if args.out.is_relative_to(ROOT) else args.out}: {counts}; {len(catalogue['sets'])} sets")
+    for set_name, kinds in sorted(other.items()):
+        print(f"  {set_name}: " + ", ".join(f"{n} {kind}" + ("" if "choices" in kind else " pose card(s)")
+                                            for kind, n in sorted(kinds.items())))
     return 0
 
 
